@@ -907,6 +907,13 @@
   K.NEEDS_SLACK (0.002) -> a write every ~10-30 game minutes per buffed
   player, no packets of ours; an hourly line counts the writes. Mock test:
   scratchpad test_gtpmoodle.py.
+  GTP 1.10.4 (owner: "cap it at 1 real hour"): K.MAX_REAL_HOURS = 1 --
+  grantDish and the old-record move clamp the length to it. Every Cooking
+  level still adds time (+7.5 / 15 / 22.5 min per level for buff level
+  1 / 2 / 3) until the cap: level 1 buffs reach it never (max 1 h 30 ->
+  1 h at level 6+), level 2 from cook level 2, level 3 at once (it needs
+  Cooking 5, CookBuffTier3Level). Guide / BuffRealTime / sandbox tooltips
+  say "at most 1 hour".
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
