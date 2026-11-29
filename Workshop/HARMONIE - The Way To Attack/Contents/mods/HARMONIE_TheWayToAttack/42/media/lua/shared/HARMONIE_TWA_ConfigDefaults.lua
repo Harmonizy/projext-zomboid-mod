@@ -29,6 +29,7 @@ TWAConfig.DEFAULTS = {
     GradeChance1 = 10,
     GradeChance2 = 30,
     GradeChance3 = 60,
+    GradeOutsideChance = 0.5,
     MaterialNeedsGood = true,
     GemChanceExcellent = 50,
     GemChanceGood = 25,

@@ -234,6 +234,16 @@ option HARMONIE_TheWayToAttack.GradeChance3
     translation = HARMONIE_TWA_GradeChance3,
 }
 
+option HARMONIE_TheWayToAttack.GradeOutsideChance
+{
+    type = double,
+    min = 0.0,
+    max = 5.0,
+    default = 0.5,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GradeOutsideChance,
+}
+
 option HARMONIE_TheWayToAttack.MaterialNeedsGood
 {
     type = boolean,

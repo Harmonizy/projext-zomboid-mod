@@ -23,6 +23,7 @@ require "HARMONIE_TWA_Display"
 require "HARMONIE_TWA_MinigameBase"
 require "HARMONIE_TWA_CraftUI"
 require "HARMONIE_TWA_GemSocket"
+require "HARMONIE_TWA_Regrade"
 require "HARMONIE_TWA_Sound"
 
 TWAGemSocketUI = TWAMinigameBase:derive("TWAGemSocketUI")
@@ -177,6 +178,51 @@ end
 function TWAGemSocketUI:ox() return 0 end
 function TWAGemSocketUI:oy() return 0 end
 
+-- TWA 1.7.0 re-grade helpers (defined above their first use)
+local function rgCostText() return tostring(TWARegrade and TWARegrade.COST or 5) end
+local function barName(bar)
+    local sc = bar and ScriptManager.instance:getItem(bar)
+    return sc and sc:getDisplayName() or tostring(bar)
+end
+
+function TWAGemSocketUI:regradeState()
+    local RG = TWARegrade
+    if not RG or not self:weaponOk() then return false, nil, 0 end
+    -- counted again only on the Refresh rule (window open / Refresh / our actions)
+    local gen = HARMONIE_Refresh and HARMONIE_Refresh.gen("TWA") or 0
+    if not self.rgCache or self.rgCache.w ~= self.weapon or self.rgCache.gen ~= gen then
+        local ok, why, bar, have = RG.check(self.player, self.weapon)
+        self.rgCache = { w = self.weapon, gen = gen, ok = ok, bar = bar or RG.barFor(self.weapon), have = have or 0 }
+    end
+    return self.rgCache.ok, self.rgCache.bar, self.rgCache.have
+end
+
+function TWAGemSocketUI:onRegrade()
+    local ok, bar, have = self:regradeState()
+    if not ok then TWALog("SocketUI", "re-grade clicked but not possible (%s %d)", tostring(bar), have or 0); return end
+    local wpn = self.weapon
+    local text = getText("IGUI_TWA_Regrade_Ask", rgCostText(), barName(bar), tostring(G.grade(wpn)))
+    TWALog("SocketUI", "re-grade asked for %s", TWALogType(wpn))
+    local core = getCore()
+    local w, h = 460, 170
+    local modal = ISModalDialog:new((core:getScreenWidth() - w) / 2, (core:getScreenHeight() - h) / 2, w, h, text, true, self,
+        function(target, button)
+            if button.internal ~= "YES" then TWALog("SocketUI", "re-grade: player said no"); return end
+            if target.weapon ~= wpn then TWALog("SocketUI", "re-grade: weapon changed, not done"); return end
+            local token = "rg" .. tostring(getTimestampMs()) .. "_" .. tostring(ZombRand(100000))
+            TWALog("SocketUI", "re-grade confirmed for %s", TWALogType(wpn))
+            TWARegrade.request(target.player, wpn, token)
+            if HARMONIE_Refresh and HARMONIE_Refresh.afterActions then HARMONIE_Refresh.afterActions("TWA", target.player, "re-grade") end
+            target.rgCache, target.gemCache, target.selKey, target.pick = nil, nil, nil, nil
+            if TWAGradeReveal and TWAGradeReveal.open then
+                local recipe = TWARegrade.recipeFor(wpn)
+                if recipe then pcall(TWAGradeReveal.open, target.player, recipe, token) end
+            end
+        end, self.player and self.player:getPlayerNum() or 0)
+    modal:initialise()
+    modal:addToUIManager()
+end
+
 function TWAGemSocketUI:createChildren()
     ISPanel.createChildren(self)
     useLayout(self)
@@ -185,6 +231,11 @@ function TWAGemSocketUI:createChildren()
     self.confirmBtn.neatTint = { r = 1, g = 0.8, b = 0.4 }
     self.confirmBtn:initialise()
     self:addChild(self.confirmBtn)
+    -- TWA 1.7.0: re-grade (5 of the weapon's bar, TWARegrade)
+    self.regradeBtn = TWANeatButton:new(confirmX - 240, BOTTOM_Y + (self.embedded and 4 or 0), 230, self.embedded and 40 or 44, getText("IGUI_TWA_Regrade_Button", rgCostText(), 0), self, TWAGemSocketUI.onRegrade)
+    self.regradeBtn.neatTint = { r = 0.6, g = 0.8, b = 1 }
+    self.regradeBtn:initialise()
+    self:addChild(self.regradeBtn)
     if self.embedded then return end
     self.closeBtn = TWANeatButton:new(W - 16 - 190, BOTTOM_Y, 190, 44, getText("IGUI_TWA_Socket_Close"), self, TWAGemSocketUI.close)
     self.closeBtn:initialise()
@@ -412,6 +463,16 @@ function TWAGemSocketUI:prerender()
         self.confirmBtn:setTooltip(getText("IGUI_TWA_Socket_SameType"))
     else
         self.confirmBtn:setTooltip(nil)
+    end
+    if self.regradeBtn then
+        local rok, bar, have = self:regradeState()
+        self.regradeBtn.enable = rok == true
+        self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_Button", rgCostText(), have or 0))
+        if self:weaponOk() then
+            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_Tip", rgCostText(), barName(bar), have or 0))
+        else
+            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_NoWeapon"))
+        end
     end
     -- Round 19 ("ปุ่มดัดแปลงอาวุธ และปุ่มปิดโดนบังอยู่หลังหน้าต่าง"): a panel's
     -- render() runs AFTER its children, so the window drawn there covered

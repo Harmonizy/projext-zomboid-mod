@@ -187,5 +187,7 @@
     "Sandbox_HARMONIE_TWA_IncisionZone": "โซนการกรีด/สลัก (พิกเซล)",
     "Sandbox_HARMONIE_TWA_IncisionZone_tooltip": "ความกว้างครึ่งหนึ่งของโซนแนวกรีด",
     "Sandbox_HARMONIE_TWA_EngraveWideDepth": "สลักลาย: แถบความลึกกว้างมาก",
-    "Sandbox_HARMONIE_TWA_EngraveWideDepth_tooltip": "แถบความลึกของการสลักลายกว้าง 90 เปอร์เซ็นต์ของเกจ ถ้าปิดใช้แถบแคบเหมือนการกรีด"
+    "Sandbox_HARMONIE_TWA_EngraveWideDepth_tooltip": "แถบความลึกของการสลักลายกว้าง 90 เปอร์เซ็นต์ของเกจ ถ้าปิดใช้แถบแคบเหมือนการกรีด",
+    "Sandbox_HARMONIE_TWA_GradeOutsideChance": "โอกาสเกรด: แต่ละเกรดที่อยู่นอกกลุ่ม (เปอร์เซ็นต์)",
+    "Sandbox_HARMONIE_TWA_GradeOutsideChance_tooltip": "ทุกกลุ่มออกได้ทุกเกรด เกรดนอกกลุ่มแต่ละเกรด (4 เกรด) ได้โอกาสเท่านี้ (0.5 = รวมทั้งสี่ 2 เปอร์เซ็นต์) ส่วนที่เหลือ 3 เกรดในกลุ่มแบ่งกันตามน้ำหนักด้านบน 0 = ออกแค่เกรดในกลุ่ม"
 }

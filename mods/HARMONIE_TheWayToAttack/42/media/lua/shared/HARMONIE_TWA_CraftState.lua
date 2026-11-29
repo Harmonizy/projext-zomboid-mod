@@ -379,26 +379,50 @@ function S.overall(recipe, map, player)
     return S.wordForAverage(avg, player and S.excellentBonus(recipe, player) or 0), avg
 end
 
-function S.rollGrade(word)
+-- TWA 1.7.0 (owner 2026-11-29: "every pool has every grade -- a grade
+-- outside the pool only a very small chance"): each of the 4 grades outside
+-- the pool gets sandbox GradeOutsideChance percent (default 0.5); the pool's
+-- 3 grades share the rest by GradeChance1..3 (10 / 30 / 60 -> 9.8 / 29.4 /
+-- 58.8 percent). -> list of { grade, percent } in S..F order.
+S.ALL_GRADES = { "S", "A", "B", "C", "D", "E", "F" }
+function S.gradeOdds(word)
     local pool = S.GRADE_POOLS[word] or S.GRADE_POOLS.Bad
-    -- Weights from the sandbox (round 9), rolled over their own total.
-    local odds, total = {}, 0
+    local w, total = {}, 0
     for i = 1, #pool do
-        odds[i] = math.max(0, TWAConfig.num("GradeChance" .. i))
-        total = total + odds[i]
+        w[i] = math.max(0, TWAConfig.num("GradeChance" .. i))
+        total = total + w[i]
     end
-    if total <= 0 then odds, total = S.GRADE_ODDS, 100 end
+    if total <= 0 then w, total = S.GRADE_ODDS, 100 end
+    local outside = math.max(0, math.min(5, TWAConfig.num("GradeOutsideChance")))
+    local inPool = {}
+    for i, g in ipairs(pool) do inPool[g] = w[i] end
+    local nOut = #S.ALL_GRADES - #pool
+    local poolShare = math.max(0, 100 - outside * nOut)
+    local list = {}
+    for _, g in ipairs(S.ALL_GRADES) do
+        local pct = inPool[g] and (inPool[g] / total * poolShare) or outside
+        list[#list + 1] = { g, pct }
+    end
+    return list, pool
+end
+
+function S.rollGrade(word)
+    local list = S.gradeOdds(word)
+    -- rolled in hundredths of a percent
+    local total = 0
+    for _, e in ipairs(list) do total = total + math.floor(e[2] * 100 + 0.5) end
+    if total <= 0 then return "F" end
     local roll = ZombRand(total)
     local cumulative = 0
-    for i, chance in ipairs(odds) do
-        cumulative = cumulative + chance
+    for _, e in ipairs(list) do
+        cumulative = cumulative + math.floor(e[2] * 100 + 0.5)
         if roll < cumulative then
-            log("grade roll for %s: %d of %d -> %s", tostring(word), roll, total, tostring(pool[i]))
-            return pool[i]
+            log("grade roll for %s: %d of %d -> %s (%.2f percent)", tostring(word), roll, total, e[1], e[2])
+            return e[1]
         end
     end
-    log("grade roll for %s: %d of %d -> %s (last)", tostring(word), roll, total, tostring(pool[#pool]))
-    return pool[#pool]
+    log("grade roll for %s: %d of %d -> F (last)", tostring(word), roll, total)
+    return "F"
 end
 
 -- Bookmark helpers ------------------------------------------------------------
