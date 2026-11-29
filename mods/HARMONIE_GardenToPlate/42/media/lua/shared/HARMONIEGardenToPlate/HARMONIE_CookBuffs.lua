@@ -14,13 +14,16 @@
              1) x the level's time (low 1 / mid 2 / high 3): Cooking 10 +
              high = 60 minutes. Sandbox CookMainMinutes / CookMainMinutesLevel0
              / CookTierTimeLow / Mid / High.
-      EXTRA  only a dish that follows a recipe: the recipe's kind (hearty,
-             energized, comfort, calm, fresh) for the recipe's own minutes x
-             the level's time. Its effect is counted per REAL minute
-             (K.EXTRA, x sandbox CookExtraStrength), whatever the day length.
+      EXTRA  only a dish that follows a recipe: the recipe's kind (13 kinds
+             since 1.11.2, K.EXTRA) for the recipe's own minutes x the
+             level's time. Effects counted per REAL minute (x sandbox
+             CookExtraStrength), whatever the day length. Several kinds can
+             run at once (one entry per kind). Kinds that work through How
+             to Survive: HARMONIE_CookHTS.lua.
     Eating more: the same main level, or the same extra kind, adds time but
     never past one whole dish's worth; a different extra kind replaces the
-    old one; a different main level keeps whichever ends later.
+    old one... (1.11.2: no -- each kind keeps its own clock); a different
+    main level keeps whichever ends later.
     Where it runs: the eating (ISEatFoodAction:complete) and the effects
     (checked every game minute, applied per real minute passed) run where
     stats live -- this machine in SP, the server in MP. The record is kept
@@ -40,17 +43,40 @@ local Q = HARMONIE_GTP.Recipes
 local log = function(fmt, ...) if HARMONIE_GTP.Log then HARMONIE_GTP.Log("CookBuff", fmt, ...) end end
 local logOnce = function(key, fmt, ...) if HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("CookBuff:" .. key, "CookBuff", fmt, ...) end end
 
--- per REAL minute (GTP 1.11.0, owner's plan C5); stat scales: Endurance /
--- Fatigue / Stress 0-1, Unhappiness / Boredom / Panic 0-100
+-- per REAL minute, in points out of 100 (GTP 1.11.1, owner 2026-11-29:
+-- "the extra buffs are not interesting -- more, in value and in kinds; no
+-- locked values; leave endurance and panic alone"). K.STAT_SCALE turns
+-- points into the stat's own scale (B42: fatigue / stress / food sickness
+-- 0-1; unhappiness / boredom / pain / discomfort / wetness / intoxication
+-- 0-100). TEMPERATURE is degrees C: { "TEMPERATURE", step, target } moves a
+-- body that is on the other side of `target` by `step` a minute (warm +,
+-- cool -), never past it; with How to Survive's body temperature on, the
+-- move goes through EHR's own warming step instead (HARMONIE_CookHTS.lua).
+-- { stat, step, asleep = true } only while asleep. "HTS_*" entries are
+-- How to Survive effects (HARMONIE_CookHTS.lua); without HTS they do nothing.
+-- GTP 1.11.2 (owner: "five more buffs; work together with our HTS, never
+-- against it"): immune, blood, recovery, cool, sleep; several extra buffs
+-- can run at once (one per kind).
 K.EXTRA = {
-    hearty    = { { "FATIGUE", -0.005 }, { "ENDURANCE", 0.01 } },
-    energized = { { "ENDURANCE", 0.03 } },
-    comfort   = { { "UNHAPPINESS", -2 }, { "BOREDOM", -2 } },
-    calm      = { { "STRESS", -0.02 }, { "PANIC", -5 } },
-    fresh     = { { "ENDURANCE", 0.015 }, { "UNHAPPINESS", -1 }, { "BOREDOM", -1 } },
+    hearty    = { { "PAIN", -3 }, { "FATIGUE", -1.5 }, { "STRESS", -2 } },
+    energized = { { "FATIGUE", -4 }, { "BOREDOM", -3 } },
+    comfort   = { { "UNHAPPINESS", -6 }, { "BOREDOM", -6 } },
+    calm      = { { "STRESS", -6 }, { "UNHAPPINESS", -2 } },
+    fresh     = { { "DISCOMFORT", -5 }, { "WETNESS", -5 }, { "UNHAPPINESS", -2 } },
+    warm      = { { "TEMPERATURE", 0.1, 37.0 } },
+    painless  = { { "PAIN", -8 } },
+    settled   = { { "FOOD_SICKNESS", -4 }, { "INTOXICATION", -4 }, { "HTS_RELIEF", 0.4, "gut" } },
+    immune    = { { "HTS_IMMUNE", 0.5 } },
+    blood     = { { "HTS_BLOOD", 15 } },
+    recovery  = { { "HTS_RELIEF", 0.3, "all" } },
+    cool      = { { "TEMPERATURE", -0.1, 37.0 } },
+    sleep     = { { "FATIGUE", -6, asleep = true } },
 }
+K.STAT_SCALE = { FATIGUE = 0.01, STRESS = 0.01, FOOD_SICKNESS = 0.01 }
+K.STAT_MAX = { FATIGUE = 1, STRESS = 1, FOOD_SICKNESS = 1 }   -- else 100
 K.BUFFS = K.EXTRA   -- old name
-K.EXTRA_ORDER = { "hearty", "energized", "comfort", "calm", "fresh" }
+K.EXTRA_ORDER = { "hearty", "energized", "comfort", "calm", "fresh", "warm", "painless", "settled", "immune", "blood", "recovery", "cool", "sleep" }
+K.HTS_ONLY = { immune = true, blood = true, recovery = true }
 K.BUFF_NET = "HARMONIE_GTP_CookBuff"
 K.TIER_KEY = { "Low", "Mid", "High" }
 K.MS_PER_MIN = 60000
@@ -135,7 +161,7 @@ local function authority() return not (isClient and isClient()) end
 
 -- ------------------------------------------------------------ the record
 -- t["u:" .. username] = { tier, level, untilMs, fullMs, hs,
---   x = { kind, rec, tier, untilMs, fullMs } }
+--   xs = { [kind] = { rec, tier, untilMs, fullMs } } }   (GTP 1.11.2: one per kind)
 K.BUFF_STORE = "HARMONIE_GTP_CookBuff"
 local function store()
     if not ModData or not ModData.getOrCreate then return nil end
@@ -149,13 +175,19 @@ local function lived(player)
 end
 K.livedHours = lived
 
--- a record from before 1.11.0 (one buff: kind / tier / untilMs or untilH)
--- keeps its time as the main buff, at most 60 minutes; its kind is dropped
+-- older records: before 1.11.0 (one buff: kind / tier / untilMs) keeps its
+-- time as the main buff (at most 60 minutes, kind dropped); 1.11.0 / 1.11.1
+-- (one extra in b.x) moves into b.xs
 local function upgrade(player, b)
-    if b.kind == nil or b.x ~= nil then return b end
+    if type(b.x) == "table" and type(b.xs) ~= "table" then
+        b.xs = {}
+        if b.x.kind then b.xs[b.x.kind] = { rec = b.x.rec, tier = b.x.tier, untilMs = b.x.untilMs, fullMs = b.x.fullMs } end
+        b.x = nil
+        return b
+    end
+    if b.kind == nil then return b end
     local left = 0
-    if tonumber(b.untilMs) then left = tonumber(b.untilMs) - nowMs()
-    elseif tonumber(b.untilH) then left = 0 end
+    if tonumber(b.untilMs) then left = tonumber(b.untilMs) - nowMs() end
     left = math.max(0, math.min(left, 60 * K.MS_PER_MIN))
     local nb = { tier = tonumber(b.tier) or 1, level = b.level, untilMs = nowMs() + left, fullMs = left, hs = b.hs }
     log("%s: dish buff from before 1.11.0 kept as the main buff (%.1f real min left, its %s effect dropped)", nameOf(player), left / K.MS_PER_MIN, tostring(b.kind))
@@ -184,7 +216,7 @@ local function getRec(player)
         log("%s: a dish buff of an earlier character was found -- removed (new character)", nameOf(player))
         return nil
     end
-    if b.kind ~= nil and b.x == nil then
+    if b.kind ~= nil or (type(b.x) == "table" and type(b.xs) ~= "table") then
         b = upgrade(player, b)
         if t then t[keyOf(player)] = b end
     end
@@ -196,34 +228,57 @@ local function setRec(player, b)
 end
 
 local function mainOn(b, now) return b and (tonumber(b.untilMs) or 0) > (now or nowMs()) end
-local function extraOn(b, now) return b and type(b.x) == "table" and K.EXTRA[b.x.kind] ~= nil and (tonumber(b.x.untilMs) or 0) > (now or nowMs()) end
-K.mainOn, K.extraOn = mainOn, extraOn
+local function xOn(x, kind, now) return type(x) == "table" and K.EXTRA[kind] ~= nil and (tonumber(x.untilMs) or 0) > (now or nowMs()) end
+-- the extra kinds on now: list of kinds (K.EXTRA_ORDER order)
+local function extrasOn(b, now)
+    local out = {}
+    local xs = b and type(b.xs) == "table" and b.xs or nil
+    if not xs then return out end
+    now = now or nowMs()
+    for _, kind in ipairs(K.EXTRA_ORDER) do
+        if xOn(xs[kind], kind, now) then out[#out + 1] = kind end
+    end
+    return out
+end
+local function anyExtra(b, now) return #extrasOn(b, now) > 0 end
+K.mainOn, K.extrasOn = mainOn, extrasOn
+function K.extraOn(b, now) return anyExtra(b, now) end
 
 -- the buffs now on a character (authority side), or nil when none
 function K.activeBuff(player)
     local b = getRec(player)
     if not b then return nil end
     local now = nowMs()
-    if mainOn(b, now) or extraOn(b, now) then return b end
+    if mainOn(b, now) or anyExtra(b, now) then return b end
+    return nil
+end
+-- is this extra kind on for this character now? -> its entry (authority side;
+-- HARMONIE_CookHTS.lua asks from inside How to Survive's own steps)
+function K.extraActive(player, kind)
+    local b = player and getRec(player)
+    local x = b and type(b.xs) == "table" and b.xs[kind] or nil
+    if xOn(x, kind) then return x end
     return nil
 end
 -- minutes left (real)
-function K.mainLeftMin(b) return math.max(0, ((tonumber(b and b.untilMs) or 0) - nowMs()) / K.MS_PER_MIN) end
-function K.extraLeftMin(b)
-    if not (b and type(b.x) == "table") then return 0 end
-    return math.max(0, ((tonumber(b.x.untilMs) or 0) - nowMs()) / K.MS_PER_MIN)
-end
+local function leftMin(untilMs) return math.max(0, ((tonumber(untilMs) or 0) - nowMs()) / K.MS_PER_MIN) end
+function K.mainLeftMin(b) return leftMin(b and b.untilMs) end
 
--- tell the player (SP: straight to the client side; MP: a server command)
-local function notify(player, what, b, avg)
+-- tell the player (SP: straight to the client side; MP: a server command).
+-- The whole state goes every time: { tier, mainLeft, xs = { [kind] = { tier,
+-- rec, left } } }; gain = the extra kind this meal started or lengthened
+local function notify(player, what, b, avg, gain)
     local now = nowMs()
-    local args = { what = what, avg = avg }
+    local args = { what = what, avg = avg, gain = gain }
     if b then
         args.tier, args.level = b.tier, b.level
         args.mainLeft = mainOn(b, now) and K.mainLeftMin(b) or 0
-        if extraOn(b, now) then
-            args.kind, args.rec, args.xTier, args.extraLeft = b.x.kind, b.x.rec, b.x.tier, K.extraLeftMin(b)
+        local xs = {}
+        for _, kind in ipairs(extrasOn(b, now)) do
+            local x = b.xs[kind]
+            xs[kind] = { tier = x.tier, rec = x.rec, left = leftMin(x.untilMs) }
         end
+        args.xs = xs
     end
     if isServer and isServer() then
         if sendServerCommand then sendServerCommand(player, K.BUFF_NET, "buff", args) end
@@ -293,20 +348,25 @@ function K.grantDish(player, dish, item, fraction)
     end
     b.fullMs = b.fullMs or mFull
     b.level = dish.lvl
-    -- EXTRA: only a dish that follows a recipe
+    -- EXTRA: only a dish that follows a recipe; one entry per kind, the
+    -- others keep running (GTP 1.11.2)
     local r = dish.rec and Q and Q.BY_ID[tostring(dish.rec)]
-    local xLine = "no recipe -- no extra buff"
+    local xLine, gain = "no recipe -- no extra buff", nil
     if r and K.EXTRA[r.buff] then
+        b.xs = type(b.xs) == "table" and b.xs or {}
         local xFull = K.extraMinutes(r.id, tier) * K.MS_PER_MIN
         local xAdd = xFull * frac
-        if extraOn(b, now) and b.x.kind == r.buff then
-            b.x.untilMs = extend(b.x.untilMs, xAdd, math.max(xFull, tonumber(b.x.fullMs) or 0), now)
-            b.x.rec, b.x.tier = r.id, math.max(tier, tonumber(b.x.tier) or 0)
+        local x = b.xs[r.buff]
+        if xOn(x, r.buff, now) then
+            x.untilMs = extend(x.untilMs, xAdd, math.max(xFull, tonumber(x.fullMs) or 0), now)
+            x.rec, x.tier, x.fullMs = r.id, math.max(tier, tonumber(x.tier) or 0), math.max(xFull, tonumber(x.fullMs) or 0)
         else
-            if extraOn(b, now) then log("%s: extra buff %s replaced by %s (recipe %s)", nameOf(player), tostring(b.x.kind), r.buff, r.id) end
-            b.x = { kind = r.buff, rec = r.id, tier = tier, untilMs = now + xAdd, fullMs = xFull }
+            x = { rec = r.id, tier = tier, untilMs = now + xAdd, fullMs = xFull }
+            b.xs[r.buff] = x
         end
-        xLine = string.format("extra %s from recipe %s for %.1f real min", r.buff, r.id, (b.x.untilMs - now) / K.MS_PER_MIN)
+        gain = r.buff
+        xLine = string.format("extra %s from recipe %s for %.1f real min (%d extra buff(s) on)", r.buff, r.id, (x.untilMs - now) / K.MS_PER_MIN, #extrasOn(b, now))
+        if K.HTS_ONLY[r.buff] and not (K.htsHere and K.htsHere()) then xLine = xLine .. " -- needs How to Survive, does nothing here" end
     elseif dish.rec then
         xLine = "recipe " .. tostring(dish.rec) .. " unknown -- no extra buff"
     end
@@ -314,35 +374,69 @@ function K.grantDish(player, dish, item, fraction)
     setRec(player, b)
     log("%s ate a dish scored %.2f (%.0f%% of it, cook level %s): %s level, no hunger / thirst for %.1f real min; %s",
         nameOf(player), avg, frac * 100, tostring(dish.lvl), K.TIER_KEY[tier] or "?", (b.untilMs - now) / K.MS_PER_MIN, xLine)
-    notify(player, "on", b, avg)
+    notify(player, "on", b, avg, gain)
     return b
 end
 
--- the extra buff, `mins` real minutes of it (authority side)
+-- the extra buffs, `mins` real minutes of each kind on (authority side)
 local statWarned = {}
-local function applyExtra(player, b, mins)
-    local okS, stats = pcall(function() return player:getStats() end)
-    if not okS or not stats then return end
+local function applyOne(player, stats, kind, x, mins)
     local st = K.extraStrength()
-    for _, e in ipairs(K.EXTRA[b.x.kind] or {}) do
-        local stat = CharacterStat and CharacterStat[e[1]]
-        if stat then
-            local ok, err = pcall(function()
-                local v = stats:get(stat)
-                local hi = (e[1] == "UNHAPPINESS" or e[1] == "BOREDOM" or e[1] == "PANIC") and 100 or 1
-                local nv = math.max(0, math.min(hi, v + e[2] * st * mins))
-                if nv ~= v then stats:set(stat, nv) end
-            end)
-            if not ok and not statWarned[e[1]] then statWarned[e[1]] = true; log("extra buff %s: could not change %s (%s)", b.x.kind, e[1], tostring(err)) end
-        elseif not statWarned[e[1]] then
-            statWarned[e[1]] = true
-            log("extra buff %s: CharacterStat.%s does not exist in this game version -- that part is skipped", b.x.kind, e[1])
+    for _, e in ipairs(K.EXTRA[kind] or {}) do
+        local name = e[1]
+        if name:sub(1, 4) == "HTS_" then
+            local fn = K.htsEffect and K.htsEffect[name]
+            if fn then
+                local ok, err = pcall(fn, player, e, mins, kind, x, st)
+                if not ok and not statWarned[name] then statWarned[name] = true; log("extra buff %s: How to Survive effect %s FAILED (%s)", kind, name, tostring(err)) end
+            elseif not statWarned[name] then
+                statWarned[name] = true
+                log("extra buff %s: %s needs How to Survive -- not active here, skipped", kind, name)
+            end
+        elseif e.asleep and not (player.isAsleep and player:isAsleep()) then
+            -- only while asleep
+        elseif name == "TEMPERATURE" and K.htsOwnsTemperature and K.htsOwnsTemperature() then
+            -- How to Survive's body temperature does it (HARMONIE_CookHTS.lua)
+        else
+            local stat = CharacterStat and CharacterStat[name]
+            if stat then
+                local ok, err = pcall(function()
+                    local v = tonumber(stats:get(stat)) or 0
+                    local nv
+                    if name == "TEMPERATURE" then
+                        local step, target = e[2] * st * mins, e[3]
+                        if step > 0 then
+                            if v >= target then return end
+                            nv = math.min(target, v + step)
+                        else
+                            if v <= target then return end
+                            nv = math.max(target, v + step)
+                        end
+                    else
+                        local hi = K.STAT_MAX[name] or 100
+                        nv = math.max(0, math.min(hi, v + e[2] * (K.STAT_SCALE[name] or 1) * st * mins))
+                    end
+                    if nv ~= v then stats:set(stat, nv) end
+                end)
+                if not ok and not statWarned[name] then statWarned[name] = true; log("extra buff %s: could not change %s (%s)", kind, name, tostring(err)) end
+            elseif not statWarned[name] then
+                statWarned[name] = true
+                log("extra buff %s: CharacterStat.%s does not exist in this game version -- that part is skipped", kind, name)
+            end
         end
     end
 end
+local function applyExtras(player, b, mins)
+    local okS, stats = pcall(function() return player:getStats() end)
+    if not okS or not stats then return end
+    for _, kind in ipairs(extrasOn(b)) do applyOne(player, stats, kind, b.xs[kind], mins) end
+end
 
 -- GTP 1.10.2: while the main buff is on, HUNGER / THIRST may only go DOWN;
--- a rise is put back once it passed K.NEEDS_SLACK (1.10.3: few writes)
+-- a rise is put back once it passed K.NEEDS_SLACK (1.10.3: few writes).
+-- GTP 1.11.2 (HTS together): thirst is NOT held while How to Survive says
+-- the body has lost blood (K.htsNeedsThirst) -- thirst is how the player
+-- knows to drink while blood comes back.
 K.NEEDS = { "HUNGER", "THIRST" }
 K.NEEDS_SLACK = 0.002
 local held = {}
@@ -352,9 +446,17 @@ function K.lockNeeds(player)
     local k = keyOf(player)
     local h = held[k]
     if not h then h = {}; held[k] = h; log("%s: hunger / thirst held while the main dish buff lasts", nameOf(player)) end
+    local freeThirst = K.htsNeedsThirst and K.htsNeedsThirst(player)
+    if freeThirst ~= h.freeThirst then
+        h.freeThirst = freeThirst
+        h.THIRST = nil
+        if freeThirst then log("%s: thirst not held (How to Survive: blood loss -- the body needs water)", nameOf(player)) end
+    end
     for _, name in ipairs(K.NEEDS) do
         local stat = CharacterStat[name]
-        if stat then
+        if name == "THIRST" and freeThirst then
+            -- left to the game
+        elseif stat then
             pcall(function()
                 local v = stats:get(stat)
                 if h[name] and v > h[name] + K.NEEDS_SLACK then
@@ -374,38 +476,47 @@ function K.releaseNeeds(player) held[keyOf(player)] = nil end
 
 -- real minutes counted per player (Lua memory, authority side)
 local lastFx = {}
+function K.forgetFx(player) lastFx[keyOf(player)] = nil; K.releaseNeeds(player) end
 local function tickOne(player)
     local b = getRec(player)
     local k = keyOf(player)
     if not b then K.releaseNeeds(player); lastFx[k] = nil; return end
     local now = nowMs()
-    local mOn, xOn = mainOn(b, now), extraOn(b, now)
-    local told = false
+    local mOn = mainOn(b, now)
+    local changed, told = false, false
     if mOn then K.lockNeeds(player)
     elseif held[k] then
         K.releaseNeeds(player)
         log("%s: main dish buff wore off (hunger / thirst free again)", nameOf(player))
-        if xOn then notify(player, "mainOff", b); told = true end
+        changed = true
     end
-    if xOn then
+    -- extras that ended
+    for kind, x in pairs(type(b.xs) == "table" and b.xs or {}) do
+        if not xOn(x, kind, now) then
+            log("%s: extra buff %s (recipe %s) wore off", nameOf(player), tostring(kind), tostring(x.rec))
+            b.xs[kind] = nil
+            changed = true
+        end
+    end
+    local on = extrasOn(b, now)
+    if #on > 0 then
         local last = lastFx[k]
         if not last then lastFx[k] = now
         elseif now - last >= K.MS_PER_MIN then
             local mins = math.min(5, math.floor((now - last) / K.MS_PER_MIN))
-            applyExtra(player, b, mins)
+            applyExtras(player, b, mins)
             lastFx[k] = last + mins * K.MS_PER_MIN
             if now - lastFx[k] > K.MS_PER_MIN then lastFx[k] = now end
         end
-    elseif b.x then
-        log("%s: extra buff %s (recipe %s) wore off", nameOf(player), tostring(b.x.kind), tostring(b.x.rec))
-        b.x = nil
+    else
         lastFx[k] = nil
-        if mOn then notify(player, "extraOff", b); told = true end
     end
-    if not mOn and not xOn then
+    if not mOn and #on == 0 then
         setRec(player, nil)
-        if not told then notify(player, "off", nil) end
+        notify(player, "off", nil)
+        told = true
     end
+    if changed and not told then notify(player, "now", b) end
 end
 
 local lastSummary = 0
@@ -437,8 +548,7 @@ function K.clearBuff(player, why)
     local t = store()
     if t and t[keyOf(player)] then
         t[keyOf(player)] = nil
-        K.releaseNeeds(player)
-        lastFx[keyOf(player)] = nil
+        K.forgetFx(player)
         log("%s: dish buffs removed (%s)", nameOf(player), tostring(why))
         notify(player, "off", nil)
     end
@@ -456,7 +566,8 @@ function K.pruneBuffs()
     local now, gone = nowMs(), {}
     for k, b in pairs(t) do
         if type(b) == "table" and k:sub(1, 2) == "u:" then
-            local ends = math.max(tonumber(b.untilMs) or 0, type(b.x) == "table" and tonumber(b.x.untilMs) or 0)
+            local ends = tonumber(b.untilMs) or 0
+            for _, x in pairs(type(b.xs) == "table" and b.xs or {}) do ends = math.max(ends, tonumber(x.untilMs) or 0) end
             if ends < now - K.BUFF_KEEP_HOURS * K.MS_PER_HOUR then gone[#gone + 1] = k end
         end
     end

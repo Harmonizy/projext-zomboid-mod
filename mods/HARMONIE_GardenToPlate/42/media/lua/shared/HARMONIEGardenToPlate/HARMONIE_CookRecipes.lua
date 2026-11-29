@@ -62,55 +62,55 @@ local function slot(id, ...) return { id = id, opts = { ... } } end
 
 -- ------------------------------------------------------------ recipes
 -- fams = our evolved-recipe families (HARMONIE_CookData K.FAMILIES); buff =
--- extra buff kind (HARMONIE_CookBuffs K.EXTRA); min = its real minutes at
--- the low level (x2 mid, x3 high)
+-- extra buff kind (HARMONIE_CookBuffs K.EXTRA, 13 kinds since GTP 1.11.2);
+-- min = its real minutes at the low level (x2 mid, x3 high)
 Q.LIST = {
     { id = "beef_stew", fams = { "stew" }, buff = "hearty", min = 12, slots = {
         slot("meat", o("meat", "trim")), slot("root", o("root", "peel")), slot("onion", o("onion", "chop")) } },
-    { id = "fish_stew", fams = { "stew" }, buff = "calm", min = 12, slots = {
+    { id = "fish_stew", fams = { "stew" }, buff = "warm", min = 12, slots = {
         slot("fish", o("fish", "trim")), slot("root", o("root", "chop")), slot("herb", o("herb", "chop")) } },
-    { id = "chicken_soup", fams = { "soup" }, buff = "calm", min = 12, slots = {
+    { id = "chicken_soup", fams = { "soup" }, buff = "recovery", min = 12, slots = {
         slot("poultry", o("poultry", "trim")), slot("root", o("root", "chop")), slot("onion", o("onion", "chop")) } },
     { id = "veg_soup", fams = { "soup" }, buff = "calm", min = 12, slots = {
         slot("root", o("root", "peel")), slot("fruitveg", o("fruitveg", "core")), slot("leafy", o("leafy", "wash")) } },
-    { id = "mushroom_soup", fams = { "soup" }, buff = "calm", min = 12, slots = {
+    { id = "mushroom_soup", fams = { "soup" }, buff = "immune", min = 12, slots = {
         slot("mushroom", o("mushroom", "slice")), slot("onion", o("onion", "chop")), slot("herb", o("herb", "chop")) } },
     { id = "meat_stirfry", fams = { "stirfry" }, buff = "energized", min = 12, slots = {
         slot("protein", o("meat", "slice"), o("poultry", "slice")), slot("fruitveg", o("fruitveg", "slice")), slot("onion", o("onion", "slice")) } },
-    { id = "veg_stirfry", fams = { "stirfry" }, buff = "energized", min = 12, slots = {
+    { id = "veg_stirfry", fams = { "stirfry" }, buff = "fresh", min = 12, slots = {
         slot("leafy", o("leafy", "chop")), slot("mushroom", o("mushroom", "slice")), slot("hot", o("hot", "chop")) } },
-    { id = "roast", fams = { "roast" }, buff = "hearty", min = 12, slots = {
+    { id = "roast", fams = { "roast" }, buff = "blood", min = 12, slots = {
         slot("protein", o("meat", "trim"), o("poultry", "trim")), slot("root", o("root", "peel")), slot("herb", o("herb", "chop")) } },
     { id = "garden_salad", fams = { "salad" }, buff = "fresh", min = 12, slots = {
         slot("leafy", o("leafy", "wash")), slot("fruitveg", o("fruitveg", "slice")), slot("onion", o("onion", "slice")) } },
-    { id = "fruit_salad", fams = { "fruitsalad" }, buff = "fresh", min = 12, slots = {
+    { id = "fruit_salad", fams = { "fruitsalad" }, buff = "cool", min = 12, slots = {
         slot("treefruit", o("treefruit", "core")), slot("berry", o("berry", "wash")), slot("citrus", o("citrus", "peel")) } },
     { id = "club_sandwich", fams = { "sandwich" }, buff = "energized", min = 12, slots = {
         slot("bread", o("bread", "slice")), slot("protein", o("poultry", "slice"), o("cured", "slice")), slot("leafy", o("leafy", "wash")) } },
     { id = "burger", fams = { "burger" }, buff = "hearty", min = 15, slots = {
         slot("patty", o("minced", false), o("meat", "pound")), slot("leafy", o("leafy", "wash")), slot("tomato", o("tomato", "slice")),
         slot("cheese", o("cheese", "slice")) } },
-    { id = "tomato_pasta", fams = { "pasta" }, buff = "energized", min = 12, slots = {
+    { id = "tomato_pasta", fams = { "pasta" }, buff = "calm", min = 12, slots = {
         slot("tomato", o("tomato", "core")), slot("onion", o("onion", "chop")), slot("herb", o("herb", "chop")) } },
     { id = "fried_rice", fams = { "rice" }, buff = "energized", min = 12, slots = {
         slot("egg", o("egg", "crack")), slot("onion", o("onion", "chop")), slot("fruitveg", o("fruitveg", "slice")) } },
-    { id = "cheese_omelette", fams = { "omelette" }, buff = "energized", min = 12, slots = {
+    { id = "cheese_omelette", fams = { "omelette" }, buff = "hearty", min = 12, slots = {
         slot("cheese", o("cheese", "grate")), slot("filling", o("mushroom", "slice"), o("fruitveg", "slice")), slot("herb", o("herb", "chop")) } },
-    { id = "pizza", fams = { "pizza" }, buff = "hearty", min = 12, slots = {
+    { id = "pizza", fams = { "pizza" }, buff = "comfort", min = 12, slots = {
         slot("cheese", o("cheese", "grate")), slot("tomato", o("tomato", "slice")), slot("cured", o("cured", "slice")) } },
     { id = "meat_pie", fams = { "pie" }, buff = "hearty", min = 12, slots = {
         slot("protein", o("meat", "trim"), o("poultry", "trim")), slot("root", o("root", "chop")), slot("onion", o("onion", "chop")) } },
-    { id = "fruit_pie", fams = { "sweetpie" }, buff = "comfort", min = 8, slots = {
+    { id = "fruit_pie", fams = { "sweetpie" }, buff = "sleep", min = 8, slots = {
         slot("treefruit", o("treefruit", "core")), slot("berry", o("berry", "wash")) } },
     { id = "fruit_cake", fams = { "cake" }, buff = "comfort", min = 8, slots = {
         slot("treefruit", o("treefruit", "slice")), slot("berry", o("berry", "wash")) } },
     { id = "banana_pancakes", fams = { "pancakes" }, buff = "comfort", min = 8, slots = {
         slot("banana", o("banana", "mash")), slot("berry", o("berry", "wash")) } },
-    { id = "fruit_oatmeal", fams = { "oatmeal" }, buff = "energized", min = 8, slots = {
+    { id = "fruit_oatmeal", fams = { "oatmeal" }, buff = "settled", min = 8, slots = {
         slot("fruit", o("treefruit", "slice"), o("banana", "slice")), slot("berry", o("berry", "wash")) } },
-    { id = "herbal_tea", fams = { "drink" }, buff = "calm", min = 8, slots = {
+    { id = "herbal_tea", fams = { "drink" }, buff = "painless", min = 8, slots = {
         slot("herb", o("herb", "grind")), slot("citrus", o("citrus", "zest")) } },
-    { id = "taco", fams = { "taco", "burrito" }, buff = "hearty", min = 12, slots = {
+    { id = "taco", fams = { "taco", "burrito" }, buff = "warm", min = 12, slots = {
         slot("meat", o("meat", "mince"), o("minced", false)), slot("bean", o("bean", "mash")), slot("hot", o("hot", "chop")) } },
 }
 Q.BY_ID = {}

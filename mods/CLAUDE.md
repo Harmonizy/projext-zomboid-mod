@@ -972,6 +972,60 @@
     tier names IGUI_GTPP_Tier_Low/Mid/High. Mock tests: scratchpad
     test_cook111.py (scores, recipe, buffs) and test_tabs111.py (renders
     every page, hovers and clicks every area, checks getText arguments).
+- GTP 1.11.1 extra buffs (owner 2026-11-29: "not interesting -- more, in
+  value and kinds", then "no locked values, leave endurance and panic
+  alone"): K.EXTRA in POINTS out of 100 per real minute, K.STAT_SCALE turns
+  them into the stat's scale (fatigue / stress / food sickness are 0-1 in
+  B42; pain / discomfort / wetness / intoxication / unhappiness / boredom
+  0-100). hearty pain -3 fatigue -1.5 stress -2; energized fatigue -4
+  boredom -3; comfort unhappiness -6 boredom -6; calm stress -6 unhappiness
+  -2; fresh discomfort -5 wetness -5 unhappiness -2; NEW warm (TEMPERATURE
+  +0.1 C a minute while below 37, never past it), painless (pain -8),
+  settled (food sickness -4, intoxication -4). No endurance, no panic, no
+  held values. Recipes re-mapped (warm: fish stew, mushroom soup, taco;
+  painless: herbal tea; settled: chicken soup, fruit oatmeal; comfort:
+  tomato pasta, pizza + the sweets; hearty: omelette too). 1 real minute =
+  1440 / day length in real minutes game minutes (owner's 1-hour day: 24).
+  Not checked in game: whether vanilla's own pain (from wounds) /
+  thermoregulation or EHR's temperature / sickness targets put PAIN /
+  TEMPERATURE / FOOD_SICKNESS back within the same minute.
+- GTP 1.11.2 (owner 2026-11-29: "one moodle for every dish buff -- what it
+  does, its level, minutes left"; "5 more buffs"; "work with our HTS, never
+  against it"):
+  - Record: { tier, level, untilMs, fullMs, hs, xs = { [kind] = { rec, tier,
+    untilMs, fullMs } } } -- several extras at once, one per kind, each its
+    own clock (same kind again = lengthen, capped at its full time). b.x
+    (1.11.0/1) and kind-only (pre-1.11) records are upgraded by upgrade().
+    Notices carry the whole state: { tier, mainLeft, xs = {[kind] = {tier,
+    rec, left}}, gain }.
+  - ONE moodle DishBuff (CookVanillaHooks): title IGUI_GTPP_MoodleTitle0 /
+    MoodleTitleN (%1 extras), lines IGUI_GTPP_MoodleMain (%1 level, %2 time)
+    and IGUI_GTPP_MoodleExtra (%1 name, %2 level, %3 time) + the BuffDesc;
+    value by the highest level on. GTPNeedsHeld is no longer made
+    (IGUI_GTPP_HeldTitle / HeldDesc unused).
+  - New kinds (13 now): immune, blood, recovery (How to Survive only, K.HTS_ONLY),
+    cool (temperature -0.1 C a minute while above 37), sleep (fatigue -6 while
+    asleep). settled also gets gut-illness relief. Recipes: immune mushroom
+    soup, blood roast, recovery chicken soup, cool fruit salad, sleep fruit pie.
+  - HTS bridge HARMONIE_CookHTS.lua (authority side only, every hook checks EHR):
+    - warm / cool: wrap EHR.BodyTemp.ApplyWarmingPackEffect, step inside EHR's
+      own temperature step, NEVER take the warming-pack slot; a real pack
+      (active / applied) wins; while EHR's temperature is on, the vanilla
+      stat is left alone (K.htsOwnsTemperature).
+    - immune: wrap EHR.Disease.TryContract, chance x (1 - 0.5 x strength);
+      sure infections (full exposure) untouched.
+    - blood: EHR.Blood.ModifyBloodVolume +15 mL a real minute below max,
+      HMHealthLog.bloodWhy "GTP dish buff".
+    - recovery (all, 0.3) / settled (gut, 0.4): EHR's symptom relief --
+      severity = min(medicine, ours), until = max, key only when empty, so
+      a medicine still wins with its own stronger relief.
+    - thirst: the main buff does not hold thirst while blood < EHR's
+      "moderate" line (K.htsNeedsThirst).
+    - one log line a game hour with what the bridge did.
+  - Mock tests: scratchpad test_cook112.py (xs, concurrent extras, cool,
+    sleep), test_hts112.py (mock EHR: blood, thirst, relief + medicine,
+    immune, temperature hook + pack + fallback), test_moodle112.py (EN / TH
+    moodle text, every key, no bare %).
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).

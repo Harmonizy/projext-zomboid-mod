@@ -210,52 +210,46 @@ local function onInventoryMenu(playerNum, context, items)
 end
 
 -- ------------------------------------------------------------ #23 buff moodle
+-- GTP 1.11.2 (owner 2026-11-29: "the buffs should be together in ONE
+-- moodle that says what each food buff on me does, its level and the
+-- minutes left"): DishBuff shows the main buff (no hunger / thirst) and every
+-- extra buff, one block each; its level is the highest level on. The
+-- second moodle GTPNeedsHeld (1.10.3) is no longer made.
 local MOODLE = "DishBuff"
--- GTP 1.10.3 (owner 2026-11-29): a second moodle while a dish buff holds
--- hunger and thirst (K.lockNeeds) -- good level 1, real time left
-local MOODLE_HELD = "GTPNeedsHeld"
 local moodleReady = false
 local function setupMoodle()
     if moodleReady or not MF or not MF.createMoodle then return end
     MF.createMoodle(MOODLE)
-    MF.createMoodle(MOODLE_HELD)
     moodleReady = true
-    log("moodles made: %s, %s", MOODLE, MOODLE_HELD)
+    log("moodle made: %s (main + every extra dish buff)", MOODLE)
 end
--- GTP 1.11.0: real MINUTES left (K.myBuffNow mainLeft / extraLeft)
 local function realLeftText(mins)
     if K.minutesText then return K.minutesText(mins) end
     local m = math.max(0, math.floor((tonumber(mins) or 0) + 0.5))
     if m >= 60 then return T("IGUI_GTPP_TimeHM", tostring(math.floor(m / 60)), tostring(m % 60)) end
     return T("IGUI_GTPP_TimeM", tostring(m))
 end
--- the value per buff level (0.5 = neutral = hidden)
+local function tierName(t) return K.tierName and K.tierName(t) or tostring(t) end
+-- the value per level (0.5 = neutral = hidden)
 local LEVEL_VALUE = { 0.65, 0.75, 0.85 }
 local thresholdsSet = setmetatable({}, { __mode = "k" })
-local heldShown = setmetatable({}, { __mode = "k" })
-local function updateHeld(player, b)
-    local m = MF.getMoodle(MOODLE_HELD, player:getPlayerNum())
-    if not m then return end
-    if not thresholdsSet[m] then
-        -- good level 1 only (0.6); bad side and levels 2-4 never
-        pcall(m.setThresholds, m, -1, -1, -1, -1, 0.6, 2.0, 2.0, 2.0)
-        thresholdsSet[m] = true
+local lastSig = setmetatable({}, { __mode = "k" })
+-- the moodle's words for what is on now
+function K.buffMoodleText(b)
+    local lines, top = {}, 0
+    if (tonumber(b.mainLeft) or 0) > 0 then
+        top = math.max(top, tonumber(b.tier) or 1)
+        lines[#lines + 1] = T("IGUI_GTPP_MoodleMain", tierName(b.tier), realLeftText(b.mainLeft))
     end
-    if b and (tonumber(b.mainLeft) or 0) <= 0 then b = nil end
-    if b then
-        local left = realLeftText(b.mainLeft)
-        if m.setTitle then pcall(m.setTitle, m, 1, 1, T("IGUI_GTPP_HeldTitle")) end
-        if m.setDescription then pcall(m.setDescription, m, 1, 1, T("IGUI_GTPP_HeldDesc", left, K.tierName and K.tierName(b.tier) or tostring(b.tier))) end
-        if not heldShown[m] then heldShown[m] = true; log("hunger / thirst held moodle shown (%s left)", left) end
-    elseif heldShown[m] then
-        heldShown[m] = nil
-        log("hunger / thirst held moodle hidden (buff over)")
+    for _, x in ipairs(b.xs or {}) do
+        top = math.max(top, tonumber(x.tier) or 1)
+        lines[#lines + 1] = T("IGUI_GTPP_MoodleExtra", T("IGUI_GTPC_Buff_" .. tostring(x.kind)), tierName(x.tier), realLeftText(x.left))
+        lines[#lines + 1] = "  " .. (K.buffDesc and K.buffDesc(x.kind) or tostring(x.kind))
     end
-    pcall(m.setValue, m, b and 0.65 or 0.5)
+    return table.concat(lines, "\n"), math.max(1, math.min(3, top))
 end
 local function updateMoodle(player)
     if not moodleReady or not MF.getMoodle then return end
-    pcall(updateHeld, player, K.myBuffNow and K.myBuffNow(player))
     local m = MF.getMoodle(MOODLE, player:getPlayerNum())
     if not m then return end
     if not thresholdsSet[m] then
@@ -263,21 +257,19 @@ local function updateMoodle(player)
         pcall(m.setThresholds, m, -1, -1, -1, -1, 0.6, 0.7, 0.8, 2.0)
         thresholdsSet[m] = true
     end
-    -- GTP 1.11.0: this moodle is the EXTRA buff (a recipe's kind); the
-    -- main one (no hunger / thirst) is GTPNeedsHeld
     local b = K.myBuffNow and K.myBuffNow(player)
-    if b and not b.kind then b = nil end
-    local tier = b and math.max(1, math.min(3, tonumber(b.xTier) or tonumber(b.tier) or 1)) or nil
-    pcall(m.setValue, m, tier and LEVEL_VALUE[tier] or 0.5)
-    if tier then
-        local kindName = T("IGUI_GTPC_Buff_" .. tostring(b.kind))
-        if m.setTitle then pcall(m.setTitle, m, 1, tier, T("IGUI_GTPP_MoodleTitle", kindName, K.tierName and K.tierName(tier) or tostring(tier))) end
-        if m.setDescription then
-            local text = T("IGUI_GTPP_MoodleDesc", T("IGUI_GTPR_" .. tostring(b.rec)), realLeftText(b.extraLeft))
-            if K.buffEffectLine then text = text .. " " .. K.buffEffectLine(b.kind) end
-            pcall(m.setDescription, m, 1, tier, text)
-        end
+    if not b then
+        if lastSig[m] then lastSig[m] = nil; log("dish buff moodle hidden (nothing on)") end
+        pcall(m.setValue, m, 0.5)
+        return
     end
+    local text, top = K.buffMoodleText(b)
+    local n = #(b.xs or {})
+    pcall(m.setValue, m, LEVEL_VALUE[top])
+    if m.setTitle then pcall(m.setTitle, m, 1, top, n > 0 and T("IGUI_GTPP_MoodleTitleN", tostring(n)) or T("IGUI_GTPP_MoodleTitle0")) end
+    if m.setDescription then pcall(m.setDescription, m, 1, top, text) end
+    local sig = tostring(top) .. ":" .. tostring(n) .. ":" .. tostring((tonumber(b.mainLeft) or 0) > 0)
+    if lastSig[m] ~= sig then lastSig[m] = sig; log("dish buff moodle: level %d, main %s, %d extra buff(s)", top, (tonumber(b.mainLeft) or 0) > 0 and "on" or "off", n) end
 end
 
 local lastMoodle = 0

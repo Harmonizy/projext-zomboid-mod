@@ -100,31 +100,43 @@ end
 
 -- ------------------------------------------------------------------ buffs
 -- GTP 1.11.0: two buffs -- MAIN (no hunger / thirst, every dish of level
--- low+) and EXTRA (a recipe's kind) -- each with its own real clock.
+-- low+) and EXTRA (a recipe's kind); 1.11.2: several extras at once, one per
+-- kind, each with its own real clock.
 -- What this client knows (MP: the server's notices; clocks on this machine):
--- { tier, mainUntil, kind, rec, xTier, extraUntil }
+-- { tier, mainUntil, xs = { [kind] = { tier, rec, untilMs } } }
 K.myBuff = nil
 local function nowT()
     local okT, t = pcall(getTimestampMs)
     return okT and tonumber(t) or 0
 end
--- the buffs now: { tier, mainLeft, kind, rec, xTier, extraLeft } (real
--- minutes left; 0 = that one is off), or nil when neither is on
+-- the buffs now: { tier, mainLeft, xs = { { kind, tier, rec, left }, ... }
+-- (K.EXTRA_ORDER order), kind = the first extra's kind } -- real minutes
+-- left; nil when nothing is on
 function K.myBuffNow(player)
+    local out
     if not (isClient and isClient()) then
         local b = player and K.activeBuff and K.activeBuff(player)
         if not b then return nil end
-        local out = { tier = tonumber(b.tier) or 1, mainLeft = K.mainOn(b) and K.mainLeftMin(b) or 0, extraLeft = 0 }
-        if K.extraOn(b) then out.kind, out.rec, out.xTier, out.extraLeft = b.x.kind, b.x.rec, tonumber(b.x.tier) or 1, K.extraLeftMin(b) end
-        return out
+        out = { tier = tonumber(b.tier) or 1, mainLeft = K.mainOn(b) and K.mainLeftMin(b) or 0, xs = {} }
+        local now = nowT()
+        for _, kind in ipairs(K.extrasOn(b)) do
+            local x = b.xs[kind]
+            out.xs[#out.xs + 1] = { kind = kind, tier = tonumber(x.tier) or 1, rec = x.rec, left = math.max(0, ((tonumber(x.untilMs) or 0) - now) / 60000) }
+        end
+    else
+        local b = K.myBuff
+        if not b then return nil end
+        local now = nowT()
+        out = { tier = b.tier or 1, mainLeft = math.max(0, ((tonumber(b.mainUntil) or 0) - now) / 60000), xs = {} }
+        for _, kind in ipairs(K.EXTRA_ORDER or {}) do
+            local x = b.xs and b.xs[kind]
+            local left = x and math.max(0, ((tonumber(x.untilMs) or 0) - now) / 60000) or 0
+            if left > 0 then out.xs[#out.xs + 1] = { kind = kind, tier = x.tier or 1, rec = x.rec, left = left } end
+        end
     end
-    local b = K.myBuff
-    if not b then return nil end
-    local now = nowT()
-    local mLeft = math.max(0, ((tonumber(b.mainUntil) or 0) - now) / 60000)
-    local xLeft = math.max(0, ((tonumber(b.extraUntil) or 0) - now) / 60000)
-    if mLeft <= 0 and xLeft <= 0 then return nil end
-    return { tier = b.tier or 1, mainLeft = mLeft, kind = xLeft > 0 and b.kind or nil, rec = b.rec, xTier = b.xTier, extraLeft = xLeft }
+    if out.mainLeft <= 0 and #out.xs == 0 then return nil end
+    out.kind = out.xs[1] and out.xs[1].kind or nil
+    return out
 end
 -- "1 h 05 min" / "12 min"
 function K.minutesText(mins)
@@ -138,23 +150,25 @@ function K.onBuffNotice(player, args)
     local now = nowT()
     local w = args.what
     if w == "on" or w == "now" then
-        K.myBuff = { tier = tonumber(args.tier) or 1, mainUntil = now + (tonumber(args.mainLeft) or 0) * 60000,
-            kind = args.kind, rec = args.rec, xTier = tonumber(args.xTier), extraUntil = args.kind and (now + (tonumber(args.extraLeft) or 0) * 60000) or 0 }
+        local xs = {}
+        for kind, x in pairs(type(args.xs) == "table" and args.xs or {}) do
+            xs[kind] = { tier = tonumber(x.tier) or 1, rec = x.rec, untilMs = now + (tonumber(x.left) or 0) * 60000 }
+        end
+        K.myBuff = { tier = tonumber(args.tier) or 1, mainUntil = now + (tonumber(args.mainLeft) or 0) * 60000, xs = xs }
     elseif w == "off" or w == "none" then
         K.myBuff = nil
-    elseif w == "mainOff" and K.myBuff then
-        K.myBuff.mainUntil = 0
-    elseif w == "extraOff" and K.myBuff then
-        K.myBuff.extraUntil, K.myBuff.kind = 0, nil
     end
-    log("buff notice: %s (main %.1f min, extra %s %.1f min)", tostring(w), tonumber(args.mainLeft) or 0, tostring(args.kind), tonumber(args.extraLeft) or 0)
+    local n = 0
+    for _ in pairs(type(args.xs) == "table" and args.xs or {}) do n = n + 1 end
+    log("buff notice: %s (main %.1f min, %d extra buff(s)%s)", tostring(w), tonumber(args.mainLeft) or 0, n, args.gain and (", new " .. tostring(args.gain)) or "")
     if w == "on" and player then
         local fn = HaloTextHelper and (HaloTextHelper.addGoodText or HaloTextHelper.addText)
         local tierName = K.tierName and K.tierName(args.tier) or tostring(args.tier)
         if fn then pcall(fn, player, T("IGUI_GTPP_HaloMain", tierName, K.minutesText(args.mainLeft))) end
-        if args.kind then
-            if fn then pcall(fn, player, T("IGUI_GTPP_HaloExtra", T("IGUI_GTPC_Buff_" .. tostring(args.kind)), K.minutesText(args.extraLeft))) end
-            FX.say(player, "Buff_" .. tostring(args.kind))
+        local g = args.gain and type(args.xs) == "table" and args.xs[args.gain]
+        if g then
+            if fn then pcall(fn, player, T("IGUI_GTPP_HaloExtra", T("IGUI_GTPC_Buff_" .. tostring(args.gain)), K.minutesText(g.left))) end
+            FX.say(player, "Buff_" .. tostring(args.gain))
         else
             FX.say(player, "BuffMain")
         end
