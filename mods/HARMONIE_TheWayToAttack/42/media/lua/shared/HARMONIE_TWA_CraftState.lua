@@ -55,15 +55,15 @@ S.WORD_COLOR = {
 S.BAD_BELOW = 2.5 -- round 17 (was 2.0); the sandbox "BadBelow" is used
 S.GOOD_BELOW = 2.9 -- round 17 (was 2.5); the sandbox "GoodBelow" is used
 
--- Grade chances per overall quality (TWA 1.7.2, owner 2026-11-29 -- replaces
+-- Grade chances per overall quality (TWA 1.7.2 / 1.7.3, owner 2026-11-29 -- replaces
 -- round 17's three-grade pools rolled 10 / 30 / 60): percent of S A B C D E F.
--- Sandbox GradeTable<word> may override a row ("10/25/45/5/5/5/5": 7 numbers,
+-- Sandbox GradeTable<word> may override a row ("15/25/50/6/3/1/0": 7 numbers,
 -- weights rolled over their sum); a row that does not read is ignored (logged).
 S.ALL_GRADES = { "S", "A", "B", "C", "D", "E", "F" }
 S.GRADE_TABLE = {
-    Excellent = { 10, 25, 45, 5, 5, 5, 5 },
-    Good      = { 0, 5, 10, 25, 50, 5, 5 },
-    Bad       = { 0, 5, 5, 5, 10, 25, 50 },
+    Excellent = { 15, 25, 50, 6, 3, 1, 0 },
+    Good      = { 1, 3, 15, 25, 50, 6, 0 },
+    Bad       = { 0, 1, 3, 6, 15, 25, 50 },
 }
 
 function S.isWord(w)

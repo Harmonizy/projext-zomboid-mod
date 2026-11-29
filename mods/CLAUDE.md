@@ -676,7 +676,7 @@
   Tetris keeps vanilla carry weight (capacity) -- the cap add-on still
   matters there. Weight reduction / speed / weight / hotbar add-ons do not
   touch the grid (WR changes a calculated grid only by its cached bonus).
-- TWA 1.7.0 - 1.7.2 (owner 2026-11-29):
+- TWA 1.7.0 - 1.7.3 (owner 2026-11-29):
   * RE-GRADE: `shared/HARMONIE_TWA_Regrade.lua` (TWARegrade). Cost by the
     weapon's TIER (1.7.2, replaces 1.7.0's "5 of its bar"), RG.COST_BY_TIER:
     Junk / Common free, Uncommon Elunium 1, Rare Elunium 5, Epic Elunium 10,
@@ -693,9 +693,9 @@
     then TWAGradeReveal finds the weapon by the new md.TWA_CraftToken. Texts
     IGUI_TWA_Regrade_* (tier names stay English, like the tooltip).
   * Grade chances (1.7.2, replaces round 17's 3-grade pools 10 / 30 / 60):
-    S.GRADE_TABLE percent of S A B C D E F per overall quality -- Excellent
-    10 25 45 5 5 5 5, Good 0 5 10 25 50 5 5, Bad 0 5 5 5 10 25 50.
-    Sandbox STRING options GradeTableExcellent / Good / Bad ("10/25/45/...",
+    S.GRADE_TABLE percent of S A B C D E F per overall quality (1.7.3) --
+    Excellent 15 25 50 6 3 1 0, Good 1 3 15 25 50 6 0, Bad 0 1 3 6 15 25 50.
+    Sandbox STRING options GradeTableExcellent / Good / Bad ("15/25/50/...",
     split by / , ; or space -- no comma in the default, the sandbox file may
     split on it), weights over their sum; not 7 numbers -> the built-in row
     (logged). GradeChance1..3 / GradeOutsideChance are gone.
