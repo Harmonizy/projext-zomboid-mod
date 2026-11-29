@@ -318,12 +318,14 @@ function Win:cookTabHeader(tab, x, y, w)
     if buff then
         local parts = {}
         if (buff.mainLeft or 0) > 0 then parts[#parts + 1] = T("IGUI_GTPP_NowMain", K.tierName(buff.tier), K.minutesText(buff.mainLeft)) end
-        if buff.kind and (buff.extraLeft or 0) > 0 then parts[#parts + 1] = T("IGUI_GTPP_NowExtra", T("IGUI_GTPC_Buff_" .. tostring(buff.kind)), K.minutesText(buff.extraLeft)) end
+        for _, x in ipairs(buff.xs or {}) do parts[#parts + 1] = T("IGUI_GTPP_NowExtra", T("IGUI_GTPC_Buff_" .. tostring(x.kind)), K.minutesText(x.left)) end
         local line = table.concat(parts, "   ")
         shadowText(self, fit(line, w, sf), x, y, C.good, 1, sf)
         local mx, my = self:getMouseX(), self:getMouseY()
         if mx >= x and mx < x + math.min(w, tw(sf, line)) and my >= y and my < y + lineH(sf) then
-            self.hoverTip = { text = (buff.kind and K.buffEffectLine(buff.kind) .. "\n" or "") .. T("IGUI_GTPP_MainExplain"), x = x, y = y + lineH(sf) + 2 }
+            -- GTP 1.11.2: the same words as the moodle (every buff on, level, minutes, effect)
+            local tip = K.buffMoodleText and select(1, K.buffMoodleText(buff)) or T("IGUI_GTPP_MainExplain")
+            self.hoverTip = { text = tip, x = x, y = y + lineH(sf) + 2 }
         end
         y = y + lineH(sf) + 4
     end
