@@ -524,7 +524,7 @@
     "UI_EHR_Codex_cadaveric_aspergillosis_Cause": "Fungal spores from decomposing corpses in damp, wet, or cold conditions.",
     "UI_EHR_Codex_cadaveric_aspergillosis_Symptoms": "Fever / Tired, sleepy / Weak, out of breath fast / Health dropping / Cough / Short of breath / Nausea",
     "UI_EHR_Codex_cadaveric_aspergillosis_Prevention": "Wear face protection near damp corpse-filled areas and avoid breathing contaminated air.",
-    "UI_EHR_Codex_cadaveric_aspergillosis_Treatment": "Bronchodilator inhaler and antipyretics for symptoms; antifungal tablets or IV amphotericin to cure.",
+    "UI_EHR_Codex_cadaveric_aspergillosis_Treatment": "Bronchodilator inhaler and antipyretics for symptoms; antifungal tablets or IV amphotericin to cure. After it is cured: 72 game hours without catching it again.",
     "UI_EHR_Codex_tuberculosis_Name": "Tuberculosis",
     "UI_EHR_Codex_tuberculosis_Cause": "Long-term respiratory exposure in contaminated corpse-heavy environments.",
     "UI_EHR_Codex_tuberculosis_Symptoms": "Fever / Tired, sleepy / Weak, out of breath fast / Cough",
@@ -3219,5 +3219,10 @@
     "UI_HomeMedic_Moodle_Decline_Saline": "- Too much saline (%1 percent of your blood): lowers health until %2",
     "UI_HomeMedic_Moodle_Decline_Overdose": "- Medication overdose (%1): holds health at most %2 while it lasts",
     "UI_HomeMedic_Moodle_Decline_FixSaline": "Saline: give no more; a matching blood bag lowers the share, and saline wears off.",
-    "UI_HomeMedic_Moodle_Decline_FixOverdose": "Overdose: take no more of it early; it wears off in a few hours."
+    "UI_HomeMedic_Moodle_Decline_FixOverdose": "Overdose: take no more of it early; it wears off in a few hours.",
+    "UI_HomeMedic_Moodle_Fungal_Title": "Immune: corpse fungus",
+    "UI_HomeMedic_Moodle_Fungal_Now": "About %1 game hours left (about %2 real minutes).",
+    "UI_HomeMedic_Moodle_Fungal_What": "You just got over cadaveric aspergillosis: damp rotting corpses cannot give it to you again for now.",
+    "UI_HomeMedic_Moodle_Fungal_After": "When this ends you can catch it again -- keep away from rotting corpses in wet or cold weather, burn or bury them, wear a mask.",
+    "UI_HomeMedic_Guide_diagnosis_P4": "Caught again = a new bout. A diagnosis counts only for the bout it was made in: if an illness comes back after it was cured, it shows as undiagnosed until you diagnose it again. Cadaveric aspergillosis (fungus from damp rotting corpses) used to come back within minutes when the patient stayed by the corpses -- now anyone who gets over it cannot catch it again for 72 game hours (about 3 real hours at DayLength 3). The green-shield moodle \"Immune: corpse fungus\" shows the time left. After that, keep away from rotting corpses in wet or cold weather, burn or bury them, and wear a mask."
 }

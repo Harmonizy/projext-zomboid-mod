@@ -727,9 +727,9 @@
     "IGUI_GTPP_CraftScore": "Dish score: %1",
     "IGUI_GTPP_MenuPrepare": "Prepare (Garden to Plate)",
     "IGUI_GTPP_MenuRedo": "Wash off and redo (Garden to Plate)",
-    "IGUI_GTPP_MoodleDesc": "A well prepared dish: %1, level %2. About %3 game hours left.",
+    "IGUI_GTPP_MoodleDesc": "A well prepared dish: %1, level %2. About %3 real hours left. Hunger and thirst do not go up meanwhile.",
     "IGUI_GTPG_Other_Prep_Title": "Prepared food and dish scores",
-    "IGUI_GTPG_Other_Prep_Body": "Cooking is the game's own: right-click a pot, pan or bread to add ingredients, or use the crafting window. This mod adds a score. In the Cooking tab (or right-click a food > Prepare) every food can be prepared once with a minigame: Excellent +2, Good +1, Poor -0.5, Missed -1, not prepared 0. A Poor or Missed one can be washed off and done again once. A dish keeps the average score of the foods in it, weighed by how much of each went in; spices, oil and sauces do not count, rotten food counts 0. You see the score on the food's tooltip, in the right-click recipe menu and in the crafting window. Eating a dish scoring 0.5 / 1.0 / 1.5 gives buff level 1 / 2 / 3 (level 3 needs a cook of Cooking 5) of its kind: hearty (stews, pies, bread), energized (stir fries, pasta, rice), comforted (sweets), calm (soups, hot drinks) or refreshed (salads). A dish below 0 makes you unhappier. The buff shows as a moodle. Server admins can change every number in the sandbox.",
+    "IGUI_GTPG_Other_Prep_Body": "Cooking is the game's own: right-click a pot, pan or bread to add ingredients, or use the crafting window. This mod adds a score. In the Cooking tab (or right-click a food > Prepare) every food can be prepared once with a minigame: Excellent +2, Good +1, Poor -0.5, Missed -1, not prepared 0. A Poor or Missed one can be washed off and done again once. A dish keeps the average score of the foods in it, weighed by how much of each went in; spices, oil and sauces do not count, rotten food counts 0. You see the score on the food's tooltip, in the right-click recipe menu and in the crafting window. Eating a dish scoring 0.5 / 1.0 / 1.5 gives buff level 1 / 2 / 3 (level 3 needs a cook of Cooking 5) of its kind: hearty (stews, pies, bread), energized (stir fries, pasta, rice), comforted (sweets), calm (soups, hot drinks) or refreshed (salads). A dish below 0 makes you unhappier. The buff shows as a moodle. Server admins can change every number in the sandbox. While a dish buff lasts, hunger and thirst do not go up (the moodle \"Not hungry or thirsty\" shows the time left). Buff times are REAL hours: (2 + the cook's Cooking level) x 0.5 / 1 / 1.5 (buff level 1 / 2 / 3) x 0.25 -- from 15 minutes (cook level 0, level 1) to 4 h 30 min (cook level 10, level 3).",
     "IGUI_GTP_Test_PrepAll": "Set every unprepared food in my inventory to Excellent",
     "IGUI_GTP_Test_Buff1": "Give me a level 1 dish buff",
     "IGUI_GTP_Test_Buff3": "Give me a level 3 dish buff",
@@ -843,5 +843,11 @@
     "IGUI_HUB_Inv_Sort_unsearched": "%1: search this box first (Inventory Tetris search)",
     "IGUI_HUB_Inv_Sort_nogrid": "%1: open it in the inventory window first",
     "IGUI_HUB_Inv_Sort_notetris": "%1: Inventory Tetris is not on",
-    "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)"
+    "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)",
+    "IGUI_GTPP_BuffNoNeeds": "While it lasts, hunger and thirst do not go up.",
+    "IGUI_GTPP_BuffRealTime": "Buff times are REAL hours: (2 + the cook's Cooking level) x 0.5 / 1 / 1.5 x 0.25 -- 15 minutes to 4.5 hours.",
+    "IGUI_GTPP_HeldTitle": "Not hungry or thirsty",
+    "IGUI_GTPP_HeldDesc": "Your dish buff holds hunger and thirst: they do not go up for %1 more (real time). Eating and drinking still lower them.",
+    "IGUI_GTPP_TimeHM": "%1 h %2 min",
+    "IGUI_GTPP_TimeM": "%1 min"
 }

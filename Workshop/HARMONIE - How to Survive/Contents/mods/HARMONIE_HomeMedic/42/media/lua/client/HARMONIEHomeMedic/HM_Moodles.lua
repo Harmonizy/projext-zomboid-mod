@@ -21,6 +21,10 @@
     HM_Stump      an amputation stump not healed yet (TOC, own data):
         1 healing, 2 dirt >= 30 %, 3 dirt >= 60 %,
         4 a prosthesis worn on it (it can bleed)
+    HM_FungalImmune (HTS 1.3.4, GOOD side, one level): no new cadaveric
+        aspergillosis bout for 72 game h after one ended
+        (EHR_CorpseSickness.hmFungalImmuneUntil, synced with EHR's medical
+        state every ~10 s) -- hours left in game and in real time
     Title + description per level (UI_HomeMedic_Moodle_*): the reading now,
     what this level does, what the next one adds, how to fix it.
     The texts follow the real code (EHR_Blood, HARMONIE_BloodImpact,
@@ -339,13 +343,36 @@ function M.decline(player)
     return level, T("Decline_Title" .. level), table.concat(lines, "\n"), sig .. math.floor(hp)
 end
 
+-- ------------------------------------------------------------ aspergillosis immunity
+-- real minutes per game hour (DayLength): getMinutesPerDay / 24
+local function realMinutesPerGameHour()
+    local ok, v = pcall(function() return getGameTime():getMinutesPerDay() end)
+    v = ok and tonumber(v) or nil
+    return (v and v > 0) and (v / 24) or 2.5
+end
+function M.fungalImmune(player)
+    local md = player:getModData()
+    local data = md and md.EHR_CorpseSickness
+    local untilH = type(data) == "table" and tonumber(data.hmFungalImmuneUntil) or nil
+    if not untilH then return 0 end
+    local now = getGameTime():getWorldAgeHours()
+    local left = untilH - now
+    if left <= 0 then return 0 end
+    local realMin = math.floor(left * realMinutesPerGameHour() + 0.5)
+    local L = { T("Fungal_Now", tostring(math.floor(left + 0.5)), tostring(realMin)), "", T("Fungal_What"), T("Fungal_After") }
+    return 1, T("Fungal_Title"), table.concat(L, "\n"), math.floor(left)
+end
+
 -- ------------------------------------------------------------ framework
 M.DEFS = {
     { name = "HM_BloodLoss", fn = M.blood },
     { name = "HM_Saline", fn = M.saline },
     { name = "HM_Stump", fn = M.stump },
     { name = "HM_Decline", fn = M.decline },
+    { name = "HM_FungalImmune", fn = M.fungalImmune, good = true },
 }
+local GOOD = 1
+local GOOD_VALUE = 0.65   -- good level 1 (threshold 0.6); 0.5 = hidden
 
 local state = setmetatable({}, { __mode = "k" })
 
@@ -354,7 +381,12 @@ local function update(player, def)
     if not ok or not m then return end
     local st = state[m]
     if not st then
-        pcall(function() m:setThresholds(0.05, 0.15, 0.25, 0.35, NO_GOOD, NO_GOOD, NO_GOOD, NO_GOOD) end)
+        if def.good then
+            -- bad side never reached, good level 1 only (0.6), 2-4 never
+            pcall(function() m:setThresholds(-1, -1, -1, -1, 0.6, NO_GOOD, NO_GOOD, NO_GOOD) end)
+        else
+            pcall(function() m:setThresholds(0.05, 0.15, 0.25, 0.35, NO_GOOD, NO_GOOD, NO_GOOD, NO_GOOD) end)
+        end
         st = { level = -1 }
         state[m] = st
     end
@@ -373,14 +405,16 @@ local function update(player, def)
         return
     end
     if st.level ~= level or st.sig ~= sig then
+        local side = def.good and GOOD or BAD
         pcall(function()
-            m:setTitle(BAD, level, title)
-            m:setDescription(BAD, level, desc)
+            m:setTitle(side, level, title)
+            m:setDescription(side, level, desc)
         end)
         if st.level ~= level then log("%s: %s level %d (%s)", tostring(player:getUsername()), def.name, level, tostring(sig)) end
         st.level, st.sig = level, sig
     end
-    pcall(function() m:setValue(LEVEL_VALUE[level]) end)
+    local value = def.good and GOOD_VALUE or LEVEL_VALUE[level]
+    pcall(function() m:setValue(value) end)
 end
 
 function M.updatePlayer(player)

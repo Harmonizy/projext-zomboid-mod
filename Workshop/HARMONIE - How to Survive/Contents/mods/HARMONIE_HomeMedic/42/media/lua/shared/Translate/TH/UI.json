@@ -524,7 +524,7 @@
     "UI_EHR_Codex_cadaveric_aspergillosis_Cause": "สปอร์เชื้อราจากศพที่เน่าเปื่อยในสภาพชื้น เปียก หรือเย็น",
     "UI_EHR_Codex_cadaveric_aspergillosis_Symptoms": "ไข้ (Fever) / อ่อนเพลีย ง่วงซึม / อ่อนแรง เหนื่อยง่าย / สุขภาพทรุดลง / ไอ / หายใจลำบาก (Dyspnea) / คลื่นไส้",
     "UI_EHR_Codex_cadaveric_aspergillosis_Prevention": "สวมอุปกรณ์ป้องกันใบหน้าเมื่ออยู่ใกล้พื้นที่มีศพชื้นแฉะ และหลีกเลี่ยงการหายใจเอาอากาศปนเปื้อนเข้าไป",
-    "UI_EHR_Codex_cadaveric_aspergillosis_Treatment": "Bronchodilator Inhaler (ยาพ่นขยายหลอดลม) และยาลดไข้ช่วยบรรเทาอาการ Antifungal Tablets (ยาเม็ดต้านเชื้อรา) หรือ IV Amphotericin B (แอมโฟเทอริซินบีทางหลอดเลือด) ใช้รักษาให้หาย",
+    "UI_EHR_Codex_cadaveric_aspergillosis_Treatment": "Bronchodilator Inhaler (ยาพ่นขยายหลอดลม) และยาลดไข้ช่วยบรรเทาอาการ Antifungal Tablets (ยาเม็ดต้านเชื้อรา) หรือ IV Amphotericin B (แอมโฟเทอริซินบีทางหลอดเลือด) ใช้รักษาให้หาย หายแล้วจะไม่ติดซ้ำ 72 ชั่วโมงในเกม",
     "UI_EHR_Codex_tuberculosis_Name": "Tuberculosis (วัณโรค)",
     "UI_EHR_Codex_tuberculosis_Cause": "การสัมผัสทางเดินหายใจในพื้นที่ปนเปื้อนที่มีศพจำนวนมากเป็นเวลานาน",
     "UI_EHR_Codex_tuberculosis_Symptoms": "ไข้ (Fever) / อ่อนเพลีย ง่วงซึม / อ่อนแรง เหนื่อยง่าย / ไอ",
@@ -3219,5 +3219,10 @@
     "UI_HomeMedic_Moodle_Decline_Saline": "- น้ำเกลือเกิน (%1 เปอร์เซ็นต์ของเลือด): ลด HP ลงจนกว่าจะเหลือ %2",
     "UI_HomeMedic_Moodle_Decline_Overdose": "- ยาเกินขนาด (%1): กด HP ไว้ไม่เกิน %2 ระหว่างที่ฤทธิ์ยังอยู่",
     "UI_HomeMedic_Moodle_Decline_FixSaline": "น้ำเกลือ: หยุดให้ ให้ถุงเลือดกรุ๊ปที่เข้ากันเพื่อลดสัดส่วน และน้ำเกลือจะค่อยๆ หมดไปเอง",
-    "UI_HomeMedic_Moodle_Decline_FixOverdose": "ยาเกินขนาด: อย่ากินยานั้นก่อนเวลาอีก ฤทธิ์จะหมดไปเองในไม่กี่ชั่วโมง"
+    "UI_HomeMedic_Moodle_Decline_FixOverdose": "ยาเกินขนาด: อย่ากินยานั้นก่อนเวลาอีก ฤทธิ์จะหมดไปเองในไม่กี่ชั่วโมง",
+    "UI_HomeMedic_Moodle_Fungal_Title": "มีภูมิ: เชื้อราจากศพ",
+    "UI_HomeMedic_Moodle_Fungal_Now": "เหลืออีกประมาณ %1 ชั่วโมงในเกม (ประมาณ %2 นาทีจริง)",
+    "UI_HomeMedic_Moodle_Fungal_What": "เพิ่งหายจาก Cadaveric Aspergillosis ช่วงนี้ศพเน่าในที่ชื้นจะทำให้ติดซ้ำไม่ได้",
+    "UI_HomeMedic_Moodle_Fungal_After": "หมดเวลานี้แล้วติดได้อีก อยู่ห่างศพเน่าตอนอากาศชื้นหรือเย็น เผาหรือฝังศพ และใส่หน้ากาก",
+    "UI_HomeMedic_Guide_diagnosis_P4": "ติดซ้ำ = ป่วยรอบใหม่ ผลวินิจฉัยใช้ได้เฉพาะรอบที่วินิจฉัย ถ้าโรคหายแล้วกลับมาติดใหม่ จะขึ้นว่ายังไม่ได้วินิจฉัยจนกว่าจะวินิจฉัยอีกครั้ง Cadaveric Aspergillosis (เชื้อราจากศพเน่าในที่ชื้น) เคยกลับมาติดภายในไม่กี่นาทีถ้าผู้ป่วยยังอยู่ใกล้ศพ ตอนนี้ใครหายจากโรคนี้จะติดซ้ำไม่ได้ 72 ชั่วโมงในเกม (ประมาณ 3 ชั่วโมงจริงที่ DayLength 3) ดูเวลาที่เหลือได้จาก moodle โล่สีเขียว \"มีภูมิ: เชื้อราจากศพ\" หมดเวลาแล้วให้อยู่ห่างศพเน่าตอนอากาศชื้นหรือเย็น เผาหรือฝังศพ และใส่หน้ากาก"
 }

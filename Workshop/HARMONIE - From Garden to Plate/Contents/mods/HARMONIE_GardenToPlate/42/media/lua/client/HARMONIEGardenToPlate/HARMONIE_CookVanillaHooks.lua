@@ -209,17 +209,48 @@ end
 
 -- ------------------------------------------------------------ #23 buff moodle
 local MOODLE = "DishBuff"
+-- GTP 1.10.3 (owner 2026-11-29): a second moodle while a dish buff holds
+-- hunger and thirst (K.lockNeeds) -- good level 1, real time left
+local MOODLE_HELD = "GTPNeedsHeld"
 local moodleReady = false
 local function setupMoodle()
     if moodleReady or not MF or not MF.createMoodle then return end
     MF.createMoodle(MOODLE)
+    MF.createMoodle(MOODLE_HELD)
     moodleReady = true
+    log("moodles made: %s, %s", MOODLE, MOODLE_HELD)
+end
+local function realLeftText(hours)
+    local mins = math.max(0, math.floor((tonumber(hours) or 0) * 60 + 0.5))
+    if mins >= 60 then return T("IGUI_GTPP_TimeHM", tostring(math.floor(mins / 60)), tostring(mins % 60)) end
+    return T("IGUI_GTPP_TimeM", tostring(mins))
 end
 -- the value per buff level (0.5 = neutral = hidden)
 local LEVEL_VALUE = { 0.65, 0.75, 0.85 }
 local thresholdsSet = setmetatable({}, { __mode = "k" })
+local heldShown = setmetatable({}, { __mode = "k" })
+local function updateHeld(player, b)
+    local m = MF.getMoodle(MOODLE_HELD, player:getPlayerNum())
+    if not m then return end
+    if not thresholdsSet[m] then
+        -- good level 1 only (0.6); bad side and levels 2-4 never
+        pcall(m.setThresholds, m, -1, -1, -1, -1, 0.6, 2.0, 2.0, 2.0)
+        thresholdsSet[m] = true
+    end
+    if b then
+        local left = realLeftText(b.hoursLeft)
+        if m.setTitle then pcall(m.setTitle, m, 1, 1, T("IGUI_GTPP_HeldTitle")) end
+        if m.setDescription then pcall(m.setDescription, m, 1, 1, T("IGUI_GTPP_HeldDesc", left)) end
+        if not heldShown[m] then heldShown[m] = true; log("hunger / thirst held moodle shown (%s left)", left) end
+    elseif heldShown[m] then
+        heldShown[m] = nil
+        log("hunger / thirst held moodle hidden (buff over)")
+    end
+    pcall(m.setValue, m, b and 0.65 or 0.5)
+end
 local function updateMoodle(player)
     if not moodleReady or not MF.getMoodle then return end
+    pcall(updateHeld, player, K.myBuffNow and K.myBuffNow(player))
     local m = MF.getMoodle(MOODLE, player:getPlayerNum())
     if not m then return end
     if not thresholdsSet[m] then
