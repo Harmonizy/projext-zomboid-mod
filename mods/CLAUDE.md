@@ -972,6 +972,23 @@
     tier names IGUI_GTPP_Tier_Low/Mid/High. Mock tests: scratchpad
     test_cook111.py (scores, recipe, buffs) and test_tabs111.py (renders
     every page, hovers and clicks every area, checks getText arguments).
+- GTP 1.11.1 extra buffs (owner 2026-11-29: "not interesting -- more, in
+  value and kinds", then "no locked values, leave endurance and panic
+  alone"): K.EXTRA in POINTS out of 100 per real minute, K.STAT_SCALE turns
+  them into the stat's scale (fatigue / stress / food sickness are 0-1 in
+  B42; pain / discomfort / wetness / intoxication / unhappiness / boredom
+  0-100). hearty pain -3 fatigue -1.5 stress -2; energized fatigue -4
+  boredom -3; comfort unhappiness -6 boredom -6; calm stress -6 unhappiness
+  -2; fresh discomfort -5 wetness -5 unhappiness -2; NEW warm (TEMPERATURE
+  +0.1 C a minute while below 37, never past it), painless (pain -8),
+  settled (food sickness -4, intoxication -4). No endurance, no panic, no
+  held values. Recipes re-mapped (warm: fish stew, mushroom soup, taco;
+  painless: herbal tea; settled: chicken soup, fruit oatmeal; comfort:
+  tomato pasta, pizza + the sweets; hearty: omelette too). 1 real minute =
+  1440 / day length in real minutes game minutes (owner's 1-hour day: 24).
+  Not checked in game: whether vanilla's own pain (from wounds) /
+  thermoregulation or EHR's temperature / sickness targets put PAIN /
+  TEMPERATURE / FOOD_SICKNESS back within the same minute.
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).

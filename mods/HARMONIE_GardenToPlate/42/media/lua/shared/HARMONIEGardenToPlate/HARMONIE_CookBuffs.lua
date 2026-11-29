@@ -40,17 +40,27 @@ local Q = HARMONIE_GTP.Recipes
 local log = function(fmt, ...) if HARMONIE_GTP.Log then HARMONIE_GTP.Log("CookBuff", fmt, ...) end end
 local logOnce = function(key, fmt, ...) if HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("CookBuff:" .. key, "CookBuff", fmt, ...) end end
 
--- per REAL minute (GTP 1.11.0, owner's plan C5); stat scales: Endurance /
--- Fatigue / Stress 0-1, Unhappiness / Boredom / Panic 0-100
+-- per REAL minute, in points out of 100 (GTP 1.11.1, owner 2026-11-29:
+-- "the extra buffs are not interesting -- more, in value and in kinds; no
+-- locked values; leave endurance and panic alone"). K.STAT_SCALE turns
+-- points into the stat's own scale (B42: fatigue / stress / food sickness
+-- 0-1; unhappiness / boredom / pain / discomfort / wetness / intoxication
+-- 0-100). TEMPERATURE is degrees C: { "TEMPERATURE", step, toward } warms
+-- a body cooler than `toward` by `step` a minute, never past it.
 K.EXTRA = {
-    hearty    = { { "FATIGUE", -0.005 }, { "ENDURANCE", 0.01 } },
-    energized = { { "ENDURANCE", 0.03 } },
-    comfort   = { { "UNHAPPINESS", -2 }, { "BOREDOM", -2 } },
-    calm      = { { "STRESS", -0.02 }, { "PANIC", -5 } },
-    fresh     = { { "ENDURANCE", 0.015 }, { "UNHAPPINESS", -1 }, { "BOREDOM", -1 } },
+    hearty    = { { "PAIN", -3 }, { "FATIGUE", -1.5 }, { "STRESS", -2 } },
+    energized = { { "FATIGUE", -4 }, { "BOREDOM", -3 } },
+    comfort   = { { "UNHAPPINESS", -6 }, { "BOREDOM", -6 } },
+    calm      = { { "STRESS", -6 }, { "UNHAPPINESS", -2 } },
+    fresh     = { { "DISCOMFORT", -5 }, { "WETNESS", -5 }, { "UNHAPPINESS", -2 } },
+    warm      = { { "TEMPERATURE", 0.1, 37.0 } },
+    painless  = { { "PAIN", -8 } },
+    settled   = { { "FOOD_SICKNESS", -4 }, { "INTOXICATION", -4 } },
 }
+K.STAT_SCALE = { FATIGUE = 0.01, STRESS = 0.01, FOOD_SICKNESS = 0.01 }
+K.STAT_MAX = { FATIGUE = 1, STRESS = 1, FOOD_SICKNESS = 1 }   -- else 100
 K.BUFFS = K.EXTRA   -- old name
-K.EXTRA_ORDER = { "hearty", "energized", "comfort", "calm", "fresh" }
+K.EXTRA_ORDER = { "hearty", "energized", "comfort", "calm", "fresh", "warm", "painless", "settled" }
 K.BUFF_NET = "HARMONIE_GTP_CookBuff"
 K.TIER_KEY = { "Low", "Mid", "High" }
 K.MS_PER_MIN = 60000
@@ -328,9 +338,16 @@ local function applyExtra(player, b, mins)
         local stat = CharacterStat and CharacterStat[e[1]]
         if stat then
             local ok, err = pcall(function()
-                local v = stats:get(stat)
-                local hi = (e[1] == "UNHAPPINESS" or e[1] == "BOREDOM" or e[1] == "PANIC") and 100 or 1
-                local nv = math.max(0, math.min(hi, v + e[2] * st * mins))
+                local v = tonumber(stats:get(stat)) or 0
+                local nv
+                if e[1] == "TEMPERATURE" then
+                    -- only a body cooler than e[3], never past it
+                    if v >= e[3] then return end
+                    nv = math.min(e[3], v + e[2] * st * mins)
+                else
+                    local hi = K.STAT_MAX[e[1]] or 100
+                    nv = math.max(0, math.min(hi, v + e[2] * (K.STAT_SCALE[e[1]] or 1) * st * mins))
+                end
                 if nv ~= v then stats:set(stat, nv) end
             end)
             if not ok and not statWarned[e[1]] then statWarned[e[1]] = true; log("extra buff %s: could not change %s (%s)", b.x.kind, e[1], tostring(err)) end
