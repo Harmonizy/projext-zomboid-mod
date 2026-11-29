@@ -130,11 +130,11 @@ local function buildPrepLines(item)
         if Kc and Kc.dishTier then tier, held = Kc.dishTier(d, item) end
         local lines = { { text = txt("IGUI_GTPP_TipDish"), r = 1, g = 1, b = 1 } }
         lines[#lines + 1] = { text = txt("IGUI_GTPP_TipScore", string.format("%.2f", avg), tostring(tonumber(d.n) or 0)), r = 0.85, g = 0.9, b = 0.85 }
-        -- GTP 1.7.0 (#38): many kinds of food in one dish
-        if (tonumber(d.bonus) or 0) > 0 then
-            local nk = 0
-            for _ in pairs(type(d.kinds) == "table" and d.kinds or {}) do nk = nk + 1 end
-            lines[#lines + 1] = { text = txt("IGUI_GTPP_TipVariety", string.format("%+.2f", d.bonus), tostring(nk)), r = 0.62, g = 0.86, b = 1.0 }
+        -- GTP 1.11.0: the recipe it follows (+ bonus), or none
+        if d.rec then
+            lines[#lines + 1] = { text = txt("IGUI_GTPP_TipRecipe", txt("IGUI_GTPR_" .. tostring(d.rec)), string.format("%+.1f", tonumber(d.bonus) or 0)), r = 0.62, g = 0.86, b = 1.0 }
+        else
+            lines[#lines + 1] = { text = txt("IGUI_GTPP_TipNoRecipe"), r = 0.7, g = 0.75, b = 0.7 }
         end
         -- GTP 1.8.0: who cooked it, and whether the cook left a note
         if d.chef then
@@ -153,13 +153,20 @@ local function buildPrepLines(item)
         elseif tier == 0 then
             lines[#lines + 1] = { text = held == "rotten" and txt("IGUI_GTPP_TipRotten") or txt("IGUI_GTPP_TipNoBuff", string.format("%.1f", R.tierCut(1))), r = 0.7, g = 0.75, b = 0.7 }
         else
-            local kind = HARMONIE_GTP.Cook and HARMONIE_GTP.Cook.buffKindOf and HARMONIE_GTP.Cook.buffKindOf(item, d.fam) or "hearty"
-            lines[#lines + 1] = { text = txt("IGUI_GTPP_TipBuff", txt("IGUI_GTPC_Buff_" .. kind), tostring(tier)), r = 0.45, g = 0.92, b = 0.48 }
-            if HARMONIE_GTP.Cook and HARMONIE_GTP.Cook.buffEffectLine then
-                lines[#lines + 1] = { text = HARMONIE_GTP.Cook.buffEffectLine(kind, tier), r = 0.7, g = 0.9, b = 0.72 }
-            end
-            if held == "level" then
-                lines[#lines + 1] = { text = txt("IGUI_GTPP_TipTier3Level", tostring(R.tier3Level())), r = 1.0, g = 0.82, b = 0.32 }
+            -- GTP 1.11.0: the main buff (no hunger / thirst) and, with a
+            -- recipe, its extra buff -- each with its real minutes
+            local Kc2 = HARMONIE_GTP.Cook
+            local tierName = Kc2 and Kc2.tierName and Kc2.tierName(tier) or tostring(tier)
+            local mm = Kc2 and Kc2.mainMinutes and Kc2.mainMinutes(d.lvl, tier) or 0
+            lines[#lines + 1] = { text = txt("IGUI_GTPP_TipMain", tierName, (Kc2 and Kc2.minutesText) and Kc2.minutesText(mm) or tostring(mm)), r = 0.45, g = 0.92, b = 0.48 }
+            local Q = HARMONIE_GTP.Recipes
+            local r = d.rec and Q and Q.BY_ID[tostring(d.rec)]
+            if r then
+                local xm = Kc2 and Kc2.extraMinutes and Kc2.extraMinutes(r.id, tier) or 0
+                lines[#lines + 1] = { text = txt("IGUI_GTPP_TipExtra", txt("IGUI_GTPC_Buff_" .. r.buff), (Kc2 and Kc2.minutesText) and Kc2.minutesText(xm) or tostring(xm)), r = 0.45, g = 0.92, b = 0.48 }
+                if Kc2 and Kc2.buffEffectLine then
+                    lines[#lines + 1] = { text = Kc2.buffEffectLine(r.buff), r = 0.7, g = 0.9, b = 0.72 }
+                end
             end
         end
         return lines

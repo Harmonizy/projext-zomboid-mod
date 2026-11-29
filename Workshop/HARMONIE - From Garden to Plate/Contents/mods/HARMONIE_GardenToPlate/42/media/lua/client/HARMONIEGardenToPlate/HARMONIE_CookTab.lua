@@ -34,8 +34,8 @@ local T, shadowText, fit, inside, clickable, lineH, fh, tw, texture =
 local log = function(fmt, ...) R.log(fmt, ...) end
 
 -- GTP 1.8.1: practice has its own page (owner: a Practice button on every
--- minigame row looked like the button that does it)
-H.COOK_PAGES = { "prep", "evo", "craft", "practice" }
+-- minigame row looked like the button that does it); GTP 1.11.0: pages per
+-- tab (H.TAB_PAGES below)
 H.PREP_WATCHDOG_MS = 10000
 
 -- GTP 1.4.0 (#15): this player's minigame record, kept on this computer
@@ -99,7 +99,8 @@ end
 local function scoreCol(s)
     local C = H.C
     s = tonumber(s) or 0
-    if s >= 1.5 then return C.good elseif s >= 0.5 then return C.accent elseif s < 0 then return C.bad end
+    -- GTP 1.11.0: high / mid at 2+, low at 1+
+    if s >= R.tierCut(2) then return C.good elseif s >= R.tierCut(1) then return C.accent elseif s < 0 then return C.bad end
     return C.textDim
 end
 
@@ -117,6 +118,7 @@ function Win:cookChips(items, x, y, wMax)
         self:drawRect(r.x, r.y, r.w, r.h, it.on and 0.95 or (over and 0.8 or 0.6), C.accentDark[1], C.accentDark[2], C.accentDark[3])
         self:drawRectBorder(r.x, r.y, r.w, r.h, it.on and 1 or 0.5, C.border[1], C.border[2], C.border[3])
         shadowText(self, it.label, r.x + 9, r.y + 3, it.on and C.text or C.textDim, 1, sf)
+        if over and it.tip and it.tip ~= "" then self.hoverTip = { text = it.tip, x = r.x, y = r.y + r.h + 2 } end
         r.action = it.action
         clickable(self, r)
         cx = cx + cw + 6
@@ -124,7 +126,7 @@ function Win:cookChips(items, x, y, wMax)
     return cy + lh + 6 - y
 end
 
-function Win:cookButton(x, y, label, enabled, action, wide)
+function Win:cookButton(x, y, label, enabled, action, wide, tip)
     local C = H.C
     local sf = H.small()
     local r = { x = x, y = y, w = wide or (tw(sf, label) + 30), h = lineH(sf) + 12 }
@@ -132,6 +134,7 @@ function Win:cookButton(x, y, label, enabled, action, wide)
     self:drawRect(r.x, r.y, r.w, r.h, enabled and (over and 1 or 0.9) or 0.4, C.accentDark[1], C.accentDark[2], C.accentDark[3])
     self:drawRectBorder(r.x, r.y, r.w, r.h, enabled and 1 or 0.4, C.accent[1], C.accent[2], C.accent[3])
     shadowText(self, label, r.x + math.floor((r.w - tw(sf, label)) / 2), r.y + 6, enabled and C.text or C.textDim, 1, sf)
+    if over and tip and tip ~= "" then self.hoverTip = { text = tip, x = r.x, y = r.y + r.h + 2 } end
     if enabled then r.action = action; clickable(self, r) end
     return r.w, r.h
 end
@@ -178,7 +181,8 @@ end
 -- row's item is under the mouse (our score / vitamin boxes come with it)
 require "ISUI/ISToolTipInv"
 function Win:updateCookTip()
-    local it = (self.tab == "cook" and not self.settingsOpen and self:getIsVisible()) and self.cookHoverItem or nil
+    local onTab = self.tab == "cook" or self.tab == "prep" or self.tab == "recipes"
+    local it = (onTab and not self.settingsOpen and self:getIsVisible()) and self.cookHoverItem or nil
     local tip = self.cookTip
     if not it then
         if tip and tip:getIsVisible() then tip:setVisible(false) end
@@ -243,70 +247,111 @@ local function scoreLine(it)
     return T("IGUI_GTPP_RowPlain"), H.C.textDim
 end
 
--- ------------------------------------------------------------------ the tab
-function Win:renderCook(x, y, w, h)
-    local C = H.C
-    local sf = H.small()
-    local page = self.cookPage
-    if page ~= "prep" and page ~= "evo" and page ~= "craft" and page ~= "practice" then page = "prep"; self.cookPage = page end
-    -- the run watchdog: the queue can drop our chain (vanilla clears it when
-    -- one action turns invalid) -- never leave the tab stuck "in progress"
+-- ------------------------------------------------------------------ the tabs
+-- GTP 1.11.0 (owner 2026-11-29): three tabs -- "cook" (a dish at hand and
+-- its recipe's slots, HARMONIE_CookSlots.lua; vanilla craft recipes),
+-- "prep" (the minigames: prepare + practice) and "recipes" (our recipes).
+-- Each starts with this header: the next-step banner, page chips, the
+-- Refresh button, the help mark and the buffs now on.
+H.TAB_PAGES = { cook = { "dish", "craft" }, prep = { "list", "practice" }, recipes = {} }
+H.TAB_PAGE_FIELD = { cook = "cookPage", prep = "prepPage", recipes = "recipePage" }
+function Win:tabPage(tab)
+    local pages = H.TAB_PAGES[tab] or {}
+    local field = H.TAB_PAGE_FIELD[tab]
+    local cur = field and self[field]
+    for _, p in ipairs(pages) do if p == cur then return cur end end
+    if field and pages[1] then self[field] = pages[1] end
+    return pages[1]
+end
+
+-- the run watchdog: the queue can drop our chain (vanilla clears it when
+-- one action turns invalid) -- never leave the tab stuck "in progress"
+function Win:prepWatchdog()
     local run = self.prepRun
-    -- GTP 1.2.0: 10 s (was 25), and the panel has a Cancel button
     if run and run.phase ~= "game" and nowMs() - (run.at or 0) > H.PREP_WATCHDOG_MS then
         log("preparation of %s stopped without an answer (phase %s, %d s) -- the tab is free again", tostring(run.name), tostring(run.phase), H.PREP_WATCHDOG_MS / 1000)
         self.prepRun = nil
         self.prepLast = { name = run.name, pid = run.pid, why = "timeout" }
     end
+end
+
+-- returns the height used
+function Win:cookTabHeader(tab, x, y, w)
+    local C = H.C
+    local sf = H.small()
+    local page = self:tabPage(tab)
+    local field = H.TAB_PAGE_FIELD[tab]
+    local y0 = y
     local bh = 0
     if H.banner then
         if self.prepRun then bh = H.banner(self, x, y, w, "IN_PROGRESS", "IGUI_GTPP_Next_run")
-        else bh = H.banner(self, x, y, w, "INFO_ONLY", "IGUI_GTPP_Next_" .. page) end
+        else bh = H.banner(self, x, y, w, "INFO_ONLY", "IGUI_GTPP_Next_" .. tostring(page or tab)) end
     end
-    y, h = y + bh, h - bh
+    y = y + bh
     local items = {}
-    for _, p in ipairs(H.COOK_PAGES) do
-        items[#items + 1] = { label = T("IGUI_GTPP_Page_" .. p), on = page == p, action = function(win)
-            win.cookPage = p
-            log("cooking tab page: %s", p)
+    for _, p in ipairs(H.TAB_PAGES[tab] or {}) do
+        items[#items + 1] = { label = T("IGUI_GTPP_Page_" .. p), tip = T("IGUI_GTPP_Page_" .. p .. "_Tip"), on = page == p, action = function(win)
+            win[field] = p
+            log("%s tab page: %s", tab, p)
         end }
     end
     -- the Refresh button (lists never update by themselves, GTP 1.9.0)
-    local sfB = H.small()
     local rLabel = HARMONIE_Refresh and HARMONIE_Refresh.label() or T("IGUI_HUB_Refresh")
-    local rbw = tw(sfB, rLabel) + 24
+    local rbw = tw(sf, rLabel) + 24
     local rbx = x + w - 30 - rbw
     local _, rbh = self:cookButton(rbx, y - 3, rLabel, true, function(win)
-        log("Refresh pressed (page %s)", tostring(win.cookPage))
+        log("Refresh pressed (%s tab)", tab)
         H.lookAgain("Refresh button")
     end, rbw)
-    -- Hub 5.4: glows while the lists are out of date
     if HARMONIE_Refresh and HARMONIE_Refresh.glow then HARMONIE_Refresh.glow(self, rbx, y - 3, rbw, rbh, "GTP") end
     do
         local mx, my = self:getMouseX(), self:getMouseY()
-        if HARMONIE_Refresh and mx >= rbx and mx < rbx + rbw and my >= y - 3 and my < y + lineH(sfB) + 9 then
-            self.hoverTip = { text = HARMONIE_Refresh.tip("GTP"), x = rbx, y = y + lineH(sfB) + 12 }
+        if HARMONIE_Refresh and mx >= rbx and mx < rbx + rbw and my >= y - 3 and my < y + lineH(sf) + 9 then
+            self.hoverTip = { text = HARMONIE_Refresh.tip("GTP"), x = rbx, y = y + lineH(sf) + 12 }
         end
     end
-    local used = self:cookChips(items, x, y, w - 40 - rbw)
-    -- the dish buff on this character now
+    local used = #items > 0 and self:cookChips(items, x, y, w - 40 - rbw) or (lineH(sf) + 6)
+    infoMark(self, x + w - 22, y + 2, lineH(sf) + 2, T("IGUI_GTPP_Help_" .. tostring(page or tab)) .. (K.buffListText and ("\n\n" .. K.buffListText()) or ""))
+    y = y + used + 4
+    -- the buffs on this character now (GTP 1.11.0: main + extra)
     local buff = K.myBuffNow and K.myBuffNow(self.player)
-    local helpKey = "IGUI_GTPP_Help_" .. page
-    infoMark(self, x + w - 22, y + 2, lineH(sf) + 2, T(helpKey) .. (K.buffListText and ("\n\n" .. K.buffListText()) or ""))
-    y, h = y + used + 4, h - used - 4
     if buff then
-        local line = T("IGUI_GTPP_BuffNow", T("IGUI_GTPC_Buff_" .. tostring(buff.kind)), tostring(buff.tier or 1), string.format("%.1f", buff.hoursLeft))
+        local parts = {}
+        if (buff.mainLeft or 0) > 0 then parts[#parts + 1] = T("IGUI_GTPP_NowMain", K.tierName(buff.tier), K.minutesText(buff.mainLeft)) end
+        if buff.kind and (buff.extraLeft or 0) > 0 then parts[#parts + 1] = T("IGUI_GTPP_NowExtra", T("IGUI_GTPC_Buff_" .. tostring(buff.kind)), K.minutesText(buff.extraLeft)) end
+        local line = table.concat(parts, "   ")
         shadowText(self, fit(line, w, sf), x, y, C.good, 1, sf)
-        y, h = y + lineH(sf) + 2, h - lineH(sf) - 2
-        if K.buffEffectLine then
-            shadowText(self, fit(K.buffEffectLine(buff.kind, buff.tier or 1), w, sf), x, y, C.text, 1, sf)
-            y, h = y + lineH(sf) + 4, h - lineH(sf) - 4
+        local mx, my = self:getMouseX(), self:getMouseY()
+        if mx >= x and mx < x + math.min(w, tw(sf, line)) and my >= y and my < y + lineH(sf) then
+            self.hoverTip = { text = (buff.kind and K.buffEffectLine(buff.kind) .. "\n" or "") .. T("IGUI_GTPP_MainExplain"), x = x, y = y + lineH(sf) + 2 }
         end
+        y = y + lineH(sf) + 4
     end
-    if page == "prep" then return self:renderCookPrep(x, y, w, h) end
-    if page == "evo" then return self:renderCookEvo(x, y, w, h) end
+    return y - y0, page
+end
+
+function Win:renderCook(x, y, w, h)
+    self:prepWatchdog()
+    local used, page = self:cookTabHeader("cook", x, y, w)
+    y, h = y + used, h - used
+    if page == "craft" then return self:renderCookCraft(x, y, w, h) end
+    if self.renderCookDish then return self:renderCookDish(x, y, w, h) end
+    return self:renderCookEvo(x, y, w, h)
+end
+
+function Win:renderPrep(x, y, w, h)
+    self:prepWatchdog()
+    local used, page = self:cookTabHeader("prep", x, y, w)
+    y, h = y + used, h - used
     if page == "practice" then return self:renderCookPractice(x, y, w, h) end
-    return self:renderCookCraft(x, y, w, h)
+    return self:renderCookPrep(x, y, w, h)
+end
+
+function Win:renderRecipes(x, y, w, h)
+    self:prepWatchdog()
+    local used = self:cookTabHeader("recipes", x, y, w)
+    y, h = y + used, h - used
+    if self.renderRecipeBook then return self:renderRecipeBook(x, y, w, h) end
 end
 
 -- ------------------------------------------------------------------ prepare
@@ -1035,7 +1080,7 @@ function H.addFavorite(name, types)
 end
 
 -- GTP 1.8.1: shared with the right-click recipe menu (R.previewDish)
-local function previewScore(d, base, it, use) return R.previewDish(d, base, it, use) end
+local function previewScore(d, base, it, use, fam) return R.previewDish(d, base, it, use, fam) end
 
 function Win:renderCookEvoDetail(x, y, w, h, e, list)
     local C = H.C
@@ -1082,7 +1127,7 @@ function Win:renderCookEvoDetail(x, y, w, h, e, list)
                         and select(2, pcall(ISInventoryPaneContextMenu.getRealEvolvedItemUse, it, opt.recipe, lvl))
                     use = type(use) == "number" and use or nil
                     rows[#rows + 1] = { it = it, ok = not needCooked and not frozen, needCooked = needCooked, frozen = frozen, use = use,
-                        after = previewScore(d, opt.base, it, use), score = R.scoreOf(it), counts = R.counts(it) }
+                        after = previewScore(d, opt.base, it, use, K.familyOf(opt.recipe)), score = R.scoreOf(it), counts = R.counts(it) }
                 end
             end
         end
@@ -1328,3 +1373,7 @@ function Win:renderCookCraft(x, y, w, h)
 end
 
 log("Cooking tab loaded (prepare / vanilla dishes / crafting recipes)")
+
+-- GTP 1.11.0: helpers for the cooking / recipe tabs (HARMONIE_CookSlots.lua)
+H.cookUtil = { call = call, nowMs = nowMs, itemName = itemName, procName = procName, procIcon = procIcon, wordName = wordName,
+    wordCol = wordCol, scoreCol = scoreCol, infoMark = infoMark, scoreLine = scoreLine, previewScore = previewScore }

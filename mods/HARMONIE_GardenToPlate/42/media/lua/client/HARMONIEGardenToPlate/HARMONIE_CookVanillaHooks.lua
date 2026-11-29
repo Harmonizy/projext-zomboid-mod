@@ -45,7 +45,8 @@ local function scoreTag(it, baseItem, evorecipe, player)
         local okU, u = pcall(M.getRealEvolvedItemUse, it, evorecipe, K.level and K.level(getSpecificPlayer and getSpecificPlayer(player or 0)) or 0)
         if okU and type(u) == "number" then use = u end
     end
-    local okD, after = pcall(R.previewDish, baseItem and R.dishOf(baseItem), baseItem, it, use)
+    local fam = evorecipe and K.familyOf and K.familyOf(evorecipe) or nil
+    local okD, after = pcall(R.previewDish, baseItem and R.dishOf(baseItem), baseItem, it, use, fam)
     if okD and type(after) == "number" then
         return T("IGUI_GTPP_MenuTagDish", string.format("%+.1f", R.scoreOf(it)), string.format("%.2f", after))
     end
@@ -147,10 +148,11 @@ end
 
 local function openAndRun(player, fn)
     if not (GTPGuide and GTPGuide.open) then return end
-    GTPGuide.open(player, nil, "cook")
+    -- GTP 1.11.0: preparing has its own tab
+    GTPGuide.open(player, nil, "prep")
     local win = GTPGuide.window
     if not win then return end
-    win.cookPage = "prep"
+    win.prepPage = "list"
     fn(win)
 end
 
@@ -220,10 +222,12 @@ local function setupMoodle()
     moodleReady = true
     log("moodles made: %s, %s", MOODLE, MOODLE_HELD)
 end
-local function realLeftText(hours)
-    local mins = math.max(0, math.floor((tonumber(hours) or 0) * 60 + 0.5))
-    if mins >= 60 then return T("IGUI_GTPP_TimeHM", tostring(math.floor(mins / 60)), tostring(mins % 60)) end
-    return T("IGUI_GTPP_TimeM", tostring(mins))
+-- GTP 1.11.0: real MINUTES left (K.myBuffNow mainLeft / extraLeft)
+local function realLeftText(mins)
+    if K.minutesText then return K.minutesText(mins) end
+    local m = math.max(0, math.floor((tonumber(mins) or 0) + 0.5))
+    if m >= 60 then return T("IGUI_GTPP_TimeHM", tostring(math.floor(m / 60)), tostring(m % 60)) end
+    return T("IGUI_GTPP_TimeM", tostring(m))
 end
 -- the value per buff level (0.5 = neutral = hidden)
 local LEVEL_VALUE = { 0.65, 0.75, 0.85 }
@@ -237,10 +241,11 @@ local function updateHeld(player, b)
         pcall(m.setThresholds, m, -1, -1, -1, -1, 0.6, 2.0, 2.0, 2.0)
         thresholdsSet[m] = true
     end
+    if b and (tonumber(b.mainLeft) or 0) <= 0 then b = nil end
     if b then
-        local left = realLeftText(b.hoursLeft)
+        local left = realLeftText(b.mainLeft)
         if m.setTitle then pcall(m.setTitle, m, 1, 1, T("IGUI_GTPP_HeldTitle")) end
-        if m.setDescription then pcall(m.setDescription, m, 1, 1, T("IGUI_GTPP_HeldDesc", left)) end
+        if m.setDescription then pcall(m.setDescription, m, 1, 1, T("IGUI_GTPP_HeldDesc", left, K.tierName and K.tierName(b.tier) or tostring(b.tier))) end
         if not heldShown[m] then heldShown[m] = true; log("hunger / thirst held moodle shown (%s left)", left) end
     elseif heldShown[m] then
         heldShown[m] = nil
@@ -258,13 +263,20 @@ local function updateMoodle(player)
         pcall(m.setThresholds, m, -1, -1, -1, -1, 0.6, 0.7, 0.8, 2.0)
         thresholdsSet[m] = true
     end
+    -- GTP 1.11.0: this moodle is the EXTRA buff (a recipe's kind); the
+    -- main one (no hunger / thirst) is GTPNeedsHeld
     local b = K.myBuffNow and K.myBuffNow(player)
-    local tier = b and math.max(1, math.min(3, tonumber(b.tier) or 1)) or nil
+    if b and not b.kind then b = nil end
+    local tier = b and math.max(1, math.min(3, tonumber(b.xTier) or tonumber(b.tier) or 1)) or nil
     pcall(m.setValue, m, tier and LEVEL_VALUE[tier] or 0.5)
-    if tier and m.setDescription then
-        local text = T("IGUI_GTPP_MoodleDesc", T("IGUI_GTPC_Buff_" .. tostring(b.kind)), tostring(tier), string.format("%.1f", b.hoursLeft or 0))
-        if K.buffEffectLine then text = text .. " " .. K.buffEffectLine(b.kind, tier) end
-        pcall(m.setDescription, m, 1, tier, text)
+    if tier then
+        local kindName = T("IGUI_GTPC_Buff_" .. tostring(b.kind))
+        if m.setTitle then pcall(m.setTitle, m, 1, tier, T("IGUI_GTPP_MoodleTitle", kindName, K.tierName and K.tierName(tier) or tostring(tier))) end
+        if m.setDescription then
+            local text = T("IGUI_GTPP_MoodleDesc", T("IGUI_GTPR_" .. tostring(b.rec)), realLeftText(b.extraLeft))
+            if K.buffEffectLine then text = text .. " " .. K.buffEffectLine(b.kind) end
+            pcall(m.setDescription, m, 1, tier, text)
+        end
     end
 end
 
