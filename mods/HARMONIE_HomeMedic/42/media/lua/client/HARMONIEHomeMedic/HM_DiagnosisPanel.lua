@@ -218,6 +218,13 @@ function EHR_HealthPanelUI:collectDiagnosis()
     local function seen(id)
         if D.isDiagnosed(patient, id, exam) then return true end
         unknown = unknown + 1
+        -- HTS 1.3.6: say why (once per illness and record state)
+        local data = exam and exam[D.KEY] or D.store(patient)
+        local rec = type(data) == "table" and data[id] or nil
+        if HMLogOnce then
+            HMLogOnce("dxunk:" .. tostring(id) .. ":" .. tostring(rec), "DiagnoseUI", "%s: %s counted as undiagnosed (record %s, %s)", HMLogName(patient), tostring(id),
+                tostring(rec), exam and "remote exam" or "own data")
+        end
         return false
     end
 

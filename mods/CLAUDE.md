@@ -1409,6 +1409,33 @@
     Now logged "[MedXP]".
   * surgery: HM already -- 10 + 35 x quality to the surgeon after every
     operation (an operation starts only with an indication); now logged.
+- Diagnosis kept while the illness lasts (HTS 1.3.6, owner screenshot
+  2026-11-29: "diagnosed, the result says confirmed, but the findings still
+  say one undiagnosed illness; medicine and surgery did not cure it"):
+  * EHR's MP offline freeze (`server/ExtensiveHealth/EHR_OfflineProgression.lua`)
+    moves every illness clock (startTime / endTime / stage times ...) forward
+    by the offline time on reconnect, but HM_Diagnosis { id = game hour } was
+    not moved -- isDiagnosed threw a record away when the bout's start was
+    later than the diagnosis, and the server prune deleted it. Now the shift
+    plan also moves HM_Diagnosis values and EHR_CorpseSickness
+    hmFungalImmuneUntil / hmFungalEndedAt, logs "[Offline] name: medical
+    clocks moved N game h" (EHR.Log is quiet) and pushes the diagnoses to the
+    player's game (SV.push).
+  * isDiagnosed no longer compares times at all: a record counts while the
+    illness is active; D.prune (server, now EVERY game minute, logs each drop)
+    removes records of illnesses that ended, so a new bout still needs a new
+    diagnosis. D.onset is unused now.
+  * onlineSessions in EHR_OfflineProgression was a weak-keyed table; where weak
+    keys are honoured a still-online player could fall out and get shifted
+    again on every sync -- a plain table now (cleared on disconnect / death).
+    Not proven to be what happened on the owner's server: look for repeated
+    "[Offline]" lines for a player who never left.
+  * The findings column logs once why an illness counts as undiagnosed
+    ("[DiagnoseUI] ... counted as undiagnosed (record ..., own data | remote
+    exam)").
+  * Diagnosis result window: the green box grows with a two-line name and the
+    hint goes under it (it was drawn over the second line).
+  Mock test: scratchpad test_offline136.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

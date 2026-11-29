@@ -25,7 +25,17 @@ Offline.MIN_GAP_HOURS = 0.0001
 -- A character object is the identity of one live connection. Usernames and
 -- online IDs can be reused after death/reconnect and must not suppress a real
 -- offline rebase for the replacement object.
-local onlineSessions = setmetatable({}, { __mode = "k" })
+-- HARMONIE (HTS 1.3.6, owner 2026-11-29: "diagnosed but it shows
+-- undiagnosed; medicine and surgery do not cure it"): this was a WEAK-keyed
+-- table. Where weak keys are honoured, a player object can drop out of it
+-- while still online; every 10 s sync (MedicalStateSync.Build ->
+-- EnsureSessionPrepared) and the 30 s heartbeat would then take the player
+-- for a NEW connection and push every illness clock (start / end / stage)
+-- forward -- the illness would never reach its end. A plain table now
+-- (entries removed on disconnect and death, below); every shift is logged
+-- with the player's name ("[Offline]"), so a shift for someone who never
+-- left shows in console.txt.
+local onlineSessions = {}
 local heartbeatPollTicks = 0
 local lastHeartbeatRealSeconds = nil
 local lastHeartbeatWorldHour = nil
@@ -149,6 +159,17 @@ local function buildShiftPlan(modData, skipMedication)
 
     queueTimeFields(plan, modData.EHR_Concussion, { "cooldownUntil" })
 
+    -- HARMONIE (HTS 1.3.6): our clocks move with EHR's, or a diagnosis made
+    -- before logging out would be older than its (shifted) illness -- the
+    -- Diagnosis tab counts a diagnosis only for the bout it was made in
+    -- (HM_Diagnosis { [illness id] = game hour }). Same for the
+    -- aspergillosis immunity after a bout (EHR_CorpseSickness).
+    local diag = type(modData.HM_Diagnosis) == "table" and modData.HM_Diagnosis or nil
+    if diag then
+        for id in pairs(diag) do queueTimeField(plan, diag, id) end
+    end
+    queueTimeFields(plan, modData.EHR_CorpseSickness, { "hmFungalImmuneUntil", "hmFungalEndedAt" })
+
     local temperature = type(modData.EHR_Temperature) == "table" and modData.EHR_Temperature or nil
     if temperature then
         queueTimeFields(plan, temperature, { "lastUpdateHour", "diseaseTargetTempUntil" })
@@ -223,6 +244,14 @@ function Offline.HandlePlayerConnected(player, currentHour)
 
     if math.max(gap, medicationGap) > Offline.MIN_GAP_HOURS then
         log(string.format("Offline progression frozen for %.2f world hours (%d medical clocks shifted)", math.max(gap, medicationGap), shifted))
+        -- HARMONIE (HTS 1.3.6): EHR.Log is quiet by default -- say it in our log
+        -- (a shift for a player who never left would show here), and send the
+        -- shifted diagnoses to the player's game (its copy is not synced by EHR)
+        if HMLog then
+            HMLog("Offline", "%s: medical clocks moved %.2f game h forward (%d fields) -- offline time is not counted", HMLogName and HMLogName(player) or "?",
+                math.max(gap, medicationGap), shifted)
+        end
+        if HM_Diagnosis and HM_Diagnosis.Server and HM_Diagnosis.Server.push then pcall(HM_Diagnosis.Server.push, player) end
     elseif gap < -Offline.MIN_GAP_HOURS then
         log("Offline progression marker was ahead of world time; marker safely reset")
     elseif not savedHour and not medicationHour then
