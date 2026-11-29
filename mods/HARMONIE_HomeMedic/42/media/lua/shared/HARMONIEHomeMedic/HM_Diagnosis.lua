@@ -565,8 +565,13 @@ function D.isDiagnosed(patient, id, exam)
     if type(exam) == "table" then data = exam[D.KEY] else data = D.store(patient) end
     local at = type(data) == "table" and data[id] or nil
     if at == nil then return false end
-    local onset = tonumber(at) and D.onset(D.getter(patient, exam), id)
-    if onset and onset > tonumber(at) + 0.01 then return false end
+    -- HTS 1.3.6 (owner screenshot 2026-11-29: "diagnosed, but it still says
+    -- undiagnosed"): the record is the truth while the illness is active. It
+    -- used to be thrown away when the illness's start time was later than the
+    -- diagnosis -- but EHR moves illness clocks forward (offline freeze,
+    -- EHR_OfflineProgression), so a diagnosed bout looked new. A bout that ends
+    -- loses its record on the server within a game minute (D.prune, every
+    -- minute), so a new bout still has to be diagnosed again.
     return true
 end
 
@@ -609,19 +614,19 @@ function D.candidates(selected)
     return out, hits, picked
 end
 
--- drop diagnoses of illnesses that are gone (a new infection starts unknown)
+-- drop diagnoses of illnesses that are gone (a new infection starts unknown).
+-- HTS 1.3.6: only "not active any more" -- no start-time test (see isDiagnosed)
 function D.prune(patient)
     local data = D.store(patient)
     if type(data) ~= "table" then return false end
     local get = D.getter(patient, nil)
-    local changed = false
-    for id, at in pairs(data) do
-        local onset = tonumber(at) and D.onset(get, id)
-        if not D.isActive(get, id, patient, nil) or (onset and onset > tonumber(at) + 0.01) then
-            data[id] = nil; changed = true
-        end
+    local gone = {}
+    for id in pairs(data) do
+        if not D.isActive(get, id, patient, nil) then gone[#gone + 1] = id end
     end
-    return changed
+    for _, id in ipairs(gone) do data[id] = nil end
+    if #gone > 0 and HMLog then HMLog("Diagnose", "%s: %s ended -- the diagnosis is dropped (a new bout must be diagnosed again)", HMLogName(patient), table.concat(gone, ", ")) end
+    return #gone > 0
 end
 
 -- ------------------------------------------------------------- server
@@ -715,12 +720,12 @@ local function pruneAll()
     if online and online:size() > 0 then
         for i = 0, online:size() - 1 do
             local p = online:get(i)
-            if p and D.prune(p) then HMLog("Diagnose", "%s: healed illnesses' diagnoses dropped", HMLogName(p)); SV.push(p) end
+            if p and D.prune(p) then SV.push(p) end
         end
     elseif getSpecificPlayer then
         for n = 0, 3 do
             local p = getSpecificPlayer(n)
-            if p and D.prune(p) then HMLog("Diagnose", "%s: healed illnesses' diagnoses dropped", HMLogName(p)) end
+            if p then D.prune(p) end
         end
     end
 end
@@ -728,5 +733,8 @@ end
 if Events and not D.registered then
     D.registered = true
     if Events.OnClientCommand then Events.OnClientCommand.Add(onClientCommand) end
-    if Events.EveryTenMinutes then Events.EveryTenMinutes.Add(pruneAll) end
+    -- HTS 1.3.6: every game minute (was ten), so a bout that ends loses its
+    -- diagnosis before a new one can start (cheap: players with a record only)
+    if Events.EveryOneMinute then Events.EveryOneMinute.Add(pruneAll)
+    elseif Events.EveryTenMinutes then Events.EveryTenMinutes.Add(pruneAll) end
 end

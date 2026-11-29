@@ -214,13 +214,17 @@ function R:prerender()
     local pulse = 0.5 + 0.5 * math.sin(t / 180)
     local cr, cg, cb = 0.25, 0.92, 0.4
     if not ok then cr, cg, cb = 0.95, 0.32, 0.28 end
-    self:drawRect(20, 50, w - 40, 70, 0.18 + 0.1 * pulse, cr * 0.4, cg * 0.4, cb * 0.4)
-    self:drawRectBorder(20, 50, w - 40, 70, 1, cr, cg, cb)
     local big = ok and L("Success", "DIAGNOSIS CONFIRMED") or L("Fail", "DOES NOT FIT")
-    self:drawTextCentre(big, w / 2, 58, cr, cg, cb, 1, FONT_L)
     local line = ok and name or L("Denied_" .. tostring(r.reason), "%1 does not fit this patient.", name)
     if r.reason == "NoAnswer" then line = L("NoAnswer", "No answer from the server. Try again.") end
     local lines = HM_Surgery and HM_Surgery.wrap(line, w - 60, FONT_M) or { line }
+    -- HTS 1.3.6 (owner screenshot 2026-11-29): a long name wraps to two
+    -- lines -- the box grows with it and the hint goes below the box (it
+    -- was drawn over the second line)
+    local boxH = math.max(70, 8 + fh(FONT_L) + 4 + #lines * fh(FONT_M) + 8)
+    self:drawRect(20, 50, w - 40, boxH, 0.18 + 0.1 * pulse, cr * 0.4, cg * 0.4, cb * 0.4)
+    self:drawRectBorder(20, 50, w - 40, boxH, 1, cr, cg, cb)
+    self:drawTextCentre(big, w / 2, 58, cr, cg, cb, 1, FONT_L)
     local y = 58 + fh(FONT_L) + 4
     for _, l in ipairs(lines) do
         self:drawTextCentre(l, w / 2, y, 0.9, 0.93, 0.97, 1, FONT_M)
@@ -228,7 +232,7 @@ function R:prerender()
     end
     local hint = ok and L("SuccessHint", "The illness now shows by name, with its stage and what it does.")
         or (r.reason == "Wrong" and L("FailHint", "Wrong guesses make you wait a moment before the next try.") or "")
-    y = 140
+    y = 50 + boxH + 20
     for _, l in ipairs(HM_Surgery and HM_Surgery.wrap(hint, w - 50, FONT) or { hint }) do
         self:drawTextCentre(l, w / 2, y, 0.6, 0.67, 0.74, 1, FONT)
         y = y + fh() + 2
