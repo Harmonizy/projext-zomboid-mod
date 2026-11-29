@@ -1337,6 +1337,20 @@
   guide UI_HomeMedic_Guide_diagnosis_P4, codex treatment line. Icon
   tools/gen_moodle_icons.py fungal (green shield, lungs). Mock test:
   scratchpad test_hmmoodle.py.
+- First Aid XP for correct work (HTS 1.3.5, owner 2026-11-29: "a correct
+  diagnosis, medicine or surgery gives First Aid XP"). All through
+  EHR.SkillXP (x sandbox ExtensiveHealthRework.FirstAidXPMultiplier, off
+  with FirstAidXPEnabled false), on the authority side:
+  * diagnosis: NEW -- HM_Diagnosis SV.Diagnose gives "diagnosis_correct"
+    (5) to the doctor for a correct diagnosis of a bout not yet diagnosed
+    (the same bout again = nothing, logged); a wrong one is refused anyway.
+  * medicine: EHR already -- "medication_take_any" (5) for any dose taken /
+    given + "treatment_dose_correct" (3) when it treats an illness the
+    patient has (treatedAny); goes to the one who gives it
+    (administeringPlayer: the doctor in the remote Administer window).
+    Now logged "[MedXP]".
+  * surgery: HM already -- 10 + 35 x quality to the surgeon after every
+    operation (an operation starts only with an indication); now logged.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

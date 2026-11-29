@@ -4018,6 +4018,7 @@ function EHR.Medication.UseConsumedMedication(player, itemFullType, administerin
 
     if treatedAny and EHR.SkillXP and EHR.SkillXP.OnTreatmentDose then
         EHR.SkillXP.OnTreatmentDose(xpOwner, "disease", true)
+        if HMLog then HMLog("MedXP", "%s: First Aid XP for the right medicine (%s)", HMLogName and HMLogName(xpOwner) or "?", tostring(itemFullType)) end
     end
 
     if isClient and isClient() and sendClientCommand then
@@ -4265,6 +4266,7 @@ function EHR.Medication.UseMedication(player, item, administeringPlayer)
     -- Award XP for correct treatment dose
     if treatedAny and EHR.SkillXP and EHR.SkillXP.OnTreatmentDose then
         EHR.SkillXP.OnTreatmentDose(inventoryOwner, "disease", true)
+        if HMLog then HMLog("MedXP", "%s: First Aid XP for the right medicine (%s)", HMLogName and HMLogName(inventoryOwner) or "?", tostring(itemFullType)) end
     end
 
     -- MP: Trigger server sync after medication use

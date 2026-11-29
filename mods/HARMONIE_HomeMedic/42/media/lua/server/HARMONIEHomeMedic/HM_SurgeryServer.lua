@@ -545,6 +545,7 @@ function SV.Finish(doctor, args)
 
     -- 5. experience
     local xp = math.floor(10 + 35 * q + 0.5)
+    HMLog("Surgery", "%s: First Aid XP %d for the operation (quality %.2f, before the sandbox multiplier)", HMLogName(doctor), xp, q)
     if EHR and EHR.SkillXP and EHR.SkillXP.AwardXP then pcall(EHR.SkillXP.AwardXP, doctor, xp, "surgery", nil)
     elseif Perks and Perks.Doctor then
         local xpObj = call(doctor, "getXp")
