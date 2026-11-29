@@ -15,6 +15,11 @@
       fresh     a bit of endurance and good mood
     Eating more of the same kind and level adds time, never past one whole
     dish's worth; another buff replaces it.
+    GTP 1.10.2 (owner 2026-11-29): the length is REAL time -- the game-hour
+    numbers above x K.REAL_SCALE (0.25) real hours (owner's choice): 15 min
+    (cook level 0, buff level 1) to 4.5 h (level 10, buff level 3). The
+    record keeps untilMs (getTimestampMs, real ms; survives a restart).
+    While a buff is on, hunger and thirst do not go up (K.lockNeeds).
 
     Where it runs: the eating (ISEatFoodAction:complete) and the effects
     (once per game minute) run where stats really live -- this machine in
@@ -59,7 +64,8 @@ end
 function K.buffEffectLine(kind, tier)
     if not getText then return tostring(kind) end
     local st = K.tierStrength and K.tierStrength(tonumber(tier) or 1) or 1
-    return getText("IGUI_GTPP_BuffEffect", K.buffDesc(kind), string.format("%.1f", st))
+    -- GTP 1.10.2: every buff also holds hunger and thirst
+    return getText("IGUI_GTPP_BuffEffect", K.buffDesc(kind), string.format("%.1f", st)) .. " " .. getText("IGUI_GTPP_BuffNoNeeds")
 end
 function K.buffListText()
     if not getText then return "" end
@@ -69,6 +75,8 @@ function K.buffListText()
     end
     out[#out + 1] = getText("IGUI_GTPP_BuffListLevels", string.format("%.1f", K.tierStrength and K.tierStrength(1) or 1),
         string.format("%.1f", K.tierStrength and K.tierStrength(2) or 1.5), string.format("%.1f", K.tierStrength and K.tierStrength(3) or 2))
+    out[#out + 1] = getText("IGUI_GTPP_BuffNoNeeds")
+    out[#out + 1] = getText("IGUI_GTPP_BuffRealTime")
     return table.concat(out, "\n")
 end
 
@@ -90,6 +98,8 @@ end
 -- buff level 1 / 2 / 3: how strong (x) and how long (x of K.buffHours)
 K.TIER_STRENGTH = { 1.0, 1.5, 2.0 }
 K.TIER_HOURS = { 0.5, 1.0, 1.5 }
+K.REAL_SCALE = 0.25       -- game-hour formula x this = REAL hours (GTP 1.10.2)
+K.MS_PER_HOUR = 3600000
 K.BAD_DISH_UNHAPPY = 10   -- a dish scored below 0: this much unhappier (whole dish)
 -- GTP 1.3.0 (#42): every number above can be changed in the sandbox
 local function sv(key, def)
@@ -116,6 +126,23 @@ local function worldHours()
     local ok, h = pcall(function() return getGameTime():getWorldAgeHours() end)
     return ok and tonumber(h) or 0
 end
+local function nowMs()
+    local ok, t = pcall(getTimestampMs)
+    return ok and tonumber(t) or 0
+end
+K.nowMs = nowMs
+-- real hours left on a record (an old game-hour record is moved over once)
+local function untilMsOf(b)
+    if not b then return 0 end
+    if not tonumber(b.untilMs) and tonumber(b.untilH) then
+        local left = math.max(0, tonumber(b.untilH) - worldHours())
+        b.untilMs = nowMs() + left * K.REAL_SCALE * K.MS_PER_HOUR
+        b.untilH = nil
+    end
+    return tonumber(b.untilMs) or 0
+end
+K.untilMsOf = untilMsOf
+function K.realHoursLeft(b) return math.max(0, (untilMsOf(b) - nowMs()) / K.MS_PER_HOUR) end
 local function nameOf(p)
     local ok, n = pcall(function() return p:getUsername() end)
     return ok and tostring(n) or "?"
@@ -174,13 +201,13 @@ end
 function K.activeBuff(player)
     local b = getRec(player)
     if not b or not K.BUFFS[b.kind] then return nil end
-    if worldHours() >= (tonumber(b.untilH) or 0) then return nil end
+    if nowMs() >= untilMsOf(b) then return nil end
     return b
 end
 
 -- tell the player (SP: straight to the client side; MP: a server command)
 local function notify(player, what, b, extra)
-    local args = { what = what, kind = b and b.kind, tier = b and b.tier, hoursLeft = b and math.max(0, (b.untilH or 0) - worldHours()),
+    local args = { what = what, kind = b and b.kind, tier = b and b.tier, hoursLeft = b and K.realHoursLeft(b),
         level = b and b.level, avg = extra }
     if isServer and isServer() then
         if sendServerCommand then sendServerCommand(player, K.BUFF_NET, "buff", args) end
@@ -234,21 +261,22 @@ function K.grantDish(player, dish, item, fraction)
     if tier == 0 then log("%s ate a dish scored %.2f: no buff", nameOf(player), avg); return nil end
     if not K.buffsOn() then log("%s ate a dish scored %.2f: buffs are off in the sandbox", nameOf(player), avg); return nil end
     local kind = K.buffKindOf(item, dish.fam)
-    local full = K.buffHours(dish.lvl) * K.tierHours(tier)
+    -- real milliseconds (GTP 1.10.2)
+    local full = K.buffHours(dish.lvl) * K.tierHours(tier) * K.REAL_SCALE * K.MS_PER_HOUR
     local add = full * frac
-    local now = worldHours()
+    local now = nowMs()
     local b = K.activeBuff(player)
     if b and b.kind == kind and (b.tier or 1) == tier then
         -- more of the same: longer, never past one whole dish's worth
-        b.untilH = math.min(math.max(b.untilH, now) + add, now + full)
+        b.untilMs = math.min(math.max(untilMsOf(b), now) + add, now + full)
         b.level = dish.lvl
     else
         if b then log("%s: buff %s (level %s) replaced by %s (level %d)", nameOf(player), b.kind, tostring(b.tier), kind, tier) end
-        b = { kind = kind, tier = tier, level = dish.lvl, untilH = now + add }
+        b = { kind = kind, tier = tier, level = dish.lvl, untilMs = now + add }
     end
     b.hs = lived(player)
     setRec(player, b)
-    log("%s ate a dish scored %.2f (%.0f%% of it, cook level %s): %s level %d for %.1f h", nameOf(player), avg, frac * 100, tostring(dish.lvl), kind, tier, b.untilH - now)
+    log("%s ate a dish scored %.2f (%.0f%% of it, cook level %s): %s level %d for %.2f real h (hunger / thirst held)", nameOf(player), avg, frac * 100, tostring(dish.lvl), kind, tier, (b.untilMs - now) / K.MS_PER_HOUR)
     notify(player, "on", b, avg)
     return b
 end
@@ -275,16 +303,45 @@ local function applyBuff(player, b)
     end
 end
 
+-- GTP 1.10.2 (owner 2026-11-29: "with a food buff, no hunger or thirst
+-- going up for the buff's hours"): each game minute HUNGER / THIRST may only
+-- go DOWN (eating, drinking); a rise since the last minute is put back.
+-- held[key] = { HUNGER = v, THIRST = v } in Lua memory (authority side).
+K.NEEDS = { "HUNGER", "THIRST" }
+local held = {}
+function K.lockNeeds(player)
+    local okS, stats = pcall(function() return player:getStats() end)
+    if not okS or not stats or not CharacterStat then return end
+    local k = keyOf(player)
+    local h = held[k]
+    if not h then h = {}; held[k] = h; log("%s: hunger / thirst held while the dish buff lasts", nameOf(player)) end
+    for _, name in ipairs(K.NEEDS) do
+        local stat = CharacterStat[name]
+        if stat then
+            pcall(function()
+                local v = stats:get(stat)
+                if h[name] and v > h[name] then stats:set(stat, h[name]) else h[name] = v end
+            end)
+        elseif not statWarned["need" .. name] then
+            statWarned["need" .. name] = true
+            log("CharacterStat.%s does not exist in this game version -- not held", name)
+        end
+    end
+end
+function K.releaseNeeds(player) held[keyOf(player)] = nil end
+
 local function tickOne(player)
     local b = getRec(player)
-    if not b then return end
-    if not K.BUFFS[b.kind] or worldHours() >= (tonumber(b.untilH) or 0) then
+    if not b then K.releaseNeeds(player); return end
+    if not K.BUFFS[b.kind] or nowMs() >= untilMsOf(b) then
+        K.releaseNeeds(player)
         setRec(player, nil)
         log("%s: buff %s wore off", nameOf(player), tostring(b.kind))
         notify(player, "off", b)
         return
     end
     applyBuff(player, b)
+    K.lockNeeds(player)
 end
 
 local function everyMinute()
@@ -317,19 +374,19 @@ if Events and Events.OnPlayerDeath then
     Events.OnPlayerDeath.Add(function(player) pcall(K.clearBuff, player, "death") end)
 end
 
--- GTP 1.2.0: records of buffs that ended more than a week (game time) ago
--- are removed once a game day (players who never came back)
+-- GTP 1.2.0: records of buffs that ended more than a week ago are removed
+-- once a game day (players who never came back); real time since 1.10.2
 K.BUFF_KEEP_HOURS = 24 * 7
 function K.pruneBuffs()
     if not authority() then return 0 end
     local t = store()
     if not t then return 0 end
-    local now, gone = worldHours(), {}
+    local now, gone = nowMs(), {}
     for k, b in pairs(t) do
-        if type(b) == "table" and k:sub(1, 2) == "u:" and (tonumber(b.untilH) or 0) < now - K.BUFF_KEEP_HOURS then gone[#gone + 1] = k end
+        if type(b) == "table" and k:sub(1, 2) == "u:" and untilMsOf(b) < now - K.BUFF_KEEP_HOURS * K.MS_PER_HOUR then gone[#gone + 1] = k end
     end
     for _, k in ipairs(gone) do t[k] = nil end
-    if #gone > 0 then log("removed %d old dish-buff record(s) (ended over %d game hours ago)", #gone, K.BUFF_KEEP_HOURS) end
+    if #gone > 0 then log("removed %d old dish-buff record(s) (ended over %d real hours ago)", #gone, K.BUFF_KEEP_HOURS) end
     return #gone
 end
 if Events and Events.EveryDays then Events.EveryDays.Add(function() pcall(K.pruneBuffs) end) end

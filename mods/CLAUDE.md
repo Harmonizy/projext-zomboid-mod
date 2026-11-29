@@ -881,6 +881,19 @@
   30 (crack 22) x tol x (1 - 0.3 d), min 14), a click off the spot costs
   0.08 ("Splash"); quality = average x a time cut after half the limit.
   No beat. Texts IGUI_GTPC_Game_Hits + the four Tip lines rewritten.
+- GTP 1.10.2 dish buffs (owner 2026-11-29): (1) REAL time -- length =
+  K.buffHours(level) x K.tierHours(tier) x K.REAL_SCALE (0.25, owner's
+  choice) real hours: cook level 0 -> 15 / 30 / 45 min (buff level 1 / 2 /
+  3), level 5 -> 52 min / 1 h 45 / 2 h 37, level 10 -> 1 h 30 / 3 h / 4 h 30
+  (level 3 needs Cooking 5, CookBuffTier3Level). Record field untilMs
+  (getTimestampMs, survives restarts); an old untilH record is moved over
+  once (game hours left x 0.25, K.untilMsOf); K.realHoursLeft(b); notices'
+  hoursLeft are real hours (client keeps untilMs on its own clock); prune
+  after 7 real days. (2) K.lockNeeds: while a buff is on, each game minute
+  HUNGER / THIRST may only go down -- a rise is set back (held[] in Lua
+  memory, authority side; released when the buff ends). Texts
+  IGUI_GTPP_BuffNoNeeds / BuffRealTime, MoodleDesc "real hours", sandbox
+  CookBuffLength tooltips. Mock test: scratchpad test_buff.py.
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
@@ -1289,7 +1302,8 @@
   aspergillosis had none. EHR_CorpseSickness.UpdateAspergillosisExposure
   (server / SP) now notices the bout ending (data.hmFungalWasActive ->
   inactive) and holds exposure at 0 for Config.ASPERGILLOSIS_IMMUNITY_HOURS
-  (24, owner's choice) -- data.hmFungalImmuneUntil / hmFungalEndedAt. Logs
+  (24 in 1.3.2, 72 since HTS 1.3.3 -- owner) -- data.hmFungalImmuneUntil /
+  hmFungalEndedAt. Logs
   [Aspergillosis]: bout ended + immune until, immune while by corpses (once),
   caught again (corpses nearby, hours since the last bout). Mock test:
   scratchpad test_asperg.py.

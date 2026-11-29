@@ -107,7 +107,7 @@ EHR.CorpseSickness.Config = {
     ASPERGILLOSIS_DISPLAY_MIN_EXPOSURE = 1,
     -- HARMONIE (HTS 1.3.2, owner 2026-11-28): no new bout for this many game
     -- hours after one ends (cured or recovered) -- see UpdateAspergillosisExposure
-    ASPERGILLOSIS_IMMUNITY_HOURS = 24,
+    ASPERGILLOSIS_IMMUNITY_HOURS = 72,
 
     -- Dialogue lines for smell warning
     SMELL_DIALOGUES = {
@@ -1085,7 +1085,7 @@ function EHR.CorpseSickness.UpdateAspergillosisExposure(player, context)
     local diseaseData = EHR.Disease and EHR.Disease.GetDiseaseData and EHR.Disease.GetDiseaseData(player)
     local isActive = diseaseData and diseaseData.active and diseaseData.active["cadaveric_aspergillosis"] ~= nil
     if data.hmFungalWasActive and not isActive then
-        local hours = tonumber(config.ASPERGILLOSIS_IMMUNITY_HOURS) or 24
+        local hours = tonumber(config.ASPERGILLOSIS_IMMUNITY_HOURS) or 72
         data.hmFungalImmuneUntil = currentHour + hours
         data.hmFungalEndedAt = currentHour
         hmlog("%s: the bout ended (cured or recovered) -- no new bout for %d game h (until hour %.1f)", who(), hours, data.hmFungalImmuneUntil)
