@@ -1030,7 +1030,8 @@
   MIN / MAX"; picked way A, melee only, "the dish level only multiplies the
   minutes"; then "take the crit damage out, it may break something"): kind
   sleep -> fury (fruit pie), K.EXTRA.fury = { "HIT_MELEE", 0.20 } -- fixed,
-  x CookExtraStrength, NO crit part. `client/
+  x CookExtraStrength, NO crit part. (1.12.0 moved the hit into
+  NightBlind NB.modFor -- see below.) Was `client/
   HARMONIEGardenToPlate/HARMONIE_CookCombat.lua`: OnWeaponHitCharacter on the
   attacker's own game (isLocalPlayer), IsoZombie targets only, not ranged,
   while K.myBuffNow has fury: zombie health - damage x 0.20. The weapon's stats are
@@ -1044,6 +1045,39 @@
   split, and MP zombie-health sync of a client-side setHealth (MIL's bayonet
   does the same). Mock tests: scratchpad test_fury113.py, test_cook113.py,
   test_moodle113.py.
+- GTP 1.12.0 vitamin rest-day buffs (owner 2026-11-29: "a vitamin day paid
+  with a pause day gives a buff opposite to its deficiency for 1 game day,
+  checked every 24 game hours, each vitamin its own, one moodle"; values
+  "half" of the proposal; K = wounds heal faster, never HP; no buff while
+  that vitamin is afflicted; no endurance):
+  - VitData.ApplyDailyTick (client EveryDays, as before): a day paid with a
+    pause day and not afflicted -> store[vit].restUntil = world hours + 24
+    (VitData.REST_HOURS); logged. restUntil is in VitData.plainCopy (MP
+    sync). VitData.RestLeft / RestOn (0 while afflicted), VitData.nowHours.
+  - `shared/.../HARMONIE_VitaminRest.lua` (HARMONIE_GTP.VitRest) +
+    VitEffects.MaintainRestBuffs in the Checker's STAT_EFFECTS (SP here, MP
+    on the server): per game hour B stress -2.5/100, E unhappiness -2.5,
+    D stiffness -5 every part, C bleeding time x0.88, K scratch / cut /
+    deep wound time x0.75 (methods tested first, logged once if missing).
+    Steps of >= 10 game minutes, at most 2 h at once; hourly log line.
+  - A (+5 percent hit damage, +10 at night, VR.hitBonus) and the FURY dish
+    buff now go through `HARMONIE_VitaminANightBlind.lua` NB.modFor = one
+    share per hit (+ night blindness gives back, - buffs add), measured and
+    applied where zombie health lives (SP here; MP server, client reports
+    the measured damage, server recomputes from its own data). The 1.11.3
+    client-side setHealth file HARMONIE_CookCombat.lua is REMOVED: B42 MP
+    applies zombie hits on the server, so a client setHealth could be undone.
+    Fury on an MP client is read from K.myBuffNow, on the server / SP from
+    K.extraActive; guns get no fury (weapon / primary hand isRanged).
+  - Moodle GTPVitRest (client VitaminMoodles, good level 1 = 0.65): title
+    IGUI_GTPV_RestTitle (%1 count), per vitamin IGUI_GTPV_RestLine (%1 name,
+    %2 letter, %3 game h, %4 real min) + IGUI_GTPV_RestDesc_<vit>; names
+    IGUI_GTPV_RestName_<vit>; Moodles.json fallbacks; icon
+    tools/gen_dishbuff_icon.py draw_vitrest. Guide: IGUI_GTPG_HowItWorks tail.
+  - Mock tests: scratchpad test_vitrest120.py (grant, sync copy, effects,
+    steps, hit shares, deficiency still works, expiry), test_vitrest_mp120.py
+    (MP client report with fury, no report for guns),
+    test_vitrestmoodle120.py (EN / TH moodle text, keys, no bare %).
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).

@@ -60,5 +60,13 @@
     "Moodles_GTPNeedsHeld_Good_lvl3": "Not hungry or thirsty",
     "Moodles_GTPNeedsHeld_Good_desc_lvl3": "A dish buff holds your hunger and thirst.",
     "Moodles_GTPNeedsHeld_Good_lvl4": "Not hungry or thirsty",
-    "Moodles_GTPNeedsHeld_Good_desc_lvl4": "A dish buff holds your hunger and thirst."
+    "Moodles_GTPNeedsHeld_Good_desc_lvl4": "A dish buff holds your hunger and thirst.",
+    "Moodles_GTPVitRest_Good_lvl1": "Vitamin rest-day buffs",
+    "Moodles_GTPVitRest_Good_desc_lvl1": "A vitamin paid a day with a rest day: its buff lasts 24 game hours.",
+    "Moodles_GTPVitRest_Good_lvl2": "Vitamin rest-day buffs",
+    "Moodles_GTPVitRest_Good_desc_lvl2": "A vitamin paid a day with a rest day: its buff lasts 24 game hours.",
+    "Moodles_GTPVitRest_Good_lvl3": "Vitamin rest-day buffs",
+    "Moodles_GTPVitRest_Good_desc_lvl3": "A vitamin paid a day with a rest day: its buff lasts 24 game hours.",
+    "Moodles_GTPVitRest_Good_lvl4": "Vitamin rest-day buffs",
+    "Moodles_GTPVitRest_Good_desc_lvl4": "A vitamin paid a day with a rest day: its buff lasts 24 game hours."
 }

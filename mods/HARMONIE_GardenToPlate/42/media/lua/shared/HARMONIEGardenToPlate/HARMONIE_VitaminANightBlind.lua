@@ -34,6 +34,7 @@
 
 require "HARMONIEGardenToPlate/HARMONIE_VitaminConfig"
 require "HARMONIEGardenToPlate/HARMONIE_VitaminEffects"
+require "HARMONIEGardenToPlate/HARMONIE_CookBuffs"
 
 HARMONIE_GTP = HARMONIE_GTP or {}
 local NB = HARMONIE_GTP.NightBlind or {}
@@ -48,6 +49,7 @@ NB.DEDUPE_MS = 1500
 NB.pending = {}
 NB.seenAt = setmetatable({}, { __mode = "k" })   -- server: zombie -> ms its own OnHitZombie saw a hit
 NB.recent = {}
+NB.tally = NB.tally or {}
 
 local function log(fmt, ...) if HARMONIE_GTP.Log then HARMONIE_GTP.Log("VitA", fmt, ...) end end
 local function logOnce(key, fmt, ...) if HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("VitA:" .. key, "VitA", fmt, ...) end end
@@ -79,12 +81,50 @@ end
 
 -- the share of a hit given back for this attacker (0 = none), from the data
 -- of the machine asking (the server's own copy in MP)
-function NB.cutFor(attacker)
+-- GTP 1.12.0 (owner 2026-11-29): this file is now THE hit modifier of GTP.
+-- One share per hit, measured the same way and applied where zombie health
+-- lives (SP here, MP on the server):
+--   + vitamin A short (night blindness): 0.30 / 0.50 given back
+--   - vitamin A rest-day buff (HARMONIE_VitaminRest VR.hitBonus): 0.05 / 0.10 more
+--   - fury dish buff (melee only): K.EXTRA.fury share more
+-- > 0 = part of the damage given back, < 0 = extra damage. The fury buff's
+-- old client-side setHealth (HARMONIE_CookCombat.lua, 1.11.3) is gone: in
+-- B42 MP the server owns zombie health and could undo it.
+local function blindCut(attacker)
     if not HARMONIE_GTP.Config or not HARMONIE_GTP.Config.effectsEnabled then return 0 end
     local ok, on = pcall(HARMONIE_GTP.VitEffects.IsActive, attacker, "A")
     if not ok or not on then return 0 end
     return NB.isNight() and NB.NIGHT_CUT or NB.DAY_CUT
 end
+local function furyBonus(attacker, weapon)
+    local K = HARMONIE_GTP.Cook
+    local e = K and K.EXTRA and K.EXTRA.fury and K.EXTRA.fury[1]
+    if not e then return 0 end
+    weapon = weapon or call(attacker, "getPrimaryHandItem")
+    if weapon and call(weapon, "isRanged") == true then return 0 end
+    local on
+    if mpClient() then
+        local b = K.myBuffNow and K.myBuffNow(attacker)
+        for _, x in ipairs(b and b.xs or {}) do if x.kind == "fury" then on = true end end
+    else
+        on = K.extraActive and K.extraActive(attacker, "fury") ~= nil
+    end
+    if not on then return 0 end
+    local st = K.extraStrength and K.extraStrength() or 1
+    return (tonumber(e[2]) or 0) * st
+end
+function NB.modFor(attacker, weapon)
+    local cut = blindCut(attacker)
+    local VR = HARMONIE_GTP.VitRest
+    if VR and VR.hitBonus then
+        local ok, b = pcall(VR.hitBonus, attacker)
+        if ok and tonumber(b) then cut = cut - b end
+    end
+    local okF, f = pcall(furyBonus, attacker, weapon)
+    if okF and tonumber(f) then cut = cut - f end
+    return cut
+end
+NB.cutFor = NB.modFor
 
 local function isPlayer(o)
     local ok, is = pcall(function() return instanceof(o, "IsoPlayer") end)
@@ -102,10 +142,13 @@ local function giveBack(zed, dealt, cut, who, how)
     local now = finite(call(zed, "getHealth"))
     if not now or now <= 0 then return false end
     local back = dealt * cut
-    local ok = pcall(function() zed:setHealth(now + back) end)
-    if not ok then logOnce("setfail", "could not give health back to a zombie (setHealth failed)"); return false end
-    logOnce("first:" .. how .. ":" .. nameOf(who), "night blindness (%s): %s's hit of %.3f lost %.0f%% (zombie %.3f -> %.3f) -- later hits not logged",
-        how, nameOf(who), dealt, cut * 100, now, now + back)
+    local nh = math.max(0, now + back)
+    local ok = pcall(function() zed:setHealth(nh) end)
+    if not ok then logOnce("setfail", "could not change a zombie's health (setHealth failed)"); return false end
+    local kind = cut > 0 and "weaker" or "stronger"
+    logOnce("first:" .. kind .. ":" .. how .. ":" .. nameOf(who), "hit modifier (%s): %s's hit of %.3f %s %.0f%% (zombie %.3f -> %.3f) -- later hits not logged",
+        how, nameOf(who), dealt, cut > 0 and "lost" or "gained", math.abs(cut) * 100, now, nh)
+    NB.tally[kind] = (NB.tally[kind] or 0) + 1
     return true
 end
 
@@ -114,19 +157,19 @@ function NB.onHit(zed, attacker, bodyPart, weapon)
     if mpClient() then
         -- only my own hits, and only while my own copy says A is short (the
         -- server checks again with its own copy)
-        if not isLocal(attacker) or NB.cutFor(attacker) <= 0 then return end
+        if not isLocal(attacker) or NB.modFor(attacker, weapon) == 0 then return end
         local before = finite(call(zed, "getHealth"))
         if not before then return end
         NB.pending[#NB.pending + 1] = { zed = zed, before = before, who = attacker, client = true, ticks = 0 }
         logOnce("clientpath", "night blindness: OnHitZombie fires on this MP client -- hits are measured here and sent to the server")
         return
     end
-    local cut = NB.cutFor(attacker)
+    local cut = NB.modFor(attacker, weapon)
     if mpServer() then
         NB.seenAt[zed] = nowMs()
         logOnce("serverpath", "night blindness: OnHitZombie fires on the server -- the server measures hits itself (client reports for the same zombie are skipped)")
     end
-    if cut <= 0 then return end
+    if cut == 0 then return end
     local before = finite(call(zed, "getHealth"))
     if not before then return end
     NB.pending[#NB.pending + 1] = { zed = zed, before = before, cut = cut, who = attacker, ticks = 0 }
@@ -200,9 +243,9 @@ function NB.serve(player, args)
         logOnce("rate:" .. who, "dropped hit reports from %s: over %d a second -- repeats not logged", who, NB.RATE_PER_SEC)
         return false
     end
-    local cut = NB.cutFor(player)
-    if cut <= 0 then
-        logOnce("notshort:" .. who, "dropped a hit report from %s: their vitamin A is not short on the server -- repeats not logged", who)
+    local cut = NB.modFor(player)
+    if cut == 0 then
+        logOnce("notshort:" .. who, "dropped a hit report from %s: no hit modifier on the server (vitamin A / rest buff / fury) -- repeats not logged", who)
         return false
     end
     local zed, why = findZombie(id, x, y, player)
@@ -234,5 +277,13 @@ if Events then
             end
         end)
     end
+end
+if Events and Events.EveryHours then
+    Events.EveryHours.Add(function()
+        if (NB.tally.weaker or 0) + (NB.tally.stronger or 0) > 0 then
+            log("last game hour: %d hit(s) made weaker, %d stronger", NB.tally.weaker or 0, NB.tally.stronger or 0)
+        end
+        NB.tally = {}
+    end)
 end
 log("vitamin A night blindness ready (%s)", mpServer() and "server" or (mpClient() and "MP client: measures, the server decides" or "single player"))

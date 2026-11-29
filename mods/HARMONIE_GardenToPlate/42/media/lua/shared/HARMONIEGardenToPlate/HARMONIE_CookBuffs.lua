@@ -52,8 +52,8 @@ local logOnce = function(key, fmt, ...) if HARMONIE_GTP.LogOnce then HARMONIE_GT
 -- body that is on the other side of `target` by `step` a minute (warm +,
 -- cool -), never past it; with How to Survive's body temperature on, the
 -- move goes through EHR's own warming step instead (HARMONIE_CookHTS.lua).
--- "HIT_*" entries work on a hit, not per minute (HARMONIE_CookCombat.lua,
--- client). "HTS_*" entries are
+-- "HIT_*" entries work on a hit, not per minute (HARMONIE_VitaminANightBlind.lua NB.modFor,
+-- applied where zombie health lives). "HTS_*" entries are
 -- How to Survive effects (HARMONIE_CookHTS.lua); without HTS they do nothing.
 -- GTP 1.11.2 (owner: "five more buffs; work together with our HTS, never
 -- against it"): immune, blood, recovery, cool, sleep; several extra buffs
@@ -399,7 +399,7 @@ local function applyOne(player, stats, kind, x, mins)
                 log("extra buff %s: %s needs How to Survive -- not active here, skipped", kind, name)
             end
         elseif name:sub(1, 4) == "HIT_" then
-            -- works on each hit (HARMONIE_CookCombat.lua), nothing per minute
+            -- works on each hit (HARMONIE_VitaminANightBlind.lua NB.modFor), nothing per minute
         elseif name == "TEMPERATURE" and K.htsOwnsTemperature and K.htsOwnsTemperature() then
             -- How to Survive's body temperature does it (HARMONIE_CookHTS.lua)
         else
