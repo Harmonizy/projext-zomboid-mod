@@ -7,18 +7,22 @@
     pan, bread...) and the crafting window's Cooking recipes. This file adds
     one thing on top: a SCORE that rides on the items.
 
-      ingredient  one minigame per item (Cooking tab, "Prepare"): Excellent
-                  +2, Good +1, Bad / Miss -1; never prepared = 0. Which
-                  minigames an item takes depends on what it is (vegetable,
-                  meat, fish, egg, dough ...) -- R.gamesFor.
+      ingredient  one minigame per item (Prepare tab): Excellent 2, Good
+                  1, Poor 0, Missed -1 per hunger point (GTP 1.11.0); never
+                  prepared = 0. Which minigames an item takes depends on what
+                  it is (vegetable, meat, fish, egg, dough ...) -- R.gamesFor.
                   modData.HARMONIE_Prep = { w = word, p = minigame, s = score }
-      dish        the average of the scores of every food that went in
-                  (spices do not count; the base counts when it is a food,
-                  a pot or bowl does not). A dish that goes into another
-                  dish counts with its own average.
-                  modData.HARMONIE_Dish = { sum, n, avg, fam, lvl }
-      buff        eating a dish: average < 0 -> a little unhappier; 0 .. 0.49
-                  nothing; 0.5 / 1.0 / 1.5 and up -> buff level 1 / 2 / 3
+      dish        sum(score x hunger brought) / sum(hunger) of every food
+                  that went in (spices / oil / sauces do not count; the base
+                  counts when it is a food, a pot or bowl does not; a dish
+                  inside a dish counts with its own average and brings its
+                  ingredient list). + the recipe bonus (1) when it fills every
+                  slot of one of our recipes (HARMONIE_CookRecipes.lua).
+                  modData.HARMONIE_Dish = { sum, w, n, base, bonus, avg, ing,
+                  rec, fam, lvl, chef, note }
+      buff        eating a dish: score < 0 -> a little unhappier; 1 / 2 / 3
+                  and up -> level low / mid / high: the main buff (no hunger
+                  / thirst) and, with a recipe, its extra buff
                   (HARMONIE_CookBuffs.lua).
 
     MULTIPLAYER (each rule below already broke this mod or another once):
@@ -36,6 +40,7 @@
 ]]--
 
 require "HARMONIEGardenToPlate/HARMONIE_CookCore"
+require "HARMONIEGardenToPlate/HARMONIE_CookRecipes"
 
 HARMONIE_GTP = HARMONIE_GTP or {}
 HARMONIE_GTP.Prep = HARMONIE_GTP.Prep or {}
@@ -45,12 +50,17 @@ local K = HARMONIE_GTP.Cook
 R.NET = "HARMONIE_GTP_Prep"
 -- defaults; the live values come from the sandbox (R.wordScore / R.tierCut,
 -- GTP 1.3.0 #42). "Off" = prepared while the sandbox had the minigames off.
-R.WORD_SCORE = { Excellent = 2, Good = 1, Bad = -0.5, Miss = -1, Off = 0 }
+-- GTP 1.11.0 (owner 2026-11-29): Excellent 2 / Good 1 / Poor 0 / Missed -1
+-- per hunger point; Poor was -0.5 (new sandbox key CookScorePoor, so a
+-- server's saved -0.5 is not read any more)
+R.WORD_SCORE = { Excellent = 2, Good = 1, Bad = 0, Miss = -1, Off = 0 }
 R.XP_MUL = { Excellent = 1.5, Good = 1.0, Bad = 0.5, Miss = 0.25 }
--- buff level from the dish average
-R.TIERS = { { at = 1.5, tier = 3 }, { at = 1.0, tier = 2 }, { at = 0.5, tier = 1 } }
-R.SV_SCORE = { Excellent = "CookScoreExcellent", Good = "CookScoreGood", Bad = "CookScoreBad", Miss = "CookScoreMiss" }
-R.SV_TIER = { "CookBuffTier1", "CookBuffTier2", "CookBuffTier3" }
+-- dish level from the dish score (GTP 1.11.0): low 1 / mid 2 / high 3.
+-- Ingredients alone reach 2 at most; only a followed recipe (+1,
+-- HARMONIE_CookRecipes) reaches the high level.
+R.TIERS = { { at = 3, tier = 3 }, { at = 2, tier = 2 }, { at = 1, tier = 1 } }
+R.SV_SCORE = { Excellent = "CookScoreExcellent", Good = "CookScoreGood", Bad = "CookScorePoor", Miss = "CookScoreMiss" }
+R.SV_TIER = { "CookTierLow", "CookTierMid", "CookTierHigh" }
 function R.sv(key, default)
     local t = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
     local v = t and tonumber(t[key])
@@ -64,11 +74,9 @@ function R.wordScore(w)
     return key and R.sv(key, def) or def
 end
 function R.tierCut(i)
-    local def = ({ 0.5, 1.0, 1.5 })[i]
+    local def = ({ 1, 2, 3 })[i]
     return R.sv(R.SV_TIER[i], def)
 end
--- buff level 3 needs a cook of at least this Cooking level (#40)
-function R.tier3Level() return R.sv("CookBuffTier3Level", 5) end
 
 local function log(fmt, ...) if HARMONIE_GTP.Log then HARMONIE_GTP.Log("Prep", fmt, ...) end end
 local function logOnce(key, fmt, ...) if HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("Prep:" .. key, "Prep", fmt, ...) end end
@@ -416,62 +424,44 @@ local function famOfRecipe(recipe)
     return ok and f or nil
 end
 
--- GTP 1.7.0 (#38): a dish with many kinds of food (vegetable, meat, herb...)
--- gets a bonus on top of its average: +1 step at 3 kinds, +2 steps at 4 or
--- more (step = sandbox CookVarietyBonus, default 0.25); never for a dish
--- whose own average is below 0
-function R.varietyBonus(kinds)
-    local n = 0
-    for _ in pairs(kinds or {}) do n = n + 1 end
-    local step = R.sv("CookVarietyBonus", 0.25)
-    if n >= 4 then return step * 2, n end
-    if n >= 3 then return step, n end
-    return 0, n
-end
-local function addKind(kinds, item)
-    local d = R.dishOf(item)
-    if d and type(d.kinds) == "table" then
-        for k in pairs(d.kinds) do kinds[k] = true end
-        return
-    end
-    local k = R.kindOf(item)
-    if k then kinds[k] = true end
-end
+-- GTP 1.11.0 (owner 2026-11-29): the variety bonus is gone -- only a
+-- followed recipe adds to the score. A dish keeps its ingredient list
+-- (HARMONIE_Dish.ing, HARMONIE_CookRecipes Q.entryOf) and the recipe it
+-- follows (rec); score = sum / w (+ the recipe bonus).
+local Q = HARMONIE_GTP.Recipes
 local function finishDish(t)
     local base = t.w > 0 and (t.sum / t.w) or 0
-    local bonus = 0
-    if base >= 0 then bonus = R.varietyBonus(t.kinds) end
-    t.base, t.bonus, t.avg = base, bonus, base + bonus
+    local r = Q and Q.match and Q.match(t.fam, t.ing) or nil
+    local bonus = r and Q.bonus() or 0
+    t.base, t.bonus, t.avg, t.rec = base, bonus, base + bonus, r and r.id or nil
+    t.kinds = nil
     return t
 end
 R.finishDish = finishDish
+local function addIng(ing, item) if Q and Q.addEntries then Q.addEntries(ing, item) end end
 
 -- the dish score after one more ingredient (display only: the Cooking tab
 -- and the right-click recipe menu). d = the base's dish record or nil; use
--- = vanilla's evolved use of the ingredient (hunger points) or nil
-function R.previewDish(d, base, it, use)
+-- = vanilla's evolved use of the ingredient (hunger points) or nil; fam =
+-- the dish family when known (for the recipe)
+function R.previewDish(d, base, it, use, fam)
     local sum, wt
-    local kinds = {}
-    local function add(x)
-        local xd = R.dishOf(x)
-        if xd and type(xd.kinds) == "table" then for k in pairs(xd.kinds) do kinds[k] = true end return end
-        local k = R.kindOf(x)
-        if k then kinds[k] = true end
-    end
+    local ing = {}
     if d then
         sum = tonumber(d.sum) or 0
         wt = tonumber(d.w) or tonumber(d.n) or 0
-        for k in pairs(type(d.kinds) == "table" and d.kinds or {}) do kinds[k] = true end
+        ing = Q and Q.copy(d.ing) or {}
+        fam = fam or d.fam
     else
         sum, wt = 0, 0
-        if R.counts(base) then local bw = R.weightOf(base); sum, wt = R.scoreOf(base) * bw, bw; add(base) end
+        if R.counts(base) then local bw = R.weightOf(base); sum, wt = R.scoreOf(base) * bw, bw; addIng(ing, base) end
     end
     if R.counts(it) then
         local iw = math.max(1, tonumber(use) or R.weightOf(it))
         sum, wt = sum + R.scoreOf(it) * iw, wt + iw
-        add(it)
+        addIng(ing, it)
     end
-    return finishDish({ sum = sum, w = wt, kinds = kinds }).avg
+    return finishDish({ sum = sum, w = wt, ing = ing, fam = fam }).avg
 end
 
 -- 1) evolved recipes: one ingredient goes in (vanilla ISAddItemInRecipe)
@@ -479,8 +469,7 @@ function R.onEvolvedAdd(character, recipe, baseBefore, used, baseAfter, usedHung
     if not baseAfter then return end
     local d = R.dishOf(baseBefore)
     local sum, w, n
-    local kinds = {}
-    if d and type(d.kinds) == "table" then for k in pairs(d.kinds) do kinds[k] = true end end
+    local ing = (d and Q) and Q.copy(d.ing) or {}
     if d then
         -- (a dish from before 1.3.0 has no weight: one per ingredient)
         sum, n = tonumber(d.sum) or 0, tonumber(d.n) or 0
@@ -492,7 +481,7 @@ function R.onEvolvedAdd(character, recipe, baseBefore, used, baseAfter, usedHung
         if R.counts(baseBefore) then
             local bw = R.weightOf(baseBefore)
             sum, w, n = R.scoreOf(baseBefore) * bw, bw, 1
-            addKind(kinds, baseBefore)
+            addIng(ing, baseBefore)
         end
     end
     local usedScore, usedW = 0, 0
@@ -504,7 +493,7 @@ function R.onEvolvedAdd(character, recipe, baseBefore, used, baseAfter, usedHung
         local took = before - after
         usedW = R.weightOf(used, (took > 0.0005) and took or before)
         sum, w, n = sum + usedScore * usedW, w + usedW, n + 1
-        addKind(kinds, used)
+        addIng(ing, used)
     end
     local md = call(baseAfter, "getModData")
     if not md then logOnce("evonomd", "dish %s has no modData -- score not kept", typeOf(baseAfter)); return end
@@ -514,25 +503,29 @@ function R.onEvolvedAdd(character, recipe, baseBefore, used, baseAfter, usedHung
     -- GTP 1.8.3: the note stays with the dish whoever adds to it; it keeps
     -- its writer (note.by), and only that writer may change it (CookNotes)
     local note = (d and type(d.note) == "table") and d.note or nil
-    md.HARMONIE_Dish = finishDish({ sum = sum, w = w, n = n, kinds = kinds, fam = fam, lvl = math.max(lvl, tonumber(d and d.lvl) or 0),
+    md.HARMONIE_Dish = finishDish({ sum = sum, w = w, n = n, ing = ing, fam = fam, lvl = math.max(lvl, tonumber(d and d.lvl) or 0),
         chef = nameOf(character), note = note })
     count("add")
-    dlog("%s added %s (%+.2f x %.1f) to %s: dish score %.2f over %d (%s)", nameOf(character), used and typeOf(used) or "?", usedScore, usedW, typeOf(baseAfter),
-        md.HARMONIE_Dish.avg, n, tostring(fam))
+    dlog("%s added %s (%+.2f x %.1f) to %s: dish score %.2f over %d (%s, recipe %s)", nameOf(character), used and typeOf(used) or "?", usedScore, usedW, typeOf(baseAfter),
+        md.HARMONIE_Dish.avg, n, tostring(fam), tostring(md.HARMONIE_Dish.rec))
+    -- a recipe newly followed is worth one line even without the debug log
+    if md.HARMONIE_Dish.rec and not (d and d.rec == md.HARMONIE_Dish.rec) then
+        log("%s's %s now follows the recipe %s (score %.2f)", nameOf(character), typeOf(baseAfter), md.HARMONIE_Dish.rec, md.HARMONIE_Dish.avg)
+    end
     sendSet(character, baseAfter, "dish")
 end
 
 -- 2) crafting-window recipes: what was used up -> what came out
 function R.onCraft(character, recipeName, consumed, created)
     local sum, w, n, any, fam, lvl = 0, 0, 0, false, nil, 0
-    local kinds, note = {}, nil
+    local ing, note = {}, nil
     for i = 0, (consumed and consumed:size() or 0) - 1 do
         local it = consumed:get(i)
         if R.counts(it) then
             local iw = R.weightOf(it)
             n, w = n + 1, w + iw
             sum = sum + R.scoreOf(it) * iw
-            addKind(kinds, it)
+            addIng(ing, it)
             local d = R.dishOf(it)
             if d then fam = fam or d.fam; lvl = math.max(lvl, tonumber(d.lvl) or 0) end
             -- GTP 1.8.3: a note on a dish that went in comes along (bowls of
@@ -544,7 +537,7 @@ function R.onCraft(character, recipeName, consumed, created)
     -- nothing prepared went in: the result stays plain vanilla
     if not any or n == 0 then return end
     lvl = math.max(lvl, K.level and K.level(character) or 0)
-    local proto = finishDish({ sum = sum, w = w, n = n, kinds = kinds, fam = fam, lvl = 0 })
+    local proto = finishDish({ sum = sum, w = w, n = n, ing = ing, fam = fam, lvl = 0 })
     local avg = proto.avg
     local wrote = 0
     for i = 0, (created and created:size() or 0) - 1 do
@@ -552,7 +545,7 @@ function R.onCraft(character, recipeName, consumed, created)
         if isFood(out) then
             local md = call(out, "getModData")
             if md then
-                md.HARMONIE_Dish = { sum = sum, w = w, n = n, base = proto.base, bonus = proto.bonus, avg = avg, kinds = kinds, fam = fam, lvl = lvl,
+                md.HARMONIE_Dish = { sum = sum, w = w, n = n, base = proto.base, bonus = proto.bonus, avg = avg, ing = Q and Q.copy(ing) or ing, rec = proto.rec, fam = fam, lvl = lvl,
                     chef = nameOf(character), note = note }
                 wrote = wrote + 1
                 sendSet(character, out, "dish")
@@ -752,9 +745,10 @@ if AT and AT.serverOp then
     end)
     AT.serverOp("gtp_buff", function(player, args)
         local tier = math.max(1, math.min(3, tonumber(type(args) == "table" and args.tier) or 3))
-        local avg = ({ 0.6, 1.1, 2.0 })[tier]
-        if K.grantDish then K.grantDish(player, { avg = avg, fam = "stew", lvl = 10 }, nil, 1) end
-        log("admin test: %s given a level %d dish buff", nameOf(player), tier)
+        local avg = ({ 1.1, 2.0, 3.0 })[tier]
+        -- GTP 1.11.0: a beef stew that follows its recipe (main + extra buff)
+        if K.grantDish then K.grantDish(player, { avg = avg, fam = "stew", lvl = 10, rec = "beef_stew" }, nil, 1) end
+        log("admin test: %s given a level %d dish buff (beef stew recipe, cook level 10)", nameOf(player), tier)
     end)
     AT.serverOp("gtp_clearBuff", function(player)
         if K.clearBuff then K.clearBuff(player, "admin test") end

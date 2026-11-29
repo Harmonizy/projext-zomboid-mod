@@ -99,50 +99,73 @@ function FX.say(player, key, ...)
 end
 
 -- ------------------------------------------------------------------ buffs
-K.myBuff = nil   -- what this client knows: { kind, tier, untilMs (this machine's real clock, GTP 1.10.2) }
-
-
--- the buff now (SP: the real one; MP: what the server last said)
+-- GTP 1.11.0: two buffs -- MAIN (no hunger / thirst, every dish of level
+-- low+) and EXTRA (a recipe's kind) -- each with its own real clock.
+-- What this client knows (MP: the server's notices; clocks on this machine):
+-- { tier, mainUntil, kind, rec, xTier, extraUntil }
+K.myBuff = nil
+local function nowT()
+    local okT, t = pcall(getTimestampMs)
+    return okT and tonumber(t) or 0
+end
+-- the buffs now: { tier, mainLeft, kind, rec, xTier, extraLeft } (real
+-- minutes left; 0 = that one is off), or nil when neither is on
 function K.myBuffNow(player)
     if not (isClient and isClient()) then
-        local b = player and K.activeBuff(player)
-        if b then return { kind = b.kind, tier = b.tier or 1, hoursLeft = K.realHoursLeft(b) } end
-        return nil
+        local b = player and K.activeBuff and K.activeBuff(player)
+        if not b then return nil end
+        local out = { tier = tonumber(b.tier) or 1, mainLeft = K.mainOn(b) and K.mainLeftMin(b) or 0, extraLeft = 0 }
+        if K.extraOn(b) then out.kind, out.rec, out.xTier, out.extraLeft = b.x.kind, b.x.rec, tonumber(b.x.tier) or 1, K.extraLeftMin(b) end
+        return out
     end
     local b = K.myBuff
     if not b then return nil end
-    local okT, nowT = pcall(getTimestampMs)
-    local left = ((tonumber(b.untilMs) or 0) - (okT and tonumber(nowT) or 0)) / 3600000
-    if left <= 0 then return nil end
-    return { kind = b.kind, tier = b.tier or 1, hoursLeft = left }
+    local now = nowT()
+    local mLeft = math.max(0, ((tonumber(b.mainUntil) or 0) - now) / 60000)
+    local xLeft = math.max(0, ((tonumber(b.extraUntil) or 0) - now) / 60000)
+    if mLeft <= 0 and xLeft <= 0 then return nil end
+    return { tier = b.tier or 1, mainLeft = mLeft, kind = xLeft > 0 and b.kind or nil, rec = b.rec, xTier = b.xTier, extraLeft = xLeft }
 end
-
+-- "1 h 05 min" / "12 min"
+function K.minutesText(mins)
+    local m = math.max(0, math.floor((tonumber(mins) or 0) + 0.5))
+    if m >= 60 then return T("IGUI_GTPP_TimeHM", tostring(math.floor(m / 60)), tostring(m % 60)) end
+    return T("IGUI_GTPP_TimeM", tostring(m))
+end
 function K.onBuffNotice(player, args)
     player = player or (getPlayer and getPlayer())
     if type(args) ~= "table" then return end
-    if args.what == "on" or args.what == "now" then
-        local okT, nowT = pcall(getTimestampMs)
-        K.myBuff = { kind = args.kind, tier = tonumber(args.tier) or 1, untilMs = (okT and tonumber(nowT) or 0) + (tonumber(args.hoursLeft) or 0) * 3600000 }
-    elseif args.what == "off" or args.what == "none" then
+    local now = nowT()
+    local w = args.what
+    if w == "on" or w == "now" then
+        K.myBuff = { tier = tonumber(args.tier) or 1, mainUntil = now + (tonumber(args.mainLeft) or 0) * 60000,
+            kind = args.kind, rec = args.rec, xTier = tonumber(args.xTier), extraUntil = args.kind and (now + (tonumber(args.extraLeft) or 0) * 60000) or 0 }
+    elseif w == "off" or w == "none" then
         K.myBuff = nil
+    elseif w == "mainOff" and K.myBuff then
+        K.myBuff.mainUntil = 0
+    elseif w == "extraOff" and K.myBuff then
+        K.myBuff.extraUntil, K.myBuff.kind = 0, nil
     end
-    log("buff notice: %s %s (%.1f h left)", tostring(args.what), tostring(args.kind), tonumber(args.hoursLeft) or 0)
-    if args.what == "on" and player then
-        local name = T("IGUI_GTPC_Buff_" .. tostring(args.kind))
-        FX.say(player, "Buff_" .. tostring(args.kind))
-        if HaloTextHelper then
-            local fn = HaloTextHelper.addGoodText or HaloTextHelper.addText
-            if fn then pcall(fn, player, T("IGUI_GTPC_BuffHaloTier", name, tostring(tonumber(args.tier) or 1), string.format("%.1f", tonumber(args.hoursLeft) or 0))) end
+    log("buff notice: %s (main %.1f min, extra %s %.1f min)", tostring(w), tonumber(args.mainLeft) or 0, tostring(args.kind), tonumber(args.extraLeft) or 0)
+    if w == "on" and player then
+        local fn = HaloTextHelper and (HaloTextHelper.addGoodText or HaloTextHelper.addText)
+        local tierName = K.tierName and K.tierName(args.tier) or tostring(args.tier)
+        if fn then pcall(fn, player, T("IGUI_GTPP_HaloMain", tierName, K.minutesText(args.mainLeft))) end
+        if args.kind then
+            if fn then pcall(fn, player, T("IGUI_GTPP_HaloExtra", T("IGUI_GTPC_Buff_" .. tostring(args.kind)), K.minutesText(args.extraLeft))) end
+            FX.say(player, "Buff_" .. tostring(args.kind))
+        else
+            FX.say(player, "BuffMain")
         end
         FX.play("Excellent")
-    elseif args.what == "off" and player then
+    elseif w == "off" and player then
         FX.say(player, "BuffOff")
-    elseif args.what == "bad" and player then
+    elseif w == "bad" and player then
         if HaloTextHelper and HaloTextHelper.addBadText then pcall(HaloTextHelper.addBadText, player, T("IGUI_GTPC_BadDishHalo")) end
         FX.play("Bad")
     end
 end
-
 if Events and Events.OnServerCommand then
     Events.OnServerCommand.Add(function(module, command, args)
         if module ~= K.BUFF_NET then return end

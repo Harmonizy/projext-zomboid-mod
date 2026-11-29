@@ -123,16 +123,6 @@ option HARMONIE_GardenToPlate.CookBuffs
     translation = HARMONIE_CookBuffs,
 }
 
-option HARMONIE_GardenToPlate.CookBuffHours
-{
-    type = double,
-    default = 1.0,
-    min = 0.1,
-    max = 5.0,
-    page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffHours,
-}
-
 option HARMONIE_GardenToPlate.CookMinigameTime
 {
     type = double,
@@ -171,14 +161,14 @@ option HARMONIE_GardenToPlate.CookScoreGood
     translation = HARMONIE_CookScoreGood,
 }
 
-option HARMONIE_GardenToPlate.CookScoreBad
+option HARMONIE_GardenToPlate.CookScorePoor
 {
     type = double,
-    default = -0.5,
+    default = 0.0,
     min = -5.0,
     max = 5.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookScoreBad,
+    translation = HARMONIE_CookScorePoor,
 }
 
 option HARMONIE_GardenToPlate.CookScoreMiss
@@ -191,104 +181,114 @@ option HARMONIE_GardenToPlate.CookScoreMiss
     translation = HARMONIE_CookScoreMiss,
 }
 
-option HARMONIE_GardenToPlate.CookBuffTier1
-{
-    type = double,
-    default = 0.5,
-    min = -5.0,
-    max = 5.0,
-    page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffTier1,
-}
-
-option HARMONIE_GardenToPlate.CookBuffTier2
+option HARMONIE_GardenToPlate.CookTierLow
 {
     type = double,
     default = 1.0,
     min = -5.0,
-    max = 5.0,
+    max = 10.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffTier2,
+    translation = HARMONIE_CookTierLow,
 }
 
-option HARMONIE_GardenToPlate.CookBuffTier3
+option HARMONIE_GardenToPlate.CookTierMid
 {
     type = double,
-    default = 1.5,
+    default = 2.0,
     min = -5.0,
+    max = 10.0,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_CookTierMid,
+}
+
+option HARMONIE_GardenToPlate.CookTierHigh
+{
+    type = double,
+    default = 3.0,
+    min = -5.0,
+    max = 10.0,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_CookTierHigh,
+}
+
+option HARMONIE_GardenToPlate.CookRecipeBonus
+{
+    type = double,
+    default = 1.0,
+    min = 0.0,
     max = 5.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffTier3,
+    translation = HARMONIE_CookRecipeBonus,
 }
 
-option HARMONIE_GardenToPlate.CookBuffTier3Level
+option HARMONIE_GardenToPlate.CookMainMinutes
 {
-    type = integer,
-    default = 5,
-    min = 0,
-    max = 10,
+    type = double,
+    default = 2.0,
+    min = 0.0,
+    max = 30.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffTier3Level,
+    translation = HARMONIE_CookMainMinutes,
 }
 
-option HARMONIE_GardenToPlate.CookBuffStrength1
+option HARMONIE_GardenToPlate.CookMainMinutesLevel0
+{
+    type = double,
+    default = 1.0,
+    min = 0.0,
+    max = 30.0,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_CookMainMinutesLevel0,
+}
+
+option HARMONIE_GardenToPlate.CookTierTimeLow
 {
     type = double,
     default = 1.0,
     min = 0.0,
     max = 10.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffStrength1,
+    translation = HARMONIE_CookTierTimeLow,
 }
 
-option HARMONIE_GardenToPlate.CookBuffStrength2
-{
-    type = double,
-    default = 1.5,
-    min = 0.0,
-    max = 10.0,
-    page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffStrength2,
-}
-
-option HARMONIE_GardenToPlate.CookBuffStrength3
+option HARMONIE_GardenToPlate.CookTierTimeMid
 {
     type = double,
     default = 2.0,
     min = 0.0,
     max = 10.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffStrength3,
+    translation = HARMONIE_CookTierTimeMid,
 }
 
-option HARMONIE_GardenToPlate.CookBuffLength1
+option HARMONIE_GardenToPlate.CookTierTimeHigh
 {
     type = double,
-    default = 0.5,
+    default = 3.0,
     min = 0.0,
     max = 10.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffLength1,
+    translation = HARMONIE_CookTierTimeHigh,
 }
 
-option HARMONIE_GardenToPlate.CookBuffLength2
+option HARMONIE_GardenToPlate.CookExtraMinutes
 {
     type = double,
     default = 1.0,
     min = 0.0,
     max = 10.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffLength2,
+    translation = HARMONIE_CookExtraMinutes,
 }
 
-option HARMONIE_GardenToPlate.CookBuffLength3
+option HARMONIE_GardenToPlate.CookExtraStrength
 {
     type = double,
-    default = 1.5,
+    default = 1.0,
     min = 0.0,
     max = 10.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookBuffLength3,
+    translation = HARMONIE_CookExtraStrength,
 }
 
 option HARMONIE_GardenToPlate.CookBadDishUnhappy
@@ -299,16 +299,6 @@ option HARMONIE_GardenToPlate.CookBadDishUnhappy
     max = 100.0,
     page = HARMONIE_GardenToPlate,
     translation = HARMONIE_CookBadDishUnhappy,
-}
-
-option HARMONIE_GardenToPlate.CookVarietyBonus
-{
-    type = double,
-    default = 0.25,
-    min = 0.0,
-    max = 2.0,
-    page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_CookVarietyBonus,
 }
 
 option HARMONIE_GardenToPlate.CookChefXP

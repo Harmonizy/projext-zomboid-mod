@@ -42,12 +42,22 @@ AT.register("gtp", "cook", {
         AT.give(p, { { "Base.Carrots", 3 }, { "Base.Potato", 3 }, { "Base.Onion", 2 }, { "Base.Cabbage", 1 }, { "Base.Steak", 2 },
             { "Base.Egg", 4 }, { "Base.Salt", 1 }, { "Base.Butter", 1 } })
     end),
-    -- GTP 1.7.0 (#37): the prepared-ingredient / dish-score system
-    T("PrepAll", "Set every unprepared food in my inventory to Excellent", function(p) AT.send(p, "gtp_prepAll", {}) end),
-    T("Buff1", "Give me a level 1 dish buff", function(p) AT.send(p, "gtp_buff", { tier = 1 }) end),
-    T("Buff3", "Give me a level 3 dish buff", function(p) AT.send(p, "gtp_buff", { tier = 3 }) end),
-    T("ClearBuff", "Remove my dish buff", function(p) AT.send(p, "gtp_clearBuff", {}) end),
-    T("Practice", "Open the Practice page", function(p) if GTPGuide and GTPGuide.open then GTPGuide.open(p, nil, "cook"); if GTPGuide.window then GTPGuide.window.cookPage = "practice" end end end),
+    T("Buff1", "Give me a low-level dish buff (beef stew recipe: main + extra)", function(p) AT.send(p, "gtp_buff", { tier = 1 }) end),
+    T("Buff3", "Give me a high-level dish buff (beef stew recipe: main + extra)", function(p) AT.send(p, "gtp_buff", { tier = 3 }) end),
+    T("ClearBuff", "Remove my dish buffs", function(p) AT.send(p, "gtp_clearBuff", {}) end),
+})
+-- GTP 1.11.0: preparing has its own tab
+AT.register("gtp", "prep", {
+    T("PrepAll", "Set every unprepared food in my inventory to Excellent (first minigame)", function(p) AT.send(p, "gtp_prepAll", {}) end),
+    T("Practice", "Open the Practice page", function(p) if GTPGuide and GTPGuide.open then GTPGuide.open(p, nil, "prep"); if GTPGuide.window then GTPGuide.window.prepPage = "practice" end end end),
+})
+AT.register("gtp", "recipes", {
+    T("StewSet", "Give the beef stew recipe's ingredients (beef, potato, onion) and a pot", function(p)
+        AT.give(p, { { "Base.Beef", 1 }, { "Base.Potato", 1 }, { "Base.Onion", 1 }, { "Base.Pot", 1 }, { "Base.KitchenKnife", 1 } })
+    end),
+    T("SaladSet", "Give the garden salad recipe's ingredients (lettuce, tomato, onion) and a bowl", function(p)
+        AT.give(p, { { "Base.Lettuce", 1 }, { "Base.Tomato", 1 }, { "Base.Onion", 1 }, { "Base.Bowl", 1 }, { "Base.KitchenKnife", 1 } })
+    end),
 })
 AT.register("gtp", "foods", {
     T("VitFoods", "Give a food rich in each vitamin", function(p)

@@ -72,7 +72,9 @@ H.FOLD_DELAY_MS = 350
 -- 0.13.2 (owner: "แท็บทำอาหารไว้แรกสุด -ปิดแท็บฤดูกาล -แท็บภาพรวมกับแท็บตรวจ
 -- สามารถเอามารวมกันได้ไหม"): Cooking first; the planting calendar tab is
 -- closed (Win:renderCalendar stays, unused); Overview and Check are one tab
-H.TABS = { "cook", "overview", "vitamins", "foods", "other" }
+-- GTP 1.11.0 (owner 2026-11-29): cooking, preparing and our recipes are
+-- three tabs of their own (HARMONIE_CookTab.lua)
+H.TABS = { "cook", "prep", "recipes", "overview", "vitamins", "foods", "other" }
 H.NEAR_TILES = 3 -- how close another survivor must be to check them
 H.UNITS = { A = "mcg", B = "mg", C = "mg", D = "mcg", E = "mg", K = "mcg" }
 -- 2026-10-08: "Grow" first -- Fruit Farming (B42) by leina is built in
@@ -570,6 +572,8 @@ function Win:render()
         local w, h = self.width - 16, self.height - y - 8
         if self.settingsOpen then self:renderSettings(x, y, w, h)
         elseif self.tab == "cook" and self.renderCook then self:renderCook(x, y, w, h)
+        elseif self.tab == "prep" and self.renderPrep then self:renderPrep(x, y, w, h)
+        elseif self.tab == "recipes" and self.renderRecipes then self:renderRecipes(x, y, w, h)
         else
             local bh = H.banner(self, x, y, w, "INFO_ONLY", "IGUI_GTPG_Next_" .. tostring(self.tab))
             y, h = y + bh, h - bh

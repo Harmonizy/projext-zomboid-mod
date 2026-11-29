@@ -8,6 +8,7 @@ Writes 42/media/textures/GTP_UI/:
   tab_check .png -- the Check tab (2026-10-08);
   tab_calendar .png -- the planting calendar tab (2026-10-08);
   tab_cook .png -- the Cooking tab (2026-10-08): a pot with steam;
+  tab_prep / tab_recipes .png -- the Prepare and Recipes tabs (GTP 1.11.0);
   cook_<step> .png -- the cooking steps (wash, peel, chop, mince, trim,
       crack, grate, knead, measure, whisk, season, stir; 0.13.0: scale,
       spread, slice, core, pound, toss, flip, steep, roll, zest, fold,
@@ -221,6 +222,31 @@ def tab_cook():
     done(img, "tab_cook")
 
 
+def tab_prep():
+    """Prepare (GTP 1.11.0): a knife over a carrot on a cutting board."""
+    img, d, s = canvas()
+    d.rounded_rectangle([16 * s, 70 * s, 112 * s, 104 * s], radius=8 * s, fill=BROWN)
+    d.polygon(P(s, [(30, 82), (82, 70), (88, 80), (36, 92)]), fill=ORANGE)
+    for x in (84, 90, 96):
+        d.line(P(s, [(86, 74), (x, 60)]), fill=SKY, width=int(4 * s))
+    d.polygon(P(s, [(40, 52), (96, 22), (100, 30), (48, 60)]), fill=STEEL)
+    d.line(P(s, [(40, 56), (22, 66)]), fill=DARK, width=int(9 * s))
+    done(img, "tab_prep")
+
+
+def tab_recipes():
+    """Recipes (GTP 1.11.0): an open recipe book with a green ribbon."""
+    img, d, s = canvas()
+    d.polygon(P(s, [(16, 32), (62, 40), (62, 106), (16, 98)]), fill=WHITE)
+    d.polygon(P(s, [(112, 32), (66, 40), (66, 106), (112, 98)]), fill=WHITE)
+    for i in range(4):
+        y = 52 + i * 12
+        d.line(P(s, [(24, y), (54, y + 2)]), fill=SKY_D, width=int(3 * s))
+        d.line(P(s, [(74, y + 2), (104, y)]), fill=SKY_D, width=int(3 * s))
+    d.polygon(P(s, [(84, 30), (94, 30), (94, 56), (89, 50), (84, 56)]), fill=RED)
+    done(img, "tab_recipes")
+
+
 def step(name, draw):
     img, d, s = canvas()
     draw(d, s)
@@ -410,7 +436,7 @@ def g_mash(d, s):
         d.line(P(s, [(x, 72), (x, 56)]), fill=STEEL, width=int(4 * s))
     d.line(P(s, [(46, 56), (82, 56)]), fill=STEEL, width=int(4 * s))
 
-for f in (tab_overview, tab_check, tab_calendar, tab_vitamins, tab_foods, tab_other, tab_cook):
+for f in (tab_overview, tab_check, tab_calendar, tab_vitamins, tab_foods, tab_other, tab_cook, tab_prep, tab_recipes):
     f()
 pin_icon(True)
 pin_icon(False)

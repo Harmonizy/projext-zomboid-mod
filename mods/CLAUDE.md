@@ -914,6 +914,64 @@
   level 2 at cook level 2, level 3 always (it needs Cooking 5,
   CookBuffTier3Level). Guide / BuffRealTime / sandbox tooltips
   say "at most 1 hour".
+- GTP 1.11.0 cooking redesign (owner 2026-11-29). THREE tabs in the guide
+  window (H.TABS cook / prep / recipes, icons tools/gen_guide_art.py
+  tab_prep / tab_recipes); each starts with Win:cookTabHeader (banner, page
+  chips with hover tips, Refresh, help mark, buffs now). H.TAB_PAGES: cook =
+  dish / craft (Win.cookPage), prep = list / practice (Win.prepPage).
+  * Scores (HARMONIE_Prep): Excellent 2 / Good 1 / Poor 0 / Missed -1 per
+    hunger point (dish = sum(score x hunger brought) / sum(hunger), the old
+    "weight" IS the hunger). Variety bonus GONE. Levels low / mid / high at
+    1 / 2 / 3 (R.TIERS, sandbox CookTierLow/Mid/High); the level-3 Cooking 5
+    rule is gone. New sandbox key CookScorePoor (0) so a saved -0.5 of the old
+    CookScoreBad is not read; removed CookBuffHours / CookBuffTier1-3 /
+    CookBuffTier3Level / CookBuffStrength1-3 / CookBuffLength1-3 /
+    CookVarietyBonus.
+  * Our recipes: `shared/HARMONIEGardenToPlate/HARMONIE_CookRecipes.lua`
+    (HARMONIE_GTP.Recipes, Q). 23 recipes on vanilla evolved-recipe families
+    (Q.LIST: id, fams, buff, min, slots); a slot = several options, each a
+    selector (Q.SEL: Prep kind + name words / notWords) + ONE minigame (or
+    false = no preparing: minced meat). A dish keeps HARMONIE_Dish.ing
+    (entries { k, n, p }, max 40, a dish inside a dish brings its list) and
+    rec = Q.match(fam, ing) (backtracking, one entry per slot; extra
+    ingredients allowed). Followed recipe: + CookRecipeBonus (1) -> the only
+    way to 3 (high). Every slot option was checked against vanilla:
+    scratchpad test_recipes_feasible.py (template items x selector x the
+    minigames R.gamesFor gives) -- pasta / rice / omelette / cake / pancake
+    bases already hold the grain / eggs, so those slots were changed.
+  * Buffs (HARMONIE_CookBuffs, rewritten): record { tier, level, untilMs,
+    fullMs, hs, x = { kind, rec, tier, untilMs, fullMs } }. MAIN (every dish
+    low+): hunger / thirst held (K.lockNeeds) for K.mainMinutes = 2 x cook's
+    Cooking level (level 0: 1; CookMainMinutes / CookMainMinutesLevel0) x
+    K.tierTime (low 1 / mid 2 / high 3, CookTierTimeLow/Mid/High) REAL
+    minutes -- Cooking 10 high = 60. EXTRA (recipe only): K.EXTRA[kind] per
+    REAL minute (hearty FATIGUE -0.005 ENDURANCE +0.01, energized ENDURANCE
+    +0.03, comfort UNHAPPINESS -2 BOREDOM -2, calm STRESS -0.02 PANIC -5,
+    fresh ENDURANCE +0.015 UNHAPPINESS -1 BOREDOM -1; x CookExtraStrength)
+    for recipe.min x CookExtraMinutes x tierTime. The tick still runs every
+    game minute but applies whole real minutes passed (lastFx, max 5 at a
+    time). Same main level / same extra kind = extend up to one dish; another
+    extra kind replaces; another main level keeps the later end. A pre-1.11
+    record (kind, no x) becomes main-only, at most 60 min. Notices: on / now
+    / off / none / mainOff / extraOff with mainLeft / extraLeft (MINUTES),
+    kind, rec, xTier; client K.myBuffNow -> { tier, mainLeft, kind, rec,
+    xTier, extraLeft }, K.minutesText. Moodles: GTPNeedsHeld = main,
+    DishBuff = extra (title kind + level, desc recipe + time).
+  * Cooking tab "dish" page: `client/HARMONIEGardenToPlate/HARMONIE_CookSlots.lua`
+    (Win:renderCookDish / renderDishDetail / drawSlot / recipeStock /
+    dishRows / dishAdd / prepFor, Win:renderRecipeBook for the Recipes tab).
+    Left: dishes at hand (evoList). Right: base chips, recipe chips (n/m
+    filled, hover = buff + minutes), one box per slot -- done (green) /
+    ready (blue, click = vanilla onAddItemInEvoRecipe) / raw (orange, click
+    = Prepare tab + startPrep with the slot's minigame) / none (grey); every
+    box explains itself on hover. Then every ingredient the dish takes (Add)
+    and a footer with the score, level and buff times. Caches by scan gen
+    (Refresh rule). Recipes tab: list + detail (slots with minigame icons,
+    what is at hand, "Cook it" -> cook tab with the recipe chosen). Texts
+    IGUI_GTPR_* (recipe / Slot_ / Sel_ / Fam_ / State_ / StateTip_ ...),
+    tier names IGUI_GTPP_Tier_Low/Mid/High. Mock tests: scratchpad
+    test_cook111.py (scores, recipe, buffs) and test_tabs111.py (renders
+    every page, hovers and clicks every area, checks getText arguments).
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
