@@ -63,7 +63,7 @@ S.GRADE_POOLS = {
     Good      = { "B", "C", "D" },
     Bad       = { "D", "E", "F" },
 }
-S.GRADE_ODDS = { 10, 30, 60 }
+S.GRADE_ODDS = { 10, 25, 50 }
 
 function S.isWord(w)
     return S.SCORE[w] ~= nil
@@ -380,29 +380,29 @@ function S.overall(recipe, map, player)
 end
 
 -- TWA 1.7.0 (owner 2026-11-29: "every pool has every grade -- a grade
--- outside the pool only a very small chance"): each of the 4 grades outside
--- the pool gets sandbox GradeOutsideChance percent (default 0.5); the pool's
--- 3 grades share the rest by GradeChance1..3 (10 / 30 / 60 -> 9.8 / 29.4 /
--- 58.8 percent). -> list of { grade, percent } in S..F order.
+-- outside the pool only a very small chance"; then "10 25 50, 2.5 for
+-- outside the pool"): every number is a WEIGHT -- the pool's 3 grades
+-- GradeChance1..3 (10 / 25 / 50), each of the 4 grades outside the pool
+-- GradeOutsideChance (2.5) -- rolled over their sum (95 by default:
+-- 10.5 / 26.3 / 52.6 percent, 2.6 each outside). -> { grade, percent } x 7.
 S.ALL_GRADES = { "S", "A", "B", "C", "D", "E", "F" }
 function S.gradeOdds(word)
     local pool = S.GRADE_POOLS[word] or S.GRADE_POOLS.Bad
+    local inPool = {}
+    local any = false
+    for i, g in ipairs(pool) do
+        inPool[g] = math.max(0, TWAConfig.num("GradeChance" .. i))
+        if inPool[g] > 0 then any = true end
+    end
+    if not any then for i, g in ipairs(pool) do inPool[g] = S.GRADE_ODDS[i] end end
+    local outside = math.max(0, TWAConfig.num("GradeOutsideChance"))
     local w, total = {}, 0
-    for i = 1, #pool do
-        w[i] = math.max(0, TWAConfig.num("GradeChance" .. i))
+    for i, g in ipairs(S.ALL_GRADES) do
+        w[i] = inPool[g] or outside
         total = total + w[i]
     end
-    if total <= 0 then w, total = S.GRADE_ODDS, 100 end
-    local outside = math.max(0, math.min(5, TWAConfig.num("GradeOutsideChance")))
-    local inPool = {}
-    for i, g in ipairs(pool) do inPool[g] = w[i] end
-    local nOut = #S.ALL_GRADES - #pool
-    local poolShare = math.max(0, 100 - outside * nOut)
     local list = {}
-    for _, g in ipairs(S.ALL_GRADES) do
-        local pct = inPool[g] and (inPool[g] / total * poolShare) or outside
-        list[#list + 1] = { g, pct }
-    end
+    for i, g in ipairs(S.ALL_GRADES) do list[#list + 1] = { g, w[i] / total * 100 } end
     return list, pool
 end
 

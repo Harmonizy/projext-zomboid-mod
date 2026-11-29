@@ -188,6 +188,6 @@
     "Sandbox_HARMONIE_TWA_IncisionZone_tooltip": "Half-width of the cutting line zone.",
     "Sandbox_HARMONIE_TWA_EngraveWideDepth": "Engraving: very wide depth band",
     "Sandbox_HARMONIE_TWA_EngraveWideDepth_tooltip": "Engraving's depth band covers 90 percent of the gauge. Off: the same narrow band as carving.",
-    "Sandbox_HARMONIE_TWA_GradeOutsideChance": "Grade chance: each grade outside the pool (percent)",
-    "Sandbox_HARMONIE_TWA_GradeOutsideChance_tooltip": "Every pool can give every grade. Each of the 4 grades outside the pool gets this percent (0.5 = 2 percent for all four); the pool's 3 grades share the rest by the weights above. 0 = only the pool's grades."
+    "Sandbox_HARMONIE_TWA_GradeOutsideChance": "Grade chance: weight of each grade outside the pool",
+    "Sandbox_HARMONIE_TWA_GradeOutsideChance_tooltip": "Every pool can give every grade. Weight of EACH of the 4 grades outside the pool, rolled together with the pool's 3 weights above (default 10 / 25 / 50 + 4 x 2.5 = 95: the pool 10.5 / 26.3 / 52.6 percent, each grade outside 2.6). 0 = only the pool's grades."
 }

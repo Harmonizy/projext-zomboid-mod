@@ -219,7 +219,7 @@ option HARMONIE_TheWayToAttack.GradeChance2
     type = integer,
     min = 0,
     max = 100,
-    default = 30,
+    default = 25,
     page = HARMONIE_TWA_Quality,
     translation = HARMONIE_TWA_GradeChance2,
 }
@@ -229,7 +229,7 @@ option HARMONIE_TheWayToAttack.GradeChance3
     type = integer,
     min = 0,
     max = 100,
-    default = 60,
+    default = 50,
     page = HARMONIE_TWA_Quality,
     translation = HARMONIE_TWA_GradeChance3,
 }
@@ -238,8 +238,8 @@ option HARMONIE_TheWayToAttack.GradeOutsideChance
 {
     type = double,
     min = 0.0,
-    max = 5.0,
-    default = 0.5,
+    max = 100.0,
+    default = 2.5,
     page = HARMONIE_TWA_Quality,
     translation = HARMONIE_TWA_GradeOutsideChance,
 }
