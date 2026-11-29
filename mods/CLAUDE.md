@@ -1555,6 +1555,22 @@
   * Diagnosis result window: the green box grows with a two-line name and the
     hint goes under it (it was drawn over the second line).
   Mock test: scratchpad test_offline136.py.
+- Health check consent remembered 10 real minutes (HTS 1.3.7, owner
+  2026-11-29: "once the patient agreed, do not ask again for 10 real
+  minutes"). Server (EHR_ServerCommands): GrantExamConsent also writes
+  ExamConsentMemory[pair] = { grantedAt, expiresAt = now + 600000 }
+  (EXAM_CONSENT_REMEMBER_MS) and sends rememberMs with ExamSessionGranted;
+  EndExamSession (panel closed) does NOT clear it; hasActiveExamSession
+  reopens a session from it (still needs the 3-tile range) and logs;
+  DenyExamConsent drops it; pruned with the others. Doctor's client
+  (EHR_MPExamination): OnExamSessionGranted keeps ConsentUntil[patient key]
+  (5 s short of the server); RequestMedicalCheck within it calls
+  ExaminePlayer straight away (no vanilla Yes/No); OnExamDataFailed "not
+  authorized" and OnExamSessionDenied drop it (ForgetConsent). Medication
+  consent (Administer window, 45 s per dose) is unchanged. Logs "Exam".
+  Mock tests: scratchpad test_examconsent137.py (real server file: grant,
+  panel closed, 9 / 11 min, too far, a "no") and
+  test_examconsent_client137.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

@@ -387,6 +387,15 @@ function EHR.MPExamination.RequestMedicalCheck(localPlayer, targetPlayer)
         return false
     end
 
+    -- HTS 1.3.7 (owner 2026-11-29): the patient agreed in the last 10 real
+    -- minutes -> open the examination straight away (the server checks the
+    -- same remembered consent; on its refusal the memory is dropped)
+    if isClient and isClient() and EHR.MPExamination.ConsentStillGiven and EHR.MPExamination.ConsentStillGiven(targetPlayer) then
+        if HMLog then HMLog("Exam", "health check of %s: consent given in the last 10 real min -- not asked again", HMLogName and HMLogName(targetPlayer) or "?") end
+        EHR.MPExamination.ExaminePlayer(localPlayer, targetPlayer)
+        return true
+    end
+
     if requestMedicalCheck then
         EHR_MarkEHRMedicalCheckIntent(localPlayer, targetPlayer)
         if isClient and isClient() and sendClientCommand then
@@ -466,6 +475,25 @@ local function getExamRequestKey(player)
     if onlineID then return "online_" .. onlineID end
 
     return EHR.MPExamination.GetPlayerID(player)
+end
+
+-- HTS 1.3.7: consents the patient gave this doctor, by patient key -> ms
+-- (this machine's clock) until which the server remembers them
+EHR.MPExamination.ConsentUntil = EHR.MPExamination.ConsentUntil or {}
+function EHR.MPExamination.ConsentKey(player) return getExamRequestKey(player) end
+function EHR.MPExamination.ConsentStillGiven(player)
+    local key = player and getExamRequestKey(player)
+    local untilMs = key and EHR.MPExamination.ConsentUntil[key]
+    if not untilMs then return false end
+    local now = getTimestampMs and getTimestampMs() or 0
+    if now > untilMs then EHR.MPExamination.ConsentUntil[key] = nil; return false end
+    return true
+end
+function EHR.MPExamination.ForgetConsent(key, why)
+    if key and EHR.MPExamination.ConsentUntil[key] then
+        EHR.MPExamination.ConsentUntil[key] = nil
+        if HMLog then HMLog("Exam", "remembered consent of %s dropped (%s)", tostring(key), tostring(why)) end
+    end
 end
 
 local function addCandidate(candidates, seen, player)
@@ -722,6 +750,8 @@ end
 ]]--
 function EHR.MPExamination.OnExamDataFailed(targetUsername, error, requestId)
     EHR.Log("MPExamination: Exam data request failed for " .. targetUsername .. ": " .. tostring(error))
+    -- HTS 1.3.7: the server no longer counts the consent -> ask next time
+    if tostring(error):find("not authorized", 1, true) then EHR.MPExamination.ForgetConsent(targetUsername, "server: not authorized") end
 
     -- Get pending request
     local pending = EHR.MPExamination.PendingRequests[targetUsername]
@@ -748,6 +778,14 @@ function EHR.MPExamination.OnExamSessionGranted(args)
     if type(args) ~= "table" then return end
     local grantedOnlineID = args.targetOnlineID ~= nil and tostring(args.targetOnlineID) or nil
     local grantedUsername = args.targetUsername and tostring(args.targetUsername) or nil
+    -- HTS 1.3.7: remember the consent as long as the server does
+    local rememberMs = tonumber(args.rememberMs)
+    local consentKey = grantedUsername or (grantedOnlineID and ("online_" .. grantedOnlineID))
+    if rememberMs and rememberMs > 0 and consentKey then
+        -- 5 s short of the server's time, so this side never asks the server too late
+        EHR.MPExamination.ConsentUntil[consentKey] = (getTimestampMs and getTimestampMs() or 0) + rememberMs - 5000
+        if HMLog then HMLog("Exam", "%s agreed to a health check -- not asked again for %d real min", consentKey, math.floor(rememberMs / 60000)) end
+    end
 
     -- Usually consent arrives while the vanilla examination action is still
     -- running. If a panel is already open (very fast/admin actions), refresh it
@@ -767,6 +805,7 @@ end
 
 function EHR.MPExamination.OnExamSessionDenied(args)
     if type(args) ~= "table" then return end
+    EHR.MPExamination.ForgetConsent(args.targetUsername and tostring(args.targetUsername) or (args.targetOnlineID and ("online_" .. tostring(args.targetOnlineID))), "patient said no")
     local doctor = getPlayer and getPlayer() or nil
     local patient = nil
     if args.targetOnlineID ~= nil and getPlayerByOnlineID then
