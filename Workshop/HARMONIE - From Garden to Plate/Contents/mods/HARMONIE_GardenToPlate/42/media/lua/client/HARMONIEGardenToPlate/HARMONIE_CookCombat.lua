@@ -7,14 +7,13 @@
     Mercenary Is Life, which sets weapon crit / damage from its parts, and
     nothing can stay on a weapon after a save or a crash). Melee only, on
     zombies only (no PvP change). Values are fixed (the dish level only
-    multiplies the minutes): K.EXTRA.fury = { "HIT_MELEE", dmg, critPct,
-    critMul } -- damage x (1 + dmg) = min and max both up, plus critPct %
-    chance that this hit counts as a crit (the hit's damage x critMul in
-    all). Both scale with the sandbox extra-buff strength.
+    multiplies the minutes): K.EXTRA.fury = { "HIT_MELEE", dmg } -- damage
+    x (1 + dmg) = min and max both up, x the sandbox extra-buff strength.
+    GTP 1.11.3 (owner, same day: "take the crit damage out, it may break
+    something"): NO crit roll -- the game's own crits are left alone.
 
     The same way MIL's bayonet does it: on the attacker's own machine,
-    OnWeaponHitCharacter lowers the zombie's health by the extra. No crit
-    animation for our crit -- the damage is real.
+    OnWeaponHitCharacter lowers the zombie's health by the extra.
 ]]--
 
 require "HARMONIEGardenToPlate/HARMONIE_CookBuffs"
@@ -26,7 +25,7 @@ local function log(fmt, ...) if HARMONIE_GTP.Log then HARMONIE_GTP.Log("CookComb
 local function logOnce(key, fmt, ...) if HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("CookCombat:" .. key, "CookCombat", fmt, ...) end end
 
 -- tally, one log line a game hour (never per hit)
-K.furyTally = K.furyTally or { hits = 0, crits = 0, extra = 0 }
+K.furyTally = K.furyTally or { hits = 0, extra = 0 }
 
 -- is fury on for this local player? -> its entry or nil
 local function furyOn(player)
@@ -39,17 +38,13 @@ local function furyOn(player)
 end
 K.furyOn = furyOn
 
--- the extra damage for one hit: (extra, crit?)
-function K.furyExtra(damage, roll)
+-- the extra damage for one hit
+function K.furyExtra(damage)
     local e = K.EXTRA.fury and K.EXTRA.fury[1]
     damage = tonumber(damage) or 0
-    if not e or damage <= 0 then return 0, false end
+    if not e or damage <= 0 then return 0 end
     local st = K.extraStrength and K.extraStrength() or 1
-    local extra = damage * (tonumber(e[2]) or 0) * st
-    local chance = (tonumber(e[3]) or 0) * st
-    local crit = (roll or ZombRand(100)) < chance
-    if crit then extra = extra + damage * ((tonumber(e[4]) or 1) - 1) end
-    return math.max(0, extra), crit
+    return math.max(0, damage * (tonumber(e[2]) or 0) * st)
 end
 
 local function onHit(attacker, target, weapon, damage)
@@ -60,21 +55,15 @@ local function onHit(attacker, target, weapon, damage)
     if not furyOn(attacker) then return end
     local hp = tonumber(target:getHealth()) or 0
     if hp <= 0 then return end
-    local extra, crit = K.furyExtra(damage)
+    local extra = K.furyExtra(damage)
     if extra <= 0 then return end
     target:setHealth(math.max(0, hp - extra))
     -- The Way To Attack's damage numbers read the health before the hit
-    -- (OnHitZombie) and again a tick later, so the popup already holds our
-    -- extra; our crit gets its "!" too (display only -- TWA's damage, gems
-    -- and tiers read the weapon, which we never change)
-    if crit and TWAZombieHP and type(TWAZombieHP.pending) == "table" then
-        for _, c in ipairs(TWAZombieHP.pending) do
-            if c.zombie == target then c.crit = true end
-        end
-    end
+    -- (OnHitZombie) and again a tick later, so the popup holds our extra
+    -- (display only -- TWA's damage, gems and tiers read the weapon, which
+    -- we never change)
     local t = K.furyTally
     t.hits, t.extra = t.hits + 1, t.extra + extra
-    if crit then t.crits = t.crits + 1 end
 end
 
 if Events then
@@ -90,9 +79,9 @@ if Events then
         Events.EveryHours.Add(function()
             local t = K.furyTally
             if t.hits > 0 then
-                log("last game hour: fury buff on %d melee hit(s), %d crit(s), +%.2f damage in all", t.hits, t.crits, t.extra)
+                log("last game hour: fury buff on %d melee hit(s), +%.2f damage in all", t.hits, t.extra)
             end
-            K.furyTally = { hits = 0, crits = 0, extra = 0 }
+            K.furyTally = { hits = 0, extra = 0 }
         end)
     end
 end

@@ -60,7 +60,7 @@ local logOnce = function(key, fmt, ...) if HARMONIE_GTP.LogOnce then HARMONIE_GT
 -- can run at once (one per kind).
 -- GTP 1.11.3 (owner: "no deep sleep -- a buff for damage / crit / min max
 -- instead"): sleep -> fury, MELEE hits on zombies only: damage +20%
--- (= min and max both up), +10% chance of a crit that makes that hit x1.5.
+-- (= min and max both up). No crit part (owner: "take the crit out").
 -- Fixed values -- the dish level only multiplies the minutes.
 K.EXTRA = {
     hearty    = { { "PAIN", -3 }, { "FATIGUE", -1.5 }, { "STRESS", -2 } },
@@ -75,7 +75,7 @@ K.EXTRA = {
     blood     = { { "HTS_BLOOD", 15 } },
     recovery  = { { "HTS_RELIEF", 0.3, "all" } },
     cool      = { { "TEMPERATURE", -0.1, 37.0 } },
-    fury      = { { "HIT_MELEE", 0.20, 10, 1.5 } },   -- damage x(1+0.20), crit chance +10%, crit x1.5
+    fury      = { { "HIT_MELEE", 0.20 } },   -- melee damage x(1+0.20)
 }
 K.STAT_SCALE = { FATIGUE = 0.01, STRESS = 0.01, FOOD_SICKNESS = 0.01 }
 K.STAT_MAX = { FATIGUE = 1, STRESS = 1, FOOD_SICKNESS = 1 }   -- else 100

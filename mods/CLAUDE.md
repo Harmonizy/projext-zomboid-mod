@@ -1028,18 +1028,17 @@
     moodle text, every key, no bare %).
 - GTP 1.11.3 (owner 2026-11-29: "no deep sleep -- a buff for DMG / CRIT /
   MIN / MAX"; picked way A, melee only, "the dish level only multiplies the
-  minutes"): kind sleep -> fury (fruit pie), K.EXTRA.fury = { "HIT_MELEE",
-  0.20, 10, 1.5 } -- fixed values, x CookExtraStrength. `client/
+  minutes"; then "take the crit damage out, it may break something"): kind
+  sleep -> fury (fruit pie), K.EXTRA.fury = { "HIT_MELEE", 0.20 } -- fixed,
+  x CookExtraStrength, NO crit part. `client/
   HARMONIEGardenToPlate/HARMONIE_CookCombat.lua`: OnWeaponHitCharacter on the
   attacker's own game (isLocalPlayer), IsoZombie targets only, not ranged,
-  while K.myBuffNow has fury: zombie health - damage x 0.20, and on ZombRand
-  (100) < 10 another damage x 0.5 (= the hit x1.5). The weapon's stats are
+  while K.myBuffNow has fury: zombie health - damage x 0.20. The weapon's stats are
   NEVER changed (MIL sets crit from its parts, TWA gems / tiers read min /
   max damage -- neither is touched, nothing can stay on a weapon). TWA's
   damage popup (health before at OnHitZombie, again a tick later) shows the
-  total; our crit marks TWAZombieHP.pending[].crit for its "!". No game crit
-  animation. applyOne skips "HIT_*" entries (nothing per minute). Hourly
-  log: hits / crits / extra damage. An old record's sleep entry drops out
+  total. applyOne skips "HIT_*" entries (nothing per minute). Hourly
+  log: hits / extra damage. An old record's sleep entry drops out
   (no K.EXTRA.sleep) and is logged as worn off. Not checked in game: whether
   the damage the event passes is before or after a swing's multi-target
   split, and MP zombie-health sync of a client-side setHealth (MIL's bayonet
