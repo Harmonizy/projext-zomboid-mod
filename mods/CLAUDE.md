@@ -1571,6 +1571,41 @@
   Mock tests: scratchpad test_examconsent137.py (real server file: grant,
   panel closed, 9 / 11 min, too far, a "no") and
   test_examconsent_client137.py.
+- Talking (HTS 1.3.8, owner 2026-11-29: "hot lines too often -- say them at
+  a higher temperature; illness lines hardly show (being sick, getting sick,
+  risky things); symptom lines incomplete; lines must sound natural, with
+  swearing, grumbling and real Thai sayings"):
+  * Cause: every line shares EHR.Locale.Say's 1-line-a-minute slot, and the
+    heat lines (from 37.5 C -- a working body is there all the time, every 30
+    game min = ~1.25 real min on the owner's DayLength) took it nearly every
+    minute, so illness lines were dropped.
+  * EHR.Locale.SayLow (LOW priority): said only when no line at all in the
+    last SAY_GAP_MS and no low line in LOW_GAP_MS (4 min); stamps only its
+    own clock + line cooldown, so an illness line can come right after.
+    Body temperature comfort lines go through EHR.BodyTemp.SayComfort ->
+    SayLow with the KEY. Hot lines: none at stage 1 (hotDialogueMinStage 2 =
+    38.5 C), every sweatDialogueIntervalByStage {2: 2 h, 3: 1 h, 4: 0.5 h}.
+  * MP: sayOut on the server now sends the line AS GIVEN (key or English) and
+    the player's game translates it (the server used to send its own
+    language, so a key never reached Thai); the client's EHR_Dialogue "Say"
+    handler uses SayAction (no second limiter -- it dropped lines the server
+    had allowed).
+  * Illness random lines: default chance 1 in 12 (stage 1) / 1 in 4 a check
+    (was 20 / 7), limits unchanged.
+  * `shared/HARMONIEHomeMedic/HM_Talk.lua`: SYMPTOM lines for all 34 signs
+    of HM_Diagnosis.STAGE_SIGNS (UI_HomeMedic_Talk_Sign_<tag>_<n>, T.SIGN_N),
+    one line about one current sign (HM_SignEffects.currentSigns) with
+    T.SIGN_CHANCE 0.35 every 45 real s, server / SP, never while asleep;
+    a sign without lines is logged once. RISK lines (UI_HomeMedic_Talk_Risk_
+    <kind>_<n>, T.RISK_N): EHR.Disease.CheckFoodRisk -> HM_Talk.food (toxin >
+    raw_meat > rotten > dirty_hands > uncooked > burned > stale) and
+    EHR.Environmental.OnDrinkWater -> HM_Talk.water, whether or not the
+    illness was caught. A new sign: add its lines + T.SIGN_N.
+  * Thai rewritten where stiff ("ฉัน...", "ต้องการความช่วยเหลือ", heat / cold
+    lines), with swearing (เวร / ชิบหาย / แม่งเอ๊ย / บ้าเอ๊ย) and sayings
+    (ร้อนตับแลบ, หิวจนไส้กิ่ว, ขาอ่อนเป็นวุ้น...). Text source of the new lines:
+    scratchpad talk_texts.py. Mock tests: scratchpad test_talk138.py,
+    test_hotlines138.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

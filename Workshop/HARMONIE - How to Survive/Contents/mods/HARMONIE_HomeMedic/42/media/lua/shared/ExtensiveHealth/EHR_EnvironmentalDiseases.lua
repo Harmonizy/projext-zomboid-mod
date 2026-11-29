@@ -2053,6 +2053,8 @@ function EHR.Environmental.OnDrinkWater(player, waterItem, sourceType)
     end
 
     EHR.Log(string.format("Contaminated water consumed: %s (%.0f%% risk)", reason, risk * 100))
+    -- HTS 1.3.8: the character says something about the dirty water
+    if HM_Talk and HM_Talk.water then pcall(HM_Talk.water, player, reason) end
 
     -- Try to contract dysentery
     if EHR.Disease.TryContract(player, "dysentery", risk) then
