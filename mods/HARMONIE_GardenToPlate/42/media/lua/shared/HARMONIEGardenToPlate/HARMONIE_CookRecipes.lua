@@ -100,7 +100,7 @@ Q.LIST = {
         slot("cheese", o("cheese", "grate")), slot("tomato", o("tomato", "slice")), slot("cured", o("cured", "slice")) } },
     { id = "meat_pie", fams = { "pie" }, buff = "hearty", min = 12, slots = {
         slot("protein", o("meat", "trim"), o("poultry", "trim")), slot("root", o("root", "chop")), slot("onion", o("onion", "chop")) } },
-    { id = "fruit_pie", fams = { "sweetpie" }, buff = "sleep", min = 8, slots = {
+    { id = "fruit_pie", fams = { "sweetpie" }, buff = "fury", min = 8, slots = {
         slot("treefruit", o("treefruit", "core")), slot("berry", o("berry", "wash")) } },
     { id = "fruit_cake", fams = { "cake" }, buff = "comfort", min = 8, slots = {
         slot("treefruit", o("treefruit", "slice")), slot("berry", o("berry", "wash")) } },

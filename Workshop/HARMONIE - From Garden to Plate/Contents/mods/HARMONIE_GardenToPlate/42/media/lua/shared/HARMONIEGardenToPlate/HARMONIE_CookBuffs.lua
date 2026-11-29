@@ -52,11 +52,16 @@ local logOnce = function(key, fmt, ...) if HARMONIE_GTP.LogOnce then HARMONIE_GT
 -- body that is on the other side of `target` by `step` a minute (warm +,
 -- cool -), never past it; with How to Survive's body temperature on, the
 -- move goes through EHR's own warming step instead (HARMONIE_CookHTS.lua).
--- { stat, step, asleep = true } only while asleep. "HTS_*" entries are
+-- "HIT_*" entries work on a hit, not per minute (HARMONIE_CookCombat.lua,
+-- client). "HTS_*" entries are
 -- How to Survive effects (HARMONIE_CookHTS.lua); without HTS they do nothing.
 -- GTP 1.11.2 (owner: "five more buffs; work together with our HTS, never
 -- against it"): immune, blood, recovery, cool, sleep; several extra buffs
 -- can run at once (one per kind).
+-- GTP 1.11.3 (owner: "no deep sleep -- a buff for damage / crit / min max
+-- instead"): sleep -> fury, MELEE hits on zombies only: damage +20%
+-- (= min and max both up). No crit part (owner: "take the crit out").
+-- Fixed values -- the dish level only multiplies the minutes.
 K.EXTRA = {
     hearty    = { { "PAIN", -3 }, { "FATIGUE", -1.5 }, { "STRESS", -2 } },
     energized = { { "FATIGUE", -4 }, { "BOREDOM", -3 } },
@@ -70,12 +75,12 @@ K.EXTRA = {
     blood     = { { "HTS_BLOOD", 15 } },
     recovery  = { { "HTS_RELIEF", 0.3, "all" } },
     cool      = { { "TEMPERATURE", -0.1, 37.0 } },
-    sleep     = { { "FATIGUE", -6, asleep = true } },
+    fury      = { { "HIT_MELEE", 0.20 } },   -- melee damage x(1+0.20)
 }
 K.STAT_SCALE = { FATIGUE = 0.01, STRESS = 0.01, FOOD_SICKNESS = 0.01 }
 K.STAT_MAX = { FATIGUE = 1, STRESS = 1, FOOD_SICKNESS = 1 }   -- else 100
 K.BUFFS = K.EXTRA   -- old name
-K.EXTRA_ORDER = { "hearty", "energized", "comfort", "calm", "fresh", "warm", "painless", "settled", "immune", "blood", "recovery", "cool", "sleep" }
+K.EXTRA_ORDER = { "hearty", "energized", "comfort", "calm", "fresh", "warm", "painless", "settled", "immune", "blood", "recovery", "cool", "fury" }
 K.HTS_ONLY = { immune = true, blood = true, recovery = true }
 K.BUFF_NET = "HARMONIE_GTP_CookBuff"
 K.TIER_KEY = { "Low", "Mid", "High" }
@@ -393,8 +398,8 @@ local function applyOne(player, stats, kind, x, mins)
                 statWarned[name] = true
                 log("extra buff %s: %s needs How to Survive -- not active here, skipped", kind, name)
             end
-        elseif e.asleep and not (player.isAsleep and player:isAsleep()) then
-            -- only while asleep
+        elseif name:sub(1, 4) == "HIT_" then
+            -- works on each hit (HARMONIE_CookCombat.lua), nothing per minute
         elseif name == "TEMPERATURE" and K.htsOwnsTemperature and K.htsOwnsTemperature() then
             -- How to Survive's body temperature does it (HARMONIE_CookHTS.lua)
         else
