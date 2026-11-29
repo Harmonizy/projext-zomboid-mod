@@ -683,8 +683,19 @@ function SV.Diagnose(doctor, args)
     if not D.knows(doctor, id) then return deny("Unknown") end
     if not D.isActive(D.getter(patient, nil), id, patient, nil) then return deny("Wrong") end
     local data = D.store(patient, true)
+    -- HTS 1.3.5 (owner 2026-11-29: "a correct diagnosis, medicine or surgery
+    -- gives First Aid XP"): First Aid XP (EHR "diagnosis_correct", 5 x the
+    -- sandbox FirstAidXPMultiplier) for a NEW correct diagnosis only --
+    -- diagnosing the same bout again gives nothing (no farming).
+    local already = D.isDiagnosed(patient, id, nil) and data[id] ~= nil
     data[id] = hours()
     HMLog("Diagnose", "%s diagnosed %s with %s", HMLogName(doctor), HMLogName(patient), tostring(id))
+    if already then
+        HMLog("Diagnose", "%s: %s was already diagnosed for this bout -- no First Aid XP", HMLogName(doctor), tostring(id))
+    elseif EHR and EHR.SkillXP and EHR.SkillXP.AwardForAction then
+        local ok, given = pcall(EHR.SkillXP.AwardForAction, doctor, "diagnosis_correct")
+        HMLog("Diagnose", "%s: First Aid XP for a correct diagnosis (%s)", HMLogName(doctor), (ok and given) and "given" or "not given -- XP off in the sandbox?")
+    end
     base.ok = true
     base.data = data
     SV.push(patient)

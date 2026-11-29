@@ -907,6 +907,13 @@
   K.NEEDS_SLACK (0.002) -> a write every ~10-30 game minutes per buffed
   player, no packets of ours; an hourly line counts the writes. Mock test:
   scratchpad test_gtpmoodle.py.
+  GTP 1.10.4 (owner: "cap it at 1 real hour"): K.MAX_REAL_HOURS = 1 --
+  grantDish and the old-record move clamp the length to it. Every Cooking
+  level still adds time (+7.5 / 15 / 22.5 min per level for buff level
+  1 / 2 / 3) until the cap: buff level 1 reaches it at cook level 6,
+  level 2 at cook level 2, level 3 always (it needs Cooking 5,
+  CookBuffTier3Level). Guide / BuffRealTime / sandbox tooltips
+  say "at most 1 hour".
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
@@ -1330,6 +1337,20 @@
   guide UI_HomeMedic_Guide_diagnosis_P4, codex treatment line. Icon
   tools/gen_moodle_icons.py fungal (green shield, lungs). Mock test:
   scratchpad test_hmmoodle.py.
+- First Aid XP for correct work (HTS 1.3.5, owner 2026-11-29: "a correct
+  diagnosis, medicine or surgery gives First Aid XP"). All through
+  EHR.SkillXP (x sandbox ExtensiveHealthRework.FirstAidXPMultiplier, off
+  with FirstAidXPEnabled false), on the authority side:
+  * diagnosis: NEW -- HM_Diagnosis SV.Diagnose gives "diagnosis_correct"
+    (5) to the doctor for a correct diagnosis of a bout not yet diagnosed
+    (the same bout again = nothing, logged); a wrong one is refused anyway.
+  * medicine: EHR already -- "medication_take_any" (5) for any dose taken /
+    given + "treatment_dose_correct" (3) when it treats an illness the
+    patient has (treatedAny); goes to the one who gives it
+    (administeringPlayer: the doctor in the remote Administer window).
+    Now logged "[MedXP]".
+  * surgery: HM already -- 10 + 35 x quality to the surgeon after every
+    operation (an operation starts only with an indication); now logged.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

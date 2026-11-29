@@ -19,6 +19,7 @@
     numbers above x K.REAL_SCALE (0.25) real hours (owner's choice): 15 min
     (cook level 0, buff level 1) to 4.5 h (level 10, buff level 3). The
     record keeps untilMs (getTimestampMs, real ms; survives a restart).
+    GTP 1.10.4: never longer than K.MAX_REAL_HOURS (1 real hour).
     While a buff is on, hunger and thirst do not go up (K.lockNeeds).
 
     Where it runs: the eating (ISEatFoodAction:complete) and the effects
@@ -99,6 +100,7 @@ end
 K.TIER_STRENGTH = { 1.0, 1.5, 2.0 }
 K.TIER_HOURS = { 0.5, 1.0, 1.5 }
 K.REAL_SCALE = 0.25       -- game-hour formula x this = REAL hours (GTP 1.10.2)
+K.MAX_REAL_HOURS = 1.0    -- GTP 1.10.4 (owner 2026-11-29): no buff longer than 1 real hour
 K.MS_PER_HOUR = 3600000
 K.BAD_DISH_UNHAPPY = 10   -- a dish scored below 0: this much unhappier (whole dish)
 -- GTP 1.3.0 (#42): every number above can be changed in the sandbox
@@ -136,7 +138,7 @@ local function untilMsOf(b)
     if not b then return 0 end
     if not tonumber(b.untilMs) and tonumber(b.untilH) then
         local left = math.max(0, tonumber(b.untilH) - worldHours())
-        b.untilMs = nowMs() + left * K.REAL_SCALE * K.MS_PER_HOUR
+        b.untilMs = nowMs() + math.min(left * K.REAL_SCALE, K.MAX_REAL_HOURS) * K.MS_PER_HOUR
         b.untilH = nil
     end
     return tonumber(b.untilMs) or 0
@@ -262,7 +264,7 @@ function K.grantDish(player, dish, item, fraction)
     if not K.buffsOn() then log("%s ate a dish scored %.2f: buffs are off in the sandbox", nameOf(player), avg); return nil end
     local kind = K.buffKindOf(item, dish.fam)
     -- real milliseconds (GTP 1.10.2)
-    local full = K.buffHours(dish.lvl) * K.tierHours(tier) * K.REAL_SCALE * K.MS_PER_HOUR
+    local full = math.min(K.buffHours(dish.lvl) * K.tierHours(tier) * K.REAL_SCALE, K.MAX_REAL_HOURS) * K.MS_PER_HOUR
     local add = full * frac
     local now = nowMs()
     local b = K.activeBuff(player)
