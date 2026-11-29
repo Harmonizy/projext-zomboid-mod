@@ -1,6 +1,7 @@
 """How to Survive moodle icons (HTS 1.2.9), our own drawings.
 HM_BloodLoss: red drop. HM_Saline: pale blue drop with a red core.
 HM_Stump: a bandaged arm stump. HM_Decline: a cracked heart + down arrow.
+HM_FungalImmune (HTS 1.3.4): a green shield over a pair of lungs.
 Writes 42/media/ui/<name>.png (30x30) and 42/media/ui/Moodles/128/<name>.png.
 Run with /usr/bin/python3 (Pillow) from mods/HARMONIE_HomeMedic."""
 from PIL import Image, ImageDraw
@@ -57,6 +58,20 @@ def decline(S, d):
     d.rectangle([ax - S*0.04, S*0.52, ax + S*0.04, S*0.80], fill=(255, 210, 90, 255))
     d.polygon([(ax - S*0.11, S*0.78), (ax + S*0.11, S*0.78), (ax, S*0.95)], fill=(255, 210, 90, 255))
 
+def fungal(S, d):
+    # green shield with two pale lungs (immune to cadaveric aspergillosis)
+    sh = [(S*0.5, S*0.06), (S*0.88, S*0.18), (S*0.82, S*0.62), (S*0.5, S*0.94), (S*0.18, S*0.62), (S*0.12, S*0.18)]
+    d.polygon(sh, fill=(30, 110, 60, 255))
+    inner = [((x - S/2)*0.84 + S/2, (y - S/2)*0.84 + S/2) for x, y in sh]
+    d.polygon(inner, fill=(70, 175, 95, 255))
+    lung = (235, 240, 225, 255)
+    d.ellipse([S*0.27, S*0.30, S*0.47, S*0.72], fill=lung)
+    d.ellipse([S*0.53, S*0.30, S*0.73, S*0.72], fill=lung)
+    w = max(2, int(S*0.05))
+    d.line([S*0.5, S*0.18, S*0.5, S*0.42], fill=lung, width=w)
+    d.line([S*0.5, S*0.40, S*0.42, S*0.48], fill=lung, width=w)
+    d.line([S*0.5, S*0.40, S*0.58, S*0.48], fill=lung, width=w)
+
 def make(fn, size):
     S = size * 4
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -65,7 +80,7 @@ def make(fn, size):
 
 base = os.path.join("42", "media", "ui")
 os.makedirs(os.path.join(base, "Moodles", "128"), exist_ok=True)
-for name, fn in (("HM_BloodLoss", blood), ("HM_Saline", saline), ("HM_Stump", stump), ("HM_Decline", decline)):
+for name, fn in (("HM_BloodLoss", blood), ("HM_Saline", saline), ("HM_Stump", stump), ("HM_Decline", decline), ("HM_FungalImmune", fungal)):
     make(fn, 30).save(os.path.join(base, name + ".png"))
     make(fn, 128).save(os.path.join(base, "Moodles", "128", name + ".png"))
 print("written")

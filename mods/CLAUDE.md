@@ -894,6 +894,19 @@
   memory, authority side; released when the buff ends). Texts
   IGUI_GTPP_BuffNoNeeds / BuffRealTime, MoodleDesc "real hours", sandbox
   CookBuffLength tooltips. Mock test: scratchpad test_buff.py.
+  GTP 1.10.3 (owner: "a moodle for it, in the guide, make sure it shows;
+  does the check lag MP?"): moodle GTPNeedsHeld (CookVanillaHooks, made
+  with DishBuff in setupMoodle; good level 1 = value 0.65, thresholds
+  -1 x4 / 0.6 / 2 / 2 / 2 -- the same pattern as DishBuff; setTitle +
+  setDescription with the real time left, IGUI_GTPP_HeldTitle / HeldDesc /
+  TimeHM / TimeM; Moodles.json fallback keys; icon gen_dishbuff_icon.py
+  draw_held -> media/ui/GTPNeedsHeld.png + Moodles/128). It reads
+  K.myBuffNow: SP the record, MP the server's notices (asked once at
+  OnGameStart, "on" / "off" after). Guide: IGUI_GTPG_Other_Prep_Body tail.
+  MP cost: lockNeeds writes a stat only when it rose more than
+  K.NEEDS_SLACK (0.002) -> a write every ~10-30 game minutes per buffed
+  player, no packets of ours; an hourly line counts the writes. Mock test:
+  scratchpad test_gtpmoodle.py.
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
@@ -1307,6 +1320,16 @@
   [Aspergillosis]: bout ended + immune until, immune while by corpses (once),
   caught again (corpses nearby, hours since the last bout). Mock test:
   scratchpad test_asperg.py.
+  HTS 1.3.4: moodle HM_FungalImmune (HM_Moodles M.DEFS entry with
+  good = true -> thresholds -1 x4 / 0.6 / 2 x3, value 0.65, setTitle /
+  setDescription on side 1): M.fungalImmune reads the CLIENT's
+  EHR_CorpseSickness.hmFungalImmuneUntil -- EHR's periodic medical sync
+  (EHR_MedicalStateSync fields, every ~10 s, not a RARE field) carries it,
+  so it shows in MP within ~10 s of the cure; game hours left + real
+  minutes (getMinutesPerDay / 24). Texts UI_HomeMedic_Moodle_Fungal_*,
+  guide UI_HomeMedic_Guide_diagnosis_P4, codex treatment line. Icon
+  tools/gen_moodle_icons.py fungal (green shield, lungs). Mock test:
+  scratchpad test_hmmoodle.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

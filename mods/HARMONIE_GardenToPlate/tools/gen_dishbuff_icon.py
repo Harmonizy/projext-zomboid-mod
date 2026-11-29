@@ -27,3 +27,26 @@ def draw(size):
 draw(30).save("42/media/ui/DishBuff.png")
 draw(128).save("42/media/ui/Moodles/128/DishBuff.png")
 print("written")
+
+# GTP 1.10.3: "hunger and thirst held" moodle icon -- a water drop and a
+# drumstick with a green tick
+def draw_held(size):
+    S = 4
+    W = size * S
+    im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    u = W / 128.0
+    # drumstick (left)
+    d.ellipse([10 * u, 30 * u, 62 * u, 82 * u], fill=(170, 95, 40, 255), outline=(80, 40, 15, 255), width=int(4 * u))
+    d.line([(52 * u, 72 * u), (72 * u, 98 * u)], fill=(240, 235, 220, 255), width=int(10 * u))
+    d.ellipse([66 * u, 92 * u, 82 * u, 108 * u], fill=(240, 235, 220, 255))
+    # water drop (right)
+    d.polygon([(92 * u, 14 * u), (72 * u, 50 * u), (112 * u, 50 * u)], fill=(70, 160, 230, 255))
+    d.ellipse([72 * u, 34 * u, 112 * u, 74 * u], fill=(70, 160, 230, 255))
+    d.ellipse([80 * u, 42 * u, 92 * u, 54 * u], fill=(210, 235, 255, 220))
+    # green tick (bottom right)
+    d.line([(78 * u, 100 * u), (92 * u, 114 * u), (120 * u, 82 * u)], fill=(60, 200, 90, 255), width=int(10 * u))
+    return im.resize((size, size), Image.LANCZOS)
+draw_held(30).save("42/media/ui/GTPNeedsHeld.png")
+draw_held(128).save("42/media/ui/Moodles/128/GTPNeedsHeld.png")
+print("written held")

@@ -308,6 +308,7 @@ end
 -- go DOWN (eating, drinking); a rise since the last minute is put back.
 -- held[key] = { HUNGER = v, THIRST = v } in Lua memory (authority side).
 K.NEEDS = { "HUNGER", "THIRST" }
+K.NEEDS_SLACK = 0.002     -- 0.2 % of the bar: a rise below this is left until it grows
 local held = {}
 function K.lockNeeds(player)
     local okS, stats = pcall(function() return player:getStats() end)
@@ -320,7 +321,15 @@ function K.lockNeeds(player)
         if stat then
             pcall(function()
                 local v = stats:get(stat)
-                if h[name] and v > h[name] then stats:set(stat, h[name]) else h[name] = v end
+                -- GTP 1.10.3 (owner: "does checking this often lag MP?"):
+                -- write only when the rise passed K.NEEDS_SLACK, so the
+                -- server sets a stat every ~10-30 game minutes, not every one
+                if h[name] and v > h[name] + K.NEEDS_SLACK then
+                    stats:set(stat, h[name])
+                    K.needSets = (K.needSets or 0) + 1
+                elseif not h[name] or v < h[name] then
+                    h[name] = v
+                end
             end)
         elseif not statWarned["need" .. name] then
             statWarned["need" .. name] = true
@@ -344,8 +353,15 @@ local function tickOne(player)
     K.lockNeeds(player)
 end
 
+local lastSummary = 0
 local function everyMinute()
     if not authority() then return end
+    -- one line a real hour: how many hunger / thirst writes the lock made
+    local t = nowMs()
+    if t - lastSummary >= K.MS_PER_HOUR then
+        if lastSummary > 0 and (K.needSets or 0) > 0 then log("hunger / thirst lock: %d stat write(s) in the last real hour", K.needSets) end
+        K.needSets, lastSummary = 0, t
+    end
     if isServer and isServer() then
         local online = getOnlinePlayers and getOnlinePlayers()
         for i = 0, (online and online:size() or 0) - 1 do

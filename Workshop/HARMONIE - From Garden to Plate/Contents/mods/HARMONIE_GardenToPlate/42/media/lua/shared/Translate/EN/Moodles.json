@@ -52,5 +52,13 @@
     "Moodles_DishBuff_Good_lvl2": "Very well fed",
     "Moodles_DishBuff_Good_desc_lvl2": "A well prepared dish keeps helping you (buff level 2). See the Cooking tab for the kind and time left.",
     "Moodles_DishBuff_Good_lvl3": "Feast",
-    "Moodles_DishBuff_Good_desc_lvl3": "A well prepared dish keeps helping you (buff level 3). See the Cooking tab for the kind and time left."
+    "Moodles_DishBuff_Good_desc_lvl3": "A well prepared dish keeps helping you (buff level 3). See the Cooking tab for the kind and time left.",
+    "Moodles_GTPNeedsHeld_Good_lvl1": "Not hungry or thirsty",
+    "Moodles_GTPNeedsHeld_Good_desc_lvl1": "A dish buff holds your hunger and thirst.",
+    "Moodles_GTPNeedsHeld_Good_lvl2": "Not hungry or thirsty",
+    "Moodles_GTPNeedsHeld_Good_desc_lvl2": "A dish buff holds your hunger and thirst.",
+    "Moodles_GTPNeedsHeld_Good_lvl3": "Not hungry or thirsty",
+    "Moodles_GTPNeedsHeld_Good_desc_lvl3": "A dish buff holds your hunger and thirst.",
+    "Moodles_GTPNeedsHeld_Good_lvl4": "Not hungry or thirsty",
+    "Moodles_GTPNeedsHeld_Good_desc_lvl4": "A dish buff holds your hunger and thirst."
 }
