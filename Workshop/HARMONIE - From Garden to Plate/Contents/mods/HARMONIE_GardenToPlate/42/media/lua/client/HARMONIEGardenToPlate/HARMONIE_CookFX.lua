@@ -99,23 +99,20 @@ function FX.say(player, key, ...)
 end
 
 -- ------------------------------------------------------------------ buffs
-K.myBuff = nil   -- what this client knows: { kind, dish, untilH (game hours) }
+K.myBuff = nil   -- what this client knows: { kind, tier, untilMs (this machine's real clock, GTP 1.10.2) }
 
-local function gameHours()
-    local ok, h = pcall(function() return getGameTime():getWorldAgeHours() end)
-    return ok and tonumber(h) or 0
-end
 
 -- the buff now (SP: the real one; MP: what the server last said)
 function K.myBuffNow(player)
     if not (isClient and isClient()) then
         local b = player and K.activeBuff(player)
-        if b then return { kind = b.kind, tier = b.tier or 1, hoursLeft = b.untilH - gameHours() } end
+        if b then return { kind = b.kind, tier = b.tier or 1, hoursLeft = K.realHoursLeft(b) } end
         return nil
     end
     local b = K.myBuff
     if not b then return nil end
-    local left = b.untilH - gameHours()
+    local okT, nowT = pcall(getTimestampMs)
+    local left = ((tonumber(b.untilMs) or 0) - (okT and tonumber(nowT) or 0)) / 3600000
     if left <= 0 then return nil end
     return { kind = b.kind, tier = b.tier or 1, hoursLeft = left }
 end
@@ -124,7 +121,8 @@ function K.onBuffNotice(player, args)
     player = player or (getPlayer and getPlayer())
     if type(args) ~= "table" then return end
     if args.what == "on" or args.what == "now" then
-        K.myBuff = { kind = args.kind, tier = tonumber(args.tier) or 1, untilH = gameHours() + (tonumber(args.hoursLeft) or 0) }
+        local okT, nowT = pcall(getTimestampMs)
+        K.myBuff = { kind = args.kind, tier = tonumber(args.tier) or 1, untilMs = (okT and tonumber(nowT) or 0) + (tonumber(args.hoursLeft) or 0) * 3600000 }
     elseif args.what == "off" or args.what == "none" then
         K.myBuff = nil
     end
