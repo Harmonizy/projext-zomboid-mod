@@ -676,28 +676,32 @@
   Tetris keeps vanilla carry weight (capacity) -- the cap add-on still
   matters there. Weight reduction / speed / weight / hotbar add-ons do not
   touch the grid (WR changes a calculated grid only by its cached bonus).
-- TWA 1.7.0 / 1.7.1 (owner 2026-11-29):
-  * RE-GRADE ("5 of the bar the item is made with; none -> the Epic bar"):
-    `shared/HARMONIE_TWA_Regrade.lua` (TWARegrade). RG.barFor(weapon) = the
-    base2 of the first recipe making it when that is a TWA_MaterialBar_*,
-    else RG.FALLBACK (Epic bar); RG.COST 5, bookmarked (in-craft) bars never
-    counted / taken. RG.doRegrade (authority: SP, MP server "regrade" {id,
-    token}) takes the bars, rolls TWACraftState.rollGrade(md.TWA_Quality),
+- TWA 1.7.0 - 1.7.2 (owner 2026-11-29):
+  * RE-GRADE: `shared/HARMONIE_TWA_Regrade.lua` (TWARegrade). Cost by the
+    weapon's TIER (1.7.2, replaces 1.7.0's "5 of its bar"), RG.COST_BY_TIER:
+    Junk / Common free, Uncommon Elunium 1, Rare Elunium 5, Epic Elunium 10,
+    Elite Oridecon 10, Legendary (+ Prototype) Bradium 10. Tier =
+    TWARecipeData.Stats[result].tier, else its recipe bar's tier
+    (RG.TIER_OF_BAR), else Rare (logged once). Bookmarked (in-craft) ores
+    never counted / taken. RG.doRegrade (authority: SP, MP server "regrade"
+    {id, token}) takes the ores, rolls TWACraftState.rollGrade(md.TWA_Quality),
     md.TWA_Regrades + 1, gives back gems of sockets the new grade lacks (sp
     too when no longer S), applyDamage; answers "regradeSync" {ok, grade,
-    gems, token, n} (client copies, bumps Refresh "TWA"). Button "Re-grade"
-    left of the socket page's confirm button (TWAGemSocketUI.regradeState,
-    counted on the Refresh rule), ISModalDialog Yes/No, then TWAGradeReveal
-    finds the weapon by the new md.TWA_CraftToken. Texts IGUI_TWA_Regrade_*.
-  * Every grade pool holds EVERY grade (owner: "outside the pool only a
-    very small chance"; TWA 1.7.1: "10 25 50, 2.5 outside the pool"):
-    S.gradeOdds(word) -> 7 { grade, percent }. All numbers are WEIGHTS
-    rolled over their sum: the pool's 3 grades GradeChance1..3 (10 / 25 /
-    50), each of the 4 outside GradeOutsideChance (2.5, 0-100) -> 95 in all
-    = 10.5 / 26.3 / 52.6 percent, 2.6 each outside. Rolled in hundredths of
-    a percent. 0 = the old pool-only roll. A saved sandbox keeps its old
-    numbers (10 / 30 / 60, 0.5) until changed.
-  Mock tests: scratchpad test_regrade170.py, test_regradeui170.py.
+    gems, token, n} (client copies, bumps Refresh "TWA"). Button left of the
+    socket page's confirm button ("Re-grade (have/need)" / "(free)",
+    TWAGemSocketUI.regradeState on the Refresh rule), ISModalDialog Yes/No,
+    then TWAGradeReveal finds the weapon by the new md.TWA_CraftToken. Texts
+    IGUI_TWA_Regrade_* (tier names stay English, like the tooltip).
+  * Grade chances (1.7.2, replaces round 17's 3-grade pools 10 / 30 / 60):
+    S.GRADE_TABLE percent of S A B C D E F per overall quality -- Excellent
+    10 25 45 5 5 5 5, Good 0 5 10 25 50 5 5, Bad 0 5 5 5 10 25 50.
+    Sandbox STRING options GradeTableExcellent / Good / Bad ("10/25/45/...",
+    split by / , ; or space -- no comma in the default, the sandbox file may
+    split on it), weights over their sum; not 7 numbers -> the built-in row
+    (logged). GradeChance1..3 / GradeOutsideChance are gone.
+    tools/gen_sandbox.py now has a string type (S) -- it is the source of
+    sandbox-options.txt / ConfigDefaults / Sandbox.json: edit it, run it.
+  Mock tests: scratchpad test_regrade172.py, test_regradeui172.py.
 - TWA 1.1.0 (removed in 1.2.0): Tomb bag recipes. Recipe tabs are scopes
   weapons / materials / bags via `TWACraftUI.scopeOf(category)`; W.TABS
   entries may have `when` (W.visibleTabs; the hub's fromTabs honours it).

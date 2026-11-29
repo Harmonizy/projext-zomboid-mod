@@ -7,7 +7,7 @@
 -- uses up its materials. When every procedure of a recipe is done, Finish
 -- averages the scores into an overall quality (Bad < 1.67, Good < 2.34,
 -- Excellent >= 2.34) and rolls the finished item's grade from that
--- quality's own pool (see GRADE_POOLS below) -- this REPLACES the old
+-- quality's row of GRADE_TABLE (below) -- this REPLACES the old
 -- flat S/A/B/C/D/E/F rarity roll entirely. The 6 Material recipes get no
 -- quality and no grade at all.
 --
@@ -55,15 +55,16 @@ S.WORD_COLOR = {
 S.BAD_BELOW = 2.5 -- round 17 (was 2.0); the sandbox "BadBelow" is used
 S.GOOD_BELOW = 2.9 -- round 17 (was 2.5); the sandbox "GoodBelow" is used
 
--- Grade pools per overall quality, each rolled with the SAME odds in the
--- same order. Round 17 ("(S,A,B),(B,C,D),(D,E,F) ... 10,30,60"): three
--- grades per pool, 10 / 30 / 60 percent (sandbox GradeChance1..3).
-S.GRADE_POOLS = {
-    Excellent = { "S", "A", "B" },
-    Good      = { "B", "C", "D" },
-    Bad       = { "D", "E", "F" },
+-- Grade chances per overall quality (TWA 1.7.2, owner 2026-11-29 -- replaces
+-- round 17's three-grade pools rolled 10 / 30 / 60): percent of S A B C D E F.
+-- Sandbox GradeTable<word> may override a row ("10/25/45/5/5/5/5": 7 numbers,
+-- weights rolled over their sum); a row that does not read is ignored (logged).
+S.ALL_GRADES = { "S", "A", "B", "C", "D", "E", "F" }
+S.GRADE_TABLE = {
+    Excellent = { 10, 25, 45, 5, 5, 5, 5 },
+    Good      = { 0, 5, 10, 25, 50, 5, 5 },
+    Bad       = { 0, 5, 5, 5, 10, 25, 50 },
 }
-S.GRADE_ODDS = { 10, 25, 50 }
 
 function S.isWord(w)
     return S.SCORE[w] ~= nil
@@ -379,31 +380,29 @@ function S.overall(recipe, map, player)
     return S.wordForAverage(avg, player and S.excellentBonus(recipe, player) or 0), avg
 end
 
--- TWA 1.7.0 (owner 2026-11-29: "every pool has every grade -- a grade
--- outside the pool only a very small chance"; then "10 25 50, 2.5 for
--- outside the pool"): every number is a WEIGHT -- the pool's 3 grades
--- GradeChance1..3 (10 / 25 / 50), each of the 4 grades outside the pool
--- GradeOutsideChance (2.5) -- rolled over their sum (95 by default:
--- 10.5 / 26.3 / 52.6 percent, 2.6 each outside). -> { grade, percent } x 7.
-S.ALL_GRADES = { "S", "A", "B", "C", "D", "E", "F" }
+local function gradeRow(word)
+    if not S.GRADE_TABLE[word] then word = "Bad" end
+    local raw = TWAConfig.get and TWAConfig.get("GradeTable" .. word)
+    if type(raw) == "string" and raw ~= "" then
+        local w, sum = {}, 0
+        for n in raw:gmatch("[^/,;%s]+") do
+            local v = tonumber(n)
+            if not v or v < 0 then w = nil; break end
+            w[#w + 1] = v; sum = sum + v
+        end
+        if w and #w == 7 and sum > 0 then return w end
+        logOnce("badTable:" .. word .. ":" .. raw, "sandbox GradeTable%s \"%s\" is not 7 numbers -- the built-in row is used", word, raw)
+    end
+    return S.GRADE_TABLE[word]
+end
+-- -> { grade, percent } x 7 (S..F)
 function S.gradeOdds(word)
-    local pool = S.GRADE_POOLS[word] or S.GRADE_POOLS.Bad
-    local inPool = {}
-    local any = false
-    for i, g in ipairs(pool) do
-        inPool[g] = math.max(0, TWAConfig.num("GradeChance" .. i))
-        if inPool[g] > 0 then any = true end
-    end
-    if not any then for i, g in ipairs(pool) do inPool[g] = S.GRADE_ODDS[i] end end
-    local outside = math.max(0, TWAConfig.num("GradeOutsideChance"))
-    local w, total = {}, 0
-    for i, g in ipairs(S.ALL_GRADES) do
-        w[i] = inPool[g] or outside
-        total = total + w[i]
-    end
+    local w = gradeRow(word)
+    local total = 0
+    for i = 1, 7 do total = total + w[i] end
     local list = {}
     for i, g in ipairs(S.ALL_GRADES) do list[#list + 1] = { g, w[i] / total * 100 } end
-    return list, pool
+    return list
 end
 
 function S.rollGrade(word)

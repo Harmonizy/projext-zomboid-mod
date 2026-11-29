@@ -204,44 +204,28 @@ option HARMONIE_TheWayToAttack.GoodBelow
     translation = HARMONIE_TWA_GoodBelow,
 }
 
-option HARMONIE_TheWayToAttack.GradeChance1
+option HARMONIE_TheWayToAttack.GradeTableExcellent
 {
-    type = integer,
-    min = 0,
-    max = 100,
-    default = 10,
+    type = string,
+    default = 10/25/45/5/5/5/5,
     page = HARMONIE_TWA_Quality,
-    translation = HARMONIE_TWA_GradeChance1,
+    translation = HARMONIE_TWA_GradeTableExcellent,
 }
 
-option HARMONIE_TheWayToAttack.GradeChance2
+option HARMONIE_TheWayToAttack.GradeTableGood
 {
-    type = integer,
-    min = 0,
-    max = 100,
-    default = 25,
+    type = string,
+    default = 0/5/10/25/50/5/5,
     page = HARMONIE_TWA_Quality,
-    translation = HARMONIE_TWA_GradeChance2,
+    translation = HARMONIE_TWA_GradeTableGood,
 }
 
-option HARMONIE_TheWayToAttack.GradeChance3
+option HARMONIE_TheWayToAttack.GradeTableBad
 {
-    type = integer,
-    min = 0,
-    max = 100,
-    default = 50,
+    type = string,
+    default = 0/5/5/5/10/25/50,
     page = HARMONIE_TWA_Quality,
-    translation = HARMONIE_TWA_GradeChance3,
-}
-
-option HARMONIE_TheWayToAttack.GradeOutsideChance
-{
-    type = double,
-    min = 0.0,
-    max = 100.0,
-    default = 2.5,
-    page = HARMONIE_TWA_Quality,
-    translation = HARMONIE_TWA_GradeOutsideChance,
+    translation = HARMONIE_TWA_GradeTableBad,
 }
 
 option HARMONIE_TheWayToAttack.MaterialNeedsGood

@@ -179,29 +179,33 @@ function TWAGemSocketUI:ox() return 0 end
 function TWAGemSocketUI:oy() return 0 end
 
 -- TWA 1.7.0 re-grade helpers (defined above their first use)
-local function rgCostText() return tostring(TWARegrade and TWARegrade.COST or 5) end
-local function barName(bar)
-    local sc = bar and ScriptManager.instance:getItem(bar)
-    return sc and sc:getDisplayName() or tostring(bar)
+local RG_TIER_NAMES = { "Junk", "Common", "Uncommon", "Rare", "Epic", "Elite", "Legendary", "Prototype" }
+local function itemName(ft)
+    local sc = ft and ScriptManager.instance:getItem(ft)
+    return sc and sc:getDisplayName() or tostring(ft)
 end
 
+-- -> ok, item (nil = free), have, qty, tier name (counted on the Refresh rule)
 function TWAGemSocketUI:regradeState()
     local RG = TWARegrade
-    if not RG or not self:weaponOk() then return false, nil, 0 end
-    -- counted again only on the Refresh rule (window open / Refresh / our actions)
+    if not RG or not self:weaponOk() then return false, nil, 0, 0, "" end
     local gen = HARMONIE_Refresh and HARMONIE_Refresh.gen("TWA") or 0
     if not self.rgCache or self.rgCache.w ~= self.weapon or self.rgCache.gen ~= gen then
-        local ok, why, bar, have = RG.check(self.player, self.weapon)
-        self.rgCache = { w = self.weapon, gen = gen, ok = ok, bar = bar or RG.barFor(self.weapon), have = have or 0 }
+        local ok, why, item, have, qty, tier = RG.check(self.player, self.weapon)
+        self.rgCache = { w = self.weapon, gen = gen, ok = ok, item = item, have = have or 0, qty = qty or 0,
+            tier = RG_TIER_NAMES[tier or 0] or tostring(tier) }
     end
-    return self.rgCache.ok, self.rgCache.bar, self.rgCache.have
+    local c = self.rgCache
+    return c.ok, c.item, c.have, c.qty, c.tier
 end
 
 function TWAGemSocketUI:onRegrade()
-    local ok, bar, have = self:regradeState()
-    if not ok then TWALog("SocketUI", "re-grade clicked but not possible (%s %d)", tostring(bar), have or 0); return end
+    local ok, item, have, qty = self:regradeState()
+    if not ok then TWALog("SocketUI", "re-grade clicked but not possible (%s %d / %d)", tostring(item), have or 0, qty or 0); return end
     local wpn = self.weapon
-    local text = getText("IGUI_TWA_Regrade_Ask", rgCostText(), barName(bar), tostring(G.grade(wpn)))
+    local text
+    if item then text = getText("IGUI_TWA_Regrade_Ask", tostring(G.grade(wpn)), qty, itemName(item))
+    else text = getText("IGUI_TWA_Regrade_AskFree", tostring(G.grade(wpn))) end
     TWALog("SocketUI", "re-grade asked for %s", TWALogType(wpn))
     local core = getCore()
     local w, h = 460, 170
@@ -232,7 +236,7 @@ function TWAGemSocketUI:createChildren()
     self.confirmBtn:initialise()
     self:addChild(self.confirmBtn)
     -- TWA 1.7.0: re-grade (5 of the weapon's bar, TWARegrade)
-    self.regradeBtn = TWANeatButton:new(confirmX - 240, BOTTOM_Y + (self.embedded and 4 or 0), 230, self.embedded and 40 or 44, getText("IGUI_TWA_Regrade_Button", rgCostText(), 0), self, TWAGemSocketUI.onRegrade)
+    self.regradeBtn = TWANeatButton:new(confirmX - 240, BOTTOM_Y + (self.embedded and 4 or 0), 230, self.embedded and 40 or 44, getText("IGUI_TWA_Regrade_ButtonFree"), self, TWAGemSocketUI.onRegrade)
     self.regradeBtn.neatTint = { r = 0.6, g = 0.8, b = 1 }
     self.regradeBtn:initialise()
     self:addChild(self.regradeBtn)
@@ -465,13 +469,17 @@ function TWAGemSocketUI:prerender()
         self.confirmBtn:setTooltip(nil)
     end
     if self.regradeBtn then
-        local rok, bar, have = self:regradeState()
+        local rok, item, have, qty, tier = self:regradeState()
         self.regradeBtn.enable = rok == true
-        self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_Button", rgCostText(), have or 0))
-        if self:weaponOk() then
-            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_Tip", rgCostText(), barName(bar), have or 0))
-        else
+        if not self:weaponOk() then
+            self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_ButtonFree"))
             self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_NoWeapon"))
+        elseif item then
+            self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_Button", have or 0, qty or 0))
+            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_Tip", tier, qty or 0, itemName(item), have or 0))
+        else
+            self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_ButtonFree"))
+            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_TipFree", tier))
         end
     end
     -- Round 19 ("ปุ่มดัดแปลงอาวุธ และปุ่มปิดโดนบังอยู่หลังหน้าต่าง"): a panel's
