@@ -75,6 +75,36 @@ H.FOLD_DELAY_MS = 350
 -- GTP 1.11.0 (owner 2026-11-29): cooking, preparing and our recipes are
 -- three tabs of their own (HARMONIE_CookTab.lua)
 H.TABS = { "cook", "prep", "recipes", "overview", "vitamins", "foods", "other" }
+-- GTP 1.12.0 (owner 2026-11-29: "too many tabs -- do it like TWA"; picked
+-- cooking / vitamins / guide, open on the last page used): the tab bar shows
+-- three MAIN tabs. Cooking and Vitamins open a CHOOSER page (big cards, one
+-- per page); every page under a chooser gets "< Back" at the left of the
+-- tab bar. Guide has one page, so it opens "other" straight away. H.TABS
+-- above stays the list of pages (the hub's "open a tab" menu, H.open ids).
+H.MAIN_TABS = {
+    { id = "gCook", icon = "cook", pages = { "cook", "prep", "recipes" } },
+    { id = "gVit", icon = "vitamins", pages = { "overview", "vitamins", "foods" } },
+    { id = "gGuide", icon = "other", pages = { "other" } },
+}
+H.GROUP_OF = {}
+for _, g in ipairs(H.MAIN_TABS) do
+    H.GROUP_OF[g.id] = g
+    for _, pg in ipairs(g.pages) do H.GROUP_OF[pg] = g end
+end
+-- a page or chooser id the window can show (else nil)
+function H.validTab(id)
+    if not id or not H.GROUP_OF[id] then return nil end
+    local g = H.GROUP_OF[id]
+    if id == g.id and #g.pages == 1 then return g.pages[1] end
+    return id
+end
+function H.isChooser(id) local g = H.GROUP_OF[id]; return g ~= nil and g.id == id end
+-- where "< Back" goes from this page (nil: a chooser, or a group of one page)
+function H.parentOf(id)
+    local g = H.GROUP_OF[id]
+    if not g or g.id == id or #g.pages < 2 then return nil end
+    return g.id
+end
 H.NEAR_TILES = 3 -- how close another survivor must be to check them
 H.UNITS = { A = "mcg", B = "mg", C = "mg", D = "mcg", E = "mg", K = "mcg" }
 -- 2026-10-08: "Grow" first -- Fruit Farming (B42) by leina is built in
@@ -301,7 +331,8 @@ function H.ensurePrefs()
             elseif k == "sound" then H.soundPct = math.max(0, math.min(150, math.floor(tonumber(v) or 100)))
             elseif k == "tipprep" then H.tipUnprepared = v ~= "0"
             elseif k == "noteshow" then H.noteShow = v ~= "0"
-            elseif k == "eatnotice" then H.eatNotice = v ~= "0" end
+            elseif k == "eatnotice" then H.eatNotice = v ~= "0"
+            elseif k == "tab" then H.lastTab = H.validTab(v) end
             line = reader:readLine()
         end
     end)
@@ -323,6 +354,7 @@ function H.savePrefs()
         writer:write("tipprep=" .. (H.tipUnprepared == false and "0" or "1") .. "\n")
         writer:write("noteshow=" .. (H.noteShow == false and "0" or "1") .. "\n")
         writer:write("eatnotice=" .. (H.eatNotice == false and "0" or "1") .. "\n")
+        if H.lastTab then writer:write("tab=" .. tostring(H.lastTab) .. "\n") end
     end)
     pcall(function() writer:close() end)
 end
@@ -336,7 +368,7 @@ function Win:new(x, y, w, h, player)
     setmetatable(o, self)
     self.__index = self
     o.player = player
-    o.tab = H.TABS[1]
+    o.tab = H.validTab(H.lastTab) or "gCook"
     o.vit = "A"
     o.sortKey = "name"
     o.scroll = {}
@@ -520,12 +552,27 @@ function Win:prerender()
     self:drawRect(1, hh, self.width - 2, th, 0.92, 0.012, 0.05, 0.02)
     self:drawRect(0, hh + th - 1, self.width, 1, 0.8, C.border[1], C.border[2], C.border[3])
     local gap = 5
-    local tabW = math.floor((self.width - 16 - gap * (#H.TABS - 1)) / #H.TABS)
     local x = 8
     self.tabBounds = {}
     local sf = H.small()
-    for _, id in ipairs(H.TABS) do
-        local active = self.tab == id and not self.settingsOpen
+    -- "< Back" on a page under a chooser
+    local parent = not self.settingsOpen and H.parentOf(self.tab) or nil
+    if parent then
+        local bw, ty, tH = 120, hh + 6, th - 12
+        local b = { id = "__back", to = parent, x = x, y = ty, w = bw, h = tH }
+        local over = inside(b, mx, my)
+        self:drawRect(x, ty, bw, tH, over and 0.95 or 0.85, C.accentDark[1], C.accentDark[2], C.accentDark[3])
+        self:drawRectBorder(x, ty, bw, tH, 0.9, C.accent[1], C.accent[2], C.accent[3])
+        local label = fit(T("IGUI_GTPG_Back"), bw - 8, sf)
+        shadowText(self, label, x + math.floor((bw - tw(sf, label)) / 2), ty + math.floor((tH - fh(sf)) / 2), C.text, 1, sf)
+        self.tabBounds[#self.tabBounds + 1] = b
+        x = x + bw + gap * 2
+    end
+    local tabW = math.floor((self.width - 8 - x - gap * (#H.MAIN_TABS - 1)) / #H.MAIN_TABS)
+    local group = H.GROUP_OF[self.tab]
+    for _, g in ipairs(H.MAIN_TABS) do
+        local id = g.id
+        local active = group == g and not self.settingsOpen
         local ty, tH = hh + 6, th - 12
         local bg = active and C.accentDark or C.background
         local bd = active and C.accent or C.borderDim
@@ -537,7 +584,7 @@ function Win:prerender()
         end
         local size = math.min(tH - 8, 40)
         local label = fit(T("IGUI_GTPG_Tab_" .. id), tabW - size - 24, sf)
-        local icon = texture(UI_DIR .. "tab_" .. id .. ".png")
+        local icon = texture(UI_DIR .. "tab_" .. g.icon .. ".png")
         local total = size + 8 + tw(sf, label)
         local tx = x + math.floor((tabW - total) / 2)
         if icon then self:drawTextureScaled(icon, tx, ty + math.floor((tH - size) / 2), size, size, active and 1 or 0.65, 1, 1, 1) end
@@ -563,7 +610,46 @@ function H.banner(win, x, y, w, state, key, ...)
     return used or 0
 end
 
+-- GTP 1.12.0: a main tab's chooser -- one big card per page (icon, name,
+-- what it is for); click = open that page
+function Win:renderChooser(x, y, w, h)
+    local C = H.C
+    local g = H.GROUP_OF[self.tab]
+    local mf, sf = H.medium(), H.small()
+    shadowText(self, T("IGUI_GTPG_Choose"), x + 6, y + 4, C.textDim, 1, sf)
+    y = y + fh(sf) + 12
+    local n = #g.pages
+    local gap = 10
+    local cols = (w >= 3 * 220 + 2 * gap) and n or 1
+    local cw = math.floor((w - gap * (cols - 1)) / cols)
+    local rows = math.ceil(n / cols)
+    local chh = math.max(90, math.min(220, math.floor((h - (fh(sf) + 12) - gap * (rows - 1)) / rows)))
+    local mx, my = self:getMouseX(), self:getMouseY()
+    for i, pg in ipairs(g.pages) do
+        local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+        local bx, by = x + col * (cw + gap), y + row * (chh + gap)
+        local r = { x = bx, y = by, w = cw, h = chh }
+        local over = inside(r, mx, my)
+        self:drawRect(bx, by, cw, chh, over and 0.98 or 0.9, C.card[1], C.card[2], C.card[3])
+        self:drawRectBorder(bx, by, cw, chh, over and 1 or 0.7, (over and C.accent or C.border)[1], (over and C.accent or C.border)[2], (over and C.accent or C.border)[3])
+        local size = math.min(64, chh - 24)
+        local icon = texture(UI_DIR .. "tab_" .. pg .. ".png")
+        if icon then self:drawTextureScaled(icon, bx + 14, by + math.floor((chh - size) / 2), size, size, 1, 1, 1, 1) end
+        local tx = bx + 14 + size + 14
+        local tw2 = cw - (tx - bx) - 12
+        shadowText(self, fit(T("IGUI_GTPG_Tab_" .. pg), tw2, mf), tx, by + 12, over and C.accent or C.text, 1, mf)
+        self:paragraphs(T("IGUI_GTPG_Tab_" .. pg .. "_Tip"), tx, by + 16 + fh(mf), tw2, C.textDim, sf)
+        r.action = function(win)
+            log("chooser %s -> page %s", tostring(win.tab), tostring(pg))
+            win.tab = pg
+        end
+        self.clicks[#self.clicks + 1] = r
+    end
+end
+
 function Win:render()
+    -- GTP 1.12.0: remember the last page / chooser (opened there next time)
+    if self.tab ~= H.lastTab and H.validTab(self.tab) then H.lastTab = self.tab; H.savePrefs() end
     if not self.collapsed then
         self.clicks = {}
         self.searchShown = false
@@ -571,6 +657,7 @@ function Win:render()
         local x, y = 8, self:contentTop()
         local w, h = self.width - 16, self.height - y - 8
         if self.settingsOpen then self:renderSettings(x, y, w, h)
+        elseif H.isChooser(self.tab) then self:renderChooser(x, y, w, h)
         elseif self.tab == "cook" and self.renderCook then self:renderCook(x, y, w, h)
         elseif self.tab == "prep" and self.renderPrep then self:renderPrep(x, y, w, h)
         elseif self.tab == "recipes" and self.renderRecipes then self:renderRecipes(x, y, w, h)
@@ -1455,8 +1542,9 @@ function Win:onMouseDown(x, y)
     for _, t in ipairs(self.tabBounds or {}) do
         if inside(t, x, y) then
             getSoundManager():playUISound("UISelectListItem")
-            if self.tab ~= t.id then log("tab %s -> %s", tostring(self.tab), tostring(t.id)) end
-            self.tab = t.id
+            local to = t.to or H.validTab(t.id) or t.id
+            if self.tab ~= to then log("tab %s -> %s", tostring(self.tab), tostring(to)) end
+            self.tab = to
             self.settingsOpen = false
             H.capturing = false
             return true

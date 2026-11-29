@@ -1052,5 +1052,13 @@
     "IGUI_GTPV_RestDesc_C": "bleeding wounds stop 12 percent faster every game hour",
     "IGUI_GTPV_RestDesc_D": "muscle stiffness -5 (of 100) on every body part every game hour",
     "IGUI_GTPV_RestDesc_E": "unhappiness -2.5 (of 100) every game hour",
-    "IGUI_GTPV_RestDesc_K": "scratches, cuts and deep wounds heal 25 percent faster every game hour"
+    "IGUI_GTPV_RestDesc_K": "scratches, cuts and deep wounds heal 25 percent faster every game hour",
+    "IGUI_GTPG_Tab_gCook": "Cooking",
+    "IGUI_GTPG_Tab_gCook_Tip": "Cook a dish, prepare ingredients, read our recipes",
+    "IGUI_GTPG_Tab_gVit": "Vitamins",
+    "IGUI_GTPG_Tab_gVit_Tip": "Overview and checks, each vitamin, every food",
+    "IGUI_GTPG_Tab_gGuide": "Guide",
+    "IGUI_GTPG_Tab_gGuide_Tip": "How things work: growing, pills, canning, cooking, tips",
+    "IGUI_GTPG_Back": "< Back",
+    "IGUI_GTPG_Choose": "Pick a page:"
 }

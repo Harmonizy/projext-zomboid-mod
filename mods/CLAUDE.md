@@ -1078,6 +1078,19 @@
     steps, hit shares, deficiency still works, expiry), test_vitrest_mp120.py
     (MP client report with fury, no report for guns),
     test_vitrestmoodle120.py (EN / TH moodle text, keys, no bare %).
+  - Guide window tabs like TWA (owner, same day: "too many tabs -- do it
+    like TWA"; picked cooking / vitamins / guide, open on the last page):
+    H.MAIN_TABS gCook (cook, prep, recipes) / gVit (overview, vitamins,
+    foods) / gGuide (other -- one page, opened straight away, no chooser).
+    A chooser id as win.tab -> Win:renderChooser (one big card per page:
+    tab_<page>.png, IGUI_GTPG_Tab_<page> + _Tip; click = open). "< Back"
+    (IGUI_GTPG_Back) left of the tab bar on a page under a chooser
+    (H.parentOf). H.GROUP_OF / H.validTab / H.isChooser. Last page or
+    chooser kept in HARMONIE_GTP_Guide.txt "tab=" (H.lastTab, saved when it
+    changes, read by Win:new; first ever = gCook). H.TABS stays the page
+    list (hub "open a tab", H.open(p, beside, page)). Texts
+    IGUI_GTPG_Tab_gCook / gVit / gGuide (+ _Tip), IGUI_GTPG_Choose. Mock test:
+    scratchpad test_guidetabs120.py (loads the real window file).
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
