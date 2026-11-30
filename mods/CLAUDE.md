@@ -513,7 +513,7 @@
     5 + 1 special sockets x Pure +0.5 = +3 min and max -> DPS + 3 x speed
     (Legendary 8 -> 11).
   * Ore cost: a recipe whose base2 is Oridecon / Elunium / Bradium takes
-    sandbox OreCost (20) of it: S.base2Qty / base2Count / base2Ok /
+    sandbox OreCost (20) of it (one option per ore since 1.7.5): S.base2Qty / base2Count / base2Ok /
     takeExtraBase2 (CraftState). Start checks the whole count, takes the
     chosen one + qty-1 more; snapshot base2.n; Cancel gives n back;
     Incomplete keeps n in TWA_OrigBase2. UI cards "Have: 5 / need 20"
@@ -705,6 +705,16 @@
     tools/gen_sandbox.py now has a string type (S) -- it is the source of
     sandbox-options.txt / ConfigDefaults / Sandbox.json: edit it, run it.
   Mock tests: scratchpad test_regrade174.py, test_regradeui174.py.
+- TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
+  Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
+  OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
+  tools/gen_sandbox.py). S.ORES maps the ore type to its key, S.oreCost(type)
+  reads it (min 1); a save whose SandboxVars still have the old OreCost and
+  no value for the new key uses the old number (logged once per ore -- if the
+  game fills new options with their default on load this never happens).
+  Applies to every recipe whose base2 is that ore: Epic / Elite / Legendary
+  bars, gem recipes (Fine / Radiant / Pure), bag tier 3 / 4 / 5. Mock test:
+  scratchpad test_orecost175.py.
 - TWA 1.1.0 (removed in 1.2.0): Tomb bag recipes. Recipe tabs are scopes
   weapons / materials / bags via `TWACraftUI.scopeOf(category)`; W.TABS
   entries may have `when` (W.visibleTabs; the hub's fromTabs honours it).
@@ -1642,6 +1652,37 @@
     (ร้อนตับแลบ, หิวจนไส้กิ่ว, ขาอ่อนเป็นวุ้น...). Text source of the new lines:
     scratchpad talk_texts.py. Mock tests: scratchpad test_talk138.py,
     test_hotlines138.py.
+- Prosthesis flag kept true to the worn items (HTS 1.3.9, owner 2026-11-30,
+  MP screenshot: amputation tab "prosthesis: worn", the arm gone from the
+  character, the prosthesis could be neither taken off nor fitted). TOC's
+  tocData.prostheses[Top_L/R].isProstEquipped is set by the wear / take-off
+  actions and relayed; nothing put it back when it and the worn item parted
+  (a wear the server did not take, an item lost while worn, a disconnect).
+  The stump menu (TOCBridge prosthesisOptions) then looked for a worn
+  prosthesis to take off, found none, and offered no fit either.
+  `shared/HARMONIEHomeMedic/HM_ProstSync.lua` (HM_ProstSync): server / SP
+  every 5 s compares each arm group with PS.wornOn(player, side) (a worn
+  CheckIfProst item of that side; "worn" counts only with a cut limb on that
+  side); a mismatch seen on two checks in a row is fixed (flag follows the
+  worn items, dc:apply, logged [ProstSync]). An MP client whose own view
+  differs from its flag sends "HARMONIE_HM_Prost"/"ask" (once per side a
+  minute); the server logs both views ("WORN ITEMS DIFFER" when the worn
+  lists disagree) and answers "seen". The stump menu (own and patient's) and
+  HM_StumpCare's "already" refusal only trust the flag when a prosthesis is
+  really worn on that side. Mock test: scratchpad test_prostsync139.py.
+  HTS 1.3.10 (owner: "look at the other risks"): (1) worn lists that differ
+  between the server and the player's game: on "ask" the server's copy wins
+  -- sendClothing(player, loc, item) when it wears the prosthesis, or
+  sendClothing(player, loc, nil) (loc from instanceItem of the client's
+  type) to take one worn only on the client off, + syncVisuals; the same
+  call LWS uses for its Guardian layer (LWS_Gacha syncClothing). (2) TOC's
+  server ItemsController took rings / watches (DropItemsAfterAmputation) and
+  stump items (RemoveClothingItem) off with removeWornItem only -- the
+  client kept wearing them; now hmUnwornSync sends sendClothing nil +
+  syncVisuals (logged [TOCItems]). (3) AmputationHandler.WearAmputationItem
+  no longer errors when the stump item has not arrived (logged). NOT
+  checked in game: sendClothing with a nil item on a B42.20 server (only
+  LWS's use backs it). Mock test: scratchpad test_prostsync1310.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

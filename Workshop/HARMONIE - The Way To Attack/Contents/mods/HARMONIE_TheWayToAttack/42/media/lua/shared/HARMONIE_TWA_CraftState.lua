@@ -521,19 +521,37 @@ end
 
 -- 1.2.1 (owner 2026-11-20: "everything that used ONE Oridecon / Elunium /
 -- Bradium takes x20"): how many of the supplementary item (base2) a recipe
--- uses up. The three ores -> sandbox OreCost (default 20); anything else 1.
+-- uses up. The three ores -> their own sandbox option (S.oreCost, default 20); anything else 1.
 -- Start takes them all (the chosen one + qty-1 more of the type), Cancel
 -- gives them all back (snapshot field `n`), Incomplete keeps them in the
 -- unfinished item (TWA_OrigBase2.n).
+-- TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
+-- Oridecon and Bradium"): each ore its own option (OreCostElunium /
+-- OreCostOridecon / OreCostBradium, default 20). A save that set the old
+-- single OreCost and has no value yet for the new option keeps that number
+-- (logged once per ore).
 S.ORES = {
-    ["HARMONIE_TheWayToAttack.TWA_Oridecon"] = true,
-    ["HARMONIE_TheWayToAttack.TWA_Elunium"] = true,
-    ["HARMONIE_TheWayToAttack.TWA_Bradium"] = true,
+    ["HARMONIE_TheWayToAttack.TWA_Oridecon"] = "OreCostOridecon",
+    ["HARMONIE_TheWayToAttack.TWA_Elunium"] = "OreCostElunium",
+    ["HARMONIE_TheWayToAttack.TWA_Bradium"] = "OreCostBradium",
 }
+function S.oreCost(fullType)
+    local key = S.ORES[fullType]
+    if not key then return nil end
+    local sv = SandboxVars and SandboxVars.HARMONIE_TheWayToAttack
+    local v = sv and tonumber(sv[key])
+    if v == nil and sv and tonumber(sv.OreCost) then
+        v = tonumber(sv.OreCost)
+        logOnce("oreLegacy:" .. key, "%s not in this save's sandbox -- using the old OreCost %d", key, v)
+    end
+    if v == nil then v = TWAConfig.num(key, 1) end
+    return math.max(1, math.floor(v))
+end
 function S.base2Qty(recipe)
     if not recipe or not recipe.base2 then return 0 end
     if recipe.base2Qty then return recipe.base2Qty end
-    if S.ORES[recipe.base2] then return math.max(1, math.floor(TWAConfig.num("OreCost", 1))) end
+    local ore = S.oreCost(recipe.base2)
+    if ore then return ore end
     return 1
 end
 local function freeBase2(it) return not S.isBookmarked(it) end

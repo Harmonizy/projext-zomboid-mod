@@ -306,14 +306,34 @@ option HARMONIE_TheWayToAttack.ZombieDropGemstone
     translation = HARMONIE_TWA_ZombieDropGemstone,
 }
 
-option HARMONIE_TheWayToAttack.OreCost
+option HARMONIE_TheWayToAttack.OreCostElunium
 {
     type = integer,
     min = 1,
     max = 100,
     default = 20,
     page = HARMONIE_TheWayToAttack,
-    translation = HARMONIE_TWA_OreCost,
+    translation = HARMONIE_TWA_OreCostElunium,
+}
+
+option HARMONIE_TheWayToAttack.OreCostOridecon
+{
+    type = integer,
+    min = 1,
+    max = 100,
+    default = 20,
+    page = HARMONIE_TheWayToAttack,
+    translation = HARMONIE_TWA_OreCostOridecon,
+}
+
+option HARMONIE_TheWayToAttack.OreCostBradium
+{
+    type = integer,
+    min = 1,
+    max = 100,
+    default = 20,
+    page = HARMONIE_TheWayToAttack,
+    translation = HARMONIE_TWA_OreCostBradium,
 }
 
 option HARMONIE_TheWayToAttack.GemBreakGood
