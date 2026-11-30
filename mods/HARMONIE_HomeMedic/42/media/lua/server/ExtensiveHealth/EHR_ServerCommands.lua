@@ -199,6 +199,10 @@ EHR.ServerCommands = {}
 EHR.ServerCommands.RecentMedicationRequests = {}
 EHR.ServerCommands.PendingExamConsents = {}
 EHR.ServerCommands.ExamSessions = {}
+-- HARMONIE HTS 1.3.7 (owner 2026-11-29: "once the patient agreed to a health
+-- check, do not ask again for 10 real minutes"): pair -> { grantedAt,
+-- expiresAt }; NOT cleared when the doctor closes the panel (EndExamSession)
+EHR.ServerCommands.ExamConsentMemory = {}
 EHR.ServerCommands.ExamRequestTimes = {}
 EHR.ServerCommands.EnvironmentalSnapshotTimes = {}
 EHR.ServerCommands.ConcussionCandidateTimes = {}
@@ -2013,6 +2017,8 @@ end
 
 local EXAM_CONSENT_TTL_MS = 45000
 local EXAM_SESSION_TTL_MS = 300000
+local EXAM_CONSENT_REMEMBER_MS = 600000   -- HTS 1.3.7: 10 real minutes
+EHR.ServerCommands.EXAM_CONSENT_REMEMBER_MS = EXAM_CONSENT_REMEMBER_MS
 local EXAM_REQUEST_MIN_INTERVAL_MS = 750
 local STITCH_RISK_PERMIT_TTL_MS = 180000
 local STITCH_ROUGH_CELLULITIS_CHANCE = 0.40
@@ -2043,7 +2049,28 @@ local function hasActiveExamSession(doctor, patient, refresh)
     local session = pairKey and EHR.ServerCommands.ExamSessions[pairKey] or nil
     if not session or nowMs > (tonumber(session.expiresAt) or 0) then
         if pairKey then EHR.ServerCommands.ExamSessions[pairKey] = nil end
-        return false
+        -- HTS 1.3.7: a consent given in the last 10 real minutes opens a new
+        -- session without asking the patient again
+        local mem = pairKey and EHR.ServerCommands.ExamConsentMemory[pairKey] or nil
+        if not mem or nowMs > (tonumber(mem.expiresAt) or 0) then
+            if pairKey then EHR.ServerCommands.ExamConsentMemory[pairKey] = nil end
+            return false
+        end
+        EHR.ServerCommands.ExamSessions[pairKey] = {
+            doctorKey = getPlayerNetworkKey(doctor),
+            patientKey = getPlayerNetworkKey(patient),
+            grantedBy = getPlayerNetworkKey(patient),
+            grantedAt = mem.grantedAt,
+            lastUsedAt = nowMs,
+            expiresAt = nowMs + EXAM_SESSION_TTL_MS,
+            fromMemory = true,
+        }
+        if HMLog then
+            HMLog("Exam", "%s -> %s: consent given %.1f real min ago still counts (asked again after %d min) -- session reopened without asking",
+                HMLogName and HMLogName(doctor) or "?", HMLogName and HMLogName(patient) or "?",
+                (nowMs - (tonumber(mem.grantedAt) or nowMs)) / 60000, EXAM_CONSENT_REMEMBER_MS / 60000)
+        end
+        return true
     end
 
     if refresh then
@@ -2106,10 +2133,17 @@ function EHR.ServerCommands.GrantExamConsent(patient, args)
         expiresAt = nowMs + EXAM_SESSION_TTL_MS,
     }
 
+    EHR.ServerCommands.ExamConsentMemory[pairKey] = { grantedAt = nowMs, expiresAt = nowMs + EXAM_CONSENT_REMEMBER_MS }
+    if HMLog then
+        HMLog("Exam", "%s agreed to a health check by %s -- not asked again for %d real min",
+            HMLogName and HMLogName(patient) or "?", HMLogName and HMLogName(doctor) or "?", EXAM_CONSENT_REMEMBER_MS / 60000)
+    end
+
     sendServerCommand(doctor, "EHR_Exam", "ExamSessionGranted", {
         targetOnlineID = getPlayerOnlineIDString(patient),
         targetUsername = getPlayerUsernameString(patient),
         expiresInMs = EXAM_SESSION_TTL_MS,
+        rememberMs = EXAM_CONSENT_REMEMBER_MS,
     })
 end
 
@@ -2122,6 +2156,11 @@ function EHR.ServerCommands.DenyExamConsent(patient, args)
     if not doctor or doctor == patient then return end
 
     local pairKey = medicalPairKey(doctor, patient)
+    -- HTS 1.3.7: a "no" ends any remembered consent at once
+    if pairKey and EHR.ServerCommands.ExamConsentMemory[pairKey] then
+        EHR.ServerCommands.ExamConsentMemory[pairKey] = nil
+        if HMLog then HMLog("Exam", "%s said no -- remembered consent for %s dropped", HMLogName and HMLogName(patient) or "?", HMLogName and HMLogName(doctor) or "?") end
+    end
     if not pairKey or not EHR.ServerCommands.PendingExamConsents[pairKey] then return end
     EHR.ServerCommands.PendingExamConsents[pairKey] = nil
     sendServerCommand(doctor, "EHR_Exam", "ExamSessionDenied", {
@@ -5108,6 +5147,7 @@ local function OnServerTick()
         local nowMs = getServerNowMs()
         pruneTimedEntries(EHR.ServerCommands.PendingExamConsents, nowMs)
         pruneTimedEntries(EHR.ServerCommands.ExamSessions, nowMs)
+        pruneTimedEntries(EHR.ServerCommands.ExamConsentMemory, nowMs)
         pruneTimedEntries(EHR.ServerCommands.StitchRiskPermits, nowMs)
         pruneTimedEntries(EHR.ServerCommands.PendingMedicationConsents, nowMs)
         pruneTimedEntries(EHR.ServerCommands.MedicationActionPermits, nowMs)

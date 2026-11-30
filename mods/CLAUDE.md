@@ -676,6 +676,35 @@
   Tetris keeps vanilla carry weight (capacity) -- the cap add-on still
   matters there. Weight reduction / speed / weight / hotbar add-ons do not
   touch the grid (WR changes a calculated grid only by its cached bonus).
+- TWA 1.7.0 - 1.7.4 (owner 2026-11-29 / 30):
+  * RE-GRADE: `shared/HARMONIE_TWA_Regrade.lua` (TWARegrade). Cost by the
+    weapon's TIER (1.7.4, one or two ores; 1.7.0 was "5 of its bar", 1.7.2
+    one ore), RG.COST_BY_TIER = list of { item, qty }: Junk / Common
+    Elunium 1, Uncommon Elunium 5, Rare Elunium 7, Epic Elunium 10 +
+    Oridecon 5, Elite Oridecon 10, Legendary (+ Prototype) Oridecon 10 +
+    Bradium 5. RG.check -> ok, why, rows { item, qty, have }, tier; nothing
+    is taken unless every row is there (a short take gives all back). Tier =
+    TWARecipeData.Stats[result].tier, else its recipe bar's tier
+    (RG.TIER_OF_BAR), else Rare (logged once). Bookmarked (in-craft) ores
+    never counted / taken. RG.doRegrade (authority: SP, MP server "regrade"
+    {id, token}) takes the ores, rolls TWACraftState.rollGrade(md.TWA_Quality),
+    md.TWA_Regrades + 1, gives back gems of sockets the new grade lacks (sp
+    too when no longer S), applyDamage; answers "regradeSync" {ok, grade,
+    gems, token, n} (client copies, bumps Refresh "TWA"). Button left of the
+    socket page's confirm button ("Re-grade (3/10, 5/5)" / "(free)",
+    TWAGemSocketUI.regradeState on the Refresh rule), ISModalDialog Yes/No,
+    then TWAGradeReveal finds the weapon by the new md.TWA_CraftToken. Texts
+    IGUI_TWA_Regrade_* (tier names stay English, like the tooltip).
+  * Grade chances (1.7.2, replaces round 17's 3-grade pools 10 / 30 / 60):
+    S.GRADE_TABLE percent of S A B C D E F per overall quality (1.7.3) --
+    Excellent 15 25 50 6 3 1 0, Good 1 3 15 25 50 6 0, Bad 0 1 3 6 15 25 50.
+    Sandbox STRING options GradeTableExcellent / Good / Bad ("15/25/50/...",
+    split by / , ; or space -- no comma in the default, the sandbox file may
+    split on it), weights over their sum; not 7 numbers -> the built-in row
+    (logged). GradeChance1..3 / GradeOutsideChance are gone.
+    tools/gen_sandbox.py now has a string type (S) -- it is the source of
+    sandbox-options.txt / ConfigDefaults / Sandbox.json: edit it, run it.
+  Mock tests: scratchpad test_regrade174.py, test_regradeui174.py.
 - TWA 1.1.0 (removed in 1.2.0): Tomb bag recipes. Recipe tabs are scopes
   weapons / materials / bags via `TWACraftUI.scopeOf(category)`; W.TABS
   entries may have `when` (W.visibleTabs; the hub's fromTabs honours it).
@@ -1030,7 +1059,8 @@
   MIN / MAX"; picked way A, melee only, "the dish level only multiplies the
   minutes"; then "take the crit damage out, it may break something"): kind
   sleep -> fury (fruit pie), K.EXTRA.fury = { "HIT_MELEE", 0.20 } -- fixed,
-  x CookExtraStrength, NO crit part. `client/
+  x CookExtraStrength, NO crit part. (1.12.0 moved the hit into
+  NightBlind NB.modFor -- see below.) Was `client/
   HARMONIEGardenToPlate/HARMONIE_CookCombat.lua`: OnWeaponHitCharacter on the
   attacker's own game (isLocalPlayer), IsoZombie targets only, not ranged,
   while K.myBuffNow has fury: zombie health - damage x 0.20. The weapon's stats are
@@ -1044,6 +1074,59 @@
   split, and MP zombie-health sync of a client-side setHealth (MIL's bayonet
   does the same). Mock tests: scratchpad test_fury113.py, test_cook113.py,
   test_moodle113.py.
+- GTP 1.12.1 fury (owner 2026-11-30: "+20 percent of the whole hit is too
+  strong; min OR max alone is fine, even 25"): K.EXTRA.fury = { "HIT_MELEE_MAX",
+  0.25 } = MAX damage +25 percent. The weapon is never changed: NightBlind
+  furyBonus gives each melee hit 0.25 x max / (min + max) x CookExtraStrength
+  more (live getMin/MaxDamage, gems included; 0.5 when unknown) -- the same
+  on average as a max 25 percent higher, about +12..15 percent of a hit.
+  Text IGUI_GTPC_BuffDesc_fury. Mock test: scratchpad test_vitrest121.py.
+- GTP 1.12.0 vitamin rest-day buffs (owner 2026-11-29: "a vitamin day paid
+  with a pause day gives a buff opposite to its deficiency for 1 game day,
+  checked every 24 game hours, each vitamin its own, one moodle"; values
+  "half" of the proposal; K = wounds heal faster, never HP; no buff while
+  that vitamin is afflicted; no endurance):
+  - VitData.ApplyDailyTick (client EveryDays, as before): a day paid with a
+    pause day and not afflicted -> store[vit].restUntil = world hours + 24
+    (VitData.REST_HOURS); logged. restUntil is in VitData.plainCopy (MP
+    sync). VitData.RestLeft / RestOn (0 while afflicted), VitData.nowHours.
+  - `shared/.../HARMONIE_VitaminRest.lua` (HARMONIE_GTP.VitRest) +
+    VitEffects.MaintainRestBuffs in the Checker's STAT_EFFECTS (SP here, MP
+    on the server): per game hour B stress -2.5/100, E unhappiness -2.5,
+    D stiffness -5 every part, C bleeding time x0.88, K scratch / cut /
+    deep wound time x0.75 (methods tested first, logged once if missing).
+    Steps of >= 10 game minutes, at most 2 h at once; hourly log line.
+  - A (+5 percent hit damage, +10 at night, VR.hitBonus) and the FURY dish
+    buff now go through `HARMONIE_VitaminANightBlind.lua` NB.modFor = one
+    share per hit (+ night blindness gives back, - buffs add), measured and
+    applied where zombie health lives (SP here; MP server, client reports
+    the measured damage, server recomputes from its own data). The 1.11.3
+    client-side setHealth file HARMONIE_CookCombat.lua is REMOVED: B42 MP
+    applies zombie hits on the server, so a client setHealth could be undone.
+    Fury on an MP client is read from K.myBuffNow, on the server / SP from
+    K.extraActive; guns get no fury (weapon / primary hand isRanged).
+  - Moodle GTPVitRest (client VitaminMoodles, good level 1 = 0.65): title
+    IGUI_GTPV_RestTitle (%1 count), per vitamin IGUI_GTPV_RestLine (%1 name,
+    %2 letter, %3 game h, %4 real min) + IGUI_GTPV_RestDesc_<vit>; names
+    IGUI_GTPV_RestName_<vit>; Moodles.json fallbacks; icon
+    tools/gen_dishbuff_icon.py draw_vitrest. Guide: IGUI_GTPG_HowItWorks tail.
+  - Mock tests: scratchpad test_vitrest120.py (grant, sync copy, effects,
+    steps, hit shares, deficiency still works, expiry), test_vitrest_mp120.py
+    (MP client report with fury, no report for guns),
+    test_vitrestmoodle120.py (EN / TH moodle text, keys, no bare %).
+  - Guide window tabs like TWA (owner, same day: "too many tabs -- do it
+    like TWA"; picked cooking / vitamins / guide, open on the last page):
+    H.MAIN_TABS gCook (cook, prep, recipes) / gVit (overview, vitamins,
+    foods) / gGuide (other -- one page, opened straight away, no chooser).
+    A chooser id as win.tab -> Win:renderChooser (one big card per page:
+    tab_<page>.png, IGUI_GTPG_Tab_<page> + _Tip; click = open). "< Back"
+    (IGUI_GTPG_Back) left of the tab bar on a page under a chooser
+    (H.parentOf). H.GROUP_OF / H.validTab / H.isChooser. Last page or
+    chooser kept in HARMONIE_GTP_Guide.txt "tab=" (H.lastTab, saved when it
+    changes, read by Win:new; first ever = gCook). H.TABS stays the page
+    list (hub "open a tab", H.open(p, beside, page)). Texts
+    IGUI_GTPG_Tab_gCook / gVit / gGuide (+ _Tip), IGUI_GTPG_Choose. Mock test:
+    scratchpad test_guidetabs120.py (loads the real window file).
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
@@ -1508,6 +1591,57 @@
   * Diagnosis result window: the green box grows with a two-line name and the
     hint goes under it (it was drawn over the second line).
   Mock test: scratchpad test_offline136.py.
+- Health check consent remembered 10 real minutes (HTS 1.3.7, owner
+  2026-11-29: "once the patient agreed, do not ask again for 10 real
+  minutes"). Server (EHR_ServerCommands): GrantExamConsent also writes
+  ExamConsentMemory[pair] = { grantedAt, expiresAt = now + 600000 }
+  (EXAM_CONSENT_REMEMBER_MS) and sends rememberMs with ExamSessionGranted;
+  EndExamSession (panel closed) does NOT clear it; hasActiveExamSession
+  reopens a session from it (still needs the 3-tile range) and logs;
+  DenyExamConsent drops it; pruned with the others. Doctor's client
+  (EHR_MPExamination): OnExamSessionGranted keeps ConsentUntil[patient key]
+  (5 s short of the server); RequestMedicalCheck within it calls
+  ExaminePlayer straight away (no vanilla Yes/No); OnExamDataFailed "not
+  authorized" and OnExamSessionDenied drop it (ForgetConsent). Medication
+  consent (Administer window, 45 s per dose) is unchanged. Logs "Exam".
+  Mock tests: scratchpad test_examconsent137.py (real server file: grant,
+  panel closed, 9 / 11 min, too far, a "no") and
+  test_examconsent_client137.py.
+- Talking (HTS 1.3.8, owner 2026-11-29: "hot lines too often -- say them at
+  a higher temperature; illness lines hardly show (being sick, getting sick,
+  risky things); symptom lines incomplete; lines must sound natural, with
+  swearing, grumbling and real Thai sayings"):
+  * Cause: every line shares EHR.Locale.Say's 1-line-a-minute slot, and the
+    heat lines (from 37.5 C -- a working body is there all the time, every 30
+    game min = ~1.25 real min on the owner's DayLength) took it nearly every
+    minute, so illness lines were dropped.
+  * EHR.Locale.SayLow (LOW priority): said only when no line at all in the
+    last SAY_GAP_MS and no low line in LOW_GAP_MS (4 min); stamps only its
+    own clock + line cooldown, so an illness line can come right after.
+    Body temperature comfort lines go through EHR.BodyTemp.SayComfort ->
+    SayLow with the KEY. Hot lines: none at stage 1 (hotDialogueMinStage 2 =
+    38.5 C), every sweatDialogueIntervalByStage {2: 2 h, 3: 1 h, 4: 0.5 h}.
+  * MP: sayOut on the server now sends the line AS GIVEN (key or English) and
+    the player's game translates it (the server used to send its own
+    language, so a key never reached Thai); the client's EHR_Dialogue "Say"
+    handler uses SayAction (no second limiter -- it dropped lines the server
+    had allowed).
+  * Illness random lines: default chance 1 in 12 (stage 1) / 1 in 4 a check
+    (was 20 / 7), limits unchanged.
+  * `shared/HARMONIEHomeMedic/HM_Talk.lua`: SYMPTOM lines for all 34 signs
+    of HM_Diagnosis.STAGE_SIGNS (UI_HomeMedic_Talk_Sign_<tag>_<n>, T.SIGN_N),
+    one line about one current sign (HM_SignEffects.currentSigns) with
+    T.SIGN_CHANCE 0.35 every 45 real s, server / SP, never while asleep;
+    a sign without lines is logged once. RISK lines (UI_HomeMedic_Talk_Risk_
+    <kind>_<n>, T.RISK_N): EHR.Disease.CheckFoodRisk -> HM_Talk.food (toxin >
+    raw_meat > rotten > dirty_hands > uncooked > burned > stale) and
+    EHR.Environmental.OnDrinkWater -> HM_Talk.water, whether or not the
+    illness was caught. A new sign: add its lines + T.SIGN_N.
+  * Thai rewritten where stiff ("ฉัน...", "ต้องการความช่วยเหลือ", heat / cold
+    lines), with swearing (เวร / ชิบหาย / แม่งเอ๊ย / บ้าเอ๊ย) and sayings
+    (ร้อนตับแลบ, หิวจนไส้กิ่ว, ขาอ่อนเป็นวุ้น...). Text source of the new lines:
+    scratchpad talk_texts.py. Mock tests: scratchpad test_talk138.py,
+    test_hotlines138.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

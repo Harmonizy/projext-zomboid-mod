@@ -100,7 +100,7 @@ local function plainCopy(store)
         if type(e) == "table" then
             out[vit] = { value = tonumber(e.value) or 0, pauseDays = tonumber(e.pauseDays) or 0,
                 afflicted = e.afflicted == true, afflictedDays = tonumber(e.afflictedDays) or 0,
-                traitGranted = e.traitGranted == true }
+                traitGranted = e.traitGranted == true, restUntil = tonumber(e.restUntil) or 0 }
         end
     end
     return out
@@ -176,7 +176,7 @@ local function defaults()
     local out = {}
     for _, vit in ipairs(HARMONIE_GTP.Vitamins) do
         out[vit] = { value = HARMONIE_GTP.Config.startValue, pauseDays = 0, afflicted = false,
-            afflictedDays = 0, traitGranted = false }
+            afflictedDays = 0, traitGranted = false, restUntil = 0 }
     end
     return out
 end
@@ -421,13 +421,25 @@ function VitData.ApplyDailyTick(character, vit)
     -- day. With this threshold, a sub-1 balance just sits there
     -- accumulating (more snacks/pills can still add to it) until it
     -- crosses 1 and actually pays for a day.
+    local paid = false
     if store[vit].pauseDays >= 1 then
         store[vit].pauseDays = store[vit].pauseDays - 1
+        paid = true
     else
         VitData.Set(character, vit, store[vit].value - HARMONIE_GTP.Config.decayPerDay)
     end
 
     VitData.RefreshAffliction(character, vit)
+
+    -- GTP 1.12.0 rest-day buff (owner 2026-11-29): a day paid with a pause
+    -- day gives this vitamin's own buff for the next 24 game hours -- checked
+    -- once every 24 game hours (this tick); only while not afflicted
+    if paid and not store[vit].afflicted then
+        store[vit].restUntil = VitData.nowHours() + VitData.REST_HOURS
+        log("%s: vitamin %s rest day used -- its buff on for %d game hours", nameOf(character), vit, VitData.REST_HOURS)
+    elseif paid then
+        log("%s: vitamin %s rest day used while still short -- no buff (only quiets the deficiency)", nameOf(character), vit)
+    end
 
     if store[vit].afflicted then
         store[vit].afflictedDays = store[vit].afflictedDays + 1
@@ -436,6 +448,21 @@ function VitData.ApplyDailyTick(character, vit)
     end
     sync(character)
 end
+
+-- GTP 1.12.0 rest-day buffs
+VitData.REST_HOURS = 24
+function VitData.nowHours()
+    local ok, h = pcall(function() return getGameTime():getWorldAgeHours() end)
+    return ok and tonumber(h) or 0
+end
+-- game hours left of this vitamin's rest buff (0 = off); never while afflicted
+function VitData.RestLeft(character, vit)
+    local store = ensureStore(character)
+    local e = store[vit]
+    if type(e) ~= "table" or e.afflicted then return 0 end
+    return math.max(0, (tonumber(e.restUntil) or 0) - VitData.nowHours())
+end
+function VitData.RestOn(character, vit) return VitData.RestLeft(character, vit) > 0 end
 
 function VitData.GetAll(character)
     local store = ensureStore(character)

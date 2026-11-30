@@ -60,5 +60,13 @@
     "Moodles_GTPNeedsHeld_Good_lvl3": "ไม่หิว ไม่กระหาย",
     "Moodles_GTPNeedsHeld_Good_desc_lvl3": "บัฟอาหารล็อกความหิวและความกระหายไว้",
     "Moodles_GTPNeedsHeld_Good_lvl4": "ไม่หิว ไม่กระหาย",
-    "Moodles_GTPNeedsHeld_Good_desc_lvl4": "บัฟอาหารล็อกความหิวและความกระหายไว้"
+    "Moodles_GTPNeedsHeld_Good_desc_lvl4": "บัฟอาหารล็อกความหิวและความกระหายไว้",
+    "Moodles_GTPVitRest_Good_lvl1": "บัฟวันพักวิตามิน",
+    "Moodles_GTPVitRest_Good_desc_lvl1": "วิตามินที่ใช้วันพักได้บัฟของตัวเองนาน 24 ชั่วโมงในเกม",
+    "Moodles_GTPVitRest_Good_lvl2": "บัฟวันพักวิตามิน",
+    "Moodles_GTPVitRest_Good_desc_lvl2": "วิตามินที่ใช้วันพักได้บัฟของตัวเองนาน 24 ชั่วโมงในเกม",
+    "Moodles_GTPVitRest_Good_lvl3": "บัฟวันพักวิตามิน",
+    "Moodles_GTPVitRest_Good_desc_lvl3": "วิตามินที่ใช้วันพักได้บัฟของตัวเองนาน 24 ชั่วโมงในเกม",
+    "Moodles_GTPVitRest_Good_lvl4": "บัฟวันพักวิตามิน",
+    "Moodles_GTPVitRest_Good_desc_lvl4": "วิตามินที่ใช้วันพักได้บัฟของตัวเองนาน 24 ชั่วโมงในเกม"
 }

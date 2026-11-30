@@ -59,6 +59,7 @@
 require "HARMONIEGardenToPlate/HARMONIE_VitaminConfig"
 require "HARMONIEGardenToPlate/HARMONIE_VitaminData"
 require "HARMONIEGardenToPlate/HARMONIE_VitaminEffects"
+require "HARMONIEGardenToPlate/HARMONIE_VitaminRest"
 
 local CHECK_INTERVAL_MS = 10000
 local lastCheckMs = 0
@@ -95,7 +96,7 @@ end
     (VitData "sync"). The client in MP no longer touches them.
 ]]--
 local STAT_EFFECTS = { "MaintainDrunkFloor", "MaintainStressFloor", "MaintainMuscleStrain",
-    "MaintainUnhappinessFloor", "MaintainKHealthCap", "MaintainEnduranceCap" }
+    "MaintainUnhappinessFloor", "MaintainKHealthCap", "MaintainEnduranceCap", "MaintainRestBuffs" }
 
 local function applyStatEffects(character)
     for _, fn in ipairs(STAT_EFFECTS) do
