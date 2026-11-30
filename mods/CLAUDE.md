@@ -1931,6 +1931,22 @@
   mods" = ISModalRichText with both lists (IGUI_LWST_Check*). A mod cannot
   switch another on: the server's Mods= (and WorkshopItems=) lines decide.
   Mock test: scratchpad test_lwstcheck111.py.
+- LWS_Tomb 1.1.2 (owner 2026-11-30, chose "way 1"; Tomb GAVE PERMISSION):
+  the mod ships Tomb's Player Body (3429790870) OLD mesh unchanged --
+  `42/media/models_X/Skinned/MaleBody.fbx` (md5 d3631f62...) and
+  `FemaleBody.fbx` (md5 0be000c3...), from the server owner's
+  harmonie_tomb_fit.zip. Cause: TombBody's 42.12 / 42.13 folders hold a
+  NEW, bigger body shape (same vertex count: Male 2344, Female 2643) that
+  game 42.12+ loads; Tomb's Wardrobe - Alternative clothes fit the OLD one
+  and 22 sleeved outer pieces have no <m_Masks> -> arms / skin poked
+  through. Tested by the server owner (42.22.2): old mesh in a mod loaded
+  after TombBody -> no clipping. mod.info: loadModAfter=\TombBody,
+  \TombBodyCustom,\TombBodyTex,\TombWardrobeALT. LWST_Check logs a
+  warning when TombBody / TombBodyCustom / SPNCC loads AFTER LWS_Tomb (that
+  body shape wins again). UNVERIFIED: vanilla clothes / non-Tomb LWS pieces
+  on the old shape -- test them in game. Owner 2026-11-30 also DROPPED the
+  rule "repo is public, no other mods' files in the repo" (other mods'
+  files may be shipped when the owner says so).
 - Trading (`server/.../LWS_Trade.lua`): server sessions, both agree on the
   same revision, the server re-checks and swaps; any offer change unlocks
   both. Sandbox page HARMONIE_LifeWithStyle (TradeEnabled, TradeMaxDistance).

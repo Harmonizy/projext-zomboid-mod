@@ -1,5 +1,5 @@
 --[[
-    HARMONIE - LWS: Tomb's Wardrobe -- is Tomb's body really on? (1.1.1)
+    HARMONIE - LWS: Tomb's Wardrobe -- is Tomb's body really on? (1.1.1, 1.1.2)
 
     Owner 2026-11-30: "the fashion looks broken -- maybe TombBody is not
     working, but the server owner says it is on (SPNCC; SPNCCDetails;
@@ -74,6 +74,18 @@ local function report(where, s)
     if s.SPNCC and s.SPNCC.on and s.TombBody and s.TombBody.on then
         log("%s: SPNCC and TombBody both change the player's body -- the one loaded LATER wins (SPNCC #%s, TombBody #%s)",
             where, tostring(s.SPNCC.at), tostring(s.TombBody.at))
+    end
+    -- 1.1.2: this mod carries the older Tomb body shape the wardrobe clothes
+    -- fit; a body mod loaded AFTER it puts its own shape back
+    local me = s.HARMONIE_LWS_Tomb
+    if me and me.on then
+        for _, id in ipairs({ "TombBody", "TombBodyCustom", "SPNCC" }) do
+            local e = s[id]
+            if e and e.on and (e.at or 0) > (me.at or 0) then
+                log("%s: %s loads AFTER HARMONIE_LWS_Tomb (#%s > #%s) -- its body shape wins and Tomb's clothes may clip; move HARMONIE_LWS_Tomb below it",
+                    where, id, tostring(e.at), tostring(me.at))
+            end
+        end
     end
 end
 
