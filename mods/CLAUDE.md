@@ -1914,6 +1914,23 @@
   player is told (IGUI_LWST_EmptyBag, once a minute). Tomb's
   code uses a global `TWA` table and `twa:` body locations: unrelated to our
   The Way To Attack (we never use either); its log prefix is "[TWA]".
+- LWS_Tomb 1.1.1 (owner 2026-11-30: "the fashion looks broken, maybe
+  TombBody is not on though the server owner says it is -- a clearer way to
+  check?"): `shared/HARMONIELWSTomb/LWST_Check.lua` (LWST_Check). At game
+  start (each player's game) and OnServerStarted (server): one console line
+  "[HARMONIE_LWST][Check][client|server|SP]" with each of T.WATCH (TombBody,
+  TombBodyCustom, TombBodyTex, TombWardrobeALT, SPNCC, SPNCCDetails,
+  SPNCCDetailsHD, LWS, LWS_Tomb) on #load-order / OFF / "installed, not
+  on" (getModInfoByID); a "\ID" entry of getActivatedMods counts as ID.
+  The player's game asks the server ("HARMONIE_LWST"/"mods"), logs the
+  server's list and a "DIFFERENT:" line for each mod on one side only.
+  TombBody / TombWardrobeALT off on the player's game -> a halo line
+  (IGUI_LWST_CheckMissing). SPNCC + TombBody both on -> a note with their
+  load order (both change the body; the later wins -- UNVERIFIED which
+  files clash). Admin test (LWS window flask, every tab) "Check Tomb's
+  mods" = ISModalRichText with both lists (IGUI_LWST_Check*). A mod cannot
+  switch another on: the server's Mods= (and WorkshopItems=) lines decide.
+  Mock test: scratchpad test_lwstcheck111.py.
 - Trading (`server/.../LWS_Trade.lua`): server sessions, both agree on the
   same revision, the server re-checks and swaps; any offer change unlocks
   both. Sandbox page HARMONIE_LifeWithStyle (TradeEnabled, TradeMaxDistance).

@@ -4,5 +4,5 @@ description=Add-on for HARMONIE - Life With Style. The clothes and bags of Tomb'
 poster=poster.png
 icon=icon.png
 require=HARMONIE_LifeWithStyle,TombBody,TombWardrobeALT
-modversion=1.1.0
+modversion=1.1.1
 versionMin=42.0.0

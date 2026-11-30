@@ -1,4 +1,12 @@
 {
     "IGUI_LWST_Converted": "Tomb's Wardrobe clothes moved to your wardrobe: %1",
-    "IGUI_LWST_EmptyBag": "Empty this Tomb's Wardrobe bag to move it to your wardrobe: %1"
+    "IGUI_LWST_EmptyBag": "Empty this Tomb's Wardrobe bag to move it to your wardrobe: %1",
+    "IGUI_LWST_CheckMissing": "Tomb's mod not on in this game: %1 -- fashion pieces may look wrong",
+    "IGUI_LWST_CheckMine": "<SIZE:medium> This game (your computer)",
+    "IGUI_LWST_CheckServer": "<SIZE:medium> The server",
+    "IGUI_LWST_CheckOn": "ON (load order %1)",
+    "IGUI_LWST_CheckOff": "OFF (not installed)",
+    "IGUI_LWST_CheckInstalled": "OFF (installed but not switched on)",
+    "IGUI_LWST_CheckNoAnswer": "no answer from the server yet -- try again in a moment",
+    "IGUI_LWST_Test_Check": "Check Tomb's mods (this game and the server)"
 }
