@@ -1642,6 +1642,26 @@
     (ร้อนตับแลบ, หิวจนไส้กิ่ว, ขาอ่อนเป็นวุ้น...). Text source of the new lines:
     scratchpad talk_texts.py. Mock tests: scratchpad test_talk138.py,
     test_hotlines138.py.
+- Prosthesis flag kept true to the worn items (HTS 1.3.9, owner 2026-11-30,
+  MP screenshot: amputation tab "prosthesis: worn", the arm gone from the
+  character, the prosthesis could be neither taken off nor fitted). TOC's
+  tocData.prostheses[Top_L/R].isProstEquipped is set by the wear / take-off
+  actions and relayed; nothing put it back when it and the worn item parted
+  (a wear the server did not take, an item lost while worn, a disconnect).
+  The stump menu (TOCBridge prosthesisOptions) then looked for a worn
+  prosthesis to take off, found none, and offered no fit either.
+  `shared/HARMONIEHomeMedic/HM_ProstSync.lua` (HM_ProstSync): server / SP
+  every 5 s compares each arm group with PS.wornOn(player, side) (a worn
+  CheckIfProst item of that side; "worn" counts only with a cut limb on that
+  side); a mismatch seen on two checks in a row is fixed (flag follows the
+  worn items, dc:apply, logged [ProstSync]). An MP client whose own view
+  differs from its flag sends "HARMONIE_HM_Prost"/"ask" (once per side a
+  minute); the server logs both views ("WORN ITEMS DIFFER" when the worn
+  lists disagree) and answers "seen". The stump menu (own and patient's) and
+  HM_StumpCare's "already" refusal only trust the flag when a prosthesis is
+  really worn on that side. NOT handled: worn lists that differ between the
+  server and the client (needs the console lines to know first). Mock test:
+  scratchpad test_prostsync139.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

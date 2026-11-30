@@ -236,6 +236,8 @@ function S.serverFit(doctor, args)
     if dc and SD then
         local group = SD.AMP_GROUPS_IND_STR and SD.AMP_GROUPS_IND_STR["Top_" .. side]
         local okE, worn = pcall(function() return group and dc:getIsProstEquipped(group) end)
+        -- HTS 1.3.9: only a prosthesis really worn on that side counts
+        if okE and worn and HM_ProstSync and HM_ProstSync.wornOn and not HM_ProstSync.wornOn(patient, side) then worn = false end
         if okE and worn then return refuse(doctor, "already") end
     end
     -- move it: off the doctor, a fresh one of the side's type to the patient

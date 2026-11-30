@@ -307,7 +307,11 @@ function T.prosthesisOptions(context, player, bodyPart)
                 return true
             end
         end
-        return false
+        -- HTS 1.3.9 (owner 2026-11-30: "the arm is gone, can't take it off,
+        -- can't put one on"): TOC's flag says worn but nothing is worn on
+        -- that side -> offer the fit options below instead of nothing
+        -- (HM_ProstSync puts the flag right on the server / SP).
+        if HMLog then HMLog("Prosthesis", "%s: TOC says a prosthesis is on the %s arm but none is worn -- offering to fit one", tostring(username), side) end
     end
     -- HM 1.2.3 (owner: "any prosthesis on any arm"): a prosthesis of EITHER
     -- side is listed; one made for the other side is worn through vanilla's
@@ -431,6 +435,11 @@ function T.stumpMenu(panel, bodyPart, x, y, bodyPartType, cleanOnly)
         local Prost = select(4, tocModules())
         local group = StaticData.AMP_GROUPS_IND_STR and StaticData.AMP_GROUPS_IND_STR["Top_" .. side]
         local worn = group and dc:getIsProstEquipped(group)
+        -- HTS 1.3.9: the flag alone is not enough -- a prosthesis really worn on that side
+        if worn and HM_ProstSync and HM_ProstSync.wornOn and not HM_ProstSync.wornOn(patient, side) then
+            if HMLog then HMLog("Prosthesis", "%s: TOC says a prosthesis is on the %s arm but none is worn -- offering to fit one", tostring(patient and patient.getUsername and patient:getUsername() or "?"), side) end
+            worn = false
+        end
         if worn then
             local o = context:addOption(text("UI_HomeMedic_Stump_HasProst", "Prosthesis already fitted"), nil, nil)
             o.notAvailable = true
