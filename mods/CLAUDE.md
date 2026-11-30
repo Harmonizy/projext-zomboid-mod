@@ -513,7 +513,7 @@
     5 + 1 special sockets x Pure +0.5 = +3 min and max -> DPS + 3 x speed
     (Legendary 8 -> 11).
   * Ore cost: a recipe whose base2 is Oridecon / Elunium / Bradium takes
-    sandbox OreCost (20) of it: S.base2Qty / base2Count / base2Ok /
+    sandbox OreCost (20) of it (one option per ore since 1.7.5): S.base2Qty / base2Count / base2Ok /
     takeExtraBase2 (CraftState). Start checks the whole count, takes the
     chosen one + qty-1 more; snapshot base2.n; Cancel gives n back;
     Incomplete keeps n in TWA_OrigBase2. UI cards "Have: 5 / need 20"
@@ -705,6 +705,16 @@
     tools/gen_sandbox.py now has a string type (S) -- it is the source of
     sandbox-options.txt / ConfigDefaults / Sandbox.json: edit it, run it.
   Mock tests: scratchpad test_regrade174.py, test_regradeui174.py.
+- TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
+  Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
+  OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
+  tools/gen_sandbox.py). S.ORES maps the ore type to its key, S.oreCost(type)
+  reads it (min 1); a save whose SandboxVars still have the old OreCost and
+  no value for the new key uses the old number (logged once per ore -- if the
+  game fills new options with their default on load this never happens).
+  Applies to every recipe whose base2 is that ore: Epic / Elite / Legendary
+  bars, gem recipes (Fine / Radiant / Pure), bag tier 3 / 4 / 5. Mock test:
+  scratchpad test_orecost175.py.
 - TWA 1.1.0 (removed in 1.2.0): Tomb bag recipes. Recipe tabs are scopes
   weapons / materials / bags via `TWACraftUI.scopeOf(category)`; W.TABS
   entries may have `when` (W.visibleTabs; the hub's fromTabs honours it).
