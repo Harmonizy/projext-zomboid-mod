@@ -1880,6 +1880,21 @@
   `media/textures/Item_X.png` (the window's `texture()` does, 0.7.2).
 - Search boxes (`Win:searchBox(key, ...)`): the window's only child widgets,
   shown only in frames that ask for them (`hideUnusedSearch`).
+- LWS 1.2.2 (owner 2026-11-30: "the bag fashion pieces should hide the bag
+  that is worn"): `LWS_BodyLocations.lua` -- the back slot hid only
+  base:back / base:satchel, so a real Tomb's bag that is not empty yet
+  (twa:twduffel / twa:twduffellow / twa:twxlcoffin) or another mod's bag on
+  its own location showed through. `LWS.hideBagLocation(loc, why)` adds
+  setHideModel(lws:back -- lws:waist for fanny / belt / waist names, never
+  holster / sheath / strap) once per location (LWS.BAG_HIDDEN); only
+  "namespace:name" ids (an odd tostring is never guessed). Sources: the
+  three Tomb locations at load; `LWS.hideScriptBags()` at OnGameStart /
+  OnServerStarted (container item scripts' CanBeEquipped -- the getter
+  names are UNVERIFIED, pcall'd); `LWS.hideWornBags(chr)` on
+  OnClothingUpdated and every 10 s on a player's game for getOnlinePlayers
+  (resetModelNextFrame when a rule was new). Console: "[BodyLocations] bag
+  location X is hidden by the fashion back slot". Mock test: scratchpad
+  test_lwsbag122.py.
 - LWS 1.1.1 (owner 2026-11-20, "the old vanilla test pieces confuse people"):
   the 25 "Test_*" pieces made from vanilla clothes are removed (gen_lws.py
   CATALOG = []). LWS has no fashion pieces of its own; they come from add-ons
