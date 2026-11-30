@@ -19,9 +19,9 @@
         middle of its tick is never caught) is fixed: the flag follows the
         worn items, dc:apply sends it to the player's game. Logged.
       * MP client: its own view differs from the flag -> "ask" the server
-        (once per side a minute); both sides log what they see, so a worn
-        list that differs between the server and the player's game shows in
-        the console.
+        (once per side a minute); both sides log what they see. When the worn
+        lists differ the server's copy wins (HTS 1.3.10): sendClothing with
+        its prosthesis, or nil to take one worn only on the client off.
       * The stump menu (HARMONIE_TOCBridge) no longer trusts the flag alone:
         flag on but nothing worn on that side -> it offers the fit options
         (PS.wornOn).
@@ -191,6 +191,25 @@ if Events and Events.OnClientCommand then
             tostring(args.item or "none"), tostring(args.flag), item and (HMLogType and HMLogType(item) or "?") or "none",
             tostring(rec and rec.isProstEquipped),
             ((args.item ~= nil) ~= (item ~= nil)) and " -- WORN ITEMS DIFFER between the server and their game" or "")
+        -- HTS 1.3.10: the worn lists differ -> the server's copy wins and is
+        -- sent to the clients (the same sendClothing LWS uses for its armour
+        -- layer): a prosthesis worn here is shown there; one worn only there
+        -- is taken off there.
+        if (args.item ~= nil) ~= (item ~= nil) and sendClothing then
+            local loc, what
+            if item then
+                loc, what = item:getBodyLocation(), item
+            elseif type(args.item) == "string" and instanceItem then
+                local okI, tmp = pcall(instanceItem, args.item)
+                loc = okI and tmp and tmp.getBodyLocation and tmp:getBodyLocation() or nil
+            end
+            if loc then
+                local okC = pcall(sendClothing, player, loc, what)
+                if syncVisuals then pcall(syncVisuals, player) end
+                log("%s: sent the server's %s arm to the clients (%s)%s", nameOf(player), side,
+                    item and ("prosthesis worn: " .. (HMLogType and HMLogType(item) or "?")) or "no prosthesis", okC and "" or " -- sendClothing FAILED")
+            end
+        end
         if sendServerCommand then
             sendServerCommand(player, PS.MODULE, "seen", { side = side, item = item and item:getFullType() or nil,
                 flag = rec and rec.isProstEquipped == true })

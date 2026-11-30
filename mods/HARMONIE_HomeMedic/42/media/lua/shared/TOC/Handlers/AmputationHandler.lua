@@ -128,6 +128,11 @@ end
 ---@param itemName string
 function AmputationHandler.WearAmputationItem(player, itemName)
     local clothingItem = player:getInventory():FindAndReturn(itemName)
+    -- HTS 1.3.10: the item may not have arrived yet (MP) -- no error, a log line
+    if not clothingItem then
+        if HMLog then HMLog("TOCItems", "%s: stump item %s not in the inventory yet -- not worn", tostring(player:getUsername()), tostring(itemName)) end
+        return
+    end
     player:setWornItem(clothingItem:getBodyLocation(), clothingItem)
 end
 

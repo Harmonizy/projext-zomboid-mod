@@ -1659,9 +1659,20 @@
   minute); the server logs both views ("WORN ITEMS DIFFER" when the worn
   lists disagree) and answers "seen". The stump menu (own and patient's) and
   HM_StumpCare's "already" refusal only trust the flag when a prosthesis is
-  really worn on that side. NOT handled: worn lists that differ between the
-  server and the client (needs the console lines to know first). Mock test:
-  scratchpad test_prostsync139.py.
+  really worn on that side. Mock test: scratchpad test_prostsync139.py.
+  HTS 1.3.10 (owner: "look at the other risks"): (1) worn lists that differ
+  between the server and the player's game: on "ask" the server's copy wins
+  -- sendClothing(player, loc, item) when it wears the prosthesis, or
+  sendClothing(player, loc, nil) (loc from instanceItem of the client's
+  type) to take one worn only on the client off, + syncVisuals; the same
+  call LWS uses for its Guardian layer (LWS_Gacha syncClothing). (2) TOC's
+  server ItemsController took rings / watches (DropItemsAfterAmputation) and
+  stump items (RemoveClothingItem) off with removeWornItem only -- the
+  client kept wearing them; now hmUnwornSync sends sendClothing nil +
+  syncVisuals (logged [TOCItems]). (3) AmputationHandler.WearAmputationItem
+  no longer errors when the stump item has not arrived (logged). NOT
+  checked in game: sendClothing with a nil item on a B42.20 server (only
+  LWS's use backs it). Mock test: scratchpad test_prostsync1310.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

@@ -9,6 +9,18 @@ local CommandsData = require("TOC/CommandsData")
 local ItemsController = {}
 
 
+-- HTS 1.3.10: removeWornItem on the server changes only the server's copy;
+-- the player's game kept showing a ring / watch / stump item it no longer
+-- wore here (worn lists apart -- the kind of split behind the stuck
+-- prosthesis of 1.3.9). Tell the clients, like LWS does for its armour layer.
+local function hmUnwornSync(playerObj, location, why)
+    if not (isServer and isServer()) then return end
+    local okC = sendClothing and pcall(sendClothing, playerObj, location, nil)
+    if syncVisuals then pcall(syncVisuals, playerObj) end
+    if HMLog then HMLog("TOCItems", "%s: %s taken off on the server (%s) -- clients told%s", tostring(playerObj:getUsername()),
+        tostring(location), tostring(why), okC and "" or " (sendClothing missing / failed)") end
+end
+
 --* Player Methods *--
 ---@class ItemsController.Player
 ItemsController.Player = {}
@@ -18,6 +30,7 @@ ItemsController.Player = {}
 ---@param isCicatrized boolean
 ---@return number
 ---@private
+
 function ItemsController.Player.GetAmputationTexturesIndex(playerObj, isCicatrized)
     local textureString = playerObj:getHumanVisual():getSkinTexture()
     local isHairy = textureString:sub(-1) == "a"
@@ -45,7 +58,9 @@ end
 ---@private
 function ItemsController.Player.RemoveClothingItem(playerObj, clothingItem)
     if clothingItem and instanceof(clothingItem, "InventoryItem") then
+        local hmLoc = clothingItem:getBodyLocation()
         playerObj:removeWornItem(clothingItem)
+        hmUnwornSync(playerObj, hmLoc, "TOC removed " .. tostring(clothingItem:getFullType()))
 
         ---@diagnostic disable-next-line: param-type-mismatch
         playerObj:getInventory():Remove(clothingItem)
@@ -146,10 +161,12 @@ function ItemsController.Player.DropItemsAfterAmputation(playerObj, limbName)
             if string.contains(limbName, "Hand_") and (bl == sideStr .. "_MiddleFinger" or bl == sideStr .. "_RingFinger") then
                 -- TOC_DEBUG.print("DropItemsAfterAmputation | removing finger item " .. tostring(wornItem))
                 playerObj:removeWornItem(wornItem)
+                hmUnwornSync(playerObj, bl, "finger item, " .. limbName .. " cut")
             end
             if string.contains(limbName, "ForeArm_") and (bl == sideStr .. "Wrist") then
                 -- TOC_DEBUG.print("DropItemsAfterAmputation | removing wrist item " .. tostring(wornItem))
                 playerObj:removeWornItem(wornItem)
+                hmUnwornSync(playerObj, bl, "wrist item, " .. limbName .. " cut")
             end
         end
     end
