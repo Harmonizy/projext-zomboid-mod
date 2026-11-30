@@ -1036,7 +1036,7 @@
     "IGUI_GTPP_MoodleMain": "No hunger or thirst (%1): %2 left",
     "IGUI_GTPP_MoodleExtra": "%1 (%2): %3 left",
     "IGUI_GTPC_Buff_fury": "Fury",
-    "IGUI_GTPC_BuffDesc_fury": "melee hits on zombies: damage +20 percent (min and max)",
+    "IGUI_GTPC_BuffDesc_fury": "melee hits on zombies: max damage +25 percent (about +12 to +15 percent on average)",
     "IGUI_GTPC_Say_Buff_fury_1": "Bring them on. I'm ready.",
     "IGUI_GTPC_Say_Buff_fury_2": "I feel like I could smash through a wall.",
     "IGUI_GTPV_RestTitle": "Vitamin rest-day buffs (%1)",

@@ -1,20 +1,21 @@
 --[[
-    HARMONIE - The Way To Attack: re-grade a crafted weapon (TWA 1.7.0 / 1.7.2).
+    HARMONIE - The Way To Attack: re-grade a crafted weapon (TWA 1.7.0 - 1.7.4).
 
-    Owner 2026-11-29 (1.7.2, replaces 1.7.0's "5 of its bar"): the cost
-    goes by the weapon's TIER --
-        Junk / Common  free
-        Uncommon       Elunium 1
-        Rare           Elunium 5
-        Epic           Elunium 10
+    Owner 2026-11-30 (1.7.4, replaces 1.7.2's one-ore table): the cost goes
+    by the weapon's TIER and may take two ores --
+        Junk / Common  Elunium 1
+        Uncommon       Elunium 5
+        Rare           Elunium 7
+        Epic           Elunium 10 + Oridecon 5
         Elite          Oridecon 10
-        Legendary      Bradium 10   (Prototype the same)
+        Legendary      Oridecon 10 + Bradium 5   (Prototype the same)
       * Tier: TWARecipeData.Stats[result].tier (the baked recipe tier, 1..8);
         a weapon without one -> the tier of its recipe's bar, else Rare
         (logged once per type).
       * Weapon: a finished TWA weapon with a grade (TWAGemSocket.canUse).
         Ores counted in the inventory, bags and the room's boxes
-        (TWASources); bookmarked (in-craft) ones are never taken.
+        (TWASources); bookmarked (in-craft) ones are never taken. Nothing is
+        taken unless EVERY ore of the cost is there.
       * Roll: TWACraftState.rollGrade(md.TWA_Quality) -- the same table as
         Finish, so the new grade can be higher, the same or lower.
       * Gems: a socket the new grade no longer has gives its gem back to the
@@ -35,10 +36,11 @@ local G = TWAGemSocket
 local ELU = "HARMONIE_TheWayToAttack.TWA_Elunium"
 local ORI = "HARMONIE_TheWayToAttack.TWA_Oridecon"
 local BRA = "HARMONIE_TheWayToAttack.TWA_Bradium"
--- tier number (TierTooltip TIER_NAMES) -> { item, qty } (nil item = free)
+-- tier number (TierTooltip TIER_NAMES) -> list of { item, qty } (empty = free)
 RG.COST_BY_TIER = {
-    [1] = { nil, 0 }, [2] = { nil, 0 }, [3] = { ELU, 1 }, [4] = { ELU, 5 },
-    [5] = { ELU, 10 }, [6] = { ORI, 10 }, [7] = { BRA, 10 }, [8] = { BRA, 10 },
+    [1] = { { ELU, 1 } }, [2] = { { ELU, 1 } }, [3] = { { ELU, 5 } }, [4] = { { ELU, 7 } },
+    [5] = { { ELU, 10 }, { ORI, 5 } }, [6] = { { ORI, 10 } },
+    [7] = { { ORI, 10 }, { BRA, 5 } }, [8] = { { ORI, 10 }, { BRA, 5 } },
 }
 RG.TIER_OF_BAR = {
     ["HARMONIE_TheWayToAttack.TWA_MaterialBar_Uncommon"] = 3, ["HARMONIE_TheWayToAttack.TWA_MaterialBar_Rare"] = 4,
@@ -80,12 +82,14 @@ function RG.tierFor(weapon)
     return RG.FALLBACK_TIER
 end
 
--- -> item full type (nil = free), qty, tier
+-- -> list of { item, qty } (empty = free), tier
 function RG.costFor(weapon)
     local t = RG.tierFor(weapon)
-    local c = RG.COST_BY_TIER[t] or RG.COST_BY_TIER[RG.FALLBACK_TIER]
-    if not c[1] or (c[2] or 0) <= 0 then return nil, 0, t end
-    return c[1], c[2], t
+    local list = {}
+    for _, c in ipairs(RG.COST_BY_TIER[t] or RG.COST_BY_TIER[RG.FALLBACK_TIER]) do
+        if c[1] and (c[2] or 0) > 0 then list[#list + 1] = { c[1], c[2] } end
+    end
+    return list, t
 end
 
 local function freeItem(it)
@@ -96,15 +100,25 @@ function RG.itemCount(player, item)
     return TWASources.get(player):countEval(item, freeItem) or 0
 end
 
--- can this player re-grade this weapon now? -> ok, why, item, have, qty, tier
+-- can this player re-grade this weapon now?
+-- -> ok, why, rows ({ item, qty, have } per ore), tier
 function RG.check(player, weapon)
-    if not weapon or not G.canUse(weapon) then return false, "notCrafted" end
-    local item, qty, tier = RG.costFor(weapon)
-    if not item then return true, nil, nil, 0, 0, tier end
-    local have = RG.itemCount(player, item)
-    if have < qty then return false, "noItems", item, have, qty, tier end
-    return true, nil, item, have, qty, tier
+    if not weapon or not G.canUse(weapon) then return false, "notCrafted", {} end
+    local cost, tier = RG.costFor(weapon)
+    local rows, ok = {}, true
+    for _, c in ipairs(cost) do
+        local have = RG.itemCount(player, c[1])
+        rows[#rows + 1] = { item = c[1], qty = c[2], have = have }
+        if have < c[2] then ok = false end
+    end
+    return ok, (not ok) and "noItems" or nil, rows, tier
 end
+local function rowsText(rows)
+    local t = {}
+    for _, r in ipairs(rows or {}) do t[#t + 1] = string.format("%s %d/%d", tostring(r.item), r.have or 0, r.qty or 0) end
+    return #t > 0 and table.concat(t, ", ") or "free"
+end
+RG.rowsText = rowsText
 
 -- the gems the new grade has no socket for go back to the inventory
 local function ejectGems(player, weapon)
@@ -131,30 +145,37 @@ end
 
 -- authority: take the bars, roll, fix the sockets. -> new grade or nil
 function RG.doRegrade(player, weapon, token)
-    local ok, why, item, have, qty, tier = RG.check(player, weapon)
+    local ok, why, rows, tier = RG.check(player, weapon)
     if not ok then
-        log("%s: re-grade of %s REFUSED (%s, %s %d / %d)", TWALogName(player), TWALogType(weapon), tostring(why), tostring(item), have or 0, qty or 0)
+        log("%s: re-grade of %s REFUSED (%s, %s)", TWALogName(player), TWALogType(weapon), tostring(why), rowsText(rows))
         return nil, why
     end
-    local taken = {}
-    if item then
-        local src = TWASources.get(player)
-        for _ = 1, qty do
-            local it = src:getFirstTypeEvalRecurse(item, function(x) return freeItem(x) and not taken[x] end)
+    local src = TWASources.get(player)
+    local taken = {}   -- { item, n } per row
+    local short = nil
+    for _, r in ipairs(rows) do
+        local got = {}
+        local n = 0
+        for _ = 1, r.qty do
+            local it = src:getFirstTypeEvalRecurse(r.item, function(x) return freeItem(x) and not got[x] end)
             if not it then break end
-            taken[it] = true
+            got[it] = true
             if not TWASources.remove(it, player:getInventory()) then break end
-            taken[#taken + 1] = it
+            n = n + 1
         end
-        if #taken < qty then
-            -- should not happen (counted first): give back what was taken
-            for _ = 1, #taken do
-                local back = player:getInventory():AddItem(item)
+        taken[#taken + 1] = { r.item, n }
+        if n < r.qty then short = r.item; break end
+    end
+    if short then
+        -- should not happen (counted first): give back everything taken
+        for _, t in ipairs(taken) do
+            for _ = 1, t[2] do
+                local back = player:getInventory():AddItem(t[1])
                 if back and isServer() and sendAddItemToContainer then sendAddItemToContainer(player:getInventory(), back) end
             end
-            log("%s: re-grade of %s FAILED -- could take only %d of %d %s (given back)", TWALogName(player), TWALogType(weapon), #taken, qty, tostring(item))
-            return nil, "noItems"
         end
+        log("%s: re-grade of %s FAILED -- could not take all of %s (everything given back)", TWALogName(player), TWALogType(weapon), tostring(short))
+        return nil, "noItems"
     end
     local md = weapon:getModData()
     local old = md.TWA_Grade
@@ -165,7 +186,7 @@ function RG.doRegrade(player, weapon, token)
     local back = ejectGems(player, weapon)
     if G.applyDamage then pcall(G.applyDamage, weapon) end
     log("%s re-graded %s (tier %s): %s -> %s (quality %s, cost %s, %d gem(s) given back, re-grade #%d)", TWALogName(player), TWALogType(weapon),
-        tostring(tier), tostring(old), tostring(md.TWA_Grade), tostring(word), item and (qty .. " x " .. item) or "free", back, md.TWA_Regrades)
+        tostring(tier), tostring(old), tostring(md.TWA_Grade), tostring(word), rowsText(rows), back, md.TWA_Regrades)
     return md.TWA_Grade
 end
 

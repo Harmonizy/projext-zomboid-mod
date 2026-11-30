@@ -185,26 +185,40 @@ local function itemName(ft)
     return sc and sc:getDisplayName() or tostring(ft)
 end
 
--- -> ok, item (nil = free), have, qty, tier name (counted on the Refresh rule)
+-- -> ok, rows ({ item, qty, have } per ore; empty = free), tier name
+-- (counted on the Refresh rule)
 function TWAGemSocketUI:regradeState()
     local RG = TWARegrade
-    if not RG or not self:weaponOk() then return false, nil, 0, 0, "" end
+    if not RG or not self:weaponOk() then return false, {}, "" end
     local gen = HARMONIE_Refresh and HARMONIE_Refresh.gen("TWA") or 0
     if not self.rgCache or self.rgCache.w ~= self.weapon or self.rgCache.gen ~= gen then
-        local ok, why, item, have, qty, tier = RG.check(self.player, self.weapon)
-        self.rgCache = { w = self.weapon, gen = gen, ok = ok, item = item, have = have or 0, qty = qty or 0,
-            tier = RG_TIER_NAMES[tier or 0] or tostring(tier) }
+        local ok, why, rows, tier = RG.check(self.player, self.weapon)
+        self.rgCache = { w = self.weapon, gen = gen, ok = ok, rows = rows or {}, tier = RG_TIER_NAMES[tier or 0] or tostring(tier) }
     end
     local c = self.rgCache
-    return c.ok, c.item, c.have, c.qty, c.tier
+    return c.ok, c.rows, c.tier
+end
+-- "3/10, 0/5" (button) / "Elunium x10 (have 3), ..." (tooltip) / "Elunium x10, ..." (question)
+local function rgShort(rows)
+    local t = {}
+    for _, r in ipairs(rows) do t[#t + 1] = tostring(r.have or 0) .. "/" .. tostring(r.qty or 0) end
+    return table.concat(t, ", ")
+end
+local function rgLong(rows, withHave)
+    local t = {}
+    for _, r in ipairs(rows) do
+        if withHave then t[#t + 1] = getText("IGUI_TWA_Regrade_Row", itemName(r.item), r.qty or 0, r.have or 0)
+        else t[#t + 1] = getText("IGUI_TWA_Regrade_RowNeed", itemName(r.item), r.qty or 0) end
+    end
+    return table.concat(t, ", ")
 end
 
 function TWAGemSocketUI:onRegrade()
-    local ok, item, have, qty = self:regradeState()
-    if not ok then TWALog("SocketUI", "re-grade clicked but not possible (%s %d / %d)", tostring(item), have or 0, qty or 0); return end
+    local ok, rows = self:regradeState()
+    if not ok then TWALog("SocketUI", "re-grade clicked but not possible (%s)", TWARegrade.rowsText and TWARegrade.rowsText(rows) or "?"); return end
     local wpn = self.weapon
     local text
-    if item then text = getText("IGUI_TWA_Regrade_Ask", tostring(G.grade(wpn)), qty, itemName(item))
+    if #rows > 0 then text = getText("IGUI_TWA_Regrade_Ask", tostring(G.grade(wpn)), rgLong(rows, false))
     else text = getText("IGUI_TWA_Regrade_AskFree", tostring(G.grade(wpn))) end
     TWALog("SocketUI", "re-grade asked for %s", TWALogType(wpn))
     local core = getCore()
@@ -469,14 +483,14 @@ function TWAGemSocketUI:prerender()
         self.confirmBtn:setTooltip(nil)
     end
     if self.regradeBtn then
-        local rok, item, have, qty, tier = self:regradeState()
+        local rok, rows, tier = self:regradeState()
         self.regradeBtn.enable = rok == true
         if not self:weaponOk() then
             self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_ButtonFree"))
             self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_NoWeapon"))
-        elseif item then
-            self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_Button", have or 0, qty or 0))
-            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_Tip", tier, qty or 0, itemName(item), have or 0))
+        elseif #rows > 0 then
+            self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_Button", rgShort(rows)))
+            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_Tip", tier, rgLong(rows, true)))
         else
             self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_ButtonFree"))
             self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_TipFree", tier))

@@ -1041,11 +1041,13 @@
     "IGUI_HUB_Inv_Sort_nogrid": "%1: open it in the inventory window first",
     "IGUI_HUB_Inv_Sort_notetris": "%1: Inventory Tetris is not on",
     "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)",
-    "IGUI_TWA_Regrade_Button": "Re-grade (%1/%2)",
-    "IGUI_TWA_Regrade_Tip": "Roll this weapon's grade again. A %1 weapon costs %2 x %3 (you have %4: inventory, bags and the room's boxes).\nThe grade can go up, stay the same or go down. Gems in sockets the new grade does not have go back to your inventory.",
+    "IGUI_TWA_Regrade_Button": "Re-grade (%1)",
+    "IGUI_TWA_Regrade_Tip": "Roll this weapon's grade again. Cost for its tier (%1): %2 (counted in your inventory, bags and the room's boxes).\nThe grade can go up, stay the same or go down. Gems in sockets the new grade does not have go back to your inventory.",
     "IGUI_TWA_Regrade_NoWeapon": "Pick a finished crafted weapon first.",
-    "IGUI_TWA_Regrade_Ask": "Re-grade this weapon (now grade %1) for %2 x %3?\n\nThe new grade is rolled again: it can go up, stay or go down.\nGems in sockets the new grade lacks go back to your inventory.",
+    "IGUI_TWA_Regrade_Ask": "Re-grade this weapon (now grade %1) for %2?\n\nThe new grade is rolled again: it can go up, stay or go down.\nGems in sockets the new grade lacks go back to your inventory.",
     "IGUI_TWA_Regrade_ButtonFree": "Re-grade (free)",
     "IGUI_TWA_Regrade_TipFree": "Roll this weapon's grade again. A %1 weapon re-grades for free.\nThe grade can go up, stay the same or go down. Gems in sockets the new grade does not have go back to your inventory.",
-    "IGUI_TWA_Regrade_AskFree": "Re-grade this weapon (now grade %1) for free?\n\nThe new grade is rolled again: it can go up, stay or go down.\nGems in sockets the new grade lacks go back to your inventory."
+    "IGUI_TWA_Regrade_AskFree": "Re-grade this weapon (now grade %1) for free?\n\nThe new grade is rolled again: it can go up, stay or go down.\nGems in sockets the new grade lacks go back to your inventory.",
+    "IGUI_TWA_Regrade_Row": "%1 x%2 (have %3)",
+    "IGUI_TWA_Regrade_RowNeed": "%1 x%2"
 }

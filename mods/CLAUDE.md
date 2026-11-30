@@ -676,11 +676,14 @@
   Tetris keeps vanilla carry weight (capacity) -- the cap add-on still
   matters there. Weight reduction / speed / weight / hotbar add-ons do not
   touch the grid (WR changes a calculated grid only by its cached bonus).
-- TWA 1.7.0 - 1.7.3 (owner 2026-11-29):
+- TWA 1.7.0 - 1.7.4 (owner 2026-11-29 / 30):
   * RE-GRADE: `shared/HARMONIE_TWA_Regrade.lua` (TWARegrade). Cost by the
-    weapon's TIER (1.7.2, replaces 1.7.0's "5 of its bar"), RG.COST_BY_TIER:
-    Junk / Common free, Uncommon Elunium 1, Rare Elunium 5, Epic Elunium 10,
-    Elite Oridecon 10, Legendary (+ Prototype) Bradium 10. Tier =
+    weapon's TIER (1.7.4, one or two ores; 1.7.0 was "5 of its bar", 1.7.2
+    one ore), RG.COST_BY_TIER = list of { item, qty }: Junk / Common
+    Elunium 1, Uncommon Elunium 5, Rare Elunium 7, Epic Elunium 10 +
+    Oridecon 5, Elite Oridecon 10, Legendary (+ Prototype) Oridecon 10 +
+    Bradium 5. RG.check -> ok, why, rows { item, qty, have }, tier; nothing
+    is taken unless every row is there (a short take gives all back). Tier =
     TWARecipeData.Stats[result].tier, else its recipe bar's tier
     (RG.TIER_OF_BAR), else Rare (logged once). Bookmarked (in-craft) ores
     never counted / taken. RG.doRegrade (authority: SP, MP server "regrade"
@@ -688,7 +691,7 @@
     md.TWA_Regrades + 1, gives back gems of sockets the new grade lacks (sp
     too when no longer S), applyDamage; answers "regradeSync" {ok, grade,
     gems, token, n} (client copies, bumps Refresh "TWA"). Button left of the
-    socket page's confirm button ("Re-grade (have/need)" / "(free)",
+    socket page's confirm button ("Re-grade (3/10, 5/5)" / "(free)",
     TWAGemSocketUI.regradeState on the Refresh rule), ISModalDialog Yes/No,
     then TWAGradeReveal finds the weapon by the new md.TWA_CraftToken. Texts
     IGUI_TWA_Regrade_* (tier names stay English, like the tooltip).
@@ -701,7 +704,7 @@
     (logged). GradeChance1..3 / GradeOutsideChance are gone.
     tools/gen_sandbox.py now has a string type (S) -- it is the source of
     sandbox-options.txt / ConfigDefaults / Sandbox.json: edit it, run it.
-  Mock tests: scratchpad test_regrade172.py, test_regradeui172.py.
+  Mock tests: scratchpad test_regrade174.py, test_regradeui174.py.
 - TWA 1.1.0 (removed in 1.2.0): Tomb bag recipes. Recipe tabs are scopes
   weapons / materials / bags via `TWACraftUI.scopeOf(category)`; W.TABS
   entries may have `when` (W.visibleTabs; the hub's fromTabs honours it).
@@ -1071,6 +1074,13 @@
   split, and MP zombie-health sync of a client-side setHealth (MIL's bayonet
   does the same). Mock tests: scratchpad test_fury113.py, test_cook113.py,
   test_moodle113.py.
+- GTP 1.12.1 fury (owner 2026-11-30: "+20 percent of the whole hit is too
+  strong; min OR max alone is fine, even 25"): K.EXTRA.fury = { "HIT_MELEE_MAX",
+  0.25 } = MAX damage +25 percent. The weapon is never changed: NightBlind
+  furyBonus gives each melee hit 0.25 x max / (min + max) x CookExtraStrength
+  more (live getMin/MaxDamage, gems included; 0.5 when unknown) -- the same
+  on average as a max 25 percent higher, about +12..15 percent of a hit.
+  Text IGUI_GTPC_BuffDesc_fury. Mock test: scratchpad test_vitrest121.py.
 - GTP 1.12.0 vitamin rest-day buffs (owner 2026-11-29: "a vitamin day paid
   with a pause day gives a buff opposite to its deficiency for 1 game day,
   checked every 24 game hours, each vitamin its own, one moodle"; values

@@ -86,7 +86,8 @@ end
 -- lives (SP here, MP on the server):
 --   + vitamin A short (night blindness): 0.30 / 0.50 given back
 --   - vitamin A rest-day buff (HARMONIE_VitaminRest VR.hitBonus): 0.05 / 0.10 more
---   - fury dish buff (melee only): K.EXTRA.fury share more
+--   - fury dish buff (melee only): max damage +K.EXTRA.fury (1.12.1) =
+--     a share of K.EXTRA.fury x max / (min + max) more
 -- > 0 = part of the damage given back, < 0 = extra damage. The fury buff's
 -- old client-side setHealth (HARMONIE_CookCombat.lua, 1.11.3) is gone: in
 -- B42 MP the server owns zombie health and could undo it.
@@ -111,7 +112,11 @@ local function furyBonus(attacker, weapon)
     end
     if not on then return 0 end
     local st = K.extraStrength and K.extraStrength() or 1
-    return (tonumber(e[2]) or 0) * st
+    -- GTP 1.12.1: max damage +X -> the hit's share X x max / (min + max)
+    local lo = tonumber(weapon and call(weapon, "getMinDamage")) or 0
+    local hi = tonumber(weapon and call(weapon, "getMaxDamage")) or 0
+    local part = (lo + hi > 0) and (hi / (lo + hi)) or 0.5
+    return (tonumber(e[2]) or 0) * part * st
 end
 function NB.modFor(attacker, weapon)
     local cut = blindCut(attacker)
