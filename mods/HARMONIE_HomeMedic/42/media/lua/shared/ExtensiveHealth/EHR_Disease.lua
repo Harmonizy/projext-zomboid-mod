@@ -4050,7 +4050,10 @@ function EHR.Disease.CheckDialogue(player, data)
                 if stageDialogue and #stageDialogue > 0 then
                     -- Random chance to speak (lower in incubation)
                     -- Base chance: 5% incubation, 15% otherwise (converted to 1-in-X format)
-                    local baseChance = disease.stage == 1 and 20 or 7  -- 1 in 20 = 5%, 1 in 7 approx 15%
+                    -- HTS 1.3.8 (owner: "illness lines hardly show"): 1 in 12 / 1 in 4
+                    -- a check (~1 a real minute); the 1-line-a-minute and 10-minutes-
+                    -- per-line limits of EHR.Locale.Say still hold
+                    local baseChance = disease.stage == 1 and 12 or 4
                     if def.dialogueChanceBase then
                         if type(def.dialogueChanceBase) == "table" then
                             baseChance = def.dialogueChanceBase[disease.stage] or def.dialogueChanceBase.default or baseChance
@@ -5175,6 +5178,9 @@ function EHR.Disease.CheckFoodRisk(player, item, amount)
     if gastroRisk > 0 then
         addRisk("gastroenteritis", gastroReason, gastroRisk)
     end
+
+    -- HTS 1.3.8: the character says something about a risky bite
+    if HM_Talk and HM_Talk.food then pcall(HM_Talk.food, player, risks, effectivePoisonPower) end
 
     local riskSummary = {}
     for _, foodRisk in ipairs(risks) do

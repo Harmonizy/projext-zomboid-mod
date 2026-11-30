@@ -50,3 +50,29 @@ def draw_held(size):
 draw_held(30).save("42/media/ui/GTPNeedsHeld.png")
 draw_held(128).save("42/media/ui/Moodles/128/GTPNeedsHeld.png")
 print("written held")
+
+# GTP 1.12.0: vitamin rest-day buff moodle icon -- a capsule with a green star
+def draw_vitrest(size):
+    S = 4
+    W = size * S
+    im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    u = W / 128.0
+    # capsule (tilted look: two halves)
+    d.rounded_rectangle([14 * u, 44 * u, 98 * u, 84 * u], radius=int(20 * u), fill=(250, 200, 60, 255), outline=(110, 70, 10, 255), width=int(4 * u))
+    d.rounded_rectangle([56 * u, 44 * u, 98 * u, 84 * u], radius=int(20 * u), fill=(240, 120, 60, 255), outline=(110, 70, 10, 255), width=int(4 * u))
+    d.rectangle([56 * u, 46 * u, 66 * u, 82 * u], fill=(240, 120, 60, 255))
+    d.ellipse([24 * u, 52 * u, 40 * u, 60 * u], fill=(255, 245, 210, 220))
+    # green star (top right)
+    import math
+    cx, cy, R, r = 100 * u, 30 * u, 24 * u, 10 * u
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        rr = R if k % 2 == 0 else r
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    d.polygon(pts, fill=(70, 210, 100, 255), outline=(20, 90, 40, 255))
+    return im.resize((size, size), Image.LANCZOS)
+draw_vitrest(30).save("42/media/ui/GTPVitRest.png")
+draw_vitrest(128).save("42/media/ui/Moodles/128/GTPVitRest.png")
+print("written vitrest")

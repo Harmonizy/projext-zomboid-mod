@@ -77,6 +77,9 @@ EHR.BodyTemp.Config = {
     -- Effect intervals (game hours)
     shiverDialogueInterval = 0.5,    -- 30 game minutes (reduced frequency)
     sweatDialogueInterval = 0.5,     -- 30 game minutes (reduced frequency)
+    -- HTS 1.3.8: hot lines only from stage 2, less often while mild
+    hotDialogueMinStage = 2,
+    sweatDialogueIntervalByStage = { [1] = 3.0, [2] = 2.0, [3] = 1.0, [4] = 0.5 },
     effectApplicationInterval = 0.05, -- 3 game minutes
 
     -- Hysteresis buffer to prevent stage flickering (°C)
@@ -2548,6 +2551,18 @@ function EHR.BodyTemp.ApplyPreDiseaseEffects(player, tempData)
     end
 end
 
+-- HTS 1.3.8: one LOW-priority comfort line (cold / heat): skipped when the
+-- player turned dialogue Off; returns true when it was said (the caller then
+-- waits its interval), false when held back (tried again next time).
+function EHR.BodyTemp.SayComfort(player, key)
+    if EHR.Dialogue and EHR.Dialogue.GetFrequencyMultiplier and EHR.Dialogue.GetFrequencyMultiplier() == 0 then return false end
+    -- the KEY goes out: each player's game translates it (an MP server would
+    -- otherwise send its own language)
+    if EHR.Locale.SayLow then return EHR.Locale.SayLow(player, key) == true end
+    EHR.Locale.Say(player, key)
+    return true
+end
+
 --[[
     Apply cold-related effects.
 ]]--
@@ -2555,22 +2570,14 @@ function EHR.BodyTemp.ApplyColdEffects(player, tempData, currentHour)
     local cfg = EHR.BodyTemp.Config
     local stage = tempData.coldStage
 
-    -- Dialogue (with cooldown, uses EHR.Dialogue system for frequency control)
+    -- Dialogue (with cooldown). HTS 1.3.8: a LOW-priority line
+    -- (EHR.Locale.SayLow) -- it never takes the slot of an illness line.
     if currentHour - tempData.lastShiverTime >= cfg.shiverDialogueInterval then
         local dialogues = EHR.BodyTemp.ColdDialogue[stage]
         if dialogues and #dialogues > 0 then
             local dialogueKey = dialogues[ZombRand(#dialogues) + 1]
-            local text = getText(dialogueKey) or dialogueKey
-
-            -- Use the dialogue system for frequency control
-            local said = false
-            if EHR.Dialogue and EHR.Dialogue.SayPeriodic then
-                said = EHR.Dialogue.SayPeriodic(player, text, 1)  -- 1 = always (cooldown handles timing)
-            else
-                -- Fallback if dialogue system not loaded
-                EHR.Locale.Say(player, text)
-                said = true
-            end
+            local text = dialogueKey
+            local said = EHR.BodyTemp.SayComfort(player, dialogueKey)
 
             if said then
                 tempData.lastShiverTime = currentHour
@@ -2594,22 +2601,17 @@ function EHR.BodyTemp.ApplyHotEffects(player, tempData, currentHour)
     local cfg = EHR.BodyTemp.Config
     local stage = tempData.hotStage
 
-    -- Dialogue (with cooldown, uses EHR.Dialogue system for frequency control)
-    if currentHour - tempData.lastSweatTime >= cfg.sweatDialogueInterval then
+    -- Dialogue. HTS 1.3.8 (owner: "the hot lines come too often -- say them
+    -- at a higher temperature"): nothing at stage 1 (warm, 37.5 C -- a body
+    -- at work is there all the time); from stage 2 (38.5 C) every
+    -- cfg.sweatDialogueIntervalByStage game hours, as a LOW-priority line.
+    local hotEvery = cfg.sweatDialogueIntervalByStage and cfg.sweatDialogueIntervalByStage[stage] or cfg.sweatDialogueInterval
+    if stage >= (cfg.hotDialogueMinStage or 2) and currentHour - tempData.lastSweatTime >= hotEvery then
         local dialogues = EHR.BodyTemp.HotDialogue[stage]
         if dialogues and #dialogues > 0 then
             local dialogueKey = dialogues[ZombRand(#dialogues) + 1]
-            local text = getText(dialogueKey) or dialogueKey
-
-            -- Use the dialogue system for frequency control
-            local said = false
-            if EHR.Dialogue and EHR.Dialogue.SayPeriodic then
-                said = EHR.Dialogue.SayPeriodic(player, text, 1)  -- 1 = always (cooldown handles timing)
-            else
-                -- Fallback if dialogue system not loaded
-                EHR.Locale.Say(player, text)
-                said = true
-            end
+            local text = dialogueKey
+            local said = EHR.BodyTemp.SayComfort(player, dialogueKey)
 
             if said then
                 tempData.lastSweatTime = currentHour

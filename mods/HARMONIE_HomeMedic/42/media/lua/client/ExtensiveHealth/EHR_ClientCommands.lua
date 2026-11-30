@@ -51,7 +51,11 @@ local function handleDialogueCommand(command, args)
     end
 
     local text = tostring(args.text)
-    if EHR and EHR.Locale and EHR.Locale.Say then
+    -- HTS 1.3.8: the server already applied the talking limits -- say it as
+    -- it comes (a second limiter here dropped lines the server had allowed)
+    if EHR and EHR.Locale and EHR.Locale.SayAction then
+        EHR.Locale.SayAction(player, text)
+    elseif EHR and EHR.Locale and EHR.Locale.Say then
         EHR.Locale.Say(player, text)
     elseif player.Say then
         player:Say(text)

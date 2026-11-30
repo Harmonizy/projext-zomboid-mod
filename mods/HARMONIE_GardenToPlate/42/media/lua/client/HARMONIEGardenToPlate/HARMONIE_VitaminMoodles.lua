@@ -122,6 +122,55 @@ local function updatePlayerMoodles(player)
     end
 end
 
+--[[
+    GTP 1.12.0 (owner 2026-11-29: "the rest-day buffs together in one
+    moodle"): GTPVitRest -- every vitamin whose rest-day buff is on (VitData
+    .RestLeft, this player's own vitamins), one block each: name, what it
+    does, game hours left (+ real minutes). Good side level 1 (value 0.65),
+    0.5 = hidden.
+]]--
+local REST_MOODLE = "GTPVitRest"
+MF.createMoodle(REST_MOODLE)
+local restThresholds = setmetatable({}, { __mode = "k" })
+local restSig = setmetatable({}, { __mode = "k" })
+local function restLog(fmt, ...) if HARMONIE_GTP.Log then HARMONIE_GTP.Log("VitRest", fmt, ...) end end
+local function realMinutes(hours)
+    local ok, mpd = pcall(function() return getGameTime():getMinutesPerDay() end)
+    mpd = ok and tonumber(mpd) or 60
+    return math.floor(hours * mpd / 24 + 0.5)
+end
+function HARMONIE_GTP.VitRestMoodleText(player)
+    local lines, n = {}, 0
+    for _, vit in ipairs(HARMONIE_GTP.Vitamins) do
+        local left = HARMONIE_GTP.VitData.RestLeft(player, vit)
+        if left > 0 then
+            n = n + 1
+            lines[#lines + 1] = getText("IGUI_GTPV_RestLine", getText("IGUI_GTPV_RestName_" .. vit), vit,
+                tostring(math.floor(left + 0.5)), tostring(realMinutes(left)))
+            lines[#lines + 1] = "  " .. getText("IGUI_GTPV_RestDesc_" .. vit)
+        end
+    end
+    return table.concat(lines, "\n"), n
+end
+local function updateRestMoodle(player)
+    local m = MF.getMoodle(REST_MOODLE, player:getPlayerNum())
+    if not m then return end
+    if not restThresholds[m] then
+        pcall(m.setThresholds, m, -1, -1, -1, -1, 0.6, 2.0, 2.0, 2.0)
+        restThresholds[m] = true
+    end
+    local text, n = HARMONIE_GTP.VitRestMoodleText(player)
+    if n == 0 then
+        if restSig[m] then restSig[m] = nil; restLog("rest-day buff moodle hidden (none on)") end
+        pcall(m.setValue, m, 0.5)
+        return
+    end
+    pcall(m.setValue, m, 0.65)
+    if m.setTitle then pcall(m.setTitle, m, 1, 1, getText("IGUI_GTPV_RestTitle", tostring(n))) end
+    if m.setDescription then pcall(m.setDescription, m, 1, 1, text) end
+    if restSig[m] ~= n then restSig[m] = n; restLog("rest-day buff moodle: %d vitamin buff(s) on", n) end
+end
+
 local CHECK_INTERVAL_MS = 10000
 local lastCheckMs = 0
 
@@ -134,6 +183,8 @@ local function onMoodleTick()
         local player = getSpecificPlayer(i)
         if player and not player:isDead() then
             updatePlayerMoodles(player)
+            local ok, err = pcall(updateRestMoodle, player)
+            if not ok and HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("restmoodle", "VitRest", "rest-day buff moodle FAILED: %s", tostring(err)) end
         end
     end
 end

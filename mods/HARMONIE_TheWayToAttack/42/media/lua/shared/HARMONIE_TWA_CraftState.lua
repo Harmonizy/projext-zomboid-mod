@@ -7,7 +7,7 @@
 -- uses up its materials. When every procedure of a recipe is done, Finish
 -- averages the scores into an overall quality (Bad < 1.67, Good < 2.34,
 -- Excellent >= 2.34) and rolls the finished item's grade from that
--- quality's own pool (see GRADE_POOLS below) -- this REPLACES the old
+-- quality's row of GRADE_TABLE (below) -- this REPLACES the old
 -- flat S/A/B/C/D/E/F rarity roll entirely. The 6 Material recipes get no
 -- quality and no grade at all.
 --
@@ -55,15 +55,16 @@ S.WORD_COLOR = {
 S.BAD_BELOW = 2.5 -- round 17 (was 2.0); the sandbox "BadBelow" is used
 S.GOOD_BELOW = 2.9 -- round 17 (was 2.5); the sandbox "GoodBelow" is used
 
--- Grade pools per overall quality, each rolled with the SAME odds in the
--- same order. Round 17 ("(S,A,B),(B,C,D),(D,E,F) ... 10,30,60"): three
--- grades per pool, 10 / 30 / 60 percent (sandbox GradeChance1..3).
-S.GRADE_POOLS = {
-    Excellent = { "S", "A", "B" },
-    Good      = { "B", "C", "D" },
-    Bad       = { "D", "E", "F" },
+-- Grade chances per overall quality (TWA 1.7.2 / 1.7.3, owner 2026-11-29 -- replaces
+-- round 17's three-grade pools rolled 10 / 30 / 60): percent of S A B C D E F.
+-- Sandbox GradeTable<word> may override a row ("15/25/50/6/3/1/0": 7 numbers,
+-- weights rolled over their sum); a row that does not read is ignored (logged).
+S.ALL_GRADES = { "S", "A", "B", "C", "D", "E", "F" }
+S.GRADE_TABLE = {
+    Excellent = { 15, 25, 50, 6, 3, 1, 0 },
+    Good      = { 1, 3, 15, 25, 50, 6, 0 },
+    Bad       = { 0, 1, 3, 6, 15, 25, 50 },
 }
-S.GRADE_ODDS = { 10, 30, 60 }
 
 function S.isWord(w)
     return S.SCORE[w] ~= nil
@@ -379,26 +380,48 @@ function S.overall(recipe, map, player)
     return S.wordForAverage(avg, player and S.excellentBonus(recipe, player) or 0), avg
 end
 
-function S.rollGrade(word)
-    local pool = S.GRADE_POOLS[word] or S.GRADE_POOLS.Bad
-    -- Weights from the sandbox (round 9), rolled over their own total.
-    local odds, total = {}, 0
-    for i = 1, #pool do
-        odds[i] = math.max(0, TWAConfig.num("GradeChance" .. i))
-        total = total + odds[i]
+local function gradeRow(word)
+    if not S.GRADE_TABLE[word] then word = "Bad" end
+    local raw = TWAConfig.get and TWAConfig.get("GradeTable" .. word)
+    if type(raw) == "string" and raw ~= "" then
+        local w, sum = {}, 0
+        for n in raw:gmatch("[^/,;%s]+") do
+            local v = tonumber(n)
+            if not v or v < 0 then w = nil; break end
+            w[#w + 1] = v; sum = sum + v
+        end
+        if w and #w == 7 and sum > 0 then return w end
+        logOnce("badTable:" .. word .. ":" .. raw, "sandbox GradeTable%s \"%s\" is not 7 numbers -- the built-in row is used", word, raw)
     end
-    if total <= 0 then odds, total = S.GRADE_ODDS, 100 end
+    return S.GRADE_TABLE[word]
+end
+-- -> { grade, percent } x 7 (S..F)
+function S.gradeOdds(word)
+    local w = gradeRow(word)
+    local total = 0
+    for i = 1, 7 do total = total + w[i] end
+    local list = {}
+    for i, g in ipairs(S.ALL_GRADES) do list[#list + 1] = { g, w[i] / total * 100 } end
+    return list
+end
+
+function S.rollGrade(word)
+    local list = S.gradeOdds(word)
+    -- rolled in hundredths of a percent
+    local total = 0
+    for _, e in ipairs(list) do total = total + math.floor(e[2] * 100 + 0.5) end
+    if total <= 0 then return "F" end
     local roll = ZombRand(total)
     local cumulative = 0
-    for i, chance in ipairs(odds) do
-        cumulative = cumulative + chance
+    for _, e in ipairs(list) do
+        cumulative = cumulative + math.floor(e[2] * 100 + 0.5)
         if roll < cumulative then
-            log("grade roll for %s: %d of %d -> %s", tostring(word), roll, total, tostring(pool[i]))
-            return pool[i]
+            log("grade roll for %s: %d of %d -> %s (%.2f percent)", tostring(word), roll, total, e[1], e[2])
+            return e[1]
         end
     end
-    log("grade roll for %s: %d of %d -> %s (last)", tostring(word), roll, total, tostring(pool[#pool]))
-    return pool[#pool]
+    log("grade roll for %s: %d of %d -> F (last)", tostring(word), roll, total)
+    return "F"
 end
 
 -- Bookmark helpers ------------------------------------------------------------

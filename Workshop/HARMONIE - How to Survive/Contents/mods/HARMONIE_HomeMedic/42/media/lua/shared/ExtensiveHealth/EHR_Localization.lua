@@ -194,16 +194,53 @@ function EHR.Locale.MaySay(player, text)
 end
 
 local function sayOut(player, text)
-    local line = EHR.Locale.TextForLine(text)
+    -- HTS 1.3.8: the MP server sends the line as it was given (a key or the
+    -- English sentence) and the player's game translates it into ITS language
+    -- (before, the server's language was sent and a key never reached Thai)
     if isServer and isServer() and not (isClient and isClient()) and sendServerCommand then
-        sendServerCommand(player, "EHR_Dialogue", "Say", { text = line })
+        sendServerCommand(player, "EHR_Dialogue", "Say", { text = tostring(text) })
         return true
     end
+    local line = EHR.Locale.TextForLine(text)
     if not player.Say then
         return false
     end
     player:Say(line)
     return true
+end
+
+-- HTS 1.3.8 (owner 2026-11-29: "the hot lines come too often, the illness
+-- lines hardly show"): LOW-priority lines (weather / body temperature
+-- comfort) never take the 1-minute slot from illness and symptom lines.
+-- A low line is said only when no line at all was said in the last
+-- SAY_GAP_MS and no low line in the last LOW_GAP_MS (4 min); it stamps only
+-- the low clock and its own 10-minute line cooldown, so an illness line can
+-- still come right after it.
+EHR.Locale.LOW_GAP_MS = 4 * 60 * 1000
+local lowLast = {}
+function EHR.Locale.SayLow(player, text)
+    if not player or not text or text == "" then return false end
+    local who = sayWho(player)
+    local now = sayNowMs()
+    local last = sayLast[who]
+    if last and now >= last and now - last < (EHR.Locale.SAY_GAP_MS or 60000) then
+        sayDropped(who, now, "gap", text)
+        return false
+    end
+    local ll = lowLast[who]
+    if ll and now >= ll and now - ll < (EHR.Locale.LOW_GAP_MS or 240000) then
+        sayDropped(who, now, "low", text)
+        return false
+    end
+    local lk = who .. "|" .. tostring(text)
+    local lc = lineLast[lk]
+    if lc and now >= lc and now - lc < (EHR.Locale.LINE_COOLDOWN_MS or 600000) then
+        sayDropped(who, now, "line", text)
+        return false
+    end
+    lowLast[who] = now
+    lineLast[lk] = now
+    return sayOut(player, text)
 end
 
 -- the answer to something the player just did: always said
