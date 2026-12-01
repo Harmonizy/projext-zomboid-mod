@@ -5472,3 +5472,27 @@ LOG  : Lua          f:427> [PerfProbe singleplayer]       11 ms     1002 calls  
 LOG  : Lua          f:427> [PerfProbe singleplayer]        3 ms     1000 calls  OnPostUIDraw  vanilla Tutorial/TutorialSetup.lua:16
 LOG  : Lua          f:427> [PerfProbe singleplayer]        1 ms        1 calls  OnPlayerUpdate  HARMONIE_ModernFirearmsSystemFix client/InitBomb.lua:4
 LOG  : General      f:446> [2569-12-01 22:02:17.931] [INFO] [PathfindGovernor] last 50s: 9 paths (0.2/s, avg 1.50 ms, max 10.7 ms), 3 graph rebuilds (3.0 paths each), backlog max 1, squares 216 (93 merged), vehicle updates 4 sent / 37 skipped
+LOG  : Lua          f:446> [PerfProbe singleplayer] 20 s: frames=18 (0.9/s), mod handlers 243 ms total (13.5 ms per frame)
+LOG  : Lua          f:446> [PerfProbe singleplayer]       95 ms     1200 calls  OnPreUIDraw  HARMONIE_HomeMedic ExtensiveHealth/EHR_WatchBattery.lua:338
+LOG  : Lua          f:446> [PerfProbe singleplayer]       40 ms     1200 calls  OnPreUIDraw  MS SettingPanel/MS_GlobalControlPanel.lua:278
+LOG  : Lua          f:446> [PerfProbe singleplayer]       32 ms     1200 calls  OnPreUIDraw  HARMONIE_HomeMedic HARMONIEHomeMedic/HARMONIE_BloodVision.lua:58
+LOG  : Lua          f:446> [PerfProbe singleplayer]       28 ms     1201 calls  OnRenderTick  vanilla Gamepad/JoyPadSetup.lua:980
+LOG  : Lua          f:446> [PerfProbe singleplayer]       16 ms     1200 calls  OnTickEvenPaused  HARMONIE_HomeMedic client/lua_timers.lua:45
+LOG  : Lua          f:446> [PerfProbe singleplayer]       14 ms     1200 calls  OnPostUIDraw  HARMONIE_HomeMedic ExtensiveHealth/EHR_Delirium.lua:407
+LOG  : Lua          f:446> [PerfProbe singleplayer]        5 ms     1200 calls  OnPostUIDraw  vanilla Tutorial/TutorialSetup.lua:16
+LOG  : Lua          f:446> [PerfProbe singleplayer]        4 ms       19 calls  OnTick  Lifestyle LSEffects/LSPerTick.lua:148
+LOG  : Lua          f:446> [PerfProbe singleplayer]        3 ms     1200 calls  OnPreUIDraw  HARMONIE_TheWayToAttack client/HARMONIE_TWA_ZombieHP.lua:324
+LOG  : Lua          f:446> [PerfProbe singleplayer]        1 ms       19 calls  OnTick  vanilla TimedActions/ISTimedActionQueue.lua:281
+LOG  : Lua          f:446> [PerfProbe singleplayer]        1 ms       19 calls  OnTick  MS MS/StatusWidget_Main.lua:191
+LOG  : Lua          f:446> [PerfProbe singleplayer]        1 ms       19 calls  OnTick  vanilla Mining/DiggingUtil.lua:6
+LOG  : Lua          f:446> [PerfProbe singleplayer]        1 ms       19 calls  OnTick  MPOptimiser client/MPOptim_VehicleOptimizer.lua:201
+LOG  : Lua          f:446> [PerfProbe singleplayer]        1 ms      142 calls  OnZombieUpdate  HARMONIE_HomeMedic Zombies/ZombiesAmputation.lua:146
+LOG  : Lua          f:446> [PerfProbe singleplayer]        1 ms       18 calls  OnPlayerUpdate  HARMONIE_ModernFirearmsSystemFix client/MFSPerformanceSafety.lua:146
+LOG  : General      f:447> Saving worldgen params
+LOG  : General      f:447> Saving GlobalModData
+LOG  : Lua          f:447> removing all player data
+LOG  : Lua          f:447> - player: 0
+LOG  : Lua          f:447> removing tuningUI
+LOG  : Lua          f:447> removing all player data
+LOG  : Lua          f:447> - player: 0
+LOG  : General      f:447> GameThread exited.
