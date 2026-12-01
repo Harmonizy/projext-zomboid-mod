@@ -1,0 +1,9 @@
+name=HARMONIE - LWS: Tomb Body Fit (optional)
+id=HARMONIE_LWS_TombFit
+description=OPTIONAL add-on for HARMONIE - Life With Style: Tomb's Wardrobe. It puts back the OLDER body shape of Tomb's Player Body (used with Tomb's permission), which the clothes of Tomb's Wardrobe - Alternative were made for: arms and skin no longer poke through jackets and coats. It REPLACES the newer Tomb's Player Body shape for everyone, so skins / textures made for the newer shape may look different. Switch it off to get the newer Tomb's Player Body back. Load it AFTER Tomb's Player Body (and its Custom / Tex / Compatibility add-ons) and Tomb's Wardrobe - Alternative.
+poster=poster.png
+icon=icon.png
+require=TombBody
+loadModAfter=\TombBody,\TombBodyCustom,\TombBodyTex,\TombBodyCompat,\TombWardrobeALT,\HARMONIE_LWS_Tomb
+modversion=1.0.0
+versionMin=42.0.0

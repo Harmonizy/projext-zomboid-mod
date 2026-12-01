@@ -1947,7 +1947,7 @@
   switch another on: the server's Mods= (and WorkshopItems=) lines decide.
   Mock test: scratchpad test_lwstcheck111.py.
 - LWS_Tomb 1.1.2 (owner 2026-11-30, chose "way 1"; Tomb GAVE PERMISSION):
-  the mod ships Tomb's Player Body (3429790870) OLD mesh unchanged --
+  the mod shipped (1.1.3: moved to HARMONIE_LWS_TombFit) Tomb's Player Body (3429790870) OLD mesh unchanged --
   `42/media/models_X/Skinned/MaleBody.fbx` (md5 d3631f62...) and
   `FemaleBody.fbx` (md5 0be000c3...), from the server owner's
   harmonie_tomb_fit.zip. Cause: TombBody's 42.12 / 42.13 folders hold a
@@ -1962,6 +1962,23 @@
   on the old shape -- test them in game. Owner 2026-11-30 also DROPPED the
   rule "repo is public, no other mods' files in the repo" (other mods'
   files may be shipped when the owner says so).
+- LWS_Tomb 1.1.3 + NEW optional mod HARMONIE_LWS_TombFit 1.0.0 (owner
+  2026-12-01: "TombBody does not work on the server now", console pushed
+  in console.txt): the mod log shows TombBody loading first (no "overrides"
+  line = no earlier mod had those paths) and then `mod "HARMONIE_LWS_Tomb"
+  overrides media/models_x/skinned/malebody.fbx / femalebody.fbx` -- 1.1.2's
+  older body replaced TombBody's newer one for everyone, which reads as
+  "TombBody off" (TombBodyTex / AddSlopFacesNeckFixTombBodyTex textures are
+  made for the newer shape). The two FBX moved (git mv, unchanged) to
+  `mods/HARMONIE_LWS_TombFit/42/media/models_X/Skinned/` -- a separate,
+  OPTIONAL mod (require TombBody; loadModAfter TombBody, TombBodyCustom,
+  TombBodyTex, TombBodyCompat, TombWardrobeALT, HARMONIE_LWS_Tomb). Staging
+  "Workshop/HARMONIE - LWS Tomb Body Fit" (workshop.txt has no id= yet: a
+  first upload gives one). LWS_Tomb loadModAfter is back to TombWardrobeALT
+  only. LWST_Check watches HARMONIE_LWS_TombFit + TombBodyCompat: Fit on ->
+  "OLDER Tomb body shape is used" (+ the load-after warning, now against
+  Fit); Fit off with TombBody on -> "NEWER ... shape is used". Mock test:
+  scratchpad test_lwstcheck113.py.
 - Trading (`server/.../LWS_Trade.lua`): server sessions, both agree on the
   same revision, the server re-checks and swaps; any offer change unlocks
   both. Sandbox page HARMONIE_LifeWithStyle (TradeEnabled, TradeMaxDistance).
