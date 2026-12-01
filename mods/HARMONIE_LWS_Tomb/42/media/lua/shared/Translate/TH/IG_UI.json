@@ -1,4 +1,12 @@
 {
     "IGUI_LWST_Converted": "ย้ายเสื้อผ้าของ Tomb's Wardrobe เข้าตู้เสื้อผ้าแล้ว: %1",
-    "IGUI_LWST_EmptyBag": "เอาของออกจากกระเป๋า Tomb's Wardrobe ก่อน แล้วจะย้ายเข้าตู้เสื้อผ้าให้: %1"
+    "IGUI_LWST_EmptyBag": "เอาของออกจากกระเป๋า Tomb's Wardrobe ก่อน แล้วจะย้ายเข้าตู้เสื้อผ้าให้: %1",
+    "IGUI_LWST_CheckMissing": "ม็อดของ Tomb ไม่ได้เปิดในเกมนี้: %1 -- ชุดแฟชั่นอาจแสดงผิด",
+    "IGUI_LWST_CheckMine": "<SIZE:medium> เกมนี้ (เครื่องของคุณ)",
+    "IGUI_LWST_CheckServer": "<SIZE:medium> เซิร์ฟเวอร์",
+    "IGUI_LWST_CheckOn": "เปิดอยู่ (ลำดับโหลดที่ %1)",
+    "IGUI_LWST_CheckOff": "ปิด (ไม่ได้ติดตั้ง)",
+    "IGUI_LWST_CheckInstalled": "ปิด (ติดตั้งแล้วแต่ไม่ได้เปิด)",
+    "IGUI_LWST_CheckNoAnswer": "เซิร์ฟเวอร์ยังไม่ตอบ -- ลองใหม่อีกสักครู่",
+    "IGUI_LWST_Test_Check": "ตรวจม็อดของ Tomb (เกมนี้และเซิร์ฟเวอร์)"
 }

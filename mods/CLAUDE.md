@@ -1880,6 +1880,21 @@
   `media/textures/Item_X.png` (the window's `texture()` does, 0.7.2).
 - Search boxes (`Win:searchBox(key, ...)`): the window's only child widgets,
   shown only in frames that ask for them (`hideUnusedSearch`).
+- LWS 1.2.2 (owner 2026-11-30: "the bag fashion pieces should hide the bag
+  that is worn"): `LWS_BodyLocations.lua` -- the back slot hid only
+  base:back / base:satchel, so a real Tomb's bag that is not empty yet
+  (twa:twduffel / twa:twduffellow / twa:twxlcoffin) or another mod's bag on
+  its own location showed through. `LWS.hideBagLocation(loc, why)` adds
+  setHideModel(lws:back -- lws:waist for fanny / belt / waist names, never
+  holster / sheath / strap) once per location (LWS.BAG_HIDDEN); only
+  "namespace:name" ids (an odd tostring is never guessed). Sources: the
+  three Tomb locations at load; `LWS.hideScriptBags()` at OnGameStart /
+  OnServerStarted (container item scripts' CanBeEquipped -- the getter
+  names are UNVERIFIED, pcall'd); `LWS.hideWornBags(chr)` on
+  OnClothingUpdated and every 10 s on a player's game for getOnlinePlayers
+  (resetModelNextFrame when a rule was new). Console: "[BodyLocations] bag
+  location X is hidden by the fashion back slot". Mock test: scratchpad
+  test_lwsbag122.py.
 - LWS 1.1.1 (owner 2026-11-20, "the old vanilla test pieces confuse people"):
   the 25 "Test_*" pieces made from vanilla clothes are removed (gen_lws.py
   CATALOG = []). LWS has no fashion pieces of its own; they come from add-ons
@@ -1914,6 +1929,39 @@
   player is told (IGUI_LWST_EmptyBag, once a minute). Tomb's
   code uses a global `TWA` table and `twa:` body locations: unrelated to our
   The Way To Attack (we never use either); its log prefix is "[TWA]".
+- LWS_Tomb 1.1.1 (owner 2026-11-30: "the fashion looks broken, maybe
+  TombBody is not on though the server owner says it is -- a clearer way to
+  check?"): `shared/HARMONIELWSTomb/LWST_Check.lua` (LWST_Check). At game
+  start (each player's game) and OnServerStarted (server): one console line
+  "[HARMONIE_LWST][Check][client|server|SP]" with each of T.WATCH (TombBody,
+  TombBodyCustom, TombBodyTex, TombWardrobeALT, SPNCC, SPNCCDetails,
+  SPNCCDetailsHD, LWS, LWS_Tomb) on #load-order / OFF / "installed, not
+  on" (getModInfoByID); a "\ID" entry of getActivatedMods counts as ID.
+  The player's game asks the server ("HARMONIE_LWST"/"mods"), logs the
+  server's list and a "DIFFERENT:" line for each mod on one side only.
+  TombBody / TombWardrobeALT off on the player's game -> a halo line
+  (IGUI_LWST_CheckMissing). SPNCC + TombBody both on -> a note with their
+  load order (both change the body; the later wins -- UNVERIFIED which
+  files clash). Admin test (LWS window flask, every tab) "Check Tomb's
+  mods" = ISModalRichText with both lists (IGUI_LWST_Check*). A mod cannot
+  switch another on: the server's Mods= (and WorkshopItems=) lines decide.
+  Mock test: scratchpad test_lwstcheck111.py.
+- LWS_Tomb 1.1.2 (owner 2026-11-30, chose "way 1"; Tomb GAVE PERMISSION):
+  the mod ships Tomb's Player Body (3429790870) OLD mesh unchanged --
+  `42/media/models_X/Skinned/MaleBody.fbx` (md5 d3631f62...) and
+  `FemaleBody.fbx` (md5 0be000c3...), from the server owner's
+  harmonie_tomb_fit.zip. Cause: TombBody's 42.12 / 42.13 folders hold a
+  NEW, bigger body shape (same vertex count: Male 2344, Female 2643) that
+  game 42.12+ loads; Tomb's Wardrobe - Alternative clothes fit the OLD one
+  and 22 sleeved outer pieces have no <m_Masks> -> arms / skin poked
+  through. Tested by the server owner (42.22.2): old mesh in a mod loaded
+  after TombBody -> no clipping. mod.info: loadModAfter=\TombBody,
+  \TombBodyCustom,\TombBodyTex,\TombWardrobeALT. LWST_Check logs a
+  warning when TombBody / TombBodyCustom / SPNCC loads AFTER LWS_Tomb (that
+  body shape wins again). UNVERIFIED: vanilla clothes / non-Tomb LWS pieces
+  on the old shape -- test them in game. Owner 2026-11-30 also DROPPED the
+  rule "repo is public, no other mods' files in the repo" (other mods'
+  files may be shipped when the owner says so).
 - Trading (`server/.../LWS_Trade.lua`): server sessions, both agree on the
   same revision, the server re-checks and swaps; any offer change unlocks
   both. Sandbox page HARMONIE_LifeWithStyle (TradeEnabled, TradeMaxDistance).
