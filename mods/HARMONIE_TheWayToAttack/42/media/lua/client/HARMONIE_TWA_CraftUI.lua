@@ -1080,6 +1080,14 @@ local FORGE_TIER_KEYS = {
     [3] = "IGUI_TWA_ReqForgeAdvanced",
 }
 
+-- " x2 (1/2)", or for a by-uses slot (thread, TWA 1.7.6) " 4 uses (3/4)"
+function TWAProcScrollList.qtyText(r)
+    if r.uses then
+        return " " .. getText("IGUI_TWA_UsesN", tostring(r.qty)) .. " (" .. tostring(r.have) .. "/" .. tostring(r.qty) .. ")"
+    end
+    return " x" .. tostring(r.qty) .. " (" .. tostring(r.have) .. "/" .. tostring(r.qty) .. ")"
+end
+
 function TWAProcScrollList:describeMissing(missing)
     local lines = {}
     for _, m in ipairs(missing) do
@@ -1089,7 +1097,7 @@ function TWAProcScrollList:describeMissing(missing)
             lines[#lines + 1] = getText("IGUI_TWA_MissingTool") .. ": " .. toolSpecName(m.spec)
         elseif m.kind == "consume" then
             local name = consumeSpecName(m.itemTypes)
-            lines[#lines + 1] = getText("IGUI_TWA_MissingItem") .. " " .. name .. " x" .. m.qty .. " (" .. m.have .. "/" .. m.qty .. ")"
+            lines[#lines + 1] = getText("IGUI_TWA_MissingItem") .. " " .. name .. TWAProcScrollList.qtyText(m)
         elseif m.kind == "consume_options" then
             lines[#lines + 1] = getText("IGUI_TWA_MissingItem") .. " " .. optionsSpecName(m.options)
         elseif m.kind == "skill" then
@@ -1129,7 +1137,7 @@ function TWAProcScrollList:describeOne(req)
         return getText("IGUI_TWA_ReqTool") .. ": " .. toolSpecName(req.spec)
     elseif req.kind == "consume" then
         local name = consumeSpecName(req.itemTypes)
-        return name .. " x" .. req.qty .. " (" .. req.have .. "/" .. req.qty .. ")"
+        return name .. TWAProcScrollList.qtyText(req)
     elseif req.kind == "consume_options" then
         return optionsSpecName(req.options)
     elseif req.kind == "skill" then

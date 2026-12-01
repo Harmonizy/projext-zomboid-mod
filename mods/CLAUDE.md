@@ -705,6 +705,18 @@
     tools/gen_sandbox.py now has a string type (S) -- it is the source of
     sandbox-options.txt / ConfigDefaults / Sandbox.json: edit it, run it.
   Mock tests: scratchpad test_regrade174.py, test_regradeui174.py.
+- TWA 1.7.6 (owner 2026-12-01: "thread should be used by its amount, not the
+  whole spool, in TWA's bags"): a consume slot may carry `uses = true` --
+  qty then counts USES of a drainable (Thread 20 a spool, Sinew / Aramid
+  thread 10, Twine 5; vanilla UseDelta 0.05 / 0.1 / 0.2). Procedures:
+  usesOf / countUses / haveFor (CheckEligibility, DescribeAll carry
+  `uses` in the req) and consumeUses (part-used spools first, UseAndSync
+  else Use, an emptied spool removed, a non-drainable = one use; logged
+  "[Consume] took N use(s)"). TWASources Multi:allOfType(t). B.STITCH now
+  2 / 4 / 3+2 / 4 / 4 uses (tier 1-5). AdminGrant: a by-uses slot grants one
+  spool. CraftUI TWAProcScrollList.qtyText: " 4 uses (3/4)"
+  (IGUI_TWA_UsesN EN "%1 uses", TH "%1 ครั้ง"). Mock test: scratchpad
+  test_threaduses176.py.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,

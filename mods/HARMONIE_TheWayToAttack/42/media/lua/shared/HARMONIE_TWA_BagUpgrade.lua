@@ -133,12 +133,14 @@ local METAL_NEEDLE = { { kind = "type", value = "Base.Needle" }, { kind = "type"
 local AWL = { { kind = "type", value = "Base.Awl" }, { kind = "type", value = "Base.Awl_Bone" }, { kind = "type", value = "Base.Awl_Stone" } }
 local CUTTER = { { kind = "type", value = "Base.Scissors" }, { kind = "tag", value = "SHARP_KNIFE" } }
 -- the stitch of each tier: thread (rarer as it goes up) and needle
+-- TWA 1.7.6 (owner 2026-12-01): thread by USES, not whole spools (Thread
+-- 20 uses a spool, Sinew / Aramid 10, Twine 5)
 B.STITCH = {
-    { needle = ANY_NEEDLE, consumes = { { itemTypes = { "Base.Thread", "Base.Twine" }, qty = 1 } } },
-    { needle = ANY_NEEDLE, consumes = { { itemTypes = { "Base.Thread" }, qty = 2 } } },
-    { needle = METAL_NEEDLE, consumes = { { itemTypes = { "Base.Thread" }, qty = 1 }, { itemTypes = { "Base.Thread_Sinew" }, qty = 1 } } },
-    { needle = METAL_NEEDLE, consumes = { { itemTypes = { "Base.Thread_Sinew" }, qty = 2 } } },
-    { needle = METAL_NEEDLE, consumes = { { itemTypes = { "Base.Thread_Aramid" }, qty = 2 } } },
+    { needle = ANY_NEEDLE, consumes = { { itemTypes = { "Base.Thread", "Base.Twine" }, qty = 2, uses = true } } },
+    { needle = ANY_NEEDLE, consumes = { { itemTypes = { "Base.Thread" }, qty = 4, uses = true } } },
+    { needle = METAL_NEEDLE, consumes = { { itemTypes = { "Base.Thread" }, qty = 3, uses = true }, { itemTypes = { "Base.Thread_Sinew" }, qty = 2, uses = true } } },
+    { needle = METAL_NEEDLE, consumes = { { itemTypes = { "Base.Thread_Sinew" }, qty = 4, uses = true } } },
+    { needle = METAL_NEEDLE, consumes = { { itemTypes = { "Base.Thread_Aramid" }, qty = 4, uses = true } } },
 }
 -- 1.3.1 (owner): the five CUTS of the add-on recipes, rarer material as
 -- the tier rises -- Basic / Pattern / Precision / Multi-Layer / Complex

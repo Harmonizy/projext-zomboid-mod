@@ -150,7 +150,8 @@ function A.missingItems(player, recipe)
             local key = types[1]
             if key then
                 need[key] = need[key] or { types = types, qty = 0 }
-                need[key].qty = need[key].qty + (tonumber(slot.qty) or 1)
+                -- a by-uses slot (thread) needs one spool, not qty spools
+                need[key].qty = need[key].qty + (slot.uses and 1 or (tonumber(slot.qty) or 1))
             end
         end
     end
