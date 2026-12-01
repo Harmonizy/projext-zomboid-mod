@@ -1,4 +1,5 @@
 version=1
+id=3849132954
 title=HARMONIE - LWS: Tomb Body Fit (optional)
 description=OPTIONAL add-on for HARMONIE - Life With Style: Tomb's Wardrobe.
 description=
