@@ -1,5 +1,5 @@
 --[[
-    HARMONIE - LWS: Tomb's Wardrobe -- is Tomb's body really on? (1.1.1, 1.1.2)
+    HARMONIE - LWS: Tomb's Wardrobe -- is Tomb's body really on? (1.1.1 - 1.1.3)
 
     Owner 2026-11-30: "the fashion looks broken -- maybe TombBody is not
     working, but the server owner says it is on (SPNCC; SPNCCDetails;
@@ -26,7 +26,7 @@ local T = LWST_Check
 
 T.MODULE = "HARMONIE_LWST"
 T.WATCH = { "TombBody", "TombBodyCustom", "TombBodyTex", "TombWardrobeALT", "SPNCC", "SPNCCDetails", "SPNCCDetailsHD",
-    "HARMONIE_LifeWithStyle", "HARMONIE_LWS_Tomb" }
+    "HARMONIE_LifeWithStyle", "HARMONIE_LWS_Tomb", "HARMONIE_LWS_TombFit", "TombBodyCompat" }
 T.MUST = { TombBody = true, TombWardrobeALT = true }
 
 local function log(fmt, ...)
@@ -75,17 +75,21 @@ local function report(where, s)
         log("%s: SPNCC and TombBody both change the player's body -- the one loaded LATER wins (SPNCC #%s, TombBody #%s)",
             where, tostring(s.SPNCC.at), tostring(s.TombBody.at))
     end
-    -- 1.1.2: this mod carries the older Tomb body shape the wardrobe clothes
-    -- fit; a body mod loaded AFTER it puts its own shape back
-    local me = s.HARMONIE_LWS_Tomb
-    if me and me.on then
+    -- 1.1.3: the older Tomb body shape (the one the wardrobe clothes fit)
+    -- lives in the OPTIONAL HARMONIE_LWS_TombFit; a body mod loaded AFTER it
+    -- puts its own shape back
+    local fit = s.HARMONIE_LWS_TombFit
+    if fit and fit.on then
+        log("%s: HARMONIE_LWS_TombFit is on (#%s) -- the OLDER Tomb body shape is used (Tomb's clothes fit it)", where, tostring(fit.at))
         for _, id in ipairs({ "TombBody", "TombBodyCustom", "SPNCC" }) do
             local e = s[id]
-            if e and e.on and (e.at or 0) > (me.at or 0) then
-                log("%s: %s loads AFTER HARMONIE_LWS_Tomb (#%s > #%s) -- its body shape wins and Tomb's clothes may clip; move HARMONIE_LWS_Tomb below it",
-                    where, id, tostring(e.at), tostring(me.at))
+            if e and e.on and (e.at or 0) > (fit.at or 0) then
+                log("%s: %s loads AFTER HARMONIE_LWS_TombFit (#%s > #%s) -- its body shape wins and Tomb's clothes may clip; move HARMONIE_LWS_TombFit below it",
+                    where, id, tostring(e.at), tostring(fit.at))
             end
         end
+    elseif s.TombBody and s.TombBody.on then
+        log("%s: HARMONIE_LWS_TombFit is off -- the NEWER Tomb's Player Body shape is used (arms may poke through some Tomb jackets)", where)
     end
 end
 
