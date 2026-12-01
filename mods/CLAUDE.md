@@ -1995,3 +1995,24 @@
   same revision, the server re-checks and swaps; any offer change unlocks
   both. Sandbox page HARMONIE_LifeWithStyle (TradeEnabled, TradeMaxDistance).
 
+- Car for Crash (SVU3Sandbox) 1.3.0 (owner 2026-12-01: "two windows open
+  -- keep only our tab; open the crafting of the car add-ons"; source of
+  tsarslib + SVU3 from the owner's cfc_source.zip, NOT in the repo):
+  `HARMONIE_SVU3_Window.lua` -- each Upgrades row has Install / Remove
+  (`self.rowButtons`, clicks only inside the scroll box). `H.runTuning(
+  player, vehicle, row, "install"|"uninstall")` = tsarslib's
+  ISVehicleTuning2:onInstallPart steps on ITS per-player window object
+  (getPlayerTuningUI): ui.vehicle/character set, getContainers,
+  createRecipeItemFor(ATA2TuningTable[car].parts[part], part, info, model,
+  action), IsRecipeValid (refused -> halo line: recipe / skill / missing
+  items via getAvailableItemsType / ri.error; IGUI_HSVU_Why_*), exit the
+  seat, getAllRequiredItems -> ISInventoryTransferAction, equipRequiredItems,
+  ISPathFindAction:pathToVehicleArea(ri.area or part area),
+  ISInstallTuningVehiclePart / ISUninstallTuningVehiclePart:new(player,
+  part, ri.time, ri.modelName); then our window closes. H.tick (every tick
+  now): tsarslib's window visible + Options > Mods "Use only this window"
+  (onlyOurs, default ON) -> ui:setVisible(false) and H.open(player,
+  vehicle). Texts IGUI_HSVU_Btn_* / Why_* / Queued_*, UI_options_HARMONIE_
+  HSVU_only; UpgradesHint, Next_upgrades, Guide_Window_Body,
+  Guide_Materials_Body rewritten (no longer "install in the Modifications
+  window"). Mock test: scratchpad test_cfc130.py.

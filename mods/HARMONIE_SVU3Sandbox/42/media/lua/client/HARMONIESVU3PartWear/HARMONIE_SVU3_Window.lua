@@ -12,6 +12,14 @@
 --   3 tiers     every car SVU3 can upgrade, by tier
 --   4 guide     how it all works, chapter by chapter
 -- It only shows; installing is still done in tsarslib's upgrade window.
+-- 1.3.0 (owner 2026-12-01: "two windows open -- keep only our tab; open
+-- the crafting of the car add-ons"): each upgrade row has an Install /
+-- Remove button that runs tsarslib's OWN steps (H.runTuning: its
+-- createRecipeItemFor / IsRecipeValid / getAllRequiredItems /
+-- equipRequiredItems, then ISPathFindAction + ISInstallTuningVehiclePart
+-- or ISUninstallTuningVehiclePart -- the same as its window's button), and
+-- tsarslib's window is hidden as soon as it opens; ours opens instead
+-- (Options > Mods "Use only this window", on by default).
 --
 -- When it opens: together with tsarslib's upgrade window (ISVehicleTuning2,
 -- one per player, shown / hidden with setVisible -- getPlayerTuningUI(n)
@@ -812,6 +820,7 @@ function Win:renderUpgrades(x, y, w, h)
     shadowText(self, hint, cx + cw - tw(sf, hint), cy + 3, C.textDim, 1, sf)
     cy = cy + lh + 12
     local factor = H.timeFactor(self.player)
+    self.rowButtons = {}
     self:scrolled("upgrades", cx, cy, cw, y + h - 6 - cy, function(yy)
         local start = yy
         local cat
@@ -853,8 +862,20 @@ function Win:renderUpgrades(x, y, w, h)
                 shadowText(self, ts, right - tw(sf, ts), yy + 3 + lh, C.textDim, 1, sf)
                 local mat = table.concat(r.use, ", ")
                 if #r.tools > 0 then mat = mat .. "  |  " .. table.concat(r.tools, ", ") end
-                shadowText(self, fit(mat, right - tx, sf), tx, yy + 3 + lh * 2, C.textDim, 1, sf)
-                if inside({ x = tx, y = yy + 3 + lh * 2, w = right - tx, h = lh }, self:getMouseX(), self:getMouseY())
+                -- 1.3.0: Install / Remove (tsarslib's own steps, H.runTuning)
+                local action = r.installed and "uninstall" or "install"
+                local can = r.installed or (not r.needFirst and not r.occupied)
+                local blabel = T(r.installed and "IGUI_HSVU_Btn_Uninstall" or "IGUI_HSVU_Btn_Install")
+                local bw = tw(sf, blabel) + 20
+                local b = { x = right - bw, y = yy + 2 + lh * 2, w = bw, h = lh + 2, row = r, action = action, can = can }
+                local overB = can and inside(b, self:getMouseX(), self:getMouseY())
+                local bc = r.installed and C.warn or (r.skillOk and C.good or C.textDim)
+                self:drawRect(b.x, b.y, b.w, b.h, can and (overB and 0.95 or 0.8) or 0.35, 0.04, 0.09, 0.2)
+                self:drawRectBorder(b.x, b.y, b.w, b.h, can and 1 or 0.4, bc[1], bc[2], bc[3])
+                shadowText(self, blabel, b.x + 10, b.y + 1, can and C.text or C.textDim, can and 1 or 0.6, sf)
+                self.rowButtons[#self.rowButtons + 1] = b
+                shadowText(self, fit(mat, right - bw - 10 - tx, sf), tx, yy + 3 + lh * 2, C.textDim, 1, sf)
+                if inside({ x = tx, y = yy + 3 + lh * 2, w = right - bw - 10 - tx, h = lh }, self:getMouseX(), self:getMouseY())
                     and inside(self.scrollBox and self.scrollBox.upgrades or { x = 0, y = 0, w = 0, h = 0 }, self:getMouseX(), self:getMouseY()) then
                     self.hoverTip = { text = T("IGUI_HSVU_Materials") .. ": " .. table.concat(r.use, ", ") .. "\n"
                         .. T("IGUI_HSVU_Tools") .. ": " .. table.concat(r.tools, ", "), x = tx, y = yy + rowH }
@@ -983,6 +1004,17 @@ function Win:onMouseDown(x, y)
         end
     end
     if self.tab == "upgrades" then
+        local box = self.scrollBox and self.scrollBox.upgrades
+        if box and inside(box, x, y) then
+            for _, b in ipairs(self.rowButtons or {}) do
+                if inside(b, x, y) then
+                    if not b.can then H.sound("UIActivateButton"); return true end
+                    H.sound("UISelectListItem")
+                    H.runTuning(self.player, self.vehicle, b.row, b.action)
+                    return true
+                end
+            end
+        end
         for _, c in ipairs(self.chips or {}) do
             if inside(c, x, y) then
                 H.sound("UISelectListItem")
@@ -1185,8 +1217,108 @@ function H.toggle(player)
     H.open(player, H.nearVehicle(player), nil)
 end
 
+-- ----------------------------------------------------------------- install / remove
+-- 1.3.0: the same steps as tsarslib's own Install / Uninstall button
+-- (ISVehicleTuning2:onInstallPart), using ITS functions on its (hidden)
+-- per-player window -- nothing of tsarslib is copied or replaced.
+local function tell(player, text)
+    log("%s", tostring(text))
+    local shown = HaloTextHelper and HaloTextHelper.addText and pcall(HaloTextHelper.addText, player, text)
+    if not shown and player and player.Say then pcall(function() player:Say(text) end) end
+end
+H.tell = tell
+
+-- what is missing for this RecipeItem, as one line
+local function missingText(ui, ri, player)
+    if ri.recipeNotLearn and ri.recipeNotLearn ~= "" then return T("IGUI_HSVU_Why_Recipe", ri.recipeNotLearn) end
+    if ri.error then return T("IGUI_HSVU_Why_Other", tostring(ri.error)) end
+    local skills = {}
+    for perkName, need in pairs(ri.skills or {}) do
+        local have = H.perkLevel(player, perkName)
+        if have < need then skills[#skills + 1] = H.perkName(perkName) .. " " .. tostring(need) .. " (" .. tostring(have) .. ")" end
+    end
+    if #skills > 0 then table.sort(skills); return T("IGUI_HSVU_Why_Skill", table.concat(skills, ", ")) end
+    local okA, avail = pcall(ui.getAvailableItemsType, ui, ri)
+    avail = okA and avail or {}
+    local items = {}
+    for _, it in pairs(ri.use or {}) do
+        local have = tonumber(avail[it.fullType]) or 0
+        if have < (it.count or 1) then items[#items + 1] = tostring(it.name) .. " " .. tostring(have) .. "/" .. tostring(it.count) end
+    end
+    for _, it in pairs(ri.tools or {}) do
+        if (tonumber(avail[it.fullType]) or 0) < 1 then items[#items + 1] = tostring(it.name) end
+    end
+    if #items > 0 then table.sort(items); return T("IGUI_HSVU_Why_Items", table.concat(items, ", ")) end
+    return T("IGUI_HSVU_Why_Other", "?")
+end
+
+-- -> true when the actions were queued
+function H.runTuning(player, vehicle, r, action)
+    player = player or getPlayer()
+    if not player or not vehicle or not r then return false end
+    local ui = getPlayerTuningUI and getPlayerTuningUI(player:getPlayerNum())
+    if not ui or not ui.createRecipeItemFor or not ISInstallTuningVehiclePart or not ISUninstallTuningVehiclePart then
+        tell(player, T("IGUI_HSVU_Why_NoTsars"))
+        return false
+    end
+    local car = ATA2TuningTable and ATA2TuningTable[H.scriptName(vehicle)]
+    local infoTable = car and car.parts and car.parts[r.part]
+    local info = infoTable and infoTable[r.model]
+    local part = vehicle:getPartById(r.part)
+    if not info or not part or type(info[action]) ~= "table" then
+        log("%s %s/%s: no tuning entry (car %s)", action, tostring(r.part), tostring(r.model), tostring(H.scriptName(vehicle)))
+        tell(player, T("IGUI_HSVU_Why_Other", tostring(r.name)))
+        return false
+    end
+    ui.vehicle = vehicle
+    ui.character = player
+    local ok, ri = pcall(function()
+        ui:getContainers()
+        return ui:createRecipeItemFor(infoTable, r.part, info, r.model, action)
+    end)
+    if not ok or type(ri) ~= "table" then
+        log("%s %s/%s: tsarslib could not build the step: %s", action, tostring(r.part), tostring(r.model), tostring(ri))
+        tell(player, T("IGUI_HSVU_Why_Other", tostring(r.name)))
+        return false
+    end
+    local okV, valid = pcall(ui.IsRecipeValid, ui, ri)
+    if not okV or not valid then
+        local why = missingText(ui, ri, player)
+        log("%s %s/%s REFUSED: %s", action, tostring(r.part), tostring(r.model), why)
+        tell(player, why)
+        return false
+    end
+    if player:getVehicle() and ISVehicleMenu and ISVehicleMenu.onExit then ISVehicleMenu.onExit(player) end
+    local items = {}
+    if ri.use or ri.tools then
+        local okI, list = pcall(ui.getAllRequiredItems, ui, ri)
+        items = okI and list or {}
+        if #items == 0 then tell(player, missingText(ui, ri, player)); return false end
+        local inv = player:getInventory()
+        for _, it in ipairs(items) do
+            if it:getContainer() ~= inv then
+                ISTimedActionQueue.add(ISInventoryTransferAction:new(player, it, it:getContainer(), inv, nil))
+            end
+        end
+    end
+    if ri.tools and ISVehicleTuning2 and ISVehicleTuning2.equipRequiredItems then
+        pcall(ISVehicleTuning2.equipRequiredItems, ISVehicleTuning2, player, ri.tools, items)
+    end
+    local area = ri.area or part:getArea()
+    ISTimedActionQueue.add(ISPathFindAction:pathToVehicleArea(player, vehicle, area))
+    if action == "install" then
+        ISTimedActionQueue.add(ISInstallTuningVehiclePart:new(player, part, ri.time, ri.modelName))
+    else
+        ISTimedActionQueue.add(ISUninstallTuningVehiclePart:new(player, part, ri.time, ri.modelName))
+    end
+    log("%s %s/%s queued on %s (%d item(s), time %s)", action, tostring(r.part), tostring(r.model), tostring(H.scriptName(vehicle)), #items, tostring(ri.time))
+    tell(player, T(action == "install" and "IGUI_HSVU_Queued_Install" or "IGUI_HSVU_Queued_Uninstall", tostring(r.name)))
+    H.close()
+    return true
+end
+
 -- ----------------------------------------------------------------- tsarslib link
-H.CHECK_EVERY = 10
+H.CHECK_EVERY = 1
 function H.tick()
     H.n = (H.n or 0) + 1
     if H.n % H.CHECK_EVERY ~= 0 then return end
@@ -1195,6 +1327,16 @@ function H.tick()
     if not getPlayerTuningUI then logOnce("noTsars", "getPlayerTuningUI missing (tsarslib not loaded?) -- the window will not follow the tuning window"); return end
     local ui = getPlayerTuningUI(player:getPlayerNum())
     local showing = ui and ui.getIsVisible and ui:getIsVisible() and ui.vehicle
+    if showing and H.onlyOurs() then
+        -- 1.3.0: only our window -- tsarslib's is hidden, ours opens
+        local v = ui.vehicle
+        local okH, errH = pcall(function() ui:setVisible(false) end)
+        if not okH then logOnce("hideTsars", "could not hide tsarslib's window: %s", tostring(errH)) end
+        H.linked = false
+        H.open(player, v, nil)
+        log("tsarslib's Modifications window opened -> hidden, ours shown instead (%s)", tostring(H.scriptName(v)))
+        return
+    end
     if showing then
         if not H.linked then
             -- tsarslib's window just opened
@@ -1211,6 +1353,14 @@ function H.tick()
 end
 
 -- ----------------------------------------------------------------- options
+function H.onlyOurs()
+    local o = H.optOnly
+    if o and o.getValue then
+        local ok, v = pcall(o.getValue, o)
+        if ok and v ~= nil then return v == true end
+    end
+    return true
+end
 function H.followEnabled()
     local o = H.optFollow
     if o and o.getValue then
@@ -1225,6 +1375,8 @@ if PZAPI and PZAPI.ModOptions and not H.options then
         H.options = PZAPI.ModOptions:create("HARMONIE_SVU3Sandbox", getText("UI_options_HARMONIE_HSVU_title"))
         H.optFollow = H.options:addTickBox("followTuning", getText("UI_options_HARMONIE_HSVU_follow"), true,
             getText("UI_options_HARMONIE_HSVU_follow_tooltip"))
+        H.optOnly = H.options:addTickBox("onlyOurs", getText("UI_options_HARMONIE_HSVU_only"), true,
+            getText("UI_options_HARMONIE_HSVU_only_tooltip"))
         if H.options.addKeyBind then
             H.optKey = H.options:addKeyBind("openWindow", getText("UI_options_HARMONIE_HSVU_key"), 0,
                 getText("UI_options_HARMONIE_HSVU_key_tooltip"))

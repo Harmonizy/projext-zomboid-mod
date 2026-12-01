@@ -3,5 +3,7 @@
     "UI_options_HARMONIE_HSVU_follow": "Open with the Modifications window",
     "UI_options_HARMONIE_HSVU_follow_tooltip": "The Vehicle Upgrades window opens beside a car's Modifications window and closes with it.",
     "UI_options_HARMONIE_HSVU_key": "Open Vehicle Upgrades window",
-    "UI_options_HARMONIE_HSVU_key_tooltip": "Opens / closes the Vehicle Upgrades window for the car you sit in or stand next to."
+    "UI_options_HARMONIE_HSVU_key_tooltip": "Opens / closes the Vehicle Upgrades window for the car you sit in or stand next to.",
+    "UI_options_HARMONIE_HSVU_only": "Use only this window",
+    "UI_options_HARMONIE_HSVU_only_tooltip": "Opening a car's Modifications opens the Vehicle Upgrades window instead (install and remove from it). Off = the old Modifications window opens as before."
 }
