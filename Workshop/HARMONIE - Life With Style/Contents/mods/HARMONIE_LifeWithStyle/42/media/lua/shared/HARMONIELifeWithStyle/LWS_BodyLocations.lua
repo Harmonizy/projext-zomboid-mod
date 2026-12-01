@@ -67,3 +67,142 @@ end
 
 local ok, err = pcall(setup)
 if not ok then LWS.log("BodyLocations", "setup FAILED: %s", tostring(err)) end
+
+--[[
+    LWS 1.2.2 (owner 2026-11-30: "the bag fashion pieces should hide the bag
+    that is worn"). The back slot hid only base:back and base:satchel, so a
+    bag worn anywhere else still showed through a fashion bag: a real Tomb's
+    bag that is not empty yet (twa:twduffel, twa:twduffellow, twa:twxlcoffin
+    -- it converts only when empty) or another mod's bag on its own body
+    location. Now any worn CONTAINER (a bag) on a location no slot hides yet
+    gets a hide rule from lws:back (lws:waist when the location is a fanny
+    pack / belt / waist one), as soon as it is seen worn:
+      * the known Tomb's bag locations at load;
+      * every item script that is a container, at game start / server start
+        (its CanBeEquipped, when the script API gives it);
+      * a worn bag seen on a character -- OnClothingUpdated, and every 10 s
+        on a player's game for the players it can see (a rule is made once;
+        the character's model is rebuilt then).
+    Holsters / sheaths / straps are never hidden this way. The bag is still
+    worn and still works -- only its model is not drawn while a fashion piece
+    is worn in that slot.
+]]--
+LWS.BAG_HIDDEN = LWS.BAG_HIDDEN or {}   -- location name -> slot that hides it
+LWS.BAG_LOCATIONS = { "twa:twduffel", "twa:twduffellow", "twa:twxlcoffin" }
+
+local function slotHides()
+    local all = {}
+    for _, s in ipairs(LWS.SLOTS or {}) do
+        for _, v in ipairs(s.hides or {}) do all["base:" .. v] = s.id end
+    end
+    return all
+end
+local ALREADY = nil
+
+local function bagSlotFor(name)
+    name = string.lower(tostring(name or ""))
+    if name == "" or name:sub(1, 4) == "lws:" then return nil end
+    if name:find("holster", 1, true) or name:find("sheath", 1, true) or name:find("strap", 1, true) then return nil end
+    if name:find("fanny", 1, true) or name:find("belt", 1, true) or name:find("waist", 1, true) then return "waist" end
+    return "back"
+end
+
+-- make the hide rule for one bag location (object or name). -> true when new
+function LWS.hideBagLocation(where, why)
+    local name = tostring(where or "")
+    if name == "" or LWS.BAG_HIDDEN[name] then return false end
+    if not name:match("^[%w_%.%-]+:[%w_%.%-]+$") then
+        -- not a "namespace:name" id (an unexpected object): never guess
+        LWS.logOnce("bagName:" .. name, "BodyLocations", "bag location %q is not a namespace:name id -- not hidden (%s)", name, tostring(why or "?"))
+        return false
+    end
+    ALREADY = ALREADY or slotHides()
+    if ALREADY[name] then LWS.BAG_HIDDEN[name] = ALREADY[name]; return false end
+    local slot = bagSlotFor(name)
+    if not slot then LWS.BAG_HIDDEN[name] = "-"; return false end
+    if not BodyLocations or not ItemBodyLocation or not ResourceLocation then return false end
+    local group = BodyLocations.getGroup("Human")
+    local mine = group and loc("lws:" .. slot)
+    local other = (type(where) ~= "string") and where or loc(name)
+    if not mine or not other then return false end
+    local ok = pcall(function() group:setHideModel(mine, other) end)
+    LWS.BAG_HIDDEN[name] = ok and slot or "-"
+    if ok then
+        LWS.log("BodyLocations", "bag location %s is hidden by the fashion %s slot (%s)", name, slot, tostring(why or "?"))
+    else
+        LWS.logOnce("bagHide:" .. name, "BodyLocations", "bag location %s could NOT be hidden (%s)", name, tostring(why or "?"))
+    end
+    return ok
+end
+
+local function call(o, m, ...)
+    if not o or not o[m] then return nil end
+    local ok, v = pcall(o[m], o, ...)
+    if ok then return v end
+    return nil
+end
+
+-- every item script that is a container: its CanBeEquipped location
+function LWS.hideScriptBags()
+    local sm = getScriptManager and getScriptManager()
+    local items
+    if not sm or not pcall(function() items = sm:getAllItems() end) or not items then return 0 end
+    local n = 0
+    for i = 0, items:size() - 1 do
+        local si = items:get(i)
+        local ty = tostring(call(si, "getTypeString") or call(si, "getType") or call(si, "getItemType") or "")
+        if ty:lower():find("container", 1, true) then
+            local where = call(si, "getCanBeEquipped") or call(si, "canBeEquipped")
+            if where and tostring(where) ~= "" and LWS.hideBagLocation(where, "item script " .. tostring(call(si, "getFullName") or "?")) then n = n + 1 end
+        end
+    end
+    return n
+end
+
+-- the bags worn by one character. -> number of new rules
+function LWS.hideWornBags(chr)
+    local worn = chr and call(chr, "getWornItems")
+    if not worn then return 0 end
+    local n = 0
+    for i = 0, worn:size() - 1 do
+        local w = worn:get(i)
+        local it = w and call(w, "getItem")
+        if it and instanceof and instanceof(it, "InventoryContainer") then
+            local where = call(w, "getLocation") or call(it, "canBeEquipped") or call(it, "getBodyLocation")
+            if where and LWS.hideBagLocation(where, "worn by " .. tostring(call(chr, "getUsername") or "?")) then n = n + 1 end
+        end
+    end
+    if n > 0 then
+        if chr.resetModelNextFrame then pcall(chr.resetModelNextFrame, chr) end
+    end
+    return n
+end
+
+for _, name in ipairs(LWS.BAG_LOCATIONS) do LWS.hideBagLocation(name, "known bag location") end
+
+if Events then
+    local function atStart() pcall(LWS.hideScriptBags) end
+    if Events.OnGameStart then Events.OnGameStart.Add(atStart) end
+    if Events.OnServerStarted then Events.OnServerStarted.Add(atStart) end
+    if Events.OnClothingUpdated then
+        Events.OnClothingUpdated.Add(function(chr) pcall(LWS.hideWornBags, chr) end)
+    end
+    if Events.OnTick then
+        local last = 0
+        Events.OnTick.Add(function()
+            if isServer and isServer() then return end
+            local now = getTimestampMs and getTimestampMs() or 0
+            if now - last < 10000 then return end
+            last = now
+            local list = getOnlinePlayers and getOnlinePlayers()
+            if list and list:size() > 0 then
+                for i = 0, list:size() - 1 do pcall(LWS.hideWornBags, list:get(i)) end
+            else
+                for i = 0, 3 do
+                    local p = getSpecificPlayer and getSpecificPlayer(i)
+                    if p then pcall(LWS.hideWornBags, p) end
+                end
+            end
+        end)
+    end
+end
