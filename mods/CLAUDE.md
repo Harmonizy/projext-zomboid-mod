@@ -2016,3 +2016,19 @@
   HSVU_only; UpgradesHint, Next_upgrades, Guide_Window_Body,
   Guide_Materials_Body rewritten (no longer "install in the Modifications
   window"). Mock test: scratchpad test_cfc130.py.
+- LWS_Tomb 1.1.4 (owner 2026-12-02: "cancel the TombFit mod"): the optional
+  HARMONIE_LWS_TombFit (Tomb's older body FBX, 1.1.3) is DELETED from the
+  repo and its Workshop staging folder; it never fixed the clipping (owner
+  test 2026-12-01: old body active, Trenchcoat still clipped). LWST_Check
+  no longer watches it (still TombBodyCompat). Clipping is still open: Tomb's
+  42.20 clothingItems have no <m_Masks> either, its BodyLocations Lua hides
+  only base:jersey -- next suspect TombBodyCompat (off on the server).
+- Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
+  every value"): This car > stats card is a scroll list -- the 4 tier stats
+  (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle
+  getter, script getter; pcall'd, a missing getter skipped -- getter names
+  beyond getMass / getEnginePower / getEngineQuality / getEngineLoudness /
+  getMaxSpeed / getGearRatioCount are UNVERIFIED). Live differs from base ->
+  green with "(base N)" (SVU3 air scoops / snorkels raise engine power,
+  loudness x2.75). Gas tank / trunk = GasTank / TruckBed container
+  capacity, engine condition. Texts IGUI_HSVU_AllStats / AllBase / All_*.

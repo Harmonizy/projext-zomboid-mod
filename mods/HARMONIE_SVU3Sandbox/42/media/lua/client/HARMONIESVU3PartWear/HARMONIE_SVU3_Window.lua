@@ -410,6 +410,7 @@ function Win:refreshData()
     self.carName = H.scriptName(self.vehicle)
     self.rows = self.vehicle and H.upgradeRows(self.vehicle, self.player) or {}
     self.tiers = H.tierInfo(self.carName)
+    self.allStatRows = H.allStats(self.vehicle)
     self.tierLists = H.tierLists()
     if self.vehicle and #self.rows == 0 then
         logOnce("norows:" .. tostring(self.carName), "%s: no SVU3 upgrade rows found for this car", tostring(self.carName))
@@ -688,6 +689,82 @@ function Win:scrolled(key, x, y, w, h, f)
         function(v) self.scroll[key] = v end, H.C.accent, H.C.borderDim)
 end
 
+-- ----------------------------------------------------------------- every stat
+-- 1.3.0 (owner 2026-12-01: "the car shown must show every value"): the
+-- car's live values (BaseVehicle -- what SVU3 upgrades change, e.g. engine
+-- power and loudness) and its script's base values. A getter the game does
+-- not have is skipped (pcall), so only real numbers show.
+local function num(o, m)
+    if not o or not o[m] then return nil end
+    local ok, v = pcall(o[m], o)
+    v = ok and tonumber(v) or nil
+    return v
+end
+local function partCap(vehicle, id)
+    local ok, v = pcall(function()
+        local p = vehicle:getPartById(id)
+        return p and p:getContainerCapacity()
+    end)
+    return ok and tonumber(v) or nil
+end
+local function partCond(vehicle, id)
+    local ok, v = pcall(function()
+        local p = vehicle:getPartById(id)
+        return p and p:getInventoryItem() and p:getCondition()
+    end)
+    return ok and tonumber(v) or nil
+end
+-- { key, live getter (vehicle), base getter (script) }
+H.ALL_STATS = {
+    { "mass", function(v) return num(v, "getMass") end, function(sc) return num(sc, "getMass") end },
+    { "enginePower", function(v) return num(v, "getEnginePower") end, function(sc) return num(sc, "getEngineForce") end },
+    { "engineQuality", function(v) return num(v, "getEngineQuality") end, function(sc) return num(sc, "getEngineQuality") end },
+    { "engineLoudness", function(v) return num(v, "getEngineLoudness") end, function(sc) return num(sc, "getEngineLoudness") end },
+    { "maxSpeed", function(v) return num(v, "getMaxSpeed") end, function(sc) return num(sc, "getMaxSpeed") end },
+    { "gears", nil, function(sc) return num(sc, "getGearRatioCount") end },
+    { "braking", function(v) return num(v, "getBrakingForce") end, function(sc) return num(sc, "getBrakingForce") end },
+    { "stopping", nil, function(sc) return num(sc, "getStoppingMovementForce") end },
+    { "offroad", function(v) return num(v, "getOffroadEfficiency") end, function(sc) return num(sc, "getOffroadEfficiency") end },
+    { "wheelFriction", nil, function(sc) return num(sc, "getWheelFriction") end },
+    { "rollInfluence", nil, function(sc) return num(sc, "getRollInfluence") end },
+    { "steering", nil, function(sc) return num(sc, "getSteeringIncrement") end },
+    { "steeringClamp", nil, function(sc) return num(sc, "getSteeringClamp") end },
+    { "suspStiffness", nil, function(sc) return num(sc, "getSuspensionStiffness") end },
+    { "suspDamping", nil, function(sc) return num(sc, "getSuspensionDamping") end },
+    { "suspCompression", nil, function(sc) return num(sc, "getSuspensionCompression") end },
+    { "suspRest", nil, function(sc) return num(sc, "getSuspensionRestLength") end },
+    { "suspTravel", nil, function(sc) return num(sc, "getMaxSuspensionTravelCm") end },
+    { "frontEnd", nil, function(sc) return num(sc, "getFrontEndHealth") end },
+    { "rearEnd", nil, function(sc) return num(sc, "getRearEndHealth") end },
+    { "protection", nil, function(sc) return num(sc, "getPlayerDamageProtection") end },
+    { "seats", nil, function(sc) return num(sc, "getPassengerCount") end },
+    { "repairLevel", nil, function(sc) return num(sc, "getEngineRepairLevel") end },
+    { "gasTank", function(v) return partCap(v, "GasTank") end, nil },
+    { "trunk", function(v) return partCap(v, "TruckBed") end, nil },
+    { "engineCond", function(v) return partCond(v, "Engine") end, nil },
+}
+local function fmt(v)
+    if not v then return nil end
+    if math.abs(v - math.floor(v + 0.5)) < 0.001 then return tostring(math.floor(v + 0.5)) end
+    return string.format("%.2f", v)
+end
+function H.allStats(vehicle)
+    local rows = {}
+    if not vehicle then return rows end
+    local okS, sc = pcall(vehicle.getScript, vehicle)
+    sc = okS and sc or nil
+    for _, d in ipairs(H.ALL_STATS) do
+        local live = d[2] and d[2](vehicle) or nil
+        local base = (d[3] and sc) and d[3](sc) or nil
+        if live or base then
+            local text = fmt(live or base)
+            if live and base and math.abs(live - base) > 0.01 then text = text .. " (" .. T("IGUI_HSVU_AllBase", fmt(base)) .. ")" end
+            rows[#rows + 1] = { key = d[1], text = text, changed = live and base and math.abs(live - base) > 0.01 }
+        end
+    end
+    return rows
+end
+
 -- ----------------------------------------------------------------- tab 1
 function Win:renderVehicle(x, y, w, h)
     local C = H.C
@@ -725,22 +802,39 @@ function Win:renderVehicle(x, y, w, h)
     local sx = x + half + 8
     cx, cy, cw = self:drawCard(sx, y, w - half - 8, topH, T("IGUI_HSVU_Card_Stats"))
     local st = ti and ti.stats
-    if not st then
-        for i, s in ipairs(wrap(T("IGUI_HSVU_NoStats"), cw, sf)) do shadowText(self, s, cx, cy + (i - 1) * lh, C.textDim, 1, sf) end
-    else
-        local rowH = lh * 2 + 6
-        for _, key in ipairs(H.STATS) do
-            if cy + rowH > y + topH - 4 then break end
-            local v = st[key]
-            local label = T("IGUI_HSVU_Stat_" .. key)
-            shadowText(self, label, cx, cy, C.text, 1, sf)
-            local vs = v and tostring(math.floor(v + 0.5)) or T("IGUI_HSVU_StatUnknown")
-            shadowText(self, vs, cx + cw - tw(sf, vs), cy, v and C.text or C.textDim, 1, sf)
-            local place = v and H.statPlace(self.carName, key)
-            self:drawBar(cx, cy + lh + 2, cw, 6, place or 0, place and C.accent or C.borderDim)
-            cy = cy + rowH
+    -- 1.3.0: the four tier stats (with their bar), then every other value
+    local all = self.allStatRows or {}
+    self:scrolled("stats", cx, cy, cw, y + topH - 6 - cy, function(yy)
+        local start = yy
+        local iw = cw - 10
+        if not st then
+            for _, s in ipairs(wrap(T("IGUI_HSVU_NoStats"), iw, sf)) do shadowText(self, s, cx, yy, C.textDim, 1, sf); yy = yy + lh end
+        else
+            local rowH = lh * 2 + 6
+            for _, key in ipairs(H.STATS) do
+                local v = st[key]
+                shadowText(self, T("IGUI_HSVU_Stat_" .. key), cx, yy, C.text, 1, sf)
+                local vs = v and tostring(math.floor(v + 0.5)) or T("IGUI_HSVU_StatUnknown")
+                shadowText(self, vs, cx + iw - tw(sf, vs), yy, v and C.text or C.textDim, 1, sf)
+                local place = v and H.statPlace(self.carName, key)
+                self:drawBar(cx, yy + lh + 2, iw, 6, place or 0, place and C.accent or C.borderDim)
+                yy = yy + rowH
+            end
         end
-    end
+        if #all > 0 then
+            yy = yy + 4
+            self:drawRect(cx, yy + lh - 1, iw, 1, 0.6, C.border[1], C.border[2], C.border[3])
+            shadowText(self, T("IGUI_HSVU_AllStats"), cx, yy, C.accent, 1, sf)
+            yy = yy + lh + 4
+            for _, r in ipairs(all) do
+                local vs = r.text
+                shadowText(self, fit(T("IGUI_HSVU_All_" .. r.key), iw - tw(sf, vs) - 10, sf), cx, yy, C.text, 1, sf)
+                shadowText(self, vs, cx + iw - tw(sf, vs), yy, r.changed and C.good or C.textDim, 1, sf)
+                yy = yy + lh + 1
+            end
+        end
+        return yy - start
+    end)
     -- card: installed upgrades
     local by = y + topH + 8
     local bh = h - topH - 8
