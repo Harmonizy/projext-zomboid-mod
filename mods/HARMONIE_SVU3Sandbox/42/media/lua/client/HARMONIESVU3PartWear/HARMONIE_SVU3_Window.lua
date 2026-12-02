@@ -57,8 +57,9 @@ H.GRIP = 18
 H.DEFAULT_W, H.DEFAULT_H = 900, 640
 H.MIN_W, H.MIN_H = 720, 480
 H.FOLD_DELAY_MS = 350
-H.TABS = { "vehicle", "upgrades", "tiers", "guide" }
-H.GUIDE = { "Window", "Tiers", "Skills", "Time", "Materials", "Wear", "Admin", "Buttons" }
+-- 2.0 (owner 2026-12-02): craft kits anywhere, install them near a car
+H.TABS = { "craft", "install", "vehicle", "guide" }
+H.GUIDE = { "Window", "Craft", "Jobs", "Install", "Stats", "Wear", "Admin", "Buttons" }
 H.STATS = { "mass", "ends", "seats", "trunk" }
 H.SKILL_ORDER = { "MetalWelding", "Mechanics", "Electricity" }
 
@@ -225,67 +226,6 @@ local function sortedSkills(skills, player)
     return out
 end
 
--- every upgrade this car takes (only parts the car has), with its state
-function H.upgradeRows(vehicle, player)
-    local rows = {}
-    local name = H.scriptName(vehicle)
-    local car = name and ATA2TuningTable and ATA2TuningTable[name]
-    if type(car) ~= "table" or type(car.parts) ~= "table" then return rows end
-    for partName, models in pairs(car.parts) do
-        local vp = vehicle:getPartById(partName)
-        if vp and type(models) == "table" then
-            local installed
-            if vp:getInventoryItem() then
-                local md = vp:getModData() and vp:getModData().tuning2
-                installed = md and md.model or "?"
-            end
-            for mName, info in pairs(models) do
-                local inst = type(info) == "table" and info.install
-                if type(inst) == "table" then
-                    local r = {
-                        part = partName, model = mName, info = info,
-                        name = modelName(info, partName), category = categoryName(info),
-                        icon = info.icon, time = tonumber(inst.time),
-                        skills = sortedSkills(inst.skills, player),
-                        installed = installed == mName,
-                        condition = (installed == mName) and vp:getCondition() or nil,
-                    }
-                    r.skillOk = true
-                    for _, s in ipairs(r.skills) do if s.have < s.need then r.skillOk = false end end
-                    if inst.requireModel and inst.requireModel ~= "" and installed ~= inst.requireModel then
-                        r.needFirst = modelName(models[inst.requireModel], partName)
-                    elseif installed and not r.installed then
-                        r.occupied = true
-                    end
-                    r.use = {}
-                    for item, n in pairs(inst.use or {}) do
-                        r.use[#r.use + 1] = H.itemName(item) .. " x" .. tostring(n)
-                    end
-                    table.sort(r.use)
-                    r.tools = {}
-                    for _, item in pairs(inst.tools or {}) do r.tools[#r.tools + 1] = H.itemName(item) end
-                    table.sort(r.tools)
-                    rows[#rows + 1] = r
-                end
-            end
-        end
-    end
-    table.sort(rows, function(a, b)
-        if a.category ~= b.category then return a.category < b.category end
-        if a.name ~= b.name then return a.name < b.name end
-        return a.model < b.model
-    end)
-    return rows
-end
-
-function H.rowState(r)
-    if r.installed then return "Installed", H.C.accent end
-    if r.needFirst then return "NeedFirst", H.C.warn end
-    if r.occupied then return "Occupied", H.C.textDim end
-    if r.skillOk then return "Ready", H.C.good end
-    return "NoSkill", H.C.bad
-end
-
 -- this car's tier and why
 function H.tierInfo(name)
     local C = Cap()
@@ -316,16 +256,6 @@ function H.statPlace(name, key)
     return below / (n - 1)
 end
 
-function H.tierLists()
-    local lists = { {}, {}, {} }
-    for name, car in pairs(ATA2TuningTable or {}) do
-        if type(car) == "table" and car.__harmonieTier and lists[car.__harmonieTier] then
-            table.insert(lists[car.__harmonieTier], { name = name, label = H.carName(name), manual = car.__harmonieManual })
-        end
-    end
-    for _, l in ipairs(lists) do table.sort(l, function(a, b) return a.label < b.label end) end
-    return lists
-end
 
 -- ----------------------------------------------------------------- prefs
 H.PREFS_FILE = "HARMONIE_SVU3_Window.txt"
@@ -375,7 +305,8 @@ function Win:new(x, y, w, h, player)
     setmetatable(o, self)
     self.__index = self
     o.player = player
-    o.tab = "vehicle"
+    o.tab = "craft"
+    o.craftGroup, o.craftTier, o.coat = "all", 0, false
     o.scroll = {}
     o.maxScroll = {}
     o.filter = "all"
@@ -388,14 +319,14 @@ end
 
 -- owner, 2026-10-09: the window opens without a vehicle too (HARMONIE tab);
 -- only the tabs about a vehicle are locked then
-H.NEEDS_VEHICLE = { vehicle = true, upgrades = true }
+H.NEEDS_VEHICLE = { vehicle = true }
 function Win:locked(id) return H.NEEDS_VEHICLE[id] == true and not self.vehicle end
 
 function Win:setVehicle(vehicle)
     if vehicle ~= self.vehicle then log("vehicle: %s", vehicle and tostring(H.scriptName(vehicle)) or "none") end
     self.vehicle = vehicle
     self.scroll = {}
-    if self:locked(self.tab) and not self.lockedOK then self.tab = "tiers"; log("no vehicle: opened on the tiers tab (vehicle tabs locked)") end
+    if self:locked(self.tab) and not self.lockedOK then self.tab = "craft"; log("no vehicle: opened on the craft tab (vehicle tab locked)") end
     self.lockedOK = true
     self:refreshData()
 end
@@ -408,12 +339,12 @@ function Win:refreshData()
     self.dataAt = getTimestampMs and getTimestampMs() or 0
     self.dataGen = H.gen()
     self.carName = H.scriptName(self.vehicle)
-    self.rows = self.vehicle and H.upgradeRows(self.vehicle, self.player) or {}
     self.tiers = H.tierInfo(self.carName)
     self.allStatRows = H.allStats(self.vehicle)
-    self.tierLists = H.tierLists()
-    if self.vehicle and #self.rows == 0 then
-        logOnce("norows:" .. tostring(self.carName), "%s: no SVU3 upgrade rows found for this car", tostring(self.carName))
+    -- 2.0: the craft list and the install page (HARMONIE_SVU3_WindowCFC)
+    if self.refreshCFC then
+        local ok, err = pcall(self.refreshCFC, self)
+        if not ok then logOnce("cfcData:" .. tostring(err), "craft / install data FAILED: %s", tostring(err)) end
     end
 end
 
@@ -614,8 +545,8 @@ function Win:render()
         end
         if self:locked(self.tab) then self:renderLocked(x, y, w, h)
         elseif self.tab == "vehicle" then self:renderVehicle(x, y, w, h)
-        elseif self.tab == "upgrades" then self:renderUpgrades(x, y, w, h)
-        elseif self.tab == "tiers" then self:renderTiers(x, y, w, h)
+        elseif self.tab == "craft" then self:renderCraft(x, y, w, h)
+        elseif self.tab == "install" then self:renderInstall(x, y, w, h)
         else self:renderGuide(x, y, w, h) end
         -- size grip
         local C = H.C
@@ -840,7 +771,7 @@ function Win:renderVehicle(x, y, w, h)
     local bh = h - topH - 8
     cx, cy, cw = self:drawCard(x, by, half, bh, T("IGUI_HSVU_Card_Installed"))
     local installed = {}
-    for _, r in ipairs(self.rows or {}) do if r.installed then installed[#installed + 1] = r end end
+    for _, r in ipairs(self.installedRows or {}) do installed[#installed + 1] = r end
     self:scrolled("installed", cx, cy, cw, by + bh - 6 - cy, function(yy)
         if #installed == 0 then
             shadowText(self, T("IGUI_HSVU_NothingInstalled"), cx, yy, C.textDim, 1, sf)
@@ -875,147 +806,6 @@ function Win:renderVehicle(x, y, w, h)
         cy = cy + 2
         shadowText(self, s, cx, cy, C.textDim, 1, sf)
         cy = cy + lh
-    end
-end
-
--- ----------------------------------------------------------------- tab 2
-H.FILTERS = { "all", "ready", "installed" }
-local function passes(filter, r)
-    if filter == "ready" then return not r.installed and not r.needFirst and not r.occupied and r.skillOk end
-    if filter == "installed" then return r.installed end
-    return true
-end
-
-function Win:renderUpgrades(x, y, w, h)
-    local C = H.C
-    if not self.vehicle then noVehicle(self, x, y, w) return end
-    local sf = H.small()
-    local lh = lineH(sf)
-    local cx, cy, cw, ch = self:drawCard(x, y, w, h, T("IGUI_HSVU_Card_Upgrades", tostring(#(self.rows or {}))))
-    -- filter chips
-    self.chips = {}
-    local fx = cx
-    local mx, my = self:getMouseX(), self:getMouseY()
-    for _, f in ipairs(H.FILTERS) do
-        local label = T("IGUI_HSVU_Filter_" .. f)
-        local bw = tw(sf, label) + 20
-        local b = { id = f, x = fx, y = cy, w = bw, h = lh + 6 }
-        local active = self.filter == f
-        local over = inside(b, mx, my)
-        self:drawRect(b.x, b.y, b.w, b.h, active and 0.95 or (over and 0.9 or 0.75), active and C.accentDark[1] or 0.03,
-            active and C.accentDark[2] or 0.06, active and C.accentDark[3] or 0.14)
-        self:drawRectBorder(b.x, b.y, b.w, b.h, active and 1 or 0.6, (active and C.accent or C.borderDim)[1],
-            (active and C.accent or C.borderDim)[2], (active and C.accent or C.borderDim)[3])
-        shadowText(self, label, b.x + 10, b.y + 3, active and C.text or C.textDim, 1, sf)
-        self.chips[#self.chips + 1] = b
-        fx = fx + bw + 6
-    end
-    local hint = fit(T("IGUI_HSVU_UpgradesHint"), cx + cw - fx - 10, sf)
-    shadowText(self, hint, cx + cw - tw(sf, hint), cy + 3, C.textDim, 1, sf)
-    cy = cy + lh + 12
-    local factor = H.timeFactor(self.player)
-    self.rowButtons = {}
-    self:scrolled("upgrades", cx, cy, cw, y + h - 6 - cy, function(yy)
-        local start = yy
-        local cat
-        local any = false
-        for _, r in ipairs(self.rows or {}) do
-            if passes(self.filter, r) then
-                any = true
-                if r.category ~= cat then
-                    cat = r.category
-                    yy = yy + 2
-                    self:drawRect(cx, yy + lh - 1, cw - 8, 1, 0.6, C.border[1], C.border[2], C.border[3])
-                    shadowText(self, cat, cx, yy, C.accent, 1, sf)
-                    yy = yy + lh + 4
-                end
-                local rowH = lh * 3 + 10
-                self:drawRect(cx, yy, cw - 8, rowH - 4, 0.55, 0.03, 0.06, 0.15)
-                local icon = texture(r.icon)
-                local isz = rowH - 12
-                if icon then self:drawTextureScaled(icon, cx + 4, yy + 4, isz, isz, 1, 1, 1, 1) end
-                local tx = cx + isz + 12
-                local right = cx + cw - 14
-                local stateKey, stateCol = H.rowState(r)
-                local state = T("IGUI_HSVU_State_" .. stateKey, r.needFirst or "")
-                local stW = tw(sf, state)
-                shadowText(self, state, right - stW, yy + 3, stateCol, 1, sf)
-                shadowText(self, fit(r.name, right - stW - 12 - tx, sf), tx, yy + 3, C.text, 1, sf)
-                -- skills, the player's level beside each
-                local sx = tx
-                for i, s in ipairs(r.skills) do
-                    local part = H.perkName(s.id) .. " " .. tostring(s.need) .. " (" .. tostring(s.have) .. ")"
-                    if i < #r.skills then part = part .. "  " end
-                    local col = s.have >= s.need and C.good or C.bad
-                    if sx + tw(sf, part) > right then break end
-                    shadowText(self, part, sx, yy + 3 + lh, col, 1, sf)
-                    sx = sx + tw(sf, part)
-                end
-                if #r.skills == 0 then shadowText(self, T("IGUI_HSVU_NoSkillNeeded"), tx, yy + 3 + lh, C.textDim, 1, sf) end
-                local ts = r.time and T("IGUI_HSVU_TimeShort", tostring(r.time), H.factorText(factor)) or ""
-                shadowText(self, ts, right - tw(sf, ts), yy + 3 + lh, C.textDim, 1, sf)
-                local mat = table.concat(r.use, ", ")
-                if #r.tools > 0 then mat = mat .. "  |  " .. table.concat(r.tools, ", ") end
-                -- 1.3.0: Install / Remove (tsarslib's own steps, H.runTuning)
-                local action = r.installed and "uninstall" or "install"
-                local can = r.installed or (not r.needFirst and not r.occupied)
-                local blabel = T(r.installed and "IGUI_HSVU_Btn_Uninstall" or "IGUI_HSVU_Btn_Install")
-                local bw = tw(sf, blabel) + 20
-                local b = { x = right - bw, y = yy + 2 + lh * 2, w = bw, h = lh + 2, row = r, action = action, can = can }
-                local overB = can and inside(b, self:getMouseX(), self:getMouseY())
-                local bc = r.installed and C.warn or (r.skillOk and C.good or C.textDim)
-                self:drawRect(b.x, b.y, b.w, b.h, can and (overB and 0.95 or 0.8) or 0.35, 0.04, 0.09, 0.2)
-                self:drawRectBorder(b.x, b.y, b.w, b.h, can and 1 or 0.4, bc[1], bc[2], bc[3])
-                shadowText(self, blabel, b.x + 10, b.y + 1, can and C.text or C.textDim, can and 1 or 0.6, sf)
-                self.rowButtons[#self.rowButtons + 1] = b
-                shadowText(self, fit(mat, right - bw - 10 - tx, sf), tx, yy + 3 + lh * 2, C.textDim, 1, sf)
-                if inside({ x = tx, y = yy + 3 + lh * 2, w = right - bw - 10 - tx, h = lh }, self:getMouseX(), self:getMouseY())
-                    and inside(self.scrollBox and self.scrollBox.upgrades or { x = 0, y = 0, w = 0, h = 0 }, self:getMouseX(), self:getMouseY()) then
-                    self.hoverTip = { text = T("IGUI_HSVU_Materials") .. ": " .. table.concat(r.use, ", ") .. "\n"
-                        .. T("IGUI_HSVU_Tools") .. ": " .. table.concat(r.tools, ", "), x = tx, y = yy + rowH }
-                end
-                yy = yy + rowH
-            end
-        end
-        if not any then
-            shadowText(self, T("IGUI_HSVU_NoUpgrades"), cx, yy, C.textDim, 1, sf)
-            yy = yy + lh
-        end
-        return yy - start
-    end)
-end
-
--- ----------------------------------------------------------------- tab 3
-function Win:renderTiers(x, y, w, h)
-    local C = H.C
-    local sf = H.small()
-    local lh = lineH(sf)
-    local Cp = Cap()
-    if not (Cp and Cp.enabled and Cp.enabled()) then
-        local cx, cy, cw = self:drawCard(x, y, w, h, T("IGUI_HSVU_Tab_tiers"))
-        for i, s in ipairs(wrap(T("IGUI_HSVU_TierOff"), cw, sf)) do shadowText(self, s, cx, cy + (i - 1) * lh, C.warn, 1, sf) end
-        return
-    end
-    local gap = 8
-    local colW = math.floor((w - gap * 2) / 3)
-    for t = 1, 3 do
-        local main, second = Cp.tierCeiling(t)
-        local list = (self.tierLists or {})[t] or {}
-        local cx, cy, cw = self:drawCard(x + (t - 1) * (colW + gap), y, colW, h,
-            T("IGUI_HSVU_TierCard", tostring(t), tostring(main), tostring(second), tostring(#list)))
-        self:scrolled("tier" .. t, cx, cy, cw, y + h - 6 - cy, function(yy)
-            local start = yy
-            for _, e in ipairs(list) do
-                local mine = e.name == self.carName
-                if mine then self:drawRect(cx, yy - 1, cw - 6, lh + 2, 0.5, C.accentDark[1], C.accentDark[2], C.accentDark[3]) end
-                local label = e.label
-                if e.label ~= e.name then label = label .. " (" .. e.name .. ")" end
-                if e.manual then label = label .. " " .. T("IGUI_HSVU_AdminMark") end
-                shadowText(self, fit(label, cw - 10, sf), cx + 2, yy, mine and C.accent or (e.manual and C.warn or C.text), 1, sf)
-                yy = yy + lh
-            end
-            return yy - start
-        end)
     end
 end
 
@@ -1097,28 +887,9 @@ function Win:onMouseDown(x, y)
             return true
         end
     end
-    if self.tab == "upgrades" then
-        local box = self.scrollBox and self.scrollBox.upgrades
-        if box and inside(box, x, y) then
-            for _, b in ipairs(self.rowButtons or {}) do
-                if inside(b, x, y) then
-                    if not b.can then H.sound("UIActivateButton"); return true end
-                    H.sound("UISelectListItem")
-                    H.runTuning(self.player, self.vehicle, b.row, b.action)
-                    return true
-                end
-            end
-        end
-        for _, c in ipairs(self.chips or {}) do
-            if inside(c, x, y) then
-                H.sound("UISelectListItem")
-                self.filter = c.id
-                log("upgrade filter: %s", tostring(c.id))
-                self.scroll.upgrades = 0
-                return true
-            end
-        end
-    elseif self.tab == "guide" then
+    -- 2.0: craft / install tabs (HARMONIE_SVU3_WindowCFC)
+    if self.mouseCFC and self:mouseCFC(x, y) then return true end
+    if self.tab == "guide" then
         for _, b in ipairs(self.chapterBounds or {}) do
             if inside(b, x, y) then
                 H.sound("UISelectListItem")
@@ -1311,105 +1082,13 @@ function H.toggle(player)
     H.open(player, H.nearVehicle(player), nil)
 end
 
--- ----------------------------------------------------------------- install / remove
--- 1.3.0: the same steps as tsarslib's own Install / Uninstall button
--- (ISVehicleTuning2:onInstallPart), using ITS functions on its (hidden)
--- per-player window -- nothing of tsarslib is copied or replaced.
+-- ----------------------------------------------------------------- messages
 local function tell(player, text)
     log("%s", tostring(text))
     local shown = HaloTextHelper and HaloTextHelper.addText and pcall(HaloTextHelper.addText, player, text)
     if not shown and player and player.Say then pcall(function() player:Say(text) end) end
 end
 H.tell = tell
-
--- what is missing for this RecipeItem, as one line
-local function missingText(ui, ri, player)
-    if ri.recipeNotLearn and ri.recipeNotLearn ~= "" then return T("IGUI_HSVU_Why_Recipe", ri.recipeNotLearn) end
-    if ri.error then return T("IGUI_HSVU_Why_Other", tostring(ri.error)) end
-    local skills = {}
-    for perkName, need in pairs(ri.skills or {}) do
-        local have = H.perkLevel(player, perkName)
-        if have < need then skills[#skills + 1] = H.perkName(perkName) .. " " .. tostring(need) .. " (" .. tostring(have) .. ")" end
-    end
-    if #skills > 0 then table.sort(skills); return T("IGUI_HSVU_Why_Skill", table.concat(skills, ", ")) end
-    local okA, avail = pcall(ui.getAvailableItemsType, ui, ri)
-    avail = okA and avail or {}
-    local items = {}
-    for _, it in pairs(ri.use or {}) do
-        local have = tonumber(avail[it.fullType]) or 0
-        if have < (it.count or 1) then items[#items + 1] = tostring(it.name) .. " " .. tostring(have) .. "/" .. tostring(it.count) end
-    end
-    for _, it in pairs(ri.tools or {}) do
-        if (tonumber(avail[it.fullType]) or 0) < 1 then items[#items + 1] = tostring(it.name) end
-    end
-    if #items > 0 then table.sort(items); return T("IGUI_HSVU_Why_Items", table.concat(items, ", ")) end
-    return T("IGUI_HSVU_Why_Other", "?")
-end
-
--- -> true when the actions were queued
-function H.runTuning(player, vehicle, r, action)
-    player = player or getPlayer()
-    if not player or not vehicle or not r then return false end
-    local ui = getPlayerTuningUI and getPlayerTuningUI(player:getPlayerNum())
-    if not ui or not ui.createRecipeItemFor or not ISInstallTuningVehiclePart or not ISUninstallTuningVehiclePart then
-        tell(player, T("IGUI_HSVU_Why_NoTsars"))
-        return false
-    end
-    local car = ATA2TuningTable and ATA2TuningTable[H.scriptName(vehicle)]
-    local infoTable = car and car.parts and car.parts[r.part]
-    local info = infoTable and infoTable[r.model]
-    local part = vehicle:getPartById(r.part)
-    if not info or not part or type(info[action]) ~= "table" then
-        log("%s %s/%s: no tuning entry (car %s)", action, tostring(r.part), tostring(r.model), tostring(H.scriptName(vehicle)))
-        tell(player, T("IGUI_HSVU_Why_Other", tostring(r.name)))
-        return false
-    end
-    ui.vehicle = vehicle
-    ui.character = player
-    local ok, ri = pcall(function()
-        ui:getContainers()
-        return ui:createRecipeItemFor(infoTable, r.part, info, r.model, action)
-    end)
-    if not ok or type(ri) ~= "table" then
-        log("%s %s/%s: tsarslib could not build the step: %s", action, tostring(r.part), tostring(r.model), tostring(ri))
-        tell(player, T("IGUI_HSVU_Why_Other", tostring(r.name)))
-        return false
-    end
-    local okV, valid = pcall(ui.IsRecipeValid, ui, ri)
-    if not okV or not valid then
-        local why = missingText(ui, ri, player)
-        log("%s %s/%s REFUSED: %s", action, tostring(r.part), tostring(r.model), why)
-        tell(player, why)
-        return false
-    end
-    if player:getVehicle() and ISVehicleMenu and ISVehicleMenu.onExit then ISVehicleMenu.onExit(player) end
-    local items = {}
-    if ri.use or ri.tools then
-        local okI, list = pcall(ui.getAllRequiredItems, ui, ri)
-        items = okI and list or {}
-        if #items == 0 then tell(player, missingText(ui, ri, player)); return false end
-        local inv = player:getInventory()
-        for _, it in ipairs(items) do
-            if it:getContainer() ~= inv then
-                ISTimedActionQueue.add(ISInventoryTransferAction:new(player, it, it:getContainer(), inv, nil))
-            end
-        end
-    end
-    if ri.tools and ISVehicleTuning2 and ISVehicleTuning2.equipRequiredItems then
-        pcall(ISVehicleTuning2.equipRequiredItems, ISVehicleTuning2, player, ri.tools, items)
-    end
-    local area = ri.area or part:getArea()
-    ISTimedActionQueue.add(ISPathFindAction:pathToVehicleArea(player, vehicle, area))
-    if action == "install" then
-        ISTimedActionQueue.add(ISInstallTuningVehiclePart:new(player, part, ri.time, ri.modelName))
-    else
-        ISTimedActionQueue.add(ISUninstallTuningVehiclePart:new(player, part, ri.time, ri.modelName))
-    end
-    log("%s %s/%s queued on %s (%d item(s), time %s)", action, tostring(r.part), tostring(r.model), tostring(H.scriptName(vehicle)), #items, tostring(ri.time))
-    tell(player, T(action == "install" and "IGUI_HSVU_Queued_Install" or "IGUI_HSVU_Queued_Uninstall", tostring(r.name)))
-    H.close()
-    return true
-end
 
 -- ----------------------------------------------------------------- tsarslib link
 H.CHECK_EVERY = 1
@@ -1428,7 +1107,13 @@ function H.tick()
         if not okH then logOnce("hideTsars", "could not hide tsarslib's window: %s", tostring(errH)) end
         H.linked = false
         H.open(player, v, nil)
-        log("tsarslib's Modifications window opened -> hidden, ours shown instead (%s)", tostring(H.scriptName(v)))
+        -- 2.0: straight to the Install tab with that car chosen
+        if H.window then
+            H.window.tab = "install"
+            H.window.installCar = v
+            H.window:refreshData()
+        end
+        log("tsarslib's Modifications window opened -> hidden, ours shown on the Install tab (%s)", tostring(H.scriptName(v)))
         return
     end
     if showing then
@@ -1496,3 +1181,10 @@ if Events then
 end
 
 HARMONIE_Scroll.install(HSVUWindow)
+
+-- 2.0: the drawing helpers for the craft / install tabs (HARMONIE_SVU3_WindowCFC)
+H.UI = {
+    shadowText = shadowText, fit = fit, wrap = wrap, tw = tw, lineH = lineH, fh = fh,
+    inside = inside, texture = texture, T = T, log = log, logOnce = logOnce, noVehicle = noVehicle,
+}
+H.modelName = modelName

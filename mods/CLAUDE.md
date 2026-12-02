@@ -2032,3 +2032,60 @@
   green with "(base N)" (SVU3 air scoops / snorkels raise engine power,
   loudness x2.75). Gas tank / trunk = GasTank / TruckBed container
   capacity, engine condition. Texts IGUI_HSVU_AllStats / AllBase / All_*.
+- Car for Crash 2.0.0 (owner 2026-12-02, the big redesign: "crafting is no
+  longer just a look -- it is the tier to craft"). SVU3 upgrades are CRAFTED
+  KITS (module HARMONIE_CFC, 53 items, `tools/gen_cfc_items.py` writes
+  scripts/HARMONIE_CFC_items.txt + ItemName / Tooltip EN/TH). Data:
+  `shared/HARMONIECFC/HCFC_Data.lua` (HCFC): groups armor / bullbar /
+  engine / chain / rack / rackLight / decor (groupOfPart by part id),
+  model -> tier maps (ARMOR Light I, Heavy II, Reinforced III, LightSpiked
+  IV, HeavySpiked V; BULLBAR Small, Medium, Large+Truck III, LargeSpiked +
+  Plow + PlowRusted IV, PlowSpiked V; ENGINE Small + SmallRound I, Medium,
+  Large, LargeRound IV, Piped V, snorkel V; Rusted = same tier; Scoop hoods
+  strip the suffix), stats WEAR 7..3, POWER 100/150/200/350/500 (snorkel
+  +100), CAPACITY 10/15/20/35/50. Kit ids <Base>_T<n>[_Rusted] /
+  Decor_<Piece>[_Rusted] (parseKit, kitForModel, kitFits). RECIPES: one
+  per kit (rustable -> uncoated craft gives the _Rusted twin), mats one of
+  each (owner lists G1-G3; G4 chain HeavyChainLink + SteelPiece + NutsBolts,
+  G5 rack SteelBar + Half + Piece + Screws (+ ElectricWire + LightBulb),
+  decor pieces each their own -- Claude's choice), JOBS weld (MetalWelding =
+  tier, BlowTorch uses = tier + WeldingMask), engine (Mechanics = tier,
+  Wrench + Ratchet), bend (Mechanics = tier, a hammer + PipeWrench), coat
+  (Glassmaking 2, Paintbrush), circuit (Electricity 2, a screwdriver).
+  Ores tier III/IV/V Elunium / Oridecon / Bradium x sandbox CraftElunium /
+  CraftOridecon / CraftBradium (20, 0 = none), only when TWA's item script
+  exists (twaOn). craftRows -> rows + allOk.
+  `HCFC_Tuning.lua` HCFC.applyTuning, called at the end of SkillCap's
+  applyTiers (same events): our models get install.skills = {}, install.use =
+  the kit, uninstall.result = {}, protectionHealthDelta / powerIncrease /
+  containerCapacity by tier, __hcfc. `HCFC_Install.lua`: nearbyVehicles
+  (getCell():getVehicles(), LIST_RADIUS 8), installChoices, checkInstall
+  (REACH 4, empty part, kit fits, wrench, requireInstalled /
+  requireUninstalled), checkUninstall (container empty, no other part
+  requireInstalled it), doInstall = remove kit + tsarslib
+  ATA2Commands.installTuning (server global) + chain hd / rack capacity
+  (item:setMaxCapacity + container setCapacity -- UNVERIFIED in game; Tetris
+  computes the grid from capacity), doUninstall = ATA2Commands.uninstallTuning
+  + kit back at condition >= RETURN_AT 75, doCraft (re-check, take mats /
+  ores / torch uses, give kit, XP 10 x level per job). Timed actions
+  `shared/TimedActions/HCFC_Actions.lua`: HCFC_CraftAction(char, recipeId,
+  coat) and HCFC_TuneAction(char, vehicleId, partId, model, kitType, mode),
+  complete() = the do* functions (server in MP). Minigames
+  `client/HARMONIECFC/HCFC_Minigame.lua` (HCFCGame.play): kinds timing /
+  hold / sequence / follow / scrub / whack / drag / match, each job 3-4
+  stages with its tool (G.stagesFor), harder by tier, 3 misses in a stage =
+  failed (nothing taken). Window: H.TABS craft / install / vehicle / guide
+  (icons tab_craft.png new, tab_install = old tab_upgrades), upgrades and
+  tiers tabs + H.runTuning REMOVED; `client/HARMONIESVU3PartWear/
+  HARMONIE_SVU3_WindowCFC.lua`: renderCraft (group / tier chips, search box =
+  the window's only child, list + detail with coat tick and Craft),
+  renderInstall (car chips, slot list, detail with Remove / one Install per
+  carried kit -> pathToVehicleArea + HCFC_TuneAction), hits in self.cfcHits
+  (mouseCFC). tsarslib's window opening -> hidden, ours on Install with that
+  car. Window helpers exported as HSVU.UI / HSVU.modelName. Texts
+  IGUI_HCFC_* + IGUI_HSVU_Tab_craft / install, Next_*, guide chapters
+  Craft / Jobs / Install / Stats (Window / Admin rewritten). Admin tests tabs
+  craft / install. Vehicle tiers (SkillCap) now only rank cars for the This
+  car tab. Mock tests: scratchpad test_cfc200.py (tuning, kits, craft,
+  install, remove, texts) and test_cfcui200.py (window tabs render + clicks,
+  every minigame kind, craft queued after the games).
