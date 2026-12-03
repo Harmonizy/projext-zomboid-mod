@@ -17,5 +17,11 @@
     "Sandbox_HARMONIE_Tier3SecondSkill": "Tier 3 (large cars): other skills",
     "Sandbox_HARMONIE_Tier3SecondSkill_tooltip": "Highest level of an upgrade's other skills (usually Mechanics) on tier 3 cars. Default 6.",
     "Sandbox_HARMONIE_VehicleTierOverrides": "Vehicle tiers set by hand",
-    "Sandbox_HARMONIE_VehicleTierOverrides_tooltip": "Put cars in a tier yourself, by their vehicle script name: name=tier, separated by ; (e.g. Van*=2; StepVan=3). A * at the end means every name that starts so (Van* = Van, VanAmbulance, Van_Glass...). An exact name wins over a * one. The names are listed in console.txt. none = no hand-set tiers."
+    "Sandbox_HARMONIE_VehicleTierOverrides_tooltip": "Put cars in a tier yourself, by their vehicle script name: name=tier, separated by ; (e.g. Van*=2; StepVan=3). A * at the end means every name that starts so (Van* = Van, VanAmbulance, Van_Glass...). An exact name wins over a * one. The names are listed in console.txt. none = no hand-set tiers.",
+    "Sandbox_HARMONIE_CraftElunium": "Elunium per tier III kit",
+    "Sandbox_HARMONIE_CraftElunium_tooltip": "How many Elunium (The Way To Attack) a tier III upgrade kit takes. 0 = none. Only when The Way To Attack is on.",
+    "Sandbox_HARMONIE_CraftOridecon": "Oridecon per tier IV kit",
+    "Sandbox_HARMONIE_CraftOridecon_tooltip": "How many Oridecon (The Way To Attack) a tier IV upgrade kit takes. 0 = none. Only when The Way To Attack is on.",
+    "Sandbox_HARMONIE_CraftBradium": "Bradium per tier V kit",
+    "Sandbox_HARMONIE_CraftBradium_tooltip": "How many Bradium (The Way To Attack) a tier V upgrade kit takes. 0 = none. Only when The Way To Attack is on."
 }

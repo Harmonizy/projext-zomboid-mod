@@ -1,0 +1,341 @@
+--[[
+    HARMONIE - Car for Crash 2.0: crafting a kit, putting it on a car, taking
+    it off (shared rules; the real change happens in the timed actions'
+    complete(), i.e. on the server in MP, the game in SP).
+
+    Install (owner 2026-12-02):
+      * the kit in the inventory (bags too) + a wrench, within reach of the
+        car (H.REACH tiles), no skill;
+      * the part is empty; SVU3's requireInstalled parts are on the car and
+        its requireUninstalled parts are not;
+      * the model must belong to the kit: same group, same tier, same look
+        (Rusted kit -> Rusted model). Chains / racks: one model, the tier
+        comes from the kit (stored as part modData tuning2.hcfcTier and its
+        stat set right after tsarslib's install);
+      * then tsarslib's own server install (ATA2Commands.installTuning:
+        makes the part item, sets tuning2.model and runs SVU3's install
+        complete, which reads the tier stats HCFC_Tuning put in the table).
+    Remove: the part is ours and installed, a container on it is empty; the
+    kit comes back when the part is at H.RETURN_AT condition or better,
+    else it is scrap (owner left this to Claude). tsarslib's
+    ATA2Commands.uninstallTuning undoes SVU3's effects (protection, power).
+]]--
+
+require "HARMONIECFC/HCFC_Data"
+
+local H = HCFC
+local log, logOnce = H.log, H.logOnce
+
+H.REACH = 4          -- tiles from the car for the Install tab and the actions
+H.LIST_RADIUS = 8    -- cars listed in the Install tab
+H.RETURN_AT = 75     -- condition at which a removed part gives its kit back
+
+local function nameOf(p)
+    local ok, n = pcall(function() return p:getUsername() end)
+    return ok and tostring(n) or "?"
+end
+local function scriptName(vehicle)
+    local ok, n = pcall(function() return vehicle:getScript():getName() end)
+    return ok and n or nil
+end
+H.scriptName = scriptName
+
+function H.carTable(vehicle)
+    local n = vehicle and scriptName(vehicle)
+    local car = n and ATA2TuningTable and ATA2TuningTable[n]
+    if type(car) == "table" and type(car.parts) == "table" then return car end
+    return nil
+end
+
+local function dist(player, vehicle)
+    local ok, d = pcall(function()
+        local dx, dy = vehicle:getX() - player:getX(), vehicle:getY() - player:getY()
+        return math.sqrt(dx * dx + dy * dy)
+    end)
+    return ok and d or 999
+end
+H.dist = dist
+
+-- cars near the player that SVU3 can upgrade, nearest first
+function H.nearbyVehicles(player, radius)
+    local out = {}
+    if not player then return out end
+    radius = radius or H.LIST_RADIUS
+    local list
+    pcall(function() list = getCell():getVehicles() end)
+    for i = 0, (list and list:size() or 0) - 1 do
+        local v = list:get(i)
+        if v and H.carTable(v) then
+            local d = dist(player, v)
+            if d <= radius then out[#out + 1] = { vehicle = v, dist = d } end
+        end
+    end
+    local own = player.getVehicle and player:getVehicle()
+    if own and H.carTable(own) then
+        local found = false
+        for _, e in ipairs(out) do if e.vehicle == own then found = true end end
+        if not found then table.insert(out, 1, { vehicle = own, dist = 0 }) end
+    end
+    table.sort(out, function(a, b) return a.dist < b.dist end)
+    return out
+end
+
+-- the models of a part sorted by tier then name
+function H.partModels(car, partId)
+    local models = car and car.parts and car.parts[partId]
+    local out = {}
+    for name, info in pairs(models or {}) do
+        if type(info) == "table" and type(info.install) == "table" then out[#out + 1] = name end
+    end
+    table.sort(out, function(a, b)
+        local ta, tb = H.tierOf(partId, a) or 0, H.tierOf(partId, b) or 0
+        if ta ~= tb then return ta < tb end
+        return a < b
+    end)
+    return out
+end
+
+-- does this kit install that model?
+function H.kitFits(partId, model, kitType)
+    local k = H.parseKit(kitType)
+    local g = H.groupOfPart(partId)
+    if not k or not g or k.group ~= g then return false end
+    if g == "decor" then
+        return H.DECOR_PART[partId] == k.piece and H.isRusted(model) == k.rusted
+    end
+    if g == "chain" or g == "rack" or g == "rackLight" then return true end
+    return H.tierOf(partId, model) == k.tier and H.isRusted(model) == k.rusted
+end
+
+-- the kit types this player carries that fit some model of the part
+-- -> list of { kit, model, tier, rusted, count }
+function H.installChoices(player, vehicle, partId)
+    local car = H.carTable(vehicle)
+    local out = {}
+    if not car then return out end
+    local g = H.groupOfPart(partId)
+    if not g then return out end
+    for _, model in ipairs(H.partModels(car, partId)) do
+        if g == "chain" or g == "rack" or g == "rackLight" then
+            local base = ({ chain = "Chain", rack = "Rack", rackLight = "RackLight" })[g]
+            for t = 1, H.TIERS do
+                local kit = H.fullType(H.kitId(base, t))
+                local c = H.count(player, kit)
+                if c > 0 then out[#out + 1] = { kit = kit, model = model, tier = t, rusted = false, count = c } end
+            end
+        else
+            local kit = H.kitForModel(partId, model)
+            local c = kit and H.count(player, kit) or 0
+            if c > 0 then
+                local k = H.parseKit(kit)
+                out[#out + 1] = { kit = kit, model = model, tier = k.tier, rusted = k.rusted, count = c }
+            end
+        end
+    end
+    return out
+end
+
+local function partEmpty(vehicle, id)
+    local p = vehicle:getPartById(id)
+    return p == nil or p:getInventoryItem() == nil
+end
+
+-- -> ok, why (why = text key suffix IGUI_HSVU_No_<why>), arg
+function H.checkInstall(player, vehicle, partId, model, kitType)
+    if not player or not vehicle then return false, "NoCar" end
+    local car = H.carTable(vehicle)
+    local part = vehicle:getPartById(partId)
+    local info = car and car.parts[partId] and car.parts[partId][model]
+    if not part or type(info) ~= "table" then return false, "NoPart" end
+    if dist(player, vehicle) > H.REACH + 0.5 then return false, "TooFar" end
+    if part:getInventoryItem() then return false, "Occupied" end
+    if not H.kitFits(partId, model, kitType) then return false, "WrongKit" end
+    if H.count(player, kitType) < 1 then return false, "NoKit" end
+    for _, slot in ipairs(H.INSTALL_TOOLS) do
+        if not H.hasTool(player, slot) then return false, "NoTool", slot[1] end
+    end
+    local inst = info.install or {}
+    for _, id in ipairs(inst.requireInstalled or {}) do
+        if partEmpty(vehicle, id) then return false, "NeedPart", id end
+    end
+    for _, id in ipairs(inst.requireUninstalled or {}) do
+        if not partEmpty(vehicle, id) then return false, "RemoveFirst", id end
+    end
+    return true
+end
+
+function H.checkUninstall(player, vehicle, partId)
+    if not player or not vehicle then return false, "NoCar" end
+    local part = vehicle:getPartById(partId)
+    if not part or not H.groupOfPart(partId) then return false, "NoPart" end
+    if dist(player, vehicle) > H.REACH + 0.5 then return false, "TooFar" end
+    if not part:getInventoryItem() then return false, "Empty" end
+    for _, slot in ipairs(H.INSTALL_TOOLS) do
+        if not H.hasTool(player, slot) then return false, "NoTool", slot[1] end
+    end
+    local ok, amount = pcall(function() return part:getContainerContentAmount() end)
+    if ok and tonumber(amount) and tonumber(amount) > 0.001 and part:getItemContainer() then return false, "NotEmpty" end
+    -- another installed part that needs this one (e.g. an air scoop needs the hood)
+    local car = H.carTable(vehicle)
+    for otherId, models in pairs(car and car.parts or {}) do
+        local other = vehicle:getPartById(otherId)
+        local md = other and other:getInventoryItem() and other:getModData() and other:getModData().tuning2
+        local info = md and md.model and models[md.model]
+        for _, need in ipairs(info and info.install and info.install.requireInstalled or {}) do
+            if need == partId then return false, "NeededBy", otherId end
+        end
+    end
+    return true
+end
+
+-- what tier / model is on a part now -> model, tier, condition (nil when empty)
+function H.installedOn(vehicle, partId)
+    local part = vehicle and vehicle:getPartById(partId)
+    if not part or not part:getInventoryItem() then return nil end
+    local md = part:getModData() and part:getModData().tuning2 or {}
+    local model = md.model
+    local tier = H.tierOf(partId, model) or tonumber(md.hcfcTier)
+    local okC, cond = pcall(function() return part:getCondition() end)
+    return model, tier, okC and cond or nil
+end
+
+-- ------------------------------------------------------------ authority side
+local function removeOne(player, fullType)
+    local inv = player:getInventory()
+    local it = inv:getFirstTypeRecurse(fullType)
+    if not it then return false end
+    local cont = it:getContainer()
+    if cont then
+        cont:DoRemoveItem(it)
+        if isServer() and sendRemoveItemFromContainer then sendRemoveItemFromContainer(cont, it) end
+    end
+    return true
+end
+H.removeOne = removeOne
+
+local function giveItem(player, fullType)
+    local inv = player:getInventory()
+    local it = inv:AddItem(fullType)
+    if it and isServer() and sendAddItemToContainer then sendAddItemToContainer(inv, it) end
+    return it
+end
+
+-- chains / racks: the tier's stat after tsarslib made the part item
+local function applyKitTier(vehicle, part, tier)
+    local g = H.groupOfPart(part:getId())
+    local md = part:getModData()
+    md.tuning2 = md.tuning2 or {}
+    md.tuning2.hcfcTier = tier
+    if g == "chain" then
+        local mult = 1
+        local t = SandboxVars and SandboxVars.HARMONIE_SVU3PartWear
+        if t and tonumber(t.ProtectionDamageMultiplier) then mult = tonumber(t.ProtectionDamageMultiplier) end
+        md.tuning2.protectionHealthDelta = H.WEAR[tier] * mult
+    elseif g == "rack" or g == "rackLight" then
+        local cap = H.CAPACITY[tier]
+        local item = part:getInventoryItem()
+        pcall(function() item:setMaxCapacity(cap) end)
+        pcall(function() part:getItemContainer():setCapacity(cap) end)
+        pcall(function() vehicle:transmitPartItem(part) end)
+        log("rack %s set to capacity %d (tier %d) -- Inventory Tetris sizes its grid from it", part:getId(), cap, tier)
+    end
+    pcall(function() vehicle:transmitPartModData(part) end)
+end
+
+-- -> ok, why
+function H.doInstall(player, vehicle, partId, model, kitType)
+    local ok, why, arg = H.checkInstall(player, vehicle, partId, model, kitType)
+    if not ok then
+        log("%s: install %s / %s with %s REFUSED: %s %s", nameOf(player), tostring(partId), tostring(model), tostring(kitType), tostring(why), tostring(arg or ""))
+        return false, why
+    end
+    if not ATA2Commands or not ATA2Commands.installTuning then
+        log("ATA2Commands.installTuning missing (tsarslib server file not loaded?) -- install not done")
+        return false, "NoTsars"
+    end
+    local part = vehicle:getPartById(partId)
+    if not removeOne(player, kitType) then return false, "NoKit" end
+    local okI, err = pcall(ATA2Commands.installTuning, vehicle, part, model, nil)
+    if not okI or not part:getInventoryItem() then
+        giveItem(player, kitType)
+        log("%s: install %s / %s FAILED in tsarslib (%s) -- kit given back", nameOf(player), partId, model, tostring(err))
+        return false, "Failed"
+    end
+    local k = H.parseKit(kitType)
+    applyKitTier(vehicle, part, k and k.tier or 1)
+    log("%s installed %s / %s (tier %s) on %s with %s", nameOf(player), partId, model, tostring(k and k.tier), tostring(scriptName(vehicle)), kitType)
+    return true
+end
+
+function H.doUninstall(player, vehicle, partId)
+    local ok, why, arg = H.checkUninstall(player, vehicle, partId)
+    if not ok then
+        log("%s: remove %s REFUSED: %s %s", nameOf(player), tostring(partId), tostring(why), tostring(arg or ""))
+        return false, why
+    end
+    if not ATA2Commands or not ATA2Commands.uninstallTuning then
+        log("ATA2Commands.uninstallTuning missing -- remove not done")
+        return false, "NoTsars"
+    end
+    local part = vehicle:getPartById(partId)
+    local model, tier, cond = H.installedOn(vehicle, partId)
+    local okU, err = pcall(ATA2Commands.uninstallTuning, vehicle, part, model, player)
+    if not okU then
+        log("%s: remove %s FAILED in tsarslib: %s", nameOf(player), partId, tostring(err))
+        return false, "Failed"
+    end
+    local kit = model and H.kitForModel(partId, model, tier)
+    local back = kit and (tonumber(cond) or 0) >= H.RETURN_AT
+    if back then giveItem(player, kit) end
+    log("%s removed %s / %s (tier %s, condition %s) from %s -- kit %s", nameOf(player), partId, tostring(model), tostring(tier),
+        tostring(cond), tostring(scriptName(vehicle)), back and ("given back: " .. kit) or "scrapped")
+    return true, back and "Returned" or "Scrapped"
+end
+
+-- crafting: everything checked again, then taken and the kit given
+function H.doCraft(player, recipeId, coat)
+    local r = H.RECIPE[recipeId]
+    if not r then log("%s: craft of unknown recipe %s", nameOf(player), tostring(recipeId)); return false, "NoRecipe" end
+    local rows, ok = H.craftRows(player, r, coat)
+    if not ok then
+        local miss = {}
+        for _, row in ipairs(rows) do if not row.ok then miss[#miss + 1] = row.kind .. ":" .. tostring(row.item or row.skill or row.job) end end
+        log("%s: craft %s REFUSED -- missing %s", nameOf(player), recipeId, table.concat(miss, ", "))
+        return false, "Missing"
+    end
+    for _, m in ipairs(r.mats) do removeOne(player, m) end
+    local ore = H.oreFor(r.tier)
+    if ore then for _ = 1, ore.qty do removeOne(player, ore.item) end end
+    -- torch uses (welding): from the fullest torch
+    for _, job in ipairs(H.jobsFor(r, coat)) do
+        if H.JOBS[job].torchUses then
+            local left = r.tier
+            pcall(function()
+                local list = player:getInventory():getAllTypeRecurse("Base.BlowTorch")
+                local best
+                for i = 0, list:size() - 1 do
+                    local it = list:get(i)
+                    if not best or it:getCurrentUses() > best:getCurrentUses() then best = it end
+                end
+                while best and left > 0 and best:getCurrentUses() > 0 do
+                    if best.UseAndSync then best:UseAndSync() else best:Use() end
+                    left = left - 1
+                end
+            end)
+        end
+    end
+    local result = H.resultOf(r, coat)
+    giveItem(player, result)
+    -- XP: 10 per level the job needs
+    for _, job in ipairs(H.jobsFor(r, coat)) do
+        local j = H.JOBS[job]
+        local xp = 10 * H.jobLevel(job, r.tier)
+        pcall(function()
+            if addXp then addXp(player, Perks[j.skill], xp) else player:getXp():AddXP(Perks[j.skill], xp) end
+        end)
+    end
+    log("%s crafted %s (%s%s)", nameOf(player), result, table.concat(H.jobsFor(r, coat), "+"), ore and (", " .. ore.qty .. " " .. ore.item) or "")
+    return true
+end
+
+return H

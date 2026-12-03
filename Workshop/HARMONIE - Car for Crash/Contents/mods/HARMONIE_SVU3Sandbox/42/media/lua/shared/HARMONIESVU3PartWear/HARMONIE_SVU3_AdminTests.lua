@@ -66,12 +66,52 @@ AT.register("svu", "vehicle", {
     T("Repair", "Repair this vehicle completely", function(p, ctx) local id = vid(ctx, p); if id then AT.send(p, "svu_repair", { vid = id }) end end),
     T("Wear", "Wear every part of this vehicle to 30%", function(p, ctx) local id = vid(ctx, p); if id then AT.send(p, "svu_wear", { vid = id }) end end),
 })
-AT.register("svu", "upgrades", {
-    T("Repair", "Repair this vehicle completely", function(p, ctx) local id = vid(ctx, p); if id then AT.send(p, "svu_repair", { vid = id }) end end),
+-- 2.0: craft / install tabs
+local function kitMats(win)
+    local D = HCFC
+    local r = win and win.craftSel and D and D.RECIPE[win.craftSel]
+    if not r then return nil end
+    local list = {}
+    for _, m in ipairs(r.mats) do list[#list + 1] = { m, 2 } end
+    local ore = D.oreFor(r.tier)
+    if ore then list[#list + 1] = { ore.item, ore.qty } end
+    return list, r
+end
+AT.register("svu", "craft", {
+    T("CraftSkills", "Metalworking, Mechanics 5, Electrical, Glassmaking 2", function(p)
+        AT.skill(p, "MetalWelding", 5); AT.skill(p, "Mechanics", 5); AT.skill(p, "Electricity", 2); AT.skill(p, "Glassmaking", 2)
+    end),
+    T("CraftTools", "Give every crafting tool", function(p)
+        AT.give(p, { { "Base.BlowTorch", 1 }, { "Base.WeldingMask", 1 }, { "Base.Wrench", 1 }, { "Base.Ratchet", 1 },
+            { "Base.BallPeenHammer", 1 }, { "Base.PipeWrench", 1 }, { "Base.Screwdriver", 1 }, { "Base.Paintbrush", 1 } })
+    end),
+    T("CraftMats", "Give the materials of the chosen kit (x2)", function(p, ctx)
+        local list, r = kitMats(ctx and ctx.win)
+        if not list then p:Say(AT.T("IGUI_HSVU_Test_PickKit", "Pick a kit first.")); return end
+        AT.give(p, list)
+        log("gave the materials of %s", r.id)
+    end),
+    T("CraftKit", "Give the chosen kit (normal and rusted)", function(p, ctx)
+        local D = HCFC
+        local r = ctx and ctx.win and ctx.win.craftSel and D and D.RECIPE[ctx.win.craftSel]
+        if not r then p:Say(AT.T("IGUI_HSVU_Test_PickKit", "Pick a kit first.")); return end
+        local list = { { D.resultOf(r, true), 1 } }
+        if r.rustable then list[#list + 1] = { D.resultOf(r, false), 1 } end
+        AT.give(p, list)
+    end),
 })
-AT.register("svu", "tiers", {
-    T("Tiers", "Apply the vehicle tiers again (after a sandbox change)", function()
-        if HARMONIE_SVU3SkillCap and HARMONIE_SVU3SkillCap.applyTiers then HARMONIE_SVU3SkillCap.applyTiers() end
+AT.register("svu", "install", {
+    T("InstallKits", "Give one tier V kit of every group + a wrench", function(p)
+        local D = HCFC
+        if not D then return end
+        local list = { { "Base.Wrench", 1 } }
+        for _, id in ipairs({ "Armor_T5", "Bullbar_T5", "Engine_T5", "Chain_T5", "Rack_T5", "RackLight_T5" }) do list[#list + 1] = { D.fullType(id), 1 } end
+        AT.give(p, list)
+    end),
+    T("Repair", "Repair this vehicle completely", function(p, ctx)
+        local v = ctx and ctx.win and ctx.win.installCar
+        if not v then p:Say(AT.T("IGUI_HSVU_Test_NoVehicle", "Stand next to a vehicle first.")); return end
+        AT.send(p, "svu_repair", { vid = v:getId() })
     end),
 })
 AT.register("svu", "guide", {})
@@ -81,7 +121,7 @@ local function install()
     AT.decorate(HSVUWindow, {
         mod = "svu",
         tab = function(win) return win.tab or "vehicle" end,
-        ctx = function(win) return { vehicle = win.vehicle } end,
+        ctx = function(win) return { vehicle = win.vehicle, win = win } end,
         rect = function(win)
             local list = win:headerButtons()
             local last = list[#list]

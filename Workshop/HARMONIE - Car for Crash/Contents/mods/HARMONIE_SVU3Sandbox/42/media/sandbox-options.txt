@@ -85,3 +85,33 @@ option HARMONIE_SVU3PartWear.VehicleTierOverrides
     page = HARMONIE_SVU3PartWear,
     translation = HARMONIE_VehicleTierOverrides,
 }
+
+option HARMONIE_SVU3PartWear.CraftElunium
+{
+    type = integer,
+    default = 20,
+    min = 0,
+    max = 100,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_CraftElunium,
+}
+
+option HARMONIE_SVU3PartWear.CraftOridecon
+{
+    type = integer,
+    default = 20,
+    min = 0,
+    max = 100,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_CraftOridecon,
+}
+
+option HARMONIE_SVU3PartWear.CraftBradium
+{
+    type = integer,
+    default = 20,
+    min = 0,
+    max = 100,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_CraftBradium,
+}

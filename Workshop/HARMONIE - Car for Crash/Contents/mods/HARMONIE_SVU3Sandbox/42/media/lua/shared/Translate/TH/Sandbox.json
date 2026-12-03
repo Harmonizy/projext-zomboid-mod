@@ -17,5 +17,11 @@
     "Sandbox_HARMONIE_Tier3SecondSkill": "ระดับ 3 (รถใหญ่): สกิลรอง",
     "Sandbox_HARMONIE_Tier3SecondSkill_tooltip": "เลเวลสูงสุดของสกิลอื่นๆ ของอัปเกรด (ส่วนใหญ่คือช่างยนต์) สำหรับรถระดับ 3 ค่าเริ่มต้น 6",
     "Sandbox_HARMONIE_VehicleTierOverrides": "กำหนดระดับรถเอง",
-    "Sandbox_HARMONIE_VehicleTierOverrides_tooltip": "ใส่รถให้อยู่ระดับที่ต้องการเอง ด้วยชื่อ vehicle script: ชื่อ=ระดับ คั่นด้วย ; (เช่น Van*=2; StepVan=3) ใส่ * ท้ายชื่อ = ทุกคันที่ชื่อขึ้นต้นแบบนั้น (Van* = Van, VanAmbulance, Van_Glass...) ชื่อเต็มมีผลก่อนชื่อที่มี * ดูรายชื่อรถได้ใน console.txt ใส่ none = ไม่กำหนดเอง"
+    "Sandbox_HARMONIE_VehicleTierOverrides_tooltip": "ใส่รถให้อยู่ระดับที่ต้องการเอง ด้วยชื่อ vehicle script: ชื่อ=ระดับ คั่นด้วย ; (เช่น Van*=2; StepVan=3) ใส่ * ท้ายชื่อ = ทุกคันที่ชื่อขึ้นต้นแบบนั้น (Van* = Van, VanAmbulance, Van_Glass...) ชื่อเต็มมีผลก่อนชื่อที่มี * ดูรายชื่อรถได้ใน console.txt ใส่ none = ไม่กำหนดเอง",
+    "Sandbox_HARMONIE_CraftElunium": "Elunium ต่อชุด tier III",
+    "Sandbox_HARMONIE_CraftElunium_tooltip": "ชุดอัปเกรด tier III ใช้ Elunium (The Way To Attack) กี่ก้อน 0 = ไม่ใช้ ใช้เฉพาะเมื่อเปิด The Way To Attack",
+    "Sandbox_HARMONIE_CraftOridecon": "Oridecon ต่อชุด tier IV",
+    "Sandbox_HARMONIE_CraftOridecon_tooltip": "ชุดอัปเกรด tier IV ใช้ Oridecon (The Way To Attack) กี่ก้อน 0 = ไม่ใช้ ใช้เฉพาะเมื่อเปิด The Way To Attack",
+    "Sandbox_HARMONIE_CraftBradium": "Bradium ต่อชุด tier V",
+    "Sandbox_HARMONIE_CraftBradium_tooltip": "ชุดอัปเกรด tier V ใช้ Bradium (The Way To Attack) กี่ก้อน 0 = ไม่ใช้ ใช้เฉพาะเมื่อเปิด The Way To Attack"
 }

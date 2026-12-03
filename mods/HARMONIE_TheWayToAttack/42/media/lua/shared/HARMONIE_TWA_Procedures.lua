@@ -268,6 +268,34 @@ local function countAny(inv, types)
     return total
 end
 
+-- TWA 1.7.6 (owner 2026-12-01: "thread should be used by its amount, not
+-- the whole spool, in TWA's bag recipes"): a consume slot with `uses = true`
+-- counts and takes USES of a drainable (Thread 20 uses a spool, Sinew /
+-- Aramid thread 10, Twine 5 -- vanilla UseDelta), spread over as many
+-- spools as it needs; a spool emptied by it is removed. A non-drainable
+-- item there counts as one use.
+local function usesOf(it)
+    local ok, n = pcall(function() return it:getCurrentUses() end)
+    n = ok and tonumber(n) or nil
+    if n then return math.max(0, n) end
+    return 1
+end
+TWAProcedures.UsesOf = usesOf
+local function countUses(inv, types)
+    local total = 0
+    if not inv.allOfType then return countAny(inv, types) end
+    for _, t in ipairs(types) do
+        for _, it in ipairs(inv:allOfType(t)) do total = total + usesOf(it) end
+    end
+    return total
+end
+TWAProcedures.CountUses = countUses
+-- the "have" of one plain consume slot (uses or items)
+local function haveFor(inv, c, types)
+    if c.uses then return countUses(inv, types) end
+    return countAny(inv, types)
+end
+
 -- request 2026-09-27: "เตาตีเหล็กดั้งเดิมหรือดีกว่า / เตาตีเหล็กธรรมดา
 -- หรือดีกว่า / เตาตีเหล็กขั้นสูง" -- real vanilla B42 blacksmithing gates
 -- these on 3 tiers of PLACED forge entity (Forge_Primitive_Forge/Forge/
@@ -1197,9 +1225,9 @@ function TWAProcedures.CheckEligibility(proc, player, serverSide)
             end
         else
             local types = altTypes(c)
-            local have = countAny(inv, types)
+            local have = haveFor(inv, c, types)
             if have < c.qty then
-                missing[#missing + 1] = { kind = "consume", itemType = types[1], itemTypes = types, qty = c.qty, have = have }
+                missing[#missing + 1] = { kind = "consume", itemType = types[1], itemTypes = types, qty = c.qty, have = have, uses = c.uses or nil }
             end
         end
     end
@@ -1245,8 +1273,8 @@ function TWAProcedures.DescribeAll(proc, player)
             reqs[#reqs + 1] = { kind = "consume_options", options = c.options, met = met }
         else
             local types = altTypes(c)
-            local have = countAny(inv, types)
-            reqs[#reqs + 1] = { kind = "consume", itemType = types[1], itemTypes = types, qty = c.qty, have = have, met = have >= c.qty }
+            local have = haveFor(inv, c, types)
+            reqs[#reqs + 1] = { kind = "consume", itemType = types[1], itemTypes = types, qty = c.qty, have = have, met = have >= c.qty, uses = c.uses or nil }
         end
     end
 
@@ -1310,11 +1338,51 @@ local function consumeOptions(inv, options)
     end
 end
 
+-- take `n` uses from the spools of these types (fullest last, so the
+-- part-used ones go first). -> uses taken
+local function consumeUses(inv, types, n, player)
+    local spools = {}
+    for _, t in ipairs(types) do
+        for _, it in ipairs(inv.allOfType and inv:allOfType(t) or {}) do spools[#spools + 1] = it end
+    end
+    table.sort(spools, function(a, b) return usesOf(a) < usesOf(b) end)
+    local taken = 0
+    for _, it in ipairs(spools) do
+        if taken >= n then break end
+        local drain = pcall(function() return it:getCurrentUses() end)
+        if not drain then
+            removeOne(inv, it)
+            taken = taken + 1
+        else
+            while taken < n and usesOf(it) > 0 do
+                local before = usesOf(it)
+                local ok = pcall(function()
+                    if it.UseAndSync then it:UseAndSync() else it:Use() end
+                end)
+                if not ok or usesOf(it) >= before then
+                    -- the game would not take a use: take the spool instead
+                    removeOne(inv, it)
+                    taken = taken + before
+                    break
+                end
+                taken = taken + 1
+            end
+            if usesOf(it) <= 0 and it.getContainer and it:getContainer() then removeOne(inv, it) end
+        end
+    end
+    if TWALog then
+        TWALog("Consume", "%s: took %d use(s) of %s (asked %d)", TWALogName and player and TWALogName(player) or "?", taken, tostring(types[1]), n)
+    end
+    return taken
+end
+
 function TWAProcedures.Consume(proc, player)
     local inv = TWASources.get(player)
     for _, c in ipairs(proc.consumes or {}) do
         if c.options then
             consumeOptions(inv, c.options)
+        elseif c.uses then
+            consumeUses(inv, altTypes(c), c.qty, player)
         else
             local types = altTypes(c)
             for _ = 1, c.qty do
