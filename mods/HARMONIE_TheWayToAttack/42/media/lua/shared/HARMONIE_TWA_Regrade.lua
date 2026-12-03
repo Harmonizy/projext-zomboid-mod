@@ -9,6 +9,8 @@
         Epic           Elunium 10 + Oridecon 5
         Elite          Oridecon 10
         Legendary      Oridecon 10 + Bradium 5   (Prototype the same)
+      TWA 1.7.7: these are the DEFAULTS; each tier / ore is a sandbox option
+      Regrade<Tier><Ore> (page "TWA 4. Re-grade cost"), read by RG.costFor.
       * Tier: TWARecipeData.Stats[result].tier (the baked recipe tier, 1..8);
         a weapon without one -> the tier of its recipe's bar, else Rare
         (logged once per type).
@@ -82,12 +84,43 @@ function RG.tierFor(weapon)
     return RG.FALLBACK_TIER
 end
 
+-- TWA 1.7.7 (owner 2026-12-03: "sandbox settings for what the re-grade
+-- uses"): per tier and ore, sandbox Regrade<Tier><Ore> (0..100, 0 = not
+-- needed, all 0 = free; page "TWA 4. Re-grade cost", tools/gen_sandbox.py).
+-- COST_BY_TIER above is the built-in table = the defaults, used when an
+-- option has no value.
+RG.TIER_KEY = { "Junk", "Common", "Uncommon", "Rare", "Epic", "Elite", "Legendary", "Prototype" }
+RG.ORE_KEY = { { ELU, "Elunium" }, { ORI, "Oridecon" }, { BRA, "Bradium" } }
+local function builtinQty(t, item)
+    for _, c in ipairs(RG.COST_BY_TIER[t] or {}) do
+        if c[1] == item then return c[2] or 0 end
+    end
+    return 0
+end
+function RG.sandboxKey(t, oreName)
+    local tn = RG.TIER_KEY[t]
+    return tn and ("Regrade" .. tn .. oreName) or nil
+end
 -- -> list of { item, qty } (empty = free), tier
 function RG.costFor(weapon)
     local t = RG.tierFor(weapon)
-    local list = {}
-    for _, c in ipairs(RG.COST_BY_TIER[t] or RG.COST_BY_TIER[RG.FALLBACK_TIER]) do
-        if c[1] and (c[2] or 0) > 0 then list[#list + 1] = { c[1], c[2] } end
+    if not RG.COST_BY_TIER[t] then t = RG.FALLBACK_TIER end
+    local sv = SandboxVars and SandboxVars.HARMONIE_TheWayToAttack
+    local list, changed = {}, false
+    for _, o in ipairs(RG.ORE_KEY) do
+        local key = RG.sandboxKey(t, o[2])
+        local def = builtinQty(t, o[1])
+        local q = key and sv and tonumber(sv[key])
+        if q == nil then q = def end
+        q = math.max(0, math.floor(q))
+        if q ~= def then changed = true end
+        if q > 0 then list[#list + 1] = { o[1], q } end
+    end
+    if changed then
+        local parts = {}
+        for _, c in ipairs(list) do parts[#parts + 1] = tostring(c[2]) .. " " .. tostring(c[1]):match("[^_]+$") end
+        logOnce("sandbox:" .. t .. ":" .. table.concat(parts, ","), "tier %d (%s) cost from the sandbox: %s",
+            t, tostring(RG.TIER_KEY[t]), #parts > 0 and table.concat(parts, " + ") or "free")
     end
     return list, t
 end
