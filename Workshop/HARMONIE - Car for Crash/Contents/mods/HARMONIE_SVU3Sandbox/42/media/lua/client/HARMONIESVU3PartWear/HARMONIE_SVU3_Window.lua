@@ -625,11 +625,23 @@ end
 -- car's live values (BaseVehicle -- what SVU3 upgrades change, e.g. engine
 -- power and loudness) and its script's base values. A getter the game does
 -- not have is skipped (pcall), so only real numbers show.
+-- 2.0.1 (owner's console 2026-12-03: "expected 1 argument, got 0" on every
+-- refresh): a getter that takes an argument fails, and the game logs it even
+-- inside pcall. A failed getter (per object kind + name) is never called
+-- again this session; logged once with its name.
+local badGetter = {}
 local function num(o, m)
     if not o or not o[m] then return nil end
+    local kind = (instanceof and instanceof(o, "BaseVehicle")) and "vehicle" or "script"
+    local key = kind .. ":" .. m
+    if badGetter[key] then return nil end
     local ok, v = pcall(o[m], o)
-    v = ok and tonumber(v) or nil
-    return v
+    if not ok then
+        badGetter[key] = true
+        log("stats: %s %s() failed (%s) -- not asked again this session", kind, m, tostring(v))
+        return nil
+    end
+    return tonumber(v)
 end
 local function partCap(vehicle, id)
     local ok, v = pcall(function()

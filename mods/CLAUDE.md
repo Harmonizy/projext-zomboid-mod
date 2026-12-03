@@ -136,6 +136,14 @@
 - `ipairs({ a, b, c })` stops at the first nil: GTP 1.8.0's note window added
   its buttons that way and got NONE in write mode (owner: "can't close").
   Loop over a list of names / keys instead.
+- `getCell():getVehicles()` in B42 has size() but NO get(i): "Object tried
+  to call nil" on `list:get(i)` (CFC 2.0.0 window, every refresh -- a
+  player's error counter reached 1000). Find cars from the squares around
+  the player (`sq:getVehicleContainer()`, dedupe -- a car covers several
+  squares), or test `list.get` first.
+- A Java getter that takes an argument, called with none ("expected 1
+  argument, got 0"), is logged even inside pcall. When probing getters by
+  name, remember a failed one and never call it again (CFC 2.0.1 `num`).
 - A Lua syntax error kills the whole file with one console line and no other
   sign (HM_Settings.lua, 2026-10-10 to 10-23: settings rows gone). Before a
   release, load every changed .lua once (lupa `load()` is enough).
@@ -2100,3 +2108,17 @@
   car tab. Mock tests: scratchpad test_cfc200.py (tuning, kits, craft,
   install, remove, texts) and test_cfcui200.py (window tabs render + clicks,
   every minigame kind, craft queued after the games).
+- Car for Crash 2.0.1 (a player's console 2026-12-03: in-game error counter
+  at 1000; the owner's console the same two): (1) `HCFC.nearbyVehicles`
+  called `getCell():getVehicles():get(i)` -- that list has no get() in the
+  game -> "Object tried to call nil" on every window refresh (open, tab
+  click, the hub's open-a-tab). Now it reads the squares within LIST_RADIUS
+  around the player on the player's z (`cell:getGridSquare` +
+  `sq:getVehicleContainer`, each car once; 289 squares per refresh -- the
+  list refreshes by button / open only). (2) This car > every stat: one
+  VehicleScript getter of H.ALL_STATS needs an argument ("expected 1
+  argument, got 0", logged even in pcall) -- `num` remembers a failed
+  getter per kind (vehicle / script) + name and never calls it again;
+  logged once "stats: script getX() failed". The next console names the
+  getter -- take it out of H.ALL_STATS then. Mock tests: scratchpad
+  test_cfc201.py, test_cfcui201.py.
