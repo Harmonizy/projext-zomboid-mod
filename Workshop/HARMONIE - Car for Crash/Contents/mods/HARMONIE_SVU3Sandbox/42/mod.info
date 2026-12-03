@@ -3,6 +3,6 @@ id=HARMONIE_SVU3Sandbox
 description=Standardized Vehicle Upgrades 3 parts become CRAFTED upgrade kits with tiers I-V. Groups: armour (windows, doors, hood, trunk, truck bed: wear per hit 7/6/5/4/3), bullbar / plow (7..3), engine (air scoops +100 / +150 / +200 / +350 / +500 power, snorkel +100 on top), wheel chains (7..3), roof racks (capacity 10..50, with or without lights) and decorations (tier I). Kits are made anywhere in the Vehicle Upgrades window through jobs played as minigames -- welding, engine work, bending (Metalworking / Mechanics 1-5), wiring (Electrical 2) and an optional coating for a clean instead of rusted look (Glassmaking 2); tier III-V kits also take The Way To Attack's rare ores when it is on (sandbox). Installing needs only the kit and a wrench, near the car (pick the car when several are near); the window replaces the Modifications window. Sandbox multiplier for how fast armour wears. Requires tsarslib, Standardized Vehicle Upgrades 3 (Core) and Standardized Vehicle Upgrades 3 (Vanilla).
 poster=poster.png
 icon=icon.png
-modversion=2.0.0
+modversion=2.0.1
 versionMin=42.0.0
 require=tsarslib,StandardizedVehicleUpgrades3Core,StandardizedVehicleUpgrades3V

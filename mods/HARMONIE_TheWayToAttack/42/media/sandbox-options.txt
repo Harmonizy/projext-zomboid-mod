@@ -901,3 +901,243 @@ option HARMONIE_TheWayToAttack.EngraveWideDepth
     page = HARMONIE_TWA_Minigame,
     translation = HARMONIE_TWA_EngraveWideDepth,
 }
+
+option HARMONIE_TheWayToAttack.RegradeJunkElunium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeJunkElunium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeJunkOridecon
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeJunkOridecon,
+}
+
+option HARMONIE_TheWayToAttack.RegradeJunkBradium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeJunkBradium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeCommonElunium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 1,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeCommonElunium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeCommonOridecon
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeCommonOridecon,
+}
+
+option HARMONIE_TheWayToAttack.RegradeCommonBradium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeCommonBradium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeUncommonElunium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 5,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeUncommonElunium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeUncommonOridecon
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeUncommonOridecon,
+}
+
+option HARMONIE_TheWayToAttack.RegradeUncommonBradium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeUncommonBradium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeRareElunium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 7,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeRareElunium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeRareOridecon
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeRareOridecon,
+}
+
+option HARMONIE_TheWayToAttack.RegradeRareBradium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeRareBradium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeEpicElunium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 10,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeEpicElunium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeEpicOridecon
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 5,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeEpicOridecon,
+}
+
+option HARMONIE_TheWayToAttack.RegradeEpicBradium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeEpicBradium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeEliteElunium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeEliteElunium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeEliteOridecon
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 10,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeEliteOridecon,
+}
+
+option HARMONIE_TheWayToAttack.RegradeEliteBradium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeEliteBradium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeLegendaryElunium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeLegendaryElunium,
+}
+
+option HARMONIE_TheWayToAttack.RegradeLegendaryOridecon
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 10,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeLegendaryOridecon,
+}
+
+option HARMONIE_TheWayToAttack.RegradeLegendaryBradium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 5,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradeLegendaryBradium,
+}
+
+option HARMONIE_TheWayToAttack.RegradePrototypeElunium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradePrototypeElunium,
+}
+
+option HARMONIE_TheWayToAttack.RegradePrototypeOridecon
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 10,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradePrototypeOridecon,
+}
+
+option HARMONIE_TheWayToAttack.RegradePrototypeBradium
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 5,
+    page = HARMONIE_TWA_Regrade,
+    translation = HARMONIE_TWA_RegradePrototypeBradium,
+}

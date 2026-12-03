@@ -25,6 +25,8 @@ PAGES = [
     # เดียว"): the 6 minigame pages are one tab now; their option names
     # already say which game they tune, and they stay in game order.
     ("HARMONIE_TWA_Minigame", "TWA 3. Minigames", "TWA 3. มินิเกม"),
+    # TWA 1.7.7 (owner 2026-12-03: "sandbox settings for what the re-grade uses")
+    ("HARMONIE_TWA_Regrade", "TWA 4. Re-grade cost", "TWA 4. ค่ารีเกรด"),
 ]
 MERGED_INTO_MINIGAME = ("HARMONIE_TWA_Hammer", "HARMONIE_TWA_Stroke", "HARMONIE_TWA_Wrap",
                         "HARMONIE_TWA_Heat", "HARMONIE_TWA_Other")
@@ -276,6 +278,22 @@ OPTS = [
   "Engraving's depth band covers 90 percent of the gauge. Off: the same narrow band as carving.",
   "แถบความลึกของการสลักลายกว้าง 90 เปอร์เซ็นต์ของเกจ ถ้าปิดใช้แถบแคบเหมือนการกรีด"),
 ]
+
+# ---- TWA 1.7.7 re-grade cost: per weapon tier, how many of each ore (0 = not
+# needed; all three 0 = free). Defaults = TWA 1.7.4's table (RG.COST_BY_TIER).
+# Read by TWARegrade.costFor through RG.SANDBOX_KEY(tier, ore).
+REGRADE_TIERS = [  # name EN, TH, Elunium, Oridecon, Bradium
+    ("Junk", "Junk", 1, 0, 0), ("Common", "Common", 1, 0, 0), ("Uncommon", "Uncommon", 5, 0, 0),
+    ("Rare", "Rare", 7, 0, 0), ("Epic", "Epic", 10, 5, 0), ("Elite", "Elite", 0, 10, 0),
+    ("Legendary", "Legendary", 0, 10, 5), ("Prototype", "Prototype", 0, 10, 5),
+]
+REGRADE_ORES = [("Elunium", "อีลูเนียม"), ("Oridecon", "โอริเดคอน"), ("Bradium", "บราเดียม")]
+for tn, tth, *qty in REGRADE_TIERS:
+    for (on, oth), q in zip(REGRADE_ORES, qty):
+        OPTS.append(("Regrade%s%s" % (tn, on), I, q, 0, 100, "HARMONIE_TWA_Regrade",
+            "%s weapon: %s per re-grade" % (tn, on), "อาวุธ %s: %sต่อการรีเกรด" % (tth, oth),
+            "How many %s one re-grade of a %s weapon takes (0 = not needed; all three ores 0 = the re-grade is free). Nothing is taken unless every ore is there." % (on, tn),
+            "จำนวน%sที่ใช้รีเกรดอาวุธเทียร์ %s 1 ครั้ง (0 = ไม่ใช้ ถ้าแร่ทั้ง 3 เป็น 0 = รีเกรดฟรี) ต้องมีแร่ครบทุกชนิดจึงจะหัก" % (oth, tth)))
 
 def fmt(v):
     if isinstance(v, bool): return "true" if v else "false"

@@ -61,13 +61,30 @@ function H.nearbyVehicles(player, radius)
     local out = {}
     if not player then return out end
     radius = radius or H.LIST_RADIUS
-    local list
-    pcall(function() list = getCell():getVehicles() end)
-    for i = 0, (list and list:size() or 0) - 1 do
-        local v = list:get(i)
-        if v and H.carTable(v) then
+    -- 2.0.1 (owner's console 2026-12-03: "Object tried to call nil" at
+    -- list:get(i) -- the cell's vehicle list has size() but no get() in the
+    -- game, logged on every window refresh): read the squares around the
+    -- player (sq:getVehicleContainer, every method tested first); one car
+    -- covers several squares, so each is taken once.
+    local seen = {}
+    local function consider(v)
+        if not v or seen[v] then return end
+        seen[v] = true
+        if H.carTable(v) then
             local d = dist(player, v)
             if d <= radius then out[#out + 1] = { vehicle = v, dist = d } end
+        end
+    end
+    local cell = getCell and getCell()
+    local px, py, pz = math.floor(player:getX()), math.floor(player:getY()), math.floor(player:getZ())
+    local r = math.ceil(radius)
+    if cell and cell.getGridSquare then
+        for x = px - r, px + r do
+            for y = py - r, py + r do
+                local sq = cell:getGridSquare(x, y, pz)
+                local v = sq and sq.getVehicleContainer and sq:getVehicleContainer()
+                if v then consider(v) end
+            end
         end
     end
     local own = player.getVehicle and player:getVehicle()
