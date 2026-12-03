@@ -184,6 +184,28 @@ function Multi:countEval(t, pred)
     return n
 end
 
+--- Every item of type `t` (bags, nearby boxes and the floor alike) --
+--- TWA 1.7.6: thread is taken by uses, so each spool is looked at.
+function Multi:allOfType(t)
+    local out = {}
+    if self.indexable then
+        for _, it in ipairs(self:index()[t] or {}) do if stillThere(it) then out[#out + 1] = it end end
+        return out
+    end
+    local function walk(container, depth)
+        local items = container and container:getItems()
+        if not items then return end
+        for i = 0, items:size() - 1 do
+            local it = items:get(i)
+            if it:getFullType() == t then out[#out + 1] = it end
+            if depth < 6 and instanceof(it, "InventoryContainer") then walk(it:getInventory(), depth + 1) end
+        end
+    end
+    for _, c in ipairs(self.conts) do walk(c, 0) end
+    for _, it in ipairs(self.floor) do if it:getFullType() == t then out[#out + 1] = it end end
+    return out
+end
+
 function Multi:containsTagEvalRecurse(tag, pred)
     for _, c in ipairs(self.conts) do
         if c:containsTagEvalRecurse(tag, pred or any) then return true end

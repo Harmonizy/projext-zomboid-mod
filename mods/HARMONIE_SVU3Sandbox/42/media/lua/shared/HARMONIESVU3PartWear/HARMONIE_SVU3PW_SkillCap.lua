@@ -412,6 +412,14 @@ function C.applyTiers()
         C.lastApplyLog = key
         log("tier scaling %s: %d vehicles, %d install skill levels changed from SVU3's own", enabled and "ON" or "OFF", #names, changed)
     end
+    -- Car for Crash 2.0: crafted kits and tier stats on top (HCFC_Tuning)
+    local okR = pcall(require, "HARMONIECFC/HCFC_Tuning")
+    if HCFC and HCFC.applyTuning then
+        local ok, err = pcall(HCFC.applyTuning)
+        if not ok then log("CFC tier pass FAILED: %s", tostring(err)) end
+    elseif not okR then
+        logOnce("noCFC", "HCFC_Tuning could not be loaded -- upgrades keep SVU3's stats")
+    end
     return changed
 end
 
