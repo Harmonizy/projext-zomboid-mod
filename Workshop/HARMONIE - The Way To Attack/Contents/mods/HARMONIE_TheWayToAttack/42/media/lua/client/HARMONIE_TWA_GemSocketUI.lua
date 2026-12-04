@@ -581,6 +581,7 @@ function TWAGemSocketUI:weaponInfo()
     local crit = lf(wpn, "getCriticalChance", (stats and stats.critChance) or 0)
     local knock = lf(wpn, "getKnockdownMod", (stats and stats.knockdownMod) or 0)
     local push = lf(wpn, "getPushBackMod", (stats and stats.pushBackMod) or 0)
+    local hits = lf(wpn, "getMaxHitCount", 1)   -- 1.8.4: Peridot
     i.rows = {
         -- damage shown multiplied (TWADisplay: sandbox DamageDisplayScale)
         -- 1.3.0: average damage (min + max) / 2, no speed
@@ -595,6 +596,7 @@ function TWAGemSocketUI:weaponInfo()
         { "IGUI_TWA_Stat_Durability", "1:" .. string.format("%.0f", wpn:getConditionLowerChance()), d("ConditionLowerChance") ~= 0 and ("1:" .. string.format("%.0f", wpn:getConditionLowerChance() + d("ConditionLowerChance"))) or nil },
         { "IGUI_TWA_Stat_Knockdown", string.format("%.1f", knock), pv("KnockdownMod", knock, "%.1f") },
         { "IGUI_TWA_Stat_PushPower", string.format("%.2f", push), pv("PushBackMod", push, "%.2f") },
+        { "IGUI_TWA_Stat_HitCount", string.format("%.0f", hits), pv("MaxHitCount", hits, "%.0f") },
         { "IGUI_TWA_Stat_Handedness", getText(wpn:isTwoHandWeapon() and "IGUI_TWA_Stat_TwoHanded" or "IGUI_TWA_Stat_OneHanded") },
         { "IGUI_TWA_Stat_AttackStyle", tostring(lf(wpn, "getSubCategory", stats and stats.subCategory) or "-") },
     }

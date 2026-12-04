@@ -66,12 +66,16 @@ G.GEMS = {
     TWA_Tourmaline  = { { "KnockdownMod", 1, "flat" } },
     TWA_Amethyst    = { { "ConditionLowerChance", 20, "flat" } },
     TWA_Opal        = { { "EnduranceMod", -0.2, "flat" } },
-    TWA_Peridot     = { { "Weight", -0.5, "flat" } },
+    -- 1.8.4 (owner 2026-12-04: "a gem that hits two"): Peridot no longer
+    -- lightens the weapon -- one swing hits more zombies (MaxHitCount), whole
+    -- targets only, rounded DOWN: Fine / Radiant +1, Pure +2 (owner's pick).
+    -- The game uses it only when the sandbox "Multi Hit Zombies" is on.
+    TWA_Peridot     = { { "MaxHitCount", 2, "flat" } },
     TWA_Alexandrite = { { "TreeDamage", 10, "flat" }, { "DoorDamage", 10, "flat" } },
     TWA_Tanzanite   = { { "BaseSpeed", 0.05, "flat" } },
     TWA_Jade        = { { "Edge", 0.50, "special" } },
     TWA_Topaz       = { { "Weld", 1.00, "special" } },
-    TWA_Diamond     = { { "ConditionMax", 100, "flat" } },
+    TWA_Diamond     = { { "ConditionMax", 50, "flat" } },   -- 1.8.4 (owner 2026-12-04): +100 -> +50 at Pure
 }
 -- The weapon fields a gem can change: getter / setter, the RecipeData.Stats
 -- key (a fallback base), the label, how it is shown, whole numbers or not.
@@ -90,6 +94,8 @@ G.FIELDS = {
     { key = "TreeDamage", get = "getTreeDamage", set = "setTreeDamage", label = "IGUI_TWA_Stat_TreeDamage", fmt = "%.0f", int = true },
     { key = "DoorDamage", get = "getDoorDamage", set = "setDoorDamage", label = "IGUI_TWA_Stat_DoorDamage", fmt = "%.0f", int = true },
     { key = "BaseSpeed", get = "getBaseSpeed", set = "setBaseSpeed", stats = "baseSpeed", label = "IGUI_TWA_Stat_Speed", fmt = "%.2f" },
+    -- 1.8.4: targets per swing (Peridot); `floor` = whole targets rounded down
+    { key = "MaxHitCount", get = "getMaxHitCount", set = "setMaxHitCount", label = "IGUI_TWA_Stat_HitCount", fmt = "%.0f", int = true, floor = true },
 }
 G.FIELD_BY_KEY = {}
 for _, f in ipairs(G.FIELDS) do G.FIELD_BY_KEY[f.key] = f end
@@ -103,6 +109,13 @@ local function round(x)
     if x >= 0 then return math.floor(x + 0.5) end
     return -math.floor(-x + 0.5)
 end
+-- toward zero (a field with `floor`: Peridot's 1.6 at Radiant is 1 target)
+local function trunc(x)
+    if x >= 0 then return math.floor(x + 1e-9) end
+    return -math.floor(-x + 1e-9)
+end
+-- a gem's amount on a whole-number field
+local function whole(f, x) if f.floor then return trunc(x) end return round(x) end
 
 -- A field's value WITHOUT gems: the admin override, else the item script's,
 -- else RecipeData.Stats, else the value taken from the item the first time a
@@ -162,7 +175,7 @@ function G.ability(fullType, state, weapon, capture)
         end
         if amount then
             local f = G.FIELD_BY_KEY[key]
-            if f and f.int then amount = round(amount) end
+            if f and f.int then amount = whole(f, amount) end
             if amount ~= 0 then out[key] = (out[key] or 0) + amount end
         end
     end
@@ -206,8 +219,11 @@ function G.describeGem(fullType, state)
         elseif mode == "pct" then
             parts[#parts + 1] = getText(f.label) .. " " .. pctText(v)
         elseif mode == "flat" then
-            local shown = f.dmg and TWADisplay.fmt(math.abs(v)) or string.format(f.fmt, math.abs(v))
-            parts[#parts + 1] = getText(f.label) .. " " .. sign(v) .. shown
+            if f.int then v = whole(f, v) end
+            if v ~= 0 then
+                local shown = f.dmg and TWADisplay.fmt(math.abs(v)) or string.format(f.fmt, math.abs(v))
+                parts[#parts + 1] = getText(f.label) .. " " .. sign(v) .. shown
+            end
         elseif key == "Edge" then
             parts[#parts + 1] = getText("IGUI_TWA_Gem_Edge") .. " " .. pctText(-v)
         elseif key == "Weld" then

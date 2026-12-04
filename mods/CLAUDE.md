@@ -831,6 +831,20 @@
   text) IGUI_TWA_Gem_WeldGem takes no argument: the "80%" is added in Lua --
   never put a "%" inside a getText argument (the game Java-formats
   translations: Translator.reportMissingArgumentsFromPastAbuse).
+- TWA 1.8.4 (owner 2026-12-04: "a gem that hits two" -> one swing hits more
+  zombies, on Peridot instead of its Weight -0.5, Fine / Radiant +1, Pure +2;
+  and "Diamond condition +100 at Pure -> +50"): G.GEMS TWA_Peridot =
+  MaxHitCount 2 flat, TWA_Diamond = ConditionMax 50. New G.FIELDS entry
+  MaxHitCount (getMaxHitCount / setMaxHitCount, label IGUI_TWA_Stat_HitCount)
+  with `floor = true`: whole targets rounded DOWN (`whole(f, x)`: trunc for
+  floor fields, round for the other int fields) in G.ability and
+  G.describeGem (a 0 int amount is not listed: Refined / Cut Peridot =
+  "nothing yet"). Only works with the sandbox "Multi Hit Zombies" on (the
+  game's own rule) -- said in the guide (IGUI_TWA_Guide_Modify_Body, one
+  sentence added). Old weapons: a Peridot's Weight goes back to its base on
+  the next applyDamage (TWA_GemTouched.Weight); a Diamond's ConditionMax
+  drops by 50 with the condition capped to it. Socket window preview has a
+  Targets per swing row. Mock test: scratchpad test_gem184.py.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
