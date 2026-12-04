@@ -567,7 +567,7 @@ function TWAGemSocketUI:weaponInfo()
     i.dps = ((i.minD + i.maxD) / 2) * i.speed
     -- 1.2.2: the tier ignores the gems (G.tierDamage)
     local tMin, tMax = G.tierDamage(wpn)
-    i.tier = T and T.tierFromDps(((tMin + tMax) / 2) * i.speed) or nil
+    i.tier = T and T.tierFromDps(((tMin + tMax) / 2) * G.tierSpeed(wpn, i.speed)) or nil
     i.tierName = (T and i.tier and T.TIER_NAMES[i.tier]) or ""
     i.tierCol = (T and i.tier and T.TIER_COLOR[i.tier]) or WHITE
     i.type = T and T.weaponTypeText(wpn, stats) or ""
@@ -576,20 +576,25 @@ function TWAGemSocketUI:weaponInfo()
     local now, prev = self:bonusNowAndPreview()
     local function d(f) return (prev[f] or 0) - (now[f] or 0) end
     i.dMin, i.dMax, i.dCond = d("MinDamage"), d("MaxDamage"), d("ConditionMax")
+    -- 1.8.1: the other fields a gem can change, previewed the same way
+    local function pv(f, now, fmt) local dv = d(f) return dv ~= 0 and string.format(fmt, now + dv) or nil end
+    local crit = lf(wpn, "getCriticalChance", (stats and stats.critChance) or 0)
+    local knock = lf(wpn, "getKnockdownMod", (stats and stats.knockdownMod) or 0)
+    local push = lf(wpn, "getPushBackMod", (stats and stats.pushBackMod) or 0)
     i.rows = {
         -- damage shown multiplied (TWADisplay: sandbox DamageDisplayScale)
         -- 1.3.0: average damage (min + max) / 2, no speed
         { "IGUI_TWA_Stat_DPS", TWADisplay.fmt((i.minD + i.maxD) / 2), (i.dMin ~= 0 or i.dMax ~= 0) and TWADisplay.fmt((i.minD + i.dMin + i.maxD + i.dMax) / 2) },
         { "IGUI_TWA_Stat_MinDamage", TWADisplay.fmt(i.minD), i.dMin ~= 0 and TWADisplay.fmt(i.minD + i.dMin) },
         { "IGUI_TWA_Stat_MaxDamage", TWADisplay.fmt(i.maxD), i.dMax ~= 0 and TWADisplay.fmt(i.maxD + i.dMax) },
-        { "IGUI_TWA_Stat_Speed", string.format("%.2f", i.speed) },
-        { "IGUI_TWA_StatWeight", string.format("%.1f", wpn:getActualWeight()) },
-        { "IGUI_TWA_Stat_Range", string.format("%.2f", wpn:getMaxRange()) },
-        { "IGUI_TWA_Stat_CritChance", string.format("%.0f", lf(wpn, "getCriticalChance", (stats and stats.critChance) or 0)) .. "%" },
+        { "IGUI_TWA_Stat_Speed", string.format("%.2f", i.speed), pv("BaseSpeed", i.speed, "%.2f") },
+        { "IGUI_TWA_StatWeight", string.format("%.1f", wpn:getActualWeight()), pv("Weight", wpn:getActualWeight(), "%.1f") },
+        { "IGUI_TWA_Stat_Range", string.format("%.2f", wpn:getMaxRange()), pv("MaxRange", wpn:getMaxRange(), "%.2f") },
+        { "IGUI_TWA_Stat_CritChance", string.format("%.0f", crit) .. "%", d("CriticalChance") ~= 0 and (string.format("%.0f", crit + d("CriticalChance")) .. "%") or nil },
         { "IGUI_TWA_Stat_Condition", string.format("%.0f", wpn:getConditionMax()), i.dCond ~= 0 and string.format("%.0f", wpn:getConditionMax() + i.dCond) },
-        { "IGUI_TWA_Stat_Durability", "1:" .. string.format("%.0f", wpn:getConditionLowerChance()) },
-        { "IGUI_TWA_Stat_Knockdown", string.format("%.1f", lf(wpn, "getKnockdownMod", (stats and stats.knockdownMod) or 0)) },
-        { "IGUI_TWA_Stat_PushPower", string.format("%.2f", lf(wpn, "getPushBackMod", (stats and stats.pushBackMod) or 0)) },
+        { "IGUI_TWA_Stat_Durability", "1:" .. string.format("%.0f", wpn:getConditionLowerChance()), d("ConditionLowerChance") ~= 0 and ("1:" .. string.format("%.0f", wpn:getConditionLowerChance() + d("ConditionLowerChance"))) or nil },
+        { "IGUI_TWA_Stat_Knockdown", string.format("%.1f", knock), pv("KnockdownMod", knock, "%.1f") },
+        { "IGUI_TWA_Stat_PushPower", string.format("%.2f", push), pv("PushBackMod", push, "%.2f") },
         { "IGUI_TWA_Stat_Handedness", getText(wpn:isTwoHandWeapon() and "IGUI_TWA_Stat_TwoHanded" or "IGUI_TWA_Stat_OneHanded") },
         { "IGUI_TWA_Stat_AttackStyle", tostring(lf(wpn, "getSubCategory", stats and stats.subCategory) or "-") },
     }
@@ -725,7 +730,10 @@ function TWAGemSocketUI:drawCentre(i)
         end
         self:stateDot(gx + 5, gy + CELL - 9, g.state)
         if hover then
-            self.hoverName = gemName(g.type) .. " (" .. getText("IGUI_TWA_GemState_" .. g.state) .. "): " .. G.describe(G.ability(g.type, g.state))
+            -- 1.8.1: what the gem gives in any weapon, then on THIS weapon
+            local onThis = self.weapon and G.describe(G.ability(g.type, g.state, self.weapon)) or nil
+            self.hoverName = gemName(g.type) .. " (" .. getText("IGUI_TWA_GemState_" .. g.state) .. "): " .. G.describeGem(g.type, g.state)
+                .. ((onThis and (G.STEP[g.state] or 0) > 0) and (" = " .. onThis) or "")
             if dupe then self.hoverName = self.hoverName .. " -- " .. getText("IGUI_TWA_Socket_SameType") end
         end
     end
@@ -772,7 +780,7 @@ function TWAGemSocketUI:drawRight(i)
         local nm = gemName(g.type) .. " (" .. getText("IGUI_TWA_GemState_" .. g.state) .. ")"
         shadowText(self, nm, x + 20, y, { r = 0.9, g = 0.9, b = 0.9 }, 1)
         local ax = x + 26 + textW(nm)
-        shadowText(self, fitText(G.describe(G.ability(g.type, g.state)), RX + RW - 12 - ax), ax, y, { r = 0.6, g = 0.9, b = 0.65 }, 1)
+        shadowText(self, fitText(G.describe(G.ability(g.type, g.state, wpn)), RX + RW - 12 - ax), ax, y, { r = 0.6, g = 0.9, b = 0.65 }, 1)
         y = y + 19
     end
     local total = G.totalBonus(wpn)

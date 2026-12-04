@@ -278,7 +278,8 @@ function ISToolTipInv:render()
         -- 1.2.2: the tier comes from the damage WITHOUT the gems
         local tMin, tMax = minD, maxD
         if TWAGemSocket and TWAGemSocket.tierDamage then tMin, tMax = TWAGemSocket.tierDamage(item) end
-        local tier = tierFromDps(((tMin + tMax) / 2) * baseSpeed)
+        local tSpeed = (TWAGemSocket and TWAGemSocket.tierSpeed) and TWAGemSocket.tierSpeed(item, baseSpeed) or baseSpeed
+        local tier = tierFromDps(((tMin + tMax) / 2) * tSpeed)
         local c = TIER_COLOR[tier] or { r = 1, g = 1, b = 1 }
         -- R72 ("ใน tooltip อาวุธ เอาหัวข้อ ประเภท และ DPS ออก"): the tier
         -- name only (the DPS still picks the tier), no Type / DPS cells
@@ -416,7 +417,7 @@ function ISToolTipInv:render()
         if gemState then
             lines[#lines + 1] = { text = getText("IGUI_TWA_TooltipGemState", getText("IGUI_TWA_GemState_" .. gemState)), color = { r = 0.7, g = 0.85, b = 1 } }
             if TWAGemSocket and TWACraftState.isRolledGem(fullType) then
-                lines[#lines + 1] = { text = getText("IGUI_TWA_TooltipGemAbility", TWAGemSocket.describe(TWAGemSocket.ability(fullType, gemState))), color = { r = 0.45, g = 1, b = 0.5 } }
+                lines[#lines + 1] = { text = getText("IGUI_TWA_TooltipGemAbility", TWAGemSocket.describeGem(fullType, gemState)), color = { r = 0.45, g = 1, b = 0.5 } }
             end
         end
         if quality and TWACraftState.isWord(quality) then

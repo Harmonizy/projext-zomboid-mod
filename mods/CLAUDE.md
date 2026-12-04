@@ -736,6 +736,81 @@
   ("tier N (Name) cost from the sandbox: ..."). The button / tooltip / ask
   texts already show the live cost. Also in the gear window's server rows
   (namespace). Mock test: scratchpad test_regrade177.py.
+- TWA 1.8.0 (owner 2026-12-04: bring "Ragnarok Weapons" -- Workshop
+  3845934624, by Fen, owner has permission -- into TWA with its pictures,
+  models and features; NO loot and NO crafting except TWA's own).
+  `tools/gen_ragnarok.py <RagnarokWeapons/42/media>` writes everything
+  (rerun replaces it): 27 weapons TWA_Rok* (plain TWA_RokX, Damascus
+  TWA_RokXDamascus -- the original's keys swapped those for knife / bowie /
+  katana), models TWA_Rok_* + sounds TWARok* (module Base, the game's FMOD
+  events), icons Item_TWA_Rok* (named after OUR key), weld repair
+  craftRecipes TWA_WeldRepairRok{Small,Medium,Large}[Damascus] (category
+  Repair, repair only), RecipeData recipes + Stats between the "Ragnarok
+  weapons" markers, Translate EN/TH Tooltip.json + Recipes.json (new files)
+  and TH ItemName. Not brought: the Smithing Manual, the Forge / Fold
+  vanilla recipes, the loot table and its sandbox option.
+  * Stats = the original's (BaseSpeed 1.2 on all but Breaker 1.08), except
+    the katanas (owner "Legendary cap"): 8 / 8.8 -> 4.67 / 5.0 = DPS 5.6 /
+    6.0. Tiers: 11 Rare (knives, bowies, hatchets, frost axes, smithing
+    hammer, mace, Halligan), 10 Epic (war axes, Breaker, spiked club,
+    spears, poleaxes, Sword, Kukri), 4 Elite (Damascus Sword / Kukri, both
+    longswords), 2 Legendary (katanas). Bar = the tier's Material Bar.
+  * Recipes: a plain weapon starts from a Material Lump, a Damascus one from
+    its plain weapon (the old "fold"); procedures from the rules engine
+    (gen_new_weapons.procedures) -- SurfaceCoating / AnnealMetal are used for
+    the first time (Rok wear chance up to 90, Damascus knife crit 60).
+  * Features: 1.8.0 had TWARok (Damascus edge + weld repair recipes); 1.8.1
+    moved both to gems (below) and removed them from the Rok weapons. Tags
+    kept: Breaker = sledgehammer + choptree, Smithing Hammer = smithing /
+    ball-peen hammer, Halligan = crowbar + removebarricade, Spear = fishing
+    spear, knives / Kukri = sharp knife, axes chop trees.
+  * S.baseOk (all recipes): a weapon with gems in its sockets is never a base
+    (Start uses the base up and the gems would be lost) -- take them out
+    first (1.8.1: written with a pairs loop -- 1.8.0 used next(), which
+    Kahlua lacks; see Known traps). Mock test: scratchpad test_rok180.py.
+- TWA 1.8.1 (owner 2026-12-04, on top of 1.8.0 before it shipped):
+  * FoldDamascus (พับเหล็กดามัสกัส): the top Toughness step, ConditionMax >
+    25 (owner picked > 25). A weapon with "Damascus" in its name is ALWAYS
+    above, every other weapon at or below: Felling Axe 27 -> 25, Double Bit
+    Axe 32 -> 25, Damascus Hunting Bowie 18 -> 30, the 11 Damascus Rok
+    weapons 13..18 -> 26..30 (gen_new_weapons.fold_cond / FOLD_LINE). Step:
+    hammer + tongs, 3 charcoal / coke + 1 Half Steel Bar, Blacksmith 3, forge
+    by recipe tier, minigame Strike "forge". gen_new_weapons.py is STALE for
+    damage (1.2.4 hand-rescale) -- never rerun it; its three weapons were
+    edited by hand.
+  * GEMS (owner's table, then "every gem a + value, not a percent"):
+    G.GEMS { short = { {key, PURE value, mode} } }, G.STEP Raw 0 / Refined .2
+    / Cut .4 / Fine .6 / Radiant .8 / Pure 1. Flat at Pure: Ruby min + max
+    +0.5, Spinel min +0.75, Zircon max +0.75, Sapphire crit +10, Garnet crit
+    dmg +1.0, Emerald range +0.15, Aquamarine push +0.3, Tourmaline
+    knockdown +1, Amethyst wear 1:N +20, Opal endurance -0.2, Peridot weight
+    -0.5 (never below 0.1), Alexandrite tree + door +10, Tanzanite speed
+    +0.05, Diamond max condition +100. Jade Edge 0.5 and Topaz Weld 1.0 stay
+    shares (owner: "keep as they are"). Modes "maxdmg" / "pct" still exist
+    (G.baseOf: override > script getter > RecipeData.Stats > md.TWA_GemBase
+    captured once, minus TWAPartSystem's getter bonus). applyDamage sets only
+    fields a gem touches / touched (md.TWA_GemTouched; damage + condition
+    always), ints rounded, min dmg never above max; gemSocketSync carries
+    TWA_GemBase / TWA_GemTouched. Tier ignores gems: tierDamage = base damage,
+    G.tierSpeed takes Tanzanite off (TierTooltip, socket page).
+    G.describeGem (any weapon) vs G.describe(G.ability(type, state, weapon))
+    (on that weapon); socket page previews speed / weight / range / crit /
+    wear / knockdown / push too.
+  * TIERS (owner: "every Rok weapon Legendary, the other Legendary ones one
+    step down"): gen_ragnarok scales Rok damage into DPS 5..6 in the old
+    order (LEG_LO / LEG_HI; weakest 5.0, Damascus katana 6.0; min / max
+    ratio kept) -> all 27 Rok = Legendary bar. The six old Legendary
+    weapons (master_forged x5 in TWA_weapons_r23, apoc_tactical_longsword
+    in TWA_weapons_MWP1) x 4.9 / 6 -> DPS 4.9, Elite, Elite bar (hand
+    edit). Only Rok weapons are Legendary now.
+  * Jade: client `HARMONIE_TWA_GemEdge.lua` gives back Edge x each sharpness
+    loss of the weapon in hand (cached 1 s). Topaz: right-click "Weld repair
+    (Topaz)" (`client/HARMONIE_TWA_GemWeldMenu.lua`, greyed with the reason)
+    -> TWA_GemWeldAction -> TWAGemWeld.doRepair in complete(): Welding 3,
+    welding mask, N blowtorch uses + N metal (N 1/2/3 by weight <=1.2/<=1.8),
+    steel first; the original amount x the Topaz step. TWAProcedures exports
+    ConsumeUses / RemoveOne for it. Rok repair recipes, Recipes.json and
+    TWARok files removed. Mock test: scratchpad test_gem181.py.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,

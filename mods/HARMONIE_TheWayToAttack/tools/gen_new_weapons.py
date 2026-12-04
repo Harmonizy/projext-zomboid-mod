@@ -24,6 +24,10 @@ materials-science pieces (titanium, tungsten carbide, carbon fibre, technical
 ceramic) with a model code -- names only; their item keys stay the same so
 saved games keep them.
 """
+# WARNING (1.8.1): this generator is STALE for damage -- 1.2.4 rescaled the
+# Epic / Elite / Legendary damage by hand in TWA_weapons_r23.txt and
+# RecipeData. Rerunning it would undo that. Its procedures() / fold_cond()
+# are imported by gen_ragnarok.py; edit the outputs by hand instead.
 import json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,6 +87,17 @@ WEAPONS = [
 
 # ---- the rules engine (PROCEDURES_REFERENCE.txt, A-G) ----------------------
 
+# 1.8.1 (owner 2026-12-04): FoldDamascus is the top Toughness step,
+# ConditionMax > FOLD_LINE. A weapon with "Damascus" in its name is ALWAYS
+# above the line, every other weapon at or below it.
+FOLD_LINE = 25
+
+def fold_cond(cond, damascus):
+    if not damascus:
+        return min(cond, FOLD_LINE)
+    # 13..18 (the Damascus weapons' own values) -> 26..30
+    return max(FOLD_LINE + 1, min(30, FOLD_LINE + 1 + int(round((cond - 13) * 4 / 5.0))))
+
 def procedures(sub, crit, rng, push, knock, cond, lower):
     out = []
     if crit and crit > 0:
@@ -98,7 +113,8 @@ def procedures(sub, crit, rng, push, knock, cond, lower):
     elif push >= 0.3: out.append("HammerNails")
     if knock >= 3: out.append("DrillCore")
     elif knock >= 2: out.append("RivetPlate")
-    if cond > 20: out.append("WeaveWire")
+    if cond > FOLD_LINE: out.append("FoldDamascus")
+    elif cond > 20: out.append("WeaveWire")
     elif cond > 15: out.append("StringSinew")
     elif cond > 10: out.append("WrapLeather")
     elif cond > 5: out.append("WrapCloth")
@@ -150,7 +166,7 @@ def build():
         assert tb[0] <= dps < tb[1], (w["key"], dps)
         cb, cm, lb = BUMP[w["tier"]]
         crit = min(90, num(field(body, "CriticalChance"), 0) + cb) if field(body, "CriticalChance") else 0
-        cond = int(round(num(field(body, "ConditionMax"), 10) * cm))
+        cond = fold_cond(int(round(num(field(body, "ConditionMax"), 10) * cm)), "damascus" in w["key"])
         lower = int(num(field(body, "ConditionLowerChanceOneIn"), 10) + lb)
         rng = num(field(body, "MaxRange"), 1.0)
         push = num(field(body, "PushBackMod"), 0)
