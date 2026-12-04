@@ -2292,8 +2292,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponSpritesByIndex 				= coldsteelspear,
 		Tags 								= FishingSpear;HasMetal;Sharpenable;RepairWithGlue;RepairWithTape,
         Sharpness 							= 1.0,
-        HeadCondition 						= 10,
-		HeadConditionMax 					= 10,
+        HeadCondition 						= 14,
+		HeadConditionMax 					= 14,
         OnBreak 							= OnBreak.SpearLong,
         HeadConditionLowerChanceMultiplier 	= 1,
 	}

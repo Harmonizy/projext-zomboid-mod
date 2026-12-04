@@ -92,6 +92,12 @@ WEAPONS = [
 # above the line, every other weapon at or below it.
 FOLD_LINE = 25
 
+# 1.8.2 (owner: "spears break too easily -- like the others of their tier"):
+# the floor of a spear by tier = the median { ConditionMax, wear 1:N } of every
+# non-spear weapon recipe of that tier (measured 2026-12-04). fix_spears.py and
+# gen_ragnarok.py raise spears to it, never lower them.
+SPEAR_FLOOR = {2: (5, 6), 3: (10, 10), 4: (10, 10), 5: (13, 25), 6: (18, 30), 7: (18, 40)}
+
 def fold_cond(cond, damascus):
     if not damascus:
         return min(cond, FOLD_LINE)

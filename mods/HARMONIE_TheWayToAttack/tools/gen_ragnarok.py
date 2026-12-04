@@ -248,6 +248,15 @@ def main(src):
         note += "        /* TWA 1.8.1: damage %s-%s -> %s-%s (Legendary, DPS %.2f) */\n" % (field(body, "MinDamage"), field(body, "MaxDamage"), G.fmt(mn), G.fmt(mx), (mn + mx) / 2 * spd0)
         body = set_field(body, "MinDamage", G.fmt(mn))
         body = set_field(body, "MaxDamage", G.fmt(mx))
+        if field(body, "Categories") == "base:spear":
+            # 1.8.2: a spear lasts like the other weapons of its tier (SPEAR_FLOOR)
+            fc, fl = G.SPEAR_FLOOR[tier_of((mn + mx) / 2 * spd0)]
+            c1, l1 = int(field(body, "ConditionMax")), int(field(body, "ConditionLowerChanceOneIn"))
+            c2, l2 = max(c1, fc), max(l1, fl)
+            if (c2, l2) != (c1, l1):
+                note += "        /* TWA 1.8.2: spear durability %d / 1:%d -> %d / 1:%d (like its tier) */\n" % (c1, l1, c2, l2)
+                body = set_field(body, "ConditionMax", c2)
+                body = set_field(body, "ConditionLowerChanceOneIn", l2)
         body = "\n        DisplayName = %s,%s" % (NAMES[key][0], body)
         iout.append("    /* from Ragnarok Weapons %s */\n%s    item TWA_%s\n    {%s}\n" % (name, note, key, body))
         num = lambda f, d=0.0: float(field(body, f)) if field(body, f) is not None else d
