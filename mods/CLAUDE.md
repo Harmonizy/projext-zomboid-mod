@@ -736,6 +736,41 @@
   ("tier N (Name) cost from the sandbox: ..."). The button / tooltip / ask
   texts already show the live cost. Also in the gear window's server rows
   (namespace). Mock test: scratchpad test_regrade177.py.
+- TWA 1.8.0 (owner 2026-12-04: bring "Ragnarok Weapons" -- Workshop
+  3845934624, by Fen, owner has permission -- into TWA with its pictures,
+  models and features; NO loot and NO crafting except TWA's own).
+  `tools/gen_ragnarok.py <RagnarokWeapons/42/media>` writes everything
+  (rerun replaces it): 27 weapons TWA_Rok* (plain TWA_RokX, Damascus
+  TWA_RokXDamascus -- the original's keys swapped those for knife / bowie /
+  katana), models TWA_Rok_* + sounds TWARok* (module Base, the game's FMOD
+  events), icons Item_TWA_Rok* (named after OUR key), weld repair
+  craftRecipes TWA_WeldRepairRok{Small,Medium,Large}[Damascus] (category
+  Repair, repair only), RecipeData recipes + Stats between the "Ragnarok
+  weapons" markers, Translate EN/TH Tooltip.json + Recipes.json (new files)
+  and TH ItemName. Not brought: the Smithing Manual, the Forge / Fold
+  vanilla recipes, the loot table and its sandbox option.
+  * Stats = the original's (BaseSpeed 1.2 on all but Breaker 1.08), except
+    the katanas (owner "Legendary cap"): 8 / 8.8 -> 4.67 / 5.0 = DPS 5.6 /
+    6.0. Tiers: 11 Rare (knives, bowies, hatchets, frost axes, smithing
+    hammer, mace, Halligan), 10 Epic (war axes, Breaker, spiked club,
+    spears, poleaxes, Sword, Kukri), 4 Elite (Damascus Sword / Kukri, both
+    longswords), 2 Legendary (katanas). Bar = the tier's Material Bar.
+  * Recipes: a plain weapon starts from a Material Lump, a Damascus one from
+    its plain weapon (the old "fold"); procedures from the rules engine
+    (gen_new_weapons.procedures) -- SurfaceCoating / AnnealMetal are used for
+    the first time (Rok wear chance up to 90, Damascus knife crit 60).
+  * Features (`shared/HARMONIE_TWA_Ragnarok.lua`, TWARok): DamascusEdge 0.5
+    (client `HARMONIE_TWA_RagnarokEdge.lua` gives back half of each
+    sharpness loss of the weapon in hand, OnPlayerUpdate); Damascus condition
+    loss is the scripts' doubled ConditionLowerChanceOneIn; weld repair
+    amount (Welding 3 / 5, +3 per level, steel stock x1.5) in
+    TWARok.WeldRepairAmount / OnWeldRepair. Tags kept: Breaker = sledgehammer
+    + choptree, Smithing Hammer = smithing / ball-peen hammer, Halligan =
+    crowbar + removebarricade, Spear = fishing spear, knives / Kukri = sharp
+    knife, axes chop trees.
+  * S.baseOk (all recipes): a weapon with gems in its sockets is never a base
+    (Start uses the base up and the gems would be lost) -- take them out
+    first. Mock test: scratchpad test_rok180.py.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,

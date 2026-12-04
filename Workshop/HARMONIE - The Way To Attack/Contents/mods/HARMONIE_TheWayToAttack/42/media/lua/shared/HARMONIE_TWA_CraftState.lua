@@ -201,6 +201,13 @@ function S.baseOk(recipe, item)
     if recipe.gemFrom and S.gemState(item) ~= recipe.gemFrom then return false end
     -- 1.2.0: a bag tier recipe -- the bag one tier below, empty, not worn
     if recipe.bagTier and not (TWABagUp and TWABagUp.tierBaseOk(recipe, item)) then return false end
+    -- 1.8.0: a weapon with gems in its sockets is never a base (Start uses the
+    -- base up, so the gems would be lost) -- e.g. a plain Rok weapon for its
+    -- Damascus recipe. Take the gems out first.
+    if item:hasModData() then
+        local gems = item:getModData().TWA_Gems
+        if type(gems) == "table" and next(gems) ~= nil then return false end
+    end
     return true
 end
 

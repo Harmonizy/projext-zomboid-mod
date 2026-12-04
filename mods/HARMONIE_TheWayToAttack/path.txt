@@ -302,6 +302,15 @@ weapons/1handed/ (105 ไฟล์) / weapons/2handed/ (92 ไฟล์) / World
 (รอบ 23) tools/gen_new_weapons.py -- ตารางอาวุธใหม่ 35 ชิ้น (Epic/Elite/Legendary ที่ยัง
   ขาด) สร้าง scripts/TWA_weapons_r23.txt, สูตร + Stats ใน RecipeData (ระหว่าง marker
   "round 23 weapons") และชื่อไทยใน ItemName.json -- แก้ตารางแล้วรันใหม่ได้
+(1.8.0) tools/gen_ragnarok.py <RagnarokWeapons/42/media> -- นำม็อด "Ragnarok Weapons"
+  (Fen, Workshop 3845934624, เจ้าของได้รับอนุญาต) เข้า TWA: models_X/weapons/TWA_Rok/,
+  textures/weapons/TWA_Rok/ (สกินโมเดล), textures/Item_TWA_Rok*.png (ไอคอน),
+  scripts/TWA_models_Rok.txt / TWA_sounds_Rok.txt / TWA_weapons_Rok.txt (27 อาวุธ) /
+  TWA_repair_Rok.txt (สูตรเชื่อมซ่อม -- ซ่อมอย่างเดียว ไม่สร้างของ), สูตร + Stats ใน
+  RecipeData (marker "Ragnarok weapons"), Translate EN/TH Tooltip.json + Recipes.json
+  และชื่อไทย -- รันใหม่ทับได้ทั้งหมด. ลูกเล่น: lua/shared/HARMONIE_TWA_Ragnarok.lua
+  (TWARok: รายชื่อดามัสกัส + สูตรเชื่อมซ่อม) และ lua/client/HARMONIE_TWA_RagnarokEdge.lua
+  (ดามัสกัสเสียคมครึ่งเดียว)
 (รอบ 23) tools/gen_weapon_icons.py -- วาดไอคอนอาวุธใหม่ (มีด ค้อน กระบอง หอก ขวาน
   ค้อนปอนด์ ไม้เบสบอลเหล็ก) เอง อ่านรายการจาก gen_new_weapons.py
 (รอบ 24) gen_weapon_icons.py มีแบบ "tech" (ไทเทเนียม/ทังสเตนคาร์ไบด์/เซรามิก/คาร์บอนไฟเบอร์)
