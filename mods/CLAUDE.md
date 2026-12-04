@@ -845,6 +845,37 @@
   the next applyDamage (TWA_GemTouched.Weight); a Diamond's ConditionMax
   drops by 50 with the condition capped to it. Socket window preview has a
   Targets per swing row. Mock test: scratchpad test_gem184.py.
+- TWA 1.8.5 (owner 2026-12-04: "Peridot as a CHANCE to multi-hit, Pure 100%;
+  one gem a chance to set on fire (Opal, Pure 100%); one a chance to strike
+  twice (Alexandrite, Pure 5%)") -- replaces 1.8.4's flat Peridot (never
+  released): G.GEMS Peridot = MultiHit 1.0, Opal = Ignite 1.0, Alexandrite =
+  DoubleHit 0.05, all "special" (a fifth per state). Their old stats
+  (EnduranceMod, Tree/DoorDamage) go back to base via TWA_GemTouched.
+  G.CHANCES / G.chanceText ("<label> 60%", percent added in Lua); the
+  floor rounding and the socket window's targets row are gone (MaxHitCount
+  stays in G.FIELDS only so G.baseOf reads its base). New
+  shared/HARMONIE_TWA_GemProcs.lua, built on the game's B42 classes (owner's
+  upload, read with javap): the ATTACKER's machine picks the targets
+  (CombatManager.attackCollisionCheck: OnWeaponSwingHitPoint, then
+  calculateHitInfoList takes getMaxHitCount() -- 1 for melee unless sandbox
+  MultiHitZombies); the server only re-rolls each target's hit chance
+  (PlayerHit.rollHits), works out the damage with ITS weapon (by id from the
+  inventory) and every machine runs zombie:Hit (OnHitZombie inside, before
+  the damage). Peridot: WeaponDebug's OnWeaponSwingHitPoint handler calls
+  TWAGemProcs.onSwing after reapply -> MaxHitCount = base + 1 on a
+  successful roll, else base (logged once when MultiHitZombies is off).
+  Opal / Alexandrite: decided on the server / SP at OnHitZombie with the
+  server's weapon; the hit's damage measured next tick (waits up to 5
+  ticks); double = zombie:applyDamage(same, max 50) + setAttackedBy; fire =
+  SetOnFire (skipped when dead or already burning); then
+  sendServerCommand("HARMONIE_TWA_Proc", "proc", {id, x, y, d, fire, by})
+  to players within 80 tiles, and each client does the same to its copy
+  (a client never decides). Fire facts: fireKillRate 0.0038 / 20 per frame
+  (~0.006 health a second, dead in ~3-4 real minutes); a burning zombie
+  lights its square only with sandbox FireSpread on (SpreadFire /
+  SpreadFireMP, ~6 in 3000 a frame). Guide sentence (Modify_Body) says all
+  three. Mock tests: scratchpad test_gem184.py (table, texts, old weapons),
+  test_gemprocs184.py (swing rolls, SP / server / client paths, caps).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
