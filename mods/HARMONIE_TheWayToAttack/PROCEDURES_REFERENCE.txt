@@ -181,6 +181,8 @@ A new procedure's time should be computed this same way, not picked freely.
   - StringSinew (material changed, same as ReinforcedBind above)
       consumes=FishingLine/AnimalSinew x1, skill=Tailoring:1, time=20ms, sound=CraftFixWeapon
   - WeaveWire (icon=WireBundle -- Base.WireStack's real icon, not its own type name)
+  - FoldDamascus (1.8.1; hammer + tongs, 3 charcoal/coke + 1 Half Steel Bar,
+    Blacksmith 3, forge by the recipe's tier, minigame Strike "forge")
       tool=Base.Pliers, consumes=Wire x1, skill=Blacksmith:2, time=30ms, sound=CraftFixWeapon
 
 -- Wear Resistance (ลดการสึกหรอ) (4) --
@@ -257,7 +259,10 @@ E) Structure -- HIGHEST TIER ONLY by KnockdownMod (changed round 6, was
 
 F) Toughness -- HIGHEST TIER ONLY by ConditionMax (changed 2026-09-28, was
    cumulative -- "ไม่อยากให้ต้องทำทั้ง พันผ้า พันหนัง ร้อยด้าย ถักลวดพร้อมกัน"):
-     ConditionMax > 20  -> WeaveWire
+     ConditionMax > 25  -> FoldDamascus (1.8.1, owner: every weapon with
+                           "Damascus" in its name is above 25, every other
+                           weapon at or below it)
+     else > 20          -> WeaveWire
      else > 15          -> StringSinew
      else > 10          -> WrapLeather
      else > 5           -> WrapCloth

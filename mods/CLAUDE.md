@@ -759,18 +759,51 @@
     its plain weapon (the old "fold"); procedures from the rules engine
     (gen_new_weapons.procedures) -- SurfaceCoating / AnnealMetal are used for
     the first time (Rok wear chance up to 90, Damascus knife crit 60).
-  * Features (`shared/HARMONIE_TWA_Ragnarok.lua`, TWARok): DamascusEdge 0.5
-    (client `HARMONIE_TWA_RagnarokEdge.lua` gives back half of each
-    sharpness loss of the weapon in hand, OnPlayerUpdate); Damascus condition
-    loss is the scripts' doubled ConditionLowerChanceOneIn; weld repair
-    amount (Welding 3 / 5, +3 per level, steel stock x1.5) in
-    TWARok.WeldRepairAmount / OnWeldRepair. Tags kept: Breaker = sledgehammer
-    + choptree, Smithing Hammer = smithing / ball-peen hammer, Halligan =
-    crowbar + removebarricade, Spear = fishing spear, knives / Kukri = sharp
-    knife, axes chop trees.
+  * Features: 1.8.0 had TWARok (Damascus edge + weld repair recipes); 1.8.1
+    moved both to gems (below) and removed them from the Rok weapons. Tags
+    kept: Breaker = sledgehammer + choptree, Smithing Hammer = smithing /
+    ball-peen hammer, Halligan = crowbar + removebarricade, Spear = fishing
+    spear, knives / Kukri = sharp knife, axes chop trees.
   * S.baseOk (all recipes): a weapon with gems in its sockets is never a base
     (Start uses the base up and the gems would be lost) -- take them out
-    first. Mock test: scratchpad test_rok180.py.
+    first (1.8.1: written with a pairs loop -- 1.8.0 used next(), which
+    Kahlua lacks; see Known traps). Mock test: scratchpad test_rok180.py.
+- TWA 1.8.1 (owner 2026-12-04, on top of 1.8.0 before it shipped):
+  * FoldDamascus (พับเหล็กดามัสกัส): the top Toughness step, ConditionMax >
+    25 (owner picked > 25). A weapon with "Damascus" in its name is ALWAYS
+    above, every other weapon at or below: Felling Axe 27 -> 25, Double Bit
+    Axe 32 -> 25, Damascus Hunting Bowie 18 -> 30, the 11 Damascus Rok
+    weapons 13..18 -> 26..30 (gen_new_weapons.fold_cond / FOLD_LINE). Step:
+    hammer + tongs, 3 charcoal / coke + 1 Half Steel Bar, Blacksmith 3, forge
+    by recipe tier, minigame Strike "forge". gen_new_weapons.py is STALE for
+    damage (1.2.4 hand-rescale) -- never rerun it; its three weapons were
+    edited by hand.
+  * GEMS (owner's table): G.GEMS { short = { {key, PURE value, mode} } },
+    G.STEP Raw 0 / Refined .2 / Cut .4 / Fine .6 / Radiant .8 / Pure 1.
+    Ruby min+max +10 % of max dmg, Spinel min +15 % of max, Zircon max +15 %
+    of max, Sapphire crit +10, Garnet crit dmg +20 %, Emerald range +10 %,
+    Aquamarine push +30 %, Tourmaline knockdown +30 % (0 on weapons without
+    knockdown), Amethyst wear 1:N +50 %, Opal endurance -25 %, Peridot weight
+    -25 %, Alexandrite tree + door +50 %, Tanzanite speed +5 %, Jade Edge 50
+    (special), Topaz Weld 100 (special), Diamond max condition +100 % (was a
+    flat +100). Percent = of the weapon's BASE (G.baseOf: override > script
+    getter > RecipeData.Stats > md.TWA_GemBase captured from the item the
+    first time, minus TWAPartSystem's getter bonus). applyDamage sets only
+    fields a gem touches / touched (md.TWA_GemTouched; damage + condition
+    always), ints rounded, min dmg never above max; gemSocketSync carries
+    TWA_GemBase / TWA_GemTouched. Tier ignores gems: tierDamage = base damage,
+    G.tierSpeed takes Tanzanite off (TierTooltip, socket page).
+    G.describeGem (any weapon, in percent) vs G.describe(G.ability(type,
+    state, weapon)) (amounts on that weapon); socket page previews speed /
+    weight / range / crit / wear / knockdown / push too.
+  * Jade: client `HARMONIE_TWA_GemEdge.lua` gives back Edge x each sharpness
+    loss of the weapon in hand (cached 1 s). Topaz: right-click "Weld repair
+    (Topaz)" (`client/HARMONIE_TWA_GemWeldMenu.lua`, greyed with the reason)
+    -> TWA_GemWeldAction -> TWAGemWeld.doRepair in complete(): Welding 3,
+    welding mask, N blowtorch uses + N metal (N 1/2/3 by weight <=1.2/<=1.8),
+    steel first; the original amount x the Topaz step. TWAProcedures exports
+    ConsumeUses / RemoveOne for it. Rok repair recipes, Recipes.json and
+    TWARok files removed. Mock test: scratchpad test_gem181.py.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,

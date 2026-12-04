@@ -5,6 +5,7 @@ module HARMONIE_TheWayToAttack
     imports { Base }
 
     /* from Ragnarok Weapons RokKnife */
+        /* TWA 1.8.1: ConditionMax 13 -> 26 (above the FoldDamascus line) */
     item TWA_RokKnifeDamascus
     {
         DisplayName = Damascus Rok Knife,
@@ -16,7 +17,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:smallblade,
         ConditionLowerChanceOneIn = 40,
-        ConditionMax = 13,
+        ConditionMax = 26,
         CritDmgMultiplier = 3.5,
         CriticalChance = 60,
         DamageCategory = Slash,
@@ -111,6 +112,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokBowie */
+        /* TWA 1.8.1: ConditionMax 14 -> 27 (above the FoldDamascus line) */
     item TWA_RokBowieDamascus
     {
         DisplayName = Damascus Rok Bowie,
@@ -122,7 +124,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:smallblade,
         ConditionLowerChanceOneIn = 44,
-        ConditionMax = 14,
+        ConditionMax = 27,
         CritDmgMultiplier = 4.0,
         CriticalChance = 50,
         DamageCategory = Slash,
@@ -259,6 +261,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokHatchetDamascus */
+        /* TWA 1.8.1: ConditionMax 13 -> 26 (above the FoldDamascus line) */
     item TWA_RokHatchetDamascus
     {
         DisplayName = Damascus Rok Hatchet,
@@ -270,7 +273,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:axe,
         ConditionLowerChanceOneIn = 44,
-        ConditionMax = 13,
+        ConditionMax = 26,
         CritDmgMultiplier = 5.0,
         CriticalChance = 25,
         DamageCategory = Slash,
@@ -359,6 +362,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokFrostAxeDamascus */
+        /* TWA 1.8.1: ConditionMax 14 -> 27 (above the FoldDamascus line) */
     item TWA_RokFrostAxeDamascus
     {
         DisplayName = Damascus Rok Frost Axe,
@@ -370,7 +374,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:axe,
         ConditionLowerChanceOneIn = 50,
-        ConditionMax = 14,
+        ConditionMax = 27,
         CritDmgMultiplier = 6.0,
         CriticalChance = 30,
         DamageCategory = Slash,
@@ -462,6 +466,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokWarAxeDamascus */
+        /* TWA 1.8.1: ConditionMax 18 -> 30 (above the FoldDamascus line) */
     item TWA_RokWarAxeDamascus
     {
         DisplayName = Damascus Rok War Axe,
@@ -473,7 +478,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:axe,
         ConditionLowerChanceOneIn = 90,
-        ConditionMax = 18,
+        ConditionMax = 30,
         CritDmgMultiplier = 8.0,
         CriticalChance = 40,
         DamageCategory = Slash,
@@ -768,6 +773,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokSpearDamascus */
+        /* TWA 1.8.1: ConditionMax 14 -> 27 (above the FoldDamascus line) */
     item TWA_RokSpearDamascus
     {
         DisplayName = Damascus Rok Spear,
@@ -779,7 +785,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:spear,
         ConditionLowerChanceOneIn = 36,
-        ConditionMax = 14,
+        ConditionMax = 27,
         CritDmgMultiplier = 5.0,
         CriticalChance = 30,
         DamageCategory = Slash,
@@ -870,6 +876,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokPoleaxeDamascus */
+        /* TWA 1.8.1: ConditionMax 15 -> 28 (above the FoldDamascus line) */
     item TWA_RokPoleaxeDamascus
     {
         DisplayName = Damascus Rok Poleaxe,
@@ -881,7 +888,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:spear,
         ConditionLowerChanceOneIn = 40,
-        ConditionMax = 15,
+        ConditionMax = 28,
         CritDmgMultiplier = 5.5,
         CriticalChance = 30,
         DamageCategory = Slash,
@@ -971,6 +978,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokSwordDamascus */
+        /* TWA 1.8.1: ConditionMax 15 -> 28 (above the FoldDamascus line) */
     item TWA_RokSwordDamascus
     {
         DisplayName = Damascus Rok Sword,
@@ -982,7 +990,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:longblade,
         ConditionLowerChanceOneIn = 50,
-        ConditionMax = 15,
+        ConditionMax = 28,
         CritDmgMultiplier = 5.0,
         CriticalChance = 30,
         DamageCategory = Slash,
@@ -1072,6 +1080,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokLongswordDamascus */
+        /* TWA 1.8.1: ConditionMax 16 -> 28 (above the FoldDamascus line) */
     item TWA_RokLongswordDamascus
     {
         DisplayName = Damascus Rok Longsword,
@@ -1083,7 +1092,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:longblade,
         ConditionLowerChanceOneIn = 50,
-        ConditionMax = 16,
+        ConditionMax = 28,
         CritDmgMultiplier = 6.0,
         CriticalChance = 30,
         DamageCategory = Slash,
@@ -1123,6 +1132,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokKatana */
+        /* TWA 1.8.1: ConditionMax 13 -> 26 (above the FoldDamascus line) */
         /* TWA: was 8.80-8.80; owner 2026-12-04 Legendary cap */
     item TWA_RokKatanaDamascus
     {
@@ -1135,7 +1145,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:longblade,
         ConditionLowerChanceOneIn = 40,
-        ConditionMax = 13,
+        ConditionMax = 26,
         CritDmgMultiplier = 6.0,
         CriticalChance = 45,
         DamageCategory = Slash,
@@ -1276,6 +1286,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokKukriDamascus */
+        /* TWA 1.8.1: ConditionMax 15 -> 28 (above the FoldDamascus line) */
     item TWA_RokKukriDamascus
     {
         DisplayName = Damascus Rok Kukri,
@@ -1287,7 +1298,7 @@ module HARMONIE_TheWayToAttack
         BaseSpeed = 1.2,
         Categories = base:longblade,
         ConditionLowerChanceOneIn = 56,
-        ConditionMax = 15,
+        ConditionMax = 28,
         CritDmgMultiplier = 5.0,
         CriticalChance = 30,
         DamageCategory = Slash,

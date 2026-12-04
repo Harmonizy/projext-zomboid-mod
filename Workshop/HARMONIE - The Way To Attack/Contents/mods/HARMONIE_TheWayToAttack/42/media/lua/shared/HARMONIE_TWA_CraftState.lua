@@ -206,7 +206,8 @@ function S.baseOk(recipe, item)
     -- Damascus recipe. Take the gems out first.
     if item:hasModData() then
         local gems = item:getModData().TWA_Gems
-        if type(gems) == "table" and next(gems) ~= nil then return false end
+        -- (Kahlua has no next(): a loop)
+        if type(gems) == "table" then for _ in pairs(gems) do return false end end
     end
     return true
 end

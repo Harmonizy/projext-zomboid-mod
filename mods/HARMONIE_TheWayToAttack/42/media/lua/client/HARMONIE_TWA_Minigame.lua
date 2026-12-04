@@ -138,6 +138,7 @@ TWAMinigame.GAME_FOR = {
     WrapLeather            = { "TWAWrapGame", "leather" },
     StringSinew            = { "TWASutureGame" },
     WeaveWire              = { "TWAWrapGame", "wire" },
+    FoldDamascus           = { "TWAStrikeGame", "forge" },   -- 1.8.1
     -- Wear resistance
     CoatMud                = { "TWACoatGame", "mud" },
     FireTreat              = { "TWACoatGame", "fire" },

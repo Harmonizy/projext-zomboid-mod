@@ -13,15 +13,17 @@ What it writes (rerunning replaces all of it):
   * scripts/TWA_models_Rok.txt (module Base, models TWA_Rok_*),
     scripts/TWA_sounds_Rok.txt (module Base, sounds TWARok*, the game's own
     FMOD events), scripts/TWA_weapons_Rok.txt (module HARMONIE_TheWayToAttack,
-    items TWA_Rok*), scripts/TWA_repair_Rok.txt (the weld repair recipes --
-    repair only, they make nothing);
+    items TWA_Rok*);
   * RecipeData: 27 recipes + Stats between the "Ragnarok weapons" markers.
     A plain weapon starts from a Material Lump; a Damascus weapon starts from
     its plain weapon (the original "fold Damascus" step). base2 = the tier's
     Material Bar. Procedures by the rules engine (gen_new_weapons.procedures).
-  * Translate EN/TH Tooltip.json, Recipes.json (the repair recipes) and TH
-    ItemName.json (EN names are the scripts' DisplayName, like every TWA item).
+  * Translate EN/TH Tooltip.json and TH ItemName.json (EN names are the scripts' DisplayName, like every TWA item).
 
+1.8.1 (owner): the Damascus edge and the weld repair are GEM abilities now
+(Jade / Topaz, HARMONIE_TWA_GemSocket.lua) -- the Rok weapons carry no
+scripted feature; every Damascus weapon's ConditionMax is above the
+FoldDamascus line (gen_new_weapons.fold_cond: 13..18 -> 26..30).
 Stats are the original mod's, except the two katanas (owner: "Legendary
 cap"): 8 / 8.8 damage x speed 1.2 = DPS 9.6 / 10.56 (above the vanilla
 Katana) -> 4.67 / 5.0 = DPS 5.6 / 6.0, the top of Legendary.
@@ -74,8 +76,8 @@ for k in list(NAMES):
         en, th = NAMES[k]
         NAMES[k + "Damascus"] = ("Damascus " + en, th + "ดามัสกัส")
 
-DAMASCUS_TH = " เหล็กดามัสกัสพับซ้อน: คมกว่ารุ่นธรรมดา และรักษาความคมกับสภาพได้นานราวสองเท่า"
-DAMASCUS_EN = " Folded Damascus steel: sharper than the regular version, and it holds its edge and condition about twice as long."
+DAMASCUS_TH = " เหล็กดามัสกัสพับซ้อน: คมกว่าและทนทานกว่ารุ่นธรรมดามาก"
+DAMASCUS_EN = " Folded Damascus steel: sharper and far tougher than the regular version."
 # our key (plain) -> (English tooltip, Thai tooltip)
 TIPS = {
     "RokKnife": ("A forged steel hunting knife with a gut hook. Butchers, skins and counts as a sharp knife.",
@@ -107,20 +109,6 @@ TIPS = {
     "RokHalligan": ("A forcible-entry bar with a fork, adze and pick. Works as a crowbar: pries doors and windows and pulls barricades.",
                     "ชะแลงเจาะทางเข้า มีง่าม ใบสกัด และปลายแหลม ใช้แทนชะแลง: งัดประตูหน้าต่างและรื้อสิ่งกีดขวางได้"),
 }
-REPAIR_TIP = {
-    "en": "Restores 25 percent of max condition at Welding 3, plus 3 percent per level above that (up to 40 percent). Each earlier repair lowers the amount by 10 percent. Steel pieces and quarter steel rods repair 50 percent more than scrap metal, and each earlier repair lowers the amount by only 5 percent.",
-    "th": "คืนสภาพ 25 เปอร์เซ็นต์ของสภาพสูงสุดที่การเชื่อมโลหะ 3 บวก 3 เปอร์เซ็นต์ต่อเลเวลที่เกิน (สูงสุด 40 เปอร์เซ็นต์) ซ่อมครั้งก่อน ๆ แต่ละครั้งลดลง 10 เปอร์เซ็นต์ ชิ้นเหล็กกล้าและแท่งเหล็กกล้าสั้นซ่อมได้มากกว่าเศษโลหะ 50 เปอร์เซ็นต์ และซ่อมครั้งก่อน ๆ ลดลงเพียง 5 เปอร์เซ็นต์",
-}
-REPAIR_TIP_D = {
-    "en": REPAIR_TIP["en"].replace("25 percent", "20 percent").replace("Welding 3", "Welding 5").replace("40 percent", "35 percent"),
-    "th": REPAIR_TIP["th"].replace("25 เปอร์เซ็นต์", "20 เปอร์เซ็นต์").replace("การเชื่อมโลหะ 3", "การเชื่อมโลหะ 5").replace("สูงสุด 40", "สูงสุด 35"),
-}
-REPAIR_NAMES = {
-    "Small": ("Weld Repair Rok Weapon (Small)", "เชื่อมซ่อมอาวุธร็อก (เล็ก)"),
-    "Medium": ("Weld Repair Rok Weapon (Medium)", "เชื่อมซ่อมอาวุธร็อก (กลาง)"),
-    "Large": ("Weld Repair Rok Weapon (Large)", "เชื่อมซ่อมอาวุธร็อก (ใหญ่)"),
-}
-
 KATANA = {"RokKatana": 4.67, "RokKatanaDamascus": 5.0}
 CAT = {"base:smallblade": "SmallBlade", "base:longblade": "LongBlade", "base:axe": "Axe", "base:blunt": "Blunt",
        "base:smallblunt": "SmallBlunt", "base:spear": "Spear"}
@@ -228,8 +216,13 @@ def main(src):
         plain = key.replace("Damascus", "")
         body = set_field(body, "Tooltip", "Tooltip_TWA_" + key)
         note = ""
+        if key.endswith("Damascus"):
+            # 1.8.1: every Damascus weapon is above the FoldDamascus line
+            c0 = int(field(body, "ConditionMax"))
+            body = set_field(body, "ConditionMax", G.fold_cond(c0, True))
+            note += "        /* TWA 1.8.1: ConditionMax %d -> %s (above the FoldDamascus line) */\n" % (c0, field(body, "ConditionMax"))
         if key in KATANA:
-            note = "        /* TWA: was %s-%s; owner 2026-12-04 Legendary cap */\n" % (field(body, "MinDamage"), field(body, "MaxDamage"))
+            note += "        /* TWA: was %s-%s; owner 2026-12-04 Legendary cap */\n" % (field(body, "MinDamage"), field(body, "MaxDamage"))
             body = set_field(body, "MinDamage", G.fmt(KATANA[key]))
             body = set_field(body, "MaxDamage", G.fmt(KATANA[key]))
         body = "\n        DisplayName = %s,%s" % (NAMES[key][0], body)
@@ -245,25 +238,17 @@ def main(src):
             sub=field(body, "SubCategory") or "Swinging", cat=CAT[field(body, "Categories")], icon=new_icons[0],
             plain=plain)
 
-    # ---- weld repair recipes (repair only) ----------------------------------
-    rout = []
-    for name, body in parse_blocks(recipes_txt, "craftRecipe"):
-        if not name.startswith("WeldRepair"):
-            continue  # Forge / Fold recipes: TWA crafting only
-        def ren(m):
-            return "[" + ";".join("%s.TWA_%s" % (MOD, KEYS[x.split(".")[1]]) for x in m.group(1).split(";")) + "]"
-        body = re.sub(r'\[((?:RagnarokWeapons\.\w+;?)+)\]', ren, body)
-        body = body.replace("RagnarokWeapons.OnWeldRepair", "TWARok.OnWeldRepair")
-        body = body.replace("Tooltip_RagnarokWeapons_WeldRepair", "Tooltip_TWA_RokWeldRepair")
-        assert "RagnarokWeapons" not in body, name
-        rout.append("    craftRecipe TWA_%s\n    {%s}\n" % (name, body))
+    # 1.8.1 (owner): weld repair is a gem's ability now (Topaz,
+    # HARMONIE_TWA_GemWeld.lua) -- no repair recipes for the Rok weapons.
+    old_repair = os.path.join(MEDIA, "scripts", "TWA_repair_Rok.txt")
+    if os.path.exists(old_repair):
+        os.remove(old_repair)
 
     head = "/* GENERATED by mods/HARMONIE_TheWayToAttack/tools/gen_ragnarok.py from \"Ragnarok Weapons\"\n   (Workshop 3845934624, by Fen, reused with permission). Do not hand-edit; rerun the tool. */\n"
     W = lambda f, s: open(os.path.join(MEDIA, "scripts", f), "w", encoding="utf-8").write(s)
     W("TWA_models_Rok.txt", head + "module Base\n{\n" + "\n".join(mout) + "}\n")
     W("TWA_sounds_Rok.txt", head + "module Base\n{\n" + "\n".join(sout) + "}\n")
     W("TWA_weapons_Rok.txt", head + "module %s\n{\n    imports { Base }\n\n%s}\n" % (MOD, "\n".join(iout)))
-    W("TWA_repair_Rok.txt", head + "module %s\n{\n    imports { Base }\n\n%s}\n" % (MOD, "\n".join(rout)))
 
     # ---- RecipeData ----------------------------------------------------------
     order = list(rows)
@@ -296,14 +281,10 @@ def main(src):
         for k in order:
             base_tip = TIPS[rows[k]["plain"]][i]
             tips["Tooltip_TWA_" + k] = base_tip + ((DAMASCUS_EN if i == 0 else DAMASCUS_TH) if k.endswith("Damascus") else "")
-        tips["Tooltip_TWA_RokWeldRepair"] = REPAIR_TIP[lang.lower()]
-        tips["Tooltip_TWA_RokWeldRepairDamascus"] = REPAIR_TIP_D[lang.lower()]
-        rec = {}
-        for size, nm in REPAIR_NAMES.items():
-            rec["TWA_WeldRepairRok" + size] = nm[i]
-            rec["TWA_WeldRepairRok" + size + "Damascus"] = nm[i] + (" Damascus" if i == 0 else " ดามัสกัส")
-        for fname, data in (("Tooltip.json", tips), ("Recipes.json", rec)):
-            open(os.path.join(tr, lang, fname), "w", encoding="utf-8").write(json.dumps(data, ensure_ascii=False, indent=4) + "\n")
+        open(os.path.join(tr, lang, "Tooltip.json"), "w", encoding="utf-8").write(json.dumps(tips, ensure_ascii=False, indent=4) + "\n")
+        old_rec = os.path.join(tr, lang, "Recipes.json")
+        if os.path.exists(old_rec):
+            os.remove(old_rec)
     tp = os.path.join(tr, "TH", "ItemName.json")
     t = open(tp, encoding="utf-8").read()
     have = json.loads(t)
@@ -324,7 +305,7 @@ def main(src):
         r = rows[k]
         print("%-22s %-10s %5s-%-5s x%-4s DPS %-6s tier %d  %s" % (k, r["cat"], G.fmt(r["min"]), G.fmt(r["max"]), G.fmt(r["speed"]),
                                                                "%.2f" % r["dps"], r["tier"], ",".join(G.procedures(r["sub"], r["crit"], r["range"], r["push"], r["knock"], r["cond"], r["lower"]))))
-    print("models %d, sounds %d, items %d, repair recipes %d" % (len(mout), len(sout), len(iout), len(rout)))
+    print("models %d, sounds %d, items %d" % (len(mout), len(sout), len(iout)))
 
 
 if __name__ == "__main__":

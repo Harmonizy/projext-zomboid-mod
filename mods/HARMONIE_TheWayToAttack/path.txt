@@ -306,11 +306,13 @@ weapons/1handed/ (105 ไฟล์) / weapons/2handed/ (92 ไฟล์) / World
   (Fen, Workshop 3845934624, เจ้าของได้รับอนุญาต) เข้า TWA: models_X/weapons/TWA_Rok/,
   textures/weapons/TWA_Rok/ (สกินโมเดล), textures/Item_TWA_Rok*.png (ไอคอน),
   scripts/TWA_models_Rok.txt / TWA_sounds_Rok.txt / TWA_weapons_Rok.txt (27 อาวุธ) /
-  TWA_repair_Rok.txt (สูตรเชื่อมซ่อม -- ซ่อมอย่างเดียว ไม่สร้างของ), สูตร + Stats ใน
-  RecipeData (marker "Ragnarok weapons"), Translate EN/TH Tooltip.json + Recipes.json
-  และชื่อไทย -- รันใหม่ทับได้ทั้งหมด. ลูกเล่น: lua/shared/HARMONIE_TWA_Ragnarok.lua
-  (TWARok: รายชื่อดามัสกัส + สูตรเชื่อมซ่อม) และ lua/client/HARMONIE_TWA_RagnarokEdge.lua
-  (ดามัสกัสเสียคมครึ่งเดียว)
+  สูตร + Stats ใน RecipeData (marker "Ragnarok weapons"), Translate EN/TH Tooltip.json
+  และชื่อไทย -- รันใหม่ทับได้ทั้งหมด.
+(1.8.1) ลูกเล่นดามัสกัส/เชื่อมซ่อมย้ายไปเป็นความสามารถอัญมณี: ตาราง G.GEMS ใน
+  lua/shared/HARMONIE_TWA_GemSocket.lua, หยก = lua/client/HARMONIE_TWA_GemEdge.lua,
+  โทแพซ = lua/shared/HARMONIE_TWA_GemWeld.lua + shared/TimedActions/TWA_GemWeldAction.lua
+  + lua/client/HARMONIE_TWA_GemWeldMenu.lua (คลิกขวา เชื่อมซ่อม). กรรมวิธี FoldDamascus
+  (ConditionMax > 25) ใน HARMONIE_TWA_Procedures.lua
 (รอบ 23) tools/gen_weapon_icons.py -- วาดไอคอนอาวุธใหม่ (มีด ค้อน กระบอง หอก ขวาน
   ค้อนปอนด์ ไม้เบสบอลเหล็ก) เอง อ่านรายการจาก gen_new_weapons.py
 (รอบ 24) gen_weapon_icons.py มีแบบ "tech" (ไทเทเนียม/ทังสเตนคาร์ไบด์/เซรามิก/คาร์บอนไฟเบอร์)

@@ -1,9 +1,9 @@
 name=HARMONIE - The Way To Attack
 id=HARMONIE_TheWayToAttack
-description=(WIP) New melee weapon-crafting mod. 137 HARMONIE weapons + every vanilla melee weapon with a real Weaponry-category recipe, craftable through a custom procedural crafting UI: pick a recipe, perform its required procedures (each a real timed action with sound/XP, from a shared flexible-tool/flexible-material library) from a shared library, finish to produce the item. Also a separate weapon modification UI (Grip/Head/Tactical/Weight upgrade slots, works on any melee weapon). Also 27 Ragnarok weapons (models, icons and Damascus / weld-repair features from "Ragnarok Weapons" by Fen, used with permission), made only through TWA crafting. Full EN/TH translations included. Requires "NeatUI Framework" (Workshop ID 3508537032) -- please subscribe to it too.
+description=(WIP) New melee weapon-crafting mod. 137 HARMONIE weapons + every vanilla melee weapon with a real Weaponry-category recipe, craftable through a custom procedural crafting UI: pick a recipe, perform its required procedures (each a real timed action with sound/XP, from a shared flexible-tool/flexible-material library) from a shared library, finish to produce the item. Also a separate weapon modification UI (Grip/Head/Tactical/Weight upgrade slots, works on any melee weapon). Also 27 Ragnarok weapons (models and icons from "Ragnarok Weapons" by Fen, used with permission), made only through TWA crafting; their Damascus edge and weld repair live on as gem abilities (Jade, Topaz). Full EN/TH translations included. Requires "NeatUI Framework" (Workshop ID 3508537032) -- please subscribe to it too.
 poster=poster.png
 icon=icon.png
 author=HARMONIE
-modversion=1.8.0
+modversion=1.8.1
 versionMin=42.0.0
 require=NeatUI_Framework
