@@ -149,6 +149,8 @@ def main(dogs, cats):
               "module Base", "{"]
     done = set()
     for p in PETS:
+        if p["src"] not in srcs:
+            continue  # Horse Mod's horses: nothing of it is copied
         sm = srcs[p["src"]]
         if sm:
             if p["model"] not in done:

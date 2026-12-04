@@ -199,7 +199,16 @@ LWS.CAT_GROOM_VARS = { "lwsSitGroom", "lwsSitGroom2" }
 LWS.PET_VOICE = {
     dog = { speak = "LWSPetBark", hungry = "LWSPetWhine", eat = "LWSPetEat", happy = "LWSPetHappy", scared = "LWSPetWhine" },
     cat = { speak = "LWSPetMeow", hungry = "LWSPetMeow", eat = "LWSPetPurr", happy = "LWSPetPurr", scared = "LWSPetHiss" },
+    -- 1.3.0: Horse Mod's own sounds (they exist only with Horse Mod)
+    horse = { speak = "HorseIdleSnort", hungry = "HorseStressed", eat = "HorseEatingGrass", happy = "HorseMountSnort", scared = "HorseStressed" },
+    foal = { speak = "HorseIdleSnort", hungry = "HorseStressed", eat = "HorseEatingGrass", happy = "HorseIdleSnort", scared = "HorseStressed" },
 }
+-- 1.3.0 (owner 2026-12-04): horse pets are REAL Horse Mod animals (its types,
+-- so it does the riding); "and real horses must not spawn on the server" -- so
+-- every horse in the world counts as a pet here: the sweep deletes any that is
+-- not an out pet, the menus / protection treat them as pets.
+LWS.HORSE_TYPES = { stallion = true, mare = true, filly = true }
+function LWS.isHorseKind(kind) return kind == "horse" or kind == "foal" end
 function LWS.petKind(pieceId)
     local c = LWS.PIECE[tostring(pieceId)]
     return c and c.pet and c.pet.kind or "dog"
@@ -235,7 +244,14 @@ end
 function LWS.isPetAnimal(animal)
     if not LWS.isAnimal(animal) then return false end
     local ok, t = pcall(function() return animal:getAnimalType() end)
-    return ok and t ~= nil and tostring(t):sub(1, 7) == "lwspet_"
+    if not ok or t == nil then return false end
+    t = tostring(t)
+    return t:sub(1, 7) == "lwspet_" or LWS.HORSE_TYPES[t] == true
+end
+function LWS.isHorseAnimal(animal)
+    if not LWS.isAnimal(animal) then return false end
+    local ok, t = pcall(function() return animal:getAnimalType() end)
+    return ok and t ~= nil and LWS.HORSE_TYPES[tostring(t)] == true
 end
 -- the variables every copy of a pet needs (server, single player and each client)
 function LWS.petBaseVars(animal)

@@ -1,0 +1,181 @@
+--[[
+    HARMONIE - Life With Style : horse pets (server; single player too)
+
+    LWS 1.3.0 (owner 2026-12-04): rideable horses as pets -- 16 coats, and the
+    foals as their own kind (not rideable) -- made as an ADD-ON of "Horse Mod"
+    (Workshop 3661336777, by the Horse Team). Its licence allows add-ons that
+    need the unmodified mod and ship none of its files, so a horse pet is a REAL
+    Horse Mod animal (stallion = rideable adult, filly = foal) and Horse Mod does
+    the riding, the gear and the animations. Nothing of Horse Mod is copied;
+    its modules are read at run time, only when it is there.
+
+    Here (LWS_Pets.lua calls these):
+      * H.available()      Horse Mod's animal types are defined
+      * H.ridden(animal)   someone is riding it (Horse Mod's Mounts)
+      * H.packGear(...)    before a horse pet goes away: its gear (saddle,
+                           reins...) is remembered on the pet (o.pets[uid].gear)
+                           and comes back on it next time (H.applyGear); a
+                           saddlebag (a container) goes back to the owner WITH
+                           what is in it -- when the owner is not online it
+                           stays where the horse stood (Horse Mod keeps the
+                           bag's contents in a world item there; logged)
+      * "real horses must not spawn on the server" (owner): Horse Mod's ranch
+        zones are emptied before they are made, and every horse that is not an
+        out pet is deleted by LWS's sweep (LWS.isPetAnimal counts every horse).
+]]--
+
+require "HARMONIELifeWithStyle/LWS_Core"
+
+LWS.Horses = LWS.Horses or {}
+local H = LWS.Horses
+local log = function(...) LWS.log("Horses", ...) end
+
+H.MOD_ID = "Horse"   -- Horse Mod's mod.info id
+
+-- is Horse Mod switched on (its id, with or without the B42 "\" in front)?
+function H.modOn()
+    local ok, list = pcall(getActivatedMods)
+    if not ok or not list then return false end
+    for i = 0, list:size() - 1 do
+        local id = tostring(list:get(i)):gsub("^\\", "")
+        if id == H.MOD_ID then return true end
+    end
+    return false
+end
+
+-- its animal types are defined (OnGameBoot)
+function H.available()
+    return AnimalDefinitions ~= nil and AnimalDefinitions.animals ~= nil
+        and AnimalDefinitions.animals["stallion"] ~= nil and AnimalDefinitions.animals["filly"] ~= nil
+end
+
+local mods = {}
+local function hm(name)
+    if mods[name] == nil then
+        mods[name] = false
+        if H.modOn() then
+            local ok, m = pcall(require, name)
+            if ok and type(m) == "table" then mods[name] = m
+            else LWS.logOnce("hm:" .. name, "Horses", "Horse Mod module %s could not be read (%s)", name, tostring(m)) end
+        end
+    end
+    return mods[name] or nil
+end
+H.module = hm
+
+-- ------------------------------------------------------------- riding
+function H.ridden(animal)
+    local M = hm("HorseMod/Mounts")
+    if not M or not M.hasRider then return false end
+    local ok, r = pcall(M.hasRider, animal)
+    return ok and r == true
+end
+
+function H.rider(animal)
+    local M = hm("HorseMod/Mounts")
+    if not M or not M.getRider then return nil end
+    local ok, r = pcall(M.getRider, animal)
+    return ok and r or nil
+end
+
+-- ------------------------------------------------------------- gear
+local function slotsOf(animal)
+    local A, HMD = hm("HorseMod/attachments/Attachments"), hm("HorseMod/HorseModData")
+    if not (A and HMD and A.ATTACHMENTS_MOD_DATA) then return nil end
+    local ok, md = pcall(HMD.get, animal, A.ATTACHMENTS_MOD_DATA)
+    return ok and md and md.bySlot or nil
+end
+
+local function isMane(slot)
+    local AD = hm("HorseMod/attachments/AttachmentData")
+    return AD and AD.maneSlots and AD.maneSlots[slot] ~= nil
+end
+
+local function defOf(fullType, slot)
+    local A = hm("HorseMod/attachments/Attachments")
+    if not (A and A.getAttachmentDefinition) then return nil end
+    local ok, d = pcall(A.getAttachmentDefinition, fullType, slot)
+    return ok and d or nil
+end
+
+-- Before the animal goes: remember its gear, give the saddlebags back.
+-- -> { [slot] = fullType } (never a container, never a mane)
+function H.packGear(animal, owner, piece)
+    local bySlot = slotsOf(animal)
+    if not bySlot then return nil end
+    local gear, n = {}, 0
+    local AM = hm("HorseMod/attachments/AttachmentManager")
+    local bags = {}
+    for slot, fullType in pairs(bySlot) do
+        if fullType and not isMane(slot) then
+            local def = defOf(fullType, slot)
+            if def and def.containerBehavior then
+                bags[#bags + 1] = { slot = slot, type = fullType }
+            elseif def and not def.hidden then
+                gear[slot] = fullType
+                n = n + 1
+            end
+        end
+    end
+    for _, b in ipairs(bags) do
+        if owner and AM and AM.unequipAttachment then
+            local ok, err = pcall(AM.unequipAttachment, animal, b.slot, owner)
+            log("%s: saddlebag %s (%s) %s", tostring(piece), tostring(b.type), tostring(b.slot),
+                ok and ("given back to " .. LWS.name(owner) .. " with what was in it") or ("could NOT be given back: " .. tostring(err)))
+        else
+            log("%s: saddlebag %s left where the horse stood (%d,%d,%d) -- its owner is not online",
+                tostring(piece), tostring(b.type), math.floor(animal:getX()), math.floor(animal:getY()), math.floor(animal:getZ()))
+        end
+    end
+    if n > 0 then log("%s: gear remembered (%d piece(s))", tostring(piece), n) end
+    return gear
+end
+
+-- A new animal of the pet: its remembered gear back on.
+function H.applyGear(animal, gear, piece)
+    local AM = hm("HorseMod/attachments/AttachmentManager")
+    if not (AM and AM.setAttachedItem and gear) then return 0 end
+    local n = 0
+    for slot, fullType in pairs(gear) do
+        local item = instanceItem and instanceItem(fullType)
+        if item then
+            local ok, err = pcall(AM.setAttachedItem, animal, slot, item)
+            if ok then n = n + 1 else log("%s: gear %s could NOT go back on: %s", tostring(piece), tostring(fullType), tostring(err)) end
+        else
+            log("%s: gear %s no longer exists -- dropped from the pet", tostring(piece), tostring(fullType))
+        end
+    end
+    if n > 0 then log("%s: gear back on (%d piece(s))", tostring(piece), n) end
+    return n
+end
+
+-- ------------------------------------------------------------- no wild horses
+H.RANCH = { "horsesmall", "horsemedium", "horselarge" }
+function H.noWildSpawns(why)
+    if not H.modOn() then return end
+    local zones = 0
+    local HZ = hm("HorseMod/HorseZones")
+    if HZ and type(HZ.zones) == "table" then
+        zones = #HZ.zones
+        for i = #HZ.zones, 1, -1 do HZ.zones[i] = nil end
+    end
+    local types = 0
+    if RanchZoneDefinitions and RanchZoneDefinitions.type then
+        for _, t in ipairs(H.RANCH) do
+            local d = RanchZoneDefinitions.type[t]
+            if d then d.chance = 0; types = types + 1 end
+        end
+    end
+    LWS.logOnce("nowild:" .. tostring(why), "Horses", "real horses do not spawn (%s): %d Horse Mod zone(s) removed, %d ranch type(s) at chance 0",
+        tostring(why), zones, types)
+end
+
+if not H.registered then
+    H.registered = true
+    -- now (before Horse Mod makes its zones at OnLoadMapZones) and again later
+    pcall(H.noWildSpawns, "load")
+    if Events and Events.OnGameBoot then Events.OnGameBoot.Add(function() pcall(H.noWildSpawns, "boot") end) end
+    if Events and Events.OnInitGlobalModData then Events.OnInitGlobalModData.Add(function() pcall(H.noWildSpawns, "world") end) end
+end
+
+return H

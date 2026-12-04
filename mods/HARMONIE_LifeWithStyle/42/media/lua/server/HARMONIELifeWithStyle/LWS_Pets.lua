@@ -30,6 +30,7 @@
 ]]--
 
 require "HARMONIELifeWithStyle/LWS_Core"
+require "HARMONIELifeWithStyle/LWS_Horses"
 
 LWS.Pets = LWS.Pets or {}
 local P = LWS.Pets
@@ -139,9 +140,20 @@ local function makeAt(x, y, z, want)
     return a
 end
 
+P.toldNoMod = P.toldNoMod or {}
 function P.spawn(player, want, why)
     local sq = player:getCurrentSquare()
     if not sq then return nil end
+    -- 1.3.0: a horse needs Horse Mod (its animal types); the owner is told once per piece
+    local horse = LWS.isHorseKind(want.pet.kind)
+    if horse and not LWS.Horses.available() then
+        if P.toldNoMod[want.key] ~= want.piece then
+            P.toldNoMod[want.key] = want.piece
+            log("%s: %s can NOT come out -- Horse Mod is not running on this server", LWS.name(player), want.piece)
+            LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_PetNeedsHorseMod", arg = LWS.pieceName(want.piece), text = true })
+        end
+        return nil
+    end
     local x, y, z = sq:getX(), sq:getY(), sq:getZ()
     local a
     for _, d in ipairs({ { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 }, { 0, 0 } }) do
@@ -161,8 +173,15 @@ function P.spawn(player, want, why)
     pcall(function()
         local md = a:getModData()
         md.LWS_pet = { owner = want.key, uid = want.uid }
+        if horse then a:transmitModData() end
     end)
     local rec = { animal = a, id = idOf(a), uid = want.uid, piece = want.piece, pathAt = 0, kind = want.pet.kind or "dog" }
+    if horse then
+        rec.horse = true
+        -- its remembered gear goes back on at the first step (Horse Mod has seen it by then)
+        local d = want.o and P.data(want.o, want.uid)
+        rec.gearPending = d and d.gear or nil
+    end
     P.active[want.key] = rec
     log("%s: %s came out (%s, animal id %s)", LWS.name(player), want.piece, tostring(why), tostring(rec.id))
     return rec
@@ -175,12 +194,26 @@ local function deleteAnimal(animal)
     if id and isServer and isServer() then sendServerCommand(LWS.NET, "PetGone", { id = id }) end
 end
 
+-- -> true when it went (false: a horse someone is riding stays until they get off)
 function P.despawn(key, why)
     local rec = P.active[key]
-    if not rec then return end
+    if not rec then return true end
+    if rec.horse and valid(rec.animal) then
+        if LWS.Horses.ridden(rec.animal) then
+            LWS.logOnce("ridden:" .. tostring(key) .. ":" .. tostring(why), "Pets", "%s: %s is being ridden -- it goes (%s) once its rider gets off",
+                tostring(key), tostring(rec.piece), tostring(why))
+            rec.awayPending = why
+            return false
+        end
+        local owner = LWS.Server and LWS.Server.onlineByKey and LWS.Server.onlineByKey(key) or nil
+        local gear = LWS.Horses.packGear(rec.animal, owner, rec.piece)
+        local o = LWS.Server and LWS.Server.owner(key, false)
+        if o and gear then P.data(o, rec.uid).gear = gear end
+    end
     P.active[key] = nil
     if valid(rec.animal) then deleteAnimal(rec.animal) end
     log("%s: %s went back to the wardrobe (%s)", tostring(key), tostring(rec.piece), tostring(why))
+    return true
 end
 
 -- ------------------------------------------------------------- animation
@@ -247,6 +280,7 @@ function P.catIdleTick(rec, d)
 end
 
 function P.idleTick(rec, d)
+    if rec.horse then return end   -- 1.3.0: Horse Mod plays a horse's idles itself
     if rec.kind == "cat" then return P.catIdleTick(rec, d) end
     local t = now()
     if d.mode == "stay" then
@@ -278,7 +312,8 @@ local function setGait(rec, owner, dd)
     if run ~= rec.run then rec.run = run end
     pcall(function()
         rec.animal:setVariable("animalRunning", run)
-        rec.animal:setVariable("animalSpeed", run and LWS.PET_RUN_SPEED or LWS.PET_WALK_SPEED)
+        -- our walk / run speeds are for the raccoon-rigged dogs and cats; a horse keeps Horse Mod's
+        if not rec.horse then rec.animal:setVariable("animalSpeed", run and LWS.PET_RUN_SPEED or LWS.PET_WALK_SPEED) end
     end)
 end
 
@@ -316,7 +351,12 @@ function P.sync(player, why)
     local rec = P.active[key]
     local changed = false
     if rec and (not want or want.uid ~= rec.uid) then
-        P.despawn(key, want and "another pet" or (P.sv("PetsEnabled") and "taken off" or "pets are off in sandbox"))
+        if not P.despawn(key, want and "another pet" or (P.sv("PetsEnabled") and "taken off" or "pets are off in sandbox")) then
+            -- 1.3.0: a horse someone is riding: it goes when they get off (P.step)
+            LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_HorseDismountFirst", arg = LWS.pieceName(rec.piece), text = true })
+            P.sendState(player)
+            return
+        end
         rec, changed = nil, true
         -- the owner chose: the new pet comes now (the wait is only for a lost one)
         if P.respawnAt then P.respawnAt[key] = nil end
@@ -386,6 +426,10 @@ P.STUCK_MS = 2000          -- a follower is checked for progress this often ...
 P.STUCK_MOVE = 0.35        -- ... and is stuck when it moved less than this (tiles)
 P.STUCK_TRIES = 3          -- stuck this many checks in a row (and not close): brought over
 P.WAITING = { mode = "stay" }   -- a waiting pet idles like a staying one (sits, lies down)
+-- 1.3.0: a horse is big -- it waits farther off and follows later
+P.HORSE_REST_NEAR, P.HORSE_FOLLOW_FROM = 4, 7
+local function restNear(rec) return rec.horse and P.HORSE_REST_NEAR or P.REST_NEAR end
+local function followFrom(rec) return rec.horse and P.HORSE_FOLLOW_FROM or P.FOLLOW_FROM end
 
 function P.stop(rec)
     local a = rec.animal
@@ -411,7 +455,7 @@ function P.arrive(rec, owner, dd, why)
     rec.stuck = 0
     -- it stopped farther out than usual (stuck): it follows again only when
     -- the owner gets 2 tiles farther than that, never at once
-    rec.waitFrom = math.max(P.FOLLOW_FROM, dd + 2)
+    rec.waitFrom = math.max(followFrom(rec), dd + 2)
     rec.waitX, rec.waitY = rec.animal:getX(), rec.animal:getY()
     rec.stillSince, rec.idleAt = now(), nil
     P.stop(rec)
@@ -591,6 +635,58 @@ function P.fearTick(key, rec, owner, d, dd, far)
     return true
 end
 
+-- 1.3.0: horse pets. true = this tick is done (ridden, or it was swapped).
+--   * its remembered gear goes back on once it is out;
+--   * a foal that grew up (Horse Mod turns a filly into a mare / stallion) is
+--     made again as a foal -- the piece is a foal;
+--   * ridden: nothing of ours moves it (Horse Mod drives it); it was unblocked
+--     when the ride began. Off again: it waits by its rider, and a put-away
+--     asked meanwhile happens now.
+function P.horseTick(key, rec, owner, dd)
+    local animal = rec.animal
+    if rec.gearPending then
+        local g = rec.gearPending
+        rec.gearPending = nil
+        LWS.Horses.applyGear(animal, g, rec.piece)
+    end
+    if rec.kind == "foal" then
+        local ok, t = pcall(function() return animal:getAnimalType() end)
+        if ok and t ~= nil and tostring(t) ~= "filly" then
+            log("%s: %s grew up into a %s -- made again as a foal", LWS.name(owner), rec.piece, tostring(t))
+            if P.despawn(key, "grew up") then
+                P.respawnAt = P.respawnAt or {}
+                P.respawnAt[key] = nil
+                P.sync(owner, "foal again")
+            end
+            return true
+        end
+    end
+    if LWS.Horses.ridden(animal) then
+        if not rec.ridden then
+            rec.ridden = true
+            rec.following, rec.afraid, rec.stayX, rec.stayY, rec.returning = false, nil, nil, nil, nil
+            P.animTick(rec, true)
+            P.unblock(rec)
+            local r = LWS.Horses.rider(animal)
+            log("%s: %s is ridden by %s", LWS.name(owner), rec.piece, r and LWS.name(r) or "?")
+        end
+        return true
+    end
+    if rec.ridden then
+        rec.ridden = false
+        log("%s: %s -- its rider got off", LWS.name(owner), rec.piece)
+        if rec.awayPending then
+            local why = rec.awayPending
+            rec.awayPending = nil
+            P.sync(owner, "after the ride (" .. tostring(why) .. ")")
+            return true
+        end
+        P.arrive(rec, owner, dd, "the ride ended")
+        return true
+    end
+    return false
+end
+
 function P.step(key, rec, owner)
     local animal = rec.animal
     -- 0.7.13: the online id can change after it came out (none yet at spawn):
@@ -620,6 +716,7 @@ function P.step(key, rec, owner)
     local far = math.max(6, tonumber(P.sv("PetTeleportDistance")) or 25)
     local dd = dist(animal, owner)
     local dz = math.abs(math.floor(animal:getZ()) - math.floor(owner:getZ()))
+    if rec.horse and P.horseTick(key, rec, owner, dd) then return end
     if P.fearTick(key, rec, owner, d, dd, far) then return end
     if d.mode == "stay" then
         -- back from a scare: walking to its spot (the drift stop waits)
@@ -671,7 +768,7 @@ function P.step(key, rec, owner)
     -- does not get anywhere (walking on the spot) waits instead when it is
     -- close, and is brought to the owner when it is not.
     if not rec.following then
-        if dd > (rec.waitFrom or P.FOLLOW_FROM) then
+        if dd > (rec.waitFrom or followFrom(rec)) then
             P.startFollow(rec)
             log("%s: %s follows (owner %.1f tiles away)", LWS.name(owner), rec.piece, dd)
         else
@@ -689,7 +786,7 @@ function P.step(key, rec, owner)
         end
     end
     -- following
-    if dd <= P.REST_NEAR then
+    if dd <= restNear(rec) then
         P.arrive(rec, owner, dd, "reached the owner")
         return
     end
@@ -698,7 +795,7 @@ function P.step(key, rec, owner)
         local mx, my = animal:getX() - (rec.progX or animal:getX()), animal:getY() - (rec.progY or animal:getY())
         if mx * mx + my * my < P.STUCK_MOVE * P.STUCK_MOVE then
             rec.stuck = (rec.stuck or 0) + 1
-            if dd <= P.FOLLOW_FROM + 1 then
+            if dd <= followFrom(rec) + 1 then
                 P.arrive(rec, owner, dd, "stuck close by")
                 return
             end
