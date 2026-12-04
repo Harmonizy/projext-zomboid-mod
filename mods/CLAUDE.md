@@ -2283,3 +2283,10 @@
   reason text). If it still fails, those lines name the step. Mock test:
   scratchpad test_cfc202.py (body distance turned / fallback, refusal said
   once, server -> client result, SP refusal, texts).
+- Car for Crash 2.0.3 (owner 2026-12-04: "show the message in the tab too --
+  with the tab open the text over the head is not seen"): `HCFC.showTune`
+  keeps the last text as `HCFC.lastTune = { text, ok, at }`; the Install tab
+  draws it in a bar at its top (`Win:tuneBar`, green done / red not done,
+  60 s = H.TUNE_BAR_MS, fades over the last 10 s, also with no car near;
+  the chips and cards move down under it). No new text keys (the bar shows
+  the same text as the head). Mock test: scratchpad test_cfcui203.py.

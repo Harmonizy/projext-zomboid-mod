@@ -268,6 +268,10 @@ end
 function H.showTune(player, ok, mode, why, arg, partId)
     local text = H.tuneText(ok, mode, why, arg, partId)
     if not text or not player then return end
+    -- 2.0.3 (owner 2026-12-04: "show it in the tab too -- with the tab open
+    -- the text over the head is not seen"): the last one is kept for the
+    -- Install tab's message bar (HARMONIE_SVU3_WindowCFC)
+    H.lastTune = { text = text, ok = ok == true, at = getTimestampMs and getTimestampMs() or 0 }
     local shown = false
     if HaloTextHelper then
         local f = ok and HaloTextHelper.addGoodText or HaloTextHelper.addBadText
