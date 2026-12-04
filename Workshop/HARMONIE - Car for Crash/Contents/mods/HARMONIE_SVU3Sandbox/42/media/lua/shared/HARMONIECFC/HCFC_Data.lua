@@ -56,7 +56,12 @@ H.log, H.logOnce = log, logOnce
 H.WEAR = { 7, 6, 5, 4, 3 }            -- armor, bullbar, chains: condition lost per hit taken
 H.POWER = { 100, 150, 200, 350, 500 } -- engine power added
 H.SNORKEL_POWER = 100                 -- the snorkel (tier V), added on top of a scoop
-H.CAPACITY = { 10, 15, 20, 35, 50 }   -- roof racks
+-- 2.0.4 (owner 2026-12-04): roof racks V 130, IV 80, III 60, II 40, I 20
+H.CAPACITY = { 20, 40, 60, 80, 130 }  -- roof racks
+-- the game shows engine power / 10 as horsepower (SVU3's own sandbox "hp"
+-- values are x 10 too): POWER 100 = +10 hp
+H.HP_PER_POWER = 10
+function H.hp(power) return math.floor((tonumber(power) or 0) / H.HP_PER_POWER + 0.5) end
 
 -- ------------------------------------------------------------ model -> tier
 H.ARMOR = {
@@ -340,7 +345,45 @@ function H.craftRows(player, recipe, coat)
         local have = H.count(player, ore.item)
         row({ kind = "ore", item = ore.item, need = ore.qty, have = have, ok = have >= ore.qty })
     end
+    -- 2.0.4 (owner: "some kits seem to have no slot"): a kit no car of this
+    -- server has a slot for is not made (SVU3 Vanilla gives the game's cars
+    -- no decoration / light-bar-rack slots; another vehicle mod may)
+    local cars = H.carsFor(recipe)
+    if cars then table.insert(rows, 1, { kind = "cars", job = "cars", have = cars, need = 1, ok = cars > 0 }); if cars <= 0 then all = false end end
     return rows, all
+end
+
+-- the car types (ATA2TuningTable entries) with a slot this kit fits;
+-- nil when the table is not there (then nothing is refused)
+local RACK_PART = { rack = "ATA2InteractiveTrunkRoofRack", rackLight = "ATA2InteractiveTrunkRoofRackLightbar", chain = "ATA2ProtectionWheels" }
+function H.partFitsRecipe(partId, recipe)
+    local g = H.groupOfPart(partId)
+    if not g or g ~= recipe.group then return false end
+    if g == "decor" then return H.DECOR_PART[partId] == recipe.piece end
+    if RACK_PART[g] then return partId == RACK_PART[g] end
+    return true
+end
+H._cars = {}
+function H.carsFor(recipe)
+    local tt = ATA2TuningTable
+    if type(tt) ~= "table" or not recipe then return nil end
+    local key = recipe.id
+    local c = H._cars[key]
+    if c and c.t == tt and c.gen == (H.tuningGen or 0) then return c.n end
+    local n, seen = 0, {}
+    for name, car in pairs(tt) do
+        if type(car) == "table" and type(car.parts) == "table" then
+            for partId, models in pairs(car.parts) do
+                if type(models) == "table" and H.partFitsRecipe(partId, recipe) then
+                    n = n + 1
+                    break
+                end
+            end
+        end
+    end
+    H._cars[key] = { t = tt, gen = H.tuningGen or 0, n = n }
+    if n == 0 then H.logOnce("nocar:" .. key, "kit %s: no car type of this server has a slot for it -- it cannot be crafted", key) end
+    return n
 end
 
 return H

@@ -333,6 +333,92 @@ local function applyKitTier(vehicle, part, tier)
     pcall(function() vehicle:transmitPartModData(part) end)
 end
 
+-- 2.0.4 (owner: "racks hold too little -- V 130 IV 80 III 60 II 40 I 20"):
+-- a rack fitted before keeps its old capacity until the server sets the new
+-- one. The Install tab asks (once a session per car part) for a rack whose
+-- container is smaller than its tier's; the server checks and applies.
+local function rackCap(part)
+    local ok, c = pcall(function() return part:getItemContainer():getCapacity() end)
+    return ok and tonumber(c) or nil
+end
+function H.rackNeedsFix(vehicle, partId)
+    local part = vehicle and vehicle:getPartById(partId)
+    local g = H.groupOfPart(partId)
+    if not part or not (g == "rack" or g == "rackLight") or not part:getInventoryItem() then return false end
+    local md = part:getModData() and part:getModData().tuning2
+    local tier = md and tonumber(md.hcfcTier)
+    local want = tier and H.CAPACITY[tier]
+    local cap = rackCap(part)
+    return want ~= nil and cap ~= nil and cap < want, tier, cap, want
+end
+function H.fixRack(player, vehicle, partId)
+    local need, tier, cap, want = H.rackNeedsFix(vehicle, partId)
+    if not need then return false end
+    applyKitTier(vehicle, vehicle:getPartById(partId), tier)
+    log("%s: rack %s on %s raised to the tier %d capacity %d (was %s)", nameOf(player), tostring(partId), tostring(scriptName(vehicle)), tier, want, tostring(cap))
+    return true
+end
+H.rackAsked = {}
+function H.requestRackFix(player, vehicle, partId)
+    if not H.rackNeedsFix(vehicle, partId) then return end
+    local id
+    pcall(function() id = vehicle:getId() end)
+    local key = tostring(id) .. ":" .. tostring(partId)
+    if H.rackAsked[key] then return end
+    H.rackAsked[key] = true
+    if isClient and isClient() then
+        if sendClientCommand then pcall(sendClientCommand, player, H.NET, "RackFix", { v = id, part = partId }) end
+        log("asked the server to raise rack %s on car %s to its tier's capacity", tostring(partId), tostring(id))
+    else
+        H.fixRack(player, vehicle, partId)
+    end
+end
+if Events and Events.OnClientCommand and not H.rackNetAdded then
+    H.rackNetAdded = true
+    Events.OnClientCommand.Add(function(module, command, player, args)
+        if module ~= H.NET or command ~= "RackFix" or type(args) ~= "table" or not player then return end
+        local ok, v = pcall(getVehicleById, tonumber(args.v))
+        v = ok and v or nil
+        if not v or not H.carTable(v) then log("%s: rack fix for car %s refused -- no such car", nameOf(player), tostring(args.v)); return end
+        if dist(player, v) > H.LIST_RADIUS + 1 then log("%s: rack fix refused -- too far from the car", nameOf(player)); return end
+        if not H.fixRack(player, v, tostring(args.part)) then log("%s: rack fix for %s: nothing to raise", nameOf(player), tostring(args.part)) end
+    end)
+end
+
+-- 2.0.4 (owner: "engine power does not go up after an air scoop"): SVU3's
+-- InstallComplete adds model.powerIncrease when the model is an engine
+-- upgrade (tuning2.powerIncrease). If that did not happen, the same is done
+-- here; the power before / after is logged either way.
+local function enginePower(vehicle)
+    local ok, p = pcall(function() return vehicle:getEnginePower() end)
+    return ok and tonumber(p) or nil
+end
+local function checkEngine(player, vehicle, part, model, before)
+    local car = H.carTable(vehicle)
+    local info = car and car.parts[part:getId()] and car.parts[part:getId()][model]
+    local add = info and tonumber(info.powerIncrease) or 0
+    if add <= 0 then return end
+    local md = part:getModData()
+    md.tuning2 = md.tuning2 or {}
+    local after = enginePower(vehicle)
+    if not md.tuning2.powerIncrease and before and after and after <= before then
+        pcall(function()
+            md.tuning2.oldLoudness = vehicle:getEngineLoudness()
+            md.tuning2.oldPower = before
+            md.tuning2.powerIncrease = add
+            md.tuning2.enginePower = before + add
+            md.tuning2.hasAirScoop = true
+            vehicle:setEngineFeature(vehicle:getEngineQuality(), vehicle:getEngineLoudness() * 2.75, before + add)
+            vehicle:transmitPartModData(part)
+            vehicle:transmitEngine()
+        end)
+        after = enginePower(vehicle)
+        log("%s: SVU3 did not add the engine power of %s / %s -- added here: %s -> %s (+%d hp)", nameOf(player), part:getId(), model, tostring(before), tostring(after), H.hp(add))
+    else
+        log("%s: engine power of %s %s -> %s (+%d hp shown in the game)", nameOf(player), tostring(scriptName(vehicle)), tostring(before), tostring(after), H.hp((after or 0) - (before or 0)))
+    end
+end
+
 -- -> ok, why
 function H.doInstall(player, vehicle, partId, model, kitType)
     local ok, why, arg = H.checkInstall(player, vehicle, partId, model, kitType)
@@ -346,6 +432,7 @@ function H.doInstall(player, vehicle, partId, model, kitType)
     end
     local part = vehicle:getPartById(partId)
     if not removeOne(player, kitType) then return false, "NoKit" end
+    local powerBefore = enginePower(vehicle)
     local okI, err = pcall(ATA2Commands.installTuning, vehicle, part, model, nil)
     if not okI or not part:getInventoryItem() then
         giveItem(player, kitType)
@@ -354,6 +441,7 @@ function H.doInstall(player, vehicle, partId, model, kitType)
     end
     local k = H.parseKit(kitType)
     applyKitTier(vehicle, part, k and k.tier or 1)
+    if H.groupOfPart(partId) == "engine" then pcall(checkEngine, player, vehicle, part, model, powerBefore) end
     log("%s installed %s / %s (tier %s) on %s with %s", nameOf(player), partId, model, tostring(k and k.tier), tostring(scriptName(vehicle)), kitType)
     return true
 end

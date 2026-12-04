@@ -93,6 +93,8 @@ function Win:slotRows(vehicle)
         local g = D.groupOfPart(partId)
         if g and vehicle:getPartById(partId) then
             local model, tier, cond = D.installedOn(vehicle, partId)
+            -- 2.0.4: a rack fitted before the new capacities gets them (server)
+            if model and (g == "rack" or g == "rackLight") and D.requestRackFix then pcall(D.requestRackFix, self.player, vehicle, partId) end
             local icon
             for _, info in pairs(models) do if type(info) == "table" and info.icon then icon = info.icon; break end end
             out[#out + 1] = { part = partId, group = g, name = H.modelName(nil, partId), model = model, tier = tier, cond = cond,
@@ -173,7 +175,7 @@ end
 -- ------------------------------------------------------------ craft tab
 local function statLine(r)
     if r.group == "armor" or r.group == "bullbar" or r.group == "chain" then return T("IGUI_HCFC_Stat_wear", tostring(D.WEAR[r.tier])) end
-    if r.group == "engine" then return T("IGUI_HCFC_Stat_power", tostring(D.POWER[r.tier]), tostring(D.SNORKEL_POWER)) end
+    if r.group == "engine" then return T("IGUI_HCFC_Stat_power", tostring(D.hp(D.POWER[r.tier])), tostring(D.hp(D.SNORKEL_POWER))) end
     if r.group == "rack" or r.group == "rackLight" then return T("IGUI_HCFC_Stat_capacity", tostring(D.CAPACITY[r.tier])) end
     return T("IGUI_HCFC_Stat_decor")
 end
@@ -321,6 +323,10 @@ function Win:renderCraftDetail(x, y, w, h)
                 tip = T("IGUI_HCFC_AnyOf", table.concat(names, ", "))
             elseif row.kind == "torch" then
                 text = T("IGUI_HCFC_Row_torch", tostring(row.need), tostring(row.have))
+            elseif row.kind == "cars" then
+                -- 2.0.4: how many car types of this server have a slot for it
+                text = row.ok and T("IGUI_HCFC_Row_cars", tostring(row.have)) or T("IGUI_HCFC_Row_carsNone")
+                tip = T("IGUI_HCFC_Row_carsTip")
             else
                 text = T("IGUI_HCFC_Row_item", itemName(row.item), tostring(row.have), tostring(row.need))
             end

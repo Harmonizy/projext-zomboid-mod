@@ -2366,3 +2366,31 @@
   60 s = H.TUNE_BAR_MS, fades over the last 10 s, also with no car near;
   the chips and cards move down under it). No new text keys (the bar shows
   the same text as the head). Mock test: scratchpad test_cfcui203.py.
+- Car for Crash 2.0.4 (owner 2026-12-04, screenshot of a Cossette): (1)
+  "slots / kits incomplete": SVU3 Vanilla (StandardizedVehicleUpgrades3V
+  SVUV_TuningTable.lua) gives each car model its own slots (SmallCar02 =
+  SportsCar / CarLuxury: 14 -- front windows, windshields, bullbar, trunk,
+  hood, front doors, roof rack, front roof light, chains, scoop, snorkel;
+  vans add middle windows / doors, rear doors) and NO game car any
+  decoration slot but ATA2RoofLightFront, nor the light-bar rack -- those
+  kits only fit other vehicle mods' cars. Every SVU3 part id is in one of
+  our groups (checked against the Core template dump). Now
+  `HCFC.carsFor(recipe)` counts the ATA2TuningTable car types with a slot
+  the kit fits (HCFC.partFitsRecipe: group; decor its DECOR_PART; rack /
+  rackLight / chain their one part), cached per table + H.tuningGen (bumped
+  by applyTuning); craftRows puts a "cars" row first (job "cars"), a kit
+  with 0 is not craftable (doCraft refuses; logged once per kit). (2) The
+  three ore costs were already separate sandbox options (CraftElunium /
+  Oridecon / Bradium, page HARMONIE_SVU3PartWear). (3) H.CAPACITY 20 / 40 /
+  60 / 80 / 130. A rack fitted before: the Install tab (slotRows) asks once a
+  session per car part (HCFC.requestRackFix -> "HCFC"/"RackFix" {v, part};
+  SP direct) when its container is below its tier's; the server
+  (H.fixRack: within LIST_RADIUS + 1, hcfcTier set) runs applyKitTier.
+  (4) Engine power is in game units: the game shows getEnginePower() / 10 as
+  hp (SVU3's sandbox hp x 10), so POWER 100..500 = +10..+50 hp; the craft
+  text (IGUI_HCFC_Stat_power) and the guide now say hp (HCFC.hp). SVU3's
+  InstallComplete adds model.powerIncrease when engineUpgrade (tuning2.
+  powerIncrease); doInstall checks after the install (checkEngine): if that
+  did not happen it does the same (oldPower / powerIncrease / hasAirScoop,
+  setEngineFeature, transmitEngine) and logs either way "engine power A ->
+  B (+N hp)". Mock test: scratchpad test_cfc204.py (test_cfc200 rack IV = 80).

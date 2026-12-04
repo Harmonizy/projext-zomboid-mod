@@ -71,6 +71,7 @@ function H.applyTuning()
             end
         end
     end
+    H.tuningGen = (H.tuningGen or 0) + 1   -- 2.0.4: kit -> car counts read again (HCFC.carsFor)
     local list = {}
     for k in pairs(skipped) do list[#list + 1] = k end
     table.sort(list)
