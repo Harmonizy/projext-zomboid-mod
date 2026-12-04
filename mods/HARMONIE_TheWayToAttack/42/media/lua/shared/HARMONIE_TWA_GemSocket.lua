@@ -35,27 +35,188 @@ local MODULE = "HARMONIE_TWA"
 G.SLOTS_BY_GRADE = { F = 0, E = 1, D = 2, C = 3, B = 4, A = 5, S = 5 }
 G.SPECIAL_GRADE = "S"
 
--- Round 19 ("อัญมณีแต่ละอันให้ ... ดาเมจต่ำสุดและดาเมจสูงสุดตามสถานะมณี ดิบ
--- +0.0 ขัดเกลา +0.1 เจียระไน +0.2 ประณีต +0.3 เจิดจรัส +0.4 บริสุทธิ์ +0.5"
--- and "เพชรเปลี่ยนเป็น เพิ่มความทนทาน 100 แทน"): what a gem gives depends on
--- WHICH gem and its STATE. G.ABILITIES maps a gem's short name to a
--- function(state) returning { Field = amount }; a gem without an entry uses
--- `default`. ("ทำระบบให้รองรับในอนาคต อัญมณีแต่ละอันจะให้ความสามารถที่ต่าง
--- กัน": give a gem its own entry here -- any field of G.FIELDS.)
-G.STATE_DAMAGE = { Raw = 0, Refined = 0.1, Cut = 0.2, Fine = 0.3, Radiant = 0.4, Pure = 0.5 }
-G.ABILITIES = {
-    default = function(state)
-        local d = G.STATE_DAMAGE[state] or 0
-        return { MinDamage = d, MaxDamage = d }
-    end,
-    TWA_Diamond = function(state) return { ConditionMax = 100 } end,
+-- Round 19 gave every gem the same damage by its STATE and the diamond a
+-- flat +100 condition. 1.8.1 (owner 2026-12-04: "each gem gives different
+-- stats, rising a little at each step like damage"; the Damascus edge and the
+-- weld repair of the Ragnarok weapons became gem abilities): every gem has its
+-- own entry in G.GEMS, given as its PURE value; each state is a share of it
+-- (G.STEP: Raw 0, then +20 percent of the Pure value per step). Since the
+-- owner's second word every stat gem is "flat"; the share modes stay for
+-- future use. Modes:
+--   "maxdmg" -- a share of the weapon's own (base) MAX damage
+--   "pct"    -- a share of the weapon's own (base) value of that field
+--   "flat"   -- the same amount on every weapon
+--   "special"-- not a weapon field: Edge (share of each sharpness loss given
+--               back, client HARMONIE_TWA_GemEdge.lua), Weld (the weld repair's
+--               strength, client HARMONIE_TWA_GemWeld.lua)
+-- The base of a field is never the value WITH gems (G.baseOf), so gems do not
+-- stack on themselves, and the tier still ignores them (tierDamage /
+-- tierSpeed).
+G.STEP = { Raw = 0, Refined = 0.2, Cut = 0.4, Fine = 0.6, Radiant = 0.8, Pure = 1.0 }
+G.GEMS = {
+    -- 1.8.1 (owner: "every gem a + value, not a percent"): flat amounts at
+    -- Pure; Jade / Topaz stay shares (owner: "keep as they are").
+    TWA_Ruby        = { { "MinDamage", 0.5, "flat" }, { "MaxDamage", 0.5, "flat" } },
+    TWA_Spinel      = { { "MinDamage", 0.75, "flat" } },
+    TWA_Zircon      = { { "MaxDamage", 0.75, "flat" } },
+    TWA_Sapphire    = { { "CriticalChance", 10, "flat" } },
+    TWA_Garnet      = { { "CritDmgMultiplier", 1.0, "flat" } },
+    TWA_Emerald     = { { "MaxRange", 0.15, "flat" } },
+    TWA_Aquamarine  = { { "PushBackMod", 0.3, "flat" } },
+    TWA_Tourmaline  = { { "KnockdownMod", 1, "flat" } },
+    TWA_Amethyst    = { { "ConditionLowerChance", 20, "flat" } },
+    TWA_Opal        = { { "EnduranceMod", -0.2, "flat" } },
+    TWA_Peridot     = { { "Weight", -0.5, "flat" } },
+    TWA_Alexandrite = { { "TreeDamage", 10, "flat" }, { "DoorDamage", 10, "flat" } },
+    TWA_Tanzanite   = { { "BaseSpeed", 0.05, "flat" } },
+    TWA_Jade        = { { "Edge", 0.50, "special" } },
+    TWA_Topaz       = { { "Weld", 1.00, "special" } },
+    TWA_Diamond     = { { "ConditionMax", 100, "flat" } },
 }
--- The weapon fields a gem can raise: getter/setter names and the label key.
+-- The weapon fields a gem can change: getter / setter, the RecipeData.Stats
+-- key (a fallback base), the label, how it is shown, whole numbers or not.
 G.FIELDS = {
-    { key = "MinDamage", get = "getMinDamage", set = "setMinDamage", label = "IGUI_TWA_Stat_MinDamage", fmt = "%s", scale = true },
-    { key = "MaxDamage", get = "getMaxDamage", set = "setMaxDamage", label = "IGUI_TWA_Stat_MaxDamage", fmt = "%s", scale = true },
-    { key = "ConditionMax", get = "getConditionMax", set = "setConditionMax", label = "IGUI_TWA_Stat_Condition", fmt = "%.0f" },
+    { key = "MinDamage", get = "getMinDamage", set = "setMinDamage", stats = "minDamage", label = "IGUI_TWA_Stat_MinDamage", dmg = true },
+    { key = "MaxDamage", get = "getMaxDamage", set = "setMaxDamage", stats = "maxDamage", label = "IGUI_TWA_Stat_MaxDamage", dmg = true },
+    { key = "ConditionMax", get = "getConditionMax", set = "setConditionMax", stats = "conditionMax", label = "IGUI_TWA_Stat_Condition", fmt = "%.0f", int = true },
+    { key = "CriticalChance", get = "getCriticalChance", set = "setCriticalChance", stats = "critChance", label = "IGUI_TWA_Stat_CritChance", fmt = "%.0f" },
+    { key = "CritDmgMultiplier", get = "getCritDmgMultiplier", set = "setCritDmgMultiplier", label = "IGUI_TWA_Stat_CritDamage", fmt = "%.2f" },
+    { key = "MaxRange", get = "getMaxRange", set = "setMaxRange", stats = "maxRange", label = "IGUI_TWA_Stat_Range", fmt = "%.2f" },
+    { key = "PushBackMod", get = "getPushBackMod", set = "setPushBackMod", stats = "pushBackMod", label = "IGUI_TWA_Stat_PushPower", fmt = "%.2f" },
+    { key = "KnockdownMod", get = "getKnockdownMod", set = "setKnockdownMod", stats = "knockdownMod", label = "IGUI_TWA_Stat_Knockdown", fmt = "%.2f" },
+    { key = "ConditionLowerChance", get = "getConditionLowerChance", set = "setConditionLowerChance", stats = "conditionLowerChanceOneIn", label = "IGUI_TWA_Stat_Durability", fmt = "%.0f", int = true },
+    { key = "EnduranceMod", get = "getEnduranceMod", set = "setEnduranceMod", label = "IGUI_TWA_Stat_Endurance", fmt = "%.2f" },
+    { key = "Weight", get = "getActualWeight", set = "setActualWeight", stats = "weight", label = "IGUI_TWA_StatWeight", fmt = "%.2f" },
+    { key = "TreeDamage", get = "getTreeDamage", set = "setTreeDamage", label = "IGUI_TWA_Stat_TreeDamage", fmt = "%.0f", int = true },
+    { key = "DoorDamage", get = "getDoorDamage", set = "setDoorDamage", label = "IGUI_TWA_Stat_DoorDamage", fmt = "%.0f", int = true },
+    { key = "BaseSpeed", get = "getBaseSpeed", set = "setBaseSpeed", stats = "baseSpeed", label = "IGUI_TWA_Stat_Speed", fmt = "%.2f" },
 }
+G.FIELD_BY_KEY = {}
+for _, f in ipairs(G.FIELDS) do G.FIELD_BY_KEY[f.key] = f end
+-- TWAPartSystem patches these getters (+ its parts' bonus); a base read from
+-- the item takes that bonus off again.
+local PART_FIELD = { MinDamage = "minDamage", MaxDamage = "maxDamage", CriticalChance = "criticalChance",
+    BaseSpeed = "baseSpeed", EnduranceMod = "enduranceMod", PushBackMod = "pushBackMod",
+    KnockdownMod = "knockdownMod", ConditionMax = "conditionMax" }
+
+local function round(x)
+    if x >= 0 then return math.floor(x + 0.5) end
+    return -math.floor(-x + 0.5)
+end
+
+-- A field's value WITHOUT gems: the admin override, else the item script's,
+-- else RecipeData.Stats, else the value taken from the item the first time a
+-- gem needed it (md.TWA_GemBase, kept in the weapon's ModData). `capture`
+-- lets this take that first value now (applyDamage only -- before any gem
+-- bonus is put on that field).
+function G.baseOf(weapon, key, capture)
+    local f = G.FIELD_BY_KEY[key]
+    if not f or not weapon then return nil end
+    local md = weapon:getModData()
+    local ov = md.TWA_StatOverride
+    if ov and ov[key] ~= nil then return ov[key] end
+    local script = weapon.getScriptItem and weapon:getScriptItem()
+    local m = script and script[f.get]
+    if m then
+        local ok, v = pcall(m, script)
+        if ok and type(v) == "number" then return v end
+    end
+    local st = f.stats and TWARecipeData.Stats and TWARecipeData.Stats[weapon:getFullType()]
+    if st and st[f.stats] ~= nil then return st[f.stats] end
+    local gb = md.TWA_GemBase
+    if gb and gb[key] ~= nil then return gb[key] end
+    if not capture or not weapon[f.get] then return nil end
+    local ok, v = pcall(weapon[f.get], weapon)
+    if not ok or type(v) ~= "number" then return nil end
+    local pf = PART_FIELD[key]
+    if pf and TWAPartSystem and TWAPartSystem.GetBonus then
+        local ok2, b = pcall(TWAPartSystem.GetBonus, weapon, pf)
+        if ok2 and type(b) == "number" then v = v - b end
+    end
+    md.TWA_GemBase = md.TWA_GemBase or {}
+    md.TWA_GemBase[key] = v
+    TWALog("Socket", "%s: base %s taken from the weapon = %s", TWALogType(weapon), key, tostring(v))
+    return v
+end
+
+function G.gemDef(fullType)
+    local short = fullType and fullType:match("%.([^%.]+)$") or ""
+    return G.GEMS[short] or {}
+end
+
+-- What one gem gives on `weapon`: { Field = amount, Edge = share, Weld =
+-- share }. Without a weapon only the flat / special parts can be worked out
+-- (G.describeGem says the rest in words).
+function G.ability(fullType, state, weapon, capture)
+    local step = G.STEP[state or "Raw"] or 0
+    local out = {}
+    if step <= 0 then return out end
+    for _, e in ipairs(G.gemDef(fullType)) do
+        local key, v, mode = e[1], e[2] * step, e[3]
+        local amount
+        if mode == "flat" or mode == "special" then
+            amount = v
+        elseif weapon then
+            local base = G.baseOf(weapon, mode == "maxdmg" and "MaxDamage" or key, capture)
+            if base then amount = base * v end
+        end
+        if amount then
+            local f = G.FIELD_BY_KEY[key]
+            if f and f.int then amount = round(amount) end
+            if amount ~= 0 then out[key] = (out[key] or 0) + amount end
+        end
+    end
+    return out
+end
+
+local function sign(v) return v >= 0 and "+" or "-" end
+local function pctText(v) return sign(v) .. string.format("%.0f", math.abs(v) * 100) .. "%" end
+
+-- What a set of amounts gives, in words ("Damage +0.5, Range +0.12").
+function G.describe(ab)
+    local parts = {}
+    ab = ab or {}
+    local both = ab.MinDamage and ab.MinDamage ~= 0 and ab.MinDamage == ab.MaxDamage
+    -- damage shown multiplied (TWADisplay)
+    if both then parts[1] = getText("IGUI_TWA_Socket_Damage") .. " +" .. TWADisplay.fmt(ab.MinDamage) end
+    for _, f in ipairs(G.FIELDS) do
+        local v = ab[f.key]
+        local skip = both and (f.key == "MinDamage" or f.key == "MaxDamage")
+        if v and v ~= 0 and not skip then
+            local shown = f.dmg and TWADisplay.fmt(math.abs(v)) or string.format(f.fmt, math.abs(v))
+            parts[#parts + 1] = getText(f.label) .. " " .. sign(v) .. shown
+        end
+    end
+    if ab.Edge and ab.Edge > 0 then parts[#parts + 1] = getText("IGUI_TWA_Gem_Edge") .. " " .. pctText(-ab.Edge) end
+    if ab.Weld and ab.Weld > 0 then parts[#parts + 1] = getText("IGUI_TWA_Gem_Weld") .. " " .. string.format("%.0f", ab.Weld * 100) .. "%" end
+    if #parts == 0 then return getText("IGUI_TWA_Socket_NoAbility") end
+    return table.concat(parts, ", ")
+end
+
+-- What a gem gives in ANY weapon, in words ("Max damage +15% of max damage").
+function G.describeGem(fullType, state)
+    local step = G.STEP[state or "Raw"] or 0
+    if step <= 0 then return getText("IGUI_TWA_Socket_NoAbility") end
+    local parts = {}
+    for _, e in ipairs(G.gemDef(fullType)) do
+        local key, v, mode = e[1], e[2] * step, e[3]
+        local f = G.FIELD_BY_KEY[key]
+        if mode == "maxdmg" then
+            parts[#parts + 1] = getText(f.label) .. " " .. pctText(v) .. " " .. getText("IGUI_TWA_Gem_OfMaxDamage")
+        elseif mode == "pct" then
+            parts[#parts + 1] = getText(f.label) .. " " .. pctText(v)
+        elseif mode == "flat" then
+            local shown = f.dmg and TWADisplay.fmt(math.abs(v)) or string.format(f.fmt, math.abs(v))
+            parts[#parts + 1] = getText(f.label) .. " " .. sign(v) .. shown
+        elseif key == "Edge" then
+            parts[#parts + 1] = getText("IGUI_TWA_Gem_Edge") .. " " .. pctText(-v)
+        elseif key == "Weld" then
+            parts[#parts + 1] = getText("IGUI_TWA_Gem_WeldGem", string.format("%.0f", v * 100) .. "%")
+        end
+    end
+    if #parts == 0 then return getText("IGUI_TWA_Socket_NoAbility") end
+    return table.concat(parts, ", ")
+end
 
 -- The gems that fit: every cut gem of this mod (the rough TWA_Gemstone is a
 -- stone, not a gem).
@@ -69,29 +230,6 @@ end
 
 function G.isGem(fullType)
     return fullType ~= nil and TWACraftState.isRolledGem(fullType)
-end
-
--- What one gem gives: { Field = amount }.
-function G.ability(fullType, state)
-    local short = fullType and fullType:match("%.([^%.]+)$") or ""
-    local f = G.ABILITIES[short] or G.ABILITIES.default
-    return f(state or "Raw") or {}
-end
-
--- "Min damage +0.1, Max damage +0.1" -- what an ability gives, in words.
-function G.describe(ab)
-    local parts = {}
-    ab = ab or {}
-    local both = ab.MinDamage and ab.MinDamage ~= 0 and ab.MinDamage == ab.MaxDamage
-    -- damage shown multiplied (TWADisplay)
-    if both then parts[1] = getText("IGUI_TWA_Socket_Damage") .. " +" .. TWADisplay.fmt(ab.MinDamage) end
-    for _, f in ipairs(G.FIELDS) do
-        local v = ab[f.key]
-        local skip = both and (f.key == "MinDamage" or f.key == "MaxDamage")
-        if v and v ~= 0 and not skip then parts[#parts + 1] = getText(f.label) .. " +" .. string.format(f.fmt, f.scale and TWADisplay.fmt(v) or v) end
-    end
-    if #parts == 0 then return getText("IGUI_TWA_Socket_NoAbility") end
-    return table.concat(parts, ", ")
 end
 
 -- A socket holds "fullType|State" (round 19; a plain fullType from round 18
@@ -181,7 +319,7 @@ end
 
 -- Sum of the socketed gems' abilities: { Field = amount }. `swap` (optional)
 -- = { key, type, state } pretends that gem sits in that socket (the preview).
-function G.totalBonus(weapon, swap)
+function G.totalBonus(weapon, swap, capture)
     local sum = {}
     local list = G.list(weapon)
     if swap then
@@ -191,7 +329,7 @@ function G.totalBonus(weapon, swap)
         list = kept
     end
     for _, g in ipairs(list) do
-        for f, v in pairs(G.ability(g.type, g.state)) do sum[f] = (sum[f] or 0) + v end
+        for f, v in pairs(G.ability(g.type, g.state, weapon, capture)) do sum[f] = (sum[f] or 0) + v end
     end
     return sum
 end
@@ -227,11 +365,24 @@ function G.tierDamage(item)
     local minD, maxD = item:getMinDamage(), item:getMaxDamage()
     local md = item.hasModData and item:hasModData() and item:getModData() or nil
     if md and md.TWA_Gems and not md.TWA_Incomplete then
+        -- 1.8.1: the base itself when known (Spinel's bonus may be cut at the
+        -- max, so live minus bonus could read too low)
+        local bMin, bMax = G.baseOf(item, "MinDamage"), G.baseOf(item, "MaxDamage")
+        if bMin and bMax then return bMin, bMax end
         local b = G.totalBonus(item)
         minD = minD - (b.MinDamage or 0)
         maxD = maxD - (b.MaxDamage or 0)
     end
     return minD, maxD
+end
+
+-- 1.8.1: the attack speed the tier is judged on (Tanzanite's bonus taken off).
+function G.tierSpeed(item, speed)
+    local md = item.hasModData and item:hasModData() and item:getModData() or nil
+    if md and md.TWA_Gems and not md.TWA_Incomplete then
+        speed = speed - (G.totalBonus(item).BaseSpeed or 0)
+    end
+    return speed
 end
 
 -- 1.2.3 (damage x5/8 rebalance): a weapon of OURS made before keeps the old
@@ -249,7 +400,7 @@ function G.syncScriptDamage(item, md)
     if not script then return end
     local changed = false
     for _, f in ipairs(G.FIELDS) do
-        if f.key ~= "ConditionMax" then
+        if f.dmg then
             local base = ov[f.key]
             if base == nil and script[f.get] then base = script[f.get](script) end
             local now = item[f.get] and item[f.get](item)
@@ -272,13 +423,28 @@ function G.applyDamage(item)
     if md.TWA_Incomplete then return end
     if not md.TWA_Gems then G.syncScriptDamage(item, md) return end
     if not (item.setMinDamage and item.setMaxDamage) then return end
-    local ov = md.TWA_StatOverride or {}
-    local script = item.getScriptItem and item:getScriptItem()
-    local bonus = G.totalBonus(item)
+    -- 1.8.1: a field is set only when a gem touches it or touched it
+    -- (md.TWA_GemTouched), so weapons keep every value no gem ever changed;
+    -- a field whose gem was replaced goes back to its base.
+    local bonus = G.totalBonus(item, nil, true)
+    local touched = md.TWA_GemTouched or {}
     for _, f in ipairs(G.FIELDS) do
-        local base = ov[f.key]
-        if base == nil and script and script[f.get] then base = script[f.get](script) end
-        if base ~= nil and item[f.set] then item[f.set](item, base + (bonus[f.key] or 0)) end
+        local legacy = f.key == "MinDamage" or f.key == "MaxDamage" or f.key == "ConditionMax"
+        if (bonus[f.key] or touched[f.key] or legacy) and item[f.set] then
+            local base = G.baseOf(item, f.key, true)
+            if base ~= nil then
+                local v = base + (bonus[f.key] or 0)
+                if f.int then v = round(v) end
+                if f.key == "Weight" then v = math.max(0.1, v) elseif f.key == "EnduranceMod" then v = math.max(0, v) end
+                item[f.set](item, v)
+                if bonus[f.key] and not legacy then touched[f.key] = true end
+            end
+        end
+    end
+    for _ in pairs(touched) do md.TWA_GemTouched = touched break end -- (Kahlua has no next())
+    -- Spinel can lift the min damage over the max: never more than the max
+    if item.getMinDamage and item.getMaxDamage and item:getMinDamage() > item:getMaxDamage() then
+        item:setMinDamage(item:getMaxDamage())
     end
     -- never more condition than the (possibly lowered) maximum
     if item.getCondition and item.getConditionMax and item.setCondition and item:getCondition() > item:getConditionMax() then
@@ -411,7 +577,8 @@ if Events and Events.OnClientCommand then
         elseif args.op == "remove" then ok = G.doRemove(player, weapon) end
         if not ok then TWALog("Socket", "%s: %s on weapon id %s did nothing", TWALogName(player), tostring(args.op), tostring(args.id)) end
         if ok and sendServerCommand then
-            sendServerCommand(player, MODULE, "gemSocketSync", { id = args.id, gems = copy(weapon:getModData().TWA_Gems) })
+            local wmd = weapon:getModData()
+            sendServerCommand(player, MODULE, "gemSocketSync", { id = args.id, gems = copy(wmd.TWA_Gems), base = copy(wmd.TWA_GemBase), touched = copy(wmd.TWA_GemTouched) })
         end
     end)
 end
@@ -423,7 +590,10 @@ if Events and Events.OnServerCommand then
         local weapon = findWeapon(player, args.id)
         if not weapon then TWALog("Socket", "socket sync for weapon id %s: not in this inventory", tostring(args.id)); return end
         TWALog("Socket", "socket sync from the server for weapon id %s", tostring(args.id))
-        weapon:getModData().TWA_Gems = copy(args.gems)
+        local wmd = weapon:getModData()
+        wmd.TWA_Gems = copy(args.gems)
+        if args.base then wmd.TWA_GemBase = copy(args.base) end
+        if args.touched then wmd.TWA_GemTouched = copy(args.touched) end
         G.applyDamage(weapon)
         if G.onSync then G.onSync(weapon) end
     end)

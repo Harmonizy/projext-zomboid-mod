@@ -1034,6 +1034,19 @@ TWAProcedures.List = {
     -- Icon changed (request 2026-09-28) -- user gave "SteelIngotMold" (the
     -- item's own type name); its real Icon field is "SteelMold_Ingot".
     -- Moved to the new "Density" category same day as QuenchHarden above.
+    -- 1.8.1 (owner 2026-12-04): the top Toughness step, ConditionMax > 25 --
+    -- every weapon with "Damascus" in its name is above it, every other
+    -- weapon at or below it (tools/gen_ragnarok.py, gen_new_weapons.py).
+    FoldDamascus = {
+        category = "Toughness", nameKey = "IGUI_TWA_Proc_FoldDamascus", icon = "BallPeenHammer_Forged",
+        tool = {
+            { kind = "tag", value = "HAMMER" }, { kind = "tag", value = "SLEDGEHAMMER" }, { kind = "tag", value = "CLUB_HAMMER" },
+            { kind = "type", value = "Base.HammerStone" }, { kind = "type", value = "Base.Stone2" },
+        },
+        tool2 = { kind = "type", value = "Base.Tongs" },
+        consumes = { { itemTypes = { "Base.Charcoal", "Base.CharcoalCrafted", "Base.Coke" }, qty = 3 }, { itemType = "Base.SteelBarHalf", qty = 1 } },
+        skill = "Blacksmith:3", forgeTier = 2, time = 50, sound = "TWA_Hammer",
+    },
     AnnealMetal = {
         category = "Density", nameKey = "IGUI_TWA_Proc_AnnealMetal", icon = "SteelMold_Ingot",
         tool = { kind = "type", value = "Base.Tongs" },
@@ -1127,7 +1140,7 @@ TWAProcedures.Categories = {
     { key = "Handle", nameKey = "IGUI_TWA_ProcCat_Handle", ids = { 'MakeHandle', 'WrapBind', 'MakeLongHandle', 'ReinforcedBind', 'MakeRivetedHandle', 'TightenBolts' } },
     { key = "Balance", nameKey = "IGUI_TWA_ProcCat_Balance", ids = { 'HammerNails', 'CounterweightHead', 'WeldMetal' } },
     { key = "Structure", nameKey = "IGUI_TWA_ProcCat_Structure", ids = { 'RivetPlate', 'DrillCore' } },
-    { key = "Toughness", nameKey = "IGUI_TWA_ProcCat_Toughness", ids = { 'WrapCloth', 'WrapLeather', 'StringSinew', 'WeaveWire' } },
+    { key = "Toughness", nameKey = "IGUI_TWA_ProcCat_Toughness", ids = { 'WrapCloth', 'WrapLeather', 'StringSinew', 'WeaveWire', 'FoldDamascus' } },
     -- CoatWax/FireTreat swapped tiers 2026-09-28 (see RecipeData.lua's note);
     -- listed in tier order.
     { key = "WearResist", nameKey = "IGUI_TWA_ProcCat_WearResist", ids = { 'CoatMud', 'CoatWax', 'FireTreat', 'SurfaceCoating' } },
@@ -1320,6 +1333,8 @@ local function removeOne(inv, it)
     end
 end
 
+TWAProcedures.RemoveOne = function(inv, it) return removeOne(inv, it) end
+
 local function consumeOptions(inv, options)
     for _, opt in ipairs(options) do
         local types = altTypes(opt)
@@ -1375,6 +1390,7 @@ local function consumeUses(inv, types, n, player)
     end
     return taken
 end
+TWAProcedures.ConsumeUses = consumeUses
 
 function TWAProcedures.Consume(proc, player)
     local inv = TWASources.get(player)
