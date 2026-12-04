@@ -825,6 +825,12 @@
   and OnEquipPrimary raises an older spear item (max condition and head keep
   the same share, wear 1:N up). FoldDamascus line kept (non-Damascus <= 25).
   37 of 64 spears changed; 21 are vanilla. Rerunning fix_spears.py is safe.
+- TWA 1.8.3 (owner: "find the bugs of 138"): a vanilla spear script with a
+  head below its floor gets HeadConditionMax / HeadCondition by DoParam too
+  (getter-guarded; heads were what broke our own spears). And (1.8.1's gem
+  text) IGUI_TWA_Gem_WeldGem takes no argument: the "80%" is added in Lua --
+  never put a "%" inside a getText argument (the game Java-formats
+  translations: Translator.reportMissingArgumentsFromPastAbuse).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
@@ -1994,6 +2000,16 @@
   AnimalContextMenu.onPetAnimal (Horse Mod's poses). Credit in
   CREDITS_PETS.txt. Mock test: scratchpad test_lwshorse130.py. UNVERIFIED in
   game: server Mounts.hasRider in MP, gear re-attach visuals, foal growth.
+- LWS 1.3.1 (owner: "find the bugs of 137"): (1) the ridden branch no longer
+  calls P.unblock -- Horse Mod BLOCKS a ridden horse's movement on purpose
+  (Mounts.refreshMountedAnimalBlock, else vanilla wander paths it mid-ride);
+  (2) PM's ContextualActionHandlers.AnimalsInteraction wrapper lets horse pets
+  through -- Horse Mod mounts / dismounts / puts gear in hand on with the
+  interact key through that same handler (LWS's outer wrapper swallowed it);
+  (3) horse icons are full paths (pieceIcon reads "media/..." directly, no
+  "texture not found" for the bare try) and LWS.pieceAvailable hides unowned
+  horse pieces from the whole catalog while Horse Mod is off (the owner's
+  console: 32 blank icons, the server has no Horse Mod).
 - Gacha items (0.7.0): the owner's own RWZ Retention Items v0.4.2, moved
   in. One source `tools/gen_gacha.py` (items, buffs, EN/TH names and
   descriptions -> `LWS_GachaData.lua`; texts_lws.py imports its TEXTS).

@@ -1058,7 +1058,7 @@
     "IGUI_TWA_Gem_OfMaxDamage": "of max damage",
     "IGUI_TWA_Gem_Edge": "Sharpness loss",
     "IGUI_TWA_Gem_Weld": "Weld repair",
-    "IGUI_TWA_Gem_WeldGem": "Weld repair from the right-click menu, strength %1",
+    "IGUI_TWA_Gem_WeldGem": "Weld repair from the right-click menu, strength",
     "IGUI_TWA_Weld_Menu": "Weld repair (Topaz)",
     "IGUI_TWA_Weld_Needs": "Needs Welding %2, a welding mask, a blowtorch with %1 use(s) and %1 piece(s) of metal. Steel pieces and quarter steel rods repair more than scrap.",
     "IGUI_TWA_Weld_Gives": "Restores about %1 condition (with scrap metal).",

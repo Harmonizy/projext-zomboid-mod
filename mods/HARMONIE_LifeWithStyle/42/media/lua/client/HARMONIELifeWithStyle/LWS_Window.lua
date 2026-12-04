@@ -101,6 +101,8 @@ end
 local function pieceIcon(pieceId, tex)
     local icon = LWS.iconOf(pieceId, tex)
     if not icon then return nil end
+    -- 1.3.1: a full path (a horse pet: Horse Mod's own icon file)
+    if icon:sub(1, 6) == "media/" then return texture(icon) end
     return texture("Item_" .. icon) or texture("media/textures/Item_" .. icon .. ".png")
 end
 
@@ -940,7 +942,12 @@ function Win:renderCollection(x, y, w, h)
     for _, e in ipairs(mine) do owned[e.p] = owned[e.p] or e end
     local base = {}
     if whole then
-        for _, piece in ipairs(LWS.CATALOG) do base[#base + 1] = owned[piece.id] or { p = piece.id, missing = true } end
+        for _, piece in ipairs(LWS.CATALOG) do
+            -- 1.3.1: a horse pet not owned is not listed while Horse Mod is off
+            if owned[piece.id] or LWS.pieceAvailable(piece.id) then
+                base[#base + 1] = owned[piece.id] or { p = piece.id, missing = true }
+            end
+        end
     else
         for _, e in ipairs(mine) do base[#base + 1] = e end
     end

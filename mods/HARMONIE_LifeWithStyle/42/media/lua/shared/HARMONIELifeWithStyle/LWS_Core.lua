@@ -209,6 +209,12 @@ LWS.PET_VOICE = {
 -- not an out pet, the menus / protection treat them as pets.
 LWS.HORSE_TYPES = { stallion = true, mare = true, filly = true }
 function LWS.isHorseKind(kind) return kind == "horse" or kind == "foal" end
+-- 1.3.1: can this piece be used in this game? (a horse needs Horse Mod's animal types)
+function LWS.pieceAvailable(pieceId)
+    local c = LWS.PIECE and LWS.PIECE[tostring(pieceId)]
+    if not (c and c.pet and c.pet.mod == "HorseMod") then return true end
+    return AnimalDefinitions ~= nil and AnimalDefinitions.animals ~= nil and AnimalDefinitions.animals["stallion"] ~= nil
+end
 function LWS.petKind(pieceId)
     local c = LWS.PIECE[tostring(pieceId)]
     return c and c.pet and c.pet.kind or "dog"

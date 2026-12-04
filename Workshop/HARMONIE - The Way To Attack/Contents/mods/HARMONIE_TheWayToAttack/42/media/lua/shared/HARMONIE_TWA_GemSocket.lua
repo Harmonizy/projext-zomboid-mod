@@ -211,7 +211,9 @@ function G.describeGem(fullType, state)
         elseif key == "Edge" then
             parts[#parts + 1] = getText("IGUI_TWA_Gem_Edge") .. " " .. pctText(-v)
         elseif key == "Weld" then
-            parts[#parts + 1] = getText("IGUI_TWA_Gem_WeldGem", string.format("%.0f", v * 100) .. "%")
+            -- 1.8.3: the percent is added here, never passed through getText (the
+            -- game may Java-format a translation, and a bare "%" there throws)
+            parts[#parts + 1] = getText("IGUI_TWA_Gem_WeldGem") .. " " .. string.format("%.0f", v * 100) .. "%"
         end
     end
     if #parts == 0 then return getText("IGUI_TWA_Socket_NoAbility") end
