@@ -42,3 +42,11 @@ add-on by the same author, used with permission as well:
 The code that makes the pets follow, take orders and eat is our own
 (lua/server/HARMONIELifeWithStyle/LWS_Pets.lua); none of Companion Dogs' code
 is included. tools/import_pets.py copies the files above.
+
+Horses (LWS 1.3.0) come from "Horse Mod" by the Horse Team (albion, RedChili,
+carlesturo, Chuck, JBG_84, Paddlefruit, Sewerrabbit, SimKDT), Steam Workshop
+3661336777 -- https://steamcommunity.com/sharedfiles/filedetails/?id=3661336777
+NOTHING of Horse Mod is included in Life With Style: the horse pets are an
+add-on that needs the unmodified Horse Mod running on the same server (as its
+licence allows). A horse pet is one of Horse Mod's own animals, and its icon
+is Horse Mod's own file, read at run time.
