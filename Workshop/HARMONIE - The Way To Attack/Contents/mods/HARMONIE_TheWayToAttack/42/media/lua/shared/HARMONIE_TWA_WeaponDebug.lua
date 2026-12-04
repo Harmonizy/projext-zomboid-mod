@@ -238,6 +238,12 @@ end
 if Events and Events.OnWeaponSwingHitPoint then
     Events.OnWeaponSwingHitPoint.Add(function(character, weapon)
         if weapon then W.reapply(weapon) end
+        -- 1.8.4: Peridot's multi-hit chance, after the reapply and before the
+        -- game picks this swing's targets (HARMONIE_TWA_GemProcs.lua)
+        if weapon and TWAGemProcs and TWAGemProcs.onSwing then
+            local ok, err = pcall(TWAGemProcs.onSwing, character, weapon)
+            if not ok then TWALog("GemProc", "Peridot swing FAILED: %s", tostring(err)) end
+        end
     end)
 end
 if Events and Events.OnEquipPrimary then

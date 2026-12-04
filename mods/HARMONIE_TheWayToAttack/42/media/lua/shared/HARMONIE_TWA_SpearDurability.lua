@@ -16,7 +16,7 @@ end
 function D.applyScripts(why)
     local sm = ScriptManager and ScriptManager.instance
     if not sm then return end
-    local n, failed = 0, 0
+    local n, failed, heads = 0, 0, 0
     for full, v in pairs(D.T) do
         if full:sub(1, 5) == "Base." then
             local it = sm:getItem(full)
@@ -29,11 +29,22 @@ function D.applyScripts(why)
                 if type(curL) ~= "number" or curL < v[2] then
                     ok2 = pcall(function() it:DoParam("ConditionLowerChanceOneIn = " .. tostring(v[2])) end)
                 end
-                if ok1 and ok2 then n = n + 1 else failed = failed + 1 end
+                -- 1.8.3: its head too, when the script has one below the floor (a head
+                -- that stays at 10 breaks before the rest -- what broke our own spears)
+                local ok3 = true
+                local head = it.getHeadConditionMax and it:getHeadConditionMax() or nil
+                if type(head) == "number" and head > 0 and head < v[1] then
+                    ok3 = pcall(function()
+                        it:DoParam("HeadConditionMax = " .. tostring(v[1]))
+                        it:DoParam("HeadCondition = " .. tostring(v[1]))
+                    end)
+                    heads = heads + 1
+                end
+                if ok1 and ok2 and ok3 then n = n + 1 else failed = failed + 1 end
             end
         end
     end
-    log("vanilla spears given their tier's durability (%s): %d, failed %d", tostring(why), n, failed)
+    log("vanilla spears given their tier's durability (%s): %d (heads raised %d), failed %d", tostring(why), n, heads, failed)
 end
 
 -- keep the same share when a maximum goes up

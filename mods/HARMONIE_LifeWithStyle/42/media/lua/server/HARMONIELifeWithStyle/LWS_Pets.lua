@@ -639,9 +639,9 @@ end
 --   * its remembered gear goes back on once it is out;
 --   * a foal that grew up (Horse Mod turns a filly into a mare / stallion) is
 --     made again as a foal -- the piece is a foal;
---   * ridden: nothing of ours moves it (Horse Mod drives it); it was unblocked
---     when the ride began. Off again: it waits by its rider, and a put-away
---     asked meanwhile happens now.
+--   * ridden: nothing of ours moves it or touches its movement block (Horse
+--     Mod drives it). Off again: it waits by its rider, and a put-away asked
+--     meanwhile happens now.
 function P.horseTick(key, rec, owner, dd)
     local animal = rec.animal
     if rec.gearPending then
@@ -666,7 +666,9 @@ function P.horseTick(key, rec, owner, dd)
             rec.ridden = true
             rec.following, rec.afraid, rec.stayX, rec.stayY, rec.returning = false, nil, nil, nil, nil
             P.animTick(rec, true)
-            P.unblock(rec)
+            -- 1.3.1: NOT unblocked -- Horse Mod blocks a ridden horse's own movement
+            -- on purpose (Mounts.refreshMountedAnimalBlock: else vanilla wander paths
+            -- it mid-ride) and drives it itself; 1.3.0's unblock undid that
             local r = LWS.Horses.rider(animal)
             log("%s: %s is ridden by %s", LWS.name(owner), rec.piece, r and LWS.name(r) or "?")
         end

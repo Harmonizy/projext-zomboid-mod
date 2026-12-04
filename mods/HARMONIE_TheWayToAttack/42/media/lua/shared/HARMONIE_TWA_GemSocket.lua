@@ -65,13 +65,18 @@ G.GEMS = {
     TWA_Aquamarine  = { { "PushBackMod", 0.3, "flat" } },
     TWA_Tourmaline  = { { "KnockdownMod", 1, "flat" } },
     TWA_Amethyst    = { { "ConditionLowerChance", 20, "flat" } },
-    TWA_Opal        = { { "EnduranceMod", -0.2, "flat" } },
-    TWA_Peridot     = { { "Weight", -0.5, "flat" } },
-    TWA_Alexandrite = { { "TreeDamage", 10, "flat" }, { "DoorDamage", 10, "flat" } },
+    -- 1.8.4 (owner 2026-12-04): Opal, Alexandrite and Peridot became chances
+    -- (HARMONIE_TWA_GemProcs.lua): Opal sets the hit zombie on fire (Pure
+    -- 100%), Alexandrite deals the hit's damage a second time (Pure 5%),
+    -- Peridot makes one swing hit 2 zombies (Pure 100%; the game's sandbox
+    -- "Multi Hit Zombies" must be on). Their old stats go back to the base.
+    TWA_Opal        = { { "Ignite", 1.00, "special" } },
+    TWA_Peridot     = { { "MultiHit", 1.00, "special" } },
+    TWA_Alexandrite = { { "DoubleHit", 0.05, "special" } },
     TWA_Tanzanite   = { { "BaseSpeed", 0.05, "flat" } },
     TWA_Jade        = { { "Edge", 0.50, "special" } },
     TWA_Topaz       = { { "Weld", 1.00, "special" } },
-    TWA_Diamond     = { { "ConditionMax", 100, "flat" } },
+    TWA_Diamond     = { { "ConditionMax", 50, "flat" } },   -- 1.8.4 (owner 2026-12-04): +100 -> +50 at Pure
 }
 -- The weapon fields a gem can change: getter / setter, the RecipeData.Stats
 -- key (a fallback base), the label, how it is shown, whole numbers or not.
@@ -90,6 +95,9 @@ G.FIELDS = {
     { key = "TreeDamage", get = "getTreeDamage", set = "setTreeDamage", label = "IGUI_TWA_Stat_TreeDamage", fmt = "%.0f", int = true },
     { key = "DoorDamage", get = "getDoorDamage", set = "setDoorDamage", label = "IGUI_TWA_Stat_DoorDamage", fmt = "%.0f", int = true },
     { key = "BaseSpeed", get = "getBaseSpeed", set = "setBaseSpeed", stats = "baseSpeed", label = "IGUI_TWA_Stat_Speed", fmt = "%.2f" },
+    -- 1.8.4: targets per swing -- no gem adds to it; listed so G.baseOf can
+    -- read its base for Peridot's chance (HARMONIE_TWA_GemProcs.lua)
+    { key = "MaxHitCount", get = "getMaxHitCount", set = "setMaxHitCount", label = "IGUI_TWA_Debug_MaxHitCount", fmt = "%.0f", int = true },
 }
 G.FIELD_BY_KEY = {}
 for _, f in ipairs(G.FIELDS) do G.FIELD_BY_KEY[f.key] = f end
@@ -170,6 +178,16 @@ function G.ability(fullType, state, weapon, capture)
 end
 
 local function sign(v) return v >= 0 and "+" or "-" end
+
+-- 1.8.4: the chance abilities (HARMONIE_TWA_GemProcs.lua), shown as
+-- "<label> 20%" -- the percent is added here, never inside getText
+G.CHANCES = { "MultiHit", "Ignite", "DoubleHit" }
+G.CHANCE_KEY = { MultiHit = true, Ignite = true, DoubleHit = true }
+function G.chanceText(key, v)
+    local pct = v * 100
+    local shown = (pct >= 10 or math.abs(pct - math.floor(pct + 0.5)) < 0.001) and string.format("%.0f", pct) or string.format("%.1f", pct)
+    return getText("IGUI_TWA_Gem_" .. key) .. " " .. shown .. "%"
+end
 local function pctText(v) return sign(v) .. string.format("%.0f", math.abs(v) * 100) .. "%" end
 
 -- What a set of amounts gives, in words ("Damage +0.5, Range +0.12").
@@ -189,6 +207,9 @@ function G.describe(ab)
     end
     if ab.Edge and ab.Edge > 0 then parts[#parts + 1] = getText("IGUI_TWA_Gem_Edge") .. " " .. pctText(-ab.Edge) end
     if ab.Weld and ab.Weld > 0 then parts[#parts + 1] = getText("IGUI_TWA_Gem_Weld") .. " " .. string.format("%.0f", ab.Weld * 100) .. "%" end
+    for _, k in ipairs(G.CHANCES) do
+        if ab[k] and ab[k] > 0 then parts[#parts + 1] = G.chanceText(k, ab[k]) end
+    end
     if #parts == 0 then return getText("IGUI_TWA_Socket_NoAbility") end
     return table.concat(parts, ", ")
 end
@@ -206,12 +227,19 @@ function G.describeGem(fullType, state)
         elseif mode == "pct" then
             parts[#parts + 1] = getText(f.label) .. " " .. pctText(v)
         elseif mode == "flat" then
-            local shown = f.dmg and TWADisplay.fmt(math.abs(v)) or string.format(f.fmt, math.abs(v))
-            parts[#parts + 1] = getText(f.label) .. " " .. sign(v) .. shown
+            if f.int then v = round(v) end
+            if v ~= 0 then
+                local shown = f.dmg and TWADisplay.fmt(math.abs(v)) or string.format(f.fmt, math.abs(v))
+                parts[#parts + 1] = getText(f.label) .. " " .. sign(v) .. shown
+            end
         elseif key == "Edge" then
             parts[#parts + 1] = getText("IGUI_TWA_Gem_Edge") .. " " .. pctText(-v)
         elseif key == "Weld" then
-            parts[#parts + 1] = getText("IGUI_TWA_Gem_WeldGem", string.format("%.0f", v * 100) .. "%")
+            -- 1.8.3: the percent is added here, never passed through getText (the
+            -- game may Java-format a translation, and a bare "%" there throws)
+            parts[#parts + 1] = getText("IGUI_TWA_Gem_WeldGem") .. " " .. string.format("%.0f", v * 100) .. "%"
+        elseif G.CHANCE_KEY[key] then
+            parts[#parts + 1] = G.chanceText(key, v)
         end
     end
     if #parts == 0 then return getText("IGUI_TWA_Socket_NoAbility") end
@@ -450,6 +478,9 @@ function G.applyDamage(item)
     if item.getCondition and item.getConditionMax and item.setCondition and item:getCondition() > item:getConditionMax() then
         item:setCondition(item:getConditionMax())
     end
+    -- 1.8.7: the server's copy of a Peridot weapon allows its extra target
+    -- (the anti-cheat's attack-rate check, HARMONIE_TWA_GemProcs.lua)
+    if TWAGemProcs and TWAGemProcs.serverMaxHit then pcall(TWAGemProcs.serverMaxHit, item) end
 end
 
 -- A change of ConditionMax from a gem also moves the current condition by
