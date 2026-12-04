@@ -876,6 +876,19 @@
   SpreadFireMP, ~6 in 3000 a frame). Guide sentence (Modify_Body) says all
   three. Mock tests: scratchpad test_gem184.py (table, texts, old weapons),
   test_gemprocs184.py (swing rolls, SP / server / client paths, caps).
+- TWA 1.8.6 (owner 2026-12-04: "Peridot even with Multi Hit Zombies off"):
+  CombatManager reads SandboxOptions.multiHitZombies in ONE place only
+  (calculateHitInfoList; also highlightMeleeTargets' outline and
+  pressedAttack's pre-pass), right after OnWeaponSwingHitPoint in the same
+  attackCollisionCheck call; the server never checks the count. So with the
+  option off, a lucky Peridot roll sets the game's own option ON on the
+  attacker's machine (getSandboxOptions():getOptionByName("MultiHitZombies")
+  :asConfigOption():setValue(true), parse() fallback; never toLua /
+  sendToServer) and MaxHitCount 2; P.undo puts both back on the next OnTick
+  (and before the next swing). SandboxVars is not touched. With the option
+  on: base + 1 as before. Logged once either way. Guide sentence updated.
+  test_gemprocs184.py: sandbox-off lucky / unlucky swing, two swings in a
+  tick, sandbox on.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,

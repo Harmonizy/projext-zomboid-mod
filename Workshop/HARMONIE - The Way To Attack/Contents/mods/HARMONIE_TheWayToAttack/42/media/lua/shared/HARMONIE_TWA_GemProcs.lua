@@ -26,8 +26,13 @@
 --   * Peridot (MultiHit): on the attacker's machine at OnWeaponSwingHitPoint
 --     (called from HARMONIE_TWA_WeaponDebug right after its reapply), the
 --     chance is rolled and the weapon's MaxHitCount set to its base + 1
---     for this swing (or back to the base). Needs MultiHitZombies on --
---     logged once when it is off.
+--     for this swing (or back to the base). 1.8.6 (owner: "Peridot even
+--     with Multi Hit Zombies off"): with the sandbox off, a successful roll
+--     turns the game's own MultiHitZombies option ON on THIS machine only
+--     (never sent, never saved on purpose) and sets MaxHitCount 2; the very
+--     next tick puts both back. The option is read in one place only
+--     (calculateHitInfoList, right after this event, same call); between,
+--     at most the target outline may show 2 zombies for a frame.
 --   * Opal (Ignite) / Alexandrite (DoubleHit): decided by the SERVER (single
 --     player: here) at OnHitZombie with the server's weapon. Its damage is
 --     measured on the next tick (health before - after); a double hit deals
@@ -91,9 +96,31 @@ function P.roll(c)
 end
 
 -- ------------------------------------------------------------- Peridot
+-- the game's own option (what calculateHitInfoList reads)
+local function mhOption()
+    local so = getSandboxOptions and getSandboxOptions()
+    local opt = so and call(so, "getOptionByName", "MultiHitZombies")
+    return opt and (call(opt, "asConfigOption") or opt) or nil
+end
+local function setBool(co, v)
+    if pcall(function() co:setValue(v) end) and call(co, "getValue") == v then return true end
+    return pcall(function() co:parse(v and "true" or "false") end) and call(co, "getValue") == v
+end
 function P.multiHitOn()
+    local co = mhOption()
+    local v = co and call(co, "getValue")
+    if v ~= nil then return v == true end
     local sv = SandboxVars
     return sv ~= nil and sv.MultiHitZombies == true
+end
+P.undo = nil   -- { co, weapon, base } to put back on the next tick
+
+function P.restore()
+    local u = P.undo
+    if not u then return end
+    P.undo = nil
+    if u.co and not setBool(u.co, false) then logOnce("mhundo", "Peridot: could NOT turn Multi Hit Zombies back off on this machine") end
+    if u.weapon and u.weapon.setMaxHitCount then pcall(function() u.weapon:setMaxHitCount(u.base) end) end
 end
 
 -- attacker's machine, right before the game picks the swing's targets
@@ -105,15 +132,24 @@ function P.onSwing(character, weapon)
     base = tonumber(base) or nil
     if not base then return end
     base = math.max(1, math.floor(base + 0.5))
+    P.restore()
     local want = base
-    if c > 0 then
-        if not P.multiHitOn() then
-            logOnce("mhoff", "Peridot on %s: the sandbox Multi Hit Zombies is OFF -- the game hits 1 zombie per swing, so it has no effect", TWALogType and TWALogType(weapon) or "?")
-        end
-        if P.roll(c) then
+    if c > 0 and P.roll(c) then
+        if P.multiHitOn() then
             want = base + 1
-            logOnce("mh:" .. nameOf(character), "Peridot: %s's swing may hit %d zombies (chance %.0f in 100) -- later swings not logged", nameOf(character), want, c * 100)
+        else
+            -- sandbox off: the game counts 1 per melee swing -> 2, the option on
+            -- for this swing only (put back next tick, P.restore)
+            local co = mhOption()
+            if co and setBool(co, true) then
+                want = 2
+                P.undo = { co = co, weapon = weapon, base = base }
+                logOnce("mhoff", "Peridot: Multi Hit Zombies is off -- turned on on this machine for each lucky swing only (back off the next tick)")
+            else
+                logOnce("mhfail", "Peridot: Multi Hit Zombies is off and could NOT be turned on for the swing -- no multi-hit")
+            end
         end
+        logOnce("mh:" .. nameOf(character), "Peridot: %s's swing may hit %d zombies (chance %.0f in 100) -- later swings not logged", nameOf(character), want, c * 100)
     end
     if weapon:getMaxHitCount() ~= want then weapon:setMaxHitCount(want) end
 end
@@ -166,6 +202,7 @@ local function sendNear(zed, args)
 end
 
 function P.tick()
+    if P.undo then P.restore() end
     if #P.pending == 0 then return end
     local list = P.pending
     P.pending = {}
