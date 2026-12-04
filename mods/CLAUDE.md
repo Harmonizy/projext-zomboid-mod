@@ -2258,3 +2258,28 @@
   logged once "stats: script getX() failed". The next console names the
   getter -- take it out of H.ALL_STATS then. Mock tests: scratchpad
   test_cfc201.py, test_cfcui201.py.
+- Car for Crash 2.0.2 (owner 2026-12-04: kits crafted after 2.0 "stay as
+  pieces in the bag, Install on the car does not work"; no console yet).
+  tsarslib 3.33's `ATA2Commands.installTuning(vehicle, part, model,
+  condition)` (scratchpad untrusted_cfc/tsarslib) matches our call, so the
+  likely break was before it: (1) `HCFC.dist` measured from the car's
+  CENTRE -- a long van / truck / trailer had its rear doors, trunk and bed
+  further than REACH (4): Install grey there, and after the walk to the
+  part's area the action could fail isValid at once (kit stays). Now from
+  the car's BODY: `getScript():getExtents()` + `vehicle:getLocalPos(x, y,
+  z, Vector3f)` (the box turns with the car); fallback centre minus half
+  the length (logged once). (2) `queueTune` walks only when the car is not
+  already within reach (a walk to an unreachable area clears the whole
+  queue -- nothing happened, nothing said). (3) Every refusal / result is
+  said over the player's head (HaloTextHelper, else Say): the action's
+  isValid on the client (once, not past 90% -- in MP the server may have
+  done it already), complete() -> `HCFC.tellTune` (server:
+  sendServerCommand(player, "HCFC", "Tune", {ok, mode, why, arg, part}),
+  handler in HCFC_Actions.lua; SP: shown directly). Logs: "walking to the
+  car's X area first" / "within reach -- no walk", "install of P / M
+  refused [on the server]: WHY (d tiles from the car's body)", "server:
+  install of P done". Texts IGUI_HCFC_TuneDone_install / _uninstall /
+  _scrapped, IGUI_HCFC_TuneStopped_install / _uninstall (%1 = part or the
+  reason text). If it still fails, those lines name the step. Mock test:
+  scratchpad test_cfc202.py (body distance turned / fallback, refusal said
+  once, server -> client result, SP refusal, texts).

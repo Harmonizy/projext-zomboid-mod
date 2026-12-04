@@ -47,14 +47,48 @@ function H.carTable(vehicle)
     return nil
 end
 
-local function dist(player, vehicle)
+-- 2.0.2 (owner 2026-12-04: kits made after 2.0 "would not go on the car"):
+-- the reach is measured from the car's BODY, no longer from its centre. From
+-- the centre, a long van / truck / trailer had its rear doors, trunk and
+-- truck bed further than H.REACH: Install stayed grey there, and the walk to
+-- the part's area could end out of reach, so the action stopped at once and
+-- the kit stayed in the bag. Body = the script's extents around the car,
+-- turned with it (getLocalPos); without them: centre minus half its length.
+local function centreDist(player, vehicle)
     local ok, d = pcall(function()
         local dx, dy = vehicle:getX() - player:getX(), vehicle:getY() - player:getY()
         return math.sqrt(dx * dx + dy * dy)
     end)
     return ok and d or 999
 end
+local function halfSize(vehicle)
+    local ok, hx, hz = pcall(function()
+        local e = vehicle:getScript():getExtents()
+        return e:x() / 2, e:z() / 2
+    end)
+    if ok and type(hx) == "number" and type(hz) == "number" and hx > 0 and hz > 0 then return hx, hz end
+    return nil
+end
+local tmpVec
+local function dist(player, vehicle)
+    local c = centreDist(player, vehicle)
+    if c >= 999 then return c end
+    local hx, hz = halfSize(vehicle)
+    if not hx then return c end
+    local ok, d = pcall(function()
+        tmpVec = tmpVec or Vector3f.new()
+        local lp = vehicle:getLocalPos(player:getX(), player:getY(), vehicle:getZ(), tmpVec) or tmpVec
+        local ox = math.max(0, math.abs(lp:x()) - hx)
+        local oz = math.max(0, math.abs(lp:z()) - hz)
+        return math.sqrt(ox * ox + oz * oz)
+    end)
+    -- a local position further than the centre distance is a wrong reading
+    if ok and type(d) == "number" and d == d and d <= c + 0.01 then return d end
+    logOnce("bodyDistFallback", "car body distance not readable (%s) -- using the centre minus half the car's length", tostring(d))
+    return math.max(0, c - math.max(hx, hz))
+end
 H.dist = dist
+H.centreDist = centreDist
 
 -- cars near the player that SVU3 can upgrade, nearest first
 function H.nearbyVehicles(player, radius)
@@ -216,6 +250,42 @@ function H.installedOn(vehicle, partId)
     return model, tier, okC and cond or nil
 end
 
+-- ------------------------------------------------------------ telling the player
+-- 2.0.2: an install / remove that does not happen says why over the
+-- player's head (before, it only went to the console and the kit just stayed
+-- in the bag). The server sends it to that player; single player shows it.
+H.NET = "HCFC"
+local function readablePart(id) return (tostring(id or ""):gsub("^ATA2", ""):gsub("(%l)(%u)", "%1 %2")) end
+function H.tuneText(ok, mode, why, arg, partId)
+    if not getText then return nil end
+    if ok then
+        if mode == "uninstall" and why == "Scrapped" then return getText("IGUI_HCFC_TuneDone_scrapped", readablePart(partId)) end
+        return getText(mode == "uninstall" and "IGUI_HCFC_TuneDone_uninstall" or "IGUI_HCFC_TuneDone_install", readablePart(partId))
+    end
+    local reason = getText("IGUI_HCFC_No_" .. tostring(why), readablePart(arg))
+    return getText(mode == "uninstall" and "IGUI_HCFC_TuneStopped_uninstall" or "IGUI_HCFC_TuneStopped_install", reason)
+end
+function H.showTune(player, ok, mode, why, arg, partId)
+    local text = H.tuneText(ok, mode, why, arg, partId)
+    if not text or not player then return end
+    local shown = false
+    if HaloTextHelper then
+        local f = ok and HaloTextHelper.addGoodText or HaloTextHelper.addBadText
+        if f then shown = pcall(f, player, text) end
+        if not shown and HaloTextHelper.addText then shown = pcall(HaloTextHelper.addText, player, text) end
+    end
+    if not shown and player.Say then pcall(function() player:Say(text) end) end
+end
+function H.tellTune(player, ok, mode, why, arg, partId)
+    if isServer and isServer() then
+        if sendServerCommand and player then
+            pcall(sendServerCommand, player, H.NET, "Tune", { ok = ok == true, mode = mode, why = why, arg = arg, part = partId })
+        end
+    else
+        H.showTune(player, ok, mode, why, arg, partId)
+    end
+end
+
 -- ------------------------------------------------------------ authority side
 local function removeOne(player, fullType)
     local inv = player:getInventory()
@@ -264,7 +334,7 @@ function H.doInstall(player, vehicle, partId, model, kitType)
     local ok, why, arg = H.checkInstall(player, vehicle, partId, model, kitType)
     if not ok then
         log("%s: install %s / %s with %s REFUSED: %s %s", nameOf(player), tostring(partId), tostring(model), tostring(kitType), tostring(why), tostring(arg or ""))
-        return false, why
+        return false, why, arg
     end
     if not ATA2Commands or not ATA2Commands.installTuning then
         log("ATA2Commands.installTuning missing (tsarslib server file not loaded?) -- install not done")
@@ -288,7 +358,7 @@ function H.doUninstall(player, vehicle, partId)
     local ok, why, arg = H.checkUninstall(player, vehicle, partId)
     if not ok then
         log("%s: remove %s REFUSED: %s %s", nameOf(player), tostring(partId), tostring(why), tostring(arg or ""))
-        return false, why
+        return false, why, arg
     end
     if not ATA2Commands or not ATA2Commands.uninstallTuning then
         log("ATA2Commands.uninstallTuning missing -- remove not done")

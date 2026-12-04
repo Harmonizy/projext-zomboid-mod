@@ -489,8 +489,18 @@ function Win:queueTune(slot, model, kit, mode)
     local car = D.carTable(v)
     local info = car and car.parts[slot.part] and car.parts[slot.part][model or slot.model]
     local area = (info and info.install and info.install.area) or part:getArea()
-    local okW = pcall(function() ISTimedActionQueue.add(ISPathFindAction:pathToVehicleArea(p, v, area)) end)
-    if not okW then log("walk to the car's %s area could not be queued -- doing it from here", tostring(area)) end
+    -- 2.0.2: no walk when the car is already within reach (the reach is from
+    -- the car's body): a walk to a part's area that cannot be reached (a wall,
+    -- another car behind it) cleared the whole queue -- the install never
+    -- started and nothing was said
+    local d = D.dist(p, v)
+    if d > D.REACH - 0.5 then
+        local okW = pcall(function() ISTimedActionQueue.add(ISPathFindAction:pathToVehicleArea(p, v, area)) end)
+        if okW then log("walking to the car's %s area first (%.1f tiles from its body)", tostring(area), d)
+        else log("walk to the car's %s area could not be queued -- doing it from here", tostring(area)) end
+    else
+        log("within reach of the car (%.1f tiles from its body) -- no walk", d)
+    end
     local id
     pcall(function() id = v:getId() end)
     ISTimedActionQueue.add(HCFC_TuneAction:new(p, id, slot.part, model or slot.model, kit or "", mode))
