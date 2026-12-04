@@ -348,7 +348,10 @@ function PM.installHooks()
         ContextualActionHandlers.lwsWrapped = true
         local orig = ContextualActionHandlers.AnimalsInteraction
         ContextualActionHandlers.AnimalsInteraction = function(action, playerObj, animal, ...)
-            if LWS.isPetAnimal(animal) then return end
+            -- 1.3.1: a horse pet keeps the interact key -- Horse Mod mounts, dismounts
+            -- and puts the gear in hand on with it (its own wrapper of this handler;
+            -- someone else's horse is refused by LWS_HorseClient's mount check)
+            if LWS.isPetAnimal(animal) and not LWS.isHorseAnimal(animal) then return end
             return orig(action, playerObj, animal, ...)
         end
         n = n + 1

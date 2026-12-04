@@ -137,7 +137,7 @@ HORSE_COATS = [
 def _horse(bid, coat_en, coat_th, breed_en, breed_th, foal):
     return {"id": ("Pet_Foal" if foal else "Pet_Horse") + bid, "kind": "foal" if foal else "horse",
             "type": "filly" if foal else "stallion", "breed": bid, "src": "horsemod",
-            "icon_raw": "body/Horse_%s_Foal" % bid,
+            "icon_raw": "media/textures/Item_body/Horse_%s_Foal.png" % bid,
             "en": ("%s Foal (%s)" if foal else "%s (%s)") % (breed_en, coat_en),
             "th": ("ลูก%s (%s)" if foal else "%s (%s)") % (breed_th, coat_th)}
 

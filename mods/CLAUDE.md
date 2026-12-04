@@ -825,6 +825,88 @@
   and OnEquipPrimary raises an older spear item (max condition and head keep
   the same share, wear 1:N up). FoldDamascus line kept (non-Damascus <= 25).
   37 of 64 spears changed; 21 are vanilla. Rerunning fix_spears.py is safe.
+- TWA 1.8.3 (owner: "find the bugs of 138"): a vanilla spear script with a
+  head below its floor gets HeadConditionMax / HeadCondition by DoParam too
+  (getter-guarded; heads were what broke our own spears). And (1.8.1's gem
+  text) IGUI_TWA_Gem_WeldGem takes no argument: the "80%" is added in Lua --
+  never put a "%" inside a getText argument (the game Java-formats
+  translations: Translator.reportMissingArgumentsFromPastAbuse).
+- TWA 1.8.4 (owner 2026-12-04: "a gem that hits two" -> one swing hits more
+  zombies, on Peridot instead of its Weight -0.5, Fine / Radiant +1, Pure +2;
+  and "Diamond condition +100 at Pure -> +50"): G.GEMS TWA_Peridot =
+  MaxHitCount 2 flat, TWA_Diamond = ConditionMax 50. New G.FIELDS entry
+  MaxHitCount (getMaxHitCount / setMaxHitCount, label IGUI_TWA_Stat_HitCount)
+  with `floor = true`: whole targets rounded DOWN (`whole(f, x)`: trunc for
+  floor fields, round for the other int fields) in G.ability and
+  G.describeGem (a 0 int amount is not listed: Refined / Cut Peridot =
+  "nothing yet"). Only works with the sandbox "Multi Hit Zombies" on (the
+  game's own rule) -- said in the guide (IGUI_TWA_Guide_Modify_Body, one
+  sentence added). Old weapons: a Peridot's Weight goes back to its base on
+  the next applyDamage (TWA_GemTouched.Weight); a Diamond's ConditionMax
+  drops by 50 with the condition capped to it. Socket window preview has a
+  Targets per swing row. Mock test: scratchpad test_gem184.py.
+- TWA 1.8.5 (owner 2026-12-04: "Peridot as a CHANCE to multi-hit, Pure 100%;
+  one gem a chance to set on fire (Opal, Pure 100%); one a chance to strike
+  twice (Alexandrite, Pure 5%)") -- replaces 1.8.4's flat Peridot (never
+  released): G.GEMS Peridot = MultiHit 1.0, Opal = Ignite 1.0, Alexandrite =
+  DoubleHit 0.05, all "special" (a fifth per state). Their old stats
+  (EnduranceMod, Tree/DoorDamage) go back to base via TWA_GemTouched.
+  G.CHANCES / G.chanceText ("<label> 60%", percent added in Lua); the
+  floor rounding and the socket window's targets row are gone (MaxHitCount
+  stays in G.FIELDS only so G.baseOf reads its base). New
+  shared/HARMONIE_TWA_GemProcs.lua, built on the game's B42 classes (owner's
+  upload, read with javap): the ATTACKER's machine picks the targets
+  (CombatManager.attackCollisionCheck: OnWeaponSwingHitPoint, then
+  calculateHitInfoList takes getMaxHitCount() -- 1 for melee unless sandbox
+  MultiHitZombies); the server only re-rolls each target's hit chance
+  (PlayerHit.rollHits), works out the damage with ITS weapon (by id from the
+  inventory) and every machine runs zombie:Hit (OnHitZombie inside, before
+  the damage). Peridot: WeaponDebug's OnWeaponSwingHitPoint handler calls
+  TWAGemProcs.onSwing after reapply -> MaxHitCount = base + 1 on a
+  successful roll, else base (logged once when MultiHitZombies is off).
+  Opal / Alexandrite: decided on the server / SP at OnHitZombie with the
+  server's weapon; the hit's damage measured next tick (waits up to 5
+  ticks); double = zombie:applyDamage(same, max 50) + setAttackedBy; fire =
+  SetOnFire (skipped when dead or already burning); then
+  sendServerCommand("HARMONIE_TWA_Proc", "proc", {id, x, y, d, fire, by})
+  to players within 80 tiles, and each client does the same to its copy
+  (a client never decides). Fire facts: fireKillRate 0.0038 / 20 per frame
+  (~0.006 health a second, dead in ~3-4 real minutes); a burning zombie
+  lights its square only with sandbox FireSpread on (SpreadFire /
+  SpreadFireMP, ~6 in 3000 a frame). Guide sentence (Modify_Body) says all
+  three. Mock tests: scratchpad test_gem184.py (table, texts, old weapons),
+  test_gemprocs184.py (swing rolls, SP / server / client paths, caps).
+- TWA 1.8.6 (owner 2026-12-04: "Peridot even with Multi Hit Zombies off"):
+  CombatManager reads SandboxOptions.multiHitZombies in ONE place only
+  (calculateHitInfoList; also highlightMeleeTargets' outline and
+  pressedAttack's pre-pass), right after OnWeaponSwingHitPoint in the same
+  attackCollisionCheck call; the server never checks the count. So with the
+  option off, a lucky Peridot roll sets the game's own option ON on the
+  attacker's machine (getSandboxOptions():getOptionByName("MultiHitZombies")
+  :asConfigOption():setValue(true), parse() fallback; never toLua /
+  sendToServer) and MaxHitCount 2; P.undo puts both back on the next OnTick
+  (and before the next swing). SandboxVars is not touched. With the option
+  on: base + 1 as before. Logged once either way. Guide sentence updated.
+  test_gemprocs184.py: sandbox-off lucky / unlucky swing, two swings in a
+  tick, sandbox on.
+- TWA 1.8.7 (owner: "can this get us kicked by the server?" -- 1.8.6 could):
+  B42 anti-cheat (zombie/network/anticheats, owner's upload): every
+  PlayerHitZombiePacket (one per target, getHitCount = 1) runs
+  HitLongDistance + HitWeapon. AntiCheatHitWeapon: distance > MaxRange + 5,
+  ammo, and isRateExceeded = AttackRateChecker.check(projectileCount x
+  MaxHitCount of the SERVER's weapon copy -- at least 3 when MultiHitZombies
+  is on --, 400 ms, hits). Policy ServerOptions AntiCheatHit, default 2 =
+  Kick (1 Ban, 3 Log, 4 Disabled), after maxSuspiciousCounter 2 reports.
+  So 2 targets in one swing with the sandbox off (server copy 1) = a report,
+  the second one a kick. Fix: P.serverMaxHit (server only, gem weapons):
+  MaxHitCount = base + 1 while a Peridot is socketed, else base -- called
+  at the end of G.applyDamage, at every OnHitZombie on the server, and on
+  the client's command "mh" {id} (sent at OnEquipPrimary / OnGameStart for
+  a Peridot weapon; the server looks the item up by id and checks its own
+  sockets; 500 ms per player). The server never picks targets with it.
+  Opal / Alexandrite send no hit packets (server-side), so no anti-cheat.
+  test_gemprocs184.py: server copy set / reset / from applyDamage / at a
+  hit, the "mh" command, the client's equip message.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
@@ -1994,6 +2076,16 @@
   AnimalContextMenu.onPetAnimal (Horse Mod's poses). Credit in
   CREDITS_PETS.txt. Mock test: scratchpad test_lwshorse130.py. UNVERIFIED in
   game: server Mounts.hasRider in MP, gear re-attach visuals, foal growth.
+- LWS 1.3.1 (owner: "find the bugs of 137"): (1) the ridden branch no longer
+  calls P.unblock -- Horse Mod BLOCKS a ridden horse's movement on purpose
+  (Mounts.refreshMountedAnimalBlock, else vanilla wander paths it mid-ride);
+  (2) PM's ContextualActionHandlers.AnimalsInteraction wrapper lets horse pets
+  through -- Horse Mod mounts / dismounts / puts gear in hand on with the
+  interact key through that same handler (LWS's outer wrapper swallowed it);
+  (3) horse icons are full paths (pieceIcon reads "media/..." directly, no
+  "texture not found" for the bare try) and LWS.pieceAvailable hides unowned
+  horse pieces from the whole catalog while Horse Mod is off (the owner's
+  console: 32 blank icons, the server has no Horse Mod).
 - Gacha items (0.7.0): the owner's own RWZ Retention Items v0.4.2, moved
   in. One source `tools/gen_gacha.py` (items, buffs, EN/TH names and
   descriptions -> `LWS_GachaData.lua`; texts_lws.py imports its TEXTS).
@@ -2242,3 +2334,35 @@
   logged once "stats: script getX() failed". The next console names the
   getter -- take it out of H.ALL_STATS then. Mock tests: scratchpad
   test_cfc201.py, test_cfcui201.py.
+- Car for Crash 2.0.2 (owner 2026-12-04: kits crafted after 2.0 "stay as
+  pieces in the bag, Install on the car does not work"; no console yet).
+  tsarslib 3.33's `ATA2Commands.installTuning(vehicle, part, model,
+  condition)` (scratchpad untrusted_cfc/tsarslib) matches our call, so the
+  likely break was before it: (1) `HCFC.dist` measured from the car's
+  CENTRE -- a long van / truck / trailer had its rear doors, trunk and bed
+  further than REACH (4): Install grey there, and after the walk to the
+  part's area the action could fail isValid at once (kit stays). Now from
+  the car's BODY: `getScript():getExtents()` + `vehicle:getLocalPos(x, y,
+  z, Vector3f)` (the box turns with the car); fallback centre minus half
+  the length (logged once). (2) `queueTune` walks only when the car is not
+  already within reach (a walk to an unreachable area clears the whole
+  queue -- nothing happened, nothing said). (3) Every refusal / result is
+  said over the player's head (HaloTextHelper, else Say): the action's
+  isValid on the client (once, not past 90% -- in MP the server may have
+  done it already), complete() -> `HCFC.tellTune` (server:
+  sendServerCommand(player, "HCFC", "Tune", {ok, mode, why, arg, part}),
+  handler in HCFC_Actions.lua; SP: shown directly). Logs: "walking to the
+  car's X area first" / "within reach -- no walk", "install of P / M
+  refused [on the server]: WHY (d tiles from the car's body)", "server:
+  install of P done". Texts IGUI_HCFC_TuneDone_install / _uninstall /
+  _scrapped, IGUI_HCFC_TuneStopped_install / _uninstall (%1 = part or the
+  reason text). If it still fails, those lines name the step. Mock test:
+  scratchpad test_cfc202.py (body distance turned / fallback, refusal said
+  once, server -> client result, SP refusal, texts).
+- Car for Crash 2.0.3 (owner 2026-12-04: "show the message in the tab too --
+  with the tab open the text over the head is not seen"): `HCFC.showTune`
+  keeps the last text as `HCFC.lastTune = { text, ok, at }`; the Install tab
+  draws it in a bar at its top (`Win:tuneBar`, green done / red not done,
+  60 s = H.TUNE_BAR_MS, fades over the last 10 s, also with no car near;
+  the chips and cards move down under it). No new text keys (the bar shows
+  the same text as the head). Mock test: scratchpad test_cfcui203.py.

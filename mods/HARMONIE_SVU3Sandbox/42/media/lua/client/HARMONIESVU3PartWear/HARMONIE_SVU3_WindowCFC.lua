@@ -361,9 +361,36 @@ function Win:startCraft(r, coat)
 end
 
 -- ------------------------------------------------------------ install tab
+-- 2.0.3 (owner 2026-12-04: "show the message in the tab too -- with the tab
+-- open the text over the head is not seen"): the last install / remove
+-- result or refusal (HCFC.lastTune, set where it is said over the head) in a
+-- bar at the top of the tab, green done / red not done, for TUNE_BAR_MS
+-- (fading out over the last 10 s). -> the height it took (0 = none)
+H.TUNE_BAR_MS = 60000
+function Win:tuneBar(x, y, w)
+    local t = D.lastTune
+    if not t or not t.text then return 0 end
+    local now = getTimestampMs and getTimestampMs() or 0
+    local age = now - (t.at or 0)
+    if age < 0 or age > H.TUNE_BAR_MS then return 0 end
+    local a = math.min(1, (H.TUNE_BAR_MS - age) / 10000)
+    local C, sf = H.C, H.small()
+    local lh = lineH(sf)
+    local col = t.ok and C.good or C.bad
+    local lines = wrap(t.text, w - 24, sf)
+    local bh = #lines * lh + 10
+    self:drawRect(x, y, w, bh, 0.85 * a, 0.03, 0.06, 0.14)
+    self:drawRect(x, y, 4, bh, a, col[1], col[2], col[3])
+    self:drawRectBorder(x, y, w, bh, 0.8 * a, col[1], col[2], col[3])
+    for i, l in ipairs(lines) do shadowText(self, l, x + 12, y + 5 + (i - 1) * lh, col, a, sf) end
+    return bh + 6
+end
+
 function Win:renderInstall(x, y, w, h)
     local C, sf, mf = H.C, H.small(), H.medium()
     local lh = lineH(sf)
+    local barH = self:tuneBar(x, y, w)
+    y, h = y + barH, h - barH
     if not self.cars or #self.cars == 0 then
         for i, l in ipairs(wrap(T("IGUI_HCFC_NoCarNear", tostring(D.LIST_RADIUS)), w - 40, mf)) do
             shadowText(self, l, x + 20, y + 20 + (i - 1) * lineH(mf), C.text, 1, mf)
@@ -489,8 +516,18 @@ function Win:queueTune(slot, model, kit, mode)
     local car = D.carTable(v)
     local info = car and car.parts[slot.part] and car.parts[slot.part][model or slot.model]
     local area = (info and info.install and info.install.area) or part:getArea()
-    local okW = pcall(function() ISTimedActionQueue.add(ISPathFindAction:pathToVehicleArea(p, v, area)) end)
-    if not okW then log("walk to the car's %s area could not be queued -- doing it from here", tostring(area)) end
+    -- 2.0.2: no walk when the car is already within reach (the reach is from
+    -- the car's body): a walk to a part's area that cannot be reached (a wall,
+    -- another car behind it) cleared the whole queue -- the install never
+    -- started and nothing was said
+    local d = D.dist(p, v)
+    if d > D.REACH - 0.5 then
+        local okW = pcall(function() ISTimedActionQueue.add(ISPathFindAction:pathToVehicleArea(p, v, area)) end)
+        if okW then log("walking to the car's %s area first (%.1f tiles from its body)", tostring(area), d)
+        else log("walk to the car's %s area could not be queued -- doing it from here", tostring(area)) end
+    else
+        log("within reach of the car (%.1f tiles from its body) -- no walk", d)
+    end
     local id
     pcall(function() id = v:getId() end)
     ISTimedActionQueue.add(HCFC_TuneAction:new(p, id, slot.part, model or slot.model, kit or "", mode))
