@@ -132,6 +132,14 @@ function PM.pet(player, animal, retried)
     local id
     pcall(function() id = animal:getOnlineID() end)
     C.send("PetHold", { id = id })
+    -- 1.3.0: a horse is stroked the vanilla way, which Horse Mod gives the
+    -- horse poses (also from the saddle); the server is told it was petted
+    if LWS.isHorseAnimal(animal) and AnimalContextMenu and AnimalContextMenu.onPetAnimal then
+        local ok, err = pcall(AnimalContextMenu.onPetAnimal, animal, player)
+        if ok then C.send("PetPet", { id = id }) end
+        log("petting a horse %s%s", tostring(id), ok and "" or (" FAILED: " .. tostring(err)))
+        return
+    end
     if luautils.walkAdj(player, sq) then
         local a = ISLWSPetAnimal:new(player, animal)
         a.retried = retried == true

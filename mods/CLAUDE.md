@@ -1949,6 +1949,37 @@
   until a tick later) -- `P.step` re-sends it while `rec.sentOut` is wrong,
   and a client whose menu finds no pet asks with `PetStateAsk`. Assets: Companion Dogs, with permission -- `tools/import_pets.py`
   copies them under `LWSPet_` names; credit in `42/CREDITS_PETS.txt`.
+- Horse pets (LWS 1.3.0, owner 2026-12-04: "ม้า ... ขี่ได้, 16 ลาย 1 ลายคือ 1 ตัว,
+  ลูกม้าอีกประเภทขี่ไม่ได้", and "real horses must not spawn on the server"): an
+  ADD-ON of "Horse Mod" (Workshop 3661336777, Horse Team; repo
+  PZ-HorseTeam/HorseMod). Its LICENCE forbids redistributing any of its files
+  without written permission of two owners, but allows add-ons that need the
+  unmodified mod -- the owner chose that (option 2). NOTHING of Horse Mod is in
+  the repo; its modules are required at run time only when it is on
+  (`LWS.Horses.modOn`, mod id "Horse"; `available` = AnimalDefinitions stallion /
+  filly). Catalog: gen_lws.py HORSE_COATS -> 16 Pet_Horse<id> (type stallion =
+  rideable) + 16 Pet_Foal<id> (type filly), `pet.mod = "HorseMod"`, icon =
+  Horse Mod's own `media/textures/Item_body/Horse_<id>_Foal.png` (pieceIcon's
+  file fallback), no definitions of ours. LWS.HORSE_TYPES (stallion / mare /
+  filly) count as pets in LWS.isPetAnimal -> P.sweep deletes every horse that
+  is not an out pet (wild, born, saved copies), menus / protection apply;
+  `server/.../LWS_Horses.lua` also empties Horse Mod's HorseZones.zones and
+  sets its ranch types' chance 0 (load / boot / world). LWS_Pets: no Horse Mod
+  -> the owner is told once (IGUI_LWS_Msg_PetNeedsHorseMod); spawn
+  transmitModData; `P.horseTick` (before fear): gear back on at the first step,
+  a foal that grew up is made again, ridden (Horse Mod Mounts.hasRider) ->
+  unblocked and left alone, off again -> waits / a put-away asked meanwhile
+  (P.despawn returns false while ridden, sync tells
+  IGUI_LWS_Msg_HorseDismountFirst). Despawn packs gear (`H.packGear`: saddle /
+  reins etc. remembered in o.pets[uid].gear, saddlebags -> owner via Horse
+  Mod's AttachmentManager.unequipAttachment WITH contents; owner offline: the
+  bag's world container stays where the horse stood, logged). Horses: no
+  idles of ours, no animalSpeed, wait 4 / follow 7 tiles. Client
+  `LWS_HorseClient.lua` wraps MountingUtility.canMountHorse: someone else's
+  horse -> IGUI_LWS_HorseNotYours (LWS.PetMenu.isMine); stroking a horse uses
+  AnimalContextMenu.onPetAnimal (Horse Mod's poses). Credit in
+  CREDITS_PETS.txt. Mock test: scratchpad test_lwshorse130.py. UNVERIFIED in
+  game: server Mounts.hasRider in MP, gear re-attach visuals, foal growth.
 - Gacha items (0.7.0): the owner's own RWZ Retention Items v0.4.2, moved
   in. One source `tools/gen_gacha.py` (items, buffs, EN/TH names and
   descriptions -> `LWS_GachaData.lua`; texts_lws.py imports its TEXTS).

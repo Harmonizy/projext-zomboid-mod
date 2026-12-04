@@ -105,6 +105,45 @@ PETS = [
     _cat("Cow", "Cat_Cow", "Cow Cat", "แมวลายวัว"),
     _cat("Tortie", "Cat_Tortie", "Tortoiseshell Cat", "แมวกระดองเต่า"),
 ]
+# horses (LWS 1.3.0, owner 2026-12-04: "ม้า ... ขี่ได้ 16 ลาย 1 ลายคือ 1 ตัว ลูกม้าก็คือ
+# อีก 1 ประเภท แต่ขี่ไม่ได้", as an ADD-ON of "Horse Mod" -- Workshop 3661336777,
+# by the Horse Team; its licence allows add-ons that need the unmodified mod and
+# ship none of its files). Each piece brings out a REAL Horse Mod animal
+# (stallion = a rideable adult, filly = a foal) of that coat, so Horse Mod does
+# the riding, gear and animations. Nothing of Horse Mod is copied: the icon is
+# its own file (media/textures/Item_body/Horse_<id>_Foal.png) read at run time.
+# Without Horse Mod a horse piece can not come out (logged, the owner is told).
+#   (Horse Mod breed id, EN coat, TH coat, EN breed, TH breed)
+HORSE_COATS = [
+    ("AmericanQuarterPalomino", "Palomino", "พาโลมิโน", "Quarter Horse", "ม้าควอเตอร์"),
+    ("AmericanQuarterBlueRoan", "Blue Roan", "บลูโรน", "Quarter Horse", "ม้าควอเตอร์"),
+    ("AmericanQuarterStrawberryRoan", "Strawberry Roan", "สตรอว์เบอร์รีโรน", "Quarter Horse", "ม้าควอเตอร์"),
+    ("AmericanQuarterSealBay", "Seal Bay", "ซีลเบย์", "Quarter Horse", "ม้าควอเตอร์"),
+    ("AmericanPaintTobiano", "Tobiano", "โทบิอาโน", "Paint Horse", "ม้าเพนต์"),
+    ("AmericanPaintOvero", "Overo", "โอเวโร", "Paint Horse", "ม้าเพนต์"),
+    ("AppaloosaGrullaBlanket", "Grulla Blanket", "กรูลลาแบลงเก็ต", "Appaloosa", "ม้าแอปพาลูซา"),
+    ("AppaloosaLeopard", "Leopard", "ลายเสือดาว", "Appaloosa", "ม้าแอปพาลูซา"),
+    ("ThoroughbredBay", "Bay", "เบย์", "Thoroughbred", "ม้าธอโรเบรด"),
+    ("ThoroughbredFleaBittenGrey", "Flea-bitten Grey", "เทาจุดเห็บ", "Thoroughbred", "ม้าธอโรเบรด"),
+    ("ThoroughbredCricket", "Cricket", "คริกเก็ต", "Thoroughbred", "ม้าธอโรเบรด"),
+    ("ThoroughbredReverseBrindle", "Reverse Brindle", "รีเวิร์สบรินเดิล", "Thoroughbred", "ม้าธอโรเบรด"),
+    ("MustangBuckskinDun", "Buckskin Dun", "บักสกินดัน", "Mustang", "ม้ามัสแตง"),
+    ("MustangGrullaDun", "Grulla Dun", "กรูลลาดัน", "Mustang", "ม้ามัสแตง"),
+    ("CamarilloWhite", "White", "ขาว", "Camarillo", "ม้าคามาริลโล"),
+    ("RockyMountainLiverChestnut", "Liver Chestnut", "ลิเวอร์เชสต์นัท", "Rocky Mountain Horse", "ม้าร็อกกีเมาน์เทน"),
+]
+
+
+def _horse(bid, coat_en, coat_th, breed_en, breed_th, foal):
+    return {"id": ("Pet_Foal" if foal else "Pet_Horse") + bid, "kind": "foal" if foal else "horse",
+            "type": "filly" if foal else "stallion", "breed": bid, "src": "horsemod",
+            "icon_raw": "body/Horse_%s_Foal" % bid,
+            "en": ("%s Foal (%s)" if foal else "%s (%s)") % (breed_en, coat_en),
+            "th": ("ลูก%s (%s)" if foal else "%s (%s)") % (breed_th, coat_th)}
+
+
+PETS += [_horse(*c, foal=False) for c in HORSE_COATS] + [_horse(*c, foal=True) for c in HORSE_COATS]
+
 # per model: the head attachment (their numbers)
 PET_MODELS = {"Cat": "-0.0060 0.1619 0.0491"}
 PET_HEAD_DEFAULT = "-0.0106 0.2881 0.0874"
@@ -182,6 +221,8 @@ def pet_definitions():
          ""]
     types = []
     for p in PETS:
+        if p.get("src") == "horsemod":
+            continue  # Horse Mod's own animal types (stallion / filly)
         if p["type"] not in [t["type"] for t in types]:
             types.append({"type": p["type"], "kind": p["kind"], "model": p["model"], "size": p["size"], "coats": []})
         t = [t for t in types if t["type"] == p["type"]][0]
@@ -269,8 +310,10 @@ def main():
     for cid, slot, clothing, icon, _, _ in CATALOG:
         lua.append("    { id = %s, slot = %s, icon = %s }," % (lua_str(cid), lua_str(slot), lua_str(icon)))
     for p in PETS:
-        lua.append("    { id = %s, slot = \"pet\", icon = %s, pet = { type = %s, breed = %s, kind = %s } }," % (
-            lua_str(p["id"]), lua_str("LWSPet_" + p["icon"]), lua_str(p["type"]), lua_str(p["breed"]), lua_str(p["kind"])))
+        icon = p.get("icon_raw") or ("LWSPet_" + p["icon"])
+        lua.append("    { id = %s, slot = \"pet\", icon = %s, pet = { type = %s, breed = %s, kind = %s%s } }," % (
+            lua_str(p["id"]), lua_str(icon), lua_str(p["type"]), lua_str(p["breed"]), lua_str(p["kind"]),
+            ", mod = \"HorseMod\"" if p.get("src") == "horsemod" else ""))
     lua.append("}")
     write(os.path.join(ROOT, "lua", "shared", "HARMONIELifeWithStyle", "LWS_Data.lua"), "\n".join(lua) + "\n")
 
