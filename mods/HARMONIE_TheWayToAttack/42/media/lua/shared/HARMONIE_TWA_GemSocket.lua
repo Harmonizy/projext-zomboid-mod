@@ -478,6 +478,9 @@ function G.applyDamage(item)
     if item.getCondition and item.getConditionMax and item.setCondition and item:getCondition() > item:getConditionMax() then
         item:setCondition(item:getConditionMax())
     end
+    -- 1.8.7: the server's copy of a Peridot weapon allows its extra target
+    -- (the anti-cheat's attack-rate check, HARMONIE_TWA_GemProcs.lua)
+    if TWAGemProcs and TWAGemProcs.serverMaxHit then pcall(TWAGemProcs.serverMaxHit, item) end
 end
 
 -- A change of ConditionMax from a gem also moves the current condition by

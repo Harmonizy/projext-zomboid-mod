@@ -889,6 +889,24 @@
   on: base + 1 as before. Logged once either way. Guide sentence updated.
   test_gemprocs184.py: sandbox-off lucky / unlucky swing, two swings in a
   tick, sandbox on.
+- TWA 1.8.7 (owner: "can this get us kicked by the server?" -- 1.8.6 could):
+  B42 anti-cheat (zombie/network/anticheats, owner's upload): every
+  PlayerHitZombiePacket (one per target, getHitCount = 1) runs
+  HitLongDistance + HitWeapon. AntiCheatHitWeapon: distance > MaxRange + 5,
+  ammo, and isRateExceeded = AttackRateChecker.check(projectileCount x
+  MaxHitCount of the SERVER's weapon copy -- at least 3 when MultiHitZombies
+  is on --, 400 ms, hits). Policy ServerOptions AntiCheatHit, default 2 =
+  Kick (1 Ban, 3 Log, 4 Disabled), after maxSuspiciousCounter 2 reports.
+  So 2 targets in one swing with the sandbox off (server copy 1) = a report,
+  the second one a kick. Fix: P.serverMaxHit (server only, gem weapons):
+  MaxHitCount = base + 1 while a Peridot is socketed, else base -- called
+  at the end of G.applyDamage, at every OnHitZombie on the server, and on
+  the client's command "mh" {id} (sent at OnEquipPrimary / OnGameStart for
+  a Peridot weapon; the server looks the item up by id and checks its own
+  sockets; 500 ms per player). The server never picks targets with it.
+  Opal / Alexandrite send no hit packets (server-side), so no anti-cheat.
+  test_gemprocs184.py: server copy set / reset / from applyDamage / at a
+  hit, the "mh" command, the client's equip message.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,

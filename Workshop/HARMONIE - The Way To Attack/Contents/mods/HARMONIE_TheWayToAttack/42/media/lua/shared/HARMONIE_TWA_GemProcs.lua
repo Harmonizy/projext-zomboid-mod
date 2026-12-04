@@ -33,6 +33,15 @@
 --     next tick puts both back. The option is read in one place only
 --     (calculateHitInfoList, right after this event, same call); between,
 --     at most the target outline may show 2 zombies for a frame.
+--     1.8.7 (owner: "can this get us kicked?" -- YES as 1.8.6 was): the
+--     server's anti-cheat AntiCheatHitWeapon.isRateExceeded allows
+--     projectileCount x MaxHitCount hits (at least 3 with MultiHitZombies on)
+--     in 400 ms, MaxHitCount read from the SERVER's copy of the weapon;
+--     AntiCheatHit defaults to Kick after 2 reports. So the server's copy of
+--     a Peridot weapon gets MaxHitCount = base + 1 (P.serverMaxHit: from
+--     G.applyDamage, from the owner's client when it equips or starts --
+--     command "mh", the server checks its own copy -- and at every hit).
+--     The server never picks targets with it; only the rate check reads it.
 --   * Opal (Ignite) / Alexandrite (DoubleHit): decided by the SERVER (single
 --     player: here) at OnHitZombie with the server's weapon. Its damage is
 --     measured on the next tick (health before - after); a double hit deals
@@ -154,6 +163,32 @@ function P.onSwing(character, weapon)
     if weapon:getMaxHitCount() ~= want then weapon:setMaxHitCount(want) end
 end
 
+-- server: its copy of a Peridot weapon allows base + 1 hits (anti-cheat
+-- rate check); a weapon without one goes back to its base
+function P.serverMaxHit(weapon)
+    if not mpServer() or not weapon or not weapon.setMaxHitCount or not weapon.getMaxHitCount then return end
+    if not G.canUse(weapon) then return end
+    local base = tonumber(G.baseOf(weapon, "MaxHitCount", true))
+    if not base then return end
+    base = math.max(1, math.floor(base + 0.5))
+    local want = P.chance(weapon, "MultiHit") > 0 and base + 1 or base
+    if weapon:getMaxHitCount() ~= want then
+        weapon:setMaxHitCount(want)
+        log("server copy of %s: %d target(s) allowed per swing (Peridot %s) -- the anti-cheat's attack-rate check", TWALogType and TWALogType(weapon) or "?", want,
+            want > base and "set" or "gone")
+    end
+end
+
+-- client: the server's copy of my Peridot weapon must know its extra target
+-- before I swing it
+function P.tellServer(player, item)
+    if not mpClient() or not player or not item or not sendClientCommand then return end
+    if not G.canUse(item) or P.chance(item, "MultiHit") <= 0 then return end
+    local id = call(item, "getID")
+    if not id then return end
+    pcall(sendClientCommand, player, P.NET, "mh", { id = id })
+end
+
 -- ------------------------------------------------------------- Opal / Alexandrite
 -- what a decided proc does to one copy of the zombie
 function P.apply(zed, extra, fire, who)
@@ -175,6 +210,7 @@ function P.onHit(zed, attacker, bodyPart, weapon)
     if not zed or not attacker or not weapon then return end
     local okP, isP = pcall(function() return instanceof(attacker, "IsoPlayer") end)
     if not okP or not isP then return end
+    if mpServer() then pcall(P.serverMaxHit, weapon) end
     local fireC, dblC = P.chance(weapon, "Ignite"), P.chance(weapon, "DoubleHit")
     if fireC <= 0 and dblC <= 0 then return end
     local fire, dbl = P.roll(fireC), P.roll(dblC)
@@ -258,8 +294,33 @@ function P.onServerCommand(module, command, args)
     P.apply(zed, d, args.fire == true, who)
 end
 
+-- server: a client says its Peridot weapon is in hand (the server checks its own copy)
+P.mhAsked = {}
+function P.onClientCommand(module, command, player, args)
+    if module ~= P.NET or command ~= "mh" or not player or type(args) ~= "table" then return end
+    local key = nameOf(player)
+    local now = getTimestampMs and getTimestampMs() or 0
+    if P.mhAsked[key] and now - P.mhAsked[key] < 500 then return end
+    P.mhAsked[key] = now
+    local id = finite(args.id)
+    local item = id and TWAWeaponDebug and TWAWeaponDebug.findById and TWAWeaponDebug.findById(player, id)
+    if not item then
+        local inv = call(player, "getInventory")
+        item = inv and id and call(inv, "getItemWithIDRecursiv", id) or (inv and id and call(inv, "getItemWithID", id)) or nil
+    end
+    if item then P.serverMaxHit(item) else logOnce("mhnoitem:" .. key, "Peridot: %s's weapon id %s not found on the server", key, tostring(id)) end
+end
+
 if Events and not P.registered then
     P.registered = true
+    if Events.OnClientCommand then Events.OnClientCommand.Add(P.onClientCommand) end
+    if Events.OnEquipPrimary then Events.OnEquipPrimary.Add(function(character, item) P.tellServer(character, item) end) end
+    if Events.OnGameStart and getPlayer then
+        Events.OnGameStart.Add(function()
+            local p = getPlayer()
+            if p then P.tellServer(p, p:getPrimaryHandItem()) end
+        end)
+    end
     if Events.OnHitZombie then Events.OnHitZombie.Add(P.onHit) else logOnce("noevent", "OnHitZombie missing -- Opal / Alexandrite chances cannot work") end
     if Events.OnTick then Events.OnTick.Add(P.tick) end
     if Events.OnServerCommand then Events.OnServerCommand.Add(P.onServerCommand) end
