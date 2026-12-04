@@ -308,6 +308,9 @@ weapons/1handed/ (105 ไฟล์) / weapons/2handed/ (92 ไฟล์) / World
   scripts/TWA_models_Rok.txt / TWA_sounds_Rok.txt / TWA_weapons_Rok.txt (27 อาวุธ) /
   สูตร + Stats ใน RecipeData (marker "Ragnarok weapons"), Translate EN/TH Tooltip.json
   และชื่อไทย -- รันใหม่ทับได้ทั้งหมด.
+(1.8.2) tools/fix_spears.py -- ยกความทนทานหอกทุกเล่มให้เท่าค่ากลางของ tier (SPEAR_FLOOR ใน
+  gen_new_weapons.py) แก้ scripts, RecipeData และเขียน lua/shared/HARMONIE_TWA_SpearData.lua;
+  lua/shared/HARMONIE_TWA_SpearDurability.lua ปรับหอก vanilla (DoParam) และหอกเก่าตอนถือ
 (1.8.1) ลูกเล่นดามัสกัส/เชื่อมซ่อมย้ายไปเป็นความสามารถอัญมณี: ตาราง G.GEMS ใน
   lua/shared/HARMONIE_TWA_GemSocket.lua, หยก = lua/client/HARMONIE_TWA_GemEdge.lua,
   โทแพซ = lua/shared/HARMONIE_TWA_GemWeld.lua + shared/TimedActions/TWA_GemWeldAction.lua

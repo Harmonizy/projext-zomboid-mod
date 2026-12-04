@@ -1,0 +1,77 @@
+-- TWA 1.8.2 (owner 2026-12-04: "หอกพังง่ายเกินไป อยากให้เท่าคนอื่นๆใน tier เดียวกัน"):
+-- every spear TWA makes lasts like the other weapons of its tier. The floors
+-- are in HARMONIE_TWA_SpearData.lua (tools/fix_spears.py; our own spears' item
+-- scripts already carry them).
+--   * the VANILLA spears' scripts get them by DoParam at boot and per world
+--     (only ever raised: a script that already has more keeps it);
+--   * a spear made before (any of them) is raised when it is equipped: max
+--     condition and its head keep the same share of wear, the wear 1:N goes up.
+require "HARMONIE_TWA_SpearData"
+
+local D = TWASpearDurability
+local function log(fmt, ...)
+    if TWALog then TWALog("Spear", fmt, ...) end
+end
+
+function D.applyScripts(why)
+    local sm = ScriptManager and ScriptManager.instance
+    if not sm then return end
+    local n, failed = 0, 0
+    for full, v in pairs(D.T) do
+        if full:sub(1, 5) == "Base." then
+            local it = sm:getItem(full)
+            if it then
+                local cur = it.getConditionMax and it:getConditionMax() or 0
+                local ok1 = true
+                if cur < v[1] then ok1 = pcall(function() it:DoParam("ConditionMax = " .. tostring(v[1])) end) end
+                local ok2 = true
+                local curL = it.getConditionLowerChance and it:getConditionLowerChance() or nil
+                if type(curL) ~= "number" or curL < v[2] then
+                    ok2 = pcall(function() it:DoParam("ConditionLowerChanceOneIn = " .. tostring(v[2])) end)
+                end
+                if ok1 and ok2 then n = n + 1 else failed = failed + 1 end
+            end
+        end
+    end
+    log("vanilla spears given their tier's durability (%s): %d, failed %d", tostring(why), n, failed)
+end
+
+-- keep the same share when a maximum goes up
+local function raiseMax(item, getMax, setMax, getCur, setCur, want)
+    if not (item[getMax] and item[setMax]) then return false end
+    local mx = item[getMax](item)
+    if type(mx) ~= "number" or mx >= want then return false end
+    local cur = item[getCur] and item[getCur](item) or mx
+    item[setMax](item, want)
+    if item[setCur] then item[setCur](item, math.min(want, math.ceil(cur * want / math.max(1, mx)))) end
+    return true
+end
+
+function D.raise(item)
+    if not item or not item.getFullType then return end
+    local v = D.T[item:getFullType()]
+    if not v then return end
+    local did = false
+    local ok, err = pcall(function()
+        if raiseMax(item, "getConditionMax", "setConditionMax", "getCondition", "setCondition", v[1]) then did = true end
+        if item.getHeadConditionMax and item:getHeadConditionMax() and item:getHeadConditionMax() > 0 then
+            if raiseMax(item, "getHeadConditionMax", "setHeadConditionMax", "getHeadCondition", "setHeadCondition", v[1]) then did = true end
+        end
+        if item.getConditionLowerChance and item.setConditionLowerChance and item:getConditionLowerChance() < v[2] then
+            item:setConditionLowerChance(v[2])
+            did = true
+        end
+    end)
+    if not ok then
+        log("raising %s FAILED: %s", tostring(item:getFullType()), tostring(err))
+    elseif did then
+        log("%s raised to its tier's durability (max %d, 1:%d)", tostring(item:getFullType()), v[1], v[2])
+    end
+end
+
+if Events and not D.registered then
+    D.registered = true
+    if Events.OnGameBoot then Events.OnGameBoot.Add(function() D.applyScripts("boot") end) end
+    if Events.OnInitWorld then Events.OnInitWorld.Add(function() D.applyScripts("world") end) end
+    if Events.OnEquipPrimary then Events.OnEquipPrimary.Add(function(character, item) D.raise(item) end) end
+end

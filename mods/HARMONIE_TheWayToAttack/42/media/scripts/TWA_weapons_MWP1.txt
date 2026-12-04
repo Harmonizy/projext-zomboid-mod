@@ -208,8 +208,8 @@ module HARMONIE_TheWayToAttack
 		WeaponSpritesByIndex 				= m48_naginata,
 		Tags 								= FishingSpear;HasMetal;Sharpenable;RepairWithGlue;RepairWithTape,
         Sharpness 							= 1.0,
-        HeadCondition 						= 10,
-		HeadConditionMax 					= 10,
+        HeadCondition 						= 12,
+		HeadConditionMax 					= 12,
         OnBreak 							= OnBreak.SpearHuntingKnife,
         HeadConditionLowerChanceMultiplier 	= 1,
     }
@@ -1120,8 +1120,8 @@ module HARMONIE_TheWayToAttack
 		WeaponSpritesByIndex 				= reapr_11003_survival_spear,
 		Tags 								= FishingSpear;HasMetal;Sharpenable;RepairWithGlue;RepairWithTape,
         Sharpness 							= 1.0,
-        HeadCondition 						= 10,
-		HeadConditionMax 					= 10,
+        HeadCondition 						= 12,
+		HeadConditionMax 					= 12,
         OnBreak 							= OnBreak.SpearLong,
         HeadConditionLowerChanceMultiplier 	= 1,
     }

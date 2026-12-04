@@ -811,6 +811,20 @@
     steel first; the original amount x the Topaz step. TWAProcedures exports
     ConsumeUses / RemoveOne for it. Rok repair recipes, Recipes.json and
     TWARok files removed. Mock test: scratchpad test_gem181.py.
+- TWA 1.8.2 (owner 2026-12-04: "หอกพังง่ายเกินไป อยากให้เท่าคนอื่นๆใน tier
+  เดียวกัน"): gen_new_weapons.SPEAR_FLOOR {tier: (ConditionMax, wear 1:N)} =
+  the median of every non-spear weapon recipe of that tier (2: 5/6, 3-4:
+  10/10, 5: 13/25, 6: 18/30, 7: 18/40). `tools/fix_spears.py` raises (never
+  lowers) every Spear recipe to it: our scripts (spears / MWP1 / MWP2 / r23;
+  HeadCondition + HeadConditionMax = the new ConditionMax -- every spear head
+  was 10 and broke first), RecipeData Stats + the recipe's Toughness / Wear
+  steps (rules F / G), and `HARMONIE_TWA_SpearData.lua` (all 64 spears).
+  gen_ragnarok applies the same floor to the Rok spears (18 / 1:40).
+  `HARMONIE_TWA_SpearDurability.lua`: vanilla spears' scripts by DoParam at
+  OnGameBoot / OnInitWorld (only raised, guarded by the script's getters),
+  and OnEquipPrimary raises an older spear item (max condition and head keep
+  the same share, wear 1:N up). FoldDamascus line kept (non-Damascus <= 25).
+  37 of 64 spears changed; 21 are vanilla. Rerunning fix_spears.py is safe.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
