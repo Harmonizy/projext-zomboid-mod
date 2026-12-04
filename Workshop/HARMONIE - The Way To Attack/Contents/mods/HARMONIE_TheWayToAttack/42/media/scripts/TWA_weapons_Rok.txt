@@ -6,6 +6,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokKnife */
         /* TWA 1.8.1: ConditionMax 13 -> 26 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 0.88-1.65 -> 2.92-5.48 (Legendary, DPS 5.04) */
     item TWA_RokKnifeDamascus
     {
         DisplayName = Damascus Rok Knife,
@@ -24,11 +25,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 1,
         KnockBackOnNoDeath = false,
-        MaxDamage = 1.65,
+        MaxDamage = 5.48,
         MaxHitcount = 1,
         MaxRange = 0.95,
         MinAngle = 0.65,
-        MinDamage = 0.88,
+        MinDamage = 2.92,
         MinRange = 0.61,
         MinimumSwingtime = 2.0,
         PushBackMod = 0.01,
@@ -59,6 +60,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokKnifeSteel */
+        /* TWA 1.8.1: damage 0.8-1.5 -> 2.91-5.45 (Legendary, DPS 5.02) */
     item TWA_RokKnife
     {
         DisplayName = Rok Knife,
@@ -77,11 +79,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 1,
         KnockBackOnNoDeath = false,
-        MaxDamage = 1.5,
+        MaxDamage = 5.45,
         MaxHitcount = 1,
         MaxRange = 0.95,
         MinAngle = 0.65,
-        MinDamage = 0.8,
+        MinDamage = 2.91,
         MinRange = 0.61,
         MinimumSwingtime = 2.0,
         PushBackMod = 0.01,
@@ -113,6 +115,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokBowie */
         /* TWA 1.8.1: ConditionMax 14 -> 27 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 1.10-1.98 -> 3.04-5.48 (Legendary, DPS 5.11) */
     item TWA_RokBowieDamascus
     {
         DisplayName = Damascus Rok Bowie,
@@ -131,11 +134,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 2,
         KnockBackOnNoDeath = false,
-        MaxDamage = 1.98,
+        MaxDamage = 5.48,
         MaxHitcount = 2,
         MaxRange = 1.0,
         MinAngle = 0.7,
-        MinDamage = 1.10,
+        MinDamage = 3.04,
         MinRange = 0.61,
         MinimumSwingtime = 2.2,
         PushBackMod = 0.05,
@@ -162,6 +165,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokBowieSteel */
+        /* TWA 1.8.1: damage 1.0-1.8 -> 3.02-5.44 (Legendary, DPS 5.08) */
     item TWA_RokBowie
     {
         DisplayName = Rok Bowie,
@@ -180,11 +184,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 2,
         KnockBackOnNoDeath = false,
-        MaxDamage = 1.8,
+        MaxDamage = 5.44,
         MaxHitcount = 2,
         MaxRange = 1.0,
         MinAngle = 0.7,
-        MinDamage = 1.0,
+        MinDamage = 3.02,
         MinRange = 0.61,
         MinimumSwingtime = 2.2,
         PushBackMod = 0.05,
@@ -211,6 +215,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokHatchet */
+        /* TWA 1.8.1: damage 0.9-1.8 -> 2.81-5.63 (Legendary, DPS 5.06) */
     item TWA_RokHatchet
     {
         DisplayName = Rok Hatchet,
@@ -229,11 +234,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 25,
         KnockBackOnNoDeath = false,
-        MaxDamage = 1.8,
+        MaxDamage = 5.63,
         MaxHitcount = 2,
         MaxRange = 1.12,
         MinAngle = 0.67,
-        MinDamage = 0.9,
+        MinDamage = 2.81,
         MinRange = 0.61,
         MinimumSwingtime = 4.0,
         PushBackMod = 0.3,
@@ -262,6 +267,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokHatchetDamascus */
         /* TWA 1.8.1: ConditionMax 13 -> 26 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 0.99-1.98 -> 2.83-5.67 (Legendary, DPS 5.10) */
     item TWA_RokHatchetDamascus
     {
         DisplayName = Damascus Rok Hatchet,
@@ -280,11 +286,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 25,
         KnockBackOnNoDeath = false,
-        MaxDamage = 1.98,
+        MaxDamage = 5.67,
         MaxHitcount = 2,
         MaxRange = 1.12,
         MinAngle = 0.67,
-        MinDamage = 0.99,
+        MinDamage = 2.83,
         MinRange = 0.61,
         MinimumSwingtime = 4.0,
         PushBackMod = 0.3,
@@ -312,6 +318,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokFrostAxe */
+        /* TWA 1.8.1: damage 1.0-2.0 -> 2.83-5.67 (Legendary, DPS 5.10) */
     item TWA_RokFrostAxe
     {
         DisplayName = Rok Frost Axe,
@@ -330,11 +337,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 30,
         KnockBackOnNoDeath = false,
-        MaxDamage = 2.0,
+        MaxDamage = 5.67,
         MaxHitcount = 2,
         MaxRange = 1.2,
         MinAngle = 0.7,
-        MinDamage = 1.0,
+        MinDamage = 2.83,
         MinRange = 0.61,
         MinimumSwingtime = 4.0,
         PushBackMod = 0.3,
@@ -363,6 +370,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokFrostAxeDamascus */
         /* TWA 1.8.1: ConditionMax 14 -> 27 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 1.10-2.20 -> 2.86-5.71 (Legendary, DPS 5.14) */
     item TWA_RokFrostAxeDamascus
     {
         DisplayName = Damascus Rok Frost Axe,
@@ -381,11 +389,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 30,
         KnockBackOnNoDeath = false,
-        MaxDamage = 2.20,
+        MaxDamage = 5.71,
         MaxHitcount = 2,
         MaxRange = 1.2,
         MinAngle = 0.7,
-        MinDamage = 1.10,
+        MinDamage = 2.86,
         MinRange = 0.61,
         MinimumSwingtime = 4.0,
         PushBackMod = 0.3,
@@ -413,6 +421,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokWarAxe */
+        /* TWA 1.8.1: damage 1.4-2.8 -> 2.92-5.84 (Legendary, DPS 5.26) */
     item TWA_RokWarAxe
     {
         DisplayName = Rok War Axe,
@@ -431,11 +440,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 45,
         KnockBackOnNoDeath = true,
-        MaxDamage = 2.8,
+        MaxDamage = 5.84,
         MaxHitcount = 3,
         MaxRange = 1.38,
         MinAngle = 0.8,
-        MinDamage = 1.4,
+        MinDamage = 2.92,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.3,
@@ -467,6 +476,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokWarAxeDamascus */
         /* TWA 1.8.1: ConditionMax 18 -> 30 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 1.54-3.08 -> 2.95-5.9 (Legendary, DPS 5.31) */
     item TWA_RokWarAxeDamascus
     {
         DisplayName = Damascus Rok War Axe,
@@ -485,11 +495,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 45,
         KnockBackOnNoDeath = true,
-        MaxDamage = 3.08,
+        MaxDamage = 5.9,
         MaxHitcount = 3,
         MaxRange = 1.38,
         MinAngle = 0.8,
-        MinDamage = 1.54,
+        MinDamage = 2.95,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.3,
@@ -520,6 +530,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokBreaker */
+        /* TWA 1.8.1: damage 2.2-3.4 -> 3.9-6.03 (Legendary, DPS 5.36) */
     item TWA_RokBreaker
     {
         DisplayName = Rok Breaker,
@@ -538,11 +549,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 50,
         KnockBackOnNoDeath = true,
-        MaxDamage = 3.4,
+        MaxDamage = 6.03,
         MaxHitcount = 3,
         MaxRange = 1.38,
         MinAngle = 0.8,
-        MinDamage = 2.2,
+        MinDamage = 3.9,
         MinRange = 0.7,
         MinimumSwingtime = 2.0,
         PushBackMod = 1.0,
@@ -572,6 +583,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokSmithingHammer */
+        /* TWA 1.8.1: damage 0.8-1.4 -> 3.03-5.31 (Legendary, DPS 5.00) */
     item TWA_RokSmithingHammer
     {
         DisplayName = Rok Smithing Hammer,
@@ -590,11 +602,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 12,
         KnockBackOnNoDeath = true,
-        MaxDamage = 1.4,
+        MaxDamage = 5.31,
         MaxHitcount = 1,
         MaxRange = 1.12,
         MinAngle = 0.67,
-        MinDamage = 0.8,
+        MinDamage = 3.03,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.5,
@@ -622,6 +634,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokMace */
+        /* TWA 1.8.1: damage 1.0-1.7 -> 3.13-5.31 (Legendary, DPS 5.06) */
     item TWA_RokMace
     {
         DisplayName = Rok Mace,
@@ -640,11 +653,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 12,
         KnockBackOnNoDeath = true,
-        MaxDamage = 1.7,
+        MaxDamage = 5.31,
         MaxHitcount = 1,
         MaxRange = 1.22,
         MinAngle = 0.65,
-        MinDamage = 1.0,
+        MinDamage = 3.13,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.5,
@@ -672,6 +685,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokSpikedClub */
+        /* TWA 1.8.1: damage 1.3-2.3 -> 3.12-5.52 (Legendary, DPS 5.18) */
     item TWA_RokSpikedClub
     {
         DisplayName = Rok Spiked Club,
@@ -690,11 +704,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 10,
         KnockBackOnNoDeath = false,
-        MaxDamage = 2.3,
+        MaxDamage = 5.52,
         MaxHitcount = 2,
         MaxRange = 1.25,
         MinAngle = 0.65,
-        MinDamage = 1.3,
+        MinDamage = 3.12,
         MinRange = 0.61,
         MinimumSwingtime = 4.0,
         PushBackMod = 0.3,
@@ -722,6 +736,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokSpear */
+        /* TWA 1.8.1: damage 1.5-2.1 -> 3.6-5.04 (Legendary, DPS 5.18) */
     item TWA_RokSpear
     {
         DisplayName = Rok Spear,
@@ -740,11 +755,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 8,
         KnockBackOnNoDeath = false,
-        MaxDamage = 2.1,
+        MaxDamage = 5.04,
         MaxHitcount = 2,
         MaxRange = 1.55,
         MinAngle = 0.8,
-        MinDamage = 1.5,
+        MinDamage = 3.6,
         MinRange = 1.0,
         MinimumSwingtime = 2.0,
         PushBackMod = 0.3,
@@ -774,6 +789,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokSpearDamascus */
         /* TWA 1.8.1: ConditionMax 14 -> 27 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 1.65-2.31 -> 3.63-5.08 (Legendary, DPS 5.23) */
     item TWA_RokSpearDamascus
     {
         DisplayName = Damascus Rok Spear,
@@ -792,11 +808,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 8,
         KnockBackOnNoDeath = false,
-        MaxDamage = 2.31,
+        MaxDamage = 5.08,
         MaxHitcount = 2,
         MaxRange = 1.55,
         MinAngle = 0.8,
-        MinDamage = 1.65,
+        MinDamage = 3.63,
         MinRange = 1.0,
         MinimumSwingtime = 2.0,
         PushBackMod = 0.3,
@@ -825,6 +841,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokPoleaxe */
+        /* TWA 1.8.1: damage 1.7-2.4 -> 3.62-5.12 (Legendary, DPS 5.24) */
     item TWA_RokPoleaxe
     {
         DisplayName = Rok Poleaxe,
@@ -843,11 +860,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 15,
         KnockBackOnNoDeath = false,
-        MaxDamage = 2.4,
+        MaxDamage = 5.12,
         MaxHitcount = 2,
         MaxRange = 1.55,
         MinAngle = 0.8,
-        MinDamage = 1.7,
+        MinDamage = 3.62,
         MinRange = 1.0,
         MinimumSwingtime = 2.0,
         PushBackMod = 0.3,
@@ -877,6 +894,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokPoleaxeDamascus */
         /* TWA 1.8.1: ConditionMax 15 -> 28 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 1.87-2.64 -> 3.66-5.17 (Legendary, DPS 5.30) */
     item TWA_RokPoleaxeDamascus
     {
         DisplayName = Damascus Rok Poleaxe,
@@ -895,11 +913,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 15,
         KnockBackOnNoDeath = false,
-        MaxDamage = 2.64,
+        MaxDamage = 5.17,
         MaxHitcount = 2,
         MaxRange = 1.55,
         MinAngle = 0.8,
-        MinDamage = 1.87,
+        MinDamage = 3.66,
         MinRange = 1.0,
         MinimumSwingtime = 2.0,
         PushBackMod = 0.3,
@@ -928,6 +946,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokSword */
+        /* TWA 1.8.1: damage 2.2-3.2 -> 3.67-5.34 (Legendary, DPS 5.41) */
     item TWA_RokSword
     {
         DisplayName = Rok Sword,
@@ -946,11 +965,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 10,
         KnockBackOnNoDeath = true,
-        MaxDamage = 3.2,
+        MaxDamage = 5.34,
         MaxHitcount = 2,
         MaxRange = 1.3,
         MinAngle = 0.75,
-        MinDamage = 2.2,
+        MinDamage = 3.67,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.4,
@@ -979,6 +998,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokSwordDamascus */
         /* TWA 1.8.1: ConditionMax 15 -> 28 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 2.42-3.52 -> 3.72-5.41 (Legendary, DPS 5.48) */
     item TWA_RokSwordDamascus
     {
         DisplayName = Damascus Rok Sword,
@@ -997,11 +1017,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 10,
         KnockBackOnNoDeath = true,
-        MaxDamage = 3.52,
+        MaxDamage = 5.41,
         MaxHitcount = 2,
         MaxRange = 1.3,
         MinAngle = 0.75,
-        MinDamage = 2.42,
+        MinDamage = 3.72,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.4,
@@ -1029,6 +1049,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokLongsword */
+        /* TWA 1.8.1: damage 2.6-3.8 -> 3.75-5.48 (Legendary, DPS 5.54) */
     item TWA_RokLongsword
     {
         DisplayName = Rok Longsword,
@@ -1047,11 +1068,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 10,
         KnockBackOnNoDeath = true,
-        MaxDamage = 3.8,
+        MaxDamage = 5.48,
         MaxHitcount = 3,
         MaxRange = 1.5,
         MinAngle = 0.8,
-        MinDamage = 2.6,
+        MinDamage = 3.75,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.5,
@@ -1081,6 +1102,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokLongswordDamascus */
         /* TWA 1.8.1: ConditionMax 16 -> 28 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 2.86-4.18 -> 3.81-5.56 (Legendary, DPS 5.62) */
     item TWA_RokLongswordDamascus
     {
         DisplayName = Damascus Rok Longsword,
@@ -1099,11 +1121,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 10,
         KnockBackOnNoDeath = true,
-        MaxDamage = 4.18,
+        MaxDamage = 5.56,
         MaxHitcount = 3,
         MaxRange = 1.5,
         MinAngle = 0.8,
-        MinDamage = 2.86,
+        MinDamage = 3.81,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.5,
@@ -1133,7 +1155,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokKatana */
         /* TWA 1.8.1: ConditionMax 13 -> 26 (above the FoldDamascus line) */
-        /* TWA: was 8.80-8.80; owner 2026-12-04 Legendary cap */
+        /* TWA 1.8.1: damage 8.80-8.80 -> 5-5 (Legendary, DPS 6.00) */
     item TWA_RokKatanaDamascus
     {
         DisplayName = Damascus Rok Katana,
@@ -1185,7 +1207,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokKatanaSteel */
-        /* TWA: was 8.0-8.0; owner 2026-12-04 Legendary cap */
+        /* TWA 1.8.1: damage 8.0-8.0 -> 4.93-4.93 (Legendary, DPS 5.92) */
     item TWA_RokKatana
     {
         DisplayName = Rok Katana,
@@ -1204,11 +1226,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 8,
         KnockBackOnNoDeath = true,
-        MaxDamage = 4.67,
+        MaxDamage = 4.93,
         MaxHitcount = 3,
         MaxRange = 1.45,
         MinAngle = 0.8,
-        MinDamage = 4.67,
+        MinDamage = 4.93,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.5,
@@ -1237,6 +1259,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokKukri */
+        /* TWA 1.8.1: damage 2.2-3.3 -> 3.62-5.42 (Legendary, DPS 5.42) */
     item TWA_RokKukri
     {
         DisplayName = Rok Kukri,
@@ -1255,11 +1278,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 12,
         KnockBackOnNoDeath = false,
-        MaxDamage = 3.3,
+        MaxDamage = 5.42,
         MaxHitcount = 2,
         MaxRange = 1.25,
         MinAngle = 0.7,
-        MinDamage = 2.2,
+        MinDamage = 3.62,
         MinRange = 0.61,
         MinimumSwingtime = 4.0,
         PushBackMod = 0.3,
@@ -1287,6 +1310,7 @@ module HARMONIE_TheWayToAttack
 
     /* from Ragnarok Weapons RokKukriDamascus */
         /* TWA 1.8.1: ConditionMax 15 -> 28 (above the FoldDamascus line) */
+        /* TWA 1.8.1: damage 2.4-3.6 -> 3.66-5.49 (Legendary, DPS 5.49) */
     item TWA_RokKukriDamascus
     {
         DisplayName = Damascus Rok Kukri,
@@ -1305,11 +1329,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 12,
         KnockBackOnNoDeath = false,
-        MaxDamage = 3.6,
+        MaxDamage = 5.49,
         MaxHitcount = 2,
         MaxRange = 1.25,
         MinAngle = 0.7,
-        MinDamage = 2.4,
+        MinDamage = 3.66,
         MinRange = 0.61,
         MinimumSwingtime = 4.0,
         PushBackMod = 0.3,
@@ -1336,6 +1360,7 @@ module HARMONIE_TheWayToAttack
     }
 
     /* from Ragnarok Weapons RokHalligan */
+        /* TWA 1.8.1: damage 0.9-1.6 -> 3.02-5.37 (Legendary, DPS 5.03) */
     item TWA_RokHalligan
     {
         DisplayName = Rok Halligan,
@@ -1354,11 +1379,11 @@ module HARMONIE_TheWayToAttack
         DamageMakeHole = true,
         DoorDamage = 15,
         KnockBackOnNoDeath = true,
-        MaxDamage = 1.6,
+        MaxDamage = 5.37,
         MaxHitcount = 3,
         MaxRange = 1.3,
         MinAngle = 0.75,
-        MinDamage = 0.9,
+        MinDamage = 3.02,
         MinRange = 0.61,
         MinimumSwingtime = 3.0,
         PushBackMod = 0.6,

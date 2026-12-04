@@ -24,7 +24,9 @@ What it writes (rerunning replaces all of it):
 (Jade / Topaz, HARMONIE_TWA_GemSocket.lua) -- the Rok weapons carry no
 scripted feature; every Damascus weapon's ConditionMax is above the
 FoldDamascus line (gen_new_weapons.fold_cond: 13..18 -> 26..30).
-Stats are the original mod's, except the two katanas (owner: "Legendary
+DAMAGE (1.8.1, owner: "every Rok weapon Legendary"): scaled into DPS 5..6,
+in the original order (see LEG_LO / LEG_HI). Other stats are the original
+mod's. Before that, the two katanas (owner: "Legendary
 cap"): 8 / 8.8 damage x speed 1.2 = DPS 9.6 / 10.56 (above the vanilla
 Katana) -> 4.67 / 5.0 = DPS 5.6 / 6.0, the top of Legendary.
 Item keys are clearer than the original's: the plain weapon is TWA_RokX and
@@ -110,6 +112,7 @@ TIPS = {
                     "ชะแลงเจาะทางเข้า มีง่าม ใบสกัด และปลายแหลม ใช้แทนชะแลง: งัดประตูหน้าต่างและรื้อสิ่งกีดขวางได้"),
 }
 KATANA = {"RokKatana": 4.67, "RokKatanaDamascus": 5.0}
+LEG_LO, LEG_HI = 5.0, 6.0  # the Legendary DPS band (TWATier)
 CAT = {"base:smallblade": "SmallBlade", "base:longblade": "LongBlade", "base:axe": "Axe", "base:blunt": "Blunt",
        "base:smallblunt": "SmallBlunt", "base:spear": "Spear"}
 BAR = {4: "TWA_MaterialBar_Rare", 5: "TWA_MaterialBar_Epic", 6: "TWA_MaterialBar_Elite", 7: "TWA_MaterialBar_Legendary"}
@@ -197,6 +200,19 @@ def main(src):
     for f in os.listdir(os.path.join(MEDIA, "textures")):
         if f.startswith("Item_TWA_Rok"):
             os.remove(os.path.join(MEDIA, "textures", f))
+    # 1.8.1 (owner: "every Rok weapon Legendary"): each weapon's damage is
+    # scaled so its DPS lands in the Legendary band 5..6, in the same ORDER as
+    # before (the weakest Rok weapon 5.0, the Damascus katana 6.0; the katanas
+    # start from their 4.67 / 5.0 cap). Min / max keep their ratio.
+    dps0 = {}
+    for name, body in parse_blocks(items_txt, "item"):
+        if name in KEYS:
+            k = KEYS[name]
+            mn, mx = (KATANA[k], KATANA[k]) if k in KATANA else (float(field(body, "MinDamage")), float(field(body, "MaxDamage")))
+            dps0[k] = (mn + mx) / 2 * float(field(body, "BaseSpeed") or 1)
+    lo, hi = min(dps0.values()), max(dps0.values())
+    target = {k: LEG_LO + (v - lo) / (hi - lo) * (LEG_HI - LEG_LO) for k, v in dps0.items()}
+
     rows, iout = {}, []
     for name, body in parse_blocks(items_txt, "item"):
         if name not in KEYS:
@@ -221,10 +237,17 @@ def main(src):
             c0 = int(field(body, "ConditionMax"))
             body = set_field(body, "ConditionMax", G.fold_cond(c0, True))
             note += "        /* TWA 1.8.1: ConditionMax %d -> %s (above the FoldDamascus line) */\n" % (c0, field(body, "ConditionMax"))
+        m0, x0 = float(field(body, "MinDamage")), float(field(body, "MaxDamage"))
         if key in KATANA:
-            note += "        /* TWA: was %s-%s; owner 2026-12-04 Legendary cap */\n" % (field(body, "MinDamage"), field(body, "MaxDamage"))
-            body = set_field(body, "MinDamage", G.fmt(KATANA[key]))
-            body = set_field(body, "MaxDamage", G.fmt(KATANA[key]))
+            m0 = x0 = KATANA[key]
+        spd0 = float(field(body, "BaseSpeed") or 1)
+        fac = target[key] / dps0[key]
+        mn, mx = round(m0 * fac, 2), round(x0 * fac, 2)
+        while (mn + mx) / 2 * spd0 > LEG_HI + 1e-9: mx = round(mx - 0.01, 2)
+        while (mn + mx) / 2 * spd0 < LEG_LO - 1e-9: mx = round(mx + 0.01, 2)
+        note += "        /* TWA 1.8.1: damage %s-%s -> %s-%s (Legendary, DPS %.2f) */\n" % (field(body, "MinDamage"), field(body, "MaxDamage"), G.fmt(mn), G.fmt(mx), (mn + mx) / 2 * spd0)
+        body = set_field(body, "MinDamage", G.fmt(mn))
+        body = set_field(body, "MaxDamage", G.fmt(mx))
         body = "\n        DisplayName = %s,%s" % (NAMES[key][0], body)
         iout.append("    /* from Ragnarok Weapons %s */\n%s    item TWA_%s\n    {%s}\n" % (name, note, key, body))
         num = lambda f, d=0.0: float(field(body, f)) if field(body, f) is not None else d

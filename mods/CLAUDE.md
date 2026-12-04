@@ -778,24 +778,31 @@
     by recipe tier, minigame Strike "forge". gen_new_weapons.py is STALE for
     damage (1.2.4 hand-rescale) -- never rerun it; its three weapons were
     edited by hand.
-  * GEMS (owner's table): G.GEMS { short = { {key, PURE value, mode} } },
-    G.STEP Raw 0 / Refined .2 / Cut .4 / Fine .6 / Radiant .8 / Pure 1.
-    Ruby min+max +10 % of max dmg, Spinel min +15 % of max, Zircon max +15 %
-    of max, Sapphire crit +10, Garnet crit dmg +20 %, Emerald range +10 %,
-    Aquamarine push +30 %, Tourmaline knockdown +30 % (0 on weapons without
-    knockdown), Amethyst wear 1:N +50 %, Opal endurance -25 %, Peridot weight
-    -25 %, Alexandrite tree + door +50 %, Tanzanite speed +5 %, Jade Edge 50
-    (special), Topaz Weld 100 (special), Diamond max condition +100 % (was a
-    flat +100). Percent = of the weapon's BASE (G.baseOf: override > script
-    getter > RecipeData.Stats > md.TWA_GemBase captured from the item the
-    first time, minus TWAPartSystem's getter bonus). applyDamage sets only
+  * GEMS (owner's table, then "every gem a + value, not a percent"):
+    G.GEMS { short = { {key, PURE value, mode} } }, G.STEP Raw 0 / Refined .2
+    / Cut .4 / Fine .6 / Radiant .8 / Pure 1. Flat at Pure: Ruby min + max
+    +0.5, Spinel min +0.75, Zircon max +0.75, Sapphire crit +10, Garnet crit
+    dmg +1.0, Emerald range +0.15, Aquamarine push +0.3, Tourmaline
+    knockdown +1, Amethyst wear 1:N +20, Opal endurance -0.2, Peridot weight
+    -0.5 (never below 0.1), Alexandrite tree + door +10, Tanzanite speed
+    +0.05, Diamond max condition +100. Jade Edge 0.5 and Topaz Weld 1.0 stay
+    shares (owner: "keep as they are"). Modes "maxdmg" / "pct" still exist
+    (G.baseOf: override > script getter > RecipeData.Stats > md.TWA_GemBase
+    captured once, minus TWAPartSystem's getter bonus). applyDamage sets only
     fields a gem touches / touched (md.TWA_GemTouched; damage + condition
     always), ints rounded, min dmg never above max; gemSocketSync carries
     TWA_GemBase / TWA_GemTouched. Tier ignores gems: tierDamage = base damage,
     G.tierSpeed takes Tanzanite off (TierTooltip, socket page).
-    G.describeGem (any weapon, in percent) vs G.describe(G.ability(type,
-    state, weapon)) (amounts on that weapon); socket page previews speed /
-    weight / range / crit / wear / knockdown / push too.
+    G.describeGem (any weapon) vs G.describe(G.ability(type, state, weapon))
+    (on that weapon); socket page previews speed / weight / range / crit /
+    wear / knockdown / push too.
+  * TIERS (owner: "every Rok weapon Legendary, the other Legendary ones one
+    step down"): gen_ragnarok scales Rok damage into DPS 5..6 in the old
+    order (LEG_LO / LEG_HI; weakest 5.0, Damascus katana 6.0; min / max
+    ratio kept) -> all 27 Rok = Legendary bar. The six old Legendary
+    weapons (master_forged x5 in TWA_weapons_r23, apoc_tactical_longsword
+    in TWA_weapons_MWP1) x 4.9 / 6 -> DPS 4.9, Elite, Elite bar (hand
+    edit). Only Rok weapons are Legendary now.
   * Jade: client `HARMONIE_TWA_GemEdge.lua` gives back Edge x each sharpness
     loss of the weapon in hand (cached 1 s). Topaz: right-click "Weld repair
     (Topaz)" (`client/HARMONIE_TWA_GemWeldMenu.lua`, greyed with the reason)

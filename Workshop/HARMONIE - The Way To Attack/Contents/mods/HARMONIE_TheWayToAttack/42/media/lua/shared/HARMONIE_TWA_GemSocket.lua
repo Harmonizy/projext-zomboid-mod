@@ -40,10 +40,12 @@ G.SPECIAL_GRADE = "S"
 -- stats, rising a little at each step like damage"; the Damascus edge and the
 -- weld repair of the Ragnarok weapons became gem abilities): every gem has its
 -- own entry in G.GEMS, given as its PURE value; each state is a share of it
--- (G.STEP: Raw 0, then +20 percent of the Pure value per step). Modes:
+-- (G.STEP: Raw 0, then +20 percent of the Pure value per step). Since the
+-- owner's second word every stat gem is "flat"; the share modes stay for
+-- future use. Modes:
 --   "maxdmg" -- a share of the weapon's own (base) MAX damage
 --   "pct"    -- a share of the weapon's own (base) value of that field
---   "flat"   -- points (crit chance)
+--   "flat"   -- the same amount on every weapon
 --   "special"-- not a weapon field: Edge (share of each sharpness loss given
 --               back, client HARMONIE_TWA_GemEdge.lua), Weld (the weld repair's
 --               strength, client HARMONIE_TWA_GemWeld.lua)
@@ -52,22 +54,24 @@ G.SPECIAL_GRADE = "S"
 -- tierSpeed).
 G.STEP = { Raw = 0, Refined = 0.2, Cut = 0.4, Fine = 0.6, Radiant = 0.8, Pure = 1.0 }
 G.GEMS = {
-    TWA_Ruby        = { { "MinDamage", 0.10, "maxdmg" }, { "MaxDamage", 0.10, "maxdmg" } },
-    TWA_Spinel      = { { "MinDamage", 0.15, "maxdmg" } },
-    TWA_Zircon      = { { "MaxDamage", 0.15, "maxdmg" } },
+    -- 1.8.1 (owner: "every gem a + value, not a percent"): flat amounts at
+    -- Pure; Jade / Topaz stay shares (owner: "keep as they are").
+    TWA_Ruby        = { { "MinDamage", 0.5, "flat" }, { "MaxDamage", 0.5, "flat" } },
+    TWA_Spinel      = { { "MinDamage", 0.75, "flat" } },
+    TWA_Zircon      = { { "MaxDamage", 0.75, "flat" } },
     TWA_Sapphire    = { { "CriticalChance", 10, "flat" } },
-    TWA_Garnet      = { { "CritDmgMultiplier", 0.20, "pct" } },
-    TWA_Emerald     = { { "MaxRange", 0.10, "pct" } },
-    TWA_Aquamarine  = { { "PushBackMod", 0.30, "pct" } },
-    TWA_Tourmaline  = { { "KnockdownMod", 0.30, "pct" } },
-    TWA_Amethyst    = { { "ConditionLowerChance", 0.50, "pct" } },
-    TWA_Opal        = { { "EnduranceMod", -0.25, "pct" } },
-    TWA_Peridot     = { { "Weight", -0.25, "pct" } },
-    TWA_Alexandrite = { { "TreeDamage", 0.50, "pct" }, { "DoorDamage", 0.50, "pct" } },
-    TWA_Tanzanite   = { { "BaseSpeed", 0.05, "pct" } },
+    TWA_Garnet      = { { "CritDmgMultiplier", 1.0, "flat" } },
+    TWA_Emerald     = { { "MaxRange", 0.15, "flat" } },
+    TWA_Aquamarine  = { { "PushBackMod", 0.3, "flat" } },
+    TWA_Tourmaline  = { { "KnockdownMod", 1, "flat" } },
+    TWA_Amethyst    = { { "ConditionLowerChance", 20, "flat" } },
+    TWA_Opal        = { { "EnduranceMod", -0.2, "flat" } },
+    TWA_Peridot     = { { "Weight", -0.5, "flat" } },
+    TWA_Alexandrite = { { "TreeDamage", 10, "flat" }, { "DoorDamage", 10, "flat" } },
+    TWA_Tanzanite   = { { "BaseSpeed", 0.05, "flat" } },
     TWA_Jade        = { { "Edge", 0.50, "special" } },
     TWA_Topaz       = { { "Weld", 1.00, "special" } },
-    TWA_Diamond     = { { "ConditionMax", 1.00, "pct" } },
+    TWA_Diamond     = { { "ConditionMax", 100, "flat" } },
 }
 -- The weapon fields a gem can change: getter / setter, the RecipeData.Stats
 -- key (a fallback base), the label, how it is shown, whole numbers or not.
@@ -202,7 +206,8 @@ function G.describeGem(fullType, state)
         elseif mode == "pct" then
             parts[#parts + 1] = getText(f.label) .. " " .. pctText(v)
         elseif mode == "flat" then
-            parts[#parts + 1] = getText(f.label) .. " " .. sign(v) .. string.format(f.fmt, math.abs(v))
+            local shown = f.dmg and TWADisplay.fmt(math.abs(v)) or string.format(f.fmt, math.abs(v))
+            parts[#parts + 1] = getText(f.label) .. " " .. sign(v) .. shown
         elseif key == "Edge" then
             parts[#parts + 1] = getText("IGUI_TWA_Gem_Edge") .. " " .. pctText(-v)
         elseif key == "Weld" then
@@ -430,7 +435,7 @@ function G.applyDamage(item)
             if base ~= nil then
                 local v = base + (bonus[f.key] or 0)
                 if f.int then v = round(v) end
-                if f.key == "Weight" or f.key == "EnduranceMod" then v = math.max(0, v) end
+                if f.key == "Weight" then v = math.max(0.1, v) elseif f.key == "EnduranceMod" then v = math.max(0, v) end
                 item[f.set](item, v)
                 if bonus[f.key] and not legacy then touched[f.key] = true end
             end
