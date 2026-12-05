@@ -1,14 +1,15 @@
-LOG  : General      f:0> 05-12-2026 12:17:56
-LOG  : General      f:0> [2569-12-05 12:17:56.515] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> 05-12-2026 18:59:35
+LOG  : General      f:0> [2569-12-05 18:59:35.446] [INFO] NativeLibraryPreloader: Pre-touched 102 native library binaries into OS page cache
+LOG  : General      f:0> [2569-12-05 18:59:35.524] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
 LOG  : General      f:0> ===== System specs =====
 LOG  : General      f:0> CPU: AMD Ryzen 5 3500 6-Core Processor              , vendor: AuthenticAMD, cores: 6, threads: 6
 LOG  : General      f:0> RAM: 16316 Mb
 LOG  : General      f:0> Base board: A320M-HDV R4.0, vendor: ASRock
 LOG  : General      f:0> GPU: AMD Radeon(TM) RX 6500 XT, vendor: Advanced Micro Devices, Inc., video memory: 4080 Mb, driver: 31.0.12027.9001
 LOG  : General      f:0> GPU: NVIDIA GeForce GTX 1050 Ti, vendor: NVIDIA, video memory: 4096 Mb, driver: 32.0.15.8278
-LOG  : General      f:0> Disk info: 931.40 Gb, free space: 88.83 Gb, usable space: 88.83 Gb
+LOG  : General      f:0> Disk info: 931.40 Gb, free space: 96.34 Gb, usable space: 96.34 Gb
 LOG  : General      f:0> OS: Windows 10, version: 10.0, arch: amd64, build: 19045
-LOG  : General      f:0> JVM (free: 1520 Mb, max: 8192 Mb, total available: 1696 Mb)
+LOG  : General      f:0> JVM (free: 1508 Mb, max: 8192 Mb, total available: 1716 Mb)
 LOG  : General      f:0> ========================
 LOG  : General      f:0> java.util.concurrent.ForkJoinPool.common.parallelism=6
 LOG  : General      f:0> pzo.sprite.batching=true
@@ -93,269 +94,269 @@ LOG  : General      f:0>          Mod: General
 LOG  : General      f:0>  Multiplayer: General
 LOG  : General      f:0> ClientCommand: General
 LOG  : General      f:0>      Default: Off
-LOG  : General      f:0> [2569-12-05 12:17:56.905] [SUCCESS] [PZO Agent] ASM-patched GameWindow: VehicleMotionSmoother transient render smoothing armed
-LOG  : General      f:0> [2569-12-05 12:17:56.911] [SUCCESS] [PZO Agent] ASM-patched GameWindow.save: queued zombie arrivals and travel statistics flushed before saving
-LOG  : General      f:0> [2569-12-05 12:17:56.929] [SUCCESS] [PZO Agent] ASM-patched GameWindow: logic renderInternal timed while the profiler runs
-LOG  : General      f:0> [2569-12-05 12:17:56.931] [INFO] [PZO Agent] FSR render-scale hooks: zombie/GameWindow (1 call types)
-LOG  : General      f:0> [2569-12-05 12:17:56.932] [INFO] [PZO Rewrites] zombie.GameWindow: lambda$init$0, lambda$mainThreadStart$0, logic, renderInternal, save
-LOG  : General      f:0> [2569-12-05 12:17:56.933] [SUCCESS] [PZO Agent] Bytecode-patched FileSystemImpl: tagged texture loads downscaled on the file worker
-LOG  : General      f:0> [2569-12-05 12:17:56.935] [INFO] [PZO Rewrites] zombie.fileSystem.FileSystemImpl: runAsync
-LOG  : General      f:0> [2569-12-05 12:17:56.948] [INFO] [PZO Rewrites] zombie.AmbientStreamManager: update
+LOG  : General      f:0> [2569-12-05 18:59:36.349] [SUCCESS] [PZO Agent] ASM-patched GameWindow: VehicleMotionSmoother transient render smoothing armed
+LOG  : General      f:0> [2569-12-05 18:59:36.356] [SUCCESS] [PZO Agent] ASM-patched GameWindow.save: queued zombie arrivals and travel statistics flushed before saving
+LOG  : General      f:0> [2569-12-05 18:59:36.377] [SUCCESS] [PZO Agent] ASM-patched GameWindow: logic renderInternal timed while the profiler runs
+LOG  : General      f:0> [2569-12-05 18:59:36.379] [INFO] [PZO Agent] FSR render-scale hooks: zombie/GameWindow (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:36.381] [SUCCESS] [PZO Agent] Bytecode-patched FileSystemImpl: tagged texture loads downscaled on the file worker
+LOG  : General      f:0> [2569-12-05 18:59:36.382] [INFO] [PZO Rewrites] zombie.GameWindow: lambda$init$0, lambda$mainThreadStart$0, logic, renderInternal, save
+LOG  : General      f:0> [2569-12-05 18:59:36.382] [INFO] [PZO Rewrites] zombie.fileSystem.FileSystemImpl: runAsync
+LOG  : General      f:0> [2569-12-05 18:59:36.394] [INFO] [PZO Rewrites] zombie.AmbientStreamManager: update
 LOG  : General      f:0> LightingFPS set to 15
-LOG  : General      f:0> [2569-12-05 12:17:57.517] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:36.525] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:37.528] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
 LOG  : General      f:0> Display mode changed to 1920x1080 freq=0 fullScreen=false
 LOG  : General      f:0> GraphicsCard: NVIDIA Corporation NVIDIA GeForce GTX 1050 Ti/PCIe/SSE2
 LOG  : General      f:0> OpenGL version: 4.6.0 NVIDIA 582.78
 LOG  : General      f:0> Desktop resolution 1920x1080
 LOG  : General      f:0> Initial resolution 1920x1080 fullScreen=false
-LOG  : General      f:0> [2569-12-05 12:17:57.702] [SUCCESS] [PZO Agent] ASM-patched GLVertexBufferObject map/unmap/clear: persistent sprite buffers possible
-LOG  : General      f:0> [2569-12-05 12:17:57.703] [INFO] [PZO Rewrites] zombie.core.VBO.GLVertexBufferObject: clear, doDestroy, map, unmap
+LOG  : General      f:0> [2569-12-05 18:59:37.541] [SUCCESS] [PZO Agent] ASM-patched GLVertexBufferObject map/unmap/clear: persistent sprite buffers possible
+LOG  : General      f:0> [2569-12-05 18:59:37.542] [INFO] [PZO Rewrites] zombie.core.VBO.GLVertexBufferObject: clear, doDestroy, map, unmap
 LOG  : General      f:0> OpenGL 1.5 buffer objects supported
 LOG  : General      f:0> VSync: OFF
-LOG  : General      f:0> [2569-12-05 12:17:57.716] [INFO] [TextureHandoff] Pixels waiting for upload while loading: up to 256 MB
-LOG  : General      f:0> [2569-12-05 12:17:57.718] [SUCCESS] [PZO Agent] ASM-patched SpriteRenderer.waitForReadyState: queued uploads flushed every 2 ms while loading
-LOG  : General      f:0> [2569-12-05 12:17:57.721] [INFO] [PZO Rewrites] zombie.core.SpriteRenderer: waitForReadyState
-LOG  : General      f:0> [2569-12-05 12:17:57.726] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/textures/TextureDraw (3 call types)
-LOG  : General      f:0> [2569-12-05 12:17:57.728] [INFO] [PZO Rewrites] zombie.core.textures.TextureDraw: run
-LOG  : General      f:0> [2569-12-05 12:17:57.729] [SUCCESS] [PZO Agent] ASM-patched PlayerCamera: DriveCameraGovernor subpixel float precision armed
-LOG  : General      f:0> [2569-12-05 12:17:57.731] [INFO] [PZO Rewrites] zombie.iso.PlayerCamera: getLastOffX, getLastOffY, getOffX, getOffY
-LOG  : General      f:0> [2569-12-05 12:17:57.732] [SUCCESS] [PZO Agent] ASM-patched SpriteRenderer$RingBuffer.create: ring buffers registered for persistent mapping
-LOG  : General      f:0> [2569-12-05 12:17:57.733] [INFO] [PZO Rewrites] zombie.core.SpriteRenderer$RingBuffer: create
-LOG  : General      f:0> [2569-12-05 12:17:57.777] [SUCCESS] [PersistentSpriteVbo] 256 sprite ring buffers mapped once (persistent, coherent)
-LOG  : General      f:0> [2569-12-05 12:17:57.977] [SUCCESS] [PZO Agent] ASM-patched FileTask_AbstractLoadModel: imported animations kept between launches
-LOG  : General      f:0> [2569-12-05 12:17:57.978] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.FileTask_AbstractLoadModel: call
-LOG  : General      f:0> [2569-12-05 12:17:57.986] [SUCCESS] [PZO Agent] Bytecode-patched AnimatedModel render data: matrix palette copied in bulk (store, load)
-LOG  : General      f:0> [2569-12-05 12:17:57.987] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimatedModel$AnimatedModelInstanceRenderData: init, initMatrixPalette
-LOG  : General      f:0> [2569-12-05 12:17:57.993] [SUCCESS] [PZO Agent] Bytecode-patched TextureIDAssetManager: oversized texture loads tagged for worker downscale
-LOG  : General      f:0> [2569-12-05 12:17:57.995] [SUCCESS] [PZO Agent] ASM-patched TextureIDAssetManager.waitFileTask: more decoded textures may wait for upload while loading
-LOG  : General      f:0> [2569-12-05 12:17:57.996] [INFO] [PZO Rewrites] zombie.core.textures.TextureIDAssetManager: startLoading, waitFileTask
-LOG  : General      f:0> [2569-12-05 12:17:58.014] [SUCCESS] [PZO Agent] ASM-patched GameProfiler.getInstance: game thread's profiler handed back without a ThreadLocal lookup
-LOG  : General      f:0> [2569-12-05 12:17:58.015] [SUCCESS] [PZO Agent] ASM-patched FMODManager.loadSound: sound files decoded ahead are handed over
-LOG  : General      f:0> [2569-12-05 12:17:58.015] [SUCCESS] [PZO Agent] ASM-patched GameProfiler recorder calls: PhaseProfiler debug timing hook armed
-LOG  : General      f:0> [2569-12-05 12:17:58.015] [SUCCESS] [PZO Agent] ASM-patched GameProfiler.isValidThread: game threads recognised without a name scan
-LOG  : General      f:0> [2569-12-05 12:17:58.030] [INFO] [PZO Rewrites] fmod.fmod.FMODManager: loadSound
-LOG  : General      f:0> [2569-12-05 12:17:58.030] [INFO] [PZO Rewrites] zombie.GameProfiler: end, getInstance, isValidThread, startFrame
-LOG  : General      f:0> 1796447878031 fmod: Java loging: OK
-LOG  : General      f:0> [2569-12-05 12:17:58.033] [SUCCESS] [EngineThreadGovernor] RenderThread successfully optimized: Priority HIGHEST | MMCSS Games | P-Core Affinity
-LOG  : General      f:0> 1796447878042 fmod: FMOD::Studio::System::create() result: No errors.
-LOG  : General      f:0> 1796447878042 fmod: FMOD::Studio::System::getCoreSystem() result: No errors.
-LOG  : General      f:0> 1796447878043 fmod: FMOD_System_GetVersion() result: No errors.
-LOG  : General      f:0> 1796447878043 fmod: fmodintegration built with version 20309, fmod shared library version 20309
-LOG  : General      f:0> 1796447878044 fmod: System Create: OK
-LOG  : General      f:0> 1796447878045 fmod: FMOD_System_SetSoftwareFormat() result: No errors.
-LOG  : General      f:0> [2569-12-05 12:17:58.077] [SUCCESS] [EngineThreadGovernor] MainThread.mainThreadLoop hooked with Zero-Lock Diagnostic Probe (Uncapped Native Clock)
-LOG  : General      f:0> 1796447878091 fmod: FMOD::Studio::System::Initialize() result: No errors.
-LOG  : General      f:0> 1796447878091 fmod: Creating DSP for capture sound
-LOG  : General      f:0> 1796447878091 fmod: FMOD_System_CreateDSP() result: No errors.
-LOG  : General      f:0> 1796447878092 fmod: FMOD_DSP_SetBypass() result: No errors.
-LOG  : General      f:0> 1796447878092 fmod: FMOD_System_GetMasterChannelGroup() result: No errors.
-LOG  : General      f:0> 1796447878092 fmod: FMOD_ChannelGroup_AddDSP() result: No errors.
-LOG  : General      f:0> 1796447878092 fmod: FMOD_System_Set3DSettings() result: No errors.
-LOG  : General      f:0> [2569-12-05 12:17:58.517] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:17:58.708] [INFO] [PZO Rewrites] zombie.audio.parameters.ParameterZone: calculateCurrentValue
-LOG  : General      f:0> [2569-12-05 12:17:59.519] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:37.559] [INFO] [TextureHandoff] Pixels waiting for upload while loading: up to 256 MB
+LOG  : General      f:0> [2569-12-05 18:59:37.561] [SUCCESS] [PZO Agent] ASM-patched SpriteRenderer.waitForReadyState: queued uploads flushed every 2 ms while loading
+LOG  : General      f:0> [2569-12-05 18:59:37.564] [INFO] [PZO Rewrites] zombie.core.SpriteRenderer: waitForReadyState
+LOG  : General      f:0> [2569-12-05 18:59:37.571] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/textures/TextureDraw (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:37.574] [INFO] [PZO Rewrites] zombie.core.textures.TextureDraw: run
+LOG  : General      f:0> [2569-12-05 18:59:37.576] [SUCCESS] [PZO Agent] ASM-patched PlayerCamera: DriveCameraGovernor subpixel float precision armed
+LOG  : General      f:0> [2569-12-05 18:59:37.578] [SUCCESS] [PZO Agent] ASM-patched SpriteRenderer$RingBuffer.create: ring buffers registered for persistent mapping
+LOG  : General      f:0> [2569-12-05 18:59:37.583] [INFO] [PZO Rewrites] zombie.iso.PlayerCamera: getLastOffX, getLastOffY, getOffX, getOffY
+LOG  : General      f:0> [2569-12-05 18:59:37.584] [INFO] [PZO Rewrites] zombie.core.SpriteRenderer$RingBuffer: create
+LOG  : General      f:0> [2569-12-05 18:59:37.627] [SUCCESS] [PersistentSpriteVbo] 256 sprite ring buffers mapped once (persistent, coherent)
+LOG  : General      f:0> [2569-12-05 18:59:37.849] [SUCCESS] [PZO Agent] ASM-patched FileTask_AbstractLoadModel: imported animations kept between launches
+LOG  : General      f:0> [2569-12-05 18:59:37.854] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.FileTask_AbstractLoadModel: call
+LOG  : General      f:0> [2569-12-05 18:59:37.857] [SUCCESS] [PZO Agent] Bytecode-patched AnimatedModel render data: matrix palette copied in bulk (store, load)
+LOG  : General      f:0> [2569-12-05 18:59:37.863] [SUCCESS] [PZO Agent] Bytecode-patched TextureIDAssetManager: oversized texture loads tagged for worker downscale
+LOG  : General      f:0> [2569-12-05 18:59:37.864] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimatedModel$AnimatedModelInstanceRenderData: init, initMatrixPalette
+LOG  : General      f:0> [2569-12-05 18:59:37.867] [SUCCESS] [PZO Agent] ASM-patched TextureIDAssetManager.waitFileTask: more decoded textures may wait for upload while loading
+LOG  : General      f:0> [2569-12-05 18:59:37.868] [INFO] [PZO Rewrites] zombie.core.textures.TextureIDAssetManager: startLoading, waitFileTask
+LOG  : General      f:0> [2569-12-05 18:59:37.887] [SUCCESS] [PZO Agent] ASM-patched GameProfiler.getInstance: game thread's profiler handed back without a ThreadLocal lookup
+LOG  : General      f:0> [2569-12-05 18:59:37.887] [SUCCESS] [PZO Agent] ASM-patched FMODManager.loadSound: sound files decoded ahead are handed over
+LOG  : General      f:0> [2569-12-05 18:59:37.888] [SUCCESS] [PZO Agent] ASM-patched GameProfiler recorder calls: PhaseProfiler debug timing hook armed
+LOG  : General      f:0> [2569-12-05 18:59:37.889] [SUCCESS] [PZO Agent] ASM-patched GameProfiler.isValidThread: game threads recognised without a name scan
+LOG  : General      f:0> [2569-12-05 18:59:37.902] [SUCCESS] [EngineThreadGovernor] RenderThread successfully optimized: Priority HIGHEST | MMCSS Games | P-Core Affinity
+LOG  : General      f:0> [2569-12-05 18:59:37.909] [SUCCESS] [EngineThreadGovernor] MainThread.mainThreadLoop hooked with Zero-Lock Diagnostic Probe (Uncapped Native Clock)
+LOG  : General      f:0> 1796471977912 fmod: Java loging: OK
+LOG  : General      f:0> [2569-12-05 18:59:37.914] [INFO] [PZO Rewrites] fmod.fmod.FMODManager: loadSound
+LOG  : General      f:0> [2569-12-05 18:59:37.914] [INFO] [PZO Rewrites] zombie.GameProfiler: end, getInstance, isValidThread, startFrame
+LOG  : General      f:0> 1796471977923 fmod: FMOD::Studio::System::create() result: No errors.
+LOG  : General      f:0> 1796471977924 fmod: FMOD::Studio::System::getCoreSystem() result: No errors.
+LOG  : General      f:0> 1796471977924 fmod: FMOD_System_GetVersion() result: No errors.
+LOG  : General      f:0> 1796471977924 fmod: fmodintegration built with version 20309, fmod shared library version 20309
+LOG  : General      f:0> 1796471977925 fmod: System Create: OK
+LOG  : General      f:0> 1796471977925 fmod: FMOD_System_SetSoftwareFormat() result: No errors.
+LOG  : General      f:0> 1796471978022 fmod: FMOD::Studio::System::Initialize() result: No errors.
+LOG  : General      f:0> 1796471978023 fmod: Creating DSP for capture sound
+LOG  : General      f:0> 1796471978023 fmod: FMOD_System_CreateDSP() result: No errors.
+LOG  : General      f:0> 1796471978023 fmod: FMOD_DSP_SetBypass() result: No errors.
+LOG  : General      f:0> 1796471978023 fmod: FMOD_System_GetMasterChannelGroup() result: No errors.
+LOG  : General      f:0> 1796471978023 fmod: FMOD_ChannelGroup_AddDSP() result: No errors.
+LOG  : General      f:0> 1796471978024 fmod: FMOD_System_Set3DSettings() result: No errors.
+LOG  : General      f:0> [2569-12-05 18:59:38.530] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:38.656] [INFO] [PZO Rewrites] zombie.audio.parameters.ParameterZone: calculateCurrentValue
 LOG  : General      f:0> version=42.22.2 3d39148846 classpath=1 demo=false
 LOG  : General      f:0> revision=3d39148846 pzbullet=1.0.0.28
-LOG  : General      f:0> [2569-12-05 12:18:00.520] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:01.520] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:02.521] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:03.523] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:04.524] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:05.525] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:05.871] [SUCCESS] [PZO Agent] ASM-patched FliesSound: no hasFlies clear+set (and chunk re-bake) on an unchanged square
-LOG  : General      f:0> [2569-12-05 12:18:05.872] [INFO] [PZO Rewrites] zombie.FliesSound$ChunkLevelData: update
-LOG  : General      f:0> [2569-12-05 12:18:05.885] [SUCCESS] [PZO Agent] ASM-patched LoadGridsquarePerformanceWorkaround: loot rolls spread over frames
-LOG  : General      f:0> [2569-12-05 12:18:05.886] [INFO] [PZO Rewrites] zombie.LoadGridsquarePerformanceWorkaround: LoadGridsquare
-LOG  : General      f:0> [2569-12-05 12:18:05.899] [INFO] [LuaEventPatches] Event.trigger: 2 callback calls, 2 registration scans, 2 profiler labels
-LOG  : General      f:0> [2569-12-05 12:18:05.901] [SUCCESS] [PZO Agent] ASM-patched Lua Event.trigger: cached profiler labels, no rescan after each callback
-LOG  : General      f:0> [2569-12-05 12:18:05.902] [INFO] [PZO Rewrites] zombie.Lua.Event: trigger
-LOG  : General      f:0> [2569-12-05 12:18:05.999] [SUCCESS] [PZO Agent] ASM-patched WorldSoundManager.addSound: chunk walk clamped to the loaded grid
-LOG  : General      f:0> [2569-12-05 12:18:06.014] [SUCCESS] [PZO Agent] ASM-patched WorldSoundManager.update: chunk noise lists swept only when a noise expired
-LOG  : General      f:0> [2569-12-05 12:18:06.016] [INFO] [PZO Rewrites] zombie.WorldSoundManager: addSound, update
-LOG  : General      f:0> [2569-12-05 12:18:06.136] [SUCCESS] [PZO Agent] ASM-patched BuildingRoomsEditor.checkBuildingAndRoomIDs: log-only ID walk skipped outside debug
-LOG  : General      f:0> [2569-12-05 12:18:06.141] [INFO] [PZO Rewrites] zombie.buildingRooms.BuildingRoomsEditor: checkBuildingAndRoomIDs
-LOG  : General      f:0> [2569-12-05 12:18:06.200] [INFO] [PZO Agent] FSR render-scale hooks: zombie/characters/EquippedTextureCreator (2 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.201] [INFO] [PZO Rewrites] zombie.characters.EquippedTextureCreator: render
-LOG  : General      f:0> [2569-12-05 12:18:06.269] [SUCCESS] [PZO Agent] Bytecode-patched ZombieVocalsManager: horde voice limit armed (1 call sites)
-LOG  : General      f:0> [2569-12-05 12:18:06.271] [INFO] [PZO Rewrites] zombie.characters.ZombieVocalsManager: update
-LOG  : General      f:0> [2569-12-05 12:18:06.286] [SUCCESS] [PZO Agent] ASM-patched zombie postupdate: action-transition variables read on worker threads
-LOG  : General      f:0> [2569-12-05 12:18:06.288] [INFO] [PZO Rewrites] zombie.characters.action.conditions.CharacterVariableCondition: passes
-LOG  : General      f:0> [2569-12-05 12:18:06.298] [SUCCESS] [PZO Agent] ASM-patched AnimalManagerMain.fromWorker: no crash when a loaded animal gets a zero facing
-LOG  : General      f:0> [2569-12-05 12:18:06.299] [INFO] [PZO Rewrites] zombie.characters.animals.AnimalManagerMain: fromWorker
-LOG  : General      f:0> [2569-12-05 12:18:06.433] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/ShaderHelper (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.434] [INFO] [PZO Rewrites] zombie.core.ShaderHelper: glUseProgramObjectARB
-LOG  : General      f:0> [2569-12-05 12:18:06.480] [SUCCESS] [PZO Agent] ASM-patched ShaderProgram.compile: linked programs kept on disk between launches
-LOG  : General      f:0> [2569-12-05 12:18:06.482] [INFO] [PZO Rewrites] zombie.core.opengl.ShaderProgram: compile
-LOG  : General      f:0> [2569-12-05 12:18:06.486] [SUCCESS] [PZO Agent] ASM-patched ShaderUnit: puddle early depth hook installed (GL 4.2 / ARB_conservative_depth)
-LOG  : General      f:0> [2569-12-05 12:18:06.487] [SUCCESS] [PZO Agent] ASM-patched ShaderUnit.compile: shader compile held for the program cache
-LOG  : General      f:0> [2569-12-05 12:18:06.488] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/opengl/ShaderUnit (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.488] [INFO] [PZO Rewrites] zombie.core.opengl.ShaderUnit: attach, compile
-LOG  : General      f:0> [2569-12-05 12:18:06.495] [SUCCESS] [PZO Agent] ASM-patched VBORenderer: 1 MB batches instead of 4 KB (about 30x fewer flushes)
-LOG  : General      f:0> [2569-12-05 12:18:06.498] [INFO] [PZO Rewrites] zombie.core.opengl.VBORenderer: create, setFormat
-LOG  : General      f:0> [2569-12-05 12:18:06.512] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/physics/PhysicsDebugRenderer (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.516] [SUCCESS] [PZO Agent] ASM-patched WorldSimulation: VehicleMotionSmoother physics timing hooks armed
-LOG  : General      f:0> [2569-12-05 12:18:06.519] [INFO] [PZO Rewrites] zombie.core.physics.PhysicsDebugRenderer: render
-LOG  : General      f:0> [2569-12-05 12:18:06.520] [INFO] [PZO Rewrites] zombie.core.physics.WorldSimulation: update, updatePhysic
-LOG  : General      f:0> [2569-12-05 12:18:06.526] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:06.532] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/rendering/RenderList (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.535] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/rendering/RenderTarget (5 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.537] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/rendering/RenderTexture (2 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.544] [INFO] [PZO Rewrites] zombie.core.rendering.RenderList: DrawImmediate, RenderOpaque, RenderTransparent
-LOG  : General      f:0> [2569-12-05 12:18:06.544] [INFO] [PZO Rewrites] zombie.core.rendering.RenderTarget: BindDraw, BindRead, Blit, DrawVBO, UnbindTarget
-LOG  : General      f:0> [2569-12-05 12:18:06.545] [INFO] [PZO Rewrites] zombie.core.rendering.RenderTexture: CopyTexture, OnCreate, Recreate
-LOG  : General      f:0> [2569-12-05 12:18:06.571] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/DeadBodyAtlas (5 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.584] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.DeadBodyAtlas: toBodyAtlas
-LOG  : General      f:0> [2569-12-05 12:18:06.589] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/DeadBodyAtlas$ClearAtlasTexture (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.589] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.DeadBodyAtlas$ClearAtlasTexture: render
-LOG  : General      f:0> [2569-12-05 12:18:06.592] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/DeadBodyAtlas$RenderJob (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.593] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.DeadBodyAtlas$RenderJob: render
-LOG  : General      f:0> [2569-12-05 12:18:06.594] [SUCCESS] [PZO Agent] ASM-patched HelperFunctions: frame workers use their own matrix stacks
-LOG  : General      f:0> [2569-12-05 12:18:06.596] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.HelperFunctions: getMatrix, returnMatrix
-LOG  : General      f:0> [2569-12-05 12:18:06.608] [SUCCESS] [PZO Agent] ASM-patched AnimState.getAnimNodes: each animation variable read once per node pick
-LOG  : General      f:0> [2569-12-05 12:18:06.611] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimState: getAnimNodes
-LOG  : General      f:0> [2569-12-05 12:18:06.616] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/advancedanimation/AnimatedModel (4 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.617] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimatedModel: DoRender, DrawCharSingular, EndCharacter
-LOG  : General      f:0> [2569-12-05 12:18:06.618] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/advancedanimation/AnimatedModel$UIModelCamera (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.618] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimatedModel$UIModelCamera: Begin
-LOG  : General      f:0> [2569-12-05 12:18:06.620] [SUCCESS] [PZO Agent] Bytecode-patched AnimationVariableHandlePool: LookupMemoGovernor O(1) handle memo armed (1 call sites)
-LOG  : General      f:0> [2569-12-05 12:18:06.620] [SUCCESS] [PZO Agent] Bytecode-patched AnimationVariableHandlePool: LookupMemoGovernor put invalidation armed (1 call sites)
-LOG  : General      f:0> [2569-12-05 12:18:06.621] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimationVariableHandlePool: getOrCreateInternal
-LOG  : General      f:0> [2569-12-05 12:18:06.661] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/IsoObjectModelDrawer (2 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.662] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.IsoObjectModelDrawer: renderToChunkTexture, renderToWorld
-LOG  : General      f:0> [2569-12-05 12:18:06.665] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/ItemModelRenderer (2 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.666] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.ItemModelRenderer: DoRender
-LOG  : General      f:0> [2569-12-05 12:18:06.715] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/ModelOutlines (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.716] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.ModelOutlines: endFrame
-LOG  : General      f:0> [2569-12-05 12:18:06.717] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/ModelSlotDebugRenderData (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.717] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.ModelSlotDebugRenderData: render
-LOG  : General      f:0> [2569-12-05 12:18:06.749] [SUCCESS] [PZO Agent] ASM-patched ModelSlotRenderData.initModelInst: distant zombie attachment models skipped
-LOG  : General      f:0> [2569-12-05 12:18:06.752] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/ModelSlotRenderData (7 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.753] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.ModelSlotRenderData: initModelInst, performRenderCharacter, performRenderCharacterOutline, renderCard, renderToImposterCard, renderVehicle
-LOG  : General      f:0> [2569-12-05 12:18:06.758] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/WorldItemAtlas$ClearAtlasTexture (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.759] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.WorldItemAtlas$ClearAtlasTexture: render
-LOG  : General      f:0> [2569-12-05 12:18:06.765] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/WorldItemAtlas$RenderJob (4 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.766] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.WorldItemAtlas$RenderJob: clearColorAndDepth, render, restoreScreenStencil
-LOG  : General      f:0> [2569-12-05 12:18:06.794] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/textures/GLFramebufferObject30 (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.795] [INFO] [PZO Rewrites] zombie.core.textures.GLFramebufferObject30: glBindFramebuffer
-LOG  : General      f:0> [2569-12-05 12:18:06.803] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/textures/TextureCombiner (2 call types)
-LOG  : General      f:0> [2569-12-05 12:18:06.807] [INFO] [PZO Rewrites] zombie.core.textures.PNGDecoder: decode, unfilterPaeth
-LOG  : General      f:0> [2569-12-05 12:18:06.808] [INFO] [PZO Rewrites] zombie.core.textures.TextureCombiner: combine
-LOG  : General      f:0> [2569-12-05 12:18:06.878] [SUCCESS] [PZO Agent] ASM-patched UsingPlayerUpdateSystem.update: only entities in use are checked
-LOG  : General      f:0> [2569-12-05 12:18:06.879] [INFO] [PZO Rewrites] zombie.entity.UsingPlayerUpdateSystem: update
-LOG  : General      f:0> [2569-12-05 12:18:07.091] [SUCCESS] [PZO Agent] Bytecode-patched TexturePackDevice.readPage: PackPageScanner block terminator search (1 call sites)
-LOG  : General      f:0> [2569-12-05 12:18:07.092] [INFO] [PZO Rewrites] zombie.fileSystem.TexturePackDevice: readPage
-LOG  : General      f:0> [2569-12-05 12:18:07.094] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/AnimationViewerState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.095] [INFO] [PZO Rewrites] zombie.gameStates.AnimationViewerState: render
-LOG  : General      f:0> [2569-12-05 12:18:07.099] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/AttachmentEditorState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.100] [INFO] [PZO Rewrites] zombie.gameStates.AttachmentEditorState: render
-LOG  : General      f:0> [2569-12-05 12:18:07.110] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/DebugChunkState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.112] [INFO] [PZO Rewrites] zombie.gameStates.DebugChunkState: render
-LOG  : General      f:0> [2569-12-05 12:18:07.113] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/DebugGlobalObjectState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.114] [INFO] [PZO Rewrites] zombie.gameStates.DebugGlobalObjectState: render
-LOG  : General      f:0> [2569-12-05 12:18:07.117] [SUCCESS] [PZO Agent] ASM-patched GameLoadingState: model shaders made ahead once loaded, progress bar armed
-LOG  : General      f:0> [2569-12-05 12:18:07.121] [INFO] [PZO Rewrites] zombie.gameStates.GameLoadingState: Done, SendDone, render, update
-LOG  : General      f:0> [2569-12-05 12:18:07.127] [SUCCESS] [PZO Agent] ASM-patched IngameState: chunk grid moves timed while the profiler runs
-LOG  : General      f:0> [2569-12-05 12:18:07.131] [SUCCESS] [PZO Agent] ASM-patched IngameState.renderFrameUI: shader cache progress bar armed
-LOG  : General      f:0> [2569-12-05 12:18:07.135] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/IngameState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.137] [INFO] [PZO Rewrites] zombie.gameStates.IngameState: enter, exit, renderFrameUI, renderInternal, updateInternal
-LOG  : General      f:0> [2569-12-05 12:18:07.146] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/SeamEditorState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.149] [INFO] [PZO Rewrites] zombie.gameStates.SeamEditorState: render
-LOG  : General      f:0> [2569-12-05 12:18:07.150] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/ServerDisconnectState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.151] [INFO] [PZO Rewrites] zombie.gameStates.ServerDisconnectState: render
-LOG  : General      f:0> [2569-12-05 12:18:07.153] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/SpriteModelEditorState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.154] [INFO] [PZO Rewrites] zombie.gameStates.SpriteModelEditorState: render
-LOG  : General      f:0> [2569-12-05 12:18:07.164] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/TileGeometryState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.166] [INFO] [PZO Rewrites] zombie.gameStates.TileGeometryState: render
-LOG  : General      f:0> [2569-12-05 12:18:07.236] [SUCCESS] [PZO Agent] Bytecode-patched ChunkSaveWorker: HotSaveGovernor mid-travel hot-save throttle armed (1 call sites)
-LOG  : General      f:0> [2569-12-05 12:18:07.237] [INFO] [PZO Rewrites] zombie.iso.ChunkSaveWorker: Update
-LOG  : General      f:0> [2569-12-05 12:18:07.243] [SUCCESS] [PZO Agent] ASM-patched FishSchoolManager.addSoundNoise: fish points a noise scares listed per tile
-LOG  : General      f:0> [2569-12-05 12:18:07.245] [INFO] [PZO Rewrites] zombie.iso.FishSchoolManager: addSoundNoise
-LOG  : General      f:0> [2569-12-05 12:18:07.264] [SUCCESS] [PZO Agent] ASM-patched IsoDepthHelper: game thread's depth results handed back without a ThreadLocal lookup
-LOG  : General      f:0> [2569-12-05 12:18:07.265] [INFO] [PZO Rewrites] zombie.iso.IsoDepthHelper: getChunkDepthData, getDepthSize
-LOG  : General      f:0> [2569-12-05 12:18:07.280] [SUCCESS] [PZO Agent] ASM-patched IsoPuddles: bake records
-LOG  : General      f:0> [2569-12-05 12:18:07.282] [INFO] [PZO Rewrites] zombie.iso.IsoPuddles: renderToChunkTexture
-LOG  : General      f:0> [2569-12-05 12:18:07.283] [INFO] [PZO Agent] FSR render-scale hooks: zombie/iso/IsoPuddles$RenderToChunkTexture (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.283] [INFO] [PZO Rewrites] zombie.iso.IsoPuddles$RenderToChunkTexture: render
-LOG  : General      f:0> [2569-12-05 12:18:07.298] [SUCCESS] [PZO Agent] ASM-patched JNILighting.updateFBORenderChunk: a square's lighting asked once per lighting tick
-LOG  : General      f:0> [2569-12-05 12:18:07.299] [INFO] [PZO Rewrites] zombie.iso.LightingJNI$JNILighting: updateFBORenderChunk
-LOG  : General      f:0> [2569-12-05 12:18:07.369] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderOneLevel: lighting and cosmetic re-bakes spread over frames
-LOG  : General      f:0> [2569-12-05 12:18:07.379] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderOneLevel: distant first bakes may spread over frames (JVM_FirstBakeBudget)
-LOG  : General      f:0> [2569-12-05 12:18:07.391] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderFog: fog rows built without the per-square walk
-LOG  : General      f:0> [2569-12-05 12:18:07.415] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.isTreeRenderedEveryFrame: distant trees may bake (JVM_TreeBake)
-LOG  : General      f:0> [2569-12-05 12:18:07.419] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell layer tests: distant wind-swayed foliage baked into the chunk texture
-LOG  : General      f:0> [2569-12-05 12:18:07.441] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderMinusFloor: baked translucent sprites drawn in colour and depth passes
-LOG  : General      f:0> [2569-12-05 12:18:07.455] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell occlusion: grid kept while only lighting changed
-LOG  : General      f:0> [2569-12-05 12:18:07.466] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderPuddles: puddle squares, lights and depths cached per chunk level
-LOG  : General      f:0> [2569-12-05 12:18:07.483] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell low-quality puddle redraw: only chunk levels with puddles, paced
-LOG  : General      f:0> [2569-12-05 12:18:07.499] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.checkNewlyOnScreenChunks: chunk textures kept off screen and reused when the chunk comes back
-LOG  : General      f:0> [2569-12-05 12:18:07.526] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:07.527] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderCell: calculateObjectRenderLayer, checkNewlyOnScreenChunks, checkWindEffectsOption, isObjectRenderLayer_MinusFloor, isObjectRenderLayer_Translucent, isTreeRenderedEveryFrame, prepareChunkForUpdating, renderFog, renderMinusFloor, renderOneLevel, renderPuddles, renderPuddlesToChunkTexture, renderTilesInternal, updateChunkLighting
-LOG  : General      f:0> [2569-12-05 12:18:07.529] [SUCCESS] [PZO Agent] ASM-patched FBORenderChunk.endRenderThread: chunk mip chain capped at 4 levels
-LOG  : General      f:0> [2569-12-05 12:18:07.530] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderChunk: endRenderThread
-LOG  : General      f:0> [2569-12-05 12:18:07.531] [INFO] [PZO Agent] FSR render-scale hooks: zombie/iso/fboRenderChunk/FBORenderChunkManager (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.532] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderChunkManager: endDrawingCombined
-LOG  : General      f:0> [2569-12-05 12:18:07.538] [SUCCESS] [PZO Agent] ASM-patched FBORenderCutaways.doCutawayVisitSquares: chunks re-baked only where a cutaway changed
-LOG  : General      f:0> [2569-12-05 12:18:07.541] [SUCCESS] [PZO Agent] ASM-patched FBORenderCutaways.CalculateBuildingsToCollapse: reused while its inputs are unchanged
-LOG  : General      f:0> [2569-12-05 12:18:07.543] [SUCCESS] [PZO Agent] ASM-patched FBORenderCutaways.doCutawayVisitSquares: walls walked once per frame, ones that can't cut skipped
-LOG  : General      f:0> [2569-12-05 12:18:07.546] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderCutaways: CalculateBuildingsToCollapse, doCutawayVisitSquares
-LOG  : General      f:0> [2569-12-05 12:18:07.555] [SUCCESS] [PZO Agent] ASM-patched FBORenderLevels$NLevels.invalidate: held re-bakes keep their cached squares
-LOG  : General      f:0> [2569-12-05 12:18:07.556] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderLevels$NLevels: invalidate
-LOG  : General      f:0> [2569-12-05 12:18:07.560] [INFO] [PZO Agent] FSR render-scale hooks: zombie/iso/fboRenderChunk/FBORenderObjectOutline$Drawer (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.561] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderObjectOutline$Drawer: render
-LOG  : General      f:0> [2569-12-05 12:18:07.636] [SUCCESS] [PZO Agent] ASM-patched ParticleRectangle.render: weather particles added once per frame as a tile
-LOG  : General      f:0> [2569-12-05 12:18:07.637] [INFO] [PZO Rewrites] zombie.iso.weather.fx.ParticleRectangle: render
-LOG  : General      f:0> [2569-12-05 12:18:07.639] [SUCCESS] [PZO Agent] ASM-patched WeatherParticleDrawer: weather tiles drawn once per screen cell on the GPU
-LOG  : General      f:0> [2569-12-05 12:18:07.641] [SUCCESS] [PZO Agent] ASM-patched WeatherParticleDrawer: glGetInteger(GL_CURRENT_PROGRAM) pipeline stall eliminated
-LOG  : General      f:0> [2569-12-05 12:18:07.642] [INFO] [PZO Agent] FSR render-scale hooks: zombie/iso/weather/fx/WeatherParticleDrawer (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:07.642] [INFO] [PZO Rewrites] zombie.iso.weather.fx.WeatherParticleDrawer: render, startFrame
-LOG  : General      f:0> [2569-12-05 12:18:07.839] [INFO] [ShaderCache] on: 73 stored programs, NVIDIA Corporation|NVIDIA GeForce GTX 1050 Ti/PCIe/SSE2|4.6.0 NVIDIA 582.78
-LOG  : General      f:0> [2569-12-05 12:18:07.877] [SUCCESS] [PZO Agent] ASM-patched ScriptParser.stripComments: block comments removed in one pass
-LOG  : General      f:0> [2569-12-05 12:18:07.878] [INFO] [PZO Rewrites] zombie.scripting.ScriptParser: stripComments
+LOG  : General      f:0> [2569-12-05 18:59:39.532] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:40.532] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:41.534] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:42.535] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:43.536] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:44.537] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:44.854] [SUCCESS] [PZO Agent] ASM-patched FliesSound: no hasFlies clear+set (and chunk re-bake) on an unchanged square
+LOG  : General      f:0> [2569-12-05 18:59:44.855] [INFO] [PZO Rewrites] zombie.FliesSound$ChunkLevelData: update
+LOG  : General      f:0> [2569-12-05 18:59:44.863] [SUCCESS] [PZO Agent] ASM-patched LoadGridsquarePerformanceWorkaround: loot rolls spread over frames
+LOG  : General      f:0> [2569-12-05 18:59:44.863] [INFO] [PZO Rewrites] zombie.LoadGridsquarePerformanceWorkaround: LoadGridsquare
+LOG  : General      f:0> [2569-12-05 18:59:44.868] [INFO] [LuaEventPatches] Event.trigger: 2 callback calls, 2 registration scans, 2 profiler labels
+LOG  : General      f:0> [2569-12-05 18:59:44.869] [SUCCESS] [PZO Agent] ASM-patched Lua Event.trigger: cached profiler labels, no rescan after each callback
+LOG  : General      f:0> [2569-12-05 18:59:44.869] [INFO] [PZO Rewrites] zombie.Lua.Event: trigger
+LOG  : General      f:0> [2569-12-05 18:59:44.908] [SUCCESS] [PZO Agent] ASM-patched WorldSoundManager.addSound: chunk walk clamped to the loaded grid
+LOG  : General      f:0> [2569-12-05 18:59:44.910] [SUCCESS] [PZO Agent] ASM-patched WorldSoundManager.update: chunk noise lists swept only when a noise expired
+LOG  : General      f:0> [2569-12-05 18:59:44.912] [INFO] [PZO Rewrites] zombie.WorldSoundManager: addSound, update
+LOG  : General      f:0> [2569-12-05 18:59:44.972] [SUCCESS] [PZO Agent] ASM-patched BuildingRoomsEditor.checkBuildingAndRoomIDs: log-only ID walk skipped outside debug
+LOG  : General      f:0> [2569-12-05 18:59:44.974] [INFO] [PZO Rewrites] zombie.buildingRooms.BuildingRoomsEditor: checkBuildingAndRoomIDs
+LOG  : General      f:0> [2569-12-05 18:59:45.001] [INFO] [PZO Agent] FSR render-scale hooks: zombie/characters/EquippedTextureCreator (2 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.002] [INFO] [PZO Rewrites] zombie.characters.EquippedTextureCreator: render
+LOG  : General      f:0> [2569-12-05 18:59:45.041] [SUCCESS] [PZO Agent] Bytecode-patched ZombieVocalsManager: horde voice limit armed (1 call sites)
+LOG  : General      f:0> [2569-12-05 18:59:45.042] [INFO] [PZO Rewrites] zombie.characters.ZombieVocalsManager: update
+LOG  : General      f:0> [2569-12-05 18:59:45.053] [SUCCESS] [PZO Agent] ASM-patched zombie postupdate: action-transition variables read on worker threads
+LOG  : General      f:0> [2569-12-05 18:59:45.055] [INFO] [PZO Rewrites] zombie.characters.action.conditions.CharacterVariableCondition: passes
+LOG  : General      f:0> [2569-12-05 18:59:45.065] [SUCCESS] [PZO Agent] ASM-patched AnimalManagerMain.fromWorker: no crash when a loaded animal gets a zero facing
+LOG  : General      f:0> [2569-12-05 18:59:45.066] [INFO] [PZO Rewrites] zombie.characters.animals.AnimalManagerMain: fromWorker
+LOG  : General      f:0> [2569-12-05 18:59:45.139] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/ShaderHelper (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.140] [INFO] [PZO Rewrites] zombie.core.ShaderHelper: glUseProgramObjectARB
+LOG  : General      f:0> [2569-12-05 18:59:45.181] [SUCCESS] [PZO Agent] ASM-patched ShaderProgram.compile: linked programs kept on disk between launches
+LOG  : General      f:0> [2569-12-05 18:59:45.184] [INFO] [PZO Rewrites] zombie.core.opengl.ShaderProgram: compile
+LOG  : General      f:0> [2569-12-05 18:59:45.186] [SUCCESS] [PZO Agent] ASM-patched ShaderUnit: puddle early depth hook installed (GL 4.2 / ARB_conservative_depth)
+LOG  : General      f:0> [2569-12-05 18:59:45.188] [SUCCESS] [PZO Agent] ASM-patched ShaderUnit.compile: shader compile held for the program cache
+LOG  : General      f:0> [2569-12-05 18:59:45.189] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/opengl/ShaderUnit (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.191] [INFO] [PZO Rewrites] zombie.core.opengl.ShaderUnit: attach, compile
+LOG  : General      f:0> [2569-12-05 18:59:45.195] [SUCCESS] [PZO Agent] ASM-patched VBORenderer: 1 MB batches instead of 4 KB (about 30x fewer flushes)
+LOG  : General      f:0> [2569-12-05 18:59:45.198] [INFO] [PZO Rewrites] zombie.core.opengl.VBORenderer: create, setFormat
+LOG  : General      f:0> [2569-12-05 18:59:45.206] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/physics/PhysicsDebugRenderer (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.207] [INFO] [PZO Rewrites] zombie.core.physics.PhysicsDebugRenderer: render
+LOG  : General      f:0> [2569-12-05 18:59:45.210] [SUCCESS] [PZO Agent] ASM-patched WorldSimulation: VehicleMotionSmoother physics timing hooks armed
+LOG  : General      f:0> [2569-12-05 18:59:45.211] [INFO] [PZO Rewrites] zombie.core.physics.WorldSimulation: update, updatePhysic
+LOG  : General      f:0> [2569-12-05 18:59:45.223] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/rendering/RenderList (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.223] [INFO] [PZO Rewrites] zombie.core.rendering.RenderList: DrawImmediate, RenderOpaque, RenderTransparent
+LOG  : General      f:0> [2569-12-05 18:59:45.226] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/rendering/RenderTarget (5 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.227] [INFO] [PZO Rewrites] zombie.core.rendering.RenderTarget: BindDraw, BindRead, Blit, DrawVBO, UnbindTarget
+LOG  : General      f:0> [2569-12-05 18:59:45.227] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/rendering/RenderTexture (2 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.228] [INFO] [PZO Rewrites] zombie.core.rendering.RenderTexture: CopyTexture, OnCreate, Recreate
+LOG  : General      f:0> [2569-12-05 18:59:45.239] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/DeadBodyAtlas (5 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.241] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.DeadBodyAtlas: toBodyAtlas
+LOG  : General      f:0> [2569-12-05 18:59:45.246] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/DeadBodyAtlas$ClearAtlasTexture (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.247] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.DeadBodyAtlas$ClearAtlasTexture: render
+LOG  : General      f:0> [2569-12-05 18:59:45.249] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/DeadBodyAtlas$RenderJob (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.250] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.DeadBodyAtlas$RenderJob: render
+LOG  : General      f:0> [2569-12-05 18:59:45.251] [SUCCESS] [PZO Agent] ASM-patched HelperFunctions: frame workers use their own matrix stacks
+LOG  : General      f:0> [2569-12-05 18:59:45.256] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.HelperFunctions: getMatrix, returnMatrix
+LOG  : General      f:0> [2569-12-05 18:59:45.262] [SUCCESS] [PZO Agent] ASM-patched AnimState.getAnimNodes: each animation variable read once per node pick
+LOG  : General      f:0> [2569-12-05 18:59:45.263] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimState: getAnimNodes
+LOG  : General      f:0> [2569-12-05 18:59:45.269] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/advancedanimation/AnimatedModel (4 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.272] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/advancedanimation/AnimatedModel$UIModelCamera (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.272] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimatedModel: DoRender, DrawCharSingular, EndCharacter
+LOG  : General      f:0> [2569-12-05 18:59:45.273] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimatedModel$UIModelCamera: Begin
+LOG  : General      f:0> [2569-12-05 18:59:45.273] [SUCCESS] [PZO Agent] Bytecode-patched AnimationVariableHandlePool: LookupMemoGovernor O(1) handle memo armed (1 call sites)
+LOG  : General      f:0> [2569-12-05 18:59:45.274] [SUCCESS] [PZO Agent] Bytecode-patched AnimationVariableHandlePool: LookupMemoGovernor put invalidation armed (1 call sites)
+LOG  : General      f:0> [2569-12-05 18:59:45.274] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.advancedanimation.AnimationVariableHandlePool: getOrCreateInternal
+LOG  : General      f:0> [2569-12-05 18:59:45.313] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/IsoObjectModelDrawer (2 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.315] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.IsoObjectModelDrawer: renderToChunkTexture, renderToWorld
+LOG  : General      f:0> [2569-12-05 18:59:45.317] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/ItemModelRenderer (2 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.319] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.ItemModelRenderer: DoRender
+LOG  : General      f:0> [2569-12-05 18:59:45.329] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/ModelOutlines (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.329] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.ModelOutlines: endFrame
+LOG  : General      f:0> [2569-12-05 18:59:45.330] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/ModelSlotDebugRenderData (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.333] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.ModelSlotDebugRenderData: render
+LOG  : General      f:0> [2569-12-05 18:59:45.348] [SUCCESS] [PZO Agent] ASM-patched ModelSlotRenderData.initModelInst: distant zombie attachment models skipped
+LOG  : General      f:0> [2569-12-05 18:59:45.351] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/ModelSlotRenderData (7 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.354] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.ModelSlotRenderData: initModelInst, performRenderCharacter, performRenderCharacterOutline, renderCard, renderToImposterCard, renderVehicle
+LOG  : General      f:0> [2569-12-05 18:59:45.357] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/WorldItemAtlas$ClearAtlasTexture (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.357] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.WorldItemAtlas$ClearAtlasTexture: render
+LOG  : General      f:0> [2569-12-05 18:59:45.366] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/skinnedmodel/model/WorldItemAtlas$RenderJob (4 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.367] [INFO] [PZO Rewrites] zombie.core.skinnedmodel.model.WorldItemAtlas$RenderJob: clearColorAndDepth, render, restoreScreenStencil
+LOG  : General      f:0> [2569-12-05 18:59:45.394] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/textures/GLFramebufferObject30 (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.394] [INFO] [PZO Rewrites] zombie.core.textures.GLFramebufferObject30: glBindFramebuffer
+LOG  : General      f:0> [2569-12-05 18:59:45.403] [INFO] [PZO Rewrites] zombie.core.textures.PNGDecoder: decode, unfilterPaeth
+LOG  : General      f:0> [2569-12-05 18:59:45.403] [INFO] [PZO Agent] FSR render-scale hooks: zombie/core/textures/TextureCombiner (2 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.405] [INFO] [PZO Rewrites] zombie.core.textures.TextureCombiner: combine
+LOG  : General      f:0> [2569-12-05 18:59:45.459] [SUCCESS] [PZO Agent] ASM-patched UsingPlayerUpdateSystem.update: only entities in use are checked
+LOG  : General      f:0> [2569-12-05 18:59:45.459] [INFO] [PZO Rewrites] zombie.entity.UsingPlayerUpdateSystem: update
+LOG  : General      f:0> [2569-12-05 18:59:45.538] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:45.606] [SUCCESS] [PZO Agent] Bytecode-patched TexturePackDevice.readPage: PackPageScanner block terminator search (1 call sites)
+LOG  : General      f:0> [2569-12-05 18:59:45.607] [INFO] [PZO Rewrites] zombie.fileSystem.TexturePackDevice: readPage
+LOG  : General      f:0> [2569-12-05 18:59:45.609] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/AnimationViewerState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.611] [INFO] [PZO Rewrites] zombie.gameStates.AnimationViewerState: render
+LOG  : General      f:0> [2569-12-05 18:59:45.611] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/AttachmentEditorState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.613] [INFO] [PZO Rewrites] zombie.gameStates.AttachmentEditorState: render
+LOG  : General      f:0> [2569-12-05 18:59:45.622] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/DebugChunkState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.626] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/DebugGlobalObjectState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.627] [INFO] [PZO Rewrites] zombie.gameStates.DebugChunkState: render
+LOG  : General      f:0> [2569-12-05 18:59:45.629] [INFO] [PZO Rewrites] zombie.gameStates.DebugGlobalObjectState: render
+LOG  : General      f:0> [2569-12-05 18:59:45.631] [SUCCESS] [PZO Agent] ASM-patched GameLoadingState: model shaders made ahead once loaded, progress bar armed
+LOG  : General      f:0> [2569-12-05 18:59:45.634] [INFO] [PZO Rewrites] zombie.gameStates.GameLoadingState: Done, SendDone, render, update
+LOG  : General      f:0> [2569-12-05 18:59:45.639] [SUCCESS] [PZO Agent] ASM-patched IngameState: chunk grid moves timed while the profiler runs
+LOG  : General      f:0> [2569-12-05 18:59:45.644] [SUCCESS] [PZO Agent] ASM-patched IngameState.renderFrameUI: shader cache progress bar armed
+LOG  : General      f:0> [2569-12-05 18:59:45.646] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/IngameState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.649] [INFO] [PZO Rewrites] zombie.gameStates.IngameState: enter, exit, renderFrameUI, renderInternal, updateInternal
+LOG  : General      f:0> [2569-12-05 18:59:45.650] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/SeamEditorState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.650] [INFO] [PZO Rewrites] zombie.gameStates.SeamEditorState: render
+LOG  : General      f:0> [2569-12-05 18:59:45.651] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/ServerDisconnectState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.651] [INFO] [PZO Rewrites] zombie.gameStates.ServerDisconnectState: render
+LOG  : General      f:0> [2569-12-05 18:59:45.652] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/SpriteModelEditorState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.653] [INFO] [PZO Rewrites] zombie.gameStates.SpriteModelEditorState: render
+LOG  : General      f:0> [2569-12-05 18:59:45.659] [INFO] [PZO Agent] FSR render-scale hooks: zombie/gameStates/TileGeometryState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.660] [INFO] [PZO Rewrites] zombie.gameStates.TileGeometryState: render
+LOG  : General      f:0> [2569-12-05 18:59:45.725] [SUCCESS] [PZO Agent] Bytecode-patched ChunkSaveWorker: HotSaveGovernor mid-travel hot-save throttle armed (1 call sites)
+LOG  : General      f:0> [2569-12-05 18:59:45.727] [INFO] [PZO Rewrites] zombie.iso.ChunkSaveWorker: Update
+LOG  : General      f:0> [2569-12-05 18:59:45.733] [SUCCESS] [PZO Agent] ASM-patched FishSchoolManager.addSoundNoise: fish points a noise scares listed per tile
+LOG  : General      f:0> [2569-12-05 18:59:45.736] [INFO] [PZO Rewrites] zombie.iso.FishSchoolManager: addSoundNoise
+LOG  : General      f:0> [2569-12-05 18:59:45.757] [SUCCESS] [PZO Agent] ASM-patched IsoDepthHelper: game thread's depth results handed back without a ThreadLocal lookup
+LOG  : General      f:0> [2569-12-05 18:59:45.757] [INFO] [PZO Rewrites] zombie.iso.IsoDepthHelper: getChunkDepthData, getDepthSize
+LOG  : General      f:0> [2569-12-05 18:59:45.773] [SUCCESS] [PZO Agent] ASM-patched IsoPuddles: bake records
+LOG  : General      f:0> [2569-12-05 18:59:45.775] [INFO] [PZO Rewrites] zombie.iso.IsoPuddles: renderToChunkTexture
+LOG  : General      f:0> [2569-12-05 18:59:45.776] [INFO] [PZO Agent] FSR render-scale hooks: zombie/iso/IsoPuddles$RenderToChunkTexture (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:45.777] [INFO] [PZO Rewrites] zombie.iso.IsoPuddles$RenderToChunkTexture: render
+LOG  : General      f:0> [2569-12-05 18:59:45.792] [SUCCESS] [PZO Agent] ASM-patched JNILighting.updateFBORenderChunk: a square's lighting asked once per lighting tick
+LOG  : General      f:0> [2569-12-05 18:59:45.794] [INFO] [PZO Rewrites] zombie.iso.LightingJNI$JNILighting: updateFBORenderChunk
+LOG  : General      f:0> [2569-12-05 18:59:45.873] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderOneLevel: lighting and cosmetic re-bakes spread over frames
+LOG  : General      f:0> [2569-12-05 18:59:45.887] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderOneLevel: distant first bakes may spread over frames (JVM_FirstBakeBudget)
+LOG  : General      f:0> [2569-12-05 18:59:45.900] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderFog: fog rows built without the per-square walk
+LOG  : General      f:0> [2569-12-05 18:59:45.928] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.isTreeRenderedEveryFrame: distant trees may bake (JVM_TreeBake)
+LOG  : General      f:0> [2569-12-05 18:59:45.928] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell layer tests: distant wind-swayed foliage baked into the chunk texture
+LOG  : General      f:0> [2569-12-05 18:59:45.942] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderMinusFloor: baked translucent sprites drawn in colour and depth passes
+LOG  : General      f:0> [2569-12-05 18:59:45.956] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell occlusion: grid kept while only lighting changed
+LOG  : General      f:0> [2569-12-05 18:59:45.969] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.renderPuddles: puddle squares, lights and depths cached per chunk level
+LOG  : General      f:0> [2569-12-05 18:59:45.982] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell low-quality puddle redraw: only chunk levels with puddles, paced
+LOG  : General      f:0> [2569-12-05 18:59:46.002] [SUCCESS] [PZO Agent] ASM-patched FBORenderCell.checkNewlyOnScreenChunks: chunk textures kept off screen and reused when the chunk comes back
+LOG  : General      f:0> [2569-12-05 18:59:46.013] [SUCCESS] [PZO Agent] ASM-patched FBORenderChunk.endRenderThread: chunk mip chain capped at 4 levels
+LOG  : General      f:0> [2569-12-05 18:59:46.015] [INFO] [PZO Agent] FSR render-scale hooks: zombie/iso/fboRenderChunk/FBORenderChunkManager (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:46.019] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderCell: calculateObjectRenderLayer, checkNewlyOnScreenChunks, checkWindEffectsOption, isObjectRenderLayer_MinusFloor, isObjectRenderLayer_Translucent, isTreeRenderedEveryFrame, prepareChunkForUpdating, renderFog, renderMinusFloor, renderOneLevel, renderPuddles, renderPuddlesToChunkTexture, renderTilesInternal, updateChunkLighting
+LOG  : General      f:0> [2569-12-05 18:59:46.020] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderChunk: endRenderThread
+LOG  : General      f:0> [2569-12-05 18:59:46.021] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderChunkManager: endDrawingCombined
+LOG  : General      f:0> [2569-12-05 18:59:46.022] [SUCCESS] [PZO Agent] ASM-patched FBORenderCutaways.doCutawayVisitSquares: chunks re-baked only where a cutaway changed
+LOG  : General      f:0> [2569-12-05 18:59:46.025] [SUCCESS] [PZO Agent] ASM-patched FBORenderCutaways.CalculateBuildingsToCollapse: reused while its inputs are unchanged
+LOG  : General      f:0> [2569-12-05 18:59:46.028] [SUCCESS] [PZO Agent] ASM-patched FBORenderCutaways.doCutawayVisitSquares: walls walked once per frame, ones that can't cut skipped
+LOG  : General      f:0> [2569-12-05 18:59:46.031] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderCutaways: CalculateBuildingsToCollapse, doCutawayVisitSquares
+LOG  : General      f:0> [2569-12-05 18:59:46.041] [SUCCESS] [PZO Agent] ASM-patched FBORenderLevels$NLevels.invalidate: held re-bakes keep their cached squares
+LOG  : General      f:0> [2569-12-05 18:59:46.044] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderLevels$NLevels: invalidate
+LOG  : General      f:0> [2569-12-05 18:59:46.045] [INFO] [PZO Agent] FSR render-scale hooks: zombie/iso/fboRenderChunk/FBORenderObjectOutline$Drawer (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:46.045] [INFO] [PZO Rewrites] zombie.iso.fboRenderChunk.FBORenderObjectOutline$Drawer: render
+LOG  : General      f:0> [2569-12-05 18:59:46.133] [SUCCESS] [PZO Agent] ASM-patched ParticleRectangle.render: weather particles added once per frame as a tile
+LOG  : General      f:0> [2569-12-05 18:59:46.133] [INFO] [PZO Rewrites] zombie.iso.weather.fx.ParticleRectangle: render
+LOG  : General      f:0> [2569-12-05 18:59:46.137] [SUCCESS] [PZO Agent] ASM-patched WeatherParticleDrawer: weather tiles drawn once per screen cell on the GPU
+LOG  : General      f:0> [2569-12-05 18:59:46.139] [SUCCESS] [PZO Agent] ASM-patched WeatherParticleDrawer: glGetInteger(GL_CURRENT_PROGRAM) pipeline stall eliminated
+LOG  : General      f:0> [2569-12-05 18:59:46.140] [INFO] [PZO Agent] FSR render-scale hooks: zombie/iso/weather/fx/WeatherParticleDrawer (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:46.141] [INFO] [PZO Rewrites] zombie.iso.weather.fx.WeatherParticleDrawer: render, startFrame
+LOG  : General      f:0> [2569-12-05 18:59:46.447] [INFO] [ShaderCache] on: 73 stored programs, NVIDIA Corporation|NVIDIA GeForce GTX 1050 Ti/PCIe/SSE2|4.6.0 NVIDIA 582.78
+LOG  : General      f:0> [2569-12-05 18:59:46.485] [SUCCESS] [PZO Agent] ASM-patched ScriptParser.stripComments: block comments removed in one pass
+LOG  : General      f:0> [2569-12-05 18:59:46.486] [INFO] [PZO Rewrites] zombie.scripting.ScriptParser: stripComments
 LOG  : Mod          f:0> refusing to list examplemod
+LOG  : General      f:0> [2569-12-05 18:59:46.505] [INFO] [PZO Rewrites] zombie.pathfind.PolygonalMap2: squareChanged
+LOG  : General      f:0> [2569-12-05 18:59:46.511] [SUCCESS] [PZO Agent] Bytecode-patched PathfindNative.updateMain: PathfindGovernor vehicle navmesh throttle armed (1 call sites)
+LOG  : General      f:0> [2569-12-05 18:59:46.513] [INFO] [PZO Rewrites] zombie.pathfind.nativeCode.PathfindNative: updateMain
+LOG  : General      f:0> [2569-12-05 18:59:46.538] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
+LOG  : General      f:0> [2569-12-05 18:59:46.635] [INFO] [PZO Agent] FSR render-scale hooks: zombie/savefile/SavefileThumbnail (4 call types)
+LOG  : General      f:0> [2569-12-05 18:59:46.636] [INFO] [PZO Rewrites] zombie.savefile.SavefileThumbnail: create, createWithRenderShader
+LOG  : General      f:0> [2569-12-05 18:59:46.636] [INFO] [PZO Agent] FSR render-scale hooks: zombie/savefile/SavefileThumbnail$CopyTextureDrawer (2 call types)
+LOG  : General      f:0> [2569-12-05 18:59:46.636] [INFO] [PZO Rewrites] zombie.savefile.SavefileThumbnail$CopyTextureDrawer: blitFramebuffer, copyTexture
+LOG  : General      f:0> [2569-12-05 18:59:46.647] [SUCCESS] [PZO Agent] ASM-patched ScriptManager.FindItem: item lookups remembered until scripts reload
+LOG  : General      f:0> [2569-12-05 18:59:46.652] [INFO] [PZO Rewrites] zombie.scripting.ScriptManager: FindItem, Load, LoadFile, LoadedAfterLua, ParseScript, PostTileDefinitions, PostWorldDictionaryInit, ReloadScripts, Reset
 ERROR: General      f:0 at AngelCodeFont.parseFnt              > AngelCodeFont failed to load page 0 texture C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/mainfont_0.png
 ERROR: General      f:0 at AngelCodeFont.parseFnt              > AngelCodeFont failed to load page 0 texture C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/mainfont2_0.png
 ERROR: General      f:0 at AngelCodeFont.parseFnt              > AngelCodeFont failed to load page 0 texture C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/fonts/zomboidDialogue.bmfc_0.png
-LOG  : General      f:0> [2569-12-05 12:18:08.258] [INFO] [PZO Rewrites] zombie.pathfind.PolygonalMap2: squareChanged
-LOG  : General      f:0> [2569-12-05 12:18:08.284] [SUCCESS] [PZO Agent] Bytecode-patched PathfindNative.updateMain: PathfindGovernor vehicle navmesh throttle armed (1 call sites)
-LOG  : General      f:0> [2569-12-05 12:18:08.286] [INFO] [PZO Rewrites] zombie.pathfind.nativeCode.PathfindNative: updateMain
-LOG  : General      f:0> [2569-12-05 12:18:08.525] [INFO] [PZO Agent] FSR render-scale hooks: zombie/savefile/SavefileThumbnail (4 call types)
-LOG  : General      f:0> [2569-12-05 12:18:08.527] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:08.528] [INFO] [PZO Rewrites] zombie.savefile.SavefileThumbnail: create, createWithRenderShader
-LOG  : General      f:0> [2569-12-05 12:18:08.530] [INFO] [PZO Agent] FSR render-scale hooks: zombie/savefile/SavefileThumbnail$CopyTextureDrawer (2 call types)
-LOG  : General      f:0> [2569-12-05 12:18:08.531] [INFO] [PZO Rewrites] zombie.savefile.SavefileThumbnail$CopyTextureDrawer: blitFramebuffer, copyTexture
-LOG  : General      f:0> [2569-12-05 12:18:08.552] [SUCCESS] [PZO Agent] ASM-patched ScriptManager.FindItem: item lookups remembered until scripts reload
-LOG  : General      f:0> [2569-12-05 12:18:08.569] [INFO] [PZO Rewrites] zombie.scripting.ScriptManager: FindItem, Load, LoadFile, LoadedAfterLua, ParseScript, PostTileDefinitions, PostWorldDictionaryInit, ReloadScripts, Reset
-LOG  : General      f:0> [2569-12-05 12:18:08.712] [INFO] [ShaderCache] 73 stored programs read ahead (1 MB) in 850 ms
+LOG  : General      f:0> [2569-12-05 18:59:47.015] [SUCCESS] [PZO Agent] ASM-patched TileDepthTextures.LoadTask: depth maps decoded in parallel
+LOG  : General      f:0> [2569-12-05 18:59:47.017] [INFO] [PZO Rewrites] zombie.tileDepth.TileDepthTextures$LoadTask: call
+LOG  : General      f:0> [2569-12-05 18:59:47.084] [INFO] [PZO Agent] FSR render-scale hooks: zombie/ui/UIManager (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.085] [INFO] [PZO Rewrites] zombie.ui.UIManager: debugBreakpoint
+LOG  : General      f:0> [2569-12-05 18:59:47.090] [INFO] [ShaderCache] 73 stored programs read ahead (1 MB) in 618 ms
+LOG  : General      f:0> [2569-12-05 18:59:47.150] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/EditVehicleState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.151] [INFO] [PZO Rewrites] zombie.vehicles.EditVehicleState: render
+LOG  : General      f:0> [2569-12-05 18:59:47.163] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/UI3DScene$CharacterSceneModelCamera (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.164] [INFO] [PZO Rewrites] zombie.vehicles.UI3DScene$CharacterSceneModelCamera: Begin
+LOG  : General      f:0> [2569-12-05 18:59:47.165] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/UI3DScene$GridPlaneDrawer (3 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.166] [INFO] [PZO Rewrites] zombie.vehicles.UI3DScene$GridPlaneDrawer: render
+LOG  : General      f:0> [2569-12-05 18:59:47.172] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/UI3DScene$OverlaysDrawer (4 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.172] [INFO] [PZO Rewrites] zombie.vehicles.UI3DScene$OverlaysDrawer: render
+LOG  : General      f:0> [2569-12-05 18:59:47.187] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/UI3DScene$VehicleSceneModelCamera (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.187] [INFO] [PZO Rewrites] zombie.vehicles.UI3DScene$VehicleSceneModelCamera: Begin
+LOG  : General      f:0> [2569-12-05 18:59:47.214] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vispoly/VisibilityPolygon2$Drawer (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.215] [INFO] [PZO Rewrites] zombie.vispoly.VisibilityPolygon2$Drawer: renderNew, renderPolygons, renderToScreen
 LOG  : General      f:0> Loading networking libraries...
 LOG  : General      f:0> Loading steam_api64...
 LOG  : General      f:0> Loading RakNet64...
 LOG  : General      f:0> Loading ZNetJNI64...
+LOG  : General      f:0> [2569-12-05 18:59:47.475] [INFO] [PZO Agent] FSR render-scale hooks: zombie/worldMap/WorldMapRenderer$Drawer (2 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.477] [INFO] [PZO Rewrites] zombie.worldMap.WorldMapRenderer$Drawer: render, renderInternal
+LOG  : General      f:0> [2569-12-05 18:59:47.480] [INFO] [PZO Agent] FSR render-scale hooks: zombie/worldMap/WorldMapVisited (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.482] [INFO] [PZO Agent] FSR render-scale hooks: zombie/worldMap/editor/WorldMapEditorState (1 call types)
+LOG  : General      f:0> [2569-12-05 18:59:47.486] [INFO] [PZO Rewrites] zombie.worldMap.WorldMapVisited: render, renderGrid
+LOG  : General      f:0> [2569-12-05 18:59:47.487] [INFO] [PZO Rewrites] zombie.worldMap.editor.WorldMapEditorState: render
 LOG  : General      f:0> SteamUtils initialised successfully
+LOG  : General      f:0> [2569-12-05 18:59:47.535] [INFO] [ClassWarmup] 3347 of 4276 listed game classes loaded ahead in 2702 ms (929 already loaded or left alone, 0 gone)
+LOG  : General      f:0> [2569-12-05 18:59:47.539] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
 LOG  : General      f:0> Loading Mods
-LOG  : General      f:0> [2569-12-05 12:18:09.359] [SUCCESS] [PZO Agent] ASM-patched TileDepthTextures.LoadTask: depth maps decoded in parallel
-LOG  : General      f:0> [2569-12-05 12:18:09.361] [INFO] [PZO Rewrites] zombie.tileDepth.TileDepthTextures$LoadTask: call
-LOG  : General      f:0> [2569-12-05 12:18:09.433] [INFO] [PZO Agent] FSR render-scale hooks: zombie/ui/UIManager (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.435] [INFO] [PZO Rewrites] zombie.ui.UIManager: debugBreakpoint
-LOG  : General      f:0> [2569-12-05 12:18:09.519] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/EditVehicleState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.519] [INFO] [PZO Rewrites] zombie.vehicles.EditVehicleState: render
-LOG  : General      f:0> [2569-12-05 12:18:09.528] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
-LOG  : General      f:0> [2569-12-05 12:18:09.533] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/UI3DScene$CharacterSceneModelCamera (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.534] [INFO] [PZO Rewrites] zombie.vehicles.UI3DScene$CharacterSceneModelCamera: Begin
-LOG  : General      f:0> [2569-12-05 12:18:09.535] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/UI3DScene$GridPlaneDrawer (3 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.536] [INFO] [PZO Rewrites] zombie.vehicles.UI3DScene$GridPlaneDrawer: render
-LOG  : General      f:0> [2569-12-05 12:18:09.543] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/UI3DScene$OverlaysDrawer (4 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.544] [INFO] [PZO Rewrites] zombie.vehicles.UI3DScene$OverlaysDrawer: render
-LOG  : General      f:0> [2569-12-05 12:18:09.554] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vehicles/UI3DScene$VehicleSceneModelCamera (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.554] [INFO] [PZO Rewrites] zombie.vehicles.UI3DScene$VehicleSceneModelCamera: Begin
-LOG  : General      f:0> [2569-12-05 12:18:09.582] [INFO] [PZO Agent] FSR render-scale hooks: zombie/vispoly/VisibilityPolygon2$Drawer (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.583] [INFO] [PZO Rewrites] zombie.vispoly.VisibilityPolygon2$Drawer: renderNew, renderPolygons, renderToScreen
-LOG  : General      f:0> [2569-12-05 12:18:09.634] [INFO] [PZO Agent] FSR render-scale hooks: zombie/worldMap/WorldMapRenderer$Drawer (2 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.636] [INFO] [PZO Rewrites] zombie.worldMap.WorldMapRenderer$Drawer: render, renderInternal
-LOG  : General      f:0> [2569-12-05 12:18:09.642] [INFO] [PZO Agent] FSR render-scale hooks: zombie/worldMap/WorldMapVisited (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.644] [INFO] [PZO Rewrites] zombie.worldMap.WorldMapVisited: render, renderGrid
-LOG  : General      f:0> [2569-12-05 12:18:09.644] [INFO] [PZO Agent] FSR render-scale hooks: zombie/worldMap/editor/WorldMapEditorState (1 call types)
-LOG  : General      f:0> [2569-12-05 12:18:09.645] [INFO] [PZO Rewrites] zombie.worldMap.editor.WorldMapEditorState: render
-LOG  : General      f:0> [2569-12-05 12:18:09.696] [INFO] [ClassWarmup] 3344 of 4276 listed game classes loaded ahead in 3885 ms (932 already loaded or left alone, 0 gone)
+LOG  : General      f:0> [2569-12-05 18:59:48.541] [SUCCESS] [PopTemplateGuard] PopTemplateManager verified (maleSkins: 5 items, femaleSkins: 5 items, FBO state clean)
 LOG  : Mod          f:0> refusing to list examplemod
 LOG  : Mod          f:0> loading ThaiB42
 LOG  : Mod          f:0> mod "ThaiB42" overrides media/lua/shared/translate/th/attributes.json
@@ -674,14 +675,14 @@ LOG  : General      f:0> UI_Loading_Texturepack
 LOG  : General      f:0> Loading Translations
 ERROR: General      f:0 at AngelCodeFont.parseFnt              > AngelCodeFont failed to load page 0 texture C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/mainfont_0.png
 ERROR: General      f:0 at AngelCodeFont.parseFnt              > AngelCodeFont failed to load page 0 texture C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/mainfont2_0.png
-LOG  : General      f:0> [2569-12-05 12:18:15.851] [SUCCESS] [PZO Agent] ASM-patched Prototype: room for compiled Lua functions
-LOG  : General      f:0> [2569-12-05 12:18:15.880] [SUCCESS] [PZO Agent] ASM-patched LuaJavaInvoker.call: hot Lua-to-Java calls skip reflection
-LOG  : General      f:0> [2569-12-05 12:18:15.882] [INFO] [PZO Rewrites] se.krka.kahlua.integration.expose.LuaJavaInvoker: call
-LOG  : General      f:0> [2569-12-05 12:18:15.883] [INFO] [FastJavaCalls] MultiLuaJavaInvoker: no-match path no longer pools its arguments twice
-LOG  : General      f:0> [2569-12-05 12:18:15.883] [SUCCESS] [PZO Agent] ASM-patched MultiLuaJavaInvoker.call: overloads picked by Kahlua's rules, then called direct
-LOG  : General      f:0> [2569-12-05 12:18:15.884] [INFO] [PZO Rewrites] se.krka.kahlua.integration.expose.MultiLuaJavaInvoker: call
-LOG  : General      f:0> [2569-12-05 12:18:16.743] [INFO] [LuaCompileCache] 5686 compiled Lua files cached
-LOG  : General      f:0> [2569-12-05 12:18:16.917] [INFO] [PZO Kahlua Bridge] PZOEngine globals bound into a new Lua state before mods load
+LOG  : General      f:0> [2569-12-05 18:59:54.761] [SUCCESS] [PZO Agent] ASM-patched Prototype: room for compiled Lua functions
+LOG  : General      f:0> [2569-12-05 18:59:54.780] [SUCCESS] [PZO Agent] ASM-patched LuaJavaInvoker.call: hot Lua-to-Java calls skip reflection
+LOG  : General      f:0> [2569-12-05 18:59:54.781] [INFO] [PZO Rewrites] se.krka.kahlua.integration.expose.LuaJavaInvoker: call
+LOG  : General      f:0> [2569-12-05 18:59:54.783] [INFO] [FastJavaCalls] MultiLuaJavaInvoker: no-match path no longer pools its arguments twice
+LOG  : General      f:0> [2569-12-05 18:59:54.783] [SUCCESS] [PZO Agent] ASM-patched MultiLuaJavaInvoker.call: overloads picked by Kahlua's rules, then called direct
+LOG  : General      f:0> [2569-12-05 18:59:54.783] [INFO] [PZO Rewrites] se.krka.kahlua.integration.expose.MultiLuaJavaInvoker: call
+LOG  : General      f:0> [2569-12-05 18:59:55.663] [INFO] [LuaCompileCache] 5754 compiled Lua files cached
+LOG  : General      f:0> [2569-12-05 18:59:55.845] [INFO] [PZO Kahlua Bridge] PZOEngine globals bound into a new Lua state before mods load
 LOG  : General      f:0> texturepack: loading UI
 LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว UI
 LOG  : General      f:0> texturepack: loading UI2
@@ -718,91 +719,91 @@ WARN : Lua          f:0 at Lua(Vanilla).corpseStorageCheck     > require("ISUI/I
 WARN : Lua          f:0 at Lua(Vanilla).ISCampingMenu          > require("Camping/CCampfireSystem") failed
 WARN : Lua          f:0 at FastJavaCalls.run                   > require("TimedActions/ISInventoryTransferAction") failed
 WARN : Lua          f:0 at FastJavaCalls.run                   > require("ISUI/PlayerData/ISPlayerData") failed
-LOG  : General      f:0> [2569-12-05 12:18:32.022] [INFO] [PZO Bridge] setJvmOption: JVM_GLStateOptimizer = true
-LOG  : General      f:0> [2569-12-05 12:18:32.023] [INFO] [PZO Bridge] setJvmOption: JVM_StreamBufferBoost = true
-LOG  : General      f:0> [2569-12-05 12:18:32.023] [INFO] [PZO Bridge] setJvmOption: JVM_ZeroStutterGC = true
-LOG  : General      f:0> [2569-12-05 12:18:32.024] [INFO] [PZO Bridge] setJvmOption: JVM_PowerShield = true
-LOG  : General      f:0> [2569-12-05 12:18:32.024] [INFO] [PZO Bridge] setJvmOption: JVM_AsyncModelCompile = true
-LOG  : General      f:0> [2569-12-05 12:18:32.025] [INFO] [PZO Bridge] setJvmOption: JVM_HordeHibernation = true
-LOG  : General      f:0> [2569-12-05 12:18:32.025] [INFO] [PZO Bridge] setJvmOption: JVM_BytecodeBloodCap = true
-LOG  : General      f:0> [2569-12-05 12:18:32.027] [INFO] [PZO Bridge] setJvmOption: JVM_PathfindBudget = true
-LOG  : General      f:0> [2569-12-05 12:18:32.027] [INFO] [PZO Bridge] setJvmOption: JVM_PathfindSquareMerge = true
-LOG  : General      f:0> [2569-12-05 12:18:32.027] [INFO] [PZO Bridge] setJvmOption: JVM_PathfindVehicleThrottle = true
-LOG  : General      f:0> [2569-12-05 12:18:32.027] [INFO] [PZO Bridge] setJvmOption: JVM_PathfindNativeAStar = true
-LOG  : General      f:0> [2569-12-05 12:18:32.027] [INFO] [PZO Bridge] setJvmOption: Mod_PacedEventRate = true
-LOG  : General      f:0> [2569-12-05 12:18:32.028] [INFO] [PZO Bridge] setJvmOption: Mod_ZombieScriptLOD = true
-LOG  : General      f:0> [2569-12-05 12:18:32.029] [INFO] [PZO Bridge] setJvmOption: Mod_SpreadMapLoadScripts = true
-LOG  : General      f:0> [2569-12-05 12:18:32.029] [INFO] [PZO Bridge] setJvmOption: JVM_FSREnabled = true
-LOG  : General      f:0> [2569-12-05 12:18:32.030] [INFO] [PZO Bridge] setJvmOption: JVM_FSRDynamic = false
-LOG  : General      f:0> [2569-12-05 12:18:32.030] [INFO] [PZO Bridge] setJvmOption: JVM_SilentZombieAudio = true
-LOG  : General      f:0> [2569-12-05 12:18:32.030] [INFO] [PZO Bridge] setJvmOption: JVM_CrowdEdgeMemo = true
-LOG  : General      f:0> [2569-12-05 12:18:32.030] [INFO] [PZO Bridge] setJvmOption: JVM_ZombieArrivalPacing = true
-LOG  : General      f:0> [2569-12-05 12:18:32.030] [INFO] [PZO Bridge] setJvmOption: JVM_ZombieTravelStats = true
-LOG  : General      f:0> [2569-12-05 12:18:32.030] [INFO] [PZO Bridge] setJvmOption: JVM_FarThumpCadence = true
-LOG  : General      f:0> [2569-12-05 12:18:32.030] [INFO] [PZO Bridge] setJvmOption: JVM_NoiseSweep = true
-LOG  : General      f:0> [2569-12-05 12:18:32.031] [INFO] [PZO Bridge] setJvmOption: JVM_UsingPlayerTrack = true
-LOG  : General      f:0> [2569-12-05 12:18:32.031] [INFO] [PZO Bridge] setJvmOption: JVM_PersistentSpriteVbo = true
-LOG  : General      f:0> [2569-12-05 12:18:32.031] [INFO] [PZO Bridge] setJvmOption: JVM_TranslucentNearBake = true
-LOG  : General      f:0> [2569-12-05 12:18:32.031] [INFO] [PZO Bridge] setJvmOption: JVM_LightInfoOnce = true
-LOG  : General      f:0> [2569-12-05 12:18:32.032] [INFO] [PZO Bridge] setJvmOption: JVM_CollapseMemo = true
-LOG  : General      f:0> [2569-12-05 12:18:32.033] [INFO] [PZO Bridge] setJvmOption: JVM_CutawayVisitTrim = true
-LOG  : General      f:0> [2569-12-05 12:18:32.033] [INFO] [PZO Bridge] setJvmOption: JVM_FogWalkSkip = true
-LOG  : General      f:0> [2569-12-05 12:18:32.033] [INFO] [PZO Bridge] setJvmOption: JVM_FirstBakeBudget = false
-LOG  : General      f:0> [2569-12-05 12:18:32.034] [INFO] [PZO Bridge] setJvmOption: JVM_TreeBake = false
-LOG  : General      f:0> [2569-12-05 12:18:32.034] [INFO] [PZO Bridge] setJvmOption: JVM_CompactHeaders = true
-LOG  : General      f:0> [2569-12-05 12:18:32.037] [INFO] [PZO Bridge] setJvmOption: JVM_LuaCompiler = false
-LOG  : General      f:0> [2569-12-05 12:18:32.037] [INFO] [PZO Bridge] setJvmOption: JVM_LuaDirectCalls = false
-LOG  : General      f:0> [2569-12-05 12:18:32.037] [INFO] [PZO Bridge] setJvmOption: JVM_RoomIdCheckSkip = true
-LOG  : General      f:0> [2569-12-05 12:18:32.038] [INFO] [PZO Bridge] setJvmOption: JVM_CutawayRebakeFilter = true
-LOG  : General      f:0> [2569-12-05 12:18:32.038] [INFO] [PZO Bridge] setJvmOption: JVM_OcclusionReuse = true
-LOG  : General      f:0> [2569-12-05 12:18:32.038] [INFO] [PZO Bridge] setJvmOption: JVM_PuddleFrameCache = true
-LOG  : General      f:0> [2569-12-05 12:18:32.038] [INFO] [PZO Bridge] setJvmOption: JVM_PuddleRedrawFilter = true
-LOG  : General      f:0> [2569-12-05 12:18:32.038] [INFO] [PZO Bridge] setJvmOption: JVM_PuddleRedrawPacing = true
-LOG  : General      f:0> [2569-12-05 12:18:32.038] [INFO] [PZO Bridge] setJvmOption: JVM_ModelLoadFixes = true
-LOG  : General      f:0> [2569-12-05 12:18:32.039] [INFO] [PZO Bridge] setJvmOption: JVM_ThreadLocalFastPath = true
-LOG  : General      f:0> [2569-12-05 12:18:32.039] [INFO] [PZO Bridge] setJvmOption: JVM_ChunkTextureKeep = false
-LOG  : General      f:0> [2569-12-05 12:18:32.039] [INFO] [PZO Bridge] setJvmOption: JVM_FastJavaCalls = true
-LOG  : General      f:0> [2569-12-05 12:18:32.039] [INFO] [PZO Bridge] setJvmOption: JVM_LuaMethodCache = true
-LOG  : General      f:0> [2569-12-05 12:18:32.039] [INFO] [PZO Bridge] setJvmOption: JVM_LuaCompileCache = true
-LOG  : General      f:0> [2569-12-05 12:18:32.039] [INFO] [PZO Bridge] setJvmOption: JVM_FastLoad = true
-LOG  : General      f:0> [2569-12-05 12:18:32.040] [INFO] [PZO Bridge] setJvmOption: JVM_LaptopFastGpu = true
-LOG  : General      f:0> [2569-12-05 12:18:32.041] [INFO] [PZO Bridge] setJvmOption: JVM_TextureHandoff = true
-LOG  : General      f:0> [2569-12-05 12:18:32.041] [INFO] [PZO Bridge] setJvmOption: JVM_DepthMapParallel = true
-LOG  : General      f:0> [2569-12-05 12:18:32.041] [INFO] [PZO Bridge] setJvmOption: JVM_AnimImportCache = true
-LOG  : General      f:0> [2569-12-05 12:18:32.051] [INFO] [CompatList] 6 paced and 3 map-load exemptions from the cache list (2026-12-04)
-LOG  : General      f:0> [2569-12-05 12:18:32.051] [INFO] [PZO Bridge] setJvmOption: JVM_RemoteCompatList = true
-LOG  : General      f:0> [2569-12-05 12:18:32.052] [INFO] [PZO Bridge] setJvmOption: JVM_ShaderCache = true
-LOG  : General      f:0> [2569-12-05 12:18:32.052] [INFO] [PZO Bridge] setJvmOption: JVM_ModelShadersAhead = true
-LOG  : General      f:0> [2569-12-05 12:18:32.052] [INFO] [PZO Bridge] setJvmOption: JVM_FishNoiseCache = true
-LOG  : General      f:0> [2569-12-05 12:18:32.052] [INFO] [PZO Bridge] setJvmOption: JVM_CullScoreMemo = true
-LOG  : General      f:0> [2569-12-05 12:18:32.052] [INFO] [PZO Bridge] setJvmOption: JVM_HotPathTrims = true
-LOG  : General      f:0> [2569-12-05 12:18:32.053] [INFO] [PZO Bridge] setJvmOption: JVM_ModPatchTakeover = true
-LOG  : General      f:0> [2569-12-05 12:18:32.053] [INFO] [PZO Bridge] setJvmOption: JVM_ClassWarmup = true
-LOG  : General      f:0> [2569-12-05 12:18:32.053] [INFO] [PZO Bridge] setJvmOption: JVM_AnimSetsAhead = true
-LOG  : General      f:0> [2569-12-05 12:18:32.053] [INFO] [PZO Bridge] setJvmOption: JVM_SoundFilesAhead = true
-LOG  : General      f:0> [2569-12-05 12:18:32.053] [INFO] [PZO Bridge] setJvmOption: JVM_ShaderWarmup = true
-LOG  : General      f:0> [2569-12-05 12:18:32.054] [INFO] [PZO Bridge] setJvmOption: JVM_LootRollPacer = true
-LOG  : General      f:0> [2569-12-05 12:18:32.054] [INFO] [PZO Bridge] setJvmOption: JVM_ChunkHeadingOrder = true
-LOG  : General      f:0> [2569-12-05 12:18:32.054] [INFO] [PZO Bridge] setJvmOption: JVM_AmbientZoneScan = true
-LOG  : General      f:0> [2569-12-05 12:18:32.055] [INFO] [PZO Bridge] setJvmOption: JVM_AssetPixelDecode = true
-LOG  : General      f:0> [2569-12-05 12:18:32.055] [INFO] [PZO Bridge] setJvmOption: JVM_ZombieModelBatch = false
-LOG  : General      f:0> [2569-12-05 12:18:32.055] [INFO] [PZO Bridge] setJvmOption: JVM_ResidentPuddles = false
-LOG  : General      f:0> [2569-12-05 12:18:32.055] [INFO] [PZO Bridge] setJvmOption: JVM_HalfResolutionFog = false
-LOG  : General      f:0> [2569-12-05 12:18:32.055] [INFO] [PZO Bridge] setJvmOption: JVM_AtlasSpriteBatch = false
-LOG  : General      f:0> [2569-12-05 12:18:32.056] [INFO] [PZO Bridge] setJvmOption: JVM_PlayerSightBatch = false
-LOG  : General      f:0> [2569-12-05 12:18:32.056] [INFO] [PZO Bridge] setJvmOption: JVM_RetainedPanelDraw = false
-LOG  : General      f:0> [2569-12-05 12:18:32.056] [INFO] [PZO Bridge] setJvmOption: JVM_BloodTextureAppend = false
-LOG  : General      f:0> [2569-12-05 12:18:32.056] [INFO] [PZO Bridge] setJvmOption: GFX_ForestCanopyCull = true
-LOG  : General      f:0> [2569-12-05 12:18:32.057] [INFO] [PZO Bridge] setJvmOption: Combat_BurstSmoother = true
-LOG  : General      f:0> [2569-12-05 12:18:32.058] [INFO] [PZO Bridge] setJvmOption: Horde_CullDistantAttachments = true
-LOG  : General      f:0> [2569-12-05 12:18:32.058] [INFO] [PZO Bridge] setJvmOption: Horde_AudioConcurrencyLimit = true
-LOG  : General      f:0> [2569-12-05 12:18:32.058] [INFO] [PZO Bridge] setJvmIntOption: JVM_PathfindBudgetMs = 2
-LOG  : General      f:0> [2569-12-05 12:18:32.058] [INFO] [PZO Bridge] setJvmIntOption: JVM_FSRScale = 77
-LOG  : General      f:0> [2569-12-05 12:18:32.059] [INFO] [PZO Bridge] setJvmIntOption: JVM_FSRSharpness = 80
-LOG  : General      f:0> [2569-12-05 12:18:32.059] [INFO] [PZO Bridge] setJvmIntOption: JVM_ChunkLoadDistance = 15
-LOG  : General      f:0> [2569-12-05 12:18:32.059] [INFO] [PZO Bridge] setJvmIntOption: JVM_CompatMode = 0
-LOG  : General      f:0> [2569-12-05 12:18:32.059] [INFO] [PZO Bridge] setJvmIntOption: Horde_VoiceLimit = 16
-LOG  : General      f:0> [2569-12-05 12:18:32.485] [INFO] [CompatList] 6 paced and 3 map-load exemptions from the online list (2026-12-05)
+LOG  : General      f:0> [2569-12-05 19:00:10.468] [INFO] [PZO Bridge] setJvmOption: JVM_GLStateOptimizer = true
+LOG  : General      f:0> [2569-12-05 19:00:10.470] [INFO] [PZO Bridge] setJvmOption: JVM_StreamBufferBoost = true
+LOG  : General      f:0> [2569-12-05 19:00:10.470] [INFO] [PZO Bridge] setJvmOption: JVM_ZeroStutterGC = true
+LOG  : General      f:0> [2569-12-05 19:00:10.471] [INFO] [PZO Bridge] setJvmOption: JVM_PowerShield = true
+LOG  : General      f:0> [2569-12-05 19:00:10.471] [INFO] [PZO Bridge] setJvmOption: JVM_AsyncModelCompile = true
+LOG  : General      f:0> [2569-12-05 19:00:10.472] [INFO] [PZO Bridge] setJvmOption: JVM_HordeHibernation = true
+LOG  : General      f:0> [2569-12-05 19:00:10.472] [INFO] [PZO Bridge] setJvmOption: JVM_BytecodeBloodCap = true
+LOG  : General      f:0> [2569-12-05 19:00:10.473] [INFO] [PZO Bridge] setJvmOption: JVM_PathfindBudget = true
+LOG  : General      f:0> [2569-12-05 19:00:10.474] [INFO] [PZO Bridge] setJvmOption: JVM_PathfindSquareMerge = true
+LOG  : General      f:0> [2569-12-05 19:00:10.474] [INFO] [PZO Bridge] setJvmOption: JVM_PathfindVehicleThrottle = true
+LOG  : General      f:0> [2569-12-05 19:00:10.474] [INFO] [PZO Bridge] setJvmOption: JVM_PathfindNativeAStar = true
+LOG  : General      f:0> [2569-12-05 19:00:10.474] [INFO] [PZO Bridge] setJvmOption: Mod_PacedEventRate = true
+LOG  : General      f:0> [2569-12-05 19:00:10.474] [INFO] [PZO Bridge] setJvmOption: Mod_ZombieScriptLOD = true
+LOG  : General      f:0> [2569-12-05 19:00:10.476] [INFO] [PZO Bridge] setJvmOption: Mod_SpreadMapLoadScripts = true
+LOG  : General      f:0> [2569-12-05 19:00:10.476] [INFO] [PZO Bridge] setJvmOption: JVM_FSREnabled = true
+LOG  : General      f:0> [2569-12-05 19:00:10.476] [INFO] [PZO Bridge] setJvmOption: JVM_FSRDynamic = false
+LOG  : General      f:0> [2569-12-05 19:00:10.477] [INFO] [PZO Bridge] setJvmOption: JVM_SilentZombieAudio = true
+LOG  : General      f:0> [2569-12-05 19:00:10.477] [INFO] [PZO Bridge] setJvmOption: JVM_CrowdEdgeMemo = true
+LOG  : General      f:0> [2569-12-05 19:00:10.477] [INFO] [PZO Bridge] setJvmOption: JVM_ZombieArrivalPacing = true
+LOG  : General      f:0> [2569-12-05 19:00:10.477] [INFO] [PZO Bridge] setJvmOption: JVM_ZombieTravelStats = true
+LOG  : General      f:0> [2569-12-05 19:00:10.477] [INFO] [PZO Bridge] setJvmOption: JVM_FarThumpCadence = true
+LOG  : General      f:0> [2569-12-05 19:00:10.477] [INFO] [PZO Bridge] setJvmOption: JVM_NoiseSweep = true
+LOG  : General      f:0> [2569-12-05 19:00:10.478] [INFO] [PZO Bridge] setJvmOption: JVM_UsingPlayerTrack = true
+LOG  : General      f:0> [2569-12-05 19:00:10.478] [INFO] [PZO Bridge] setJvmOption: JVM_PersistentSpriteVbo = true
+LOG  : General      f:0> [2569-12-05 19:00:10.478] [INFO] [PZO Bridge] setJvmOption: JVM_TranslucentNearBake = true
+LOG  : General      f:0> [2569-12-05 19:00:10.478] [INFO] [PZO Bridge] setJvmOption: JVM_LightInfoOnce = true
+LOG  : General      f:0> [2569-12-05 19:00:10.479] [INFO] [PZO Bridge] setJvmOption: JVM_CollapseMemo = true
+LOG  : General      f:0> [2569-12-05 19:00:10.479] [INFO] [PZO Bridge] setJvmOption: JVM_CutawayVisitTrim = true
+LOG  : General      f:0> [2569-12-05 19:00:10.480] [INFO] [PZO Bridge] setJvmOption: JVM_FogWalkSkip = true
+LOG  : General      f:0> [2569-12-05 19:00:10.480] [INFO] [PZO Bridge] setJvmOption: JVM_FirstBakeBudget = false
+LOG  : General      f:0> [2569-12-05 19:00:10.480] [INFO] [PZO Bridge] setJvmOption: JVM_TreeBake = false
+LOG  : General      f:0> [2569-12-05 19:00:10.480] [INFO] [PZO Bridge] setJvmOption: JVM_CompactHeaders = true
+LOG  : General      f:0> [2569-12-05 19:00:10.484] [INFO] [PZO Bridge] setJvmOption: JVM_LuaCompiler = false
+LOG  : General      f:0> [2569-12-05 19:00:10.484] [INFO] [PZO Bridge] setJvmOption: JVM_LuaDirectCalls = false
+LOG  : General      f:0> [2569-12-05 19:00:10.484] [INFO] [PZO Bridge] setJvmOption: JVM_RoomIdCheckSkip = true
+LOG  : General      f:0> [2569-12-05 19:00:10.484] [INFO] [PZO Bridge] setJvmOption: JVM_CutawayRebakeFilter = true
+LOG  : General      f:0> [2569-12-05 19:00:10.484] [INFO] [PZO Bridge] setJvmOption: JVM_OcclusionReuse = true
+LOG  : General      f:0> [2569-12-05 19:00:10.485] [INFO] [PZO Bridge] setJvmOption: JVM_PuddleFrameCache = true
+LOG  : General      f:0> [2569-12-05 19:00:10.485] [INFO] [PZO Bridge] setJvmOption: JVM_PuddleRedrawFilter = true
+LOG  : General      f:0> [2569-12-05 19:00:10.485] [INFO] [PZO Bridge] setJvmOption: JVM_PuddleRedrawPacing = true
+LOG  : General      f:0> [2569-12-05 19:00:10.485] [INFO] [PZO Bridge] setJvmOption: JVM_ModelLoadFixes = true
+LOG  : General      f:0> [2569-12-05 19:00:10.485] [INFO] [PZO Bridge] setJvmOption: JVM_ThreadLocalFastPath = true
+LOG  : General      f:0> [2569-12-05 19:00:10.485] [INFO] [PZO Bridge] setJvmOption: JVM_ChunkTextureKeep = false
+LOG  : General      f:0> [2569-12-05 19:00:10.485] [INFO] [PZO Bridge] setJvmOption: JVM_FastJavaCalls = true
+LOG  : General      f:0> [2569-12-05 19:00:10.486] [INFO] [PZO Bridge] setJvmOption: JVM_LuaMethodCache = true
+LOG  : General      f:0> [2569-12-05 19:00:10.486] [INFO] [PZO Bridge] setJvmOption: JVM_LuaCompileCache = true
+LOG  : General      f:0> [2569-12-05 19:00:10.486] [INFO] [PZO Bridge] setJvmOption: JVM_FastLoad = true
+LOG  : General      f:0> [2569-12-05 19:00:10.487] [INFO] [PZO Bridge] setJvmOption: JVM_LaptopFastGpu = true
+LOG  : General      f:0> [2569-12-05 19:00:10.488] [INFO] [PZO Bridge] setJvmOption: JVM_TextureHandoff = true
+LOG  : General      f:0> [2569-12-05 19:00:10.488] [INFO] [PZO Bridge] setJvmOption: JVM_DepthMapParallel = true
+LOG  : General      f:0> [2569-12-05 19:00:10.488] [INFO] [PZO Bridge] setJvmOption: JVM_AnimImportCache = true
+LOG  : General      f:0> [2569-12-05 19:00:10.498] [INFO] [CompatList] 6 paced and 3 map-load exemptions from the cache list (2026-12-05)
+LOG  : General      f:0> [2569-12-05 19:00:10.499] [INFO] [PZO Bridge] setJvmOption: JVM_RemoteCompatList = true
+LOG  : General      f:0> [2569-12-05 19:00:10.499] [INFO] [PZO Bridge] setJvmOption: JVM_ShaderCache = true
+LOG  : General      f:0> [2569-12-05 19:00:10.499] [INFO] [PZO Bridge] setJvmOption: JVM_ModelShadersAhead = true
+LOG  : General      f:0> [2569-12-05 19:00:10.500] [INFO] [PZO Bridge] setJvmOption: JVM_FishNoiseCache = true
+LOG  : General      f:0> [2569-12-05 19:00:10.500] [INFO] [PZO Bridge] setJvmOption: JVM_CullScoreMemo = true
+LOG  : General      f:0> [2569-12-05 19:00:10.500] [INFO] [PZO Bridge] setJvmOption: JVM_HotPathTrims = true
+LOG  : General      f:0> [2569-12-05 19:00:10.500] [INFO] [PZO Bridge] setJvmOption: JVM_ModPatchTakeover = true
+LOG  : General      f:0> [2569-12-05 19:00:10.500] [INFO] [PZO Bridge] setJvmOption: JVM_ClassWarmup = true
+LOG  : General      f:0> [2569-12-05 19:00:10.501] [INFO] [PZO Bridge] setJvmOption: JVM_AnimSetsAhead = true
+LOG  : General      f:0> [2569-12-05 19:00:10.501] [INFO] [PZO Bridge] setJvmOption: JVM_SoundFilesAhead = true
+LOG  : General      f:0> [2569-12-05 19:00:10.501] [INFO] [PZO Bridge] setJvmOption: JVM_ShaderWarmup = true
+LOG  : General      f:0> [2569-12-05 19:00:10.501] [INFO] [PZO Bridge] setJvmOption: JVM_LootRollPacer = true
+LOG  : General      f:0> [2569-12-05 19:00:10.501] [INFO] [PZO Bridge] setJvmOption: JVM_ChunkHeadingOrder = true
+LOG  : General      f:0> [2569-12-05 19:00:10.502] [INFO] [PZO Bridge] setJvmOption: JVM_AmbientZoneScan = true
+LOG  : General      f:0> [2569-12-05 19:00:10.502] [INFO] [PZO Bridge] setJvmOption: JVM_AssetPixelDecode = true
+LOG  : General      f:0> [2569-12-05 19:00:10.502] [INFO] [PZO Bridge] setJvmOption: JVM_ZombieModelBatch = false
+LOG  : General      f:0> [2569-12-05 19:00:10.502] [INFO] [PZO Bridge] setJvmOption: JVM_ResidentPuddles = false
+LOG  : General      f:0> [2569-12-05 19:00:10.502] [INFO] [PZO Bridge] setJvmOption: JVM_HalfResolutionFog = false
+LOG  : General      f:0> [2569-12-05 19:00:10.502] [INFO] [PZO Bridge] setJvmOption: JVM_AtlasSpriteBatch = false
+LOG  : General      f:0> [2569-12-05 19:00:10.502] [INFO] [PZO Bridge] setJvmOption: JVM_PlayerSightBatch = false
+LOG  : General      f:0> [2569-12-05 19:00:10.503] [INFO] [PZO Bridge] setJvmOption: JVM_RetainedPanelDraw = false
+LOG  : General      f:0> [2569-12-05 19:00:10.503] [INFO] [PZO Bridge] setJvmOption: JVM_BloodTextureAppend = false
+LOG  : General      f:0> [2569-12-05 19:00:10.503] [INFO] [PZO Bridge] setJvmOption: GFX_ForestCanopyCull = true
+LOG  : General      f:0> [2569-12-05 19:00:10.504] [INFO] [PZO Bridge] setJvmOption: Combat_BurstSmoother = true
+LOG  : General      f:0> [2569-12-05 19:00:10.505] [INFO] [PZO Bridge] setJvmOption: Horde_CullDistantAttachments = true
+LOG  : General      f:0> [2569-12-05 19:00:10.505] [INFO] [PZO Bridge] setJvmOption: Horde_AudioConcurrencyLimit = true
+LOG  : General      f:0> [2569-12-05 19:00:10.505] [INFO] [PZO Bridge] setJvmIntOption: JVM_PathfindBudgetMs = 2
+LOG  : General      f:0> [2569-12-05 19:00:10.506] [INFO] [PZO Bridge] setJvmIntOption: JVM_FSRScale = 77
+LOG  : General      f:0> [2569-12-05 19:00:10.506] [INFO] [PZO Bridge] setJvmIntOption: JVM_FSRSharpness = 80
+LOG  : General      f:0> [2569-12-05 19:00:10.506] [INFO] [PZO Bridge] setJvmIntOption: JVM_ChunkLoadDistance = 15
+LOG  : General      f:0> [2569-12-05 19:00:10.506] [INFO] [PZO Bridge] setJvmIntOption: JVM_CompatMode = 0
+LOG  : General      f:0> [2569-12-05 19:00:10.506] [INFO] [PZO Bridge] setJvmIntOption: Horde_VoiceLimit = 16
+LOG  : General      f:0> [2569-12-05 19:00:10.939] [INFO] [CompatList] 6 paced and 3 map-load exemptions from the online list (2026-12-05)
 WARN : Lua          f:0 at FastJavaCalls.run                   > require("BuildingObjects/ISAnimalPickMateCursor") failed
 WARN : Lua          f:0 at FastJavaCalls.run                   > require("ISUI/InventoryWindow/ISLootWindowControlHandler") failed
 WARN : Lua          f:0 at FastJavaCalls.run                   > require("ISUI/InventoryWindow/ISLootWindowControlHandler") failed
@@ -825,76 +826,28 @@ LOG  : General      f:0> กำลังโหลดแพ็กพื้นผ�
 LOG  : General      f:0> texturepack: loading Clock2x
 LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว Clock2x
 LOG  : General      f:0> กำลังโหลดโมเดลและแอนิเมชัน
-LOG  : General      f:0> 1796447922872 fmod: globalSystem = 0xCC69B4B8
-LOG  : General      f:0> 1796447922872 fmod: FMOD_System_GetRecordDriverInfo: nativeRate = 48000, nativeChannels = 1
-LOG  : General      f:0> 1796447922883 fmod: System create record sound: OK
-LOG  : General      f:0> 1796447922883 fmod: Create resampler: OK
-LOG  : General      f:0> 1796447922884 fmod: Create acoustic echo canceller: OK
-LOG  : General      f:0> 1796447922936 fmod: GetRecordNumDrivers id = 0, sound = 0xbd694c48 loop=1
+LOG  : General      f:0> 1796472021322 fmod: globalSystem = 0xEAC84EB8
+LOG  : General      f:0> 1796472021322 fmod: FMOD_System_GetRecordDriverInfo: nativeRate = 48000, nativeChannels = 1
+LOG  : General      f:0> 1796472021324 fmod: System create record sound: OK
+LOG  : General      f:0> 1796472021325 fmod: Create resampler: OK
+LOG  : General      f:0> 1796472021327 fmod: Create acoustic echo canceller: OK
+LOG  : General      f:0> 1796472021343 fmod: GetRecordNumDrivers id = 0, sound = 0x83f40c88 loop=1
 LOG  : General      f:0> กำลังเริ่มเกม
-LOG  : General      f:0> [2569-12-05 12:18:43.011] [SUCCESS] [EngineThreadGovernor] MainThread successfully optimized: Priority ABOVE_NORMAL | MMCSS Games | P-Core Affinity
-LOG  : General      f:0> [2569-12-05 12:18:43.031] [SUCCESS] [PZO Kahlua Bridge] Main Menu Beta Opt-In Tickbox UI injected into Kahlua via protectedCall
-LOG  : General      f:0> [2569-12-05 12:18:43.033] [SUCCESS] [PZO Kahlua Bridge] Native Java methods and PZOEngine globals bound to LuaManager.env
-LOG  : General      f:0> [2569-12-05 12:18:43.260] [SUCCESS] [VehicleMotionSmoother] Engine MethodHandles resolved (Fast-Path Transform Inlined)
-LOG  : General      f:0> [2569-12-05 12:18:43.261] [INFO] FrameDropDiagnosticEngine: inactive (launch with -debug to enable stutter diagnostics)
+LOG  : General      f:0> [2569-12-05 19:00:21.394] [SUCCESS] [EngineThreadGovernor] MainThread successfully optimized: Priority ABOVE_NORMAL | MMCSS Games | P-Core Affinity
+LOG  : General      f:0> [2569-12-05 19:00:21.412] [SUCCESS] [PZO Kahlua Bridge] Main Menu Beta Opt-In Tickbox UI injected into Kahlua via protectedCall
+LOG  : General      f:0> [2569-12-05 19:00:21.415] [SUCCESS] [PZO Kahlua Bridge] Native Java methods and PZOEngine globals bound to LuaManager.env
+LOG  : General      f:0> [2569-12-05 19:00:21.674] [SUCCESS] [VehicleMotionSmoother] Engine MethodHandles resolved (Fast-Path Transform Inlined)
+LOG  : General      f:0> [2569-12-05 19:00:21.675] [INFO] FrameDropDiagnosticEngine: inactive (launch with -debug to enable stutter diagnostics)
+LOG  : General      f:0> [2569-12-05 19:00:27.137] [SUCCESS] [PZO WorkerRandGovernor] Installed lock-free per-worker RNG stream on RandStandard (CellularAutomatonRNG)
+LOG  : General      f:0> [2569-12-05 19:00:28.599] [INFO] [AnimImportCache] 4998 imported animations cached
+LOG  : General      f:0> [2569-12-05 19:00:29.835] [SUCCESS] [PZO BodyAtlasPrewarmGovernor] Pre-warmed all 128 generic zombie LOD body sprites into DeadBodyAtlas
 LOG  : General      f:0> STATE: exit zombie.gameStates.TISLogoState
 LOG  : General      f:0> STATE: exit zombie.gameStates.TermsOfServiceState
 LOG  : General      f:0> binkId: 1
 WARN : Lua          f:0 at Lua(Vanilla).namedColorToTable      > env.lua-> namedColorToTable color not found: ProgressYellow
 LOG  : Lua          f:0> [MPOptimizer] Engine Optimizations Applied (Imposters: false, BlendedZombies: 20, FalloffCount: 5, LightingFPS: 15)
 LOG  : General      f:0> binkId: 2
-LOG  : General      f:0> [2569-12-05 12:18:52.797] [SUCCESS] [PZO WorkerRandGovernor] Installed lock-free per-worker RNG stream on RandStandard (CellularAutomatonRNG)
-LOG  : General      f:0> [2569-12-05 12:18:53.640] [INFO] [AnimImportCache] 4998 imported animations cached
-LOG  : General      f:0> [2569-12-05 12:18:54.448] [SUCCESS] [PZO BodyAtlasPrewarmGovernor] Pre-warmed all 128 generic zombie LOD body sprites into DeadBodyAtlas
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
+LOG  : Mod          f:0> refusing to list examplemod
 ERROR: General      f:0 at ImportedSkeleton.collectBoneFrames  > Could not find bone index for node name: "Bip01_Root"
 ERROR: General      f:0 at ImportedSkeleton.collectBoneFrames  > Could not find bone index for node name: "Bip01_DressBackNub"
 ERROR: General      f:0 at ImportedSkeleton.collectBoneFrames  > Could not find bone index for node name: "Bip01_DressBackNub_end"
@@ -918,495 +871,3 @@ ERROR: General      f:0 at ImportedSkeleton.collectBoneFrames  > Could not find 
 ERROR: General      f:0 at ImportedSkeleton.collectBoneFrames  > Could not find bone index for node name: "Bip01_R_Finger1Nub_end"
 ERROR: General      f:0 at ImportedSkeleton.collectBoneFrames  > Could not find bone index for node name: "Bip01_Prop2_end"
 ERROR: General      f:0 at ImportedSkeleton.collectBoneFrames  > Could not find bone index for node name: "Bip01_Prop1_end"
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 0/2380597
-LOG  : General      f:0> 2380597/2380597
-LOG  : General      f:0> 2380597/2380597
-LOG  : General      f:0> 2380597/2380597
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 0/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 3117/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 33882/1864977
-LOG  : General      f:0> 55976/1864977
-LOG  : General      f:0> 55976/1864977
-LOG  : General      f:0> 55976/1864977
-LOG  : General      f:0> 55976/1864977
-LOG  : General      f:0> 55976/1864977
-LOG  : General      f:0> 55976/1864977
-LOG  : General      f:0> 57198/1864977
-LOG  : General      f:0> 57198/1864977
-LOG  : General      f:0> 57198/1864977
-LOG  : General      f:0> 57198/1864977
-LOG  : General      f:0> 57198/1864977
-LOG  : General      f:0> 57198/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 109235/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 115045/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 137854/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 143232/1864977
-LOG  : General      f:0> 168036/1864977
-LOG  : General      f:0> 168036/1864977
-LOG  : General      f:0> 168036/1864977
-LOG  : General      f:0> 209664/1864977
-LOG  : General      f:0> 209664/1864977
-LOG  : General      f:0> 209664/1864977
-LOG  : General      f:0> 209664/1864977
-LOG  : General      f:0> 209664/1864977
-LOG  : General      f:0> 209664/1864977
-LOG  : General      f:0> 276348/1864977
-LOG  : General      f:0> 276348/1864977
-LOG  : General      f:0> 276348/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 277962/1864977
-LOG  : General      f:0> 299971/1864977
-LOG  : General      f:0> 299971/1864977
-LOG  : General      f:0> 299971/1864977
-LOG  : General      f:0> 299971/1864977
-LOG  : General      f:0> 299971/1864977
-LOG  : General      f:0> 299971/1864977
-LOG  : General      f:0> 364575/1864977
-LOG  : General      f:0> 364575/1864977
-LOG  : General      f:0> 364575/1864977
-LOG  : General      f:0> 364575/1864977
-LOG  : General      f:0> 364575/1864977
-LOG  : General      f:0> 364575/1864977
-LOG  : General      f:0> 507031/1864977
-LOG  : General      f:0> 507031/1864977
-LOG  : General      f:0> 507031/1864977
-LOG  : General      f:0> 522509/1864977
-LOG  : General      f:0> 522509/1864977
-LOG  : General      f:0> 522509/1864977
-LOG  : General      f:0> 522509/1864977
-LOG  : General      f:0> 522509/1864977
-LOG  : General      f:0> 522509/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 573311/1864977
-LOG  : General      f:0> 606959/1864977
-LOG  : General      f:0> 606959/1864977
-LOG  : General      f:0> 606959/1864977
-LOG  : General      f:0> 606959/1864977
-LOG  : General      f:0> 606959/1864977
-LOG  : General      f:0> 606959/1864977
-LOG  : General      f:0> 739355/1864977
-LOG  : General      f:0> 739355/1864977
-LOG  : General      f:0> 739355/1864977
-LOG  : General      f:0> 739355/1864977
-LOG  : General      f:0> 739355/1864977
-LOG  : General      f:0> 739355/1864977
-LOG  : General      f:0> 828246/1864977
-LOG  : General      f:0> 828246/1864977
-LOG  : General      f:0> 828246/1864977
-LOG  : General      f:0> 869527/1864977
-LOG  : General      f:0> 869527/1864977
-LOG  : General      f:0> 869527/1864977
-LOG  : General      f:0> 887187/1864977
-LOG  : General      f:0> 887187/1864977
-LOG  : General      f:0> 887187/1864977
-LOG  : General      f:0> 887187/1864977
-LOG  : General      f:0> 887187/1864977
-LOG  : General      f:0> 887187/1864977
-LOG  : General      f:0> 1074201/1864977
-LOG  : General      f:0> 1074201/1864977
-LOG  : General      f:0> 1074201/1864977
-LOG  : General      f:0> 1074201/1864977
-LOG  : General      f:0> 1074201/1864977
-LOG  : General      f:0> 1074201/1864977
-LOG  : General      f:0> 1140513/1864977
-LOG  : General      f:0> 1140513/1864977
-LOG  : General      f:0> 1140513/1864977
-LOG  : General      f:0> 1140513/1864977
-LOG  : General      f:0> 1140513/1864977
-LOG  : General      f:0> 1140513/1864977
-LOG  : General      f:0> 1345699/1864977
-LOG  : General      f:0> 1345699/1864977
-LOG  : General      f:0> 1345699/1864977
-LOG  : General      f:0> 1396450/1864977
-LOG  : General      f:0> 1396450/1864977
-LOG  : General      f:0> 1396450/1864977
-LOG  : General      f:0> 1396450/1864977
-LOG  : General      f:0> 1396450/1864977
-LOG  : General      f:0> 1396450/1864977
-LOG  : General      f:0> 1499192/1864977
-LOG  : General      f:0> 1499192/1864977
-LOG  : General      f:0> 1499192/1864977
-LOG  : General      f:0> 1499192/1864977
-LOG  : General      f:0> 1499192/1864977
-LOG  : General      f:0> 1499192/1864977
-LOG  : General      f:0> 1587361/1864977
-LOG  : General      f:0> 1587361/1864977
-LOG  : General      f:0> 1587361/1864977
-LOG  : General      f:0> 1587361/1864977
-LOG  : General      f:0> 1587361/1864977
-LOG  : General      f:0> 1587361/1864977
-LOG  : General      f:0> 1840911/1864977
-LOG  : General      f:0> 1840911/1864977
-LOG  : General      f:0> 1840911/1864977
-LOG  : General      f:0> 1840911/1864977
-LOG  : General      f:0> 1840911/1864977
-LOG  : General      f:0> 1840911/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 1864977/1864977
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> 0/0
-LOG  : General      f:0> GameThread exited.
