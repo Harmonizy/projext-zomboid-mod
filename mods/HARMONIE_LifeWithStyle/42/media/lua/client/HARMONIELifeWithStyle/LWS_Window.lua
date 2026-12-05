@@ -4,8 +4,9 @@
 -- Owner, 2026-10-20: "ใช้รูปแบบหน้าต่างเหมือนม็อดอื่นๆของฉันด้วย ธีมสีขาว". Our
 -- windows' layout -- a header (title, A-, A+, settings, pin, close), big
 -- icon tabs, content in cards, a size grip, the shared scroll bar -- in white:
---   1 dress       a paper doll: 18 boxes around a figure, a dotted line
---                 from each to its spot on the body; my pieces beside it.
+--   1 dress       the 20 slot boxes in a grid, each with its slot's name and
+--                 the worn piece's name (1.5.0: the paper-doll figure is
+--                 gone, owner); my pieces beside them.
 --                 Drag a piece onto its box (or click it) to wear it, drag
 --                 it off the box (or right-click the box) to take it off.
 --                 The header's small-window button turns the whole window
@@ -21,6 +22,10 @@
 --   4 admin       "Give" (admins and -debug only, LWS.isAdmin): every owner
 --                 (Me = yourself), their pieces / gacha items, the catalog:
 --                 click a catalog entry to give it, x on one to take it
+--   4b index      "Index" (admins / -debug, 1.5.0, LWS_Index.lua): every piece
+--                 and gacha item with its id, name, slot, colours, source and
+--                 a health check; search, filters, multi-select, print to
+--                 the console, try on, give
 --   5 guide       how it works
 -- Everything is drawn in render() (no child widgets). Size, text step,
 -- pin and mute are kept in Zomboid/Lua/HARMONIE_LWS_Window.txt.
@@ -50,18 +55,11 @@ H.FOLD_DELAY_MS = 350
 H.COMPACT_W, H.COMPACT_H = 400, 700
 H.COMPACT_MIN_W, H.COMPACT_MIN_H = 340, 480
 -- owner, 2026-10-20: "ทำให้ช่องสวมใส่เป็นช่องที่อยู่บน ui รูปคน แล้วใช้การลากไอเท็ม
--- เข้าไปใส่ หรือคลิกที่ชองเพื่อใส่ก็ได้" -- the dress-up page is a paper doll.
--- H.DOLL: each slot's spot on doll.png (256x512 pixels, tools/gen_lws_art.py);
--- each column is in the order of its spots, top to bottom, so no lines cross
-H.DOLL_W, H.DOLL_H = 256, 512
-H.DOLL = {
-    hat = { 128, 26 }, ears = { 103, 58 }, neck = { 128, 94 }, outer = { 84, 130 }, top = { 116, 170 },
-    waist = { 106, 250 }, wrist = { 46, 262 }, bottom = { 110, 350 }, shoes = { 110, 488 },
-    extra = { 176, 30 }, eyes = { 140, 50 }, mask = { 146, 68 }, makeup = { 130, 80 }, back = { 172, 130 },
-    full = { 150, 210 }, hands = { 208, 288 }, rings = { 212, 306 }, tail = { 150, 312 },
-    pet = { 206, 486 },   -- at the feet: the pet walks beside you (LWS_Pets.lua)
-}
-H.LEFT = { "hat", "ears", "neck", "outer", "top", "waist", "wrist", "bottom", "shoes" }
+-- เข้าไปใส่ หรือคลิกที่ชองเพื่อใส่ก็ได้" -- 0.4.0 to 1.4.0 a paper doll. 1.5.0
+-- (owner 2026-12-05: "รูปคนในหน้าแต่งตัวมันไม่มีประโยชน์ ... เอาออก จะได้ใช้ประโยชน์
+-- จากพื้นที่นั้นได้"): no figure; the slot boxes are a grid, head to toe --
+-- H.LEFT (the body, top to bottom) then H.RIGHT (the rest).
+H.LEFT = { "hat", "ears", "neck", "outer", "top", "waist", "wrist", "bottom", "legs", "shoes" }
 H.RIGHT = { "extra", "eyes", "mask", "makeup", "back", "full", "hands", "rings", "tail", "pet" }
 H.TILE_W, H.TILE_H = 116, 128
 H.GUIDE = { "What", "Dress", "Show", "Pet", "Gacha", "Death", "Trade", "Admin", "Soon" }
@@ -266,6 +264,8 @@ function Win:tabs()
     -- the Give tab: admins and -debug only (LWS.isAdmin)
     if LWS.isAdmin(self.player) then
         list[#list + 1] = "admin"
+        -- 1.5.0: the Index (LWS_Index.lua): every piece / item, check, try on, give
+        if self.renderIndex then list[#list + 1] = "index" end
         LWS.logOnce("giveTab", "Window", "Give tab shown (%s)",
             (isDebugEnabled and isDebugEnabled()) and "-debug" or "admin access level")
     end
@@ -456,6 +456,10 @@ local function matches(q, ...)
     return false
 end
 
+-- 1.5.0: the drawing helpers, for the tabs in other files (LWS_Index.lua)
+H.U = { text = text, fit = fit, wrap = wrap, tw = tw, fh = fh, lineH = lineH, inside = inside,
+        texture = texture, pieceIcon = pieceIcon, matches = matches }
+
 -- ----------------------------------------------------------------- frame
 function Win:prerender()
     local c = H.C
@@ -578,6 +582,7 @@ function Win:render()
         elseif self.tab == "collection" then self:renderCollection(x, y, w, h)
         elseif self.tab == "gacha" then self:renderGacha(x, y, w, h)
         elseif self.tab == "admin" then self:renderAdmin(x, y, w, h)
+        elseif self.tab == "index" and self.renderIndex then self:renderIndex(x, y, w, h)
         elseif self.tab == "trade" then self:renderTrade(x, y, w, h)
         else self:renderGuide(x, y, w, h) end
         if H.compact or self.tab == "dress" then self:drawDragged() end
@@ -617,7 +622,7 @@ end
 -- paper doll (0.4.0). (The 3D character of 0.3.0 did not show in the game --
 -- owner: "3d ไม่ขึ้น ไม่ต้องมีก็ได้" -- removed.)
 
--- one box on the doll; returns its rect. While a piece is dragged its own
+-- one slot box; returns its rect. While a piece is dragged its own
 -- box lights up and the others fade.
 function Win:slotBox(slot, x, y, B, dragSlot)
     local c = H.C
@@ -668,62 +673,109 @@ function Win:slotBox(slot, x, y, B, dragSlot)
     return r
 end
 
--- a dotted line (small squares) from (x1, y1) to (x2, y2)
-function Win:dotted(x1, y1, x2, y2, col, a, size)
-    local dx, dy = x2 - x1, y2 - y1
-    local n = math.max(1, math.floor(math.sqrt(dx * dx + dy * dy) / 7))
-    local half = math.floor(size / 2)
-    for i = 0, n do
-        local t = i / n
-        self:drawRect(math.floor(x1 + dx * t) - half, math.floor(y1 + dy * t) - half, size, size, a, col[1], col[2], col[3])
-    end
-end
-
--- the box size for a doll area of this height
-local function boxSize(h, w)
-    local rows = math.max(#H.LEFT, #H.RIGHT)
-    local B = math.min(60, math.floor((h - 4 * (rows - 1)) / rows))
-    if w then B = math.min(B, math.floor((w - 90) / 2)) end
-    return math.max(26, B)
-end
-
--- the doll in x, y, w, h: the picture in the middle, 9 boxes on each side,
--- a dotted gold line from each box to its spot on the body
-function Win:drawDoll(x, y, w, h)
-    local c = H.C
-    local B = boxSize(h, w)
-    local dh = h
-    local dw = math.floor(dh * H.DOLL_W / H.DOLL_H)
-    local room = w - 2 * B - 24
-    if dw > room then dw = room; dh = math.floor(dw * H.DOLL_H / H.DOLL_W) end
-    local dx, dy = x + math.floor((w - dw) / 2), y + math.floor((h - dh) / 2)
-    local s = dw / H.DOLL_W
-    local doll = texture(UI_DIR .. "doll.png")
-    if doll then self:drawTextureScaled(doll, dx, dy, dw, dh, 1, 1, 1, 1) end
-    local drag = self.dragging and self.press and self.press.e
-    local dragSlot = drag and LWS.PIECE[drag.p] and LWS.PIECE[drag.p].slot or nil
-    local boxes = {}
-    for _, side in ipairs({ { H.LEFT, x }, { H.RIGHT, x + w - B } }) do
-        local step = (h - B) / math.max(1, #side[1] - 1)
-        for i, slot in ipairs(side[1]) do
-            boxes[#boxes + 1] = { slot = slot, x = side[2], y = y + math.floor((i - 1) * step), left = side[2] == x }
+-- every slot, head to toe: H.LEFT, H.RIGHT, then any slot neither lists
+function H.slotOrder()
+    local out, seen = {}, {}
+    for _, list in ipairs({ H.LEFT, H.RIGHT }) do
+        for _, id in ipairs(list) do
+            if LWS.SLOT[id] and not seen[id] then seen[id] = true; out[#out + 1] = id end
         end
     end
-    -- the lines first, the boxes over them
-    for _, b in ipairs(boxes) do
-        local a = H.DOLL[b.slot] or { 128, 256 }
-        local ax, ay = dx + a[1] * s, dy + a[2] * s
-        local hot = b.slot == self.slot or b.slot == dragSlot
-        local worn = C.wornIn(b.slot) ~= nil
-        local col = (hot or worn) and c.accent or c.borderDim
-        self:dotted(b.left and (b.x + B) or b.x, b.y + math.floor(B / 2), ax, ay, col, hot and 1 or (worn and 0.75 or 0.6), hot and 3 or 2)
-        local d = hot and 7 or 5
-        self:drawRect(math.floor(ax - d / 2), math.floor(ay - d / 2), d, d, 1, col[1], col[2], col[3])
+    for _, sdef in ipairs(LWS.SLOTS) do
+        if not seen[sdef.id] then seen[sdef.id] = true; out[#out + 1] = sdef.id end
     end
-    for _, b in ipairs(boxes) do self:slotBox(b.slot, b.x, b.y, B, dragSlot) end
+    return out
+end
+H.SLOT_B, H.SLOT_GAP, H.CELL_W, H.CELL_GAP = 44, 4, 196, 8
+
+-- the named grid's layout for w x h: box size, columns, rows, cell width
+-- (nil: no room for the names)
+local function namedLayout(n, w, h)
+    for B = H.SLOT_B, 28, -2 do
+        local rows = math.max(1, math.floor((h + H.SLOT_GAP) / (B + H.SLOT_GAP)))
+        local cols = math.ceil(n / rows)
+        rows = math.ceil(n / cols)
+        local cellW = math.floor((w - H.CELL_GAP * (cols - 1)) / cols)
+        if cellW >= B + 80 then return B, cols, rows, cellW end
+    end
+    return nil
+end
+-- boxes only: the biggest box that fits every slot in w x h
+local function boxLayout(n, w, h)
+    local B, cols, rows
+    for b = 56, 26, -2 do
+        B = b
+        cols = math.max(1, math.floor((w + H.SLOT_GAP) / (b + H.SLOT_GAP)))
+        rows = math.ceil(n / cols)
+        if rows * (b + H.SLOT_GAP) - H.SLOT_GAP <= h then break end
+    end
+    return B, cols, rows
 end
 
--- every piece I have (or those of the picked slot); drag one onto the doll
+-- how wide the dress tab's slot card wants to be for this height
+function H.slotCardWidth(h)
+    local n = #H.slotOrder()
+    local inner = h - H.CARD_T - 12
+    local rows = math.max(1, math.floor((inner + H.SLOT_GAP) / (H.SLOT_B + H.SLOT_GAP)))
+    local cols = math.ceil(n / rows)
+    return cols * H.CELL_W + (cols - 1) * H.CELL_GAP + 20
+end
+
+-- the slot grid in x, y, w, h; named = the slot's and the worn piece's
+-- names beside each box when they fit. Returns the height used. A whole
+-- cell takes clicks and drops (its row rect is the cell).
+function Win:drawSlots(x, y, w, h, named)
+    local c = H.C
+    local sf = H.small()
+    local list = H.slotOrder()
+    local n = #list
+    local drag = self.dragging and self.press and self.press.e
+    local dragSlot = drag and LWS.PIECE[drag.p] and LWS.PIECE[drag.p].slot or nil
+    local B, cols, rows, cellW
+    if named then B, cols, rows, cellW = namedLayout(n, w, h) end
+    if not B then
+        named = false
+        B, cols, rows = boxLayout(n, w, h)
+        cellW = B
+    end
+    local layout = (named and "named " or "boxes ") .. B .. " " .. cols .. "x" .. rows
+    if self.slotLayoutLogged ~= layout then
+        self.slotLayoutLogged = layout
+        log("slot grid: %d slots, %s, box %d, %d column(s) x %d row(s)", n, named and "with names" or "boxes only", B, cols, rows)
+    end
+    local ox = named and x or (x + math.max(0, math.floor((w - (cols * (B + H.SLOT_GAP) - H.SLOT_GAP)) / 2)))
+    local mx, my = self:getMouseX(), self:getMouseY()
+    for i, slot in ipairs(list) do
+        local col, row
+        if named then col, row = math.floor((i - 1) / rows), (i - 1) % rows   -- down the columns: head to toe
+        else col, row = (i - 1) % cols, math.floor((i - 1) / cols) end
+        local cx = ox + col * (named and (cellW + H.CELL_GAP) or (B + H.SLOT_GAP))
+        local cy = y + row * (B + H.SLOT_GAP)
+        if named then
+            local cell = { x = cx, y = cy, w = cellW, h = B }
+            local worn = C.wornIn(slot)
+            local hot = self.slot == slot or dragSlot == slot
+            if hot or (inside(cell, mx, my) and not self.dragging) then
+                local bg = hot and c.accentSoft or c.hover
+                self:drawRect(cx, cy, cellW, B, 1, bg[1], bg[2], bg[3])
+            end
+            local r = self:slotBox(slot, cx, cy, B, dragSlot)
+            r.w = cellW
+            local tx, tw2 = cx + B + 8, cellW - B - 12
+            local l1 = fit(LWS.slotName(slot), tw2, sf)
+            local l2 = fit(worn and LWS.pieceName(worn.p) or T("IGUI_LWS_Empty"), tw2, sf)
+            local ty = cy + math.floor((B - 2 * lineH(sf)) / 2)
+            text(self, l1, tx, ty, hot and c.accent or c.textDim, 1, sf)
+            text(self, l2, tx, ty + lineH(sf), worn and c.text or c.textDim, worn and 1 or 0.7, sf)
+            if dragSlot ~= nil and dragSlot ~= slot then self:drawRect(tx, cy, cellW - B - 8, B, 0.55, 0.985, 0.98, 0.972) end
+        else
+            self:slotBox(slot, cx, cy, B, dragSlot)
+        end
+    end
+    return rows * (B + H.SLOT_GAP) - H.SLOT_GAP
+end
+
+-- every piece I have (or those of the picked slot); drag one onto its box
 -- or click it; "real clothes" and "take off" for the picked slot
 function Win:wardrobe(x, y, w, h, size)
     local c = H.C
@@ -802,17 +854,16 @@ function Win:wardrobe(x, y, w, h, size)
 end
 
 function Win:renderDress(x, y, w, h)
-    local dollW = math.min(math.floor(w * 0.56), math.floor(h * H.DOLL_W / H.DOLL_H) + 2 * boxSize(h) + 40)
-    local dx, dy, dw, dh = self:drawCard(x, y, dollW, h, T("IGUI_LWS_Tab_dress"))
-    self:drawDoll(dx, dy, dw, dh)
-    self:wardrobe(x + dollW + 8, y, w - dollW - 8, h)
+    local sw = math.min(math.floor(w * 0.5), H.slotCardWidth(h))
+    local dx, dy, dw, dh = self:drawCard(x, y, sw, h, T("IGUI_LWS_Slots"))
+    self:drawSlots(dx, dy, dw, dh, true)
+    self:wardrobe(x + sw + 8, y, w - sw - 8, h)
 end
 
--- the compact window: the doll on top, the pieces under it
+-- the compact window: the slot boxes on top, the pieces under them
 function Win:renderCompact(x, y, w, h)
-    local dh = math.floor(h * 0.58)
-    self:drawDoll(x, y, w, dh)
-    self:wardrobe(x, y + dh + 8, w, h - dh - 8, { w = 84, h = 98, isz = 42, gap = 6 })
+    local used = self:drawSlots(x, y, w, math.floor(h * 0.45), false)
+    self:wardrobe(x, y + used + 8, w, h - used - 8, { w = 84, h = 98, isz = 42, gap = 6 })
 end
 
 -- ----------------------------------------------------------------- drag and drop
@@ -1447,6 +1498,7 @@ function Win:onMouseDown(x, y)
         if inside(r, x, y) and (r.slot or inside(self:scrollBoxAt(x, y), x, y)) then
             H.sound("UISelectListItem")
             if r.slot then self.press = { box = r.slot, e = C.wornIn(r.slot), x = x, y = y }; return true end
+            if r.idxKey and self.onIndexRow then self:onIndexRow(r); return true end
             if r.owner then
                 self.adminOwner = r.owner
                 self.scroll.ownerPieces = 0
@@ -1482,7 +1534,9 @@ function Win:scrollBoxAt(x, y)
 end
 
 function Win:onButton(id)
-    if id == "show" then
+    if id:sub(1, 4) == "idx:" and self.onIndexButton then
+        self:onIndexButton(id:sub(5))
+    elseif id == "show" then
         local on = not (C.state.show and C.state.show[self.slot] == true)
         C.setShow(self.slot, on)
     elseif id == "takeoff" then
@@ -1660,7 +1714,7 @@ function Win:onRightMouseDown(x, y)
         H.savePrefs()
         return true
     end
-    -- right-click a box on the doll: take it off
+    -- right-click a slot box: take it off
     local box = not self.collapsed and (H.compact or self.tab == "dress") and self:boxAt(x, y)
     if box then
         self.slot = box.slot

@@ -1991,10 +1991,11 @@
   trade take `LWS.isOurPiece` / catalog ids only, foreign entries are pruned
   at load (catalog check only -- never empty a wardrobe on a failed script
   lookup), and another mod's item worn in an `lws:` slot is taken off.
-- The dress-up page is a paper doll (0.4.0): `doll.png` (256x512, drawn by
-  `gen_lws_art.py`) and `LWSWindow.DOLL` (each slot's spot on it, in those
-  pixels) go together -- redraw one, check the other. `H.LEFT` / `H.RIGHT`
-  stay sorted by the spot's height so the dotted lines do not cross.
+- The dress-up page was a paper doll (0.4.0 - 1.4.0); since 1.5.0 (owner:
+  "the figure is useless -- take it out, use the space") it is a GRID of the
+  20 slot boxes (`Win:drawSlots`, `H.slotOrder()` = `H.LEFT` then `H.RIGHT`,
+  head to toe), each cell = box + slot name + worn piece name; the whole cell
+  takes clicks and drops. doll.png, `H.DOLL` and `Win:drawDoll` are gone.
   Press + move 5 px = drag (`Win:drop`), no move = click (`Win:click`).
 - Pets (0.5.0, `server/.../LWS_Pets.lua`): a piece of the "pet" slot
   (`body = false`: no body location, no item) brings out one animal of our
@@ -2254,6 +2255,98 @@
   no longer watches it (still TombBodyCompat). Clipping is still open: Tomb's
   42.20 clothingItems have no <m_Masks> either, its BodyLocations Lua hides
   only base:jersey -- next suspect TombBodyCompat (off on the server).
+- LWS 1.4.0 (owner 2026-12-05, for the Frockin add-on): slot "legs"
+  (Legwear / ถุงเท้ายาว / ถุงน่อง, hides base:socks) -- 20 slots with pet.
+  PAIR pieces: gen_lws.py PAIR_SLOTS = legs, wrist get lws:<slot>_pair and
+  lws:<slot>_pair_over (registries.lua; LWS_BodyLocations makes them, no
+  hide rules; LWS_Data slot `pair = true`). A piece with `pair = true` wears
+  a second item "<id>_Pair[_Over]" (LWS.pairType(id, show), nil when not a
+  pair / the slot has none); LWS.Server.ensure wants both, same colour.
+  LWS.parseType returns id, over, pair. `LWS.addHides(slot, {"ns:name"},
+  source)` (LWS_BodyLocations): add-on hide rules for ANOTHER mod's body
+  locations, applied now and again at OnGameBoot / OnGameStart /
+  OnServerStarted -- Frockin Backstage! calls BodyLocations.reset() and
+  copies only rules between locations already in the group (ours survive
+  it whichever runs first; its own FcknSpldr:* locations exist only after
+  it ran). Window: legs box on the doll's left under bottom.
+- Add-on HARMONIE_LWS_Frockin 1.0.0 (`mods/HARMONIE_LWS_Frockin`, owner
+  2026-12-05, the author GanydeBielovzki GAVE PERMISSION; require
+  HARMONIE_LifeWithStyle, "GanydeBielovzki's Frockin Backstage!",
+  "GanydeBielovzki's Frockin Splendor! Vol.6"; loadModAfter Vol.6). ONE
+  add-on for every Frockin volume (owner: "รวมทุกเล่ม"):
+  `tools/gen_lws_frockin.py "<Vol.6>/42/media" [more volumes' media]` writes
+  scripts/HARMONIE_LWS_frockin_items.txt, LWSF_Data.lua, ItemName EN/TH,
+  FROCKIN_PIECES.txt (bot list), poster / icon / Workshop preview. Vol.6:
+  495 pieces "Frk_<Type>" (2863 colours), 525 item types, 16 outfits.
+  Owner choices: EVERY look is its own piece (same DisplayName -> the look in
+  brackets from ClothingItemExtraOption via frockin_names_th.py LOOK, e.g.
+  Frockin's option "Open" means THIS item is closed; duplicates -> "Style N");
+  a LEFT + RIGHT pair (<a>_L<b> + <a>_R<b>: tube socks, arm warmers, arm
+  guards -- 20) is ONE pair piece named without _L (main item = L's
+  ClothingItem, _Pair = R's; LWSF entry src = L, src2 = R, both in
+  PIECE_BY_SRC). Thai names: tools/frockin_names_th.py TH (346 names) -- the
+  generator refuses a name without Thai, a body location without a slot
+  (SLOT_OF), and a Frockin type that is ALSO a vanilla item
+  (_VanillaReference_B42/items_index.txt -- Frockin's items are module Base,
+  NoDrop would strip vanilla loot). Frockin's items are module Base; their
+  boxes / suit bags (Bag_*, *Box_V6) are NOT pieces. LWSF_NoDrop: loot rows
+  named "Base.X" or bare "X" removed on OnPostDistributionMerge, a Frockin
+  box's own loot table (Distributions[1].Bag_...) removed, FrknSpldr*
+  outfits (LWSF.OUTFITS from clothing.xml) out of ZombiesZoneDefinition and
+  every UnderwearDefinition combo naming a Frockin item removed at
+  OnGameBoot / OnServerStarted, a dying zombie loses Frockin items.
+  LWSF_Hides: lws:outer / top / waist / legs also hide FcknSpldr:JacketShort,
+  JacketOpen, BathRobeCoat, SweaterShort, SweaterHatShort, Belt_Low,
+  LeftLeg, RightLeg. LWSF_Convert (server / SP, every 10 s): a carried real
+  Frockin clothing item -> its piece (colour kept); left + right -> ONE
+  piece, a lone side -> the whole pair piece; boxes left alone. It also
+  takes the WORLD GUARD twin away from Frk_ items (twinOf -> false and
+  G.twin entries false after G.build): the twin would be the real Frockin
+  item, which Convert would turn into a free piece. Our server folder
+  "HARMONIELWSFrockin" sorts BEFORE "HARMONIELifeWithStyle", so it requires
+  LWS_WorldGuard itself. LWSF_Check = LWST_Check for the Frockin mods
+  (tag [HARMONIE_LWSF][Check], IGUI_LWSF_*). Staging "Workshop/HARMONIE -
+  LWS Frockin" (no id= yet). The extracted Frockin mods are NOT in the repo.
+- LWS 1.5.0 (owner 2026-12-05): admin INDEX tab ("สารบัญ", tab id "index",
+  after "admin", only when LWS.isAdmin) -- `client/.../LWS_Index.lua`
+  (requires LWS_Window; LWS_Window exports its drawing helpers as `H.U`,
+  dispatches `idx:` buttons to Win:onIndexButton and rows with `idxKey` to
+  Win:onIndexRow). One row per catalog piece, pet and gacha item: id, name,
+  slot / category, colours, source (`c.from`, set by LWS.addPieces from its
+  source argument; "HARMONIE_" cut; base = LifeWithStyle, horses HorseMod)
+  and a CHECK (H.indexBuild, again only on "Check again"): item scripts of
+  carrier / _Over / _Pair / _Pair_Over, c.src / c.src2 items (source mod
+  on), icon, ClothingItem asset when the script has getClothingItemAsset
+  (ignored if NO piece has one -- the game cannot say), horses need Horse
+  Mod; each PROBLEM logged with why. Filters kind / check / source / slot
+  (a stepper) + search; click ticks, Shift+click a range. Print = TSV to
+  the console (LWS.log "Index") and Zomboid/Lua/HARMONIE_LWS_Index.txt,
+  last column the Discord inbox target (piece Id#n / pet / gacha). Copy ids
+  (Clipboard.setClipboard when it exists). Give = AdminGrant { owner,
+  pieces = {{p, tex}} } in batches of 200 (server S.GRANT_MAX; the old
+  { piece } still works, message IGUI_LWS_Msg_GotMany for several) +
+  AdminGachaGrant per gacha item, to the Give tab's owner or yourself.
+  Try on = AdminTry { pieces } (one per slot): server o.try[slot] = { p,
+  tex, untilMs } for S.TRY_MS 10 real min, worn by ensure IN PLACE of that
+  slot's own piece, never in o.items; ends on time, AdminTryClear, death,
+  or the player no longer admin (all logged); State carries try (seconds
+  left). Colour chip = the colour for Try / Give / Print (a piece with fewer
+  colours uses its first). Mock tests: scratchpad test/idx.py (window +
+  index render, clicks, print, give batches), test/srv.py (AdminTry /
+  Clear / time up / not admin / grant many).
+- LWS 1.5.1 (owner 2026-12-05: a button in the VANILLA clothing tab that
+  opens our Dress up tab): `client/.../LWS_CharWindowButton.lua`, call-
+  through wrap of ISCharacterInfoWindow.createChildren (like the hub tab).
+  After vanilla builds, scans self.panel.viewList ({name, view}) for the
+  view whose metatable is ISClothingInsPanel (or Type == that), adds ONE
+  ISButton (IGUI_LWS_OpenDress + _Tip, tab_dress.png icon) at its
+  bottom-right (its top has vanilla's view buttons / toggleAdvBtn); the
+  view's prerender is wrapped to keep it in the corner as the view resizes.
+  ISButton calls onclick(target, button) -> CW.onClick(_, btn) ->
+  LWSWindow.open(getSpecificPlayer(btn.lwsPlayerNum), "dress"). Logs once
+  the window's tab names=Types and whether the button went in. Do not
+  require XpSystem/ISUI/ISClothingInsPanel (no mod does; checked at run
+  time). Mock test: scratchpad test/cw.py. Not seen in game yet.
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle

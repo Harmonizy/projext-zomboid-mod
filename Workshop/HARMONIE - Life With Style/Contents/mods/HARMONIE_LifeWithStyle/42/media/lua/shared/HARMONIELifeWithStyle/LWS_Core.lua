@@ -78,6 +78,7 @@ function LWS.addPieces(list, source)
         if type(c) == "table" and c.id and LWS.SLOT[c.slot] and not LWS.PIECE[c.id] and LWS.SLOT[c.slot].body ~= false then
             LWS.CATALOG[#LWS.CATALOG + 1] = c
             LWS.PIECE[c.id] = c
+            c.from = c.from or source   -- 1.5.0: the Index tab's source column
             if c.src then LWS.PIECE_BY_SRC[c.src] = c.id end
             added = added + 1
         else
@@ -122,13 +123,26 @@ function LWS.carrierType(pieceId, showReal)
     return LWS.MODULE .. "." .. tostring(pieceId) .. (showReal and "_Over" or "")
 end
 
--- full type "HARMONIE_LWS.<id>[_Over]" -> id, over?
+-- 1.4.0: a PAIR piece (c.pair = true: Frockin's tube socks, arm warmers --
+-- a left and a right item) wears a second item "<id>_Pair[_Over]" in
+-- lws:<slot>_pair[_over] (only slots with pair = true have it). nil when the
+-- piece is not a pair or its slot has no pair location.
+function LWS.pairType(pieceId, showReal)
+    local c = LWS.PIECE[tostring(pieceId)]
+    if not (c and c.pair and LWS.SLOT[c.slot] and LWS.SLOT[c.slot].pair) then return nil end
+    return LWS.MODULE .. "." .. tostring(pieceId) .. "_Pair" .. (showReal and "_Over" or "")
+end
+
+-- full type "HARMONIE_LWS.<id>[_Pair][_Over]" -> id, over?, pair?
 function LWS.parseType(fullType)
     local id = tostring(fullType or ""):match("^" .. LWS.MODULE .. "%.(.+)$")
     if not id then return nil end
+    local over = false
     local base = id:match("^(.-)_Over$")
-    if base and LWS.PIECE[base] then return base, true end
-    if LWS.PIECE[id] then return id, false end
+    if base and not LWS.PIECE[id] then id, over = base, true end
+    local single = id:match("^(.-)_Pair$")
+    if single and LWS.PIECE[single] and LWS.PIECE[single].pair and not LWS.PIECE[id] then return single, over, true end
+    if LWS.PIECE[id] then return id, over, false end
     return nil
 end
 

@@ -33,7 +33,7 @@ function C.handle(command, args)
     -- the gacha items (LWS_GachaClient.lua)
     if LWS.GachaClient and LWS.GachaClient.handle(command, args) then return end
     if command == "State" then
-        C.state = { items = args.items or {}, worn = args.worn or {}, show = args.show or {} }
+        C.state = { items = args.items or {}, worn = args.worn or {}, show = args.show or {}, try = args.try or {} }
         C.stateAt = getTimestampMs and getTimestampMs() or 0
         if LWSWindow and LWSWindow.refresh then LWSWindow.refresh() end
     elseif command == "Dress" then

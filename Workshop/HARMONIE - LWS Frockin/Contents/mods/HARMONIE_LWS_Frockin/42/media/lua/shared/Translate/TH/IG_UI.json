@@ -1,0 +1,11 @@
+{
+    "IGUI_LWSF_Converted": "ย้ายเสื้อผ้าของ Frockin Splendor เข้าตู้เสื้อผ้าแล้ว: %1",
+    "IGUI_LWSF_CheckMissing": "ม็อด Frockin ไม่ได้เปิดในเกมนี้: %1 -- ชุดแฟชั่นอาจแสดงผิด",
+    "IGUI_LWSF_CheckMine": "<SIZE:medium> เกมนี้ (เครื่องของคุณ)",
+    "IGUI_LWSF_CheckServer": "<SIZE:medium> เซิร์ฟเวอร์",
+    "IGUI_LWSF_CheckOn": "เปิดอยู่ (ลำดับโหลดที่ %1)",
+    "IGUI_LWSF_CheckOff": "ปิด (ไม่ได้ติดตั้ง)",
+    "IGUI_LWSF_CheckInstalled": "ปิด (ติดตั้งแล้วแต่ไม่ได้เปิด)",
+    "IGUI_LWSF_CheckNoAnswer": "เซิร์ฟเวอร์ยังไม่ตอบ -- ลองใหม่อีกสักครู่",
+    "IGUI_LWSF_Test_Check": "ตรวจม็อด Frockin (เกมนี้และเซิร์ฟเวอร์)"
+}
