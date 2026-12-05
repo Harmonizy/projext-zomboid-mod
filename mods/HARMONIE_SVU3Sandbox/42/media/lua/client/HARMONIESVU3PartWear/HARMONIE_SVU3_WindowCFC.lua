@@ -348,22 +348,46 @@ function Win:renderCraftDetail(x, y, w, h)
         return yy - start
     end)
     local busy = HCFCGame.instance ~= nil
-    self:button(cx, cy + ch - btnH - 2, cw, T(ok and "IGUI_HCFC_Craft" or "IGUI_HCFC_CraftMissing"), ok and not busy, function()
+    -- 2.1: a Practice button beside Craft (sandbox Practice Mode): plays the
+    -- same minigames with nothing needed and nothing made
+    local practice = D.mgOn() and D.mgOpt("MinigamePractice", true)
+    local pw = practice and math.min(140, math.floor(cw * 0.3)) or 0
+    self:button(cx, cy + ch - btnH - 2, cw - (practice and (pw + 6) or 0), T(ok and "IGUI_HCFC_Craft" or "IGUI_HCFC_CraftMissing"), ok and not busy, function()
         self:startCraft(r, coat)
     end, T("IGUI_HCFC_CraftTip"))
+    if practice then
+        self:button(cx + cw - pw, cy + ch - btnH - 2, pw, T("IGUI_HCFC_Practice"), not busy, function()
+            self:startCraft(r, coat, true)
+        end, T("IGUI_HCFC_PracticeTip"), C.accent)
+    end
 end
 
-function Win:startCraft(r, coat)
+-- 2.1: the minigame passes -> the timed action with the minigame's session id
+-- (the server checks it: HCFC_Session.lua). Minigames off (sandbox) or an
+-- admin with Quick Craft on: straight to the timed action.
+function Win:startCraft(r, coat, practice)
     local p = self.player
+    local jobs = D.jobsFor(r, coat)
+    local title = itemName(D.resultOf(r, coat))
+    if practice then
+        log("practice %s: minigames %s", r.id, table.concat(jobs, "+"))
+        HCFCGame.play(p, jobs, r.tier, title, function() end, { practice = true })
+        return
+    end
     local _, ok = D.craftRows(p, r, coat)
     if not ok then H.tell(p, T("IGUI_HCFC_CraftMissing")); return end
-    local jobs = D.jobsFor(r, coat)
-    log("craft %s: minigames %s", r.id, table.concat(jobs, "+"))
-    HCFCGame.play(p, jobs, r.tier, itemName(D.resultOf(r, coat)), function(passed)
-        if not passed then H.tell(p, T("IGUI_HCFC_GameFailed")); return end
-        ISTimedActionQueue.add(HCFC_CraftAction:new(p, r.id, coat))
+    local function queue(sid)
+        ISTimedActionQueue.add(HCFC_CraftAction:new(p, r.id, coat, sid))
         if HARMONIE_Refresh and HARMONIE_Refresh.afterActions then pcall(HARMONIE_Refresh.afterActions, "SVU", p, "kit crafted") end
-    end)
+    end
+    if not D.mgOn() then log("craft %s: minigames are off (sandbox)", r.id); queue("off"); return end
+    if D.quickCraftFor(p) then log("craft %s: quick craft (admin)", r.id); H.tell(p, T("IGUI_HCFC_QuickCraft")); queue("quick"); return end
+    log("craft %s: minigames %s", r.id, table.concat(jobs, "+"))
+    HCFCGame.play(p, jobs, r.tier, title, function(passed, sid, quality)
+        if not passed then H.tell(p, T("IGUI_HCFC_GameFailed")); return end
+        H.tell(p, T("IGUI_HCFC_GamePassed", tostring(quality or 0)))
+        queue(sid)
+    end, { recipeId = r.id, coat = coat == true })
 end
 
 -- ------------------------------------------------------------ install tab

@@ -115,3 +115,89 @@ option HARMONIE_SVU3PartWear.CraftBradium
     page = HARMONIE_SVU3PartWear,
     translation = HARMONIE_CraftBradium,
 }
+
+option HARMONIE_SVU3PartWear.MinigameEnabled
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameEnabled,
+}
+
+option HARMONIE_SVU3PartWear.MinigameDifficulty
+{
+    type = double,
+    default = 1.0,
+    min = 0.25,
+    max = 3.0,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameDifficulty,
+}
+
+option HARMONIE_SVU3PartWear.MinigameSkillAssist
+{
+    type = integer,
+    default = 50,
+    min = 0,
+    max = 100,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameSkillAssist,
+}
+
+option HARMONIE_SVU3PartWear.MinigameMaxMajorErrors
+{
+    type = integer,
+    default = 3,
+    min = 1,
+    max = 10,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameMaxMajorErrors,
+}
+
+option HARMONIE_SVU3PartWear.MinigameQualityDisplay
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameQualityDisplay,
+}
+
+option HARMONIE_SVU3PartWear.MinigameTutorial
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameTutorial,
+}
+
+option HARMONIE_SVU3PartWear.MinigameSound
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameSound,
+}
+
+option HARMONIE_SVU3PartWear.MinigamePractice
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigamePractice,
+}
+
+option HARMONIE_SVU3PartWear.MinigameScaleFlatJobs
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameScaleFlatJobs,
+}
+
+option HARMONIE_SVU3PartWear.MinigameQuickCraft
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_MinigameQuickCraft,
+}

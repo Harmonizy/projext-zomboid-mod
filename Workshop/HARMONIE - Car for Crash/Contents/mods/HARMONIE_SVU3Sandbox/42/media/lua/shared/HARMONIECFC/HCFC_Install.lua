@@ -22,6 +22,7 @@
 ]]--
 
 require "HARMONIECFC/HCFC_Data"
+require "HARMONIECFC/HCFC_Session"
 
 local H = HCFC
 local log, logOnce = H.log, H.logOnce
@@ -290,6 +291,20 @@ function H.tellTune(player, ok, mode, why, arg, partId)
     end
 end
 
+-- 2.1: a craft refused for its minigame session, said to the player
+function H.showCraft(player, why)
+    local ok, text = pcall(getText, "IGUI_HCFC_Session_" .. tostring(why))
+    if not ok or not text then return end
+    if H.tell then pcall(H.tell, player, text) end
+end
+function H.tellCraft(player, why)
+    if isServer and isServer() then
+        if sendServerCommand and player then pcall(sendServerCommand, player, H.NET, "Craft", { why = why }) end
+    else
+        H.showCraft(player, why)
+    end
+end
+
 -- ------------------------------------------------------------ authority side
 local function removeOne(player, fullType)
     local inv = player:getInventory()
@@ -472,9 +487,16 @@ function H.doUninstall(player, vehicle, partId)
 end
 
 -- crafting: everything checked again, then taken and the kit given
-function H.doCraft(player, recipeId, coat)
+function H.doCraft(player, recipeId, coat, sid)
     local r = H.RECIPE[recipeId]
     if not r then log("%s: craft of unknown recipe %s", nameOf(player), tostring(recipeId)); return false, "NoRecipe" end
+    -- 2.1: the minigame session (one use, same recipe, passed)
+    local okS, why = H.sessionCheck(player, sid, recipeId, coat)
+    if not okS then
+        log("%s: craft %s REFUSED -- minigame session %s: %s", nameOf(player), recipeId, tostring(sid), tostring(why))
+        H.tellCraft(player, why)
+        return false, "Session"
+    end
     local rows, ok = H.craftRows(player, r, coat)
     if not ok then
         local miss = {}
@@ -513,7 +535,8 @@ function H.doCraft(player, recipeId, coat)
             if addXp then addXp(player, Perks[j.skill], xp) else player:getXp():AddXP(Perks[j.skill], xp) end
         end)
     end
-    log("%s crafted %s (%s%s)", nameOf(player), result, table.concat(H.jobsFor(r, coat), "+"), ore and (", " .. ore.qty .. " " .. ore.item) or "")
+    H.sessionUse(player, sid)
+    log("%s crafted %s (%s%s, session %s)", nameOf(player), result, table.concat(H.jobsFor(r, coat), "+"), ore and (", " .. ore.qty .. " " .. ore.item) or "", tostring(sid))
     return true
 end
 

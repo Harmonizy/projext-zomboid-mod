@@ -2400,3 +2400,52 @@
   100 / 150 / 200 / 300 / 500 = +10 / +15 / +20 / +30 / +50 hp (tier IV was
   +35); snorkel +10 hp unchanged. Guide Stats_Body updated (EN / TH).
   test_cfc200 LargeRound (IV) = 300.
+- Car for Crash 2.1.0 (owner 2026-12-05, "Complete Minigame Overhaul": an
+  interactive mechanic simulator instead of reflex games). Files, client
+  HARMONIECFC/: HCFC_MG_Core (palette incl. colour-blind Okabe-Ito set,
+  grades, prefs file Zomboid/Lua/HARMONIE_CFC_Minigame.ini = cb / calm / vol /
+  tut_<stage>, texture cache media/ui/HCFC, sounds, complexity / assist,
+  path helpers, M.atan2 = math.atan2 or math.atan(y, x) for the mocks),
+  HCFC_Minigame (controller HCFCGame: header / stepper / workspace 70% /
+  instruments / bottom bar, stage lifecycle enter -> update(dt) / draw /
+  panel / down / up / wheel / key / button -> g:stageDone(extra) or
+  g:failGame, dispose; errors g:minor(key, cost) / g:major(key) with a
+  1.2 s cooldown, MinigameMaxMajorErrors per stage; quality per stage, mean
+  = the minigame's; completion screen Continue -> onDone(true, sid, q),
+  failed screen Try again (restart, new session) / Close; tutorial overlay
+  = ghost cursor along st.demo {t, x, y, down} (normalised), pauses the
+  stage; settings popover; pooled sparks; stage buttons are hits "s:<id>"),
+  workshops HCFC_MG_Weld / Mech / Form / Elec / Coat (M.JOBS[job](g) ->
+  stages, g.jobData shared between a job's stages so later stages show what
+  earlier ones really did: the A3 bead samples are A4's defects,
+  out-of-sequence torque = B4 leaks, a forced part = vibration, a loose
+  clamp = a slip in C2, loose screws / a corroded terminal = D4's fault,
+  the E2 thickness map = E3's thin spots / runs). No circle or rotation
+  primitive in the UI: circles are disc / ring / glow PNGs tinted, turning
+  heads are pre-rendered frames (bolt_00..11 every 5 deg, screw_0..5 every
+  30 deg), lines are runs of small rects (G:Line). Assets are ours:
+  tools/gen_cfc_minigame_art.py (Pillow, 46 PNGs) and tools/gen_cfc_sounds.py
+  (numpy, 21 sounds x 4 levels, HARMONIE_CFC_Sounds.txt module Base category
+  UI, lengths in HCFC_MG_SoundLengths.lua); a working sound is a short grain
+  replayed by M.keep while the mouse is held, so it stops with the release.
+  Tier = complexity, never speed: M.complexity = (tier - 1) x
+  MinigameDifficulty; circuit / coat are 0 unless MinigameScaleFlatJobs.
+  Skill assistance M.assist = MinigameSkillAssist percent x (level - need +
+  1) / 5 (wider bands, guide markers). Integrity (shared HCFC_Session.lua):
+  GameStart / GameEnd client commands (module "HCFC") open and pass a
+  session on the server; HCFC_CraftAction carries the sid; doCraft calls
+  sessionCheck (passed, same recipe + coat, not used, >= 4 s per job) and
+  sessionUse after giving; refusals are told back ("HCFC"/"Craft" ->
+  IGUI_HCFC_Session_<why>). MinigameEnabled off -> sid "off" accepted;
+  MinigameQuickCraft + admin (SP = admin) -> "quick". Window: Practice
+  button beside Craft (MinigamePractice) plays with no session. 10 new
+  sandbox options (page HARMONIE_SVU3PartWear). Texts: IGUI_HCFC_S_ (stage)
+  / T_ (tutorial) / H_ (hint) / E_ (error) / I_ (instrument) / B_ (button)
+  / D_ (defect) / Tool_ / UI_ ...; the old Stage_ / Hint_ keys removed; the
+  guide's Jobs paragraph updated to the new rules. Mock tests (lupa, not in
+  game): scratchpad test_cfcmg210.py (44 checks: bots play every job x tier
+  through real mouse events, error paths, cancel, release outside, sessions,
+  MP commands, doCraft, missing textures, tutorial, settings) with
+  mg_harness.py / mg_bots.lua / mgkeys.py; mg_preview.py renders the mock
+  draw calls to a PNG with Pillow (layout check). test_cfcui200 fixed (its
+  map mock had no squares since 2.0.1's car search).
