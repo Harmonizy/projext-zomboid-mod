@@ -2,9 +2,10 @@
     HARMONIE - Car for Crash 2.0: timed actions (shared, so B42 runs their
     complete() on the server in MP).
 
-    HCFC_CraftAction(character, recipeId, coat): after the minigames passed;
-      complete() checks again, takes the materials / ores / torch uses and
-      gives the kit (HCFC.doCraft).
+    HCFC_CraftAction(character, recipeId, coat, sid): after the minigames
+      passed; complete() checks again (2.1: also the minigame session sid,
+      HCFC_Session.lua), takes the materials / ores / torch uses and gives
+      the kit (HCFC.doCraft).
     HCFC_TuneAction(character, vehicleId, partId, model, kitType, mode):
       mode "install" | "uninstall"; walk-to is queued by the window before
       it. complete() -> HCFC.doInstall / doUninstall.
@@ -42,17 +43,18 @@ function HCFC_CraftAction:perform()
     ISBaseTimedAction.perform(self)
 end
 function HCFC_CraftAction:complete()
-    local ok = H.doCraft(self.character, self.recipeId, self.coat == true)
+    local ok = H.doCraft(self.character, self.recipeId, self.coat == true, self.sid)
     return ok == true
 end
 function HCFC_CraftAction:getDuration()
     if self.character:isTimedActionInstant() then return 1 end
     return self.maxTime
 end
-function HCFC_CraftAction:new(character, recipeId, coat)
+function HCFC_CraftAction:new(character, recipeId, coat, sid)
     local o = ISBaseTimedAction.new(self, character)
     o.recipeId = recipeId
     o.coat = coat == true
+    o.sid = sid and tostring(sid) or nil
     local r = H.RECIPE[recipeId]
     local jobs = r and #H.jobsFor(r, o.coat) or 1
     o.maxTime = 60 + 40 * jobs + 20 * ((r and r.tier) or 1)
@@ -146,7 +148,13 @@ end
 if Events and Events.OnServerCommand and not HCFC_TuneNetAdded then
     HCFC_TuneNetAdded = true
     Events.OnServerCommand.Add(function(module, command, args)
-        if module ~= H.NET or command ~= "Tune" or type(args) ~= "table" then return end
+        if module ~= H.NET or type(args) ~= "table" then return end
+        if command == "Craft" then
+            H.log("server: craft refused (minigame session: %s)", tostring(args.why))
+            H.showCraft(getPlayer and getPlayer(), args.why)
+            return
+        end
+        if command ~= "Tune" then return end
         local me = getPlayer and getPlayer()
         H.log("server: %s of %s %s (%s %s)", tostring(args.mode), tostring(args.part), args.ok and "done" or "NOT done",
             tostring(args.why or ""), tostring(args.arg or ""))

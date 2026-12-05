@@ -93,6 +93,8 @@ function Win:slotRows(vehicle)
         local g = D.groupOfPart(partId)
         if g and vehicle:getPartById(partId) then
             local model, tier, cond = D.installedOn(vehicle, partId)
+            -- 2.0.4: a rack fitted before the new capacities gets them (server)
+            if model and (g == "rack" or g == "rackLight") and D.requestRackFix then pcall(D.requestRackFix, self.player, vehicle, partId) end
             local icon
             for _, info in pairs(models) do if type(info) == "table" and info.icon then icon = info.icon; break end end
             out[#out + 1] = { part = partId, group = g, name = H.modelName(nil, partId), model = model, tier = tier, cond = cond,
@@ -173,7 +175,7 @@ end
 -- ------------------------------------------------------------ craft tab
 local function statLine(r)
     if r.group == "armor" or r.group == "bullbar" or r.group == "chain" then return T("IGUI_HCFC_Stat_wear", tostring(D.WEAR[r.tier])) end
-    if r.group == "engine" then return T("IGUI_HCFC_Stat_power", tostring(D.POWER[r.tier]), tostring(D.SNORKEL_POWER)) end
+    if r.group == "engine" then return T("IGUI_HCFC_Stat_power", tostring(D.hp(D.POWER[r.tier])), tostring(D.hp(D.SNORKEL_POWER))) end
     if r.group == "rack" or r.group == "rackLight" then return T("IGUI_HCFC_Stat_capacity", tostring(D.CAPACITY[r.tier])) end
     return T("IGUI_HCFC_Stat_decor")
 end
@@ -321,6 +323,10 @@ function Win:renderCraftDetail(x, y, w, h)
                 tip = T("IGUI_HCFC_AnyOf", table.concat(names, ", "))
             elseif row.kind == "torch" then
                 text = T("IGUI_HCFC_Row_torch", tostring(row.need), tostring(row.have))
+            elseif row.kind == "cars" then
+                -- 2.0.4: how many car types of this server have a slot for it
+                text = row.ok and T("IGUI_HCFC_Row_cars", tostring(row.have)) or T("IGUI_HCFC_Row_carsNone")
+                tip = T("IGUI_HCFC_Row_carsTip")
             else
                 text = T("IGUI_HCFC_Row_item", itemName(row.item), tostring(row.have), tostring(row.need))
             end
@@ -342,22 +348,46 @@ function Win:renderCraftDetail(x, y, w, h)
         return yy - start
     end)
     local busy = HCFCGame.instance ~= nil
-    self:button(cx, cy + ch - btnH - 2, cw, T(ok and "IGUI_HCFC_Craft" or "IGUI_HCFC_CraftMissing"), ok and not busy, function()
+    -- 2.1: a Practice button beside Craft (sandbox Practice Mode): plays the
+    -- same minigames with nothing needed and nothing made
+    local practice = D.mgOn() and D.mgOpt("MinigamePractice", true)
+    local pw = practice and math.min(140, math.floor(cw * 0.3)) or 0
+    self:button(cx, cy + ch - btnH - 2, cw - (practice and (pw + 6) or 0), T(ok and "IGUI_HCFC_Craft" or "IGUI_HCFC_CraftMissing"), ok and not busy, function()
         self:startCraft(r, coat)
     end, T("IGUI_HCFC_CraftTip"))
+    if practice then
+        self:button(cx + cw - pw, cy + ch - btnH - 2, pw, T("IGUI_HCFC_Practice"), not busy, function()
+            self:startCraft(r, coat, true)
+        end, T("IGUI_HCFC_PracticeTip"), C.accent)
+    end
 end
 
-function Win:startCraft(r, coat)
+-- 2.1: the minigame passes -> the timed action with the minigame's session id
+-- (the server checks it: HCFC_Session.lua). Minigames off (sandbox) or an
+-- admin with Quick Craft on: straight to the timed action.
+function Win:startCraft(r, coat, practice)
     local p = self.player
+    local jobs = D.jobsFor(r, coat)
+    local title = itemName(D.resultOf(r, coat))
+    if practice then
+        log("practice %s: minigames %s", r.id, table.concat(jobs, "+"))
+        HCFCGame.play(p, jobs, r.tier, title, function() end, { practice = true })
+        return
+    end
     local _, ok = D.craftRows(p, r, coat)
     if not ok then H.tell(p, T("IGUI_HCFC_CraftMissing")); return end
-    local jobs = D.jobsFor(r, coat)
-    log("craft %s: minigames %s", r.id, table.concat(jobs, "+"))
-    HCFCGame.play(p, jobs, r.tier, itemName(D.resultOf(r, coat)), function(passed)
-        if not passed then H.tell(p, T("IGUI_HCFC_GameFailed")); return end
-        ISTimedActionQueue.add(HCFC_CraftAction:new(p, r.id, coat))
+    local function queue(sid)
+        ISTimedActionQueue.add(HCFC_CraftAction:new(p, r.id, coat, sid))
         if HARMONIE_Refresh and HARMONIE_Refresh.afterActions then pcall(HARMONIE_Refresh.afterActions, "SVU", p, "kit crafted") end
-    end)
+    end
+    if not D.mgOn() then log("craft %s: minigames are off (sandbox)", r.id); queue("off"); return end
+    if D.quickCraftFor(p) then log("craft %s: quick craft (admin)", r.id); H.tell(p, T("IGUI_HCFC_QuickCraft")); queue("quick"); return end
+    log("craft %s: minigames %s", r.id, table.concat(jobs, "+"))
+    HCFCGame.play(p, jobs, r.tier, title, function(passed, sid, quality)
+        if not passed then H.tell(p, T("IGUI_HCFC_GameFailed")); return end
+        H.tell(p, T("IGUI_HCFC_GamePassed", tostring(quality or 0)))
+        queue(sid)
+    end, { recipeId = r.id, coat = coat == true })
 end
 
 -- ------------------------------------------------------------ install tab

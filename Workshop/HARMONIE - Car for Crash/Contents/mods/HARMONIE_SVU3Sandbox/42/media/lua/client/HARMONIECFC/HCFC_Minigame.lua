@@ -1,43 +1,54 @@
 --[[
-    HARMONIE - Car for Crash 2.0: the crafting minigames (client).
+    HARMONIE - Car for Crash 2.1: the crafting minigames (client controller).
 
-    Owner 2026-12-02: "our own minigames, detailed, with a principle, several
-    steps and a tool per step, step by step; not TWA's". A craft plays the
-    jobs of its recipe in order (welding / engine work / bending / wiring /
-    coating); each job is 3-4 STAGES, each stage names the tool it uses and
-    is one small game built from a few kinds:
-      timing    a marker sweeps a bar: click (or Space) inside the green
-      hold      hold the mouse, a gauge fills: let go inside the green; full = fail
-      sequence  bolts in a ring flash their order: click them in that order
-      follow    hold the mouse on the moving spark along the seam
-      scrub     hold and rub over every patch until it is gone
-      whack     click each spot before it fades
-      drag      drag the part onto its outline
-      match     click a wire on the left, then its colour on the right
-    Harder with the tier (narrower bands, more bolts / seams / spots, less
-    time). 3 failures in one stage = the craft fails (nothing is taken: the
-    materials are used only by the timed action that follows a success).
+    Owner 2026-12-05, "Complete Minigame Overhaul": an interactive mechanic
+    simulator instead of reflex games. One window, five parts:
+      Header      craft name, job, tier, tutorial / settings buttons
+      Stepper     the job's stages, done / current / next
+      Workspace   the bench (about 70 percent of the width)
+      Instruments the stage's gauges, quality, major errors, skill assist
+      Bottom      what to do now, the tool, Cancel
+    Workshops (HCFC_MG_Weld / Mech / Form / Elec / Coat) give each job its
+    stages; this file runs them: enter -> update / draw / input -> done or
+    fail -> dispose, with delta time.
 
-    HCFCGame.play(player, jobs, tier, title, onDone(ok))
+    Errors: a MINOR error costs quality and can be put right; a MAJOR error
+    counts (cooldown 1.2 s so one slip is not counted twice); the sandbox's
+    Max Major Errors (default 3) in one stage fails the minigame. Nothing is
+    used on a failure or cancel: the materials are taken only by the timed
+    action that follows a pass (server, HCFC.doCraft).
+
+    Quality 0-100 per stage, the minigame's quality is their mean; it is shown
+    (sandbox Quality Display) and logged, it does not change the kit.
+    Passing the minigame is not the craft: the completion screen says the
+    kit is made by the timed action that follows.
+
+    HCFCGame.play(player, jobs, tier, title, onDone(ok, sid, quality), opts)
+      opts = { recipeId, coat, practice }
 ]]--
 
 require "ISUI/ISPanel"
-require "HARMONIECFC/HCFC_Data"
+require "HARMONIECFC/HCFC_MG_Core"
+require "HARMONIECFC/HCFC_MG_Weld"
+require "HARMONIECFC/HCFC_MG_Mech"
+require "HARMONIECFC/HCFC_MG_Form"
+require "HARMONIECFC/HCFC_MG_Elec"
+require "HARMONIECFC/HCFC_MG_Coat"
 
 local H = HCFC
+local M = HCFCMG
+local T, clamp, now = M.T, M.clamp, M.now
 
 HCFCGame = ISPanel:derive("HCFCGame")
 local G = HCFCGame
 
-G.MAX_FAILS = 3
-local function now() return getTimestampMs and getTimestampMs() or 0 end
-local function T(key, ...)
-    local ok, s = pcall(getText, key, ...)
-    return ok and s or key
-end
-local function clamp(v, a, b) return math.max(a, math.min(b, v)) end
-local function rnd(a, b) return a + ZombRandFloat(0, 1) * (b - a) end
+G.MAJOR_COOLDOWN = 1200
+G.MAJOR_COST = 12
+function G.maxMajor() return clamp(math.floor(H.mgOpt("MinigameMaxMajorErrors", 3)), 1, 10) end
+G.MAX_FAILS = 3 -- kept for older callers; the live value is G.maxMajor()
+
 local function itemTex(fullType)
+    if not fullType then return nil end
     local ok, tex = pcall(function()
         local it = getScriptManager():FindItem(fullType)
         local icon = it and it:getIcon()
@@ -45,527 +56,697 @@ local function itemTex(fullType)
     end)
     return ok and tex or nil
 end
-local function itemName(fullType)
-    local ok, n = pcall(function() return getScriptManager():FindItem(fullType):getDisplayName() end)
-    return ok and n or tostring(fullType)
+local texCache = {}
+local function toolTex(fullType)
+    local t = texCache[fullType]
+    if t == nil then t = itemTex(fullType) or false; texCache[fullType] = t end
+    return t or nil
+end
+local function textW(font, s)
+    local ok, w = pcall(function() return getTextManager():MeasureStringX(font, s) end)
+    return ok and tonumber(w) or #tostring(s) * 7
 end
 
-local C = {
-    bg = { 0.012, 0.022, 0.058 }, panel = { 0.03, 0.055, 0.125 }, border = { 0.32, 0.50, 0.88 },
-    accent = { 0.45, 0.68, 1.0 }, text = { 0.93, 0.95, 1.0 }, dim = { 0.62, 0.70, 0.85 },
-    good = { 0.45, 0.90, 0.50 }, bad = { 1.0, 0.46, 0.40 }, warn = { 1.0, 0.80, 0.32 }, spark = { 1.0, 0.85, 0.45 },
-}
-
--- ------------------------------------------------------------ stage kinds
--- each kind: init(st, game), update(st, game, dt), draw(st, game, x, y, w, h),
--- down(st, game, mx, my), up(st, game, mx, my); calls game:pass() / game:fail()
-local K = {}
-
-K.timing = {
-    init = function(st, g) st.pos, st.dir = 0, 1; st.done = st.done or 0
-        local c = rnd(0.25, 0.75); st.lo, st.hi = c - st.band / 2, c + st.band / 2 end,
-    update = function(st, g, dt)
-        st.pos = st.pos + st.dir * st.speed * dt
-        if st.pos > 1 then st.pos, st.dir = 1, -1 elseif st.pos < 0 then st.pos, st.dir = 0, 1 end
-    end,
-    draw = function(st, g, x, y, w, h)
-        local by, bh = y + h / 2 - 14, 28
-        g:drawRect(x, by, w, bh, 0.9, 0.05, 0.08, 0.16)
-        g:drawRect(x + st.lo * w, by, (st.hi - st.lo) * w, bh, 0.85, C.good[1], C.good[2], C.good[3])
-        g:drawRect(x + st.pos * w - 2, by - 8, 4, bh + 16, 1, C.spark[1], C.spark[2], C.spark[3])
-        g:drawRectBorder(x, by, w, bh, 1, C.border[1], C.border[2], C.border[3])
-        g:drawTextCentre(string.format("%d / %d", st.done, st.reps), x + w / 2, by + bh + 14, C.dim[1], C.dim[2], C.dim[3], 1, UIFont.Small)
-    end,
-    down = function(st, g)
-        if st.pos >= st.lo and st.pos <= st.hi then
-            st.done = st.done + 1
-            g:flash(T("IGUI_HCFC_Good"), C.good)
-            if st.done >= st.reps then g:pass() else K.timing.init(st, g) end
-        else g:fail() end
-    end,
-}
-
-K.hold = {
-    init = function(st, g) st.v, st.held, st.done = 0, false, st.done or 0
-        local c = rnd(0.45, 0.8); st.lo, st.hi = c - st.band / 2, c + st.band / 2 end,
-    update = function(st, g, dt)
-        if st.held then
-            st.v = st.v + st.speed * dt
-            if st.v >= 1 then st.held = false; st.v = 0; g:fail() end
-        end
-    end,
-    draw = function(st, g, x, y, w, h)
-        local gx, gw = x + w / 2 - 30, 60
-        local gy, gh = y + 10, h - 40
-        g:drawRect(gx, gy, gw, gh, 0.9, 0.05, 0.08, 0.16)
-        g:drawRect(gx, gy + gh * (1 - st.hi), gw, gh * (st.hi - st.lo), 0.85, C.good[1], C.good[2], C.good[3])
-        g:drawRect(gx + 4, gy + gh * (1 - st.v), gw - 8, gh * st.v, 0.8, C.spark[1], C.spark[2], C.spark[3])
-        g:drawRectBorder(gx, gy, gw, gh, 1, C.border[1], C.border[2], C.border[3])
-        if st.angle then
-            -- bending: show the angle the pipe has reached
-            local a = math.floor(st.v * 90)
-            g:drawText(string.format("%d / %d", a, math.floor((st.lo + st.hi) / 2 * 90)), gx + gw + 14, gy + gh * (1 - st.v) - 8, C.text[1], C.text[2], C.text[3], 1, UIFont.Medium)
-        end
-        g:drawTextCentre(string.format("%d / %d", st.done, st.reps), x + w / 2, gy + gh + 8, C.dim[1], C.dim[2], C.dim[3], 1, UIFont.Small)
-    end,
-    down = function(st, g) st.held = true end,
-    up = function(st, g)
-        if not st.held then return end
-        st.held = false
-        if st.v >= st.lo and st.v <= st.hi then
-            st.done = st.done + 1
-            g:flash(T("IGUI_HCFC_Good"), C.good)
-            if st.done >= st.reps then g:pass() else K.hold.init(st, g) end
-        else st.v = 0; g:fail() end
-    end,
-}
-
-K.sequence = {
-    init = function(st, g)
-        st.order, st.next, st.shownAt = {}, 1, now()
-        local ids = {}
-        for i = 1, st.n do ids[i] = i end
-        for i = st.n, 2, -1 do local j = ZombRand(i) + 1; ids[i], ids[j] = ids[j], ids[i] end
-        st.order = ids
-    end,
-    pos = function(st, i, x, y, w, h)
-        local a = (i - 1) / st.n * math.pi * 2 - math.pi / 2
-        local r = math.min(w, h) * 0.36
-        return x + w / 2 + math.cos(a) * r, y + h / 2 + math.sin(a) * r
-    end,
-    draw = function(st, g, x, y, w, h)
-        local showing = now() - st.shownAt < st.showMs
-        local r = math.min(w, h) * 0.36
-        g:drawRectBorder(x + w / 2 - r, y + h / 2 - r, r * 2, r * 2, 0.4, C.border[1], C.border[2], C.border[3])
-        for i = 1, st.n do
-            local bx, by = K.sequence.pos(st, i, x, y, w, h)
-            local rank
-            for k, id in ipairs(st.order) do if id == i then rank = k end end
-            local done = rank < st.next
-            local col = done and C.good or C.accent
-            g:drawRect(bx - 14, by - 14, 28, 28, 0.95, col[1] * 0.4, col[2] * 0.4, col[3] * 0.4)
-            g:drawRectBorder(bx - 14, by - 14, 28, 28, 1, col[1], col[2], col[3])
-            if showing or done then g:drawTextCentre(tostring(rank), bx, by - 8, C.text[1], C.text[2], C.text[3], 1, UIFont.Small) end
-        end
-        if showing then g:drawTextCentre(T("IGUI_HCFC_Remember"), x + w / 2, y + h / 2 - 8, C.warn[1], C.warn[2], C.warn[3], 1, UIFont.Small) end
-        st.area = { x, y, w, h }
-    end,
-    down = function(st, g, mx, my)
-        if now() - st.shownAt < st.showMs or not st.area then return end
-        local x, y, w, h = st.area[1], st.area[2], st.area[3], st.area[4]
-        for i = 1, st.n do
-            local bx, by = K.sequence.pos(st, i, x, y, w, h)
-            if math.abs(mx - bx) <= 16 and math.abs(my - by) <= 16 then
-                if st.order[st.next] == i then
-                    st.next = st.next + 1
-                    if st.next > st.n then g:pass() end
-                else
-                    g:fail(); K.sequence.init(st, g)
-                end
-                return
-            end
-        end
-    end,
-}
-
-K.follow = {
-    init = function(st, g) st.t, st.off, st.held, st.done, st.path = 0, 0, false, st.done or 0, nil end,
-    makePath = function(st, x, y, w, h)
-        local pts = {}
-        local n = 7
-        for i = 0, n do pts[#pts + 1] = { x + 20 + (w - 40) * i / n, y + h / 2 + rnd(-h * 0.32, h * 0.32) } end
-        st.path = pts
-    end,
-    at = function(st, t)
-        local p = st.path
-        local seg = clamp(t, 0, 0.9999) * (#p - 1)
-        local i = math.floor(seg) + 1
-        local f = seg - math.floor(seg)
-        return p[i][1] + (p[i + 1][1] - p[i][1]) * f, p[i][2] + (p[i + 1][2] - p[i][2]) * f
-    end,
-    update = function(st, g, dt)
-        if not st.path or not st.held then return end
-        st.t = st.t + st.speed * dt
-        local sx, sy = K.follow.at(st, st.t)
-        local mx, my = g:getMouseX(), g:getMouseY()
-        if (mx - sx) ^ 2 + (my - sy) ^ 2 > st.radius ^ 2 then st.off = st.off + dt end
-        if st.off > st.allow then st.held = false; g:fail(); K.follow.init(st, g); return end
-        if st.t >= 1 then
-            st.done = st.done + 1
-            g:flash(T("IGUI_HCFC_Good"), C.good)
-            if st.done >= st.reps then g:pass() else K.follow.init(st, g) end
-        end
-    end,
-    draw = function(st, g, x, y, w, h)
-        if not st.path then K.follow.makePath(st, x, y, w, h) end
-        local p = st.path
-        for i = 1, #p - 1 do
-            local steps = 12
-            for s = 0, steps do
-                local f = s / steps
-                local px, py = p[i][1] + (p[i + 1][1] - p[i][1]) * f, p[i][2] + (p[i + 1][2] - p[i][2]) * f
-                local done = ((i - 1) + f) / (#p - 1) <= st.t
-                local col = done and C.spark or C.dim
-                g:drawRect(px - 2, py - 2, 4, 4, done and 1 or 0.5, col[1], col[2], col[3])
-            end
-        end
-        local sx, sy = K.follow.at(st, st.t)
-        g:drawRectBorder(sx - st.radius, sy - st.radius, st.radius * 2, st.radius * 2, 0.9, C.good[1], C.good[2], C.good[3])
-        g:drawRect(sx - 4, sy - 4, 8, 8, 1, C.spark[1], C.spark[2], C.spark[3])
-        g:drawText(string.format("%d / %d", st.done, st.reps), x + 4, y + 4, C.dim[1], C.dim[2], C.dim[3], 1, UIFont.Small)
-        local frac = clamp(1 - st.off / st.allow, 0, 1)
-        g:drawRect(x + w - 104, y + 6, 100 * frac, 6, 0.9, C.warn[1], C.warn[2], C.warn[3])
-    end,
-    down = function(st, g) st.held = true end,
-    up = function(st, g) if st.held and st.t > 0 then st.held = false end end,
-}
-
-K.scrub = {
-    init = function(st, g) st.patches, st.left, st.held = nil, st.time, false end,
-    update = function(st, g, dt)
-        st.left = st.left - dt
-        if st.left <= 0 then g:fail(); K.scrub.init(st, g); return end
-        if not st.held or not st.patches then return end
-        local mx, my = g:getMouseX(), g:getMouseY()
-        local all = true
-        for _, p in ipairs(st.patches) do
-            if p.hp > 0 and math.abs(mx - p.x) <= p.r and math.abs(my - p.y) <= p.r then p.hp = p.hp - dt / st.per end
-            if p.hp > 0 then all = false end
-        end
-        if all then g:pass() end
-    end,
-    draw = function(st, g, x, y, w, h)
-        if not st.patches then
-            st.patches = {}
-            for i = 1, st.n do st.patches[i] = { x = rnd(x + 30, x + w - 30), y = rnd(y + 30, y + h - 30), r = st.size, hp = 1 } end
-        end
-        g:drawRect(x, y, w, h, 0.5, 0.25, 0.27, 0.3)
-        for _, p in ipairs(st.patches) do
-            if p.hp > 0 then
-                local col = st.col or { 0.55, 0.3, 0.12 }
-                g:drawRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2, 0.4 + 0.6 * p.hp, col[1], col[2], col[3])
-            end
-        end
-        g:drawText(string.format("%.1f s", math.max(0, st.left)), x + 4, y + 4, C.warn[1], C.warn[2], C.warn[3], 1, UIFont.Small)
-    end,
-    down = function(st, g) st.held = true end,
-    up = function(st, g) st.held = false end,
-}
-
-K.whack = {
-    init = function(st, g) st.hit, st.missed, st.cur = 0, 0, nil end,
-    spawn = function(st, x, y, w, h) st.cur = { x = rnd(x + 24, x + w - 24), y = rnd(y + 24, y + h - 24), born = now() } end,
-    update = function(st, g)
-        if st.cur and now() - st.cur.born > st.life then
-            st.cur = nil
-            st.missed = st.missed + 1
-            if st.missed > st.allowMiss then g:fail(); K.whack.init(st, g) end
-        end
-    end,
-    draw = function(st, g, x, y, w, h)
-        if not st.cur then K.whack.spawn(st, x, y, w, h) end
-        local c = st.cur
-        local f = clamp(1 - (now() - c.born) / st.life, 0, 1)
-        local r = 10 + 10 * f
-        g:drawRect(c.x - r, c.y - r, r * 2, r * 2, 0.9, C.warn[1], C.warn[2] * f, 0.2)
-        g:drawRectBorder(c.x - 20, c.y - 20, 40, 40, 0.6, C.text[1], C.text[2], C.text[3])
-        g:drawText(string.format("%d / %d   x%d", st.hit, st.n, st.missed), x + 4, y + 4, C.dim[1], C.dim[2], C.dim[3], 1, UIFont.Small)
-    end,
-    down = function(st, g, mx, my)
-        local c = st.cur
-        if c and math.abs(mx - c.x) <= 20 and math.abs(my - c.y) <= 20 then
-            st.hit = st.hit + 1
-            st.cur = nil
-            if st.hit >= st.n then g:pass() end
-        end
-    end,
-}
-
-K.drag = {
-    init = function(st, g) st.piece, st.target, st.grab = nil, nil, nil end,
-    draw = function(st, g, x, y, w, h)
-        if not st.piece then
-            st.piece = { x = x + 40, y = y + h / 2, w = 70, h = 50 }
-            st.target = { x = rnd(x + w * 0.5, x + w - 60), y = rnd(y + 50, y + h - 50) }
-        end
-        local t, p = st.target, st.piece
-        g:drawRectBorder(t.x - p.w / 2, t.y - p.h / 2, p.w, p.h, 1, C.good[1], C.good[2], C.good[3])
-        g:drawRectBorder(t.x - p.w / 2 - st.tol, t.y - p.h / 2 - st.tol, p.w + st.tol * 2, p.h + st.tol * 2, 0.3, C.good[1], C.good[2], C.good[3])
-        local px, py = p.x, p.y
-        if st.grab then px, py = g:getMouseX() - st.grab[1], g:getMouseY() - st.grab[2] end
-        g:drawRect(px - p.w / 2, py - p.h / 2, p.w, p.h, 0.9, 0.35, 0.4, 0.5)
-        g:drawRectBorder(px - p.w / 2, py - p.h / 2, p.w, p.h, 1, C.accent[1], C.accent[2], C.accent[3])
-    end,
-    down = function(st, g, mx, my)
-        local p = st.piece
-        if p and math.abs(mx - p.x) <= p.w / 2 and math.abs(my - p.y) <= p.h / 2 then st.grab = { mx - p.x, my - p.y } end
-    end,
-    up = function(st, g, mx, my)
-        if not st.grab then return end
-        local px, py = mx - st.grab[1], my - st.grab[2]
-        st.grab = nil
-        if math.abs(px - st.target.x) <= st.tol and math.abs(py - st.target.y) <= st.tol then g:pass()
-        else st.piece.x, st.piece.y = px, py; g:fail() end
-    end,
-}
-
-local WIRE_COLS = { { 0.9, 0.2, 0.2 }, { 0.2, 0.5, 1.0 }, { 0.2, 0.85, 0.3 }, { 0.95, 0.85, 0.2 }, { 0.9, 0.9, 0.9 }, { 0.75, 0.3, 0.9 } }
-K.match = {
-    init = function(st, g)
-        st.right, st.linked, st.pick = {}, {}, nil
-        for i = 1, st.n do st.right[i] = i end
-        for i = st.n, 2, -1 do local j = ZombRand(i) + 1; st.right[i], st.right[j] = st.right[j], st.right[i] end
-    end,
-    pos = function(st, side, i, x, y, w, h)
-        local gap = h / (st.n + 1)
-        return side == 1 and (x + 60) or (x + w - 60), y + gap * i
-    end,
-    draw = function(st, g, x, y, w, h)
-        st.area = { x, y, w, h }
-        for i = 1, st.n do
-            local lx, ly = K.match.pos(st, 1, i, x, y, w, h)
-            local col = WIRE_COLS[i]
-            g:drawRect(lx - 12, ly - 8, 24, 16, 1, col[1], col[2], col[3])
-            if st.pick == i then g:drawRectBorder(lx - 15, ly - 11, 30, 22, 1, C.text[1], C.text[2], C.text[3]) end
-            local rx, ry = K.match.pos(st, 2, i, x, y, w, h)
-            local rc = WIRE_COLS[st.right[i]]
-            g:drawRectBorder(rx - 12, ry - 8, 24, 16, 1, rc[1], rc[2], rc[3])
-            g:drawRect(rx - 4, ry - 4, 8, 8, 1, rc[1], rc[2], rc[3])
-        end
-        for l, r in pairs(st.linked) do
-            local lx, ly = K.match.pos(st, 1, l, x, y, w, h)
-            local rx, ry = K.match.pos(st, 2, r, x, y, w, h)
-            local col = WIRE_COLS[l]
-            for s = 0, 20 do
-                local f = s / 20
-                g:drawRect(lx + (rx - lx) * f - 2, ly + (ry - ly) * f - 2, 4, 4, 1, col[1], col[2], col[3])
-            end
-        end
-    end,
-    down = function(st, g, mx, my)
-        if not st.area then return end
-        local x, y, w, h = st.area[1], st.area[2], st.area[3], st.area[4]
-        for i = 1, st.n do
-            local lx, ly = K.match.pos(st, 1, i, x, y, w, h)
-            if not st.linked[i] and math.abs(mx - lx) <= 14 and math.abs(my - ly) <= 10 then st.pick = i; return end
-            local rx, ry = K.match.pos(st, 2, i, x, y, w, h)
-            if st.pick and math.abs(mx - rx) <= 14 and math.abs(my - ry) <= 10 then
-                if st.right[i] == st.pick then
-                    st.linked[st.pick] = i
-                    st.pick = nil
-                    local n = 0
-                    for _ in pairs(st.linked) do n = n + 1 end
-                    if n >= st.n then g:pass() end
-                else
-                    st.pick = nil; g:fail()
-                end
-                return
-            end
-        end
-    end,
-}
-
--- ------------------------------------------------------------ jobs = stages
--- d = 0 (tier I) .. 1 (tier V); each stage: { kind, tool = full type, opts }
-local function stagesFor(job, tier)
-    local d = (clamp(tier, 1, 5) - 1) / 4
-    local hammer = "Base.BallPeenHammer"
-    if job == "weld" then
-        return {
-            { kind = "timing", tool = "Base.BlowTorch", band = 0.24 - 0.12 * d, speed = 0.9 + 0.6 * d, reps = 1 },
-            { kind = "timing", tool = "Base.WeldingMask", band = 0.20 - 0.08 * d, speed = 1.4 + 0.8 * d, reps = 1 },
-            { kind = "follow", tool = "Base.BlowTorch", speed = 0.14 + 0.08 * d, radius = 26 - 10 * d, allow = 1.2 - 0.6 * d, reps = 1 + math.floor(tier / 2) },
-            { kind = "whack", tool = "Base.WeldingMask", n = 3 + tier, life = 1700 - 700 * d, allowMiss = 2 },
-        }
-    elseif job == "engine" then
-        return {
-            { kind = "sequence", tool = "Base.Ratchet", n = 4 + tier, showMs = 2600 - 1000 * d },
-            { kind = "drag", tool = "Base.Wrench", tol = 22 - 10 * d },
-            { kind = "hold", tool = "Base.Wrench", band = 0.20 - 0.09 * d, speed = 0.55 + 0.35 * d, reps = 3 + math.floor(tier / 2) },
-            { kind = "timing", tool = "Base.Ratchet", band = 0.22 - 0.1 * d, speed = 1.0 + 0.6 * d, reps = 1 },
-        }
-    elseif job == "bend" then
-        return {
-            { kind = "timing", tool = "Base.PipeWrench", band = 0.24 - 0.1 * d, speed = 0.9 + 0.5 * d, reps = 1 },
-            { kind = "hold", tool = "Base.PipeWrench", band = 0.18 - 0.08 * d, speed = 0.45 + 0.3 * d, reps = 1 + math.floor(tier / 2), angle = true },
-            { kind = "whack", tool = hammer, n = 3 + tier, life = 1600 - 600 * d, allowMiss = 2 },
-        }
-    elseif job == "coat" then
-        return {
-            { kind = "scrub", tool = "Base.Paintbrush", n = 6, size = 22, per = 0.6, time = 14, col = { 0.55, 0.3, 0.12 } },
-            { kind = "scrub", tool = "Base.Paintbrush", n = 10, size = 26, per = 0.45, time = 16, col = { 0.35, 0.38, 0.42 } },
-            { kind = "whack", tool = "Base.Paintbrush", n = 4, life = 1500, allowMiss = 2 },
-        }
-    elseif job == "circuit" then
-        return {
-            { kind = "hold", tool = "Base.Screwdriver", band = 0.18, speed = 0.6, reps = 2 },
-            { kind = "match", tool = "Base.Screwdriver", n = 4 },
-            { kind = "hold", tool = "Base.Screwdriver", band = 0.2, speed = 0.55, reps = 3 },
-            { kind = "timing", tool = "Base.Screwdriver", band = 0.22, speed = 1.0, reps = 1 },
-        }
-    end
-    return {}
+-- ------------------------------------------------------------ build stages
+local function buildStages(g, job)
+    local f = M.JOBS[job]
+    if not f then H.log("no workshop for job %s", tostring(job)); return {} end
+    local ok, list = pcall(f, g)
+    if not ok then H.log("workshop %s failed to build: %s", tostring(job), tostring(list)); return {} end
+    return list
 end
-G.stagesFor = stagesFor
+-- tests / tools: the stages a job has at a tier (no player)
+function G.stagesFor(job, tier)
+    local stub = { tier = tier, cx = M.complexity(job, tier), assist = 0, jobData = {}, C = M.C }
+    return buildStages(stub, job)
+end
 
 -- ------------------------------------------------------------ panel
-function G:new(player, jobs, tier, title, onDone)
+function G:new(player, jobs, tier, title, onDone, opts)
+    M.loadPrefs()
     local core = getCore()
-    local w, h = 660, 480
-    local o = ISPanel:new((core:getScreenWidth() - w) / 2, (core:getScreenHeight() - h) / 2, w, h)
+    local sw, sh = core:getScreenWidth(), core:getScreenHeight()
+    local w, h = math.min(980, sw - 40), math.min(680, sh - 40)
+    local o = ISPanel:new((sw - w) / 2, (sh - h) / 2, w, h)
     setmetatable(o, self)
     self.__index = self
-    o.player, o.jobs, o.tier, o.title, o.onDone = player, jobs, tier, title, onDone
-    o.jobIdx, o.stageIdx, o.fails = 1, 1, 0
+    o.player, o.jobs, o.tier, o.title, o.onDone = player, jobs, clamp(tonumber(tier) or 1, 1, 5), title, onDone
+    o.opts = opts or {}
     o.moveWithMouse = true
     o.backgroundColor = { r = 0, g = 0, b = 0, a = 0 }
     o.borderColor = { r = 0, g = 0, b = 0, a = 0 }
+    o.hits, o.hitN = {}, 0
+    o.snd = {}
+    o.parts = {}
+    for i = 1, 48 do o.parts[i] = { life = 0 } end
+    o.ox, o.oy = 0, 0
+    o.C = M.C
+    o:layout()
+    o:restart()
     return o
 end
 
-function G:job() return self.jobs[self.jobIdx] end
-function G:startStage()
-    self.stages = self.stages or stagesFor(self:job(), self.tier)
+function G:layout()
+    local w, h = self.width, self.height
+    self.hdrH, self.stepY, self.stepH = 36, 36, 36
+    self.wsX, self.wsY = 12, 80
+    self.wsW = math.floor((w - 24) * 0.70)
+    self.wsH = h - 80 - 64
+    self.pnX = self.wsX + self.wsW + 8
+    self.pnY = self.wsY
+    self.pnW = w - self.pnX - 12
+    self.pnH = self.wsH
+    self.btY = h - 56
+end
+
+function G:restart()
+    self.jobIdx, self.results, self.screen, self.failKey = 1, {}, nil, nil
+    self.closed = false
+    if self.opts.practice then self.sid = nil
+    elseif self.opts.recipeId then self.sid = H.sessionBegin(self.player, self.opts.recipeId, self.opts.coat) end
+    self:beginJob()
+end
+
+function G:job() return self.jobs[math.min(self.jobIdx, #self.jobs)] end
+
+function G:beginJob()
+    local job = self:job()
+    self.cx = M.complexity(job, self.tier)
+    self.assist = M.assist(self.player, job, self.tier)
+    self.jobData = {}
+    self.stages = buildStages(self, job)
+    self.stageIdx = 1
+    H.log("minigame job %s: %d stages, complexity %.2f, skill assist %d", tostring(job), #self.stages, self.cx, math.floor(self.assist * 100))
+    if #self.stages == 0 then return self:nextJob() end
+    self:enterStage()
+end
+
+function G:enterStage()
     local st = self.stages[self.stageIdx]
-    if not st then return end
-    self.fails = 0
-    local k = K[st.kind]
-    if k and k.init then k.init(st, self) end
-    self.last = now()
-    H.log("minigame %s stage %d/%d (%s)", tostring(self:job()), self.stageIdx, #self.stages, st.kind)
+    self.st = st
+    st.q, st.majors, st.minors, st.notes, st.time = 100, 0, 0, {}, 0
+    st.W, st.H = self.wsW, self.wsH
+    self.lastMajor = -100000
+    self.msg = nil
+    self.held = false
+    if st.enter then st:enter(self) end
+    self.tut = nil
+    if H.mgOpt("MinigameTutorial", true) and st.demo and not M.prefs.tut[st.id] then self.tut = { t = 0 } end
+    H.log("minigame stage %s (%d/%d)", tostring(st.id), self.stageIdx, #self.stages)
 end
 
-function G:flash(text, col) self.msg = { text = text, col = col or C.text, at = now() } end
-
-function G:pass()
-    self:flash(T("IGUI_HCFC_StageDone"), C.good)
+-- a stage calls this when its work is done (extra = more quality lost, from what was measured)
+function G:stageDone(extra)
+    local st = self.st
+    if not st or self.screen then return end
+    st.q = clamp(math.floor(st.q - (extra or 0) + 0.5), 0, 100)
+    self.results[#self.results + 1] = { job = self:job(), id = st.id, q = st.q, majors = st.majors, minors = st.minors, notes = st.notes }
+    H.log("minigame stage %s done: quality %d (%d minor, %d major)", tostring(st.id), st.q, st.minors, st.majors)
+    if st.dispose then pcall(st.dispose, st, self) end
+    M.play("Stage")
     self.stageIdx = self.stageIdx + 1
-    if self.stageIdx > #self.stages then
-        self.jobIdx = self.jobIdx + 1
-        self.stageIdx = 1
-        self.stages = nil
-        if self.jobIdx > #self.jobs then return self:finish(true) end
+    if self.stageIdx > #self.stages then return self:nextJob() end
+    self:enterStage()
+end
+
+function G:nextJob()
+    self.jobIdx = self.jobIdx + 1
+    if self.jobIdx > #self.jobs then return self:passedAll() end
+    self:beginJob()
+end
+
+function G:quality()
+    if #self.results == 0 then return 100 end
+    local s = 0
+    for _, r in ipairs(self.results) do s = s + r.q end
+    return math.floor(s / #self.results + 0.5)
+end
+
+function G:passedAll()
+    self.screen = "passed"
+    self.st = nil
+    local q = self:quality()
+    H.log("minigames PASSED (%s, tier %d): quality %d %s%s", table.concat(self.jobs, "+"), self.tier, q, M.grade(q), self.opts.practice and " (practice)" or "")
+    if self.sid then H.sessionEnd(self.player, self.sid, true, q) end
+    M.play("Pass")
+end
+
+function G:failGame(key)
+    if self.screen then return end
+    local st = self.st
+    if st and st.dispose then pcall(st.dispose, st, self) end
+    self.screen, self.failKey, self.st = "failed", key, nil
+    H.log("minigames FAILED (%s, tier %d) at stage %s: %s", table.concat(self.jobs, "+"), self.tier, st and tostring(st.id) or "?", tostring(key))
+    if self.sid then H.sessionEnd(self.player, self.sid, false, 0) end
+    M.play("Fail")
+end
+
+function G:flash(text, col) self.msg = { text = text, col = col or M.C.text, at = now() } end
+
+function G:minor(key, penalty)
+    local st = self.st
+    if not st or self.screen then return end
+    penalty = penalty or 3
+    st.q = st.q - penalty
+    st.minors = st.minors + 1
+    self:note(key)
+    self:flash(T("IGUI_HCFC_UI_Minor", T("IGUI_HCFC_E_" .. key)), M.C.warn)
+    M.play("Minor")
+end
+
+function G:major(key)
+    local st = self.st
+    if not st or self.screen then return false end
+    local t = now()
+    if t - self.lastMajor < G.MAJOR_COOLDOWN then return false end
+    self.lastMajor = t
+    st.majors = st.majors + 1
+    st.q = st.q - G.MAJOR_COST
+    self:note(key)
+    self:flash(T("IGUI_HCFC_UI_Major", T("IGUI_HCFC_E_" .. key), tostring(st.majors), tostring(G.maxMajor())), M.C.bad)
+    M.play("Major")
+    if not M.prefs.calm then self.shake = 0.3 end
+    H.log("minigame major error %s (%d/%d) in %s", key, st.majors, G.maxMajor(), tostring(st.id))
+    if st.majors >= G.maxMajor() then self:failGame(key) end
+    return true
+end
+
+function G:note(key)
+    local st = self.st
+    if not st then return end
+    st.notes[key] = (st.notes[key] or 0) + 1
+end
+
+function G:hint(key) if self.st then self.st.hint = key end end
+function G:loop(name) M.keep(self.snd, name) end
+function G:sound(name) M.play(name) end
+
+-- ------------------------------------------------------------ particles (pooled)
+function G:spark(x, y, n, col, speed)
+    if M.prefs.calm then return end
+    col = col or M.C.heat
+    speed = speed or 90
+    for _ = 1, n or 4 do
+        for i = 1, #self.parts do
+            local p = self.parts[i]
+            if p.life <= 0 then
+                local a = M.rnd(0, math.pi * 2)
+                local v = M.rnd(0.3, 1) * speed
+                p.x, p.y, p.vx, p.vy, p.life, p.col = x, y, math.cos(a) * v, math.sin(a) * v - speed * 0.4, M.rnd(0.25, 0.6), col
+                break
+            end
+        end
     end
-    self:startStage()
+end
+function G:updateParts(dt)
+    for i = 1, #self.parts do
+        local p = self.parts[i]
+        if p.life > 0 then
+            p.life = p.life - dt
+            p.x, p.y = p.x + p.vx * dt, p.y + p.vy * dt
+            p.vy = p.vy + 260 * dt
+        end
+    end
+end
+function G:drawParts()
+    for i = 1, #self.parts do
+        local p = self.parts[i]
+        if p.life > 0 then self:R(p.x - 1, p.y - 1, 3, 3, p.col, clamp(p.life * 3, 0, 1)) end
+    end
 end
 
-function G:fail()
-    self.fails = self.fails + 1
-    self:flash(T("IGUI_HCFC_Miss", tostring(self.fails), tostring(G.MAX_FAILS)), C.bad)
-    pcall(function() getSoundManager():playUISound("UIActivateButton") end)
-    if self.fails >= G.MAX_FAILS then self:finish(false) end
+-- ------------------------------------------------------------ drawing helpers (offset by self.ox / self.oy)
+function G:R(x, y, w, h, c, a) self:drawRect(self.ox + x, self.oy + y, w, h, a or 1, c[1], c[2], c[3]) end
+function G:Bd(x, y, w, h, c, a) self:drawRectBorder(self.ox + x, self.oy + y, w, h, a or 1, c[1], c[2], c[3]) end
+function G:Tx(s, x, y, c, font, a) self:drawText(tostring(s), self.ox + x, self.oy + y, c[1], c[2], c[3], a or 1, font or UIFont.Small) end
+function G:TxC(s, x, y, c, font, a) self:drawTextCentre(tostring(s), self.ox + x, self.oy + y, c[1], c[2], c[3], a or 1, font or UIFont.Small) end
+function G:TxR(s, x, y, c, font, a) self:drawTextRight(tostring(s), self.ox + x, self.oy + y, c[1], c[2], c[3], a or 1, font or UIFont.Small) end
+function G:Img(name, x, y, w, h, c, a)
+    local tex = M.tex(name)
+    if tex then
+        c = c or M.C.white
+        self:drawTextureScaled(tex, self.ox + x, self.oy + y, w, h, a or 1, c[1], c[2], c[3])
+    else
+        self:R(x, y, w, h, c or M.C.steel, (a or 1) * 0.8)
+    end
+end
+function G:Disc(cx, cy, r, c, a) self:Img("disc", cx - r, cy - r, r * 2, r * 2, c, a) end
+function G:Ring(cx, cy, r, c, a) self:Img("ring", cx - r, cy - r, r * 2, r * 2, c, a) end
+function G:Line(x1, y1, x2, y2, th, c, a)
+    local dx, dy = x2 - x1, y2 - y1
+    local len = math.sqrt(dx * dx + dy * dy)
+    local n = clamp(math.ceil(len / math.max(1, th * 0.7)), 1, 140)
+    local h = th / 2
+    for i = 0, n do
+        local f = i / n
+        self:drawRect(self.ox + x1 + dx * f - h, self.oy + y1 + dy * f - h, th, th, a or 1, c[1], c[2], c[3])
+    end
+end
+function G:addHit(id, x, y, w, h)
+    local n = self.hitN + 1
+    self.hitN = n
+    local e = self.hits[n]
+    if not e then e = {}; self.hits[n] = e end
+    e.id, e.x, e.y, e.w, e.h = id, self.ox + x, self.oy + y, w, h
+end
+-- a button; stage buttons are given ids "s:<name>" and come back to stage:button(g, name)
+function G:button(id, x, y, w, h, label, enabled, style)
+    local C = M.C
+    local mx, my = self:getMouseX() - self.ox, self:getMouseY() - self.oy
+    local hover = enabled ~= false and mx >= x and mx <= x + w and my >= y and my <= y + h
+    local base = style == "danger" and C.bad or (style == "primary" and C.primary or C.steel)
+    if enabled == false then
+        self:R(x, y, w, h, C.surface, 0.6)
+        self:Bd(x, y, w, h, C.steel, 0.5)
+        self:TxC(label, x + w / 2, y + h / 2 - 7, C.dim, UIFont.Small, 0.6)
+        return
+    end
+    self:R(x, y, w, h, base, hover and 0.55 or 0.32)
+    self:Bd(x, y, w, h, hover and C.hi or base, 1)
+    self:TxC(label, x + w / 2, y + h / 2 - 7, C.text, UIFont.Small)
+    self:addHit(id, x, y, w, h)
+end
+-- horizontal gauge with a target band; -> height used
+function G:gauge(x, y, w, label, v, max, lo, hi, valueText, col)
+    local C = M.C
+    self:Tx(label, x, y, C.dim)
+    if valueText then self:TxR(valueText, x + w, y, C.text) end
+    local by = y + 16
+    self:R(x, by, w, 10, C.bg, 1)
+    if lo and hi then self:R(x + w * clamp(lo / max, 0, 1), by, w * clamp((hi - lo) / max, 0, 1), 10, C.good, 0.35) end
+    local f = clamp(v / max, 0, 1)
+    local c = col
+    if not c then
+        if lo and hi then c = (v < lo) and C.primary or ((v > hi) and C.bad or C.good) else c = C.primary end
+    end
+    self:R(x, by + 2, w * f, 6, c, 1)
+    self:Bd(x, by, w, 10, C.steel, 1)
+    return 32
+end
+-- round dial (0..max over 270 degrees) with band and needle; -> height used
+function G:dial(cx, cy, r, v, max, lo, hi, label, valueText)
+    local C = M.C
+    self:Img("dial", cx - r, cy - r, r * 2, r * 2)
+    if lo and hi then
+        local steps = 10
+        for i = 0, steps do
+            local f = (lo + (hi - lo) * i / steps) / max
+            local a = math.rad(135 + 270 * clamp(f, 0, 1))
+            self:Disc(cx + math.cos(a) * (r - 6), cy + math.sin(a) * (r - 6), 3, C.good, 0.9)
+        end
+    end
+    local a = math.rad(135 + 270 * clamp(v / max, 0, 1.05))
+    self:Line(cx, cy, cx + math.cos(a) * (r - 12), cy + math.sin(a) * (r - 12), 3, C.heat, 1)
+    self:Disc(cx, cy, 5, C.steel, 1)
+    if label then self:TxC(label, cx, cy + r * 0.35, C.dim) end
+    if valueText then self:TxC(valueText, cx, cy + r * 0.35 + 14, C.text, UIFont.Medium) end
+    return r * 2 + 8
+end
+function G:readout(x, y, w, label, valueText, col)
+    self:Tx(label, x, y, M.C.dim)
+    self:TxR(valueText, x + w, y, col or M.C.text)
+    return 18
+end
+-- wrapped text; -> height used
+function G:wrap(s, x, y, w, c, font)
+    font = font or UIFont.Small
+    local lh = 16
+    local line, yy = "", y
+    for word in tostring(s):gmatch("%S+") do
+        local try = line == "" and word or (line .. " " .. word)
+        if textW(font, try) > w and line ~= "" then
+            self:Tx(line, x, yy, c, font)
+            yy = yy + lh
+            line = word
+        else
+            line = try
+        end
+    end
+    if line ~= "" then self:Tx(line, x, yy, c, font); yy = yy + lh end
+    return yy - y
 end
 
-function G:finish(ok)
-    if self.closed then return end
-    self.closed = true
-    H.log("minigames %s (%s, tier %d)", ok and "PASSED" or "FAILED", table.concat(self.jobs, "+"), self.tier)
-    self:setVisible(false)
-    self:removeFromUIManager()
-    G.instance = nil
-    if self.onDone then pcall(self.onDone, ok) end
-end
-
-function G:area() return 20, 150, self.width - 40, self.height - 210 end
-
+-- ------------------------------------------------------------ frame
 function G:prerender()
+    local C = M.C
     self:drawRect(0, 0, self.width, self.height, 0.97, C.bg[1], C.bg[2], C.bg[3])
-    self:drawRectBorder(0, 0, self.width, self.height, 1, C.border[1], C.border[2], C.border[3])
-    self:drawRect(1, 1, self.width - 2, 40, 0.98, 0.018, 0.036, 0.10)
+    self:drawRectBorder(0, 0, self.width, self.height, 1, C.steel[1], C.steel[2], C.steel[3])
+    self:drawRect(1, 1, self.width - 2, self.hdrH - 1, 1, C.panel[1], C.panel[2], C.panel[3])
 end
+
+function G:wsMouse() return self:getMouseX() - self.wsX, self:getMouseY() - self.wsY end
 
 function G:render()
     if self.closed then return end
     local t = now()
     local dt = clamp((t - (self.last or t)) / 1000, 0, 0.1)
     self.last = t
-    local st = self.stages and self.stages[self.stageIdx]
-    if not st then return end
-    local k = K[st.kind]
-    if k and k.update then k.update(st, self, dt) end
-    if self.closed then return end
-    st = self.stages and self.stages[self.stageIdx]
-    if not st then return end
-    -- header: craft name, job, stage
-    self:drawText(tostring(self.title or ""), 12, 10, C.accent[1], C.accent[2], C.accent[3], 1, UIFont.Medium)
-    local jobLine = T("IGUI_HCFC_JobLine", T("IGUI_HCFC_Job_" .. self:job()), tostring(self.jobIdx), tostring(#self.jobs))
-    self:drawText(jobLine, 12, 48, C.text[1], C.text[2], C.text[3], 1, UIFont.Medium)
-    local stageName = T("IGUI_HCFC_Stage_" .. self:job() .. "_" .. self.stageIdx)
-    self:drawText(T("IGUI_HCFC_StageLine", tostring(self.stageIdx), tostring(#self.stages), stageName), 12, 74, C.text[1], C.text[2], C.text[3], 1, UIFont.Small)
-    -- the tool of this stage
-    local tex = itemTex(st.tool)
-    local tx = self.width - 230
-    if tex then self:drawTextureScaled(tex, tx, 48, 40, 40, 1, 1, 1, 1) end
-    self:drawText(T("IGUI_HCFC_Tool", itemName(st.tool)), tx + 46, 58, C.dim[1], C.dim[2], C.dim[3], 1, UIFont.Small)
-    -- how to play
-    self:drawText(T("IGUI_HCFC_Hint_" .. st.kind), 12, 96, C.warn[1], C.warn[2], C.warn[3], 1, UIFont.Small)
-    -- failures
-    local fx = 12
-    for i = 1, G.MAX_FAILS do
-        local col = i <= self.fails and C.bad or C.dim
-        self:drawRect(fx, 122, 14, 14, i <= self.fails and 1 or 0.35, col[1], col[2], col[3])
-        fx = fx + 18
+    self.hitN = 0
+    self.ox, self.oy = 0, 0
+    local st = self.st
+    local paused = self.screen ~= nil or self.tut ~= nil or self.showSettings
+    if st and not paused then
+        st.time = st.time + dt
+        local mx, my = self:wsMouse()
+        if st.update then st:update(self, dt, mx, my) end
     end
-    -- play area
-    local x, y, w, h = self:area()
-    self:drawRect(x, y, w, h, 0.9, C.panel[1], C.panel[2], C.panel[3])
-    self:drawRectBorder(x, y, w, h, 0.8, C.border[1], C.border[2], C.border[3])
-    if k and k.draw then k.draw(st, self, x + 8, y + 8, w - 16, h - 16) end
-    -- message
-    if self.msg and t - self.msg.at < 900 then
-        self:drawTextCentre(self.msg.text, self.width / 2, y - 22, self.msg.col[1], self.msg.col[2], self.msg.col[3], 1, UIFont.Medium)
+    if self.tut then self.tut.t = self.tut.t + dt end
+    self:updateParts(dt)
+    if self.shake then self.shake = self.shake - dt; if self.shake <= 0 then self.shake = nil end end
+    st = self.st
+    self:drawHeader()
+    self:drawStepper()
+    -- workspace
+    local C = M.C
+    self:drawRect(self.wsX, self.wsY, self.wsW, self.wsH, 1, C.panel[1], C.panel[2], C.panel[3])
+    if st and st.draw then
+        local sx = self.shake and math.sin(t / 18) * 4 * (self.shake / 0.3) or 0
+        self.ox, self.oy = self.wsX + sx, self.wsY
+        self:setStencilRect(self.wsX, self.wsY, self.wsW, self.wsH)
+        local ok, err = pcall(st.draw, st, self)
+        if not ok then H.logOnce("mgdraw:" .. tostring(st.id), "minigame draw error in %s: %s", tostring(st.id), tostring(err)) end
+        self:drawParts()
+        if self.tut then self:drawTutorial(st) end
+        self:clearStencilRect()
+        self.ox, self.oy = 0, 0
     end
-    -- cancel
-    local bw = 120
-    self.cancelRect = { x = self.width - bw - 16, y = self.height - 44, w = bw, h = 30 }
-    local b = self.cancelRect
-    self:drawRect(b.x, b.y, b.w, b.h, 0.85, 0.2, 0.05, 0.05)
-    self:drawRectBorder(b.x, b.y, b.w, b.h, 1, C.bad[1], C.bad[2], C.bad[3])
-    self:drawTextCentre(T("IGUI_HCFC_Cancel"), b.x + b.w / 2, b.y + 7, C.text[1], C.text[2], C.text[3], 1, UIFont.Small)
+    self:drawRectBorder(self.wsX, self.wsY, self.wsW, self.wsH, 1, C.steel[1], C.steel[2], C.steel[3])
+    self:drawPanel(st)
+    self:drawBottom(st)
+    if self.msg and t - self.msg.at < 1600 and not self.screen then
+        local c = self.msg.col
+        self:drawRect(self.wsX + 8, self.wsY + 8, self.wsW - 16, 22, 0.75, C.bg[1], C.bg[2], C.bg[3])
+        self:drawTextCentre(self.msg.text, self.wsX + self.wsW / 2, self.wsY + 11, c[1], c[2], c[3], 1, UIFont.Small)
+    end
+    if self.showSettings then self:drawSettings() end
+    if self.screen then self:drawScreen() end
 end
 
-local function inRect(r, x, y) return r and x >= r.x and x <= r.x + r.w and y >= r.y and y <= r.y + r.h end
+function G:drawHeader()
+    local C = M.C
+    self:Tx(tostring(self.title or ""), 12, 9, C.hi, UIFont.Medium)
+    local job = self:job()
+    local info = T("IGUI_HCFC_UI_Header", T("IGUI_HCFC_Job_" .. tostring(job)), H.ROMAN[self.tier] or tostring(self.tier), tostring(self.jobIdx), tostring(#self.jobs))
+    if self.opts.practice then info = info .. "  " .. T("IGUI_HCFC_UI_Practice") end
+    self:TxR(info, self.width - 250, 11, C.dim)
+    local bx = self.width - 240
+    self:button("replay", bx, 6, 110, 24, T("IGUI_HCFC_UI_Replay"), self.st ~= nil and self.st.demo ~= nil and not self.screen)
+    self:button("settings", bx + 116, 6, 110, 24, T("IGUI_HCFC_UI_Settings"), true)
+end
+
+function G:drawStepper()
+    local C = M.C
+    local y, x = self.stepY + 6, 12
+    local n = #self.stages
+    if n == 0 then return end
+    local w = math.floor((self.width - 24 - (n - 1) * 6) / n)
+    for i, s in ipairs(self.stages) do
+        local state = (self.screen == "passed" or i < self.stageIdx) and "done" or (i == self.stageIdx and "now" or "next")
+        local col = state == "done" and C.good or (state == "now" and C.hi or C.steel)
+        self:drawRect(x, y, w, 24, state == "now" and 0.35 or 0.18, col[1], col[2], col[3])
+        self:drawRectBorder(x, y, w, 24, 1, col[1], col[2], col[3])
+        local mark = state == "done" and "OK" or tostring(i)
+        local label = mark .. "  " .. T("IGUI_HCFC_S_" .. tostring(s.id))
+        self:drawText(label, x + 8, y + 5, C.text[1], C.text[2], C.text[3], state == "next" and 0.6 or 1, UIFont.Small)
+        x = x + w + 6
+    end
+end
+
+function G:drawPanel(st)
+    local C = M.C
+    local x, y, w = self.pnX, self.pnY, self.pnW
+    self:drawRect(x, y, w, self.pnH, 1, C.panel[1], C.panel[2], C.panel[3])
+    self:drawRectBorder(x, y, w, self.pnH, 1, C.steel[1], C.steel[2], C.steel[3])
+    local ix, iw = x + 10, w - 20
+    local yy = y + 8
+    self:Tx(T("IGUI_HCFC_UI_Instruments"), ix, yy, C.hi, UIFont.Small)
+    yy = yy + 22
+    if st and st.panel then
+        local ok, used = pcall(st.panel, st, self, ix, yy, iw)
+        if ok then yy = yy + (tonumber(used) or 0) else H.logOnce("mgpanel:" .. tostring(st.id), "panel error %s: %s", tostring(st.id), tostring(used)) end
+    end
+    -- common block at the bottom
+    local by = y + self.pnH - 112
+    self:R(ix, by - 6, iw, 1, C.steel, 1)
+    if st then
+        if H.mgOpt("MinigameQualityDisplay", true) then
+            -- a stage can show what it will cost so far (st:pending()) before it ends
+            local pend = 0
+            if st.pending then local okP, v = pcall(st.pending, st); pend = okP and tonumber(v) or 0 end
+            local q = clamp(math.floor(st.q - pend + 0.5), 0, 100)
+            self:gauge(ix, by, iw, T("IGUI_HCFC_I_Quality"), q, 100, nil, nil, T("IGUI_HCFC_UI_QualityValue", tostring(q), T("IGUI_HCFC_Grade_" .. M.grade(q))), q >= 75 and C.good or (q >= 60 and C.warn or C.bad))
+        else
+            self:readout(ix, by, iw, T("IGUI_HCFC_I_Quality"), T("IGUI_HCFC_UI_Hidden"))
+        end
+        local py = by + 36
+        self:Tx(T("IGUI_HCFC_I_Major"), ix, py, C.dim)
+        local px = ix + iw
+        for i = G.maxMajor(), 1, -1 do
+            px = px - 16
+            local on = i <= st.majors
+            self:drawRect(px, py + 1, 12, 12, on and 1 or 0.3, (on and C.bad or C.steel)[1], (on and C.bad or C.steel)[2], (on and C.bad or C.steel)[3])
+            if on then self:drawText("X", px + 2, py, C.bg[1], C.bg[2], C.bg[3], 1, UIFont.Small) end
+        end
+        self:readout(ix, py + 20, iw, T("IGUI_HCFC_I_Minor"), tostring(st.minors), st.minors > 0 and C.warn or C.text)
+        self:readout(ix, py + 38, iw, T("IGUI_HCFC_I_Assist"), T("IGUI_HCFC_UI_Percent", tostring(math.floor(self.assist * 100 + 0.5))))
+        self:readout(ix, py + 56, iw, T("IGUI_HCFC_I_Time"), string.format("%d:%02d", math.floor(st.time / 60), math.floor(st.time % 60)))
+    end
+end
+
+function G:drawBottom(st)
+    local C = M.C
+    local y = self.btY
+    self:drawRect(12, y, self.width - 24, 44, 1, C.surface[1], C.surface[2], C.surface[3])
+    self:drawRectBorder(12, y, self.width - 24, 44, 1, C.steel[1], C.steel[2], C.steel[3])
+    local tx = 20
+    if st then
+        local tex = toolTex(st.tool)
+        if tex then self:drawTextureScaled(tex, tx, y + 6, 32, 32, 1, 1, 1, 1); tx = tx + 38 end
+        if st.toolKey then
+            self:drawText(T("IGUI_HCFC_Tool_" .. st.toolKey), tx, y + 4, C.dim[1], C.dim[2], C.dim[3], 1, UIFont.Small)
+        end
+        local hint = T("IGUI_HCFC_H_" .. tostring(st.hint or st.id))
+        self:drawText(hint, tx, y + 22, C.text[1], C.text[2], C.text[3], 1, UIFont.Small)
+    end
+    if not self.screen then self:button("cancel", self.width - 24 - 120, y + 8, 112, 28, T("IGUI_HCFC_Cancel"), true, "danger") end
+end
+
+-- ------------------------------------------------------------ tutorial (ghost cursor)
+function G:drawTutorial(st)
+    local C = M.C
+    local W, Hh = self.wsW, self.wsH
+    self:R(0, 0, W, Hh, C.bg, 0.55)
+    local demo = st.demo
+    local period = demo[#demo][1] + 0.8
+    local tt = self.tut.t % period
+    local x, y, down = demo[1][2], demo[1][3], demo[1][4]
+    for i = 1, #demo - 1 do
+        local a, b = demo[i], demo[i + 1]
+        if tt >= a[1] and tt <= b[1] then
+            local f = (tt - a[1]) / math.max(0.001, b[1] - a[1])
+            x, y, down = M.lerp(a[2], b[2], f), M.lerp(a[3], b[3], f), a[4]
+            break
+        elseif tt > b[1] then
+            x, y, down = b[2], b[3], b[4]
+        end
+    end
+    local px, py = x * W, y * Hh
+    if down then self:Ring(px, py, 14 + math.sin(self.tut.t * 8) * 3, C.hi, 0.9) end
+    self:Img("cursor", px - 3, py - 2, 28, 28, C.white, 1)
+    local bw = math.min(W - 40, 460)
+    local bx = (W - bw) / 2
+    self:R(bx, 16, bw, 96, C.panel, 0.95)
+    self:Bd(bx, 16, bw, 96, C.hi, 1)
+    self:TxC(T("IGUI_HCFC_UI_TutTitle", T("IGUI_HCFC_S_" .. tostring(st.id))), W / 2, 22, C.hi, UIFont.Medium)
+    self:wrap(T("IGUI_HCFC_T_" .. tostring(st.id)), bx + 12, 46, bw - 24, C.text)
+    self:TxC(T("IGUI_HCFC_UI_TutStart"), W / 2, 92, C.warn)
+end
+function G:endTutorial()
+    local st = self.st
+    if st then M.prefs.tut[st.id] = true; M.savePrefs() end
+    self.tut = nil
+    self.last = now()
+end
+
+-- ------------------------------------------------------------ settings (accessibility)
+function G:drawSettings()
+    local C = M.C
+    local x, y, w, h = self.pnX, self.pnY, self.pnW, 232
+    self:drawRect(x, y, w, h, 0.98, C.surface[1], C.surface[2], C.surface[3])
+    self:drawRectBorder(x, y, w, h, 1, C.hi[1], C.hi[2], C.hi[3])
+    local ix, iw = x + 10, w - 20
+    self:Tx(T("IGUI_HCFC_UI_Settings"), ix, y + 8, C.hi, UIFont.Medium)
+    local yy = y + 36
+    self:button("set_cb", ix, yy, iw, 26, T("IGUI_HCFC_UI_Colorblind", T(M.prefs.cb and "IGUI_HCFC_UI_On" or "IGUI_HCFC_UI_Off")), true)
+    yy = yy + 32
+    self:button("set_calm", ix, yy, iw, 26, T("IGUI_HCFC_UI_Calm", T(M.prefs.calm and "IGUI_HCFC_UI_On" or "IGUI_HCFC_UI_Off")), true)
+    yy = yy + 32
+    local soundOn = H.mgOpt("MinigameSound", true)
+    self:Tx(soundOn and T("IGUI_HCFC_UI_Volume", tostring(M.prefs.vol)) or T("IGUI_HCFC_UI_SoundOff"), ix, yy + 5, C.text)
+    self:button("vol_dn", ix + iw - 62, yy, 28, 26, "-", soundOn)
+    self:button("vol_up", ix + iw - 28, yy, 28, 26, "+", soundOn)
+    yy = yy + 32
+    self:button("set_tut", ix, yy, iw, 26, T("IGUI_HCFC_UI_ResetTut"), true)
+    yy = yy + 40
+    self:button("set_close", ix, yy, iw, 26, T("IGUI_HCFC_UI_Close"), true, "primary")
+end
+
+-- ------------------------------------------------------------ completion screen
+function G:drawScreen()
+    local C = M.C
+    local x, y = self.wsX + 40, self.wsY + 20
+    local w, h = self.width - 104, self.wsH - 40
+    self:drawRect(x, y, w, h, 0.97, C.panel[1], C.panel[2], C.panel[3])
+    local passed = self.screen == "passed"
+    local col = passed and C.good or C.bad
+    self:drawRectBorder(x, y, w, h, 1, col[1], col[2], col[3])
+    self.ox, self.oy = x, y
+    self:TxC(T(passed and (self.opts.practice and "IGUI_HCFC_UI_PracticeDone" or "IGUI_HCFC_UI_Passed") or "IGUI_HCFC_UI_Failed"), w / 2, 14, col, UIFont.Large)
+    local yy = 52
+    if passed then
+        local q = self:quality()
+        if H.mgOpt("MinigameQualityDisplay", true) then
+            self:TxC(T("IGUI_HCFC_UI_QualityLine", tostring(q), T("IGUI_HCFC_Grade_" .. M.grade(q))), w / 2, yy, C.text, UIFont.Medium)
+            yy = yy + 30
+        end
+        for _, r in ipairs(self.results) do
+            if yy > h - 110 then break end
+            local name = T("IGUI_HCFC_Job_" .. r.job) .. " - " .. T("IGUI_HCFC_S_" .. r.id)
+            self:Tx(name, 24, yy, C.text)
+            if H.mgOpt("MinigameQualityDisplay", true) then
+                self:TxR(T("IGUI_HCFC_UI_QualityValue", tostring(r.q), T("IGUI_HCFC_Grade_" .. M.grade(r.q))), w - 24, yy, r.q >= 75 and C.good or (r.q >= 60 and C.warn or C.bad))
+            end
+            yy = yy + 17
+            local shown = 0
+            for key, n in pairs(r.notes) do
+                if shown >= 2 then break end
+                self:Tx("- " .. T("IGUI_HCFC_E_" .. key) .. (n > 1 and (" x" .. n) or ""), 40, yy, C.dim)
+                yy = yy + 15
+                shown = shown + 1
+            end
+        end
+        self:wrap(T(self.opts.practice and "IGUI_HCFC_UI_PracticeNote" or "IGUI_HCFC_UI_CraftNext"), 24, h - 92, w - 48, C.warn)
+        self:button("continue", w / 2 - 90, h - 44, 180, 30, T(self.opts.practice and "IGUI_HCFC_UI_Close" or "IGUI_HCFC_UI_Continue"), true, "primary")
+    else
+        self:wrap(T("IGUI_HCFC_UI_FailReason", T("IGUI_HCFC_E_" .. tostring(self.failKey))), 24, yy, w - 48, C.text)
+        self:wrap(T("IGUI_HCFC_UI_NothingUsed"), 24, yy + 40, w - 48, C.dim)
+        self:button("retry", w / 2 - 190, h - 44, 180, 30, T("IGUI_HCFC_UI_Retry"), true, "primary")
+        self:button("close", w / 2 + 10, h - 44, 180, 30, T("IGUI_HCFC_UI_Close"), true)
+    end
+    self.ox, self.oy = 0, 0
+end
+
+-- ------------------------------------------------------------ input
+local function hitAt(self, x, y)
+    for i = self.hitN, 1, -1 do
+        local e = self.hits[i]
+        if x >= e.x and x <= e.x + e.w and y >= e.y and y <= e.y + e.h then return e.id end
+    end
+    return nil
+end
+
+function G:onButton(id)
+    M.play("Click")
+    if id == "cancel" then H.log("minigame cancelled by the player"); return self:finish(false) end
+    if id == "settings" then self.showSettings = not self.showSettings; return end
+    if id == "set_close" then self.showSettings = false; self.last = now(); return end
+    if id == "set_cb" then M.prefs.cb = not M.prefs.cb; M.savePrefs(); return end
+    if id == "set_calm" then M.prefs.calm = not M.prefs.calm; M.savePrefs(); return end
+    if id == "vol_dn" then M.prefs.vol = clamp(M.prefs.vol - 25, 0, 100); M.savePrefs(); return end
+    if id == "vol_up" then M.prefs.vol = clamp(M.prefs.vol + 25, 0, 100); M.savePrefs(); return end
+    if id == "set_tut" then M.prefs.tut = {}; M.savePrefs(); self:flash(T("IGUI_HCFC_UI_TutReset"), M.C.hi); return end
+    if id == "replay" then if self.st and self.st.demo then self.tut = { t = 0 } end; return end
+    if id == "continue" then return self:finish(true) end
+    if id == "retry" then return self:restart() end
+    if id == "close" then return self:finish(false) end
+    if id:sub(1, 2) == "s:" and self.st and self.st.button and not self.screen then
+        self.st:button(self, id:sub(3))
+    end
+end
 
 function G:onMouseDown(x, y)
-    if inRect(self.cancelRect, x, y) then H.log("minigame cancelled by the player"); self:finish(false); return true end
-    local st = self.stages and self.stages[self.stageIdx]
-    local k = st and K[st.kind]
-    local ax, ay, aw, ah = self:area()
-    if k and k.down and x >= ax and x <= ax + aw and y >= ay and y <= ay + ah then k.down(st, self, x, y); return true end
-    return ISPanel.onMouseDown(self, x, y)
+    if self.closed then return true end
+    local id = hitAt(self, x, y)
+    if id then self:onButton(id); return true end
+    if self.showSettings or self.screen then return true end
+    if self.tut then
+        if x >= self.wsX and x <= self.wsX + self.wsW and y >= self.wsY and y <= self.wsY + self.wsH then self:endTutorial() end
+        return true
+    end
+    if y < self.hdrH then return ISPanel.onMouseDown(self, x, y) end
+    local st = self.st
+    if st and x >= self.wsX and x <= self.wsX + self.wsW and y >= self.wsY and y <= self.wsY + self.wsH then
+        self.held = true
+        if st.down then st:down(self, x - self.wsX, y - self.wsY, 0) end
+    end
+    return true
+end
+function G:onRightMouseDown(x, y)
+    local st = self.st
+    if st and st.down and not self.screen and not self.tut and not self.showSettings
+        and x >= self.wsX and x <= self.wsX + self.wsW and y >= self.wsY and y <= self.wsY + self.wsH then
+        st:down(self, x - self.wsX, y - self.wsY, 1)
+    end
+    return true
+end
+local function release(self, x, y)
+    local was = self.held
+    self.held = false
+    local st = self.st
+    if was and st and st.up and not self.screen then st:up(self, x - self.wsX, y - self.wsY) end
 end
 function G:onMouseUp(x, y)
-    local st = self.stages and self.stages[self.stageIdx]
-    local k = st and K[st.kind]
-    if k and k.up then k.up(st, self, x, y) end
+    release(self, x, y)
     return ISPanel.onMouseUp(self, x, y)
 end
+-- the mouse let go outside the window: the stage still gets its release
 function G:onMouseUpOutside(x, y)
-    local st = self.stages and self.stages[self.stageIdx]
-    local k = st and K[st.kind]
-    if k and k.up then k.up(st, self, x, y) end
+    release(self, x, y)
+    if ISPanel.onMouseUpOutside then return ISPanel.onMouseUpOutside(self, x, y) end
 end
-function G:isKeyConsumed(key) return key == Keyboard.KEY_SPACE or key == Keyboard.KEY_ESCAPE end
+function G:onMouseWheel(del)
+    local st = self.st
+    if st and st.wheel and not self.screen and not self.tut then st:wheel(self, del) end
+    return true
+end
+function G:isKeyConsumed(key) return key == Keyboard.KEY_ESCAPE or key == Keyboard.KEY_R end
 function G:onKeyRelease(key)
-    if key == Keyboard.KEY_ESCAPE then self:finish(false); return end
-    if key == Keyboard.KEY_SPACE then
-        local st = self.stages and self.stages[self.stageIdx]
-        if st and st.kind == "timing" then K.timing.down(st, self) end
+    if key == Keyboard.KEY_ESCAPE then
+        if self.screen == "passed" then return self:finish(true) end
+        if self.showSettings then self.showSettings = false; return end
+        if self.tut then return self:endTutorial() end
+        return self:finish(false)
+    end
+    if key == Keyboard.KEY_R and self.st and self.st.key and not self.screen then self.st:key(self, "rotate") end
+end
+
+-- ------------------------------------------------------------ open / close
+function G:finish(ok)
+    if self.closed then return end
+    self.closed = true
+    local passed = ok == true and self.screen == "passed"
+    if self.st and self.st.dispose then pcall(self.st.dispose, self.st, self) end
+    if not passed and self.sid and self.screen == nil then H.sessionEnd(self.player, self.sid, false, 0) end
+    H.log("minigame window closed (%s)", passed and "passed" or "not passed")
+    self:setVisible(false)
+    self:removeFromUIManager()
+    G.instance = nil
+    if self.onDone then
+        local okCall, err = pcall(self.onDone, passed, self.sid, self:quality())
+        if not okCall then H.log("minigame onDone error: %s", tostring(err)) end
     end
 end
 
-function G.play(player, jobs, tier, title, onDone)
+function G.play(player, jobs, tier, title, onDone, opts)
     if G.instance then G.instance:finish(false) end
-    local g = G:new(player, jobs, tier, title, onDone)
+    local g = G:new(player, jobs, tier, title, onDone, opts)
     g:initialise()
     g:addToUIManager()
     g:setWantKeyEvents(true)
     g:bringToTop()
     G.instance = g
-    g:startStage()
-    H.log("minigames start: %s (tier %d)", table.concat(jobs, "+"), tier)
+    H.log("minigames start: %s (tier %d)%s", table.concat(jobs, "+"), g.tier, (opts and opts.practice) and " practice" or "")
     return g
 end
 
-G.K = K
 return G
