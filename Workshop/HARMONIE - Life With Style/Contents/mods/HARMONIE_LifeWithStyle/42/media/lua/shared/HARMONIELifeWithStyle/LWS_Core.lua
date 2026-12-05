@@ -78,6 +78,7 @@ function LWS.addPieces(list, source)
         if type(c) == "table" and c.id and LWS.SLOT[c.slot] and not LWS.PIECE[c.id] and LWS.SLOT[c.slot].body ~= false then
             LWS.CATALOG[#LWS.CATALOG + 1] = c
             LWS.PIECE[c.id] = c
+            c.from = c.from or source   -- 1.5.0: the Index tab's source column
             if c.src then LWS.PIECE_BY_SRC[c.src] = c.id end
             added = added + 1
         else

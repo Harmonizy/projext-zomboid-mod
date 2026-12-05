@@ -1991,10 +1991,11 @@
   trade take `LWS.isOurPiece` / catalog ids only, foreign entries are pruned
   at load (catalog check only -- never empty a wardrobe on a failed script
   lookup), and another mod's item worn in an `lws:` slot is taken off.
-- The dress-up page is a paper doll (0.4.0): `doll.png` (256x512, drawn by
-  `gen_lws_art.py`) and `LWSWindow.DOLL` (each slot's spot on it, in those
-  pixels) go together -- redraw one, check the other. `H.LEFT` / `H.RIGHT`
-  stay sorted by the spot's height so the dotted lines do not cross.
+- The dress-up page was a paper doll (0.4.0 - 1.4.0); since 1.5.0 (owner:
+  "the figure is useless -- take it out, use the space") it is a GRID of the
+  20 slot boxes (`Win:drawSlots`, `H.slotOrder()` = `H.LEFT` then `H.RIGHT`,
+  head to toe), each cell = box + slot name + worn piece name; the whole cell
+  takes clicks and drops. doll.png, `H.DOLL` and `Win:drawDoll` are gone.
   Press + move 5 px = drag (`Win:drop`), no move = click (`Win:click`).
 - Pets (0.5.0, `server/.../LWS_Pets.lua`): a piece of the "pet" slot
   (`body = false`: no body location, no item) brings out one animal of our
@@ -2306,6 +2307,33 @@
   LWS_WorldGuard itself. LWSF_Check = LWST_Check for the Frockin mods
   (tag [HARMONIE_LWSF][Check], IGUI_LWSF_*). Staging "Workshop/HARMONIE -
   LWS Frockin" (no id= yet). The extracted Frockin mods are NOT in the repo.
+- LWS 1.5.0 (owner 2026-12-05): admin INDEX tab ("สารบัญ", tab id "index",
+  after "admin", only when LWS.isAdmin) -- `client/.../LWS_Index.lua`
+  (requires LWS_Window; LWS_Window exports its drawing helpers as `H.U`,
+  dispatches `idx:` buttons to Win:onIndexButton and rows with `idxKey` to
+  Win:onIndexRow). One row per catalog piece, pet and gacha item: id, name,
+  slot / category, colours, source (`c.from`, set by LWS.addPieces from its
+  source argument; "HARMONIE_" cut; base = LifeWithStyle, horses HorseMod)
+  and a CHECK (H.indexBuild, again only on "Check again"): item scripts of
+  carrier / _Over / _Pair / _Pair_Over, c.src / c.src2 items (source mod
+  on), icon, ClothingItem asset when the script has getClothingItemAsset
+  (ignored if NO piece has one -- the game cannot say), horses need Horse
+  Mod; each PROBLEM logged with why. Filters kind / check / source / slot
+  (a stepper) + search; click ticks, Shift+click a range. Print = TSV to
+  the console (LWS.log "Index") and Zomboid/Lua/HARMONIE_LWS_Index.txt,
+  last column the Discord inbox target (piece Id#n / pet / gacha). Copy ids
+  (Clipboard.setClipboard when it exists). Give = AdminGrant { owner,
+  pieces = {{p, tex}} } in batches of 200 (server S.GRANT_MAX; the old
+  { piece } still works, message IGUI_LWS_Msg_GotMany for several) +
+  AdminGachaGrant per gacha item, to the Give tab's owner or yourself.
+  Try on = AdminTry { pieces } (one per slot): server o.try[slot] = { p,
+  tex, untilMs } for S.TRY_MS 10 real min, worn by ensure IN PLACE of that
+  slot's own piece, never in o.items; ends on time, AdminTryClear, death,
+  or the player no longer admin (all logged); State carries try (seconds
+  left). Colour chip = the colour for Try / Give / Print (a piece with fewer
+  colours uses its first). Mock tests: scratchpad test/idx.py (window +
+  index render, clicks, print, give batches), test/srv.py (AdminTry /
+  Clear / time up / not admin / grant many).
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle
