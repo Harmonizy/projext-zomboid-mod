@@ -147,6 +147,7 @@ TWAMinigame.GAME_FOR = {
     -- Gem-cutting (round 15)
     SmashStone             = { "TWAStrikeGame", "crack" },   -- round 16
     GemSelection           = { "TWAInspectGame", "select" },
+    FuseGemstone           = { "TWAPourGame" },               -- 1.8.8: fuse the gems in a mould
     GemAnalysis            = { "TWAPurifyGame", "find" },     -- round 22: find 12 flaws, no treatment
     GemCutPlanning         = { "TWAInspectGame", "plan" },
     GemSawing              = { "TWAStrokeGame", "gemsaw" },

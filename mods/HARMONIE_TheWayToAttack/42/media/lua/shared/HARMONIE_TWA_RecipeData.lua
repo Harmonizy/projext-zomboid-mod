@@ -323,7 +323,16 @@ TWARecipeData.List = {
     -- 1.8.8 (owner 2026-12-05: "gems must come from smashing a Gemstone"):
     -- the base is the Gemstone (zombie drop) and the recipe is named
     -- "Smash Gemstone"; the result picture stays the rough stone
-    { id = "Make_Gemstone", result = "HARMONIE_TheWayToAttack.TWA_Gemstone", nameKey = "IGUI_TWA_Recipe_SmashGemstone", base = "HARMONIE_TheWayToAttack.TWA_Gemstone", category = "Gem", roll = "GemRoll", procedures = { "SmashStone", "GemSelection" } },
+    -- 1.8.8: its picture is a hammer (stats.icon) so it is not mistaken for
+    -- Make_GemstoneFuse (owner: "the smash recipe shows a gemstone -- people
+    -- will mix it up with making one")
+    { id = "Make_Gemstone", result = "HARMONIE_TheWayToAttack.TWA_Gemstone", nameKey = "IGUI_TWA_Recipe_SmashGemstone", stats = { icon = "HammerNew", tier = 2, dps = 0 }, base = "HARMONIE_TheWayToAttack.TWA_Gemstone", category = "Gem", roll = "GemRoll", procedures = { "SmashStone", "GemSelection" } },
+    -- 1.8.8 (owner 2026-12-05: "a Gemstone can be made from the gems you get
+    -- by taking jewellery apart -- 3, sandbox"): the vanilla gems (B42
+    -- Scrap Jewellery gives them; nothing else uses them). Any one is the
+    -- base (taken at Start), FuseGemstone takes GemstoneGemCost - 1 more of
+    -- any kind (all count the same). `material`: no grade, like a material.
+    { id = "Make_GemstoneFuse", result = "HARMONIE_TheWayToAttack.TWA_Gemstone", nameKey = "IGUI_TWA_Recipe_MakeGemstone", base = "Base.Diamond", baseAlt = { "Base.Ruby", "Base.Emerald", "Base.Sapphire", "Base.Amethyst" }, category = "Gem", material = true, procedures = { "GemSelection", "FuseGemstone" } },
     -- Round 19: gem refining, one state at a time. The base is ANY gem of
     -- this mod in the recipe's starting state (gemFrom, read off the gem's
     -- TWA_GemState -- "สถานะ" in the tooltip); Finish gives back THE SAME

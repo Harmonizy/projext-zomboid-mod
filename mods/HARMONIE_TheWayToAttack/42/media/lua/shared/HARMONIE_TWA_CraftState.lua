@@ -115,7 +115,8 @@ function S.baseTypes(recipe)
 end
 
 function S.isMaterialRecipe(recipe)
-    return recipe ~= nil and recipe.category == "Material"
+    -- 1.8.8: `material = true` (Make_GemstoneFuse) behaves as one too: no grade
+    return recipe ~= nil and (recipe.category == "Material" or recipe.material == true)
 end
 
 -- A {procId = word} map crosses the network as one plain string --

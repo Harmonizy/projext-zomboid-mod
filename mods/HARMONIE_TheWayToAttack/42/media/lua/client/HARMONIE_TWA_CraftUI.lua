@@ -2498,7 +2498,9 @@ local function recipeMaking(fullType)
     if not makerOf then
         makerOf = {}
         for _, r in ipairs(TWARecipeData and TWARecipeData.List or {}) do
-            if r.result and not r.keepType and not makerOf[r.result] then makerOf[r.result] = r end
+            -- 1.8.8: a rolling recipe (Smash Gemstone) does not really make
+            -- its result -- its base card points at the recipe that does
+            if r.result and not r.keepType and not r.roll and not makerOf[r.result] then makerOf[r.result] = r end
         end
     end
     return makerOf[fullType]

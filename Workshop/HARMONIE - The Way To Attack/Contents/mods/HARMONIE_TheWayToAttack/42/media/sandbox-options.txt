@@ -436,6 +436,16 @@ option HARMONIE_TheWayToAttack.GemBreakBad
     translation = HARMONIE_TWA_GemBreakBad,
 }
 
+option HARMONIE_TheWayToAttack.GemstoneGemCost
+{
+    type = integer,
+    min = 1,
+    max = 20,
+    default = 3,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemstoneGemCost,
+}
+
 option HARMONIE_TheWayToAttack.ZombieDropLump
 {
     type = double,

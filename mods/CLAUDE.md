@@ -925,6 +925,16 @@
   * Guided craft page off by default, no mode button (owner: "open it only
     from the settings, use the advanced mode") -- see the Guided note above;
     IGUI_TWA_G_Mode* texts removed.
+  * Make Gemstone (owner: "from the gems you get taking jewellery apart; 3,
+    sandbox; every kind the same"): Make_GemstoneFuse, base any vanilla gem
+    (Base.Diamond + baseAlt Ruby / Emerald / Sapphire / Amethyst -- B42's
+    Scrap Jewellery gives them, nothing else uses them), steps GemSelection
+    + new FuseGemstone (TWAPourGame), `material = true` (S.isMaterialRecipe:
+    no grade). FuseGemstone's consume slot FUSE_GEMS reads qty LIVE through
+    a metatable = sandbox GemstoneGemCost (3, 1..20) - 1; CheckEligibility /
+    DescribeAll skip a slot asking 0. Smash Gemstone's picture is a hammer
+    (stats.icon "HammerNew", tier 2). recipeMaking skips roll recipes, so a
+    Gemstone base card's "Craft" button opens Make Gemstone.
   Mock test: scratchpad test_twa188.py (also covers CFC 2.1.1 matType).
   test_gem181 / test_regrade170 / 172 / 173 fail on main too (older tests).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,

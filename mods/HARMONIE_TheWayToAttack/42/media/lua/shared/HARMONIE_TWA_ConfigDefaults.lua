@@ -50,6 +50,7 @@ TWAConfig.DEFAULTS = {
     GemShare_Zircon = 6.4,
     GemShare_Jade = 6.4,
     GemBreakBad = 50,
+    GemstoneGemCost = 3,
     ZombieDropLump = 5.0,
     ZombieDropGemstone = 2.5,
     OreCostElunium = 20,

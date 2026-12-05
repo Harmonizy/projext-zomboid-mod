@@ -131,6 +131,10 @@ OPTS = [
  ("GemBreakBad", I, 50, 0, 100, "HARMONIE_TWA_Quality", "Gem refining: break chance at Bad (percent)", "ขัดเกลาอัญมณี: โอกาสแตกเมื่อคุณภาพรวม แย่ (เปอร์เซ็นต์)",
   "Finishing a gem-refining recipe (Refined to Pure) at an overall Bad breaks the gem this often; it is lost.",
   "เมื่อกดเสร็จสิ้นสูตรขัดเกลาอัญมณี (ขัดเกลาถึงบริสุทธิ์) ที่คุณภาพรวม แย่ อัญมณีจะแตกและหายไปตามโอกาสนี้"),
+ # 1.8.8 (owner 2026-12-05): the vanilla gems one Gemstone takes
+ ("GemstoneGemCost", I, 3, 1, 20, "HARMONIE_TWA_Quality", "Make Gemstone: vanilla gems needed", "สร้างหินมณี: จำนวนอัญมณี vanilla ที่ใช้",
+  "How many vanilla gems (diamond, ruby, emerald, sapphire, amethyst -- from taking jewellery apart; any mix) the Make Gemstone recipe takes for one Gemstone: one as its starting item, the rest in its Fuse Gemstone step.",
+  "จำนวนอัญมณี vanilla (ไดมอนด์ รูบี้ เอเมอรัลด์ แซฟไฟร์ อเมทิสต์ ได้จากการแกะเครื่องประดับ ผสมกันได้) ที่สูตรสร้างหินมณีใช้ต่อหินมณี 1 ก้อน: 1 ชิ้นเป็นวัตถุดิบตั้งต้น ที่เหลือใช้ในขั้นหลอมรวมหินมณี"),
  # ---- 1.2.1 (owner 2026-11-20): rare zombie drops, the ore cost
  ("ZombieDropLump", D, 5.0, 0, 100, "HARMONIE_TheWayToAttack", "Zombie drop: Material Lump (percent per zombie)", "ซอมบี้ดรอป: ก้อนวัตถุดิบ (เปอร์เซ็นต์ต่อตัว)",
   "The chance that a killed zombie carries one Material Lump. Default 5 (owner 2026-11-20).",

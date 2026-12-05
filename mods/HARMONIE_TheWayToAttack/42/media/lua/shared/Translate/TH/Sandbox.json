@@ -97,6 +97,8 @@
     "Sandbox_HARMONIE_TWA_GemShare_Jade_tooltip": "ส่วนแบ่งของ หยก ในโอกาสได้อัญมณี (วิธีคิดดูที่ส่วนแบ่งของไดมอนด์ด้านบน) ค่าเริ่มต้น 6.4 ตั้ง 0 = ไม่ได้ หยก จากหินมณีเลย",
     "Sandbox_HARMONIE_TWA_GemBreakBad": "ขัดเกลาอัญมณี: โอกาสแตกเมื่อคุณภาพรวม แย่ (เปอร์เซ็นต์)",
     "Sandbox_HARMONIE_TWA_GemBreakBad_tooltip": "เมื่อกดเสร็จสิ้นสูตรขัดเกลาอัญมณี (ขัดเกลาถึงบริสุทธิ์) ที่คุณภาพรวม แย่ อัญมณีจะแตกและหายไปตามโอกาสนี้",
+    "Sandbox_HARMONIE_TWA_GemstoneGemCost": "สร้างหินมณี: จำนวนอัญมณี vanilla ที่ใช้",
+    "Sandbox_HARMONIE_TWA_GemstoneGemCost_tooltip": "จำนวนอัญมณี vanilla (ไดมอนด์ รูบี้ เอเมอรัลด์ แซฟไฟร์ อเมทิสต์ ได้จากการแกะเครื่องประดับ ผสมกันได้) ที่สูตรสร้างหินมณีใช้ต่อหินมณี 1 ก้อน: 1 ชิ้นเป็นวัตถุดิบตั้งต้น ที่เหลือใช้ในขั้นหลอมรวมหินมณี",
     "Sandbox_HARMONIE_TWA_ZombieDropLump": "ซอมบี้ดรอป: ก้อนวัตถุดิบ (เปอร์เซ็นต์ต่อตัว)",
     "Sandbox_HARMONIE_TWA_ZombieDropLump_tooltip": "โอกาสที่ซอมบี้ที่ตายมีก้อนวัตถุดิบ 1 ก้อน ค่าเริ่มต้น 5",
     "Sandbox_HARMONIE_TWA_ZombieDropGemstone": "ซอมบี้ดรอป: หินมณี (เปอร์เซ็นต์ต่อตัว)",

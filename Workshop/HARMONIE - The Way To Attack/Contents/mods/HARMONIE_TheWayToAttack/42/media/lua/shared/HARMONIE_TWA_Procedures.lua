@@ -432,6 +432,21 @@ SCRAP_METALS[#SCRAP_METALS + 1] = "Base.CopperScrap"
 -- Base.GoldScrap / Base.SilverScrap) x5 instead of jewelry.
 local GOLD_SILVER_SCRAP = { "Base.GoldScrap", "Base.SilverScrap" }
 
+-- 1.8.8: the vanilla gems (B42 Scrap Jewellery) for FuseGemstone. Its consume
+-- slot reads qty LIVE from the sandbox (GemstoneGemCost - 1: the recipe's
+-- base gem is the first one) through a metatable, so every reader of c.qty
+-- (checks, details, consume, admin grant) sees the server's setting.
+TWAProcedures.VANILLA_GEMS = { "Base.Diamond", "Base.Ruby", "Base.Emerald", "Base.Sapphire", "Base.Amethyst" }
+local FUSE_GEMS = setmetatable({ itemTypes = TWAProcedures.VANILLA_GEMS, nameKey = "IGUI_TWA_Material_VanillaGems" }, {
+    __index = function(_, k)
+        if k == "qty" then
+            local n = TWAConfig and TWAConfig.num and TWAConfig.num("GemstoneGemCost", 1) or 3
+            return math.max(0, math.floor(n) - 1)
+        end
+        return nil
+    end,
+})
+
 -- Every procedure's `time` (request 2026-09-28: "action time กรรมวิธีต่างๆ
 -- ขึ้นอยู่กับเลเวลสกิลที่ต้องใช้ สกิลเลเวล*10 + 10 กรณีที่ไม่มีคือ 10") is
 -- derived purely from its own `skill` requirement's level: time =
@@ -941,6 +956,12 @@ TWAProcedures.List = {
         category = "Gemcutting", nameKey = "IGUI_TWA_Proc_GemSelection", icon = "TWA_Gemstone",
         consumes = {}, time = 20, sound = "TWA_Craft",
     },
+    -- 1.8.8: fuse the vanilla gems into one Gemstone (Make_GemstoneFuse)
+    FuseGemstone = {
+        category = "Gemcutting", nameKey = "IGUI_TWA_Proc_FuseGemstone", icon = "TWA_Gemstone",
+        iconItems = { "Base.Diamond" },
+        consumes = { FUSE_GEMS }, time = 10, sound = "TWA_Craft",
+    },
     GemAnalysis = {
         category = "Gemcutting", nameKey = "IGUI_TWA_Proc_GemAnalysis", icon = "TWA_Diamond",
         consumes = {}, skill = "Glassmaking:1", time = 20, sound = "TWA_Craft",
@@ -1146,7 +1167,7 @@ TWAProcedures.Categories = {
     { key = "WearResist", nameKey = "IGUI_TWA_ProcCat_WearResist", ids = { 'CoatMud', 'CoatWax', 'FireTreat', 'SurfaceCoating' } },
     -- Round 15: gem-cutting, in working order.
     { key = "Gemcutting", nameKey = "IGUI_TWA_ProcCat_Gemcutting", ids = {
-        'SmashStone', 'GemSelection', 'GemAnalysis', 'GemCutPlanning', 'GemSawing', 'GemPreforming',
+        'SmashStone', 'GemSelection', 'FuseGemstone', 'GemAnalysis', 'GemCutPlanning', 'GemSawing', 'GemPreforming',
         'GemFaceting', 'GemPolishing', 'GemFineCutting', 'GemQualityControl',
     } },
 }
@@ -1236,7 +1257,7 @@ function TWAProcedures.CheckEligibility(proc, player, serverSide)
             if not met then
                 missing[#missing + 1] = { kind = "consume_options", options = c.options }
             end
-        else
+        elseif (tonumber(c.qty) or 1) > 0 then
             local types = altTypes(c)
             local have = haveFor(inv, c, types)
             if have < c.qty then
@@ -1284,7 +1305,7 @@ function TWAProcedures.DescribeAll(proc, player)
                 if countAny(inv, altTypes(opt)) >= opt.qty then met = true break end
             end
             reqs[#reqs + 1] = { kind = "consume_options", options = c.options, met = met }
-        else
+        elseif (tonumber(c.qty) or 1) > 0 then
             local types = altTypes(c)
             local have = haveFor(inv, c, types)
             reqs[#reqs + 1] = { kind = "consume", itemType = types[1], itemTypes = types, qty = c.qty, have = have, met = have >= c.qty, uses = c.uses or nil }
