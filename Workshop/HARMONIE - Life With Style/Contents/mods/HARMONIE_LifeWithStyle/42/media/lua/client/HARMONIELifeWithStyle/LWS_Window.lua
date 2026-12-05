@@ -363,8 +363,10 @@ function Win:tile(x, y, e, opts)
     end
     if opts.badge then
         local bw = tw(font, opts.badge) + 10
-        self:drawRect(x + w - bw - 4, y + 4, bw, lineH(font) + 2, 1, c.accent[1], c.accent[2], c.accent[3])
-        text(self, opts.badge, x + w - bw + 1, y + 5, { 1, 1, 1 }, 1, font)
+        -- top right; top left when the tile has a remove X there (1.5.2)
+        local bx = opts.remove and (x + 4) or (x + w - bw - 4)
+        self:drawRect(bx, y + 4, bw, lineH(font) + 2, 1, c.accent[1], c.accent[2], c.accent[3])
+        text(self, opts.badge, bx + 5, y + 5, { 1, 1, 1 }, 1, font)
     end
     if opts.label then
         local l = fit(opts.label, w - 10, font)
@@ -687,6 +689,12 @@ function H.slotOrder()
     return out
 end
 H.SLOT_B, H.SLOT_GAP, H.CELL_W, H.CELL_GAP = 44, 4, 196, 8
+-- 1.5.2 (owner 2026-12-05: "smaller item boxes in the dress tab, a wider
+-- right side, so more items show"): the slot card takes at most
+-- H.DRESS_SLOTS_SHARE of the width (was half) with name cells of
+-- H.DRESS_CELL_W, and the pieces are H.DRESS_TILE tiles (was 116 x 128)
+H.DRESS_SLOTS_SHARE, H.DRESS_CELL_W = 0.36, 150
+H.DRESS_TILE = { w = 88, h = 102, isz = 44, gap = 6 }
 
 -- the named grid's layout for w x h: box size, columns, rows, cell width
 -- (nil: no room for the names)
@@ -713,12 +721,12 @@ local function boxLayout(n, w, h)
 end
 
 -- how wide the dress tab's slot card wants to be for this height
-function H.slotCardWidth(h)
+function H.slotCardWidth(h, cellW)
     local n = #H.slotOrder()
     local inner = h - H.CARD_T - 12
     local rows = math.max(1, math.floor((inner + H.SLOT_GAP) / (H.SLOT_B + H.SLOT_GAP)))
     local cols = math.ceil(n / rows)
-    return cols * H.CELL_W + (cols - 1) * H.CELL_GAP + 20
+    return cols * (cellW or H.CELL_W) + (cols - 1) * H.CELL_GAP + 20
 end
 
 -- the slot grid in x, y, w, h; named = the slot's and the worn piece's
@@ -780,9 +788,12 @@ end
 function Win:wardrobe(x, y, w, h, size)
     local c = H.C
     local sf = H.small()
-    local all = C.piecesFor(nil)
-    local mine = C.piecesFor(self.slot)
-    local cx, cy, cw, ch = self:drawCard(x, y, w, h, T("IGUI_LWS_CollectionTitle", tostring(#all)))
+    -- 1.5.2: the same piece + colour is one tile with a count (C.groupedFor);
+    -- the counts on the title / buttons stay the number of pieces
+    local nAll, nMine = #C.piecesFor(nil), #C.piecesFor(self.slot)
+    local all = C.groupedFor(nil)
+    local mine = C.groupedFor(self.slot)
+    local cx, cy, cw, ch = self:drawCard(x, y, w, h, T("IGUI_LWS_CollectionTitle", tostring(nAll)))
     local bh = lineH(sf) + 8
     local bx, by = cx, cy
     local function btn(id, label, on, enabled)
@@ -791,8 +802,8 @@ function Win:wardrobe(x, y, w, h, size)
         self:button(id, label, bx, by, bw, bh, on, enabled)
         bx = bx + bw + 6
     end
-    btn("dress:all", T("IGUI_LWS_All") .. " (" .. #all .. ")", self.dressFilter ~= "slot", true)
-    btn("dress:slot", LWS.slotName(self.slot) .. " (" .. #mine .. ")", self.dressFilter == "slot", true)
+    btn("dress:all", T("IGUI_LWS_All") .. " (" .. nAll .. ")", self.dressFilter ~= "slot", true)
+    btn("dress:slot", LWS.slotName(self.slot) .. " (" .. nMine .. ")", self.dressFilter == "slot", true)
     bx = bx + 8
     local worn = C.wornIn(self.slot)
     local gy
@@ -831,15 +842,36 @@ function Win:wardrobe(x, y, w, h, size)
         end
         gy = by + bh + 6
     end
+    -- 1.5.2 (owner 2026-12-05: "the dressing room needs filters and a search;
+    -- some pieces come in several colours"): search by name / slot + kind
+    -- chips (all / several colours / worn)
+    local sw = math.min(260, math.floor(cw * 0.45))
+    local q = self:searchBox("dress", cx, gy, sw, bh)
+    local kind = self.dressKind or "all"
+    local chipW = cw - sw - 10
+    local chipY = self:chips("dk:", {
+        { id = "all", label = T("IGUI_LWS_All") },
+        { id = "colours", label = T("IGUI_LWS_ColColours") },
+        { id = "worn", label = T("IGUI_LWS_ColWorn") },
+    }, kind, cx + sw + 10, gy, chipW, bh)
+    gy = math.max(gy + bh, chipY) + 6
     -- the hint at the bottom
     local hint = wrap(T("IGUI_LWS_DollHint"), cw - 8, sf)
     if #hint > 2 then hint = wrap(T("IGUI_LWS_DollHintShort"), cw - 8, sf) end
     local hn = math.min(2, #hint)
     local bottom = cy + ch - hn * lineH(sf) - 4
     for i = 1, hn do text(self, fit(hint[i], cw - 8, sf), cx + 2, bottom + 4 + (i - 1) * lineH(sf), c.textDim, 1, sf) end
-    local list = self.dressFilter == "slot" and mine or all
+    local list = {}
+    for _, e in ipairs(self.dressFilter == "slot" and mine or all) do
+        local pc = LWS.PIECE[e.p]
+        local keep = pc and matches(q, LWS.pieceName(e.p), LWS.slotName(pc.slot))
+        if keep and kind == "colours" then keep = LWS.texCount(e.p) > 1 end
+        if keep and kind == "worn" then local w2 = C.wornIn(pc.slot); keep = w2 ~= nil and w2.uid == e.uid end
+        if keep then list[#list + 1] = e end
+    end
     if #list == 0 then
-        for i, l in ipairs(wrap(T(#all == 0 and "IGUI_LWS_CollectionEmpty" or "IGUI_LWS_NoPieces"), cw - 20, sf)) do
+        local why = #all == 0 and "IGUI_LWS_CollectionEmpty" or ((q ~= "" or kind ~= "all") and "IGUI_LWS_NoMatch" or "IGUI_LWS_NoPieces")
+        for i, l in ipairs(wrap(T(why), cw - 20, sf)) do
             text(self, l, cx + 4, gy + 6 + (i - 1) * lineH(sf), c.textDim, 1, sf)
         end
         return
@@ -848,16 +880,19 @@ function Win:wardrobe(x, y, w, h, size)
         local slot = LWS.PIECE[e.p].slot
         local w2 = C.wornIn(slot)
         local isWorn = w2 and w2.uid == e.uid
-        return { worn = isWorn, label = isWorn and T("IGUI_LWS_Wearing") or LWS.slotName(slot), labelCol = isWorn and c.accent or c.textDim,
-                 tip = T(isWorn and "IGUI_LWS_DragTipWorn" or "IGUI_LWS_DragTip") }
+        local nTex = LWS.texCount(e.p)
+        local tip = T(isWorn and "IGUI_LWS_DragTipWorn" or "IGUI_LWS_DragTip")
+        if nTex > 1 then tip = tip .. "\n" .. T("IGUI_LWS_ColourTip", tostring((tonumber(e.tex) or 0) + 1), tostring(nTex)) end
+        return { worn = isWorn, label = isWorn and T("IGUI_LWS_Wearing") or (nTex > 1 and T("IGUI_LWS_NColours", tostring(nTex)) or LWS.slotName(slot)),
+                 labelCol = isWorn and c.accent or c.textDim, badge = (e.n or 1) > 1 and ("x" .. e.n) or nil, tip = tip }
     end, size)
 end
 
 function Win:renderDress(x, y, w, h)
-    local sw = math.min(math.floor(w * 0.5), H.slotCardWidth(h))
+    local sw = math.min(math.floor(w * H.DRESS_SLOTS_SHARE), H.slotCardWidth(h, H.DRESS_CELL_W))
     local dx, dy, dw, dh = self:drawCard(x, y, sw, h, T("IGUI_LWS_Slots"))
     self:drawSlots(dx, dy, dw, dh, true)
-    self:wardrobe(x + sw + 8, y, w - sw - 8, h)
+    self:wardrobe(x + sw + 8, y, w - sw - 8, h, H.DRESS_TILE)
 end
 
 -- the compact window: the slot boxes on top, the pieces under them
@@ -976,9 +1011,10 @@ end
 function Win:renderCollection(x, y, w, h)
     local c = H.C
     local sf = H.small()
-    local mine = C.piecesFor(nil)
+    local nMine = #C.piecesFor(nil)
+    local mine = C.groupedFor(nil)   -- 1.5.2: one tile per piece + colour, with a count
     local whole = self.colCatalog == true
-    local title = whole and T("IGUI_LWS_CatalogAll", tostring(#LWS.CATALOG), tostring(#mine)) or T("IGUI_LWS_CollectionTitle", tostring(#mine))
+    local title = whole and T("IGUI_LWS_CatalogAll", tostring(#LWS.CATALOG), tostring(nMine)) or T("IGUI_LWS_CollectionTitle", tostring(nMine))
     local cx, cy, cw, ch = self:drawCard(x, y, w, h, title)
     local bh = lineH(sf) + 8
     -- the search box, and "mine / whole catalog"
@@ -1053,7 +1089,7 @@ function Win:renderCollection(x, y, w, h)
         end
         local isWorn = wornE(e)
         return { worn = isWorn, label = isWorn and T("IGUI_LWS_Wearing") or LWS.slotName(pslot), labelCol = isWorn and c.accent or c.textDim,
-                 tip = T("IGUI_LWS_ClickGoDress") }
+                 badge = (e.n or 1) > 1 and ("x" .. e.n) or nil, tip = T("IGUI_LWS_ClickGoDress") }
     end)
 end
 
@@ -1276,7 +1312,8 @@ function Win:renderTrade(x, y, w, h)
             if left > 0 then have[#have + 1] = { g = gi.id, n = left } end
         end
     else
-        for _, e in ipairs(C.state.items or {}) do if not offered[e.uid] then have[#have + 1] = e end end
+        -- 1.5.2: grouped; a click offers one of them (the tile's uid)
+        have = C.groupPieces(C.state.items, offered, nil, true)
     end
     if #have == 0 then
         text(self, T(gachaMode and "IGUI_LWSG_None" or "IGUI_LWS_TradeNoPieces"), hx + 4, hy + 6, c.textDim, 1, sf)
@@ -1288,7 +1325,8 @@ function Win:renderTrade(x, y, w, h)
             end
             local slot = LWS.PIECE[e.p] and LWS.PIECE[e.p].slot
             local worn = slot and C.wornIn(slot)
-            return { label = (worn and worn.uid == e.uid) and T("IGUI_LWS_Wearing") or LWS.slotName(slot), tip = T("IGUI_LWS_ClickOffer") }
+            return { label = (worn and worn.uid == e.uid) and T("IGUI_LWS_Wearing") or LWS.slotName(slot), tip = T("IGUI_LWS_ClickOffer"),
+                     badge = (e.n or 1) > 1 and ("x" .. e.n) or nil }
         end)
     end
     -- what they give
@@ -1387,8 +1425,11 @@ function Win:renderAdmin(x, y, w, h)
     else
         local wornBy = {}
         for slot, uid in pairs(view.worn or {}) do wornBy[uid] = true end
-        self:grid("ownerPieces", ax, ay, aw, ah, view.items, function(e)
-            return { worn = wornBy[e.uid], remove = true, label = "#" .. tostring(e.uid), tip = T("IGUI_LWS_ClickRevoke") }
+        -- 1.5.2: grouped like the wardrobe; the X takes back ONE (a not-worn one first)
+        if self.ownerGroupsOf ~= view then self.ownerGroupsOf, self.ownerGroups = view, C.groupPieces(view.items, nil, view.worn or {}, true) end
+        self:grid("ownerPieces", ax, ay, aw, ah, self.ownerGroups, function(e)
+            return { worn = wornBy[e.uid], remove = true, label = "#" .. tostring(e.uid), tip = T("IGUI_LWS_ClickRevoke"),
+                     badge = (e.n or 1) > 1 and ("x" .. e.n) or nil }
         end)
     end
     -- the catalog: fashion or gacha items
@@ -1598,6 +1639,10 @@ function Win:onButton(id)
     elseif id == "dress:all" or id == "dress:slot" then
         self.dressFilter = id:sub(7)
         self.scroll.wardrobe = 0
+    elseif id:sub(1, 3) == "dk:" then
+        self.dressKind = id:sub(4)
+        self.scroll.wardrobe = 0
+        log("dress filter: %s", self.dressKind)
     elseif id:sub(1, 5) == "chip:" then
         self.filter = id:sub(6)
         self.scroll.collection = 0
@@ -1713,6 +1758,22 @@ function Win:onRightMouseDown(x, y)
         H.prefW, H.prefH = nil, nil
         H.savePrefs()
         return true
+    end
+    -- 1.5.2: right-click a piece with several colours in the wardrobe list:
+    -- its next colour (one copy -- worn or not; the server checks it)
+    if not self.collapsed and (H.compact or self.tab == "dress") then
+        for _, r in ipairs(self.tiles and self.tiles.wardrobe or {}) do
+            if r.e and inside(r, x, y) and inside(self.clip or r, x, y) then
+                local n = LWS.texCount(r.e.p)
+                if n > 1 then
+                    local nxt = ((tonumber(r.e.tex) or 0) + 1) % n
+                    log("right-click %s (#%s): colour %d of %d", tostring(r.e.p), tostring(r.e.uid), nxt + 1, n)
+                    H.sound("UISelectListItem")
+                    C.setTex(r.e.uid, nxt)
+                end
+                return true
+            end
+        end
     end
     -- right-click a slot box: take it off
     local box = not self.collapsed and (H.compact or self.tab == "dress") and self:boxAt(x, y)

@@ -72,7 +72,7 @@ local function kitMats(win)
     local r = win and win.craftSel and D and D.RECIPE[win.craftSel]
     if not r then return nil end
     local list = {}
-    for _, m in ipairs(r.mats) do list[#list + 1] = { m, 2 } end
+    for _, m in ipairs(r.mats) do list[#list + 1] = { D.matType(nil, m), 2 } end
     local ore = D.oreFor(r.tier)
     if ore then list[#list + 1] = { ore.item, ore.qty } end
     return list, r

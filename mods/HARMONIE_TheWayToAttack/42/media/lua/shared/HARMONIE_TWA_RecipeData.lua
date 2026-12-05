@@ -320,7 +320,19 @@ TWARecipeData.List = {
     -- marks it. The result listed is the rough gemstone (its picture and
     -- name in the UI); the item actually given is the rolled one.
     -- round 23: the Gemstone recipe starts from a Material Lump
-    { id = "Make_Gemstone", result = "HARMONIE_TheWayToAttack.TWA_Gemstone", base = "HARMONIE_TheWayToAttack.TWA_MaterialLump", category = "Gem", roll = "GemRoll", procedures = { "SmashStone", "GemSelection" } },
+    -- 1.8.8 (owner 2026-12-05: "gems must come from smashing a Gemstone"):
+    -- the base is the Gemstone (zombie drop) and the recipe is named
+    -- "Smash Gemstone"; the result picture stays the rough stone
+    -- 1.8.8: its picture is a hammer (stats.icon) so it is not mistaken for
+    -- Make_GemstoneFuse (owner: "the smash recipe shows a gemstone -- people
+    -- will mix it up with making one")
+    { id = "Make_Gemstone", result = "HARMONIE_TheWayToAttack.TWA_Gemstone", nameKey = "IGUI_TWA_Recipe_SmashGemstone", stats = { icon = "HammerNew", tier = 2, dps = 0 }, base = "HARMONIE_TheWayToAttack.TWA_Gemstone", category = "Gem", roll = "GemRoll", procedures = { "SmashStone", "GemSelection" } },
+    -- 1.8.8 (owner 2026-12-05: "a Gemstone can be made from the gems you get
+    -- by taking jewellery apart -- 3, sandbox"): the vanilla gems (B42
+    -- Scrap Jewellery gives them; nothing else uses them). Any one is the
+    -- base (taken at Start), FuseGemstone takes GemstoneGemCost - 1 more of
+    -- any kind (all count the same). `material`: no grade, like a material.
+    { id = "Make_GemstoneFuse", result = "HARMONIE_TheWayToAttack.TWA_Gemstone", nameKey = "IGUI_TWA_Recipe_MakeGemstone", base = "Base.Diamond", baseAlt = { "Base.Ruby", "Base.Emerald", "Base.Sapphire", "Base.Amethyst" }, category = "Gem", material = true, procedures = { "GemSelection", "FuseGemstone" } },
     -- Round 19: gem refining, one state at a time. The base is ANY gem of
     -- this mod in the recipe's starting state (gemFrom, read off the gem's
     -- TWA_GemState -- "สถานะ" in the tooltip); Finish gives back THE SAME
@@ -969,7 +981,9 @@ TWARecipeData.Stats = {
 -- เศษเหลือให้เป็นโอกาสออกเพชรที่น้อยที่สุด". The chances are sandbox options
 -- (round 17: GemChanceExcellent 50 / GemChanceGood 25 / GemChanceBad 0 by
 -- overall quality; GemDiamondShare 4 -> diamond 1 percent at Good, the other 15
--- gems 1.6 percent each). Every `bad` slot is equally likely; a slot with
+-- gems 1.6 percent each). 1.8.8: every gem has its own share of the gem
+-- chance (sandbox GemDiamondShare + GemShare_<Gem>, `share` below; shares are
+-- weights: a gem gets share / total of the gem chance). Every `bad` slot is equally likely; a slot with
 -- several types (the dung) picks one of those that exist in this game.
 -- Types that don't exist are skipped (TWACraftState.rollGemstone checks).
 TWARecipeData.GemRoll = {
@@ -996,6 +1010,15 @@ TWARecipeData.GemRoll = {
         "HARMONIE_TheWayToAttack.TWA_Tourmaline", "HARMONIE_TheWayToAttack.TWA_Amethyst", "HARMONIE_TheWayToAttack.TWA_Opal",
         "HARMONIE_TheWayToAttack.TWA_Tanzanite", "HARMONIE_TheWayToAttack.TWA_Peridot", "HARMONIE_TheWayToAttack.TWA_Alexandrite",
         "HARMONIE_TheWayToAttack.TWA_Spinel", "HARMONIE_TheWayToAttack.TWA_Zircon", "HARMONIE_TheWayToAttack.TWA_Jade",
+    },
+    -- 1.8.8: the sandbox option holding each gem's share of the gem chance
+    share = {
+        TWA_Diamond = "GemDiamondShare", TWA_Ruby = "GemShare_Ruby", TWA_Sapphire = "GemShare_Sapphire",
+        TWA_Emerald = "GemShare_Emerald", TWA_Aquamarine = "GemShare_Aquamarine", TWA_Garnet = "GemShare_Garnet",
+        TWA_Topaz = "GemShare_Topaz", TWA_Tourmaline = "GemShare_Tourmaline", TWA_Amethyst = "GemShare_Amethyst",
+        TWA_Opal = "GemShare_Opal", TWA_Tanzanite = "GemShare_Tanzanite", TWA_Peridot = "GemShare_Peridot",
+        TWA_Alexandrite = "GemShare_Alexandrite", TWA_Spinel = "GemShare_Spinel", TWA_Zircon = "GemShare_Zircon",
+        TWA_Jade = "GemShare_Jade",
     },
     -- the reveal's colour for each gem
     colour = {

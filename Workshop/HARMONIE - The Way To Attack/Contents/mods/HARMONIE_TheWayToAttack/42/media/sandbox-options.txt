@@ -276,6 +276,156 @@ option HARMONIE_TheWayToAttack.GemDiamondShare
     translation = HARMONIE_TWA_GemDiamondShare,
 }
 
+option HARMONIE_TheWayToAttack.GemShare_Ruby
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Ruby,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Sapphire
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Sapphire,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Emerald
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Emerald,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Aquamarine
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Aquamarine,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Garnet
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Garnet,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Topaz
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Topaz,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Tourmaline
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Tourmaline,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Amethyst
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Amethyst,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Opal
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Opal,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Tanzanite
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Tanzanite,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Peridot
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Peridot,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Alexandrite
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Alexandrite,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Spinel
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Spinel,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Zircon
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Zircon,
+}
+
+option HARMONIE_TheWayToAttack.GemShare_Jade
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 6.4,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemShare_Jade,
+}
+
 option HARMONIE_TheWayToAttack.GemBreakBad
 {
     type = integer,
@@ -284,6 +434,16 @@ option HARMONIE_TheWayToAttack.GemBreakBad
     default = 50,
     page = HARMONIE_TWA_Quality,
     translation = HARMONIE_TWA_GemBreakBad,
+}
+
+option HARMONIE_TheWayToAttack.GemstoneGemCost
+{
+    type = integer,
+    min = 1,
+    max = 20,
+    default = 3,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemstoneGemCost,
 }
 
 option HARMONIE_TheWayToAttack.ZombieDropLump
