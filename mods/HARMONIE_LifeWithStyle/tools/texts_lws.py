@@ -32,6 +32,7 @@ T = {
  "IGUI_LWS_Slots": ("Slots", "ช่องสวมใส่"),
  "IGUI_LWS_OpenDress": ("Life With Style dress-up", "เปิดหน้าแต่งตัว (Life With Style)"),
  "IGUI_LWS_OpenDress_Tip": ("Opens the fashion window on the Dress up tab.", "เปิดหน้าต่างแฟชั่นที่แท็บแต่งตัว"),
+ "IGUI_LWS_DressShort": ("Dress up", "แต่งตัว"),
  "IGUI_LWS_Empty": ("Empty", "ว่าง"),
  "IGUI_LWS_Msg_TryOn": ("Trying on %1 piece(s) for 10 minutes - Index tab: Take off tried", "กำลังลองใส่ %1 ชิ้น เป็นเวลา 10 นาที - แท็บสารบัญ: ถอดชุดที่ลอง"),
  "IGUI_LWS_Idx_NoClothes": ("Tick some clothes to try on (pets and gacha items can not be tried on).", "ติ๊กเสื้อผ้าที่จะลองใส่ก่อน (สัตว์เลี้ยงและไอเท็มกาชาลองใส่ไม่ได้)"),

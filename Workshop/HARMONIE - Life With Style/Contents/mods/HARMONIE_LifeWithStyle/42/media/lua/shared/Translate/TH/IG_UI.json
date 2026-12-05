@@ -164,6 +164,7 @@
     "IGUI_LWS_Slots": "ช่องสวมใส่",
     "IGUI_LWS_OpenDress": "เปิดหน้าแต่งตัว (Life With Style)",
     "IGUI_LWS_OpenDress_Tip": "เปิดหน้าต่างแฟชั่นที่แท็บแต่งตัว",
+    "IGUI_LWS_DressShort": "แต่งตัว",
     "IGUI_LWS_Empty": "ว่าง",
     "IGUI_LWS_Msg_TryOn": "กำลังลองใส่ %1 ชิ้น เป็นเวลา 10 นาที - แท็บสารบัญ: ถอดชุดที่ลอง",
     "IGUI_LWS_Idx_NoClothes": "ติ๊กเสื้อผ้าที่จะลองใส่ก่อน (สัตว์เลี้ยงและไอเท็มกาชาลองใส่ไม่ได้)",

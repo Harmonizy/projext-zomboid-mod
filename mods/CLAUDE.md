@@ -937,6 +937,22 @@
     Gemstone base card's "Craft" button opens Make Gemstone.
   Mock test: scratchpad test_twa188.py (also covers CFC 2.1.1 matType).
   test_gem181 / test_regrade170 / 172 / 173 fail on main too (older tests).
+- TWA 1.8.9 (owner 2026-12-05): gem share defaults Diamond 2.5 (GemDiamondShare
+  is a DOUBLE now, was integer 4), every other gem 6.5 (was 6.4) -- still
+  100 in all; Excellent: diamond 1.25, others 3.25 percent per smash. The
+  gem chance by quality is unchanged (50 / 25 / 0). A world that already
+  saved 1.8.8's 4 / 6.4 keeps them until an admin changes them.
+  Diamond also adds HEAD condition (owner: "the head too"; sharpness not):
+  G.GEMS TWA_Diamond = ConditionMax 50 + HeadConditionMax 50 (flat, by step).
+  New G.FIELDS HeadConditionMax (get/setHeadConditionMax, label
+  IGUI_TWA_Stat_HeadCondition, `head = true`): G.hasHead(weapon) = B42
+  InventoryItem.hasHeadCondition() and a head max > 0 (methods tested);
+  G.ability and applyDamage skip head fields on any other weapon, so no
+  weapon ever gains a head. applyDamage caps the head condition to its max;
+  applyKeepingCondition raises the head condition by the max's rise when a
+  gem goes in (logged). Socket page: a Head Condition row under Max
+  Condition only for weapons with a head. Mock test: scratchpad
+  test_gem189.py (test_gem184 / test_gemprocs184 still pass).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
@@ -2414,6 +2430,19 @@
   Mock tests: scratchpad test_lws152.py (real server file),
   test_lwsdress152.py (renders the dress tab). test_lwstcheck113 fails on
   main too.
+- LWS 1.5.3 (owner 2026-12-05 screenshot: "no Dress up button yet" -- the
+  server runs Inventory Tetris, whose EquipmentUI side panel replaces the
+  vanilla clothing view): LWS_CharWindowButton.lua CW.hookTetris (OnGameBoot +
+  OnGameStart, once; only with mod id INVENTORY_TETRIS) wraps
+  require("EquipmentUI/UI/EquipmentPanel").createChildren (pcall'd) and
+  adds one ISButton to the panel's top bar (title at x 24, pop-out at
+  width - 20, pin / collapse at width - 42 only when popped out -- read
+  from Tetris' source, owner's zip, not in the repo): right-aligned before
+  those, "Dress up" (IGUI_LWS_DressShort) when the title leaves room, else
+  the tab_dress icon; placed every frame by a per-instance prerender wrap;
+  click = LWSWindow.open(player, "dress"). Panels made before the hook
+  (getPlayerInventory(i).equipmentUiPanel) get it too. Mock test: scratchpad
+  test_lwstetrisbtn153.py.
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle
