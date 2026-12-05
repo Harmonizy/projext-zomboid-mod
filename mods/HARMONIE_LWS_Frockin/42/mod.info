@@ -1,0 +1,9 @@
+name=HARMONIE - Life With Style: Frockin
+id=HARMONIE_LWS_Frockin
+description=Add-on for HARMONIE - Life With Style. The clothes of Frockin Splendor! Vol.6 (by GanydeBielovzki, used with permission) become Life With Style fashion pieces (495 pieces, every look its own piece, every colour can be picked in the wardrobe; left + right socks and arm warmers are one pair piece): gacha / admin rewards that belong to the player's account, never drop, weigh nothing and protect nothing. Nothing of Frockin turns up in the world any more: its loot, clothes boxes, zombie outfits and zombie underwear are removed. A real Frockin item a player carries becomes the matching wardrobe piece. Load it AFTER Frockin Splendor! Vol.6. Needs HARMONIE - Life With Style 1.4.0, Frockin Backstage! and Frockin Splendor! Vol.6. English and Thai.
+poster=poster.png
+icon=icon.png
+require=HARMONIE_LifeWithStyle,GanydeBielovzki's Frockin Backstage!,GanydeBielovzki's Frockin Splendor! Vol.6
+loadModAfter=\GanydeBielovzki's Frockin Splendor! Vol.6
+modversion=1.0.0
+versionMin=42.0.0

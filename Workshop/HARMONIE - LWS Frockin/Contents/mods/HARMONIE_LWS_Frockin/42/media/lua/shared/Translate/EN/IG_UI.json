@@ -1,0 +1,11 @@
+{
+    "IGUI_LWSF_Converted": "Frockin Splendor clothes moved to your wardrobe: %1",
+    "IGUI_LWSF_CheckMissing": "Frockin mod not on in this game: %1 -- fashion pieces may look wrong",
+    "IGUI_LWSF_CheckMine": "<SIZE:medium> This game (your computer)",
+    "IGUI_LWSF_CheckServer": "<SIZE:medium> The server",
+    "IGUI_LWSF_CheckOn": "ON (load order %1)",
+    "IGUI_LWSF_CheckOff": "OFF (not installed)",
+    "IGUI_LWSF_CheckInstalled": "OFF (installed but not switched on)",
+    "IGUI_LWSF_CheckNoAnswer": "no answer from the server yet -- try again in a moment",
+    "IGUI_LWSF_Test_Check": "Check the Frockin mods (this game and the server)"
+}

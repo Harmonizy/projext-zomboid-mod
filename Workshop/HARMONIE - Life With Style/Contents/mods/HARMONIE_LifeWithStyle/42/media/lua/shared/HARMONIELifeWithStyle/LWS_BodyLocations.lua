@@ -33,7 +33,9 @@ local function setup()
     for _, s in ipairs(LWS.SLOTS) do
       -- the pet slot is not on the body (LWS_Pets.lua)
       if s.body ~= false then
-        for _, suffix in ipairs({ "", "_over" }) do
+        -- 1.4.0: a slot with pair = true has a second location for a pair piece's other item
+        local suffixes = s.pair and { "", "_over", "_pair", "_pair_over" } or { "", "_over" }
+        for _, suffix in ipairs(suffixes) do
             local id = loc("lws:" .. s.id .. suffix)
             if id then
                 local ok = pcall(function()
@@ -67,6 +69,70 @@ end
 
 local ok, err = pcall(setup)
 if not ok then LWS.log("BodyLocations", "setup FAILED: %s", tostring(err)) end
+
+--[[
+    LWS 1.4.0: an ADD-ON adds hide rules of its own for body locations of the
+    mod its pieces come from (HARMONIE_LWS_Frockin: FcknSpldr:JacketShort ...
+    hidden by lws:outer). LWS.addHides(slot, { "namespace:name", ... }, source)
+    remembers them and applies them now AND again at OnGameBoot /
+    OnGameStart / OnServerStarted: a mod that rebuilds the Human group with
+    BodyLocations.reset() (Frockin Backstage!) copies only the rules between
+    locations already in the group when it runs, so a rule made earlier for
+    one of its own locations would be lost. setHideModel twice is harmless.
+]]--
+LWS.EXTRA_HIDES = LWS.EXTRA_HIDES or {}   -- { { slot, name, source } }
+
+local function applyExtraHides(when)
+    if not BodyLocations or not ItemBodyLocation or not ResourceLocation then return 0 end
+    local group = BodyLocations.getGroup("Human")
+    if not group then return 0 end
+    local made, missing = 0, {}
+    for _, h in ipairs(LWS.EXTRA_HIDES) do
+        local mine, other = loc("lws:" .. h[1]), loc(h[2])
+        if mine and other and pcall(function() group:setHideModel(mine, other) end) then
+            made = made + 1
+        else
+            missing[#missing + 1] = h[2] .. " (" .. tostring(h[3]) .. ")"
+        end
+    end
+    if #LWS.EXTRA_HIDES > 0 then
+        LWS.log("BodyLocations", "%s: %d add-on hide rule(s)%s", tostring(when), made,
+            #missing > 0 and (" -- not found: " .. table.concat(missing, ", ")) or "")
+    end
+    return made
+end
+
+function LWS.addHides(slot, names, source)
+    if not (LWS.SLOT[slot] and LWS.SLOT[slot].body ~= false) then
+        LWS.log("BodyLocations", "add-on %s: no fashion slot %s -- hide rules skipped", tostring(source), tostring(slot))
+        return 0
+    end
+    local n = 0
+    for _, name in ipairs(type(names) == "table" and names or {}) do
+        name = tostring(name)
+        if name:match("^[%w_%.%-]+:[%w_%.%-]+$") then
+            LWS.EXTRA_HIDES[#LWS.EXTRA_HIDES + 1] = { slot, name, source }
+            n = n + 1
+        else
+            LWS.log("BodyLocations", "add-on %s: %q is not a namespace:name id -- skipped", tostring(source), name)
+        end
+    end
+    local okA, errA = pcall(applyExtraHides, "add-on " .. tostring(source) .. " (" .. slot .. ")")
+    if not okA then LWS.log("BodyLocations", "add-on hide rules FAILED: %s", tostring(errA)) end
+    return n
+end
+
+if Events then
+    for _, ev in ipairs({ "OnGameBoot", "OnGameStart", "OnServerStarted" }) do
+        local name = ev
+        if Events[name] then
+            Events[name].Add(function()
+                local okA, errA = pcall(applyExtraHides, name)
+                if not okA then LWS.log("BodyLocations", "add-on hide rules FAILED at %s: %s", name, tostring(errA)) end
+            end)
+        end
+    end
+end
 
 --[[
     LWS 1.2.2 (owner 2026-11-30: "the bag fashion pieces should hide the bag

@@ -3,6 +3,7 @@
 
 One source for the fashion slots and the catalog. Writes:
   42/media/registries.lua                                  the lws:<slot> and lws:<slot>_over body locations
+                                                           (+ lws:<slot>_pair[_over] for PAIR_SLOTS)
   42/media/scripts/HARMONIE_LWS_items.txt                  two items per fashion piece:
         <Id>       worn in lws:<slot>       -- hides the vanilla clothes of that slot (BodyLocations.setHideModel)
         <Id>_Over  worn in lws:<slot>_over  -- drawn over them ("show my real clothes" in the window)
@@ -29,6 +30,9 @@ SLOTS = [
                 "torsoextravestbullet", "vesttexture", "cuirass", "fulltop", "shoulderpadleft", "shoulderpadright",
                 "sportshoulderpad", "sportshoulderpadontop", "webbing", "ammostrap", "forearm_left", "forearm_right",
                 "elbow_left", "elbow_right"]),
+    # 1.4.0: legwear (tube socks, tights, knee braces) -- before "full" / "bottom",
+    # so a dress or pants piece is drawn over it
+    ("legs",   ["socks"]),
     ("full",   ["dress", "longdress", "boilersuit", "fullsuit", "bathrobe",
                 "tshirt", "shirt", "shortsleeveshirt", "tanktop", "sweater", "jersey",
                 "pants", "pants_skinny", "shortpants", "shortsshort", "skirt", "longskirt", "pantsextra"]),
@@ -48,6 +52,10 @@ SLOTS = [
 ]
 # slots that are not worn on the body: no body location, no item
 NON_BODY = {"pet"}
+# 1.4.0: slots whose pieces may be a PAIR (a left and a right item worn together,
+# e.g. Frockin's tube socks / arm warmers): a second body location
+# lws:<slot>_pair (+ _pair_over) for the second item "<Id>_Pair[_Over]"
+PAIR_SLOTS = ["legs", "wrist"]
 
 SLOT_NAMES = {  # EN, TH
     "hat": ("Hat", "หมวก"), "mask": ("Mask", "หน้ากาก"), "eyes": ("Glasses", "แว่นตา"), "ears": ("Ears", "หู / ต่างหู"),
@@ -55,7 +63,7 @@ SLOT_NAMES = {  # EN, TH
     "full": ("Full outfit", "ชุดเต็มตัว"), "bottom": ("Bottoms", "กางเกง / กระโปรง"), "hands": ("Gloves", "ถุงมือ"),
     "shoes": ("Shoes", "รองเท้า"), "wrist": ("Wrists", "ข้อมือ"), "rings": ("Rings", "แหวน"),
     "waist": ("Waist", "เข็มขัด / เอว"), "back": ("Back", "หลัง / กระเป๋า"), "makeup": ("Make-up", "แต่งหน้า"),
-    "tail": ("Tail", "หาง"), "extra": ("Special", "ของพิเศษ"), "pet": ("Pet", "สัตว์เลี้ยง"),
+    "tail": ("Tail", "หาง"), "legs": ("Legwear", "ถุงเท้ายาว / ถุงน่อง"), "extra": ("Special", "ของพิเศษ"), "pet": ("Pet", "สัตว์เลี้ยง"),
 }
 
 # id (our item), slot, vanilla ClothingItem, icon, EN name, TH name
@@ -260,6 +268,9 @@ def main():
             continue
         reg.append('    %s = ItemBodyLocation.register("lws:%s"),' % (s, s))
         reg.append('    %s_over = ItemBodyLocation.register("lws:%s_over"),' % (s, s))
+        if s in PAIR_SLOTS:
+            reg.append('    %s_pair = ItemBodyLocation.register("lws:%s_pair"),' % (s, s))
+            reg.append('    %s_pair_over = ItemBodyLocation.register("lws:%s_pair_over"),' % (s, s))
     # the gacha Guardian Capsule's invisible armour (scripts/HARMONIE_LWS_gacha.txt)
     reg.append('    gacha_guardian = ItemBodyLocation.register("lws:gacha_guardian"),')
     reg.append("}")
@@ -303,7 +314,7 @@ def main():
            "LWS.MODULE = %s" % lua_str(MODULE),
            "LWS.SLOTS = {"]
     for s, hides in SLOTS:
-        extra = ", body = false" if s in NON_BODY else ""
+        extra = ", body = false" if s in NON_BODY else (", pair = true" if s in PAIR_SLOTS else "")
         lua.append("    { id = %s, hides = { %s }%s }," % (lua_str(s), ", ".join(lua_str(h) for h in hides), extra))
     lua.append("}")
     lua.append("LWS.CATALOG = {")

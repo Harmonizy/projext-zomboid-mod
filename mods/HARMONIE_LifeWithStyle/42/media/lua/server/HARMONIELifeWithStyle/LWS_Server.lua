@@ -32,6 +32,8 @@ require "HARMONIELifeWithStyle/LWS_Core"
 LWS.Server = LWS.Server or {}
 local S = LWS.Server
 local log = function(...) LWS.log("Server", ...) end
+S.TRY_MS = 10 * 60 * 1000   -- 1.5.0: an admin's try-on lasts 10 real minutes
+S.GRANT_MAX = 200           -- pieces in one AdminGrant / AdminTry
 
 -- ------------------------------------------------------------- data
 function S.db()
@@ -79,7 +81,12 @@ function S.stateOf(o)
     local worn, show = {}, {}
     for k, v in pairs(o and o.worn or {}) do worn[k] = v end
     for k, v in pairs(o and o.show or {}) do show[k] = v and true or nil end
-    return { items = items, worn = worn, show = show }
+    -- 1.5.0: an admin's try-on (Index tab), with real seconds left
+    local try, now = {}, getTimestampMs and getTimestampMs() or 0
+    for slot, tr in pairs(o and o.try or {}) do
+        try[slot] = { p = tr.p, tex = tr.tex, left = math.max(0, math.floor(((tr.untilMs or 0) - now) / 1000)) }
+    end
+    return { items = items, worn = worn, show = show, try = try }
 end
 
 function S.sendState(player, o)
@@ -109,8 +116,43 @@ function S.ensure(player, why)
                 want[t] = slot
                 -- 1.1.0: the colour picked (only pieces with several)
                 if LWS.texCount(e.p) > 1 then wantTex[t] = math.max(0, math.min(LWS.texCount(e.p) - 1, tonumber(e.tex) or 0)) end
+                -- 1.4.0: a pair piece wears its other item too, in the same colour
+                local pt = LWS.pairType(e.p, o.show[slot] == true)
+                if pt then
+                    want[pt] = slot
+                    wantTex[pt] = wantTex[t]
+                end
             end
         end
+    end
+    -- 1.5.0: an admin trying a piece on (Index tab) -- worn in place of
+    -- that slot's own piece until it is taken off, runs out (S.TRY_MS), the
+    -- player dies or is no longer an admin. Not in o.items: nobody owns it.
+    if o and o.try then
+        local now = getTimestampMs and getTimestampMs() or 0
+        local isAdm = LWS.isAdmin(player)
+        local gone = {}
+        for slot, tr in pairs(o.try) do
+            local c = LWS.PIECE[tostring(tr.p)]
+            if not isAdm or not c or c.slot ~= slot or (tr.untilMs or 0) < now or (LWS.SLOT[slot] and LWS.SLOT[slot].body == false) then
+                gone[#gone + 1] = slot
+            else
+                for t, sl in pairs(want) do
+                    if sl == slot then want[t] = nil; wantTex[t] = nil end
+                end
+                local t = LWS.carrierType(tr.p, o.show[slot] == true)
+                want[t] = slot
+                if LWS.texCount(tr.p) > 1 then wantTex[t] = math.max(0, math.min(LWS.texCount(tr.p) - 1, tonumber(tr.tex) or 0)) end
+                local pt = LWS.pairType(tr.p, o.show[slot] == true)
+                if pt then want[pt] = slot; wantTex[pt] = wantTex[t] end
+            end
+        end
+        for _, slot in ipairs(gone) do
+            log("%s: try-on of %s in %s ended (%s)", LWS.name(player), tostring(o.try[slot].p), slot,
+                not isAdm and "not an admin" or ((o.try[slot].untilMs or 0) < now and "time up" or "not a piece of that slot"))
+            o.try[slot] = nil
+        end
+        if #gone > 0 then S.sendState(player, o) end
     end
     local inv = player:getInventory()
     if not inv then return end
@@ -331,21 +373,74 @@ function S.handle(player, command, args)
         LWS.toClient(player, "AdminData", adminData(args.owner and tostring(args.owner) or nil))
     elseif command == "AdminGrant" then
         if not admin(player, command) then return end
-        local ownerKey, piece = tostring(args.owner or ""), tostring(args.piece or "")
-        -- owner, 2026-10-20: "ไม่สามารถใส่ไอเท็มจากม็อดอื่นเข้ามาในตู้เสื้อผ้าเราได้" --
-        -- only a piece of this mod's own catalog can go in (LWS.isOurPiece)
-        if ownerKey == "" or not LWS.isOurPiece(piece) then log("REJECTED AdminGrant: owner %s, piece %s (not a Life With Style piece)", ownerKey, piece); return end
+        local ownerKey = tostring(args.owner or "")
+        -- 1.5.0 (Index tab): several pieces at once, each with a colour
+        -- (0-based tex); the old single { piece } still works
+        local list = type(args.pieces) == "table" and args.pieces or { { p = args.piece, tex = args.tex } }
+        if ownerKey == "" then log("REJECTED AdminGrant from %s: no owner", LWS.name(player)); return end
         local o = S.owner(ownerKey, true)
-        local uid = tostring(o.nextId)
-        o.nextId = o.nextId + 1
-        o.items[uid] = { p = piece, at = hour(), by = LWS.name(player) }
-        log("%s GAVE %s to %s (piece #%s)", LWS.name(player), piece, ownerKey, uid)
+        local given, last, n = 0, nil, 0
+        for _, g in ipairs(list) do
+            n = n + 1
+            if n > S.GRANT_MAX then log("AdminGrant from %s: more than %d pieces -- the rest skipped", LWS.name(player), S.GRANT_MAX); break end
+            local piece = tostring(type(g) == "table" and g.p or g or "")
+            -- owner, 2026-10-20: "ไม่สามารถใส่ไอเท็มจากม็อดอื่นเข้ามาในตู้เสื้อผ้าเราได้" --
+            -- only a piece of this mod's own catalog can go in (LWS.isOurPiece)
+            if not LWS.isOurPiece(piece) then
+                log("REJECTED AdminGrant: owner %s, piece %s (not a Life With Style piece)", ownerKey, piece)
+            else
+                local tex = math.floor(tonumber(type(g) == "table" and g.tex or 0) or 0)
+                if tex < 0 or tex >= LWS.texCount(piece) then tex = 0 end
+                local uid = tostring(o.nextId)
+                o.nextId = o.nextId + 1
+                o.items[uid] = { p = piece, at = hour(), by = LWS.name(player), tex = tex > 0 and tex or nil }
+                given, last = given + 1, piece
+                log("%s GAVE %s (colour %d) to %s (piece #%s)", LWS.name(player), piece, tex + 1, ownerKey, uid)
+            end
+        end
         local target = onlineByKey(ownerKey)
-        if target then
+        if target and given > 0 then
             S.sendState(target, o)
-            LWS.toClient(target, "Msg", { key = "IGUI_LWS_Msg_Got", arg = piece })
+            if given == 1 then LWS.toClient(target, "Msg", { key = "IGUI_LWS_Msg_Got", arg = last })
+            else LWS.toClient(target, "Msg", { key = "IGUI_LWS_Msg_GotMany", arg = tostring(given), text = true }) end
         end
         LWS.toClient(player, "AdminData", adminData(ownerKey))
+    elseif command == "AdminTry" then
+        -- 1.5.0 (Index tab): an admin tries pieces on themselves (one per slot,
+        -- the later one wins), S.TRY_MS long; nothing goes in the wardrobe
+        if not admin(player, command) then return end
+        local o = S.owner(key, true)
+        o.try = o.try or {}
+        local now = getTimestampMs and getTimestampMs() or 0
+        local n, put = 0, 0
+        for _, g in ipairs(type(args.pieces) == "table" and args.pieces or {}) do
+            n = n + 1
+            if n > S.GRANT_MAX then break end
+            local piece = tostring(type(g) == "table" and g.p or "")
+            local c = LWS.PIECE[piece]
+            if not c or c.pet or not LWS.isOurPiece(piece) or not LWS.SLOT[c.slot] or LWS.SLOT[c.slot].body == false then
+                log("REJECTED AdminTry from %s: %s (not a fashion piece for the body)", LWS.name(player), piece)
+            else
+                local tex = math.floor(tonumber(g.tex) or 0)
+                if tex < 0 or tex >= LWS.texCount(piece) then tex = 0 end
+                o.try[c.slot] = { p = piece, tex = tex, untilMs = now + S.TRY_MS }
+                put = put + 1
+                log("%s TRIES ON %s (colour %d) in %s for %d s", LWS.name(player), piece, tex + 1, c.slot, S.TRY_MS / 1000)
+            end
+        end
+        S.sendState(player, o)
+        S.ensure(player, "try on")
+        if put > 0 then LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_TryOn", arg = tostring(put), text = true }) end
+    elseif command == "AdminTryClear" then
+        local o = S.owner(key, false)
+        local n = 0
+        if o and o.try then
+            for _ in pairs(o.try) do n = n + 1 end
+            o.try = nil
+        end
+        log("%s took off %d tried-on piece(s)", LWS.name(player), n)
+        if o then S.sendState(player, o) end
+        S.ensure(player, "try off")
     elseif command == "AdminRevoke" then
         if not admin(player, command) then return end
         local ownerKey, uid = tostring(args.owner or ""), tostring(args.uid or "")
@@ -387,6 +482,9 @@ local function onDeath(player)
             if LWS.isFashion(item) or LWS.isGachaItem(item) then removeItem(player, inv, item); n = n + 1 end
         end
         if n > 0 then log("%s died: %d worn fashion items removed (the wardrobe keeps them)", LWS.name(player), n) end
+        local key = LWS.ownerKey(player)
+        local o = key and S.owner(key, false)
+        if o and o.try then o.try = nil; log("%s died: try-on ended", LWS.name(player)) end
     end)
     if not ok then log("death clean-up FAILED: %s", tostring(err)) end
 end
