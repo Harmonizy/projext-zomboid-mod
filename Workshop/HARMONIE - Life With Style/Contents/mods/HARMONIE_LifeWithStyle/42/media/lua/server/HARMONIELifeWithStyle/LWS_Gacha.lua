@@ -294,6 +294,24 @@ function G.handle(player, command, args)
         local o = G.ownerOf(player)
         if o then G.reconcileProxy(player, o) end
         G.sendState(player)
+    elseif command == "AdminGachaGrantAll" then
+        -- 1.5.2 (owner): every gacha item of the SERVER's list in one command
+        -- (items added later too); missing = only those with none, n each
+        if not LWS.isAdmin(player) then log("REJECTED %s from %s: not an admin", command, LWS.name(player)); return end
+        local key = tostring(args.owner or "")
+        if key == "" then log("REJECTED %s: no owner", command); return end
+        local n = math.max(1, math.min(99, math.floor(tonumber(args.n) or 1)))
+        local o = rec(LWS.Server.owner(key, true))
+        local given, had = 0, 0
+        for _, gi in ipairs(LWS.GACHA_ITEMS or {}) do
+            if args.missing == true and (o.gacha[gi.id] or 0) > 0 then had = had + 1
+            else o.gacha[gi.id] = (o.gacha[gi.id] or 0) + n; given = given + 1 end
+        end
+        log("%s GAVE %d x every%s gacha item to %s: %d kinds given, %d already had", LWS.name(player), n,
+            args.missing == true and " missing" or "", key, given, had)
+        local target = LWS.Server.onlineByKey(key)
+        if target then LWS.toClient(target, "GachaState", G.stateOf(o)) end
+        LWS.toClient(player, "AdminGacha", { owner = key, state = G.stateOf(o) })
     elseif command == "AdminGachaGrant" or command == "AdminGachaRevoke" then
         if not LWS.isAdmin(player) then log("REJECTED %s from %s: not an admin", command, LWS.name(player)); return end
         local key, id = tostring(args.owner or ""), tostring(args.id or "")

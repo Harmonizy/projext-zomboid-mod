@@ -2383,6 +2383,16 @@
     logged with the count. Client C.askClear (ISModalDialog Yes/No): debug
     right-click "remove every fashion piece of <name>" and the admin flask
     test ClearMine (every tab).
+  * Give-all done on the SERVER (owner: "give what I do not have, all of
+    it, also pieces added later -- it seems to miss some"): the client used
+    to send one AdminGrant per catalog piece (~700, each answered with the
+    whole wardrobe + admin list). Now AdminGrantAll { owner }: the server
+    walks its own LWS.CATALOG and gives one of each piece the owner has in
+    no colour (skips: no item script, horse pets while Horse Mod is off;
+    counts logged), one State + one AdminData. AdminGachaGrantAll { owner,
+    n, missing } likewise for gacha (flask "one of every item you do not
+    have" = missing, "five of every" = +5 each). Debug "give ... every
+    fashion piece they do not have" and the flask "Set" send AdminGrantAll.
   * Dress tab: search box "dress" + chips dk:all / colours / worn; a
     multi-colour piece's tile says "N colours", its tip "colour n of N -
     right-click: next colour"; right-click a wardrobe tile = SetTex next

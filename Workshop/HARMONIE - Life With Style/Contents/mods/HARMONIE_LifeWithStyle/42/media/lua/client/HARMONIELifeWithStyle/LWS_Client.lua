@@ -456,8 +456,9 @@ local function debugMenu(add, player, target)
     local key = LWS.ownerKey(who)
     if key then
         add(LWS.T("IGUI_LWS_Debug_GiveSet", LWS.name(who)), function()
-            for _, c in ipairs(LWS.CATALOG) do C.send("AdminGrant", { owner = key, piece = c.id }) end
-            log("debug: gave every fashion piece (%d pieces) to %s", #LWS.CATALOG, LWS.name(who))
+            -- 1.5.2: one command; the server gives every piece they lack
+            C.send("AdminGrantAll", { owner = key })
+            log("debug: asked the server for every missing fashion piece for %s", LWS.name(who))
         end)
         add(LWS.T("IGUI_LWS_Debug_ClearAll", LWS.name(who)), function() C.askClear(player, key, LWS.name(who)) end)
     end

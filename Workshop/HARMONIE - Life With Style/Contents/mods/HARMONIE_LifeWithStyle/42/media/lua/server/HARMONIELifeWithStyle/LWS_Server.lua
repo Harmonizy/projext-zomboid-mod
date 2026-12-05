@@ -23,7 +23,8 @@
       Hello                      state + dress the character
       Wear { slot, uid }         TakeOff { slot }        Show { slot, on }
       Admin: AdminList, AdminView { owner }, AdminGrant { owner, piece },
-             AdminRevoke { owner, uid }, AdminClear { owner } (1.5.2: every piece)
+             AdminRevoke { owner, uid }, AdminClear { owner } (1.5.2: every piece),
+             AdminGrantAll { owner } (1.5.2: every catalog piece they lack)
     Replies: State, Dress { types }, Msg { key }, AdminData.
 ]]--
 
@@ -450,6 +451,40 @@ function S.handle(player, command, args)
         clean(o)
         local target = onlineByKey(ownerKey)
         if target then S.sendState(target, o); S.ensure(target, "revoked") end
+        LWS.toClient(player, "AdminData", adminData(ownerKey))
+    elseif command == "AdminGrantAll" then
+        -- 1.5.2 (owner 2026-12-05: "the debug give should give what I do not
+        -- have, ALL of it, also pieces added later -- now it seems to miss
+        -- some"): the client used to send one AdminGrant per catalog piece
+        -- (~700 commands, each answered with the whole wardrobe + the admin
+        -- list). Now ONE command; the SERVER walks its own LWS.CATALOG (add-ons
+        -- included, whatever is added later) and gives one of each piece the
+        -- owner has in no colour. Skipped (counted in the log): not ours (no
+        -- item script) and horse pets while Horse Mod is off.
+        if not admin(player, command) then return end
+        local ownerKey = tostring(args.owner or "")
+        if ownerKey == "" then log("REJECTED AdminGrantAll from %s: no owner", LWS.name(player)); return end
+        local o = S.owner(ownerKey, true)
+        local have = {}
+        for _, e in pairs(o.items) do if type(e) == "table" and e.p then have[tostring(e.p)] = true end end
+        local given, had, notOurs, unavailable = 0, 0, 0, 0
+        for _, c in ipairs(LWS.CATALOG) do
+            local id = tostring(c.id)
+            if have[id] then had = had + 1
+            elseif not LWS.isOurPiece(id) then notOurs = notOurs + 1; log("AdminGrantAll: %s skipped (no item script)", id)
+            elseif LWS.pieceAvailable and not LWS.pieceAvailable(id) then unavailable = unavailable + 1
+            else
+                local uid = tostring(o.nextId)
+                o.nextId = o.nextId + 1
+                o.items[uid] = { p = id, at = hour(), by = LWS.name(player) }
+                have[id] = true
+                given = given + 1
+            end
+        end
+        log("%s GAVE every missing piece to %s: %d given, %d already had, %d not ours, %d not available (Horse Mod off) -- catalog %d",
+            LWS.name(player), ownerKey, given, had, notOurs, unavailable, #LWS.CATALOG)
+        local target = onlineByKey(ownerKey)
+        if target and given > 0 then S.sendState(target, o) end
         LWS.toClient(player, "AdminData", adminData(ownerKey))
     elseif command == "AdminClear" then
         -- 1.5.2 (owner 2026-12-05: "a debug to remove every fashion piece I
