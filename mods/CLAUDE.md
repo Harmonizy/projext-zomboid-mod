@@ -2366,3 +2366,86 @@
   60 s = H.TUNE_BAR_MS, fades over the last 10 s, also with no car near;
   the chips and cards move down under it). No new text keys (the bar shows
   the same text as the head). Mock test: scratchpad test_cfcui203.py.
+- Car for Crash 2.0.4 (owner 2026-12-04, screenshot of a Cossette): (1)
+  "slots / kits incomplete": SVU3 Vanilla (StandardizedVehicleUpgrades3V
+  SVUV_TuningTable.lua) gives each car model its own slots (SmallCar02 =
+  SportsCar / CarLuxury: 14 -- front windows, windshields, bullbar, trunk,
+  hood, front doors, roof rack, front roof light, chains, scoop, snorkel;
+  vans add middle windows / doors, rear doors) and NO game car any
+  decoration slot but ATA2RoofLightFront, nor the light-bar rack -- those
+  kits only fit other vehicle mods' cars. Every SVU3 part id is in one of
+  our groups (checked against the Core template dump). Now
+  `HCFC.carsFor(recipe)` counts the ATA2TuningTable car types with a slot
+  the kit fits (HCFC.partFitsRecipe: group; decor its DECOR_PART; rack /
+  rackLight / chain their one part), cached per table + H.tuningGen (bumped
+  by applyTuning); craftRows puts a "cars" row first (job "cars"), a kit
+  with 0 is not craftable (doCraft refuses; logged once per kit). (2) The
+  three ore costs were already separate sandbox options (CraftElunium /
+  Oridecon / Bradium, page HARMONIE_SVU3PartWear). (3) H.CAPACITY 20 / 40 /
+  60 / 80 / 130. A rack fitted before: the Install tab (slotRows) asks once a
+  session per car part (HCFC.requestRackFix -> "HCFC"/"RackFix" {v, part};
+  SP direct) when its container is below its tier's; the server
+  (H.fixRack: within LIST_RADIUS + 1, hcfcTier set) runs applyKitTier.
+  (4) Engine power is in game units: the game shows getEnginePower() / 10 as
+  hp (SVU3's sandbox hp x 10), so POWER 100..500 = +10..+50 hp; the craft
+  text (IGUI_HCFC_Stat_power) and the guide now say hp (HCFC.hp). SVU3's
+  InstallComplete adds model.powerIncrease when engineUpgrade (tuning2.
+  powerIncrease); doInstall checks after the install (checkEngine): if that
+  did not happen it does the same (oldPower / powerIncrease / hasAirScoop,
+  setEngineFeature, transmitEngine) and logs either way "engine power A ->
+  B (+N hp)". Mock test: scratchpad test_cfc204.py (test_cfc200 rack IV = 80).
+- Car for Crash 2.0.5 (owner 2026-12-05, after asking what SVU3 gives --
+  its defaults are flat hp: Small 10, Medium 20, Large 35, Piped 50, Snorkel
+  15 -- and turning down a percentage): engine kits stay flat, H.POWER =
+  100 / 150 / 200 / 300 / 500 = +10 / +15 / +20 / +30 / +50 hp (tier IV was
+  +35); snorkel +10 hp unchanged. Guide Stats_Body updated (EN / TH).
+  test_cfc200 LargeRound (IV) = 300.
+- Car for Crash 2.1.0 (owner 2026-12-05, "Complete Minigame Overhaul": an
+  interactive mechanic simulator instead of reflex games). Files, client
+  HARMONIECFC/: HCFC_MG_Core (palette incl. colour-blind Okabe-Ito set,
+  grades, prefs file Zomboid/Lua/HARMONIE_CFC_Minigame.ini = cb / calm / vol /
+  tut_<stage>, texture cache media/ui/HCFC, sounds, complexity / assist,
+  path helpers, M.atan2 = math.atan2 or math.atan(y, x) for the mocks),
+  HCFC_Minigame (controller HCFCGame: header / stepper / workspace 70% /
+  instruments / bottom bar, stage lifecycle enter -> update(dt) / draw /
+  panel / down / up / wheel / key / button -> g:stageDone(extra) or
+  g:failGame, dispose; errors g:minor(key, cost) / g:major(key) with a
+  1.2 s cooldown, MinigameMaxMajorErrors per stage; quality per stage, mean
+  = the minigame's; completion screen Continue -> onDone(true, sid, q),
+  failed screen Try again (restart, new session) / Close; tutorial overlay
+  = ghost cursor along st.demo {t, x, y, down} (normalised), pauses the
+  stage; settings popover; pooled sparks; stage buttons are hits "s:<id>"),
+  workshops HCFC_MG_Weld / Mech / Form / Elec / Coat (M.JOBS[job](g) ->
+  stages, g.jobData shared between a job's stages so later stages show what
+  earlier ones really did: the A3 bead samples are A4's defects,
+  out-of-sequence torque = B4 leaks, a forced part = vibration, a loose
+  clamp = a slip in C2, loose screws / a corroded terminal = D4's fault,
+  the E2 thickness map = E3's thin spots / runs). No circle or rotation
+  primitive in the UI: circles are disc / ring / glow PNGs tinted, turning
+  heads are pre-rendered frames (bolt_00..11 every 5 deg, screw_0..5 every
+  30 deg), lines are runs of small rects (G:Line). Assets are ours:
+  tools/gen_cfc_minigame_art.py (Pillow, 46 PNGs) and tools/gen_cfc_sounds.py
+  (numpy, 21 sounds x 4 levels, HARMONIE_CFC_Sounds.txt module Base category
+  UI, lengths in HCFC_MG_SoundLengths.lua); a working sound is a short grain
+  replayed by M.keep while the mouse is held, so it stops with the release.
+  Tier = complexity, never speed: M.complexity = (tier - 1) x
+  MinigameDifficulty; circuit / coat are 0 unless MinigameScaleFlatJobs.
+  Skill assistance M.assist = MinigameSkillAssist percent x (level - need +
+  1) / 5 (wider bands, guide markers). Integrity (shared HCFC_Session.lua):
+  GameStart / GameEnd client commands (module "HCFC") open and pass a
+  session on the server; HCFC_CraftAction carries the sid; doCraft calls
+  sessionCheck (passed, same recipe + coat, not used, >= 4 s per job) and
+  sessionUse after giving; refusals are told back ("HCFC"/"Craft" ->
+  IGUI_HCFC_Session_<why>). MinigameEnabled off -> sid "off" accepted;
+  MinigameQuickCraft + admin (SP = admin) -> "quick". Window: Practice
+  button beside Craft (MinigamePractice) plays with no session. 10 new
+  sandbox options (page HARMONIE_SVU3PartWear). Texts: IGUI_HCFC_S_ (stage)
+  / T_ (tutorial) / H_ (hint) / E_ (error) / I_ (instrument) / B_ (button)
+  / D_ (defect) / Tool_ / UI_ ...; the old Stage_ / Hint_ keys removed; the
+  guide's Jobs paragraph updated to the new rules. Mock tests (lupa, not in
+  game): scratchpad test_cfcmg210.py (44 checks: bots play every job x tier
+  through real mouse events, error paths, cancel, release outside, sessions,
+  MP commands, doCraft, missing textures, tutorial, settings) with
+  mg_harness.py / mg_bots.lua / mgkeys.py; mg_preview.py renders the mock
+  draw calls to a PNG with Pillow (layout check). test_cfcui200 fixed (its
+  map mock had no squares since 2.0.1's car search).
