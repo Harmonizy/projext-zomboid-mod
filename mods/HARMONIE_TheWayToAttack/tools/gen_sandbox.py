@@ -125,9 +125,11 @@ OPTS = [
   "The same at an overall Bad.", "เหมือนข้างบน เมื่อคุณภาพรวม แย่"),
  # 1.8.8 (owner 2026-12-05: "a sandbox drop rate for every gem"): every gem
  # has a share (weight) of the gem chance; GEM_SHARES below adds the other 15
- ("GemDiamondShare", I, 4, 0, 100, "HARMONIE_TWA_Quality", "Gemstone: Diamond share of the gem chance", "หินมณี: ส่วนแบ่งของ ไดมอนด์",
-  "Every gem has a share of the gem chance above (this one and the 15 below). A gem gets its share divided by the total of all shares. The defaults (Diamond 4, every other gem 6.4) add up to 100, so then a share is the percent of the gem chance: at Good (25) the Diamond is 1 percent of all smashes, every other gem 1.6 percent. 0 = this gem never comes out.",
-  "อัญมณีทุกชนิดมีส่วนแบ่งของโอกาสได้อัญมณีข้างบน (ค่านี้และอีก 15 ค่าด้านล่าง) แต่ละชนิดได้ ส่วนแบ่งของมัน หารด้วย ผลรวมส่วนแบ่งทุกชนิด ค่าเริ่มต้น (ไดมอนด์ 4 ชนิดอื่น 6.4) รวมกันได้ 100 พอดี ส่วนแบ่งจึงเท่ากับเปอร์เซ็นต์ของโอกาสได้อัญมณี: คุณภาพ ดี (25) ได้ไดมอนด์ 1 เปอร์เซ็นต์ของการทุบทั้งหมด ชนิดอื่นชนิดละ 1.6 เปอร์เซ็นต์ ตั้ง 0 = ไม่ออกเลย"),
+ # 1.8.9 (owner): defaults Diamond 2.5, every other gem 6.5 (still 100 in all);
+ # a double now (was integer 4)
+ ("GemDiamondShare", D, 2.5, 0, 100, "HARMONIE_TWA_Quality", "Gemstone: Diamond share of the gem chance", "หินมณี: ส่วนแบ่งของ ไดมอนด์",
+  "Every gem has a share of the gem chance above (this one and the 15 below). A gem gets its share divided by the total of all shares. The defaults (Diamond 2.5, every other gem 6.5) add up to 100, so then a share is the percent of the gem chance: at Excellent (50) the Diamond is 1.25 percent of all smashes, every other gem 3.25 percent. 0 = this gem never comes out.",
+  "อัญมณีทุกชนิดมีส่วนแบ่งของโอกาสได้อัญมณีข้างบน (ค่านี้และอีก 15 ค่าด้านล่าง) แต่ละชนิดได้ ส่วนแบ่งของมัน หารด้วย ผลรวมส่วนแบ่งทุกชนิด ค่าเริ่มต้น (ไดมอนด์ 2.5 ชนิดอื่น 6.5) รวมกันได้ 100 พอดี ส่วนแบ่งจึงเท่ากับเปอร์เซ็นต์ของโอกาสได้อัญมณี: คุณภาพ เยี่ยม (50) ได้ไดมอนด์ 1.25 เปอร์เซ็นต์ของการทุบทั้งหมด ชนิดอื่นชนิดละ 3.25 เปอร์เซ็นต์ ตั้ง 0 = ไม่ออกเลย"),
  ("GemBreakBad", I, 50, 0, 100, "HARMONIE_TWA_Quality", "Gem refining: break chance at Bad (percent)", "ขัดเกลาอัญมณี: โอกาสแตกเมื่อคุณภาพรวม แย่ (เปอร์เซ็นต์)",
   "Finishing a gem-refining recipe (Refined to Pure) at an overall Bad breaks the gem this often; it is lost.",
   "เมื่อกดเสร็จสิ้นสูตรขัดเกลาอัญมณี (ขัดเกลาถึงบริสุทธิ์) ที่คุณภาพรวม แย่ อัญมณีจะแตกและหายไปตามโอกาสนี้"),
@@ -312,10 +314,10 @@ GEM_SHARES = [  # key, EN name, TH item name
 ]
 _at = [o[0] for o in OPTS].index("GemDiamondShare") + 1
 for i, (g, en, th) in enumerate(GEM_SHARES):
-    OPTS.insert(_at + i, ("GemShare_" + g, D, 6.4, 0, 100, "HARMONIE_TWA_Quality",
+    OPTS.insert(_at + i, ("GemShare_" + g, D, 6.5, 0, 100, "HARMONIE_TWA_Quality",
         "Gemstone: %s share of the gem chance" % en, "หินมณี: ส่วนแบ่งของ %s" % th,
-        "%s's share of the gem chance (see the Diamond share above for how shares work). Default 6.4. 0 = %s never comes out of a Gemstone." % (en, en),
-        "ส่วนแบ่งของ %s ในโอกาสได้อัญมณี (วิธีคิดดูที่ส่วนแบ่งของไดมอนด์ด้านบน) ค่าเริ่มต้น 6.4 ตั้ง 0 = ไม่ได้ %s จากหินมณีเลย" % (th, th)))
+        "%s's share of the gem chance (see the Diamond share above for how shares work). Default 6.5. 0 = %s never comes out of a Gemstone." % (en, en),
+        "ส่วนแบ่งของ %s ในโอกาสได้อัญมณี (วิธีคิดดูที่ส่วนแบ่งของไดมอนด์ด้านบน) ค่าเริ่มต้น 6.5 ตั้ง 0 = ไม่ได้ %s จากหินมณีเลย" % (th, th)))
 
 def fmt(v):
     if isinstance(v, bool): return "true" if v else "false"
