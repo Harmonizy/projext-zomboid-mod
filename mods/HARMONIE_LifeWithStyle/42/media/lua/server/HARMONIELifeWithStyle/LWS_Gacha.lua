@@ -311,7 +311,7 @@ function G.handle(player, command, args)
         local target = LWS.Server.onlineByKey(key)
         if target then
             LWS.toClient(target, "GachaState", G.stateOf(o))
-            if command == "AdminGachaGrant" then msg(target, "IGUI_LWSG_Msg_Got", LWS.T("IGUI_LWSG_Name_" .. id)) end
+            -- 1.5.2 (owner): no "You got ..." line over the head when an admin gives
         end
         LWS.toClient(player, "AdminGacha", { owner = key, state = G.stateOf(o) })
     elseif command == "AdminGachaView" then

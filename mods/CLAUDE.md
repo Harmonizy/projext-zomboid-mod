@@ -402,9 +402,9 @@
   locked while a recipe is under way). Rects in `self.craftLinks`.
 - Guided craft mode (TWA 1.0.6, owner's HARMONIE_TWA_Guided_Mode_Redesign_TH.txt):
   `client/HARMONIE_TWA_GuidedCraft.lua` is a VIEW over the craft tab, default
-  on (`TWAWorkbench.guided`, "guided=" in HARMONIE_TWA_Window.txt, gear-window
-  tick, bottom-right switch in both views; switching never starts / stops a
-  craft). Scene derived every frame (`guidedSceneOf`): PREPARE /
+  OFF since 1.8.8 (`TWAWorkbench.guided`, "guidedOn=" in HARMONIE_TWA_Window.txt
+  -- the old "guided=" key is not read -- gear-window tick only; the
+  bottom-right switch is gone; switching never starts / stops a craft). Scene derived every frame (`guidedSceneOf`): PREPARE /
   PREPARE_RESUME / WORK / STEP_BUSY / FINISH / BUSY (center action) / LOCKED /
   PRACTICE -- no stored step number. Left card = header + hub banner + focus +
   ONE primary button (notes above it), right card = the recipe's steps only
@@ -907,6 +907,26 @@
   Opal / Alexandrite send no hit packets (server-side), so no anti-cheat.
   test_gemprocs184.py: server copy set / reset / from applyDamage / at a
   hit, the "mh" command, the client's equip message.
+- TWA 1.8.8 (owner 2026-12-05):
+  * "Gems must come from smashing a Gemstone": Make_Gemstone's base is
+    TWA_Gemstone (was the Material Lump), nameKey IGUI_TWA_Recipe_SmashGemstone
+    ("Smash Gemstone" / "ทุบหินมณี"); a Gemstone comes only from zombies
+    (ZombieDropGemstone 2.5). Roll unchanged otherwise (GemChance by quality,
+    else the dud pool).
+  * "A sandbox drop rate for every gem": GemDiamondShare (4, kept) + 15
+    GemShare_<Gem> doubles (6.4) -- weights over their total (defaults add
+    up to 100, so the old odds: Good diamond 1, others 1.6 percent).
+    TWARecipeData.GemRoll.share maps gem -> option; S.gemShares() (types
+    missing or share 0 skipped) / S.gemDropPercent(type, word); rollGemstone
+    = rand(10000) < gem chance, then rand(total) over the shares.
+    Options come from tools/gen_sandbox.py (GEM_SHARES, inserted after
+    GemDiamondShare) -- run it, never edit its outputs. IGUI_TWA_GemFinishRule
+    no longer says "diamond the rarest".
+  * Guided craft page off by default, no mode button (owner: "open it only
+    from the settings, use the advanced mode") -- see the Guided note above;
+    IGUI_TWA_G_Mode* texts removed.
+  Mock test: scratchpad test_twa188.py (also covers CFC 2.1.1 matType).
+  test_gem181 / test_regrade170 / 172 / 173 fail on main too (older tests).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
@@ -2347,6 +2367,33 @@
   the window's tab names=Types and whether the button went in. Do not
   require XpSystem/ISUI/ISClothingInsPanel (no mod does; checked at run
   time). Mock test: scratchpad test/cw.py. Not seen in game yet.
+- LWS 1.5.2 (owner 2026-12-05):
+  * "The same piece again = a number, not a new box": the wardrobe still
+    keeps one entry per piece (uid -- wear / colour / trade / pets use it);
+    the lists group the same piece + colour into one tile { uid, p, tex, n,
+    uids } with an "xN" badge (C.groupPieces(list, skip, worn, avoidWorn),
+    C.groupedFor(slot) cached for the current C.state table only -- no weak
+    tables). Dress / collection: the tile's uid is the worn copy; trade "my
+    pieces" and the admin owner view offer / revoke a NOT-worn copy first.
+    Tile badge moves top-left when the tile has a remove X.
+  * No "You got ..." halo line on admin gives (AdminGrant, AdminGachaGrant);
+    IGUI_LWS_Msg_GotMany removed. Discord deliveries still say it.
+  * Server AdminClear { owner } (admin only): o.items / worn / try emptied
+    (pets too; gacha counts kept), State to the owner, AdminData back,
+    logged with the count. Client C.askClear (ISModalDialog Yes/No): debug
+    right-click "remove every fashion piece of <name>" and the admin flask
+    test ClearMine (every tab).
+  * Dress tab: search box "dress" + chips dk:all / colours / worn; a
+    multi-colour piece's tile says "N colours", its tip "colour n of N -
+    right-click: next colour"; right-click a wardrobe tile = SetTex next
+    colour of that copy (worn or not). The < colour > buttons stay.
+    Smaller tiles H.DRESS_TILE 88 x 102 (was 116 x 128) and the slot card at
+    most H.DRESS_SLOTS_SHARE 0.36 of the width with H.DRESS_CELL_W 150 name
+    cells (was half / 196). Texts from tools/texts_lws.py (IGUI_LWS_NColours,
+    ColColours, ColourTip, ClearAsk, Debug_ClearAll, Test_ClearMine).
+  Mock tests: scratchpad test_lws152.py (real server file),
+  test_lwsdress152.py (renders the dress tab). test_lwstcheck113 fails on
+  main too.
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle
@@ -2370,7 +2417,8 @@
   +100), CAPACITY 10/15/20/35/50. Kit ids <Base>_T<n>[_Rusted] /
   Decor_<Piece>[_Rusted] (parseKit, kitForModel, kitFits). RECIPES: one
   per kit (rustable -> uncoated craft gives the _Rusted twin), mats one of
-  each (owner lists G1-G3; G4 chain HeavyChainLink + SteelPiece + NutsBolts,
+  each (owner lists G1-G3; G4 chain HeavyChainLink + SteelPiece + NutsBolts -- the
+  chain is SVU3's wheel-chain item since 2.1.1,
   G5 rack SteelBar + Half + Piece + Screws (+ ElectricWire + LightBulb),
   decor pieces each their own -- Claude's choice), JOBS weld (MetalWelding =
   tier, BlowTorch uses = tier + WeldingMask), engine (Mechanics = tier,
@@ -2542,3 +2590,13 @@
   mg_harness.py / mg_bots.lua / mgkeys.py; mg_preview.py renders the mock
   draw calls to a PNG with Pillow (layout check). test_cfcui200 fixed (its
   map mock had no squares since 2.0.1's car search).
+- Car for Crash 2.1.1 (owner 2026-12-05: "what is the heavy chain link in
+  CFC -- use what the original mod used"): the wheel-chain kit (G4) took the
+  vanilla Base.HeavyChainLink; SVU3 itself installed one tsarslib "Chain"
+  (ATAProtectionWheelsChain, TH "โซ่ล้อ") and cuts 2 of them from one
+  Base.HeavyChain with bolt cutters (SVU3 recipe CutHeavyChain). Now G4 =
+  { H.WHEEL_CHAIN, SteelPiece, NutsBolts }, H.WHEEL_CHAIN = { Base. / ATA2.
+  ATAProtectionWheelsChain } -- a material entry may be a LIST (any one):
+  H.matType(player, m) = the first carried, else the first the game has
+  (H.typeExists, logged once when missing), else the first; craftRows,
+  doCraft's removeOne and the admin give list resolve through it.

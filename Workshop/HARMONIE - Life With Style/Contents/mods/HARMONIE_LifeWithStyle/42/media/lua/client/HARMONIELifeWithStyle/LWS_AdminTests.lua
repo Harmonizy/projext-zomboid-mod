@@ -27,8 +27,15 @@ local function giveGacha(p, n)
     LWS.log("AdminTests", "test: %d of every gacha item (%d kinds) asked for", n or 1, #(LWS.GACHA_ITEMS or {}))
 end
 
+-- 1.5.2 (owner): remove every fashion piece of your own (asks first)
+local function clearMine(p)
+    local key = me(p)
+    if key and C() and C().askClear then C().askClear(p, key, LWS.name(p)) end
+end
+
 AT.register("lws", "*", {
     T("Give", "Open the Give tab", function(p) if LWSWindow and LWSWindow.open then LWSWindow.open(p, "admin") end end),
+    T("ClearMine", "Remove every fashion piece in your wardrobe", clearMine),
 })
 AT.register("lws", "dress", {
     T("Set", "Give yourself every fashion piece", giveSet),

@@ -265,8 +265,8 @@ end
 -- gem chance follows the overall quality `word` ("เยี่ยม,ดี,แย่ ... 100:0,
 -- 75:25, 50:50 ยิ่งคุณภาพรวมสูงเท่าไหร่ โอกาสที่จะได้ pool อัญมณีก็มีมากขึ้น"):
 -- sandbox GemChanceExcellent 50 / GemChanceGood 25 / GemChanceBad 0
--- percent a gem -- the diamond GemDiamondShare percent of that, the other
--- gems equal shares of the rest -- otherwise one of the `bad` slots, all
+-- percent a gem -- which gem by the shares (S.gemShares, 1.8.8) --
+-- otherwise one of the `bad` slots, all
 -- equally likely. Types missing from this game are skipped. Runs where
 -- Finish's complete() runs (the server in multiplayer). Returns a fullType.
 -- `rand(n)` (0..n-1) defaults to ZombRand.
@@ -284,17 +284,54 @@ function S.isRolledGem(fullType)
     return false
 end
 
+-- 1.8.8 (owner 2026-12-05: "a sandbox drop rate for every gem"): each gem
+-- (diamond included) has its own share of the gem chance -- sandbox
+-- GemDiamondShare (4) and GemShare_<Gem> (6.4 each, so the defaults add up
+-- to 100 and roll as before). Shares are weights: gem X gets
+-- share(X) / total of the gem chance. Gems missing from this game or with
+-- share 0 never come out. Returns { {fullType, weight in hundredths} },
+-- total.
+function S.gemShares()
+    local pool = TWARecipeData.GemRoll
+    local list, total = {}, 0
+    local function add(fullType)
+        local short = fullType:match("%.([^%.]+)$")
+        local key = short and pool.share and pool.share[short]
+        local w = key and math.floor(TWAConfig.num(key, 0) * 100 + 0.5) or 0
+        if w > 0 and itemExists(fullType) then
+            list[#list + 1] = { fullType, w }
+            total = total + w
+        end
+    end
+    add(pool.diamond)
+    for _, g in ipairs(pool.gems) do add(g) end
+    return list, total
+end
+
+-- percent of a smash at overall quality `word` that gives `fullType`
+function S.gemDropPercent(fullType, word)
+    local list, total = S.gemShares()
+    if total <= 0 then return 0 end
+    for _, e in ipairs(list) do
+        if e[1] == fullType then return S.gemChance(word) * e[2] / total end
+    end
+    return 0
+end
+
 function S.rollGemstone(recipe, rand, word)
     rand = rand or ZombRand
     local pool = TWARecipeData.GemRoll
     local roll = rand(10000)                                    -- 0..9999, hundredths of a percent
     local good = math.floor(S.gemChance(word) * 100 + 0.5)
     if roll < good then
-        local dia = math.floor(good * TWAConfig.num("GemDiamondShare", 0) / 100 + 0.5)
-        if roll < dia and itemExists(pool.diamond) then return pool.diamond end
-        local gems = {}
-        for _, g in ipairs(pool.gems) do if itemExists(g) then gems[#gems + 1] = g end end
-        if #gems > 0 then return gems[rand(#gems) + 1] end
+        local list, total = S.gemShares()
+        if total > 0 then
+            local r = rand(total)
+            for _, e in ipairs(list) do
+                if r < e[2] then return e[1] end
+                r = r - e[2]
+            end
+        end
     end
     local slots = {}
     for _, slot in ipairs(pool.bad) do

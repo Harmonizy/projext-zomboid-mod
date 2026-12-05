@@ -3261,7 +3261,6 @@ function TWACraftWindow:renderBody()
     else
         self.finishButton:setTooltip(getText("IGUI_TWA_Tooltip_Finish"))
     end
-    if self.drawGuidedModeToggle then self:drawGuidedModeToggle() end
     self:drawLockNotice()
 
     -- Drawn LAST, after every icon/card this frame, so the tooltip always

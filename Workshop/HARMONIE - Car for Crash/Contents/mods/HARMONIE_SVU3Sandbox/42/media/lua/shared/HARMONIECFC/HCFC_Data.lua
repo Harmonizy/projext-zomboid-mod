@@ -205,7 +205,13 @@ H.INSTALL_TOOLS = { { "Base.Wrench" } }
 local G1 = { "Base.SteelBar", "Base.SteelBarHalf", "Base.SteelPiece", "Base.SmallSheetMetal" }
 local G2 = { "Base.SteelBar", "Base.SteelBarHalf", "Base.SteelBlock", "Base.NutsBolts", "Base.SteelPiece", "Base.SteelBarQuarter", "Base.SheetMetal" }
 local G3 = { "Base.EngineParts", "Base.SmallSheetMetal", "Base.Screws", "Base.MetalPipe", "Base.SteelPiece", "Base.SteelBarHalf", "Base.NutsBolts" }
-local G4 = { "Base.HeavyChainLink", "Base.SteelPiece", "Base.NutsBolts" }
+-- 2.1.1 (owner 2026-12-05: "use what the original mod used"): the wheel
+-- chain item SVU3 installed (tsarslib "Chain" / โซ่ล้อ, ATAProtectionWheelsChain;
+-- SVU3's own recipe cuts 2 from one Heavy Chain with bolt cutters) instead of
+-- the vanilla Heavy Chain Link. A material entry may be a LIST of types: any
+-- one of them (H.matType); tsarslib names it in module Base or ATA2.
+H.WHEEL_CHAIN = { "Base.ATAProtectionWheelsChain", "ATA2.ATAProtectionWheelsChain" }
+local G4 = { H.WHEEL_CHAIN, "Base.SteelPiece", "Base.NutsBolts" }
 local G5 = { "Base.SteelBar", "Base.SteelBarHalf", "Base.SteelPiece", "Base.Screws" }
 local G5L = { "Base.SteelBar", "Base.SteelBarHalf", "Base.SteelPiece", "Base.Screws", "Base.ElectricWire", "Base.LightBulb" }
 
@@ -306,6 +312,26 @@ function H.torchUses(player)
     end)
     return best
 end
+-- a material entry (a type, or a list of types = any one) -> the type to
+-- count / take: the first the player has, else the first this game has,
+-- else the first listed
+H._typeOk = {}
+function H.typeExists(fullType)
+    local ok = H._typeOk[fullType]
+    if ok == nil then
+        ok = false
+        pcall(function() ok = getScriptManager():FindItem(fullType) ~= nil end)
+        H._typeOk[fullType] = ok
+        if not ok then logOnce("type:" .. fullType, "item type %s is not in this game", fullType) end
+    end
+    return ok
+end
+function H.matType(player, m)
+    if type(m) ~= "table" then return m end
+    for _, t in ipairs(m) do if H.count(player, t) > 0 then return t end end
+    for _, t in ipairs(m) do if H.typeExists(t) then return t end end
+    return m[1]
+end
 function H.hasTool(player, slot)
     for _, t in ipairs(slot) do
         if H.count(player, t) > 0 then return t end
@@ -337,8 +363,9 @@ function H.craftRows(player, recipe, coat)
         end
     end
     for _, m in ipairs(recipe.mats) do
-        local have = H.count(player, m)
-        row({ kind = "mat", item = m, need = 1, have = have, ok = have >= 1 })
+        local t = H.matType(player, m)
+        local have = H.count(player, t)
+        row({ kind = "mat", item = t, need = 1, have = have, ok = have >= 1 })
     end
     local ore = H.oreFor(recipe.tier)
     if ore then

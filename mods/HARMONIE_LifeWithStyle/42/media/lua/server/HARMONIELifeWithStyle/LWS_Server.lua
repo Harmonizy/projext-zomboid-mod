@@ -23,7 +23,7 @@
       Hello                      state + dress the character
       Wear { slot, uid }         TakeOff { slot }        Show { slot, on }
       Admin: AdminList, AdminView { owner }, AdminGrant { owner, piece },
-             AdminRevoke { owner, uid }
+             AdminRevoke { owner, uid }, AdminClear { owner } (1.5.2: every piece)
     Replies: State, Dress { types }, Msg { key }, AdminData.
 ]]--
 
@@ -398,12 +398,11 @@ function S.handle(player, command, args)
                 log("%s GAVE %s (colour %d) to %s (piece #%s)", LWS.name(player), piece, tex + 1, ownerKey, uid)
             end
         end
+        -- 1.5.2 (owner 2026-12-05: "no words over the head when giving -- far
+        -- too many"): the wardrobe updates, no "You got ..." line any more
         local target = onlineByKey(ownerKey)
-        if target and given > 0 then
-            S.sendState(target, o)
-            if given == 1 then LWS.toClient(target, "Msg", { key = "IGUI_LWS_Msg_Got", arg = last })
-            else LWS.toClient(target, "Msg", { key = "IGUI_LWS_Msg_GotMany", arg = tostring(given), text = true }) end
-        end
+        if target and given > 0 then S.sendState(target, o) end
+        if given > 1 then log("%s GAVE %d pieces to %s (last %s)", LWS.name(player), given, ownerKey, tostring(last)) end
         LWS.toClient(player, "AdminData", adminData(ownerKey))
     elseif command == "AdminTry" then
         -- 1.5.0 (Index tab): an admin tries pieces on themselves (one per slot,
@@ -451,6 +450,21 @@ function S.handle(player, command, args)
         clean(o)
         local target = onlineByKey(ownerKey)
         if target then S.sendState(target, o); S.ensure(target, "revoked") end
+        LWS.toClient(player, "AdminData", adminData(ownerKey))
+    elseif command == "AdminClear" then
+        -- 1.5.2 (owner 2026-12-05: "a debug to remove every fashion piece I
+        -- have -- 1000+ from giving to test"): the whole wardrobe of one
+        -- owner (pets are pieces too); gacha counts are not touched
+        if not admin(player, command) then return end
+        local ownerKey = tostring(args.owner or "")
+        local o = S.owner(ownerKey, false)
+        if not o then log("REJECTED AdminClear from %s: owner %s has no wardrobe", LWS.name(player), ownerKey); return end
+        local n = 0
+        for _ in pairs(o.items) do n = n + 1 end
+        o.items, o.worn, o.try = {}, {}, nil
+        log("%s REMOVED every fashion piece of %s (%d pieces)", LWS.name(player), ownerKey, n)
+        local target = onlineByKey(ownerKey)
+        if target then S.sendState(target, o); S.ensure(target, "cleared") end
         LWS.toClient(player, "AdminData", adminData(ownerKey))
     elseif (tostring(command):sub(1, 5) == "Gacha" or tostring(command):sub(1, 10) == "AdminGacha") and LWS.Gacha and LWS.Gacha.handle then
         LWS.Gacha.handle(player, command, args)

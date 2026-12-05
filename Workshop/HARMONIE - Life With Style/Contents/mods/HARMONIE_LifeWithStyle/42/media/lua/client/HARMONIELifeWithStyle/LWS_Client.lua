@@ -320,6 +320,49 @@ function C.piecesFor(slot)
     end
     return out
 end
+-- 1.5.2 (owner 2026-12-05: "the same piece again should add a number, not
+-- a new box -- it is a mess"): the wardrobe keeps one entry per piece (wear,
+-- colour, trade and pets go by its number), but the lists show the same
+-- piece in the same colour as ONE tile { uid, p, tex, n, uids }. The tile's
+-- uid is the worn one when one of them is worn (else the first) -- or, with
+-- `avoidWorn` (trade offers), one that is NOT worn when there is one; `skip`
+-- = uids left out (offered in a trade); `worn` = slot -> uid (default: mine).
+-- C.groupedFor keeps the result while C.state is the same table.
+C._groups = { st = nil, per = {} }   -- one state only (Kahlua may not honour weak keys)
+function C.groupPieces(list, skip, worn, avoidWorn)
+    local wornUid = {}
+    for _, uid in pairs(worn or C.state.worn or {}) do wornUid[uid] = true end
+    local out, at = {}, {}
+    for _, e in ipairs(list or {}) do
+        if not (skip and skip[e.uid]) then
+            local k = tostring(e.p) .. "|" .. tostring(tonumber(e.tex) or 0)
+            local g = at[k]
+            if not g then
+                g = { uid = e.uid, p = e.p, at = e.at, tex = e.tex, n = 0, uids = {} }
+                at[k] = g
+                out[#out + 1] = g
+            end
+            g.n = g.n + 1
+            g.uids[#g.uids + 1] = e.uid
+            if avoidWorn then
+                if wornUid[g.uid] and not wornUid[e.uid] then g.uid = e.uid end
+            elseif wornUid[e.uid] then
+                g.uid = e.uid
+            end
+        end
+    end
+    return out
+end
+-- grouped C.piecesFor(slot), cached per state
+function C.groupedFor(slot)
+    local st = C.state
+    if C._groups.st ~= st then C._groups = { st = st, per = {} } end
+    local per = C._groups.per
+    local k = slot or "*"
+    if not per[k] then per[k] = C.groupPieces(C.piecesFor(slot)) end
+    return per[k]
+end
+
 function C.wornIn(slot)
     local uid = C.state.worn and C.state.worn[slot]
     if not uid then return nil end
@@ -385,6 +428,25 @@ function C.installGuards()
 end
 
 -- ------------------------------------------------------------- debug (admins)
+-- 1.5.2 (owner 2026-12-05): remove EVERY fashion piece of one owner (asks
+-- first -- it cannot be undone); the server checks the admin again
+function C.askClear(player, key, name)
+    if not key then return end
+    local text = LWS.T("IGUI_LWS_ClearAsk", tostring(name or key))
+    local function yes(_, button)
+        if not button or button.internal ~= "YES" then log("clear wardrobe of %s: said no", tostring(name)); return end
+        log("clear wardrobe of %s (%s): asked the server", tostring(name), tostring(key))
+        C.send("AdminClear", { owner = key })
+    end
+    if not ISModalDialog then yes(nil, { internal = "YES" }); return end
+    local core = getCore()
+    local w, h = 460, 150
+    local modal = ISModalDialog:new((core:getScreenWidth() - w) / 2, (core:getScreenHeight() - h) / 2, w, h, text, true, nil, yes,
+        player and player.getPlayerNum and player:getPlayerNum() or 0)
+    modal:initialise()
+    modal:addToUIManager()
+end
+
 local function debugMenu(add, player, target)
     if not LWS.isAdmin(player) then return end
     add(LWS.T("IGUI_LWS_Debug_Admin"), function()
@@ -397,6 +459,7 @@ local function debugMenu(add, player, target)
             for _, c in ipairs(LWS.CATALOG) do C.send("AdminGrant", { owner = key, piece = c.id }) end
             log("debug: gave every fashion piece (%d pieces) to %s", #LWS.CATALOG, LWS.name(who))
         end)
+        add(LWS.T("IGUI_LWS_Debug_ClearAll", LWS.name(who)), function() C.askClear(player, key, LWS.name(who)) end)
     end
 end
 
