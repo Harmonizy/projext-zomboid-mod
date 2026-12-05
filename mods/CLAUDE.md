@@ -942,6 +942,17 @@
   100 in all; Excellent: diamond 1.25, others 3.25 percent per smash. The
   gem chance by quality is unchanged (50 / 25 / 0). A world that already
   saved 1.8.8's 4 / 6.4 keeps them until an admin changes them.
+  Diamond also adds HEAD condition (owner: "the head too"; sharpness not):
+  G.GEMS TWA_Diamond = ConditionMax 50 + HeadConditionMax 50 (flat, by step).
+  New G.FIELDS HeadConditionMax (get/setHeadConditionMax, label
+  IGUI_TWA_Stat_HeadCondition, `head = true`): G.hasHead(weapon) = B42
+  InventoryItem.hasHeadCondition() and a head max > 0 (methods tested);
+  G.ability and applyDamage skip head fields on any other weapon, so no
+  weapon ever gains a head. applyDamage caps the head condition to its max;
+  applyKeepingCondition raises the head condition by the max's rise when a
+  gem goes in (logged). Socket page: a Head Condition row under Max
+  Condition only for weapons with a head. Mock test: scratchpad
+  test_gem189.py (test_gem184 / test_gemprocs184 still pass).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,

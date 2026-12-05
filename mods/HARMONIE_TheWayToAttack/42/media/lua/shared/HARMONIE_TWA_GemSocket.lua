@@ -76,7 +76,9 @@ G.GEMS = {
     TWA_Tanzanite   = { { "BaseSpeed", 0.05, "flat" } },
     TWA_Jade        = { { "Edge", 0.50, "special" } },
     TWA_Topaz       = { { "Weld", 1.00, "special" } },
-    TWA_Diamond     = { { "ConditionMax", 50, "flat" } },   -- 1.8.4 (owner 2026-12-04): +100 -> +50 at Pure
+    -- 1.8.4 (owner 2026-12-04): +100 -> +50 at Pure; 1.8.9 (owner 2026-12-05:
+    -- "the head too"): +50 head condition on weapons with a head (spears)
+    TWA_Diamond     = { { "ConditionMax", 50, "flat" }, { "HeadConditionMax", 50, "flat" } },
 }
 -- The weapon fields a gem can change: getter / setter, the RecipeData.Stats
 -- key (a fallback base), the label, how it is shown, whole numbers or not.
@@ -98,6 +100,9 @@ G.FIELDS = {
     -- 1.8.4: targets per swing -- no gem adds to it; listed so G.baseOf can
     -- read its base for Peridot's chance (HARMONIE_TWA_GemProcs.lua)
     { key = "MaxHitCount", get = "getMaxHitCount", set = "setMaxHitCount", label = "IGUI_TWA_Debug_MaxHitCount", fmt = "%.0f", int = true },
+    -- 1.8.9: a spear's head (B42 InventoryItem head condition); `head` = only
+    -- on a weapon that has one (G.hasHead), never given to any other weapon
+    { key = "HeadConditionMax", get = "getHeadConditionMax", set = "setHeadConditionMax", label = "IGUI_TWA_Stat_HeadCondition", fmt = "%.0f", int = true, head = true },
 }
 G.FIELD_BY_KEY = {}
 for _, f in ipairs(G.FIELDS) do G.FIELD_BY_KEY[f.key] = f end
@@ -106,6 +111,16 @@ for _, f in ipairs(G.FIELDS) do G.FIELD_BY_KEY[f.key] = f end
 local PART_FIELD = { MinDamage = "minDamage", MaxDamage = "maxDamage", CriticalChance = "criticalChance",
     BaseSpeed = "baseSpeed", EnduranceMod = "enduranceMod", PushBackMod = "pushBackMod",
     KnockdownMod = "knockdownMod", ConditionMax = "conditionMax" }
+
+-- 1.8.9: does this weapon have a head of its own (B42 hasHeadCondition, a
+-- head max above 0)? Methods tested before use.
+function G.hasHead(weapon)
+    if not weapon or not weapon.hasHeadCondition or not weapon.getHeadConditionMax then return false end
+    local ok, has = pcall(function() return weapon:hasHeadCondition() end)
+    if not ok or not has then return false end
+    local ok2, mx = pcall(function() return weapon:getHeadConditionMax() end)
+    return ok2 and type(mx) == "number" and mx > 0
+end
 
 local function round(x)
     if x >= 0 then return math.floor(x + 0.5) end
@@ -168,6 +183,8 @@ function G.ability(fullType, state, weapon, capture)
             local base = G.baseOf(weapon, mode == "maxdmg" and "MaxDamage" or key, capture)
             if base then amount = base * v end
         end
+        local fh = G.FIELD_BY_KEY[key]
+        if amount and fh and fh.head and weapon and not G.hasHead(weapon) then amount = nil end
         if amount then
             local f = G.FIELD_BY_KEY[key]
             if f and f.int then amount = round(amount) end
@@ -458,7 +475,7 @@ function G.applyDamage(item)
     local touched = md.TWA_GemTouched or {}
     for _, f in ipairs(G.FIELDS) do
         local legacy = f.key == "MinDamage" or f.key == "MaxDamage" or f.key == "ConditionMax"
-        if (bonus[f.key] or touched[f.key] or legacy) and item[f.set] then
+        if (bonus[f.key] or touched[f.key] or legacy) and item[f.set] and not (f.head and not G.hasHead(item)) then
             local base = G.baseOf(item, f.key, true)
             if base ~= nil then
                 local v = base + (bonus[f.key] or 0)
@@ -478,6 +495,10 @@ function G.applyDamage(item)
     if item.getCondition and item.getConditionMax and item.setCondition and item:getCondition() > item:getConditionMax() then
         item:setCondition(item:getConditionMax())
     end
+    -- 1.8.9: the same for the head (a Diamond taken out lowers its max)
+    if G.hasHead(item) and item.getHeadCondition and item.setHeadCondition and item:getHeadCondition() > item:getHeadConditionMax() then
+        item:setHeadCondition(item:getHeadConditionMax())
+    end
     -- 1.8.7: the server's copy of a Peridot weapon allows its extra target
     -- (the anti-cheat's attack-rate check, HARMONIE_TWA_GemProcs.lua)
     if TWAGemProcs and TWAGemProcs.serverMaxHit then pcall(TWAGemProcs.serverMaxHit, item) end
@@ -487,10 +508,20 @@ end
 -- the same amount (a diamond set in makes the weapon that much tougher now).
 local function applyKeepingCondition(weapon)
     local before = weapon.getConditionMax and weapon:getConditionMax()
+    local head = G.hasHead(weapon)
+    local hBefore = head and weapon:getHeadConditionMax() or nil
     G.applyDamage(weapon)
     local after = weapon.getConditionMax and weapon:getConditionMax()
     if before and after and after > before and weapon.setCondition then
         weapon:setCondition(math.min(after, weapon:getCondition() + (after - before)))
+    end
+    -- 1.8.9: a Diamond set in makes the head that much tougher now too
+    if head and weapon.getHeadCondition and weapon.setHeadCondition then
+        local hAfter = weapon:getHeadConditionMax()
+        if hBefore and hAfter and hAfter > hBefore then
+            weapon:setHeadCondition(math.min(hAfter, weapon:getHeadCondition() + (hAfter - hBefore)))
+            TWALog("Socket", "%s: head condition max %s -> %s (gem)", TWALogType(weapon), tostring(hBefore), tostring(hAfter))
+        end
     end
 end
 

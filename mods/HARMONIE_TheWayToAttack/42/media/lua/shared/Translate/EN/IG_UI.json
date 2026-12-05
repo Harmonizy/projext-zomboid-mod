@@ -20,6 +20,7 @@
     "IGUI_TWA_Stat_PushPower": "Push Power",
     "IGUI_TWA_Stat_AttackStyle": "Attack Style",
     "IGUI_TWA_Stat_Condition": "Max Condition",
+    "IGUI_TWA_Stat_HeadCondition": "Head Condition",
     "IGUI_TWA_WindowTitle": "Weapon Modification",
     "IGUI_TWA_ContextMenu_ModifyWeapon": "Modify Weapon",
     "IGUI_TWA_ProcCat_Sharpness": "Sharpness/Bluntness",
