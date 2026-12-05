@@ -1,0 +1,7 @@
+HARMONIE - Life With Style: Frockin
+
+Frockin Splendor! and Frockin Backstage! are by GanydeBielovzki
+(Steam Workshop 3798149669 and 3798146388), used with the author's permission.
+This add-on copies none of their files: its fashion pieces only name the
+ClothingItem and icon textures of the Frockin items, which the game loads from
+the Frockin mods themselves (they are required). Please support the original.

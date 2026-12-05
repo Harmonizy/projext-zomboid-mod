@@ -2254,6 +2254,58 @@
   no longer watches it (still TombBodyCompat). Clipping is still open: Tomb's
   42.20 clothingItems have no <m_Masks> either, its BodyLocations Lua hides
   only base:jersey -- next suspect TombBodyCompat (off on the server).
+- LWS 1.4.0 (owner 2026-12-05, for the Frockin add-on): slot "legs"
+  (Legwear / ถุงเท้ายาว / ถุงน่อง, hides base:socks) -- 20 slots with pet.
+  PAIR pieces: gen_lws.py PAIR_SLOTS = legs, wrist get lws:<slot>_pair and
+  lws:<slot>_pair_over (registries.lua; LWS_BodyLocations makes them, no
+  hide rules; LWS_Data slot `pair = true`). A piece with `pair = true` wears
+  a second item "<id>_Pair[_Over]" (LWS.pairType(id, show), nil when not a
+  pair / the slot has none); LWS.Server.ensure wants both, same colour.
+  LWS.parseType returns id, over, pair. `LWS.addHides(slot, {"ns:name"},
+  source)` (LWS_BodyLocations): add-on hide rules for ANOTHER mod's body
+  locations, applied now and again at OnGameBoot / OnGameStart /
+  OnServerStarted -- Frockin Backstage! calls BodyLocations.reset() and
+  copies only rules between locations already in the group (ours survive
+  it whichever runs first; its own FcknSpldr:* locations exist only after
+  it ran). Window: legs box on the doll's left under bottom.
+- Add-on HARMONIE_LWS_Frockin 1.0.0 (`mods/HARMONIE_LWS_Frockin`, owner
+  2026-12-05, the author GanydeBielovzki GAVE PERMISSION; require
+  HARMONIE_LifeWithStyle, "GanydeBielovzki's Frockin Backstage!",
+  "GanydeBielovzki's Frockin Splendor! Vol.6"; loadModAfter Vol.6). ONE
+  add-on for every Frockin volume (owner: "รวมทุกเล่ม"):
+  `tools/gen_lws_frockin.py "<Vol.6>/42/media" [more volumes' media]` writes
+  scripts/HARMONIE_LWS_frockin_items.txt, LWSF_Data.lua, ItemName EN/TH,
+  FROCKIN_PIECES.txt (bot list), poster / icon / Workshop preview. Vol.6:
+  495 pieces "Frk_<Type>" (2863 colours), 525 item types, 16 outfits.
+  Owner choices: EVERY look is its own piece (same DisplayName -> the look in
+  brackets from ClothingItemExtraOption via frockin_names_th.py LOOK, e.g.
+  Frockin's option "Open" means THIS item is closed; duplicates -> "Style N");
+  a LEFT + RIGHT pair (<a>_L<b> + <a>_R<b>: tube socks, arm warmers, arm
+  guards -- 20) is ONE pair piece named without _L (main item = L's
+  ClothingItem, _Pair = R's; LWSF entry src = L, src2 = R, both in
+  PIECE_BY_SRC). Thai names: tools/frockin_names_th.py TH (346 names) -- the
+  generator refuses a name without Thai, a body location without a slot
+  (SLOT_OF), and a Frockin type that is ALSO a vanilla item
+  (_VanillaReference_B42/items_index.txt -- Frockin's items are module Base,
+  NoDrop would strip vanilla loot). Frockin's items are module Base; their
+  boxes / suit bags (Bag_*, *Box_V6) are NOT pieces. LWSF_NoDrop: loot rows
+  named "Base.X" or bare "X" removed on OnPostDistributionMerge, a Frockin
+  box's own loot table (Distributions[1].Bag_...) removed, FrknSpldr*
+  outfits (LWSF.OUTFITS from clothing.xml) out of ZombiesZoneDefinition and
+  every UnderwearDefinition combo naming a Frockin item removed at
+  OnGameBoot / OnServerStarted, a dying zombie loses Frockin items.
+  LWSF_Hides: lws:outer / top / waist / legs also hide FcknSpldr:JacketShort,
+  JacketOpen, BathRobeCoat, SweaterShort, SweaterHatShort, Belt_Low,
+  LeftLeg, RightLeg. LWSF_Convert (server / SP, every 10 s): a carried real
+  Frockin clothing item -> its piece (colour kept); left + right -> ONE
+  piece, a lone side -> the whole pair piece; boxes left alone. It also
+  takes the WORLD GUARD twin away from Frk_ items (twinOf -> false and
+  G.twin entries false after G.build): the twin would be the real Frockin
+  item, which Convert would turn into a free piece. Our server folder
+  "HARMONIELWSFrockin" sorts BEFORE "HARMONIELifeWithStyle", so it requires
+  LWS_WorldGuard itself. LWSF_Check = LWST_Check for the Frockin mods
+  (tag [HARMONIE_LWSF][Check], IGUI_LWSF_*). Staging "Workshop/HARMONIE -
+  LWS Frockin" (no id= yet). The extracted Frockin mods are NOT in the repo.
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle

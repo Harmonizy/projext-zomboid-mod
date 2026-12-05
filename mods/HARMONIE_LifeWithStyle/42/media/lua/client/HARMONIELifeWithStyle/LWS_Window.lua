@@ -4,7 +4,7 @@
 -- Owner, 2026-10-20: "ใช้รูปแบบหน้าต่างเหมือนม็อดอื่นๆของฉันด้วย ธีมสีขาว". Our
 -- windows' layout -- a header (title, A-, A+, settings, pin, close), big
 -- icon tabs, content in cards, a size grip, the shared scroll bar -- in white:
---   1 dress       a paper doll: 18 boxes around a figure, a dotted line
+--   1 dress       a paper doll: 20 boxes around a figure, a dotted line
 --                 from each to its spot on the body; my pieces beside it.
 --                 Drag a piece onto its box (or click it) to wear it, drag
 --                 it off the box (or right-click the box) to take it off.
@@ -56,12 +56,12 @@ H.COMPACT_MIN_W, H.COMPACT_MIN_H = 340, 480
 H.DOLL_W, H.DOLL_H = 256, 512
 H.DOLL = {
     hat = { 128, 26 }, ears = { 103, 58 }, neck = { 128, 94 }, outer = { 84, 130 }, top = { 116, 170 },
-    waist = { 106, 250 }, wrist = { 46, 262 }, bottom = { 110, 350 }, shoes = { 110, 488 },
+    waist = { 106, 250 }, wrist = { 46, 262 }, bottom = { 110, 350 }, legs = { 104, 424 }, shoes = { 110, 488 },
     extra = { 176, 30 }, eyes = { 140, 50 }, mask = { 146, 68 }, makeup = { 130, 80 }, back = { 172, 130 },
     full = { 150, 210 }, hands = { 208, 288 }, rings = { 212, 306 }, tail = { 150, 312 },
     pet = { 206, 486 },   -- at the feet: the pet walks beside you (LWS_Pets.lua)
 }
-H.LEFT = { "hat", "ears", "neck", "outer", "top", "waist", "wrist", "bottom", "shoes" }
+H.LEFT = { "hat", "ears", "neck", "outer", "top", "waist", "wrist", "bottom", "legs", "shoes" }
 H.RIGHT = { "extra", "eyes", "mask", "makeup", "back", "full", "hands", "rings", "tail", "pet" }
 H.TILE_W, H.TILE_H = 116, 128
 H.GUIDE = { "What", "Dress", "Show", "Pet", "Gacha", "Death", "Trade", "Admin", "Soon" }

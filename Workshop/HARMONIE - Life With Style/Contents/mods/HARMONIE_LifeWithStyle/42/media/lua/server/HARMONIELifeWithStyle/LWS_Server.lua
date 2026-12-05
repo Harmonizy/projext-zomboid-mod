@@ -109,6 +109,12 @@ function S.ensure(player, why)
                 want[t] = slot
                 -- 1.1.0: the colour picked (only pieces with several)
                 if LWS.texCount(e.p) > 1 then wantTex[t] = math.max(0, math.min(LWS.texCount(e.p) - 1, tonumber(e.tex) or 0)) end
+                -- 1.4.0: a pair piece wears its other item too, in the same colour
+                local pt = LWS.pairType(e.p, o.show[slot] == true)
+                if pt then
+                    want[pt] = slot
+                    wantTex[pt] = wantTex[t]
+                end
             end
         end
     end
