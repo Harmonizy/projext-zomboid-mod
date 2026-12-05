@@ -54,7 +54,7 @@ H.log, H.logOnce = log, logOnce
 
 -- ------------------------------------------------------------ stats by tier
 H.WEAR = { 7, 6, 5, 4, 3 }            -- armor, bullbar, chains: condition lost per hit taken
-H.POWER = { 100, 150, 200, 350, 500 } -- engine power added
+H.POWER = { 100, 150, 200, 300, 500 } -- engine power added (2.0.5, owner: +10 / +15 / +20 / +30 / +50 hp)
 H.SNORKEL_POWER = 100                 -- the snorkel (tier V), added on top of a scoop
 -- 2.0.4 (owner 2026-12-04): roof racks V 130, IV 80, III 60, II 40, I 20
 H.CAPACITY = { 20, 40, 60, 80, 130 }  -- roof racks

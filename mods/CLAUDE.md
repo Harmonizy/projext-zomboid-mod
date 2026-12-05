@@ -2394,3 +2394,9 @@
   did not happen it does the same (oldPower / powerIncrease / hasAirScoop,
   setEngineFeature, transmitEngine) and logs either way "engine power A ->
   B (+N hp)". Mock test: scratchpad test_cfc204.py (test_cfc200 rack IV = 80).
+- Car for Crash 2.0.5 (owner 2026-12-05, after asking what SVU3 gives --
+  its defaults are flat hp: Small 10, Medium 20, Large 35, Piped 50, Snorkel
+  15 -- and turning down a percentage): engine kits stay flat, H.POWER =
+  100 / 150 / 200 / 300 / 500 = +10 / +15 / +20 / +30 / +50 hp (tier IV was
+  +35); snorkel +10 hp unchanged. Guide Stats_Body updated (EN / TH).
+  test_cfc200 LargeRound (IV) = 300.
