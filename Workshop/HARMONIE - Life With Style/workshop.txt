@@ -12,6 +12,7 @@ description=
 description=Only Life With Style's own pieces ever go in the wardrobe -- never items of other mods.
 description=
 description=White wardrobe window: dress up (the slot boxes head to toe, with the name of what you wear in each), collection, trade, admin page, guide. English and Thai built in.
+description=The game's own Clothing tab (character window) has a Life With Style button at its bottom-right that opens the Dress up tab (1.5.1).
 description=Admins also get an Index tab (1.5.0): every piece, pet and gacha item with its id, name, slot, colours and mod, a check that says what is missing, search and filters, multi-select, print the list to the console and a file, try pieces on for 10 minutes, and give many at once in the colour you pick.
 description=
 description=Mod ID: HARMONIE_LifeWithStyle

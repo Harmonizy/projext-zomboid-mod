@@ -162,6 +162,8 @@
     "IGUI_LWS_Expand": "ขยายหน้าต่างเต็ม",
     "IGUI_LWS_Set_Title": "Life With Style - ตั้งค่า",
     "IGUI_LWS_Slots": "ช่องสวมใส่",
+    "IGUI_LWS_OpenDress": "เปิดหน้าแต่งตัว (Life With Style)",
+    "IGUI_LWS_OpenDress_Tip": "เปิดหน้าต่างแฟชั่นที่แท็บแต่งตัว",
     "IGUI_LWS_Empty": "ว่าง",
     "IGUI_LWS_Msg_TryOn": "กำลังลองใส่ %1 ชิ้น เป็นเวลา 10 นาที - แท็บสารบัญ: ถอดชุดที่ลอง",
     "IGUI_LWS_Msg_GotMany": "คุณได้รับชิ้นแฟชั่นใหม่ %1 ชิ้น",

@@ -2334,6 +2334,19 @@
   colours uses its first). Mock tests: scratchpad test/idx.py (window +
   index render, clicks, print, give batches), test/srv.py (AdminTry /
   Clear / time up / not admin / grant many).
+- LWS 1.5.1 (owner 2026-12-05: a button in the VANILLA clothing tab that
+  opens our Dress up tab): `client/.../LWS_CharWindowButton.lua`, call-
+  through wrap of ISCharacterInfoWindow.createChildren (like the hub tab).
+  After vanilla builds, scans self.panel.viewList ({name, view}) for the
+  view whose metatable is ISClothingInsPanel (or Type == that), adds ONE
+  ISButton (IGUI_LWS_OpenDress + _Tip, tab_dress.png icon) at its
+  bottom-right (its top has vanilla's view buttons / toggleAdvBtn); the
+  view's prerender is wrapped to keep it in the corner as the view resizes.
+  ISButton calls onclick(target, button) -> CW.onClick(_, btn) ->
+  LWSWindow.open(getSpecificPlayer(btn.lwsPlayerNum), "dress"). Logs once
+  the window's tab names=Types and whether the button went in. Do not
+  require XpSystem/ISUI/ISClothingInsPanel (no mod does; checked at run
+  time). Mock test: scratchpad test/cw.py. Not seen in game yet.
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle

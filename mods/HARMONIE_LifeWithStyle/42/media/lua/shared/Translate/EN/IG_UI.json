@@ -162,6 +162,8 @@
     "IGUI_LWS_Expand": "Full window",
     "IGUI_LWS_Set_Title": "Life With Style - settings",
     "IGUI_LWS_Slots": "Slots",
+    "IGUI_LWS_OpenDress": "Life With Style dress-up",
+    "IGUI_LWS_OpenDress_Tip": "Opens the fashion window on the Dress up tab.",
     "IGUI_LWS_Empty": "Empty",
     "IGUI_LWS_Msg_TryOn": "Trying on %1 piece(s) for 10 minutes - Index tab: Take off tried",
     "IGUI_LWS_Msg_GotMany": "You got %1 new fashion pieces",
