@@ -17,32 +17,40 @@ local function me(p) return LWS and LWS.ownerKey and LWS.ownerKey(p) end
 local function giveSet(p)
     local key = me(p)
     if not key or not C() then return end
-    for _, c in ipairs(LWS.CATALOG or {}) do C().send("AdminGrant", { owner = key, piece = c.id }) end
-    LWS.log("AdminTests", "test: the whole catalog (%d pieces) asked for", #(LWS.CATALOG or {}))
+    -- 1.5.2: one command; the server gives every catalog piece you lack
+    C().send("AdminGrantAll", { owner = key })
+    LWS.log("AdminTests", "test: every missing fashion piece asked for")
 end
-local function giveGacha(p, n)
+local function giveGacha(p, n, missing)
     local key = me(p)
     if not key or not C() then return end
-    for _, g in ipairs(LWS.GACHA_ITEMS or {}) do C().send("AdminGachaGrant", { owner = key, id = g.id, n = n or 1 }) end
-    LWS.log("AdminTests", "test: %d of every gacha item (%d kinds) asked for", n or 1, #(LWS.GACHA_ITEMS or {}))
+    C().send("AdminGachaGrantAll", { owner = key, n = n or 1, missing = missing == true })
+    LWS.log("AdminTests", "test: %d of every%s gacha item asked for", n or 1, missing and " missing" or "")
+end
+
+-- 1.5.2 (owner): remove every fashion piece of your own (asks first)
+local function clearMine(p)
+    local key = me(p)
+    if key and C() and C().askClear then C().askClear(p, key, LWS.name(p)) end
 end
 
 AT.register("lws", "*", {
     T("Give", "Open the Give tab", function(p) if LWSWindow and LWSWindow.open then LWSWindow.open(p, "admin") end end),
+    T("ClearMine", "Remove every fashion piece in your wardrobe", clearMine),
 })
 AT.register("lws", "dress", {
-    T("Set", "Give yourself every fashion piece", giveSet),
+    T("Set", "Give yourself every fashion piece you do not have yet", giveSet),
 })
 AT.register("lws", "collection", {
-    T("Set", "Give yourself every fashion piece", giveSet),
+    T("Set", "Give yourself every fashion piece you do not have yet", giveSet),
 })
 AT.register("lws", "gacha", {
-    T("Gacha1", "Give yourself one of every gacha item", function(p) giveGacha(p, 1) end),
+    T("Gacha1", "Give yourself one of every gacha item you do not have", function(p) giveGacha(p, 1, true) end),
     T("Gacha5", "Give yourself five of every gacha item", function(p) giveGacha(p, 5) end),
 })
 AT.register("lws", "trade", {
-    T("Set", "Give yourself every fashion piece (to trade)", giveSet),
-    T("Gacha1", "Give yourself one of every gacha item", function(p) giveGacha(p, 1) end),
+    T("Set", "Give yourself every fashion piece you do not have yet (to trade)", giveSet),
+    T("Gacha1", "Give yourself one of every gacha item you do not have", function(p) giveGacha(p, 1, true) end),
 })
 AT.register("lws", "guide", {})
 AT.register("lws", "admin", {})

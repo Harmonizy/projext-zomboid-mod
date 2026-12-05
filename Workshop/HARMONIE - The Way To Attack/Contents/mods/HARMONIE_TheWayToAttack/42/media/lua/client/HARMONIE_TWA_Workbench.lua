@@ -584,8 +584,12 @@ end
 -- kept in Zomboid/Lua/HARMONIE_TWA_Window.txt (this computer only).
 W.PREFS_FILE = "HARMONIE_TWA_Window.txt"
 W.pinned = true
--- 1.0.6: Guided craft mode (HARMONIE_TWA_GuidedCraft.lua) on by default
-W.guided = true
+-- 1.0.6: Guided craft mode (HARMONIE_TWA_GuidedCraft.lua) on by default.
+-- 1.8.8 (owner 2026-12-05: "close the guided page, it opens only from the
+-- settings; use the advanced mode; take the button out"): OFF by default and
+-- kept under a NEW key "guidedOn" -- every older file says "guided=1" (it was
+-- always written), which is no longer read
+W.guided = false
 -- 1.0.12: "open with the vanilla crafting window" kept here (this computer),
 -- off by default. It was a ModOptions tick box that could not be unticked
 -- (oget's "a and b or d" turned false back into the default true) and does
@@ -605,7 +609,7 @@ function W.ensurePrefs()
             if k == "scale" then TWACraftUI.userScale = tonumber(v)
             elseif k == "text" then TWAFont.userStep = math.max(-4, math.min(4, math.floor(tonumber(v) or 0)))
             elseif k == "pinned" then W.pinned = v ~= "0"
-            elseif k == "guided" then W.guided = v ~= "0"
+            elseif k == "guidedOn" then W.guided = v == "1"
             elseif k == "followVanilla" then W.followVanilla = v == "1" end
             line = reader:readLine()
         end
@@ -622,7 +626,7 @@ function W.savePrefs()
         if TWACraftUI.userScale then writer:write("scale=" .. string.format("%.3f", TWACraftUI.userScale) .. "\n") end
         writer:write("text=" .. tostring(TWAFont.userStep or 0) .. "\n")
         writer:write("pinned=" .. (W.pinned and "1" or "0") .. "\n")
-        writer:write("guided=" .. (W.guided == false and "0" or "1") .. "\n")
+        writer:write("guidedOn=" .. (W.guided == true and "1" or "0") .. "\n")
         writer:write("followVanilla=" .. (W.followVanilla == true and "1" or "0") .. "\n")
     end)
     pcall(function() writer:close() end)
@@ -826,7 +830,7 @@ function W.settingsRows()
                 if win then win:togglePin() else W.pinned = v; W.savePrefs() end
             end },
         { kind = "tick", label = getText("IGUI_TWA_Set_Guided"), tip = getText("IGUI_TWA_Set_Guided_Tip"),
-            get = function() return W.guided ~= false end,
+            get = function() W.ensurePrefs(); return W.guided == true end,
             set = function(v)
                 local win = TWACraftUI.window
                 if win and win.setGuided then win:setGuided(v) else W.guided = v and true or false; W.savePrefs() end

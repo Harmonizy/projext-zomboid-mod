@@ -117,18 +117,24 @@ OPTS = [
   "Material recipes can only be finished at an overall quality of Good or Excellent.",
   "สูตรวัตถุดิบกดเสร็จสิ้นได้เมื่อคุณภาพรวม ดี หรือ เยี่ยม เท่านั้น"),
  ("GemChanceExcellent", I, 50, 0, 100, "HARMONIE_TWA_Quality", "Gemstone: gem chance at Excellent (percent)", "หินมณี: โอกาสได้อัญมณีเมื่อคุณภาพรวม เยี่ยม (เปอร์เซ็นต์)",
-  "Finishing the Gemstone recipe rolls what the stone held: at an overall Excellent, this percent gives a gem (every gem equal, the diamond the rarest); the rest gives clay, scrap metal, limestone, charcoal, coke, iron/gold/silver/copper/aluminum scrap or dung.",
-  "เมื่อทำสูตรหินมณีเสร็จจะสุ่มสิ่งที่อยู่ในหิน: ถ้าคุณภาพรวม เยี่ยม ค่านี้คือเปอร์เซ็นต์ที่ได้อัญมณี (ทุกชนิดเท่ากัน ไดมอนด์น้อยที่สุด) ที่เหลือได้ ดินเหนียว เศษโลหะ หินปูน ถ่านไม้ ถ่านโค้ก เศษเหล็ก เศษทองคำ เศษเงิน เศษทองแดง เศษอลูมิเนียม หรือมูลสัตว์"),
+  "Smashing a Gemstone (the Smash Gemstone recipe) rolls what the stone held: at an overall Excellent, this percent gives a gem (which gem: by the share options below); the rest gives clay, scrap metal, limestone, charcoal, coke, iron/gold/silver/copper/aluminum scrap or dung.",
+  "ทุบหินมณี (สูตรทุบหินมณี) เสร็จแล้วจะสุ่มสิ่งที่อยู่ในหิน: ถ้าคุณภาพรวม เยี่ยม ค่านี้คือเปอร์เซ็นต์ที่ได้อัญมณี (ได้ชนิดไหนดูจากค่าส่วนแบ่งด้านล่าง) นอกนั้นได้ ดินเหนียว เศษโลหะ หินปูน ถ่านไม้ ถ่านโค้ก เศษเหล็ก เศษทองคำ เศษเงิน เศษทองแดง เศษอลูมิเนียม หรือมูลสัตว์"),
  ("GemChanceGood", I, 25, 0, 100, "HARMONIE_TWA_Quality", "Gemstone: gem chance at Good (percent)", "หินมณี: โอกาสได้อัญมณีเมื่อคุณภาพรวม ดี (เปอร์เซ็นต์)",
   "The same at an overall Good.", "เหมือนข้างบน เมื่อคุณภาพรวม ดี"),
  ("GemChanceBad", I, 0, 0, 100, "HARMONIE_TWA_Quality", "Gemstone: gem chance at Bad (percent)", "หินมณี: โอกาสได้อัญมณีเมื่อคุณภาพรวม แย่ (เปอร์เซ็นต์)",
   "The same at an overall Bad.", "เหมือนข้างบน เมื่อคุณภาพรวม แย่"),
- ("GemDiamondShare", I, 4, 0, 100, "HARMONIE_TWA_Quality", "Gemstone: diamond's share of the gem chance (percent)", "หินมณี: ส่วนของไดมอนด์ในโอกาสอัญมณี (เปอร์เซ็นต์)",
-  "Of the gem chance above, the diamond gets this percent; the other gems share the rest equally. Default 4: at Good (25) the diamond is 1 percent of all rolls, at Excellent (50) 2 percent.",
-  "จากโอกาสอัญมณีข้างบน ไดมอนด์ได้ส่วนนี้ ที่เหลือแบ่งให้อัญมณีอื่นเท่าๆกัน ค่าเริ่มต้น 4: คุณภาพ ดี (25) ไดมอนด์ได้ 1 เปอร์เซ็นต์ของการสุ่มทั้งหมด คุณภาพ เยี่ยม (50) ได้ 2 เปอร์เซ็นต์"),
+ # 1.8.8 (owner 2026-12-05: "a sandbox drop rate for every gem"): every gem
+ # has a share (weight) of the gem chance; GEM_SHARES below adds the other 15
+ ("GemDiamondShare", I, 4, 0, 100, "HARMONIE_TWA_Quality", "Gemstone: Diamond share of the gem chance", "หินมณี: ส่วนแบ่งของ ไดมอนด์",
+  "Every gem has a share of the gem chance above (this one and the 15 below). A gem gets its share divided by the total of all shares. The defaults (Diamond 4, every other gem 6.4) add up to 100, so then a share is the percent of the gem chance: at Good (25) the Diamond is 1 percent of all smashes, every other gem 1.6 percent. 0 = this gem never comes out.",
+  "อัญมณีทุกชนิดมีส่วนแบ่งของโอกาสได้อัญมณีข้างบน (ค่านี้และอีก 15 ค่าด้านล่าง) แต่ละชนิดได้ ส่วนแบ่งของมัน หารด้วย ผลรวมส่วนแบ่งทุกชนิด ค่าเริ่มต้น (ไดมอนด์ 4 ชนิดอื่น 6.4) รวมกันได้ 100 พอดี ส่วนแบ่งจึงเท่ากับเปอร์เซ็นต์ของโอกาสได้อัญมณี: คุณภาพ ดี (25) ได้ไดมอนด์ 1 เปอร์เซ็นต์ของการทุบทั้งหมด ชนิดอื่นชนิดละ 1.6 เปอร์เซ็นต์ ตั้ง 0 = ไม่ออกเลย"),
  ("GemBreakBad", I, 50, 0, 100, "HARMONIE_TWA_Quality", "Gem refining: break chance at Bad (percent)", "ขัดเกลาอัญมณี: โอกาสแตกเมื่อคุณภาพรวม แย่ (เปอร์เซ็นต์)",
   "Finishing a gem-refining recipe (Refined to Pure) at an overall Bad breaks the gem this often; it is lost.",
   "เมื่อกดเสร็จสิ้นสูตรขัดเกลาอัญมณี (ขัดเกลาถึงบริสุทธิ์) ที่คุณภาพรวม แย่ อัญมณีจะแตกและหายไปตามโอกาสนี้"),
+ # 1.8.8 (owner 2026-12-05): the vanilla gems one Gemstone takes
+ ("GemstoneGemCost", I, 3, 1, 20, "HARMONIE_TWA_Quality", "Make Gemstone: vanilla gems needed", "สร้างหินมณี: จำนวนอัญมณี vanilla ที่ใช้",
+  "How many vanilla gems (diamond, ruby, emerald, sapphire, amethyst -- from taking jewellery apart; any mix) the Make Gemstone recipe takes for one Gemstone: one as its starting item, the rest in its Fuse Gemstone step.",
+  "จำนวนอัญมณี vanilla (ไดมอนด์ รูบี้ เอเมอรัลด์ แซฟไฟร์ อเมทิสต์ ได้จากการแกะเครื่องประดับ ผสมกันได้) ที่สูตรสร้างหินมณีใช้ต่อหินมณี 1 ก้อน: 1 ชิ้นเป็นวัตถุดิบตั้งต้น ที่เหลือใช้ในขั้นหลอมรวมหินมณี"),
  # ---- 1.2.1 (owner 2026-11-20): rare zombie drops, the ore cost
  ("ZombieDropLump", D, 5.0, 0, 100, "HARMONIE_TheWayToAttack", "Zombie drop: Material Lump (percent per zombie)", "ซอมบี้ดรอป: ก้อนวัตถุดิบ (เปอร์เซ็นต์ต่อตัว)",
   "The chance that a killed zombie carries one Material Lump. Default 5 (owner 2026-11-20).",
@@ -294,6 +300,22 @@ for tn, tth, *qty in REGRADE_TIERS:
             "%s weapon: %s per re-grade" % (tn, on), "อาวุธ %s: %sต่อการรีเกรด" % (tth, oth),
             "How many %s one re-grade of a %s weapon takes (0 = not needed; all three ores 0 = the re-grade is free). Nothing is taken unless every ore is there." % (on, tn),
             "จำนวน%sที่ใช้รีเกรดอาวุธเทียร์ %s 1 ครั้ง (0 = ไม่ใช้ ถ้าแร่ทั้ง 3 เป็น 0 = รีเกรดฟรี) ต้องมีแร่ครบทุกชนิดจึงจะหัก" % (oth, tth)))
+
+# ---- TWA 1.8.8 gem shares (after GemDiamondShare): read by
+# TWACraftState.gemShares through TWARecipeData.GemRoll.share
+GEM_SHARES = [  # key, EN name, TH item name
+    ("Ruby", "Ruby", "รูบี้"), ("Sapphire", "Sapphire", "แซฟไฟร์"), ("Emerald", "Emerald", "เอเมอรัลด์"),
+    ("Aquamarine", "Aquamarine", "อะความารีน"), ("Garnet", "Garnet", "โกเมน"), ("Topaz", "Topaz", "โทแพซ"),
+    ("Tourmaline", "Tourmaline", "ทัวร์มาลีน"), ("Amethyst", "Amethyst", "มาเจนต้า"), ("Opal", "Opal", "โอปอล"),
+    ("Tanzanite", "Tanzanite", "แทนซาไนต์"), ("Peridot", "Peridot", "เพอริดอต"), ("Alexandrite", "Alexandrite", "อเล็กซานไดรต์"),
+    ("Spinel", "Spinel", "สปิเนล"), ("Zircon", "Zircon", "เซอร์คอน"), ("Jade", "Jade", "หยก"),
+]
+_at = [o[0] for o in OPTS].index("GemDiamondShare") + 1
+for i, (g, en, th) in enumerate(GEM_SHARES):
+    OPTS.insert(_at + i, ("GemShare_" + g, D, 6.4, 0, 100, "HARMONIE_TWA_Quality",
+        "Gemstone: %s share of the gem chance" % en, "หินมณี: ส่วนแบ่งของ %s" % th,
+        "%s's share of the gem chance (see the Diamond share above for how shares work). Default 6.4. 0 = %s never comes out of a Gemstone." % (en, en),
+        "ส่วนแบ่งของ %s ในโอกาสได้อัญมณี (วิธีคิดดูที่ส่วนแบ่งของไดมอนด์ด้านบน) ค่าเริ่มต้น 6.4 ตั้ง 0 = ไม่ได้ %s จากหินมณีเลย" % (th, th)))
 
 def fmt(v):
     if isinstance(v, bool): return "true" if v else "false"

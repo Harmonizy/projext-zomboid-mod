@@ -60,7 +60,7 @@ local C = {
 function TWACraftWindow:guidedOn()
     local W = TWAWorkbench
     if W and W.ensurePrefs then W.ensurePrefs() end
-    return not (W and W.guided == false)
+    return W ~= nil and W.guided == true
 end
 
 -- a view switch only: the started craft, the running action, the selected
@@ -890,22 +890,12 @@ function TWACraftWindow:renderGuided()
         self:guidedButton("manage", getText("IGUI_TWA_G_Manage"), 10 + backW + 10, by, sc(170), bh,
             { enabled = idle, tip = getText("IGUI_TWA_G_Manage_Tip"), fn = function(win) win.guidedMenu = "menu" end })
     end
-    self:drawGuidedModeToggle(true)
     if self.guidedMenu then self:guidedDrawMenu(g) end
     return true
 end
 
--- the view switch, bottom right of the craft page (both views)
-function TWACraftWindow:drawGuidedModeToggle(guided)
-    local label = getText(guided and "IGUI_TWA_G_ModeAdvanced" or "IGUI_TWA_G_ModeGuided")
-    local bw = math.max(sc(150), tw(label) + 24)
-    local bh = sc(26)
-    local x = self.width - 10 - bw
-    local y = self.panelBottom + 10
-    self:guidedButton(guided and "toAdvanced" or "toGuided", label, x, y, bw, bh, {
-        tip = getText(guided and "IGUI_TWA_G_ModeAdvanced_Tip" or "IGUI_TWA_G_ModeGuided_Tip"),
-        fn = function(win) win:setGuided(not guided) end })
-end
+-- 1.8.8: no view switch button any more (owner) -- the settings page's
+-- "Guided craft page" tick is the only way in or out
 
 -- tab 1 with no recipe (guided): the hint + continue / back to the craft
 function TWACraftWindow:renderGuidedChoose()

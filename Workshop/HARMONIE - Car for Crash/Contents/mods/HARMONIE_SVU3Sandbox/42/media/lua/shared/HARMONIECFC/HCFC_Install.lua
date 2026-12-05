@@ -504,7 +504,7 @@ function H.doCraft(player, recipeId, coat, sid)
         log("%s: craft %s REFUSED -- missing %s", nameOf(player), recipeId, table.concat(miss, ", "))
         return false, "Missing"
     end
-    for _, m in ipairs(r.mats) do removeOne(player, m) end
+    for _, m in ipairs(r.mats) do removeOne(player, H.matType(player, m)) end
     local ore = H.oreFor(r.tier)
     if ore then for _ = 1, ore.qty do removeOne(player, ore.item) end end
     -- torch uses (welding): from the fullest torch
