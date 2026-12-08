@@ -1348,6 +1348,37 @@
   split, and MP zombie-health sync of a client-side setHealth (MIL's bayonet
   does the same). Mock tests: scratchpad test_fury113.py, test_cook113.py,
   test_moodle113.py.
+- GTP 1.12.2 cooking wizard (owner 2026-12-08: "start cooking; first the
+  ingredients and the tools, Next = the first ingredient's method, Next =
+  the second ... then which buff, quality, what it gives, how long; the note
+  last, before Finish; you can always start, but it stops at the tools step
+  when something is missing"): new `client/HARMONIEGardenToPlate/
+  HARMONIE_CookWizard.lua`, the Cooking tab's FIRST page "wizard"
+  (H.TAB_PAGES.cook = wizard / dish / craft; renderCook dispatches it). State
+  self.wiz { step, rec, sel, baseKey, oi, pick[slot] = item id, follow,
+  adding }. Steps: 1 recipe (list + summary, Start always enabled) -> 2
+  gather (Win:wizGather, cached per scan gen + picks + dirty flags: base =
+  evoList entries of the recipe's family, chips; slot candidates = ready
+  (prepared the slot's way, best score) then raw from Win:recipeStock, never
+  one item in two slots, vanilla K.allowed; click a slot = next candidate;
+  tool = K.findTool(scan, PROCS[proc].tools[1]) (missing unless "bare"),
+  heat = K.findHeat once per gather for heat methods; missing list: base
+  (K.baseNeed names, water), food, tool, heat; Next disabled until empty) ->
+  one step per slot (raw: "Start: <method>" = Win:startPrep with the tool;
+  ready: "Put it in" = Win:dishAdd (vanilla onAddItemInEvoRecipe), waits
+  until Q.filled shows the slot in the dish, H.WIZ_ADD_WAIT_MS 15 s; the
+  dish item is re-found after an add by name, most slots filled, newest id)
+  -> result (score + K.tierName, follows the recipe or not, main buff
+  K.mainMinutes, extra buff name / level / K.extraMinutes + effect line, "eat
+  it to get them") -> note (CookNotes.noteOf, CookNoteUI.openWrite when
+  canWrite) -> Finish (back to step 1). The Recipes tab's "Cook it" opens
+  the wizard at step 2 with that recipe. Back never goes below 1. The Dishes
+  page stays for cooking without a recipe. Texts IGUI_GTPW_* + page keys
+  IGUI_GTPP_Page/Next/Help_wizard (scratchpad gtp_wiz_texts.py, json round
+  trip). Mock test: scratchpad test_wizard1122.py (renders + hovers every
+  step, blocked without a peeler / without a pot, prepare through
+  startPrep with the anti-cheat timing, put in, result texts, note, Finish,
+  Recipes tab jump); test_tabs111 still passes.
 - GTP 1.12.1 fury (owner 2026-11-30: "+20 percent of the whole hit is too
   strong; min OR max alone is fine, even 25"): K.EXTRA.fury = { "HIT_MELEE_MAX",
   0.25 } = MAX damage +25 percent. The weapon is never changed: NightBlind
