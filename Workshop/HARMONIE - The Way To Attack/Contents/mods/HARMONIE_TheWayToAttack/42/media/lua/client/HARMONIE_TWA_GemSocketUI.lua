@@ -598,6 +598,16 @@ function TWAGemSocketUI:weaponInfo()
         { "IGUI_TWA_Stat_Handedness", getText(wpn:isTwoHandWeapon() and "IGUI_TWA_Stat_TwoHanded" or "IGUI_TWA_Stat_OneHanded") },
         { "IGUI_TWA_Stat_AttackStyle", tostring(lf(wpn, "getSubCategory", stats and stats.subCategory) or "-") },
     }
+    -- 1.8.9: the head (spears), under max condition -- only on a weapon that has one
+    if G.hasHead and G.hasHead(wpn) then
+        local hm, dh = wpn:getHeadConditionMax(), d("HeadConditionMax")
+        for n, r in ipairs(i.rows) do
+            if r[1] == "IGUI_TWA_Stat_Condition" then
+                table.insert(i.rows, n + 1, { "IGUI_TWA_Stat_HeadCondition", string.format("%.0f", hm), dh ~= 0 and string.format("%.0f", hm + dh) or nil })
+                break
+            end
+        end
+    end
     return i
 end
 

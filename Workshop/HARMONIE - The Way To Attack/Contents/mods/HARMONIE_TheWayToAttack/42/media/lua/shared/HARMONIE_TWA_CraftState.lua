@@ -287,8 +287,8 @@ end
 
 -- 1.8.8 (owner 2026-12-05: "a sandbox drop rate for every gem"): each gem
 -- (diamond included) has its own share of the gem chance -- sandbox
--- GemDiamondShare (4) and GemShare_<Gem> (6.4 each, so the defaults add up
--- to 100 and roll as before). Shares are weights: gem X gets
+-- GemDiamondShare and GemShare_<Gem> (1.8.9 defaults 2.5 / 6.5, 100 in all;
+-- 1.8.8 had 4 / 6.4, the old odds). Shares are weights: gem X gets
 -- share(X) / total of the gem chance. Gems missing from this game or with
 -- share 0 never come out. Returns { {fullType, weight in hundredths} },
 -- total.
