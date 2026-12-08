@@ -937,6 +937,38 @@
     Gemstone base card's "Craft" button opens Make Gemstone.
   Mock test: scratchpad test_twa188.py (also covers CFC 2.1.1 matType).
   test_gem181 / test_regrade170 / 172 / 173 fail on main too (older tests).
+- TWA 1.8.9 (owner 2026-12-05): gem share defaults Diamond 2.5 (GemDiamondShare
+  is a DOUBLE now, was integer 4), every other gem 6.5 (was 6.4) -- still
+  100 in all; Excellent: diamond 1.25, others 3.25 percent per smash. The
+  gem chance by quality is unchanged (50 / 25 / 0). A world that already
+  saved 1.8.8's 4 / 6.4 keeps them until an admin changes them.
+  Diamond also adds HEAD condition (owner: "the head too"; sharpness not):
+  G.GEMS TWA_Diamond = ConditionMax 50 + HeadConditionMax 50 (flat, by step).
+  New G.FIELDS HeadConditionMax (get/setHeadConditionMax, label
+  IGUI_TWA_Stat_HeadCondition, `head = true`): G.hasHead(weapon) = B42
+  InventoryItem.hasHeadCondition() and a head max > 0 (methods tested);
+  G.ability and applyDamage skip head fields on any other weapon, so no
+  weapon ever gains a head. applyDamage caps the head condition to its max;
+  applyKeepingCondition raises the head condition by the max's rise when a
+  gem goes in (logged). Socket page: a Head Condition row under Max
+  Condition only for weapons with a head. Mock test: scratchpad
+  test_gem189.py (test_gem184 / test_gemprocs184 still pass).
+  Relog (owner 2026-12-08: "after a relog the Diamond's durability is gone"):
+  B42 HandWeapon.save writes min / max damage, range... but NOT ConditionMax
+  / HeadConditionMax (javap of the owner's class files); a condition equal to
+  its max is not written either, so a loaded weapon sits at the script max.
+  Fix: md.TWA_GemCond = { c, h } (G.snapshot: end of every applyDamage, end
+  of applyKeepingCondition, every server / SP OnHitZombie via GemProcs.onHit).
+  applyDamage records the max / condition before; G.restoreCondition puts
+  the kept condition back (min with the new max) ONLY when the condition sat
+  exactly on the old max and the max went up -- normal play (max already
+  right) never touches it; logged. The SERVER copy was never re-applied
+  after login: G.reapplyCarried(player) at client OnGameStart and again
+  G.RELOAD_DELAY (600) ticks later re-applies every carried socketed weapon
+  (3 bags deep) and sends "gemReapply" {ids}; the server (2 s per player,
+  max 200 ids) runs applyDamage on its copies + sendItemStats. "No head
+  effect": only weapons with a head (G.hasHead) get it; 1.8.9 was not on
+  main yet when the owner tested. Mock test: scratchpad test_gem1810.py.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
@@ -1316,6 +1348,37 @@
   split, and MP zombie-health sync of a client-side setHealth (MIL's bayonet
   does the same). Mock tests: scratchpad test_fury113.py, test_cook113.py,
   test_moodle113.py.
+- GTP 1.12.2 cooking wizard (owner 2026-12-08: "start cooking; first the
+  ingredients and the tools, Next = the first ingredient's method, Next =
+  the second ... then which buff, quality, what it gives, how long; the note
+  last, before Finish; you can always start, but it stops at the tools step
+  when something is missing"): new `client/HARMONIEGardenToPlate/
+  HARMONIE_CookWizard.lua`, the Cooking tab's FIRST page "wizard"
+  (H.TAB_PAGES.cook = wizard / dish / craft; renderCook dispatches it). State
+  self.wiz { step, rec, sel, baseKey, oi, pick[slot] = item id, follow,
+  adding }. Steps: 1 recipe (list + summary, Start always enabled) -> 2
+  gather (Win:wizGather, cached per scan gen + picks + dirty flags: base =
+  evoList entries of the recipe's family, chips; slot candidates = ready
+  (prepared the slot's way, best score) then raw from Win:recipeStock, never
+  one item in two slots, vanilla K.allowed; click a slot = next candidate;
+  tool = K.findTool(scan, PROCS[proc].tools[1]) (missing unless "bare"),
+  heat = K.findHeat once per gather for heat methods; missing list: base
+  (K.baseNeed names, water), food, tool, heat; Next disabled until empty) ->
+  one step per slot (raw: "Start: <method>" = Win:startPrep with the tool;
+  ready: "Put it in" = Win:dishAdd (vanilla onAddItemInEvoRecipe), waits
+  until Q.filled shows the slot in the dish, H.WIZ_ADD_WAIT_MS 15 s; the
+  dish item is re-found after an add by name, most slots filled, newest id)
+  -> result (score + K.tierName, follows the recipe or not, main buff
+  K.mainMinutes, extra buff name / level / K.extraMinutes + effect line, "eat
+  it to get them") -> note (CookNotes.noteOf, CookNoteUI.openWrite when
+  canWrite) -> Finish (back to step 1). The Recipes tab's "Cook it" opens
+  the wizard at step 2 with that recipe. Back never goes below 1. The Dishes
+  page stays for cooking without a recipe. Texts IGUI_GTPW_* + page keys
+  IGUI_GTPP_Page/Next/Help_wizard (scratchpad gtp_wiz_texts.py, json round
+  trip). Mock test: scratchpad test_wizard1122.py (renders + hovers every
+  step, blocked without a peeler / without a pot, prepare through
+  startPrep with the anti-cheat timing, put in, result texts, note, Finish,
+  Recipes tab jump); test_tabs111 still passes.
 - GTP 1.12.1 fury (owner 2026-11-30: "+20 percent of the whole hit is too
   strong; min OR max alone is fine, even 25"): K.EXTRA.fury = { "HIT_MELEE_MAX",
   0.25 } = MAX damage +25 percent. The weapon is never changed: NightBlind
@@ -2414,6 +2477,29 @@
   Mock tests: scratchpad test_lws152.py (real server file),
   test_lwsdress152.py (renders the dress tab). test_lwstcheck113 fails on
   main too.
+- LWS 1.5.3 (owner 2026-12-05 screenshot: "no Dress up button yet" -- the
+  server runs Inventory Tetris, whose EquipmentUI side panel replaces the
+  vanilla clothing view): LWS_CharWindowButton.lua CW.hookTetris (OnGameBoot +
+  OnGameStart, once; only with mod id INVENTORY_TETRIS) wraps
+  require("EquipmentUI/UI/EquipmentPanel").createChildren (pcall'd) and
+  adds one ISButton to the panel's top bar (title at x 24, pop-out at
+  width - 20, pin / collapse at width - 42 only when popped out -- read
+  from Tetris' source, owner's zip, not in the repo): right-aligned before
+  those, "Dress up" (IGUI_LWS_DressShort) when the title leaves room, else
+  the tab_dress icon; placed every frame by a per-instance prerender wrap;
+  click = LWSWindow.open(player, "dress"). Panels made before the hook
+  (getPlayerInventory(i).equipmentUiPanel) get it too. Mock test: scratchpad
+  test_lwstetrisbtn153.py.
+  Death (owner 2026-12-08: "fashion after death stays in the bag and is not
+  on the body"): the first wear after a respawn could miss and nothing tried
+  again (the server sweep only sends Dress when it makes / deletes an item).
+  LWS_Client C.selfHeal every C.HEAL_MS (5 s, on the existing 500 ms tick,
+  only when nothing is pending): a fashion item in my inventory with
+  LWS_owner == my key that is not worn gets worn (+ plainClothes / applyTex,
+  resetModelNextFrame, logged); no-mark (world) and other owners' items are
+  left to the sweep; never while dead. C.onDeath (OnPlayerDeath, local
+  player): pending dress cleared, fashion items taken off the body (the
+  server deletes them). Mock test: scratchpad test_lwsheal153.py.
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle
@@ -2610,6 +2696,18 @@
   mg_harness.py / mg_bots.lua / mgkeys.py; mg_preview.py renders the mock
   draw calls to a PNG with Pillow (layout check). test_cfcui200 fixed (its
   map mock had no squares since 2.0.1's car search).
+- Car for Crash 2.1.2 (owner 2026-12-08: "an easy explanation of the car
+  upgrade values -- read it and know"): WindowCFC statLine = what the kit
+  does in plain words: armour / bullbar / chains as the HITS it takes
+  (floor(100 / (WEAR[tier] x sandbox ProtectionDamageMultiplier)) = 14 / 16
+  / 20 / 25 / 33 at x1), engine "+N hp stronger", racks "roof storage that
+  holds N", decor "looks only". Kit detail: a "What it does" paragraph
+  (IGUI_HCFC_Plain_<group>, %1 wear, %2 hits; IGUI_HCFC_Plain_Mult when the
+  multiplier is not 1). Vehicle tab "every value" list: hover a row =
+  IGUI_HSVU_AllTip_<key> (26 keys, what it means, which way is better;
+  IGUI_HSVU_AllHover line above). Guide Stats chapter gives the hits too.
+  Texts: scratchpad cfc_plain211.py patches IG_UI EN / TH (json round trip).
+  Mock test: scratchpad test_cfcplain211.py.
 - Car for Crash 2.1.1 (owner 2026-12-05: "what is the heavy chain link in
   CFC -- use what the original mod used"): the wheel-chain kit (G4) took the
   vanilla Base.HeavyChainLink; SVU3 itself installed one tsarslib "Chain"

@@ -211,6 +211,8 @@ function P.onHit(zed, attacker, bodyPart, weapon)
     local okP, isP = pcall(function() return instanceof(attacker, "IsoPlayer") end)
     if not okP or not isP then return end
     if mpServer() then pcall(P.serverMaxHit, weapon) end
+    -- 1.8.9: the condition a relog puts back stays current (GemSocket.snapshot)
+    if G.snapshot then pcall(G.snapshot, weapon) end
     local fireC, dblC = P.chance(weapon, "Ignite"), P.chance(weapon, "DoubleHit")
     if fireC <= 0 and dblC <= 0 then return end
     local fire, dbl = P.roll(fireC), P.roll(dblC)

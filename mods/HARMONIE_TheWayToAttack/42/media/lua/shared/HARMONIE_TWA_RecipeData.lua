@@ -983,7 +983,7 @@ TWARecipeData.Stats = {
 -- overall quality; GemDiamondShare 4 -> diamond 1 percent at Good, the other 15
 -- gems 1.6 percent each). 1.8.8: every gem has its own share of the gem
 -- chance (sandbox GemDiamondShare + GemShare_<Gem>, `share` below; shares are
--- weights: a gem gets share / total of the gem chance). Every `bad` slot is equally likely; a slot with
+-- weights: a gem gets share / total of the gem chance; 1.8.9 defaults 2.5 / 6.5). Every `bad` slot is equally likely; a slot with
 -- several types (the dung) picks one of those that exist in this game.
 -- Types that don't exist are skipped (TWACraftState.rollGemstone checks).
 TWARecipeData.GemRoll = {

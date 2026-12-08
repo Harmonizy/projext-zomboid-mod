@@ -20,6 +20,7 @@
     "IGUI_TWA_Stat_PushPower": "แรงผลัก",
     "IGUI_TWA_Stat_AttackStyle": "รูปแบบ",
     "IGUI_TWA_Stat_Condition": "ความทนทาน",
+    "IGUI_TWA_Stat_HeadCondition": "สภาพหัวอาวุธ",
     "IGUI_TWA_WindowTitle": "ดัดแปลงอาวุธ",
     "IGUI_TWA_ContextMenu_ModifyWeapon": "ดัดแปลงอาวุธ",
     "IGUI_TWA_ProcCat_Sharpness": "สร้างความคม/ทื่อ",

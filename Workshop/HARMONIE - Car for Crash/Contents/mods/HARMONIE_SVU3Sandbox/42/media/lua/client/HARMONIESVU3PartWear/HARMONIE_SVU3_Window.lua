@@ -768,9 +768,20 @@ function Win:renderVehicle(x, y, w, h)
             yy = yy + 4
             self:drawRect(cx, yy + lh - 1, iw, 1, 0.6, C.border[1], C.border[2], C.border[3])
             shadowText(self, T("IGUI_HSVU_AllStats"), cx, yy, C.accent, 1, sf)
+            yy = yy + lh + 2
+            -- 2.1.2: every value says what it means when pointed at
+            shadowText(self, fit(T("IGUI_HSVU_AllHover"), iw, sf), cx, yy, C.textDim, 1, sf)
             yy = yy + lh + 4
+            local mx, my = self:getMouseX(), self:getMouseY()
+            local box = self.scrollBox and self.scrollBox.stats
             for _, r in ipairs(all) do
                 local vs = r.text
+                local over = box and mx >= cx and mx < cx + iw and my >= yy and my < yy + lh + 1
+                    and my >= box.y and my < box.y + box.h
+                if over then
+                    self:drawRect(cx - 2, yy, iw + 4, lh + 1, 0.35, C.accentDark[1], C.accentDark[2], C.accentDark[3])
+                    self.hoverTip = { text = T("IGUI_HSVU_AllTip_" .. r.key), x = cx, y = yy + lh + 4 }
+                end
                 shadowText(self, fit(T("IGUI_HSVU_All_" .. r.key), iw - tw(sf, vs) - 10, sf), cx, yy, C.text, 1, sf)
                 shadowText(self, vs, cx + iw - tw(sf, vs), yy, r.changed and C.good or C.textDim, 1, sf)
                 yy = yy + lh + 1

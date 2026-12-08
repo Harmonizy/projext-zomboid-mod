@@ -533,6 +533,12 @@ function Win:renderRecipeBook(x, y, w, h)
     local bl = T("IGUI_GTPR_GoCook")
     self:cookButton(ax, math.min(ay + 4, y + h - lh - 22), bl, true, function(win)
         win.tab = "cook"
+        -- GTP 1.12.2: the recipe step by step (ingredients and tools first)
+        if win.wizStart then
+            win.cookPage = "wizard"
+            win:wizStart(cur.id, "Recipes tab")
+            return
+        end
         win.cookPage = "dish"
         -- pick a dish of this kind at hand, with this recipe chosen
         for _, en in ipairs(win:evoList().entries) do

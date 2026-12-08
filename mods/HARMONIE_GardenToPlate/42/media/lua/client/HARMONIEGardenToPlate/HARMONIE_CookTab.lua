@@ -253,7 +253,8 @@ end
 -- "prep" (the minigames: prepare + practice) and "recipes" (our recipes).
 -- Each starts with this header: the next-step banner, page chips, the
 -- Refresh button, the help mark and the buffs now on.
-H.TAB_PAGES = { cook = { "dish", "craft" }, prep = { "list", "practice" }, recipes = {} }
+-- GTP 1.12.2: "wizard" (a recipe step by step, HARMONIE_CookWizard.lua) first
+H.TAB_PAGES = { cook = { "wizard", "dish", "craft" }, prep = { "list", "practice" }, recipes = {} }
 H.TAB_PAGE_FIELD = { cook = "cookPage", prep = "prepPage", recipes = "recipePage" }
 function Win:tabPage(tab)
     local pages = H.TAB_PAGES[tab] or {}
@@ -337,6 +338,7 @@ function Win:renderCook(x, y, w, h)
     local used, page = self:cookTabHeader("cook", x, y, w)
     y, h = y + used, h - used
     if page == "craft" then return self:renderCookCraft(x, y, w, h) end
+    if page == "wizard" and self.renderCookWizard then return self:renderCookWizard(x, y, w, h) end
     if self.renderCookDish then return self:renderCookDish(x, y, w, h) end
     return self:renderCookEvo(x, y, w, h)
 end

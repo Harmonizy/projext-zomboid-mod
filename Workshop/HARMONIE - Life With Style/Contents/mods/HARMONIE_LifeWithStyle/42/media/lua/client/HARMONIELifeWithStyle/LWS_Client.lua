@@ -126,6 +126,57 @@ function C.dressNow()
     end
 end
 
+-- 1.5.3 (owner 2026-12-08: "แฟชั่นตอนตายมันเข้าไปค้างในช่องเก็บของ และไม่ขึ้น
+-- แฟชั่นบนตัว"): after a respawn the first wear could miss (the new body
+-- not ready, the Dress before the item) and nothing tried again -- the
+-- server sweep only speaks when it makes or deletes an item, so the pieces
+-- stayed in the bag. Every few seconds: a fashion item of mine in my
+-- inventory that is not worn gets worn (the server deletes any the wardrobe
+-- does not want, so every one there is meant to be worn).
+C.HEAL_MS = 5000
+function C.selfHeal()
+    local p = me()
+    if not p or (p.isDead and p:isDead()) then return 0 end
+    local key = LWS.ownerKey(p)
+    local inv = p:getInventory()
+    local items = inv and inv:getItems()
+    if not items then return 0 end
+    local n = 0
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        if item and LWS.isFashion(item) and not p:isEquippedClothing(item) then
+            local mine = item:getModData().LWS_owner
+            if key and mine == key then -- (one with no mark came from the world: the sweep swaps it)
+                LWS.plainClothes(item, "heal")
+                LWS.applyTex(item, "heal")
+                local ok = pcall(function() p:setWornItem(item:getBodyLocation(), item) end)
+                if ok then n = n + 1 end
+            end
+        end
+    end
+    if n > 0 then
+        pcall(function() p:resetModelNextFrame() end)
+        log("%d fashion item(s) were in the bag but not worn -- worn now", n)
+    end
+    return n
+end
+
+-- the dead body never shows them (the server deletes them from it too)
+function C.onDeath(player)
+    if not player or player ~= me() then return end
+    C.pending = {}
+    local inv = player:getInventory()
+    local items = inv and inv:getItems()
+    if not items then return end
+    local list = {}
+    for i = 0, items:size() - 1 do
+        local it = items:get(i)
+        if it and LWS.isFashion(it) then list[#list + 1] = it end
+    end
+    for _, it in ipairs(list) do pcall(function() player:removeWornItem(it) end) end
+    if #list > 0 then log("died: %d fashion item(s) taken off the body", #list) end
+end
+
 local function onServerCommand(module, command, args)
     if module ~= LWS.NET then return end
     local ok, err = pcall(C.handle, command, args)
@@ -475,7 +526,7 @@ local function isEmpty(t)
     return true
 end
 
-local nextTick = 0
+local nextTick, nextHeal = 0, 0
 local function onTick()
     local now = getTimestampMs and getTimestampMs() or 0
     if now < nextTick then return end
@@ -483,6 +534,10 @@ local function onTick()
     if not isEmpty(C.pending) then
         local ok, err = pcall(C.dressNow)
         if not ok then LWS.logOnce("dresserr", "Client", "dressing FAILED: %s", tostring(err)) end
+    elseif now >= nextHeal then
+        nextHeal = now + C.HEAL_MS
+        local ok, err = pcall(C.selfHeal)
+        if not ok then LWS.logOnce("healerr", "Client", "re-dress check FAILED: %s", tostring(err)) end
     end
 end
 
@@ -497,6 +552,7 @@ if Events and not C.registered then
     C.registered = true
     if Events.OnServerCommand then Events.OnServerCommand.Add(onServerCommand) end
     if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(onCreatePlayer) end
+    if Events.OnPlayerDeath then Events.OnPlayerDeath.Add(function(p) pcall(C.onDeath, p) end) end
     if Events.OnTick then Events.OnTick.Add(onTick); Events.OnTick.Add(onPetTick) end
     if Events.OnGameStart then
         Events.OnGameStart.Add(function()
