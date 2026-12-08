@@ -953,6 +953,22 @@
   gem goes in (logged). Socket page: a Head Condition row under Max
   Condition only for weapons with a head. Mock test: scratchpad
   test_gem189.py (test_gem184 / test_gemprocs184 still pass).
+  Relog (owner 2026-12-08: "after a relog the Diamond's durability is gone"):
+  B42 HandWeapon.save writes min / max damage, range... but NOT ConditionMax
+  / HeadConditionMax (javap of the owner's class files); a condition equal to
+  its max is not written either, so a loaded weapon sits at the script max.
+  Fix: md.TWA_GemCond = { c, h } (G.snapshot: end of every applyDamage, end
+  of applyKeepingCondition, every server / SP OnHitZombie via GemProcs.onHit).
+  applyDamage records the max / condition before; G.restoreCondition puts
+  the kept condition back (min with the new max) ONLY when the condition sat
+  exactly on the old max and the max went up -- normal play (max already
+  right) never touches it; logged. The SERVER copy was never re-applied
+  after login: G.reapplyCarried(player) at client OnGameStart and again
+  G.RELOAD_DELAY (600) ticks later re-applies every carried socketed weapon
+  (3 bags deep) and sends "gemReapply" {ids}; the server (2 s per player,
+  max 200 ids) runs applyDamage on its copies + sendItemStats. "No head
+  effect": only weapons with a head (G.hasHead) get it; 1.8.9 was not on
+  main yet when the owner tested. Mock test: scratchpad test_gem1810.py.
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
@@ -2443,6 +2459,16 @@
   click = LWSWindow.open(player, "dress"). Panels made before the hook
   (getPlayerInventory(i).equipmentUiPanel) get it too. Mock test: scratchpad
   test_lwstetrisbtn153.py.
+  Death (owner 2026-12-08: "fashion after death stays in the bag and is not
+  on the body"): the first wear after a respawn could miss and nothing tried
+  again (the server sweep only sends Dress when it makes / deletes an item).
+  LWS_Client C.selfHeal every C.HEAL_MS (5 s, on the existing 500 ms tick,
+  only when nothing is pending): a fashion item in my inventory with
+  LWS_owner == my key that is not worn gets worn (+ plainClothes / applyTex,
+  resetModelNextFrame, logged); no-mark (world) and other owners' items are
+  left to the sweep; never while dead. C.onDeath (OnPlayerDeath, local
+  player): pending dress cleared, fashion items taken off the body (the
+  server deletes them). Mock test: scratchpad test_lwsheal153.py.
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle
@@ -2639,6 +2665,18 @@
   mg_harness.py / mg_bots.lua / mgkeys.py; mg_preview.py renders the mock
   draw calls to a PNG with Pillow (layout check). test_cfcui200 fixed (its
   map mock had no squares since 2.0.1's car search).
+- Car for Crash 2.1.2 (owner 2026-12-08: "an easy explanation of the car
+  upgrade values -- read it and know"): WindowCFC statLine = what the kit
+  does in plain words: armour / bullbar / chains as the HITS it takes
+  (floor(100 / (WEAR[tier] x sandbox ProtectionDamageMultiplier)) = 14 / 16
+  / 20 / 25 / 33 at x1), engine "+N hp stronger", racks "roof storage that
+  holds N", decor "looks only". Kit detail: a "What it does" paragraph
+  (IGUI_HCFC_Plain_<group>, %1 wear, %2 hits; IGUI_HCFC_Plain_Mult when the
+  multiplier is not 1). Vehicle tab "every value" list: hover a row =
+  IGUI_HSVU_AllTip_<key> (26 keys, what it means, which way is better;
+  IGUI_HSVU_AllHover line above). Guide Stats chapter gives the hits too.
+  Texts: scratchpad cfc_plain211.py patches IG_UI EN / TH (json round trip).
+  Mock test: scratchpad test_cfcplain211.py.
 - Car for Crash 2.1.1 (owner 2026-12-05: "what is the heavy chain link in
   CFC -- use what the original mod used"): the wheel-chain kit (G4) took the
   vanilla Base.HeavyChainLink; SVU3 itself installed one tsarslib "Chain"

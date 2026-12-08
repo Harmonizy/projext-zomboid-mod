@@ -173,12 +173,39 @@ function Win:render()
 end
 
 -- ------------------------------------------------------------ craft tab
+-- 2.1.2 (owner 2026-12-08: "คำอธิบายที่เข้าใจง่ายของค่าที่แต่งรถ อ่านแล้วรู้เลย"):
+-- what a kit does in plain words -- armour as the hits it takes (100
+-- condition / wear per hit, with the server's multiplier), engine in hp,
+-- racks in capacity -- and a paragraph in the kit's detail.
+local function wearMult()
+    local t = SandboxVars and SandboxVars.HARMONIE_SVU3PartWear
+    local m = t and tonumber(t.ProtectionDamageMultiplier) or 1
+    return (m and m > 0) and m or 1
+end
+local function wearOf(r) return (D.WEAR[r.tier] or 1) * wearMult() end
+local function hitsOf(r) return math.max(1, math.floor(100 / math.max(0.01, wearOf(r)))) end
+local function num(v)
+    if math.abs(v - math.floor(v + 0.5)) < 0.01 then return tostring(math.floor(v + 0.5)) end
+    return string.format("%.1f", v)
+end
 local function statLine(r)
-    if r.group == "armor" or r.group == "bullbar" or r.group == "chain" then return T("IGUI_HCFC_Stat_wear", tostring(D.WEAR[r.tier])) end
+    if r.group == "armor" or r.group == "bullbar" or r.group == "chain" then return T("IGUI_HCFC_Stat_wear", tostring(hitsOf(r))) end
     if r.group == "engine" then return T("IGUI_HCFC_Stat_power", tostring(D.hp(D.POWER[r.tier])), tostring(D.hp(D.SNORKEL_POWER))) end
     if r.group == "rack" or r.group == "rackLight" then return T("IGUI_HCFC_Stat_capacity", tostring(D.CAPACITY[r.tier])) end
     return T("IGUI_HCFC_Stat_decor")
 end
+local function plainText(r)
+    local g = r.group
+    if g == "armor" or g == "bullbar" or g == "chain" then
+        local s = T("IGUI_HCFC_Plain_" .. g, num(wearOf(r)), tostring(hitsOf(r)))
+        if wearMult() ~= 1 then s = s .. " " .. T("IGUI_HCFC_Plain_Mult", num(wearMult())) end
+        return s
+    end
+    if g == "engine" then return T("IGUI_HCFC_Plain_engine", tostring(D.hp(D.POWER[r.tier])), tostring(D.hp(D.SNORKEL_POWER))) end
+    if g == "rack" or g == "rackLight" then return T("IGUI_HCFC_Plain_" .. g, tostring(D.CAPACITY[r.tier])) end
+    return T("IGUI_HCFC_Plain_decor")
+end
+H.cfcPlainText, H.cfcStatLine = plainText, statLine
 
 -- the looks a kit puts on a car
 local function looksOf(r, rusted)
@@ -281,6 +308,11 @@ function Win:renderCraftDetail(x, y, w, h)
         shadowText(self, "Tier " .. roman(r.tier) .. "  -  " .. T("IGUI_HCFC_Group_" .. r.group), cx, yy, C.accent, 1, mf)
         yy = yy + lineH(mf) + 2
         shadowText(self, statLine(r), cx, yy, C.good, 1, sf); yy = yy + lh
+        -- 2.1.2: what it does, in plain words
+        yy = yy + 2
+        shadowText(self, T("IGUI_HCFC_Plain_Title"), cx, yy, C.accent, 1, sf); yy = yy + lh
+        for _, l in ipairs(wrap(plainText(r), iw, sf)) do shadowText(self, l, cx, yy, C.text, 1, sf); yy = yy + lh end
+        yy = yy + 4
         for _, l in ipairs(wrap(T("IGUI_HCFC_Looks", looksOf(r, r.rustable and not coat)), iw, sf)) do shadowText(self, l, cx, yy, C.textDim, 1, sf); yy = yy + lh end
         -- clean finish tick
         if r.rustable then
