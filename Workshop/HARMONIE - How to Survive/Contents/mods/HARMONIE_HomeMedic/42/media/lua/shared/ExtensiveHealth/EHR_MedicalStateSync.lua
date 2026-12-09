@@ -22,6 +22,7 @@ local fields = {
     -- HTS 1.3.12: How to Survive's surgery record (cooldowns) -- written by
     -- the server, so the patient's own game needs it too; never cleared
     HARMONIE_Surgery = false,
+    HARMONIE_PostOp = false,    -- Surgery 2.0 phase 7: post-operative recovery (HM_SurgeryRecovery)
 }
 
 -- HARMONIE 0.24.0 (server lag, 2026-10-03): the periodic snapshot went to

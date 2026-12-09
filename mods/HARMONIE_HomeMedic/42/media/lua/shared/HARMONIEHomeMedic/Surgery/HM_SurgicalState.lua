@@ -120,6 +120,8 @@ function L.advance(sc, dt, mult)
     local want = 1 - math.min(0.7, L.uncontrolled(sc) / 20 + (sc.open and not sc.closed and 0.05 or 0))
     local k = math.min(1, dt / 4)
     sc.visibility = clamp(sc.visibility + (want - sc.visibility) * k, 0, 1)
+    -- phase 7: the worst moment counts for "patient stability"
+    sc.minStab = math.min(tonumber(sc.minStab) or 1, L.vitals(sc).stability)
     return ml
 end
 
@@ -305,6 +307,81 @@ function L.slotStep(sid, steps)
         if p and p.tool and out[p.tool] == nil then out[p.tool] = n end
     end
     return out
+end
+
+-- ------------------------------------------------------------ phase 7: the outcome
+-- Owner's doc: one good step must not make up for the step that IS the
+-- treatment. Five axes (weights) + critical objectives per operation.
+L.AXES = { { "effect", 0.35 }, { "stability", 0.25 }, { "tissue", 0.20 }, { "asepsis", 0.10 }, { "wound", 0.10 } }
+-- what must be true for the treatment to count as complete: { pid, effect, max }
+-- (the step's effect must stay under max) or { pid, min = score }
+L.CRITICAL = {
+    debridement = { { "P04", "residual", 0.5 } },
+    abscess_drainage = { { "P05", "residual", 0.5 } },
+    foreign_body = { { "P06", "residual", 0.5 } },
+    parasite_extraction = { { "P06", "residual", 0.5 } },
+    thoracic = { { "P15", "organ", 0.5 }, { "P09", "residual", 0.5 } },
+    organ_salvage = { { "P15", "organ", 0.5 } },
+    neurosurgery = { { "P14", "residual", 0.5 }, { "P13", "neuro", 0.5 } },
+    blood_purification = { { "P11", min = 0.45 } },
+    amputation = { { "P07", min = 0.25 } },
+    experimental = { { "P12", min = 0.45 } },
+}
+-- steps that ARE the treatment (the "effect" axis); the rest is around it
+L.SUPPORT = { P01 = true, P02 = true, P08 = true, P16 = true, P17 = true, P18 = true, P19 = true,
+    P20 = true, P21 = true, P22 = true, P23 = true, P24 = true }
+
+-- steps, scores[n], effects[n] -> { axes = {name = 0..1}, q, critical = { {key, ok} }, critOk }
+function L.outcome(sc, sid, steps, scores, effects)
+    local function idx(pid) for n, p in ipairs(steps) do if p == pid then return n end end return nil end
+    local sum, cnt, worstRes = 0, 0, 0
+    for n, pid in ipairs(steps) do
+        local v = scores[n]
+        if v ~= nil and not L.SUPPORT[pid] then sum = sum + v; cnt = cnt + 1 end
+        local e = effects[n]
+        if type(e) == "table" and not L.SUPPORT[pid] then worstRes = math.max(worstRes, tonumber(e.residual) or 0, tonumber(e.organ) or 0) end
+    end
+    local effect = cnt > 0 and (sum / cnt) * (1 - 0.5 * worstRes) or 0
+    local endStab = L.vitals(sc).stability
+    local stability = clamp(0.5 * (tonumber(sc.minStab) or endStab) + 0.5 * endStab, 0, 1)
+    local tissue = clamp(1 - sc.tissue, 0, 1)
+    local asepsis = clamp(sc.asepsis * (1 - sc.contamination), 0, 1)
+    local w, wn = 0, 0
+    for _, pid in ipairs({ "P08", "P21" }) do
+        local n = idx(pid)
+        if n and scores[n] ~= nil then w = w + scores[n]; wn = wn + 1 end
+    end
+    local wound = wn > 0 and w / wn or 0.7
+    if sc.retained then wound = wound * 0.4 end
+    local axes = { effect = effect, stability = stability, tissue = tissue, asepsis = asepsis, wound = wound }
+    local q = 0
+    for _, a in ipairs(L.AXES) do q = q + axes[a[1]] * a[2] end
+    local crit, ok = {}, true
+    for _, c in ipairs(L.CRITICAL[sid] or {}) do
+        local n = idx(c[1])
+        local pass
+        if not n or scores[n] == nil then pass = false
+        elseif c.min then pass = scores[n] >= c.min
+        else pass = (tonumber(type(effects[n]) == "table" and effects[n][c[2]]) or 0) < c[3] end
+        crit[#crit + 1] = { key = c[1] .. (c[2] and ("_" .. c[2]) or ""), ok = pass }
+        if not pass then ok = false end
+    end
+    -- every operation: no bleeding left running, nothing left inside
+    local bleedOk = L.uncontrolled(sc) < L.CFG.ALERT_RATE
+    crit[#crit + 1] = { key = "bleeding", ok = bleedOk }
+    crit[#crit + 1] = { key = "retained", ok = not sc.retained }
+    if not bleedOk or sc.retained then ok = false end
+    return { axes = axes, q = clamp(q, 0, 1), critical = crit, critOk = ok }
+end
+
+-- the state the result is shown as
+function L.resultState(o, q, success, aborted, complication, dead)
+    if dead then return "Fatal" end
+    if aborted then return (o and o.axes.stability >= 0.5 and o.critical and o.critical[#o.critical - 1].ok) and "AbortedStable" or "AbortedUnstable" end
+    if complication and q < success then return "CriticalComplication" end
+    if q < success then return "Incomplete" end
+    if o and not o.critOk then return "Partial" end
+    return "Successful"
 end
 
 -- steps that do the work on the body (prep games do not set the ooze pace)

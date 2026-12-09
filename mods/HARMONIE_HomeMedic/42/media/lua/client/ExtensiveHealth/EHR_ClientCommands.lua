@@ -191,6 +191,8 @@ local function OnServerCommand(module, command, args)
 
             -- HTS 1.3.12: the surgery record (cooldowns) from the server
             if args.HARMONIE_Surgery ~= nil then data.HARMONIE_Surgery = args.HARMONIE_Surgery end
+            -- Surgery 2.0 phase 7: post-operative recovery (moodle); false = none
+            if args.HARMONIE_PostOp ~= nil then data.HARMONIE_PostOp = args.HARMONIE_PostOp or nil end
 
             if args.EHR_Sepsis ~= nil then
                 -- CRITICAL FIX: Respect grace period for sepsis data too

@@ -1049,6 +1049,32 @@ option HomeMedic.SurgeryPrepGames
     translation = HomeMedic_SurgeryPrepGames,
 }
 
+option HomeMedic.SurgeryOutcome2
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryOutcome2,
+}
+
+option HomeMedic.SurgeryPostOpRecovery
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryPostOpRecovery,
+}
+
+option HomeMedic.SurgeryRecoveryMultiplier
+{
+    type = double,
+    min = 0.1,
+    max = 5.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryRecoveryMultiplier,
+}
+
 option HomeMedic.DiagnosisRequired
 {
     type = boolean,

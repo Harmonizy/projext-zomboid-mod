@@ -2170,6 +2170,38 @@
   Texts: scratchpad surg20_texts6.py. Mock test: scratchpad
   test_surg20p6.py (flows, scene effects, every new game played to the end,
   keys EN = TH) + phase 6 cases in test_surg20.py.
+  Phase 7 (same night): outcome + recovery.
+  * L.outcome(sc, sid, steps, scores, effects) -> axes effect 35 (scores of
+    the TREATMENT steps -- not L.SUPPORT ones -- x (1 - 0.5 x worst residual /
+    organ)), stability 25 (sc.minStab, tracked in L.advance, and the end),
+    tissue 20, asepsis 10, wound 10 (P08 / P21, x 0.4 when retained) -> q;
+    L.CRITICAL[sid] ({ pid, effect, max } or { pid, min = score }) + every
+    operation "bleeding" (uncontrolled < alert rate) and "retained".
+    L.resultState -> Successful / Partial (q ok, a critical missed) /
+    Incomplete / AbortedStable / AbortedUnstable / CriticalComplication /
+    Fatal. Sandbox SurgeryOutcome2 (off = the old S.quality). Finish: q =
+    outcome.q x toolQ, then complication / abort as before; the per-target
+    residual checks still decide what is treated. A patient who died during
+    the operation gets a "Fatal" Result (nothing else applied).
+  * `shared/.../Surgery/HM_SurgeryRecovery.lua` (HM_SurgeryRecovery):
+    R.start at Finish when scene.open -> md.HARMONIE_PostOp { sid, part,
+    startH, untilH, tension, gap, retained, neuro, drain, dehisced, infected,
+    state }; hours = BASE (12 / 24 / 48 / 72 by tier) x (1.4 - 0.6 x P22
+    score) x (1 + 0.5 tissue) x 1.25 unless Successful x progress x sandbox
+    SurgeryRecoveryMultiplier; a second operation keeps the later end.
+    Stages at 15 / 40 / 75 / 100 percent (POST-OP, RECOVERING, HEALING,
+    REHABILITATION). EveryOneMinute (authority): fatigue +0.0006 / +0.0003
+    in stages 1-2, the part's pain raised to 30 / 15 (never health),
+    dehiscence once (tension + gap >= 0.4, running / sprinting, 3 percent x
+    (tension + gap) a minute: unstitched + bleeding, SayAction
+    UI_HomeMedic_Surg_Say_Dehisced), retained item -> cellulitis 4 percent a
+    game hour once. Synced field HARMONIE_PostOp (MedicalStateSync +
+    ClientCommands). Moodle HM_PostOp (HM_Moodles M.postOp, level 5 -
+    stage, texts UI_HomeMedic_Moodle_PostOp_*, icon gen_moodle_icons.py
+    postop). Sandbox SurgeryPostOpRecovery.
+  * Result window: state line, five axis bars (hover = AxisTip_*), missed
+    critical objectives (Crit_*), "Recovery: about N game hours".
+  Texts: scratchpad surg20_texts7.py. Mock test: scratchpad test_surg20p7.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

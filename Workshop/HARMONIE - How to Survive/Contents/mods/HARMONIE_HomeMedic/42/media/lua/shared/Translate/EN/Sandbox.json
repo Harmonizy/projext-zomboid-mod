@@ -258,5 +258,11 @@
     "Sandbox_HomeMedic_SurgeryWorkflow2": "Surgery: new workflow",
     "Sandbox_HomeMedic_SurgeryWorkflow2_tooltip": "On: each operation follows its new workflow (exposure, inspection, dressing, instrument count...; no incision on an already open wound; no fixed hemostasis step while bleeding can be stopped at any time). Off: the old fixed steps.",
     "Sandbox_HomeMedic_SurgeryPrepGames": "Surgery: preparation steps",
-    "Sandbox_HomeMedic_SurgeryPrepGames_tooltip": "On: every operation starts with the patient assessment and the sterile field (and anaesthesia management for advanced operations or an awake patient). Only with the new workflow."
+    "Sandbox_HomeMedic_SurgeryPrepGames_tooltip": "On: every operation starts with the patient assessment and the sterile field (and anaesthesia management for advanced operations or an awake patient). Only with the new workflow.",
+    "Sandbox_HomeMedic_SurgeryOutcome2": "Surgery: judge the result on five axes",
+    "Sandbox_HomeMedic_SurgeryOutcome2_tooltip": "On: the result weighs treatment 35, patient stability 25, tissue 20, asepsis 10, wound care 10 percent, and an operation whose key goal was missed (something left inside, bleeding left running...) is only partly successful. Off: the average of the step scores.",
+    "Sandbox_HomeMedic_SurgeryPostOpRecovery": "Surgery: post-operative recovery",
+    "Sandbox_HomeMedic_SurgeryPostOpRecovery_tooltip": "On: after an operation that opened the body the patient goes through post-op, recovering, healing and rehabilitation (tired faster and sore at first; running can tear tight stitches; an item left inside can infect). Separate from the illness's treatment.",
+    "Sandbox_HomeMedic_SurgeryRecoveryMultiplier": "Surgery: recovery time multiplier",
+    "Sandbox_HomeMedic_SurgeryRecoveryMultiplier_tooltip": "How long the post-operative recovery lasts (1 = normal: 12 to 72 game hours by the operation's level)."
 }

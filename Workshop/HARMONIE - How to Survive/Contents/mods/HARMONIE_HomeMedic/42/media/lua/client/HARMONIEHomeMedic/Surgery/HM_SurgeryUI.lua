@@ -710,7 +710,7 @@ function Op:update()
     end
 end
 
-local GRADE_COL = { Excellent = COL.ok, Good = COL.ok, Fair = COL.warn, Poor = COL.fail, Success = COL.ok, Failed = COL.fail, Aborted = COL.warn }
+local GRADE_COL = { Excellent = COL.ok, Good = COL.ok, Fair = COL.warn, Poor = COL.fail, Success = COL.ok, Failed = COL.fail, Aborted = COL.warn, Fatal = COL.fail }
 
 function Op:prerender()
     ISPanel.prerender(self)
@@ -886,6 +886,36 @@ function Op:drawResult(b)
     self:drawText(S.T("Grade_" .. tostring(r.grade), tostring(r.grade)) .. "  (" .. math.floor((tonumber(r.quality) or 0) * 100 + 0.5) .. "%)",
         b.x + 10, y, c[1], c[2], c[3], 1, FONT_M)
     y = y + fh(FONT_M) + 10
+    -- phase 7: the result state, the five axes and the critical objectives
+    local oc = r.outcome
+    if type(oc) == "table" and oc.state then
+        local good = oc.state == "Successful" or oc.state == "AbortedStable"
+        local sc = good and COL.ok or ((oc.state == "Partial" or oc.state == "Incomplete") and COL.warn or COL.fail)
+        self:drawText(fit(S.T("State_" .. oc.state, oc.state), maxW, FONT), b.x + 10, y, sc[1], sc[2], sc[3], 1, FONT)
+        y = y + fh() + 4
+        if type(oc.axes) == "table" then
+            local names = { "effect", "stability", "tissue", "asepsis", "wound" }
+            local cw = maxW / #names
+            local mx, my = self:getMouseX(), self:getMouseY()
+            for i, k in ipairs(names) do
+                local v = tonumber(oc.axes[k]) or 0
+                local cx = b.x + 10 + (i - 1) * cw
+                local c = v >= 0.7 and COL.ok or (v >= 0.45 and COL.warn or COL.fail)
+                self:drawText(fit(S.T("Axis_" .. k, k), cw - 8), cx, y, COL.dim[1], COL.dim[2], COL.dim[3], 1, FONT)
+                self:drawRect(cx, y + fh() + 2, cw - 12, 6, 0.6, 0.15, 0.15, 0.15)
+                self:drawRect(cx, y + fh() + 2, (cw - 12) * v, 6, 1, c[1], c[2], c[3])
+                if mx >= cx and mx < cx + cw and my >= y and my < y + fh() + 10 then self.hoverTip = S.T("AxisTip_" .. k, "") end
+            end
+            y = y + fh() + 14
+        end
+        for _, c in ipairs(type(oc.critical) == "table" and oc.critical or {}) do
+            if not c.ok then
+                self:drawText(fit("x " .. S.T("Crit_" .. tostring(c.key), tostring(c.key)), maxW, FONT), b.x + 10, y, COL.fail[1], COL.fail[2], COL.fail[3], 1, FONT)
+                y = y + fh() + 2
+            end
+        end
+        y = y + 4
+    end
     local function line(text, col)
         col = col or COL.text
         for _, l in ipairs(wrap(text, maxW)) do
@@ -927,6 +957,9 @@ function Op:drawResult(b)
         else line(S.T("Res_Saline", "Saline: +%1 mL of volume (it dilutes the blood)", tr.amount or 0), COL.warn) end
     end
     if r.aspirated then line(S.T("Res_Aspirated", "The patient vomited and breathed it in: aspiration pneumonia!"), COL.fail) end
+    if type(r.postop) == "table" and r.postop.hours then
+        line(S.T("Res_PostOp", "Recovery: about %1 game hours (moodle on the patient)", r.postop.hours), COL.info)
+    end
     line(S.T("Res_XP", "First Aid XP +%1", r.xp or 0), COL.info)
     line(S.T("Res_Aftercare", "Keep the wound dressed."), COL.dim)
 end

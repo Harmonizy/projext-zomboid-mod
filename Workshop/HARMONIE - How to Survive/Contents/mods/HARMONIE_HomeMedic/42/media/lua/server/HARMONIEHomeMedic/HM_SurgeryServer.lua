@@ -16,6 +16,7 @@
 
 require "HARMONIEHomeMedic/Surgery/HM_Surgery"
 require "HARMONIEHomeMedic/Surgery/HM_SurgeryRules"
+require "HARMONIEHomeMedic/Surgery/HM_SurgeryRecovery"
 
 local S = HM_Surgery
 S.Server = S.Server or {}
@@ -556,8 +557,17 @@ function SV.Finish(doctor, args)
     local s = S.Surgeries[permit.sid]
     local patient = permit.patient
     local part = S.partByName(patient, permit.part)
-    if not s or not part or call(patient, "isDead") then
-        HMLog("Surgery", "%s: finish IGNORED -- %s", HMLogName(doctor), not s and "unknown surgery" or (not part and "body part gone" or "patient dead"))
+    if s and call(patient, "isDead") then
+        -- phase 7: the patient died during the operation -- the doctor's
+        -- window says so (nothing else is applied to a dead character)
+        HMLog("Surgery", "%s: %s on %s ended -- the patient DIED during the operation", HMLogName(doctor), tostring(permit.sid), HMLogName(patient))
+        SV.reply(doctor, "Result", { permit = permit.id, sid = permit.sid, quality = 0, grade = "Fatal", changes = {},
+            blood = permit.scene and math.floor(permit.scene.lossMl + 0.5) or 0, pain = 0, xp = 0, scores = {}, notes = {},
+            live = permit.live == true, outcome = { state = "Fatal" } })
+        return
+    end
+    if not s or not part then
+        HMLog("Surgery", "%s: finish IGNORED -- %s", HMLogName(doctor), not s and "unknown surgery" or "body part gone")
         return
     end
 
@@ -589,6 +599,16 @@ function SV.Finish(doctor, args)
     local aborted = args.aborted == true
     if tooFast then HMLog("Surgery", "%s: steps finished impossibly fast -- all scored 0", HMLogName(doctor)); played = #steps end
     local q = S.quality(permit.sid, scores, permit.toolQ, steps)
+    -- phase 7 (sandbox SurgeryOutcome2, default on): five axes from the
+    -- live scene instead of the average of the step scores
+    local outcome
+    if permit.scene and S.Live.outcome and S.Live.opt("SurgeryOutcome2", true) ~= false then
+        outcome = S.Live.outcome(permit.scene, permit.sid, steps, scores, effects)
+        HMLog("Surgery", "%s: outcome axes effect %.2f stability %.2f tissue %.2f asepsis %.2f wound %.2f -> %.2f (old average %.2f), critical %s",
+            HMLogName(doctor), outcome.axes.effect, outcome.axes.stability, outcome.axes.tissue, outcome.axes.asepsis, outcome.axes.wound,
+            outcome.q, q, outcome.critOk and "all met" or "NOT all met")
+        q = outcome.q * math.max(0, math.min(1, permit.toolQ or 1))
+    end
     -- a serious complication can happen to anyone; far more often below
     -- the recommended level (S.complicationChance)
     local complication = false
@@ -870,6 +890,19 @@ function SV.Finish(doctor, args)
     if EHR and EHR.SafeTransmitModData then HMLogErr("Surgery", "SafeTransmitModData", pcall(EHR.SafeTransmitModData, patient)) end
 
     local grade = aborted and "Aborted" or gradeId
+    -- phase 7: the result state (Successful / Partial / Incomplete /
+    -- AbortedStable / AbortedUnstable / CriticalComplication)
+    local state = S.Live.resultState(outcome, q, S.SUCCESS, aborted, complication, false)
+    if outcome then outcome.state = state end
+    -- phase 7: post-operative recovery for a wound that was opened
+    local postop
+    if HM_SurgeryRecovery and HM_SurgeryRecovery.start and permit.scene and permit.scene.open then
+        postop = HM_SurgeryRecovery.start(patient, {
+            sid = permit.sid, part = permit.part, tier = s.tier, state = state,
+            recoveryQ = permit.scene.recoveryQ, tissue = permit.scene.tissue,
+            tension = worst("tension") or 0, gap = gapE, retained = permit.scene.retained == true,
+            neuro = worst("neuro") or 0, drain = didStep("P09"), progress = progress })
+    end
     if EHR and EHR.Locale and EHR.Locale.Say then
         pcall(EHR.Locale.Say, patient, S.T("Say_" .. grade, ""))
     end
@@ -878,7 +911,9 @@ function SV.Finish(doctor, args)
     SV.reply(doctor, "Result", { permit = permit.id, sid = permit.sid, quality = q, grade = grade,
         changes = changes, blood = blood, bloodAfter = bloodAfter, pain = pain, infected = infected, aspirated = aspirated,
         transfusion = transfusion, xp = xp, scores = scores, complication = complication, notes = notes,
-        live = permit.live == true, emergencies = permit.scene and permit.scene.emergencies or 0 })
+        live = permit.live == true, emergencies = permit.scene and permit.scene.emergencies or 0,
+        outcome = outcome and { state = outcome.state, axes = outcome.axes, critical = outcome.critical } or { state = state },
+        postop = postop })
 end
 
 function SV.Abort(doctor, args)
