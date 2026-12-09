@@ -264,5 +264,9 @@
     "Sandbox_HomeMedic_SurgeryPostOpRecovery": "Surgery: post-operative recovery",
     "Sandbox_HomeMedic_SurgeryPostOpRecovery_tooltip": "On: after an operation that opened the body the patient goes through post-op, recovering, healing and rehabilitation (tired faster and sore at first; running can tear tight stitches; an item left inside can infect). Separate from the illness's treatment.",
     "Sandbox_HomeMedic_SurgeryRecoveryMultiplier": "Surgery: recovery time multiplier",
-    "Sandbox_HomeMedic_SurgeryRecoveryMultiplier_tooltip": "How long the post-operative recovery lasts (1 = normal: 12 to 72 game hours by the operation's level)."
+    "Sandbox_HomeMedic_SurgeryRecoveryMultiplier_tooltip": "How long the post-operative recovery lasts (1 = normal: 12 to 72 game hours by the operation's level).",
+    "Sandbox_HomeMedic_SurgeryEnvironment": "Surgery: the place matters",
+    "Sandbox_HomeMedic_SurgeryEnvironment_tooltip": "On: the room around the surgeon is read (bed, instrument table, sink, power, light, a medical room; corpses and blood count against). A better place gives better asepsis, a clearer field and fewer complications.",
+    "Sandbox_HomeMedic_SurgeryPracticeMode": "Surgery: practice mode",
+    "Sandbox_HomeMedic_SurgeryPracticeMode_tooltip": "On: the pre-op checklist has a Practice button -- the operation on a dummy patient, using nothing, giving no XP, affecting nobody."
 }

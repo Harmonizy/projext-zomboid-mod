@@ -165,6 +165,19 @@ function Prep:createChildren()
         end
     end
     if self.embedded then self.closeBtn:setVisible(false) end
+    -- Surgery 2.0 phase 10: practise this operation on a dummy patient
+    -- (sandbox SurgeryPracticeMode): no supplies, no XP, nobody affected
+    if not (S.Live and S.Live.opt) or S.Live.opt("SurgeryPracticeMode", true) ~= false then
+        local pl = S.T("Practice", "Practice")
+        self.practiceBtn = ISButton:new(0, 0, tw(pl) + 24, bh, pl, self, Prep.onPractice)
+        self.practiceBtn.tooltip = S.T("Tip_Practice", "Play this operation on a dummy patient: nothing is used, no First Aid XP, nobody is affected.")
+        self.practiceBtn:initialise(); self:addChild(self.practiceBtn)
+    end
+end
+
+function Prep:onPractice()
+    HMLog("SurgeryUI", "practice %s", tostring(self.sid))
+    C.practice(self)
 end
 
 -- vertical metrics
@@ -242,6 +255,10 @@ function Prep:layout()
     self.startBtn:setX(self.width - (self.embedded and 132 or 238)); self.startBtn:setY(by)
     self.closeBtn:setX(self.width - 112); self.closeBtn:setY(by)
     if self.refreshBtn then self.refreshBtn:setX(self.startBtn.x - self.refreshBtn.width - 8); self.refreshBtn:setY(by) end
+    if self.practiceBtn then
+        local left = self.refreshBtn and self.refreshBtn.x or self.startBtn.x
+        self.practiceBtn:setX(left - self.practiceBtn.width - 8); self.practiceBtn:setY(by)
+    end
     self.m = m
 end
 
@@ -496,6 +513,7 @@ function Op:new(doctor, info)
     o.emergencyOn = info.emergency == true
     o.scene = o.live and S.Live.fromSnapshot(info.sid, info.scene) or nil
     o.seq, o.outbox, o.lastBeat = 0, {}, nowMs()
+    o.practice = info.practice == true
     o.baseShake = o.params.shake
     o.backgroundColor = { r = COL.bg[1], g = COL.bg[2], b = COL.bg[3], a = 0.97 }
     o.borderColor = { r = COL.border[1], g = COL.border[2], b = COL.border[3], a = 1 }
@@ -557,12 +575,42 @@ function Op:queue(ev, now)
 end
 function Op:flush()
     if not self.live then return end
+    if self.practice then return self:practiceApply() end
     self.seq = self.seq + 1
     self.lastBeat = nowMs()
     local events = self.outbox
     self.outbox = {}
     send("Act", { permit = self.info.permit, seq = self.seq, events = events })
 end
+-- phase 10: practice runs the scene here (no server): the same rules
+function Op:practiceApply()
+    local Lv = S.Live
+    local sc = self.scene
+    for _, e in ipairs(self.outbox) do
+        local pid = e.n and self.steps[e.n]
+        if e.k == "start" and pid then Lv.onStepStart(sc, e.n, pid)
+        elseif e.k == "end" and pid then Lv.onStepEnd(sc, e.n, pid, e.score, e.fx)
+        elseif e.k == "emEnd" then
+            if e.kind == "stab" then Lv.onStabilize(sc, e.score, nowMs()) else Lv.onEmergency(sc, e.score) end
+        end
+    end
+    self.outbox = {}
+    self.lastBeat = nowMs()
+end
+function Op:practiceResult(aborted)
+    local Lv = S.Live
+    local sc = self.scene
+    local o = Lv.outcome(sc, self.sid, self.steps, self.scores, self.effects)
+    local q = o.q * (tonumber(self.startQ) or 1)
+    if aborted then q = math.min(q, S.SUCCESS - 0.01) end
+    o.state = Lv.resultState(o, q, S.SUCCESS, aborted, false, false)
+    local grade = aborted and "Aborted" or (S.gradeOf(q))
+    HMLog("SurgeryUI", "practice %s done: %s (%.2f)", tostring(self.sid), tostring(o.state), q)
+    self:showResult({ permit = self.info.permit, sid = self.sid, quality = q, grade = grade, changes = {},
+        blood = math.floor(sc.lossMl + 0.5), bloodAfter = Lv.bloodFrac(sc), pain = 0, xp = 0, notes = {}, live = true,
+        emergencies = sc.emergencies or 0, outcome = { state = o.state, axes = o.axes, critical = o.critical }, practice = true })
+end
+
 function Op:onState(snap)
     if not self.live or type(snap) ~= "table" then return end
     local was = self.scene and S.Live.alert(self.scene)
@@ -642,6 +690,11 @@ function Op:finish(aborted)
     -- (and enables it again); disabling it afterwards locked the window
     self.abortBtn:setTitle(S.T("Close", "Close"))
     self.abortBtn:setEnable(false)
+    if self.practice then
+        self:flush()
+        self:practiceResult(aborted == true)
+        return
+    end
     local args = { permit = self.info.permit, scores = self.scores, effects = self.effects, aborted = aborted == true }
     HMLog("SurgeryUI", "%s %s (%d step scores)", aborted and "aborting" or "finishing", tostring(self.sid), #self.scores)
     send(aborted and "Abort" or "Finish", args)
@@ -674,6 +727,7 @@ function Op:update()
     -- next "State" replaces our guess), the heartbeat, and patient movement
     if self.live and self.scene and not self.sent then
         S.Live.advance(self.scene, dt / 1000, self.liveBlood and nil or 0)
+        if self.practice and self.scene.supportUntil and t > self.scene.supportUntil then self.scene.support, self.scene.supportUntil = 0, nil end
         if t - self.lastBeat >= Op.BEAT_MS then self:flush() end
         if self.game and self.game.p then
             self.game.p.shake = (self.baseShake or 0) + 0.5 * S.Live.motion(self.scene)
@@ -714,7 +768,8 @@ local GRADE_COL = { Excellent = COL.ok, Good = COL.ok, Fair = COL.warn, Poor = C
 
 function Op:prerender()
     ISPanel.prerender(self)
-    self:drawText(fit(S.T("Name_" .. self.sid, self.sid), self.width - 32, FONT_M), 16, 10, COL.text[1], COL.text[2], COL.text[3], 1, FONT_M)
+    local title = S.T("Name_" .. self.sid, self.sid) .. (self.practice and ("  -  " .. S.T("PracticeTitle", "PRACTICE (dummy patient)")) or "")
+    self:drawText(fit(title, self.width - 32, FONT_M), 16, 10, COL.text[1], COL.text[2], COL.text[3], 1, FONT_M)
     self.hoverTip = nil
     local mx, my = self:getMouseX(), self:getMouseY()
     local x = 16
@@ -937,6 +992,7 @@ function Op:drawResult(b)
     else
         line(S.T("Res_NoChange", "Nothing improved."), COL.warn)
     end
+    if r.practice then line(S.T("Res_Practice", "Practice: nothing was used, no XP, nobody was affected."), COL.info) end
     if r.complication then line(S.T("Res_Complication", "A serious complication happened during the operation."), COL.fail) end
     for _, n in ipairs(r.notes or {}) do
         local k = tostring(n.k)
@@ -1066,6 +1122,39 @@ function HM_SurgeryAction:stop()
 end
 function HM_SurgeryAction:perform()
     ISBaseTimedAction.perform(self)
+end
+
+-- ============================================================= practice (phase 10)
+-- a dummy patient: full blood, asleep, relieved; the surgeon's own skill and
+-- the instruments the checklist found; this patient's workflow
+function C.practice(prep)
+    local doctor, sid = prep.doctor, prep.sid
+    local ev = prep.eval or {}
+    local steps = (type(ev.steps) == "table" and #ev.steps > 0) and ev.steps or S.flowFor(sid, nil, nil)
+    local dummy = {}
+    local d = S.difficulty(doctor, dummy, 0.8, 1, sid, ev.slots)
+    local Lv = S.Live
+    local sc = Lv.newScene({ sid = sid, startMl = 5000, maxMl = 5000, asepsis = ev.asepsis or 0.7, analgesia = 0.8,
+        consciousness = 0.15, steps = Lv.coreSteps(steps) })
+    local facts = { { k = "blood", v = 100 }, { k = "skill", v = d.gap or 0, bad = (d.gap or 0) < 0 },
+        { k = "asepsis", v = math.floor((ev.asepsis or 0.7) * 100 + 0.5), bad = (ev.asepsis or 0.7) < 0.6 },
+        { k = "tools", v = math.floor((ev.toolQ or 1) * 100 + 0.5), bad = (ev.toolQ or 1) < 0.999 } }
+    local info = { permit = "practice-" .. tostring(nowMs()), practice = true, sid = sid, steps = steps, facts = facts,
+        skill = d.skill, shake = d.shake, k = d.k, under = d.under, tools = d.tools, startQ = ev.toolQ or 1,
+        live = true, liveBlood = Lv.dynamicBleeding(), emergency = Lv.emergencySwitch(), scene = Lv.snapshot(sc) }
+    -- never close a REAL operation for a practice one
+    if C.op and not C.op.practice and not C.op.result then
+        HMLog("SurgeryUI", "practice refused: an operation is under way")
+        prep.status = S.T("PracticeBusy", "Finish the operation under way first.")
+        return nil
+    end
+    if C.op then C.op:close() end
+    local ui = Op:new(doctor, info)
+    ui:initialise()
+    ui:addToUIManager()
+    C.op = ui
+    HMLog("SurgeryUI", "practice window for %s (%d steps)", tostring(sid), #steps)
+    return ui
 end
 
 -- ============================================================= requests

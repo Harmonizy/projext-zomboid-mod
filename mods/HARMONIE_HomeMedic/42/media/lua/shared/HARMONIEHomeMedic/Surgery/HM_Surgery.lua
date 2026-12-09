@@ -828,6 +828,81 @@ function S.flowFor(sid, patient, bodyPart, exam)
     return out
 end
 
+-- ---------------------------------------------------------------- environment (Surgery 2.0 phase 8)
+-- Owner's doc: where you operate matters -- a field, an improvised room, a
+-- clinic, an operating theatre. Read from what is really around the
+-- surgeon: the room's squares (<= 6 tiles, same floor; 3 tiles outdoors).
+-- Every Java call is guarded; a getter that failed once is never called
+-- again (Known traps: a wrong argument count logs even inside pcall).
+S.ENV = { RADIUS = 6, RADIUS_OUT = 3, TIERS = { { "Field", 0 }, { "Improvised", 35 }, { "Clinic", 60 }, { "Theatre", 85 } } }
+local envBroken = {}
+local function envCall(o, m, ...)
+    if envBroken[m] or not o or not o[m] then return nil end
+    local ok, v = pcall(o[m], o, ...)
+    if not ok then envBroken[m] = true; if HMLog then HMLog("Surgery", "environment: %s() failed once -- not used again", m) end return nil end
+    return v
+end
+local function spriteName(o)
+    local sp = envCall(o, "getSprite")
+    local n = sp and envCall(sp, "getName")
+    return type(n) == "string" and n:lower() or ""
+end
+-- -> score 0..100, tier name, found { bed, table, sink, power, light, medical, corpses, blood, outdoors }
+function S.environment(player)
+    local f = { bed = false, table = false, sink = false, power = false, light = false, medical = false, corpses = 0, blood = 0, outdoors = true }
+    local sq = call(player, "getCurrentSquare")
+    local cell = getCell and getCell()
+    if not sq or not cell then return 25, "Field", f end
+    f.outdoors = call(sq, "isOutside") ~= false
+    local room = envCall(sq, "getRoom")
+    local rname = room and envCall(room, "getName")
+    rname = type(rname) == "string" and rname:lower() or ""
+    if rname:find("medical", 1, true) or (rname:find("hospital", 1, true) and not rname:find("hospitality", 1, true)) or rname:find("clinic", 1, true)
+            or rname:find("operat", 1, true) or rname:find("pharmac", 1, true) or rname:find("dentist", 1, true) then f.medical = true end
+    local w = getWorld and getWorld()
+    f.power = (envCall(sq, "haveElectricity") == true) or (w and envCall(w, "isHydroPowerOn") == true) or false
+    local r = f.outdoors and S.ENV.RADIUS_OUT or S.ENV.RADIUS
+    local x, y, z = sq:getX(), sq:getY(), sq:getZ()
+    for dx = -r, r do
+        for dy = -r, r do
+            local s2 = cell:getGridSquare(x + dx, y + dy, z)
+            if s2 and (f.outdoors or (room and envCall(s2, "getRoom") == room)) then
+                local objs = envCall(s2, "getObjects")
+                if objs then
+                    for i = 0, objs:size() - 1 do
+                        local n = spriteName(objs:get(i))
+                        if n ~= "" then
+                            if n:find("bedding", 1, true) or n:find("_bed", 1, true) then f.bed = true end
+                            if n:find("table", 1, true) or n:find("counter", 1, true) then f.table = true end
+                            if n:find("sink", 1, true) then f.sink = true end
+                            -- "hospital" but not "hospitality" (bars, kitchens, counters)
+                            if n:find("medical", 1, true) or (n:find("hospital", 1, true) and not n:find("hospitality", 1, true)) then f.medical = true end
+                            if n:find("lighting", 1, true) or n:find("lamp", 1, true) then f.lamp = true end
+                        end
+                    end
+                end
+                local bodies = envCall(s2, "getDeadBodys")
+                if bodies and bodies.size then f.corpses = f.corpses + (tonumber(bodies:size()) or 0) end
+                if envCall(s2, "haveBlood") == true then f.blood = f.blood + 1 end
+            end
+        end
+    end
+    f.light = (f.power and (f.lamp or not f.outdoors)) or false
+    local score = f.outdoors and 5 or 15
+    if f.bed then score = score + 15 end
+    if f.table then score = score + 10 end
+    if f.sink then score = score + 10 end
+    if f.power then score = score + 10 end
+    if f.light then score = score + 10 end
+    if f.medical then score = score + 30 end
+    score = score - math.min(30, f.corpses * 10) - math.min(15, f.blood * 3)
+    if f.outdoors then score = math.min(score, 30) end
+    score = math.max(0, math.min(100, score))
+    local tier = "Field"
+    for _, t in ipairs(S.ENV.TIERS) do if score >= t[2] then tier = t[1] end end
+    return score, tier, f
+end
+
 -- Surgery 2.0: blood left after a clean operation (percent) and what one
 -- minute of a heavy bleeder costs (percent), from the patient's EHR blood
 function S.liveBloodEstimate(patient, sid, exam, bf)
@@ -996,8 +1071,27 @@ function S.evaluate(doctor, patient, bodyPart, sid, exam)
           tip = S.T("Tip_StartQ", "Proper instruments start the operation at 100%. Each improvised one lowers it, and they stack.")
               .. (#improvised > 0 and ("\n\n" .. table.concat(improvised, "\n")) or "") })
 
+    -- phase 8: the place (sandbox SurgeryEnvironment, default on)
+    local envOn = not (S.Live and S.Live.opt) or S.Live.opt("SurgeryEnvironment", true) ~= false
+    local envScore, envTier, envF = 50, "Improvised", {}
+    if envOn then
+        envScore, envTier, envF = S.environment(doctor)
+        local have = {}
+        for _, k in ipairs({ "bed", "table", "sink", "power", "light", "medical" }) do
+            have[#have + 1] = (envF[k] and "+ " or "- ") .. S.T("Env_" .. k, k)
+        end
+        if (envF.corpses or 0) > 0 then have[#have + 1] = "! " .. S.T("Env_corpses", "Corpses nearby: %1", envF.corpses) end
+        if (envF.blood or 0) > 0 then have[#have + 1] = "! " .. S.T("Env_blood", "Blood on the floor") end
+        row({ key = "environment", state = envScore >= 60 and "ok" or (envScore >= 35 and "warn" or "fail"),
+              label = S.T("Row_Environment", "Place"),
+              value = S.T("EnvTier_" .. envTier, envTier) .. " (" .. envScore .. "/100)",
+              tip = S.T("Tip_Environment", "Where you operate: a bed, an instrument table, a sink, power and light, a medical room help; corpses and blood hurt. Better places are cleaner (asepsis), easier to see in, and have fewer complications.") .. "\n" .. table.concat(have, "\n") })
+    end
+    r.envScore, r.envTier = envScore, envTier
+
     -- asepsis
     local asep, parts = S.asepsis(doctor, r.slots.antiseptic ~= nil)
+    if envOn then asep = math.max(0, math.min(1, asep + (envScore - 50) / 250)) end
     r.asepsis = asep
     local lines = {}
     for _, p in ipairs(parts) do lines[#lines + 1] = (p.ok and "+ " or "- ") .. S.T("Asep_" .. p.key, p.key) end
@@ -1155,6 +1249,8 @@ function S.risks(doctor, patient, sid, ev)
         add("blood", lv, pct(left("Excellent")), pct(left("Fair")), pct(left("Failed")))
         if bf < 0.75 then add("lowblood", 4, pct(bf), 0, 0) end
     end
+    -- phase 8: a poor place
+    if ev.envScore and ev.envScore < 35 then add("environment", 2, ev.envScore, 0, 0) end
     -- Surgery 2.0: alcohol is a risk (thin blood, aspiration), not pain relief
     if ev.drunkRisk then add("alcohol", 3, math.floor(((S.Live and S.Live.CFG.DRUNK_BLEED or 1.25) - 1) * 100 + 0.5), 0, 0) end
     -- a serious complication, whoever operates

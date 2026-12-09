@@ -274,6 +274,10 @@ function SV.Begin(doctor, args)
         -- phase 6: a wound that is already open oozes from the start (and its
         -- operation skips the incision -- S.flowFor)
         if S.woundOpen and S.woundOpen(part) then permit.scene.open = true end
+        -- phase 8: the place -- light and space to see; fewer complications
+        permit.envScore = tonumber(ev.envScore) or 50
+        permit.scene.visibility = math.min(1, 0.8 + 0.2 * permit.envScore / 100)
+        HMLog("Surgery", "%s: operating in a %s place (%d/100)", HMLogName(doctor), tostring(ev.envTier), permit.envScore)
         permit.live = L.dynamicBleeding()
         permit.seq, permit.lastAt, permit.lastSync = 0, nowMs(), nowMs()
         permit.nextStep, permit.stepAt, permit.scores, permit.effects = 1, {}, {}, {}
@@ -614,7 +618,9 @@ function SV.Finish(doctor, args)
     local complication = false
     -- phase 6: a thorough patient assessment (P16) catches some of it early
     local assessed = permit.scene and tonumber(permit.scene.assessed) or 0
-    if not aborted and played > 0 and rand100() < S.complicationChance(permit.gap or 0) * (1 - 0.3 * assessed) then
+    -- phase 8: a theatre lowers it, a field raises it (x 1.3 .. 0.7)
+    local envK = 1.3 - 0.6 * (tonumber(permit.envScore) or 50) / 100
+    if not aborted and played > 0 and rand100() < S.complicationChance(permit.gap or 0) * (1 - 0.3 * assessed) * envK then
         complication = true
         q = math.max(0, q - S.COMPLICATION_COST)
         HMLog("Surgery", "%s: COMPLICATION during %s (gap %s) -- quality -%.2f", HMLogName(doctor), tostring(permit.sid), tostring(permit.gap), S.COMPLICATION_COST)

@@ -264,5 +264,9 @@
     "Sandbox_HomeMedic_SurgeryPostOpRecovery": "ผ่าตัด: การพักฟื้นหลังผ่าตัด",
     "Sandbox_HomeMedic_SurgeryPostOpRecovery_tooltip": "เปิด: หลังผ่าตัดที่เปิดแผล ผู้ป่วยผ่านระยะเพิ่งผ่าตัด พักฟื้น แผลสมาน และฟื้นฟู (ช่วงแรกเหนื่อยง่ายและปวด วิ่งอาจทำให้ไหมตึงขาด ของค้างในแผลอาจติดเชื้อ) แยกจากการรักษาโรค",
     "Sandbox_HomeMedic_SurgeryRecoveryMultiplier": "ผ่าตัด: ตัวคูณเวลาพักฟื้น",
-    "Sandbox_HomeMedic_SurgeryRecoveryMultiplier_tooltip": "ระยะพักฟื้นนานแค่ไหน (1 = ปกติ: 12 ถึง 72 ชั่วโมงในเกม ตามระดับการผ่าตัด)"
+    "Sandbox_HomeMedic_SurgeryRecoveryMultiplier_tooltip": "ระยะพักฟื้นนานแค่ไหน (1 = ปกติ: 12 ถึง 72 ชั่วโมงในเกม ตามระดับการผ่าตัด)",
+    "Sandbox_HomeMedic_SurgeryEnvironment": "ผ่าตัด: สถานที่มีผล",
+    "Sandbox_HomeMedic_SurgeryEnvironment_tooltip": "เปิด: อ่านห้องรอบตัวหมอ (เตียง โต๊ะวางเครื่องมือ อ่างล้างมือ ไฟฟ้า แสง ห้องการแพทย์ ศพและคราบเลือดทำให้แย่ลง) ที่ดีกว่าให้ความปลอดเชื้อดีกว่า มองเห็นชัดกว่า และแทรกซ้อนน้อยกว่า",
+    "Sandbox_HomeMedic_SurgeryPracticeMode": "ผ่าตัด: โหมดฝึกซ้อม",
+    "Sandbox_HomeMedic_SurgeryPracticeMode_tooltip": "เปิด: หน้าเตรียมผ่าตัดมีปุ่มฝึกซ้อม -- ผ่าตัดกับคนไข้จำลอง ไม่ใช้ของ ไม่ได้ XP ไม่ส่งผลกับใคร"
 }

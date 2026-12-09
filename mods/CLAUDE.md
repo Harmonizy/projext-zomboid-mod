@@ -2202,6 +2202,28 @@
   * Result window: state line, five axis bars (hover = AxisTip_*), missed
     critical objectives (Crit_*), "Recovery: about N game hours".
   Texts: scratchpad surg20_texts7.py. Mock test: scratchpad test_surg20p7.py.
+  Phases 8 + 10 (same night):
+  * Place: HM_Surgery S.environment(player) -> score 0..100, tier Field
+    (< 35) / Improvised / Clinic (>= 60) / Theatre (>= 85), found. Reads the
+    room's squares (<= 6 tiles, same room; outdoors 3, score capped 30):
+    sprites with bedding / _bed, table / counter, sink, lighting / lamp,
+    medical / hospital (NOT "hospitality" -- kitchen counters are
+    location_hospitality_*, test caught it), room name medical / hospital /
+    clinic / operat / pharmac / dentist, power (square haveElectricity or
+    world isHydroPowerOn), corpses (getDeadBodys) and haveBlood count
+    against. envCall: a getter that failed once is never called again.
+    Effects (sandbox SurgeryEnvironment): checklist row "Place", asepsis +
+    (score - 50) / 250, scene visibility starts at 0.8 + 0.2 x score / 100,
+    complication chance x (1.3 - 0.6 x score / 100), consent risk
+    "environment" under 35.
+  * Practice: Prep window button "Practice" (sandbox SurgeryPracticeMode)
+    -> C.practice(prep): Op with info.practice -- a dummy patient (full
+    blood, asleep, relieved), the surgeon's own difficulty, the checklist's
+    workflow; Op:flush -> Op:practiceApply runs the events on the local
+    scene (same S.Live rules), Op:finish -> Op:practiceResult (L.outcome,
+    xp 0, nothing sent, nothing used). Refused while a real operation's
+    window is open (never closes it).
+  Texts: scratchpad surg20_texts8.py. Mock test: scratchpad test_surg20p8.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

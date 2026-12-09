@@ -1075,6 +1075,22 @@ option HomeMedic.SurgeryRecoveryMultiplier
     translation = HomeMedic_SurgeryRecoveryMultiplier,
 }
 
+option HomeMedic.SurgeryEnvironment
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryEnvironment,
+}
+
+option HomeMedic.SurgeryPracticeMode
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryPracticeMode,
+}
+
 option HomeMedic.DiagnosisRequired
 {
     type = boolean,
