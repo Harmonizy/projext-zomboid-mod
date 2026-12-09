@@ -33,6 +33,7 @@ local function call(obj, method, ...)
     return nil
 end
 local function rand100() return ZombRand and ZombRand(10000) / 100 or math.random() * 100 end
+local function clamp01(v) v = tonumber(v) or 0; if v < 0 then return 0 elseif v > 1 then return 1 end return v end
 
 local function keyOf(player)
     local u = call(player, "getUsername")
@@ -202,10 +203,29 @@ function SV.Begin(doctor, args)
         dressingAlcohol = call(dressing, "isAlcoholic") == true or (ev.slots.dressing and ev.slots.dressing.q or 0) >= 1,
         dressingType = call(dressing, "getFullType"),
     }
+    -- Surgery 2.0 (sandbox SurgeryConsumePerStep, default on): a consumable
+    -- is taken when the step that uses it STARTS (the dressing when the
+    -- wound is dressed); an operation stopped early keeps what it never
+    -- reached. Slots no step uses (antiseptic) go now, as before.
+    local L = S.Live
+    local perStep = L and L.consumePerStep and L.consumePerStep()
+    permit.slotStep = perStep and L.slotStep(sid) or {}
+    permit.pending, permit.missing = {}, {}
+    local taken, kept = {}, {}
     for _, slotId in ipairs(s.supplies) do
         local fill = ev.slots[slotId]
-        if fill and S.Supplies[slotId].kind == "use" then SV.consume(fill.item) end
+        if fill and S.Supplies[slotId].kind == "use" then
+            if perStep and (permit.slotStep[slotId] or slotId == "dressing") then
+                permit.pending[slotId] = fill
+                kept[#kept + 1] = slotId
+            else
+                SV.consume(fill.item)
+                taken[#taken + 1] = slotId
+            end
+        end
     end
+    HMLog("Surgery", "%s: supplies taken at the start: %s; kept for their step: %s", HMLogName(doctor),
+        #taken > 0 and table.concat(taken, ", ") or "none", #kept > 0 and table.concat(kept, ", ") or "none")
     -- transfusion during the operation (the bag was used up above)
     if ev.slots.blood then
         local ptype = S.bloodType(patient)
@@ -223,11 +243,191 @@ function SV.Begin(doctor, args)
     -- step also handles like its own instrument (Procedures[].tool)
     local d = S.difficulty(doctor, patient, permit.anesthesia, 1, sid, ev.slots)
     permit.gap = d.gap
+    -- Surgery 2.0: the live scene of this operation (the server owns it)
+    if L and L.newScene then
+        local bd = call(patient, "getModData") and patient:getModData().EHR_Blood
+        permit.scene = L.newScene({ sid = sid, part = args.part, seed = ZombRand and ZombRand(1000000) or 0,
+            startMl = type(bd) == "table" and tonumber(bd.currentVolume) or nil,
+            maxMl = type(bd) == "table" and tonumber(bd.maxVolume) or nil,
+            asepsis = ev.asepsis, analgesia = ev.analgesia, consciousness = ev.consciousness,
+            drunk = ev.drunkRisk == true })
+        permit.live = L.dynamicBleeding()
+        permit.seq, permit.lastAt, permit.lastSync = 0, nowMs(), nowMs()
+        permit.nextStep, permit.stepAt, permit.scores, permit.effects = 1, {}, {}, {}
+        HMLog("Surgery", "%s: live scene for %s -- blood %s / %s mL, dynamic bleeding %s, emergency switch %s, drunk %s",
+            HMLogName(patient), tostring(sid), tostring(permit.scene.startMl), tostring(permit.scene.maxMl),
+            tostring(permit.live), tostring(L.emergencySwitch()), tostring(permit.scene.drunk))
+    end
     HMLog("Surgery", "%s begins %s on %s's %s (First Aid gap %s, skill %.2f, k %.2f, start quality %s, anesthesia %s)", HMLogName(doctor), tostring(sid), HMLogName(patient),
         tostring(args.part), tostring(d.gap), tonumber(d.skill) or -1, tonumber(d.k) or -1, tostring(permit.toolQ), tostring(permit.anesthesia))
     SV.reply(doctor, "Begin", { permit = permit.id, sid = sid, part = args.part,
         skill = d.skill, shake = d.shake, tool = d.tool, k = d.k, under = d.under, gap = d.gap, tools = d.tools,
-        startQ = permit.toolQ })
+        startQ = permit.toolQ,
+        live = permit.scene ~= nil, liveBlood = permit.live == true, scene = permit.scene and L.snapshot(permit.scene) or nil,
+        emergency = L and L.emergencySwitch and L.emergencySwitch() or false })
+end
+
+-- ------------------------------------------------------------ live session (Surgery 2.0)
+SV.MAX_EVENTS = 8
+SV.MIN_STEP_MS = 1500
+SV.SYNC_MS = 5000
+
+-- move the scene on to server time t
+function SV.advance(permit, t)
+    local sc = permit.scene
+    if not sc then return 0 end
+    local dt = ((t or nowMs()) - (permit.lastAt or t)) / 1000
+    permit.lastAt = t
+    -- with dynamic bleeding off the scene still runs (alerts, monitor) but
+    -- costs no blood: the old grade loss is taken at the end
+    return S.Live.advance(sc, dt, permit.live and S.Live.bleedMult() or 0)
+end
+
+-- give EHR the blood the scene lost that it has not had yet (ledger:
+-- never twice -- Finish, Abort and TOC all come through here)
+function SV.applyBlood(permit, force)
+    local sc = permit.scene
+    if not sc or not permit.live then return 0 end
+    local L = S.Live
+    local ml = math.floor(L.unapplied(sc))
+    local B = EHR and EHR.Blood
+    local patient = permit.patient
+    if ml >= 1 and B and B.ModifyBloodVolume then
+        local bd = patient:getModData().EHR_Blood
+        local cur = type(bd) == "table" and tonumber(bd.currentVolume) or nil
+        local max = type(bd) == "table" and tonumber(bd.maxVolume) or nil
+        local take = ml
+        -- 0.33.4: an amputation never leaves less than 10% of full blood
+        if permit.sid == "amputation" and cur and max then
+            local minLeft = (HM_AmputationBlood and tonumber(HM_AmputationBlood.MIN_LEFT)) or 0.10
+            take = math.max(0, math.min(take, math.floor(cur - minLeft * max)))
+        end
+        if take > 0 then
+            if HMHealthLog and HMHealthLog.bloodWhy then pcall(HMHealthLog.bloodWhy, patient, "surgery " .. tostring(permit.sid)) end
+            pcall(B.ModifyBloodVolume, patient, -take)
+        end
+        L.markApplied(sc, ml)
+        permit.appliedTotal = (permit.appliedTotal or 0) + take
+    end
+    local t = nowMs()
+    if (force or t - (permit.lastSync or 0) >= SV.SYNC_MS) and EHR and EHR.SafeTransmitModData then
+        permit.lastSync = t
+        pcall(EHR.SafeTransmitModData, patient)
+    end
+    return ml
+end
+
+local function cleanFx(raw)
+    local c = {}
+    if type(raw) == "table" then
+        for _, key in ipairs(S.EFFECT_KEYS) do
+            if raw[key] ~= nil then c[key] = clamp01(raw[key]) end
+        end
+    end
+    return c
+end
+
+-- one event from the operating window; checked against the session
+function SV.event(permit, e, t)
+    if type(e) ~= "table" then return end
+    local L = S.Live
+    local sc = permit.scene
+    local s = S.Surgeries[permit.sid]
+    local who = HMLogName(permit.doctor)
+    local kind = tostring(e.k)
+    local n = tonumber(e.n)
+    if kind == "start" then
+        if n ~= permit.nextStep or permit.running or not s.steps[n] then
+            HMLog("Surgery", "%s: step start %s REFUSED (next is %s, running %s)", who, tostring(n), tostring(permit.nextStep), tostring(permit.running))
+            return
+        end
+        permit.running, permit.stepAt[n] = n, t
+        -- the consumables this step uses
+        for slotId, fill in pairs(permit.pending) do
+            if permit.slotStep[slotId] == n then
+                permit.pending[slotId] = nil
+                local still = fill.item and (call(fill.item, "getContainer") or call(fill.item, "getWorldItem"))
+                if still then
+                    SV.consume(fill.item)
+                    HMLog("Surgery", "%s: step %d took its %s", who, n, slotId)
+                else
+                    permit.missing[slotId] = true
+                    HMLog("Surgery", "%s: step %d -- its %s is GONE (moved or used elsewhere): the step counts 60%%", who, n, slotId)
+                end
+            end
+        end
+        L.onStepStart(sc, n, s.steps[n])
+        HMLog("Surgery", "%s: step %d/%d %s started", who, n, #s.steps, tostring(s.steps[n]))
+    elseif kind == "end" then
+        if n ~= permit.running then
+            HMLog("Surgery", "%s: step end %s REFUSED (running %s)", who, tostring(n), tostring(permit.running))
+            return
+        end
+        local pid = s.steps[n]
+        local score = clamp01(e.score)
+        local took = t - (permit.stepAt[n] or t)
+        if took < SV.MIN_STEP_MS then
+            HMLog("Surgery", "%s: step %d finished impossibly fast (%d ms) -- scored 0", who, n, took)
+            score = 0
+        end
+        local proc = S.Procedures[pid]
+        if proc and proc.tool and permit.missing[proc.tool] then score = score * 0.6 end
+        local fx = cleanFx(e.fx)
+        L.onStepEnd(sc, n, pid, score, fx)
+        permit.scores[n], permit.effects[n] = score, fx
+        permit.running, permit.nextStep = nil, n + 1
+        permit.evented = true
+        HMLog("Surgery", "%s: step %d %s ended -- score %.2f in %.1f s, bleeders open %.1f mL/s, blood lost %d mL so far",
+            who, n, tostring(pid), score, took / 1000, L.uncontrolled(sc), math.floor(sc.lossMl + 0.5))
+    elseif kind == "emStart" then
+        if not L.emergencySwitch() or not permit.running or permit.em then
+            HMLog("Surgery", "%s: emergency hemostasis REFUSED (switch %s, running %s, already %s)", who,
+                tostring(L.emergencySwitch()), tostring(permit.running), tostring(permit.em ~= nil))
+            return
+        end
+        permit.em = t
+        sc.alerts = sc.alerts + 1
+        HMLog("Surgery", "%s: switched to hemostasis during step %s (%.1f mL/s uncontrolled)", who, tostring(permit.running), L.uncontrolled(sc))
+    elseif kind == "emEnd" then
+        if not permit.em then HMLog("Surgery", "%s: emergency end with no emergency -- ignored", who); return end
+        local q = clamp01(e.score)
+        if t - permit.em < SV.MIN_STEP_MS then q = 0 end
+        permit.em = nil
+        local stopped = L.onEmergency(sc, q)
+        HMLog("Surgery", "%s: emergency hemostasis %.2f -- %d bleeder(s) stopped, %.1f mL/s still open", who, q, stopped, L.uncontrolled(sc))
+    elseif kind ~= "tick" then
+        HMLog("Surgery", "%s: unknown surgery event %s -- ignored", who, kind)
+    end
+end
+
+-- "Act" {permit, seq, events}: a batch from the operating window (step
+-- start / end, emergency switch, or an empty heartbeat every 2 s)
+function SV.Act(doctor, args)
+    if not doctor or type(args) ~= "table" then return end
+    local permit = SV.permits[keyOf(doctor)]
+    if not permit or permit.id ~= args.permit or not permit.scene then
+        HMLogOnce("SurgAct:" .. keyOf(doctor) .. tostring(args.permit), "Surgery", "%s: surgery events IGNORED -- no matching live session", HMLogName(doctor))
+        return
+    end
+    local seq = tonumber(args.seq) or 0
+    if seq <= (permit.seq or 0) then
+        HMLog("Surgery", "%s: surgery batch %d IGNORED (already had %d)", HMLogName(doctor), seq, permit.seq or 0)
+        return
+    end
+    permit.seq = seq
+    local t = nowMs()
+    if t - permit.started > S.PERMIT_MS then HMLog("Surgery", "%s: surgery events after the permit expired -- ignored", HMLogName(doctor)); return end
+    if call(permit.patient, "isDead") then return end
+    SV.advance(permit, t)
+    local evs = type(args.events) == "table" and args.events or {}
+    for i = 1, math.min(#evs, SV.MAX_EVENTS) do SV.event(permit, evs[i], t) end
+    SV.applyBlood(permit, false)
+    local snap = S.Live.snapshot(permit.scene)
+    if snap.alert and not permit.alertLogged then
+        permit.alertLogged = true
+        HMLog("Surgery", "%s: BLEEDING ALERT during %s (%.1f mL/s uncontrolled)", HMLogName(permit.patient), tostring(permit.sid), S.Live.uncontrolled(permit.scene))
+    elseif not snap.alert then permit.alertLogged = nil end
+    SV.reply(doctor, "State", { permit = permit.id, seq = seq, scene = snap })
 end
 
 -- ------------------------------------------------------------ outcome
@@ -295,7 +495,6 @@ local function amputate(doctor, patient, part, q, sawDamage)
     return done
 end
 
-local function clamp01(v) v = tonumber(v) or 0; if v < 0 then return 0 elseif v > 1 then return 1 end return v end
 
 -- the step's reported side effects, only known keys, clamped
 local function cleanEffects(raw, n)
@@ -336,11 +535,25 @@ function SV.Finish(doctor, args)
     local minMs = 1500 * #s.steps
     local tooFast = (nowMs() - permit.started) < minMs
     local played = 0
-    for n = 1, #s.steps do
-        scores[n] = tooFast and 0 or clamp01(args.scores and args.scores[n])
-        if args.scores and args.scores[n] ~= nil then played = played + 1 end
+    local effects
+    if permit.scene then SV.advance(permit, nowMs()) end
+    if permit.evented then
+        -- Surgery 2.0: the server already checked every step as it ended
+        -- (order, time, supplies); the client's final list is not used
+        tooFast = false
+        effects = {}
+        for n = 1, #s.steps do
+            scores[n] = permit.scores[n] or 0
+            effects[n] = permit.effects[n] or {}
+            if permit.scores[n] ~= nil then played = played + 1 end
+        end
+    else
+        for n = 1, #s.steps do
+            scores[n] = tooFast and 0 or clamp01(args.scores and args.scores[n])
+            if args.scores and args.scores[n] ~= nil then played = played + 1 end
+        end
+        effects = cleanEffects(args.effects, #s.steps)
     end
-    local effects = cleanEffects(args.effects, #s.steps)
     local aborted = args.aborted == true
     if tooFast then HMLog("Surgery", "%s: steps finished impossibly fast -- all scored 0", HMLogName(doctor)); played = #s.steps end
     local q = S.quality(permit.sid, scores, permit.toolQ)
@@ -477,7 +690,15 @@ function SV.Finish(doctor, args)
     local maxV = type(bdc) == "table" and tonumber(bdc.maxVolume) or nil
     local curV = type(bdc) == "table" and tonumber(bdc.currentVolume) or nil
     local bloodAfter
-    if B and B.ModifyBloodVolume and maxV and curV and maxV > 0 then
+    if permit.live and permit.scene then
+        -- Surgery 2.0: the blood went while operating; give EHR the rest
+        SV.applyBlood(permit, true)
+        blood = math.floor(permit.scene.lossMl + 0.5)
+        local nowV = type(bdc) == "table" and tonumber(bdc.currentVolume) or nil
+        if nowV and maxV and maxV > 0 then bloodAfter = nowV / maxV end
+        HMLog("Surgery", "%s: blood lost during the operation %d mL (taken %d), now %.0f%%, %d emergency hemostasis", HMLogName(patient),
+            blood, math.floor(permit.appliedTotal or 0), (bloodAfter or 0) * 100, permit.scene.emergencies or 0)
+    elseif B and B.ModifyBloodVolume and maxV and curV and maxV > 0 then
         local loss = math.floor(lossShare * maxV * progress + 0.5)
         -- 0.33.4 (owner, choice "ข"): an amputation never leaves less than
         -- 10% of full blood (HM_AmputationBlood.MIN_LEFT), same as a saw cut
@@ -508,7 +729,13 @@ function SV.Finish(doctor, args)
     -- 3. the incision (only operations that open the skin; TOC dresses an amputation stump itself)
     local suture = stepScore("P08") or 0
     local gapE = stepEffect("P08", "gap") or 0
-    if not amputated and stepScore("P01") ~= nil then
+    -- Surgery 2.0: only when the incision step really started (an operation
+    -- stopped before it leaves no wound and uses no dressing)
+    local opened = (not permit.scene) or permit.scene.open == true
+    if not opened and stepScore("P01") ~= nil then
+        HMLog("Surgery", "%s: stopped before the incision -- no wound made, dressing kept", HMLogName(doctor))
+    end
+    if not amputated and stepScore("P01") ~= nil and opened then
         call(part, "setCut", true)
         -- damaged tissue and a gaping closure heal slower
         call(part, "setCutTime", math.max(tonumber(call(part, "getCutTime")) or 0, 8 + 14 * (1 - suture) + 10 * tissue + 6 * gapE))
@@ -521,7 +748,19 @@ function SV.Finish(doctor, args)
             call(part, "setBleeding", true)
             call(part, "setBleedingTime", math.max(tonumber(call(part, "getBleedingTime")) or 0, 2 + 6 * bleed))
         end
-        if permit.dressingType then
+        local dressOk = permit.dressingType ~= nil
+        local pd = permit.pending and permit.pending.dressing
+        if pd then
+            -- Surgery 2.0: the dressing is used now, when the wound is dressed
+            permit.pending.dressing = nil
+            if pd.item and (call(pd.item, "getContainer") or call(pd.item, "getWorldItem")) then
+                SV.consume(pd.item)
+            else
+                dressOk = false
+                HMLog("Surgery", "%s: the dressing is GONE -- the wound is left undressed", HMLogName(doctor))
+            end
+        end
+        if dressOk then
             pcall(part.setBandaged, part, true, permit.dressingPower or 2, permit.dressingAlcohol == true, permit.dressingType)
         end
     elseif stepScore("P10") ~= nil and (worst("misplace") or 0) >= 0.5 then
@@ -578,7 +817,8 @@ function SV.Finish(doctor, args)
         grade, tonumber(q) or -1, #changes, tostring(amputated), tostring(complication), tissue, ssi)
     SV.reply(doctor, "Result", { permit = permit.id, sid = permit.sid, quality = q, grade = grade,
         changes = changes, blood = blood, bloodAfter = bloodAfter, pain = pain, infected = infected, aspirated = aspirated,
-        transfusion = transfusion, xp = xp, scores = scores, complication = complication, notes = notes })
+        transfusion = transfusion, xp = xp, scores = scores, complication = complication, notes = notes,
+        live = permit.live == true, emergencies = permit.scene and permit.scene.emergencies or 0 })
 end
 
 function SV.Abort(doctor, args)
@@ -594,6 +834,7 @@ local function onClientCommand(module, command, player, args)
         if type(args) == "table" then args.fromClient = true end
         SV.Begin(player, args)
     elseif command == "ConsentReply" then SV.ConsentReply(player, args)
+    elseif command == "Act" then SV.Act(player, args)
     elseif command == "Finish" then SV.Finish(player, args)
     elseif command == "Abort" then HMLog("Surgery", "%s closed the surgery window -- aborted", HMLogName(player)); SV.Abort(player, args)
     else HMLog("Surgery", "%s sent unknown command %s", HMLogName(player), tostring(command)) end

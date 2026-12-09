@@ -19,6 +19,7 @@
 
 require "HARMONIEHomeMedic/HM_Text"
 require "HARMONIEHomeMedic/Surgery/HM_SurgeryData"
+require "HARMONIEHomeMedic/Surgery/HM_SurgicalState"
 
 local S = HM_Surgery
 
@@ -665,12 +666,21 @@ function S.anesthesia(patient)
     if stats and CharacterStat and CharacterStat.INTOXICATION then
         drunk = (tonumber(call(stats, "get", CharacterStat.INTOXICATION)) or 0) >= 30
     end
-    local v = asleep and 1 or math.min(1, (analgesic and 0.7 or 0) + (drunk and 0.3 or 0))
+    -- Surgery 2.0 (owner 2026-12-09, "drunk is a risk, not an anaesthetic"):
+    -- with sandbox SurgeryDrunkIsRisk (default on) alcohol no longer adds to
+    -- the pain relief; it thins the blood and raises the aspiration risk
+    -- (HM_SurgicalState / S.fasting) and shows as a risk on the consent form.
+    local drunkRisk = S.Live and S.Live.drunkIsRisk and S.Live.drunkIsRisk()
+    local v = asleep and 1 or math.min(1, (analgesic and 0.7 or 0) + ((drunk and not drunkRisk) and 0.3 or 0))
+    local info = { analgesic = analgesic, asleep = asleep, drunk = drunk, drunkRisk = drunkRisk == true,
+        -- the live scene keeps them apart: relief vs being awake
+        analgesia = math.min(1, (analgesic and 0.7 or 0) + (asleep and 0.3 or 0) + ((drunk and not drunkRisk) and 0.3 or 0)),
+        consciousness = asleep and 0.15 or 1 }
     return v, {
+        { key = drunkRisk and "AlcoholRisk" or "Alcohol", ok = drunk and not drunkRisk, risk = drunk and drunkRisk },
         { key = "Analgesic", ok = analgesic },
-        { key = "Alcohol", ok = drunk },
         { key = "Asleep", ok = asleep },
-    }
+    }, info
 end
 
 -- -debug game or a server admin: may bypass the "not on yourself" lock
@@ -681,17 +691,20 @@ function S.privileged(player)
 end
 
 -- has the patient eaten recently (full stomach)? -> full, hunger, risk %
-function S.fasting(patient, anesthesia)
+S.ASPIRATION_DRUNK = 10   -- Surgery 2.0: added when the patient is drunk (drunk = risk)
+S.ASPIRATION_DRUNK_EMPTY = 5
+function S.fasting(patient, anesthesia, drunk)
     local hunger
     local stats = call(patient, "getStats")
     if stats and CharacterStat and CharacterStat.HUNGER then
         hunger = tonumber(call(stats, "get", CharacterStat.HUNGER))
     end
-    if not hunger then return false, nil, 0 end
+    local drunkRisk = drunk == true and S.Live and S.Live.drunkIsRisk and S.Live.drunkIsRisk()
+    if not hunger then return false, nil, drunkRisk and S.ASPIRATION_DRUNK_EMPTY or 0 end
     local full = hunger < S.FULL_STOMACH_HUNGER
-    if not full then return false, hunger, 0 end
+    if not full then return false, hunger, drunkRisk and S.ASPIRATION_DRUNK_EMPTY or 0 end
     local sedated = (anesthesia or 0) >= 0.6
-    return true, hunger, sedated and S.ASPIRATION_CHANCE_SEDATED or S.ASPIRATION_CHANCE
+    return true, hunger, (sedated and S.ASPIRATION_CHANCE_SEDATED or S.ASPIRATION_CHANCE) + (drunkRisk and S.ASPIRATION_DRUNK or 0)
 end
 
 function S.bloodFraction(patient)
@@ -769,6 +782,20 @@ end
 -- ---------------------------------------------------------------- readiness
 -- -> { rows = {...}, canStart, slots = {slotId = fill}, indications, asepsis, anesthesia, toolQ }
 -- row = { key, state = "ok"|"warn"|"fail"|"info", required, label, value, tip }
+-- Surgery 2.0: blood left after a clean operation (percent) and what one
+-- minute of a heavy bleeder costs (percent), from the patient's EHR blood
+function S.liveBloodEstimate(patient, sid, exam, bf)
+    local s = S.Surgeries[sid]
+    local bv = modData(patient, exam, "EHR_Blood")
+    local max = type(bv) == "table" and tonumber(bv.maxVolume) or 5000
+    if not max or max <= 0 then max = 5000 end
+    local expect = (s and tonumber(s.bloodLoss) or 200) * ((S.Live and S.Live.bleedMult and S.Live.bleedMult()) or 1)
+    local cfg = S.Live and S.Live.CFG or { BLEED_PER_EFFECT = 14 }
+    local cleanAt = math.max(0, math.floor(((tonumber(bf) or 1) - expect / max) * 100 + 0.5))
+    local minute = math.floor(cfg.BLEED_PER_EFFECT * 0.6 * 60 / max * 100 + 0.5)
+    return cleanAt, minute
+end
+
 function S.evaluate(doctor, patient, bodyPart, sid, exam)
     local s = S.Surgeries[sid]
     local r = { rows = {}, slots = {}, canStart = true }
@@ -907,7 +934,8 @@ function S.evaluate(doctor, patient, bodyPart, sid, exam)
             opts[#opts + 1] = nm .. (o.needs and (" + " .. (getItemNameFromFullType and getItemNameFromFullType(o.needs) or o.needs)) or "")
         end
         row({ key = "slot_" .. slotId, required = slot.required, state = state,
-              label = S.T("Slot_" .. slotId, slotId) .. (slot.kind == "use" and (" " .. S.T("Consumed", "(used up)")) or ""),
+              label = S.T("Slot_" .. slotId, slotId) .. (slot.kind == "use" and (" " .. ((S.Live and S.Live.consumePerStep and S.Live.consumePerStep())
+                  and S.T("ConsumedStep", "(used when its step starts)") or S.T("Consumed", "(used up)"))) or ""),
               value = value,
               tip = S.T("Tip_Slot_" .. slotId, "") .. "\n\n" .. S.T("Tip_Options", "Accepts: %1", table.concat(opts, ", "))
                   .. "\n" .. S.T("Tip_Sources", "Found in your inventory, on the floor or in containers next to you.") })
@@ -930,26 +958,40 @@ function S.evaluate(doctor, patient, bodyPart, sid, exam)
           tip = S.T("Tip_Asepsis", "Low asepsis = risk of a surgical-site infection (Cellulitis).") .. "\n" .. table.concat(lines, "\n") })
 
     -- anesthesia
-    local an, aparts = S.anesthesia(patient)
+    local an, aparts, ainfo = S.anesthesia(patient)
     r.anesthesia = an
+    ainfo = ainfo or {}
+    r.analgesia, r.consciousness, r.drunk = ainfo.analgesia, ainfo.consciousness, ainfo.drunk == true
+    r.drunkRisk = ainfo.drunk == true and ainfo.drunkRisk == true
     lines = {}
-    for _, p in ipairs(aparts) do lines[#lines + 1] = (p.ok and "+ " or "- ") .. S.T("Anes_" .. p.key, p.key) end
+    for _, p in ipairs(aparts) do lines[#lines + 1] = (p.risk and "! " or (p.ok and "+ " or "- ")) .. S.T("Anes_" .. p.key, p.key) end
     row({ key = "anesthesia", state = an >= 0.6 and "ok" or "warn",
           label = S.T("Row_Anesthesia", "Anesthesia"), value = math.floor(an * 100 + 0.5) .. "%",
           tip = S.T("Tip_Anesthesia", "Without pain relief the patient flinches: the steps shake and hurt more.") .. "\n" .. table.concat(lines, "\n") })
 
     -- fasting (NPO): a full stomach can be breathed in during the operation
-    local full, _, risk = S.fasting(patient, an)
+    local full, _, risk = S.fasting(patient, an, r.drunk)
     r.aspiration = risk
-    row({ key = "fasting", state = full and "warn" or "ok",
+    row({ key = "fasting", state = (full or risk > 0) and "warn" or "ok",
           label = S.T("Row_Fasting", "Fasting (NPO)"),
-          value = full and S.T("Fasting_Full", "Ate recently - aspiration %1%", risk) or S.T("Fasting_Ok", "Empty stomach"),
+          value = full and S.T("Fasting_Full", "Ate recently - aspiration %1%", risk)
+              or (risk > 0 and S.T("Fasting_Drunk", "Drunk - aspiration %1%", risk) or S.T("Fasting_Ok", "Empty stomach")),
           tip = S.T("Tip_Fasting", "A patient who has just eaten may vomit and breathe it in during the operation (aspiration pneumonia), more so when asleep or sedated. Wait a few hours after a meal.") })
 
     -- blood: where the patient ends up, by result
     local bf = S.bloodFraction(patient)
     r.bloodNow = bf
-    if bf then
+    local live = S.Live and S.Live.dynamicBleeding and S.Live.dynamicBleeding()
+    if bf and live then
+        -- Surgery 2.0: blood goes WHILE operating -- a clean operation costs
+        -- its own amount, every bleeder left open costs more each second
+        local cleanAt, minute = S.liveBloodEstimate(patient, sid, exam, bf)
+        row({ key = "blood", state = (cleanAt >= 50 and gap >= 0) and "warn" or "fail",
+              label = S.T("Row_Blood", "Blood volume"),
+              value = S.T("Blood_RangeLive", "%1% now -> about %2% if nothing bleeds", math.floor(bf * 100 + 0.5), cleanAt),
+              tip = S.T("Tip_BloodLive", "Blood is lost while you operate. A clean operation leaves about %2% of the %1% the patient has now. Every bleeder a step leaves open costs more each second (one minute of a heavy one: about %3% more) until you control it -- the monitor warns you and you can switch to stopping the bleeding at any time. Under 20% the heart can stop.",
+                  math.floor(bf * 100 + 0.5), cleanAt, minute) })
+    elseif bf then
         local function at(id) return math.max(0, math.floor((bf - S.gradeLoss(id)) * 100 + 0.5)) end
         local failedAt = at("Failed")
         row({ key = "blood", state = (failedAt >= 50 and gap >= 0) and "warn" or "fail",
@@ -1055,12 +1097,18 @@ function S.risks(doctor, patient, sid, ev)
     if not know then add("knowledge", 3, S.KNOWLEDGE_GAP, 0, 0) end
     -- blood
     local bf = ev.bloodNow or S.bloodFraction(patient)
-    if bf then
+    if bf and S.Live and S.Live.dynamicBleeding and S.Live.dynamicBleeding() then
+        local cleanAt, minute = S.liveBloodEstimate(patient, sid, nil, bf)
+        add("bloodlive", (cleanAt < 50 or gap < 0) and 4 or 3, cleanAt, minute, pct(bf))
+        if bf < 0.75 then add("lowblood", 4, pct(bf), 0, 0) end
+    elseif bf then
         local function left(id) return math.max(0, bf - S.gradeLoss(id)) end
         local lv = (left("Failed") < 0.35 or gap < 0) and 4 or 3
         add("blood", lv, pct(left("Excellent")), pct(left("Fair")), pct(left("Failed")))
         if bf < 0.75 then add("lowblood", 4, pct(bf), 0, 0) end
     end
+    -- Surgery 2.0: alcohol is a risk (thin blood, aspiration), not pain relief
+    if ev.drunkRisk then add("alcohol", 3, math.floor(((S.Live and S.Live.CFG.DRUNK_BLEED or 1.25) - 1) * 100 + 0.5), 0, 0) end
     -- a serious complication, whoever operates
     local comp = S.complicationChance(gap)
     add("complication", comp >= 15 and 4 or (comp >= 6 and 3 or 2), math.floor(comp + 0.5), pct(S.COMPLICATION_COST), 0)

@@ -244,5 +244,15 @@
     "Sandbox_HomeMedic_RightClickExamine": "Right-click: Examine Health",
     "Sandbox_HomeMedic_RightClickExamine_tooltip": "Shows \"Examine Health\" (yourself and players nearby) when you right-click. Off: open the medical window from its own button.",
     "Sandbox_HomeMedic_HotkeysOpenWindows": "Hotkeys open the health windows",
-    "Sandbox_HomeMedic_HotkeysOpenWindows_tooltip": "The keyboard keys for the medical window and the medical journal (Options > Mods) work. Off: they do nothing (the debug key keeps its own rule)."
+    "Sandbox_HomeMedic_HotkeysOpenWindows_tooltip": "The keyboard keys for the medical window and the medical journal (Options > Mods) work. Off: they do nothing (the debug key keeps its own rule).",
+    "Sandbox_HomeMedic_SurgeryDynamicBleeding": "Surgery: blood lost while operating",
+    "Sandbox_HomeMedic_SurgeryDynamicBleeding_tooltip": "On: blood goes during the operation (the open wound oozes, every bleeder a step leaves open bleeds until stopped). Off: the old rule, blood taken at the end by the result (excellent 10 to failed 50 percent of full volume).",
+    "Sandbox_HomeMedic_SurgeryBleedingMultiplier": "Surgery: bleeding multiplier",
+    "Sandbox_HomeMedic_SurgeryBleedingMultiplier_tooltip": "How fast blood goes while operating (1 = normal). Only with blood lost while operating on.",
+    "Sandbox_HomeMedic_SurgeryConsumePerStep": "Surgery: use supplies step by step",
+    "Sandbox_HomeMedic_SurgeryConsumePerStep_tooltip": "On: a consumable is used when the step that needs it starts (the dressing when the wound is dressed), so an operation stopped early keeps what it never reached. Off: everything is used at the start.",
+    "Sandbox_HomeMedic_SurgeryEmergencySwitch": "Surgery: stop bleeding at any time",
+    "Sandbox_HomeMedic_SurgeryEmergencySwitch_tooltip": "On: when a bleeder is left open the operating window warns and lets the surgeon switch to stopping the bleeding, then come back to the step where it was left.",
+    "Sandbox_HomeMedic_SurgeryDrunkIsRisk": "Surgery: being drunk is a risk",
+    "Sandbox_HomeMedic_SurgeryDrunkIsRisk_tooltip": "On: alcohol no longer counts as pain relief; a drunk patient bleeds more and breathes in vomit more easily. Off: the old rule, being drunk adds to the anaesthesia."
 }

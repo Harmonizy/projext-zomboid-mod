@@ -1,0 +1,277 @@
+--[[
+    HARMONIE - How to Survive : Surgery 2.0 live state (shared, pure Lua)
+
+    Owner 2026-12-09 ("Surgery Overhaul 2.0", phases 1-3): the operation is
+    ONE session on ONE patient, not five separate minigames. Every step reads
+    and writes the same scene:
+      * blood is lost WHILE operating (an open wound oozes, every bleeder a
+        step leaves open bleeds until somebody controls it);
+      * a bleeder that is not controlled raises an alert -- the surgeon may
+        switch to hemostasis at any moment and come back to the step;
+      * pain without pain relief makes the patient move (the board sways);
+      * bleeding hides the field (visibility), contamination lowers the
+        sterile field.
+    The SERVER owns the scene (HM_SurgeryServer: SV.Act); the client keeps a
+    copy for drawing, refreshed by every "State" answer. Nothing here talks to
+    the network or the game: it is plain tables + numbers, so the mock tests
+    load it as it is.
+
+    Numbers are game balance only, not medical values.
+]]--
+
+HM_Surgery = HM_Surgery or {}
+local S = HM_Surgery
+S.Live = S.Live or {}
+local L = S.Live
+
+L.CFG = {
+    STEP_SEC = 20,          -- expected seconds of play per step (sets the ooze rate)
+    BLEED_PER_EFFECT = 14,  -- mL/s of a bleeder left by a step that reported bleed = 1
+    BLEED_MIN_EFFECT = 0.15,-- a step's bleed effect below this leaves no bleeder
+    ALERT_RATE = 5,         -- mL/s of uncontrolled bleeders that raises the alert
+    MAX_BLEEDERS = 8,
+    MAX_DT = 10,            -- seconds advanced at most in one go (a lost packet)
+    DRUNK_BLEED = 1.25,     -- alcohol thins the blood (owner's doc: drunk is a RISK)
+    CLOSED_OOZE = 0.15,     -- ooze left after a good closure
+    CONTROL_FULL = 0.7,     -- a hemostasis score that stops a bleeder outright
+}
+-- steps that open the body (the wound oozes from here on)
+L.OPENS = { P01 = true, P10 = true, P13 = true }
+-- steps that control bleeding (every uncontrolled bleeder)
+L.CONTROLS = { P02 = true }
+-- the closure step
+L.CLOSES = { P08 = true }
+
+local function clamp(v, a, b) v = tonumber(v) or 0; if v < a then return a elseif v > b then return b end return v end
+
+-- ------------------------------------------------------------ sandbox
+-- SandboxVars.HomeMedic.<name>; nil (option missing) = the default
+function L.opt(name, default)
+    local sv = SandboxVars and SandboxVars.HomeMedic
+    local v = sv and sv[name]
+    if v == nil then return default end
+    return v
+end
+function L.dynamicBleeding() return L.opt("SurgeryDynamicBleeding", true) ~= false end
+function L.consumePerStep() return L.opt("SurgeryConsumePerStep", true) ~= false end
+function L.emergencySwitch() return L.opt("SurgeryEmergencySwitch", true) ~= false end
+function L.drunkIsRisk() return L.opt("SurgeryDrunkIsRisk", true) ~= false end
+function L.bleedMult() return clamp(tonumber(L.opt("SurgeryBleedingMultiplier", 1.0)) or 1, 0.1, 5) end
+
+-- ------------------------------------------------------------ scene
+-- a = { sid, part, seed, startMl, maxMl, asepsis, analgesia, consciousness, drunk }
+function L.newScene(a)
+    a = a or {}
+    local s = S.Surgeries and S.Surgeries[a.sid] or nil
+    return {
+        sid = a.sid, part = a.part, seed = tonumber(a.seed) or 0,
+        steps = s and #s.steps or 1,
+        expectMl = s and tonumber(s.bloodLoss) or 200,   -- what a clean operation costs
+        startMl = tonumber(a.startMl) or 5000, maxMl = math.max(1, tonumber(a.maxMl) or 5000),
+        lossMl = 0, appliedMl = 0,
+        open = false, closed = false,
+        bleeders = {}, nextId = 1,
+        tissue = 0, contamination = 0, visibility = 1, pain = 0,
+        asepsis = clamp(a.asepsis, 0, 1),
+        analgesia = clamp(a.analgesia, 0, 1),
+        consciousness = clamp(a.consciousness == nil and 1 or a.consciousness, 0, 1),
+        drunk = a.drunk == true,
+        started = {}, ended = {}, scores = {}, effects = {}, history = {},
+        emergencies = 0, alerts = 0,
+    }
+end
+
+-- base ooze of an open wound, mL/s
+function L.oozeRate(sc)
+    if not sc.open then return 0 end
+    local r = sc.expectMl / (math.max(1, sc.steps) * L.CFG.STEP_SEC)
+    if sc.closed then r = r * L.CFG.CLOSED_OOZE end
+    return r
+end
+
+function L.uncontrolled(sc)
+    local t = 0
+    for _, b in ipairs(sc.bleeders) do if not b.controlled then t = t + b.rate end end
+    return t
+end
+
+function L.totalRate(sc, mult)
+    local r = (L.oozeRate(sc) + L.uncontrolled(sc)) * (mult or L.bleedMult())
+    if sc.drunk then r = r * L.CFG.DRUNK_BLEED end
+    return r
+end
+
+-- blood the patient has now (as far as the scene knows), fraction of full
+function L.bloodFrac(sc)
+    return clamp((sc.startMl - sc.lossMl) / sc.maxMl, 0, 1.2)
+end
+
+-- move the scene on by dt seconds -> mL lost in that time
+function L.advance(sc, dt, mult)
+    dt = clamp(dt, 0, L.CFG.MAX_DT)
+    if dt <= 0 then return 0 end
+    local ml = L.totalRate(sc, mult) * dt
+    -- never more than the patient has
+    ml = math.min(ml, math.max(0, sc.startMl - sc.lossMl))
+    sc.lossMl = sc.lossMl + ml
+    -- blood in the field hides it; it clears slowly once controlled
+    local want = 1 - math.min(0.7, L.uncontrolled(sc) / 20 + (sc.open and not sc.closed and 0.05 or 0))
+    local k = math.min(1, dt / 4)
+    sc.visibility = clamp(sc.visibility + (want - sc.visibility) * k, 0, 1)
+    return ml
+end
+
+-- blood lost but not given to EHR yet (the server's ledger: never twice)
+function L.unapplied(sc) return math.max(0, sc.lossMl - sc.appliedMl) end
+function L.markApplied(sc, ml) sc.appliedMl = math.min(sc.lossMl, sc.appliedMl + math.max(0, tonumber(ml) or 0)) end
+
+function L.addBleeder(sc, rate, step, why)
+    rate = tonumber(rate) or 0
+    if rate <= 0 then return nil end
+    if #sc.bleeders >= L.CFG.MAX_BLEEDERS then
+        -- no new entry: the biggest open one gets worse instead
+        local big
+        for _, b in ipairs(sc.bleeders) do if not b.controlled and (not big or b.rate > big.rate) then big = b end end
+        if big then big.rate = big.rate + rate; return big end
+        return nil
+    end
+    local b = { id = sc.nextId, rate = rate, controlled = false, step = step, why = why }
+    sc.nextId = sc.nextId + 1
+    sc.bleeders[#sc.bleeders + 1] = b
+    return b
+end
+
+-- hemostasis with quality q (0..1): every uncontrolled bleeder slows by q;
+-- a good job (>= CONTROL_FULL) or a trickle under 1 mL/s stops it
+function L.control(sc, q)
+    q = clamp(q, 0, 1)
+    local stopped = 0
+    for _, b in ipairs(sc.bleeders) do
+        if not b.controlled then
+            b.rate = b.rate * (1 - q)
+            if q >= L.CFG.CONTROL_FULL or b.rate < 1 then b.controlled = true; b.rate = 0; stopped = stopped + 1 end
+        end
+    end
+    return stopped
+end
+
+function L.onStepStart(sc, n, pid)
+    sc.started[n] = true
+    if L.OPENS[pid] and not sc.open then
+        sc.open = true
+        local s = S.Surgeries and S.Surgeries[sc.sid]
+        sc.pain = clamp(sc.pain + (s and s.pain or 40) * 0.3 * (1 - 0.8 * sc.analgesia), 0, 100)
+    end
+end
+
+-- a finished step: its score and side effects change the scene
+function L.onStepEnd(sc, n, pid, score, fx)
+    score = clamp(score, 0, 1)
+    fx = type(fx) == "table" and fx or {}
+    sc.ended[n] = true
+    sc.scores[n] = score
+    sc.effects[n] = fx
+    local bleed = clamp(fx.bleed, 0, 1)
+    if L.CONTROLS[pid] then
+        -- the planned hemostasis step works on every bleeder; its score
+        -- already says how much it left, so it adds no bleeder of its own
+        L.control(sc, score)
+    elseif bleed >= L.CFG.BLEED_MIN_EFFECT then
+        L.addBleeder(sc, bleed * L.CFG.BLEED_PER_EFFECT, n, "step")
+    end
+    sc.tissue = clamp(sc.tissue + clamp(fx.tissue, 0, 1) * 0.5, 0, 1)
+    sc.contamination = clamp(sc.contamination + clamp(fx.dirt, 0, 1) * 0.5 + (1 - sc.asepsis) * 0.05, 0, 1)
+    sc.pain = clamp(sc.pain + (5 + 20 * clamp(fx.tissue, 0, 1) + 30 * clamp(fx.neuro, 0, 1)) * (1 - 0.8 * sc.analgesia), 0, 100)
+    if L.CLOSES[pid] and score >= 0.5 then sc.closed = true end
+    sc.history[#sc.history + 1] = { n = n, pid = pid, score = score }
+end
+
+-- an emergency hemostasis (switched to in the middle of a step)
+function L.onEmergency(sc, q)
+    sc.emergencies = sc.emergencies + 1
+    return L.control(sc, q)
+end
+
+-- "bleeding" when the uncontrolled bleeders pass the alert rate, else nil
+function L.alert(sc)
+    if L.uncontrolled(sc) >= L.CFG.ALERT_RATE then return "bleeding" end
+    return nil
+end
+
+-- patient movement 0..1: pain that is not relieved, in someone awake
+function L.motion(sc)
+    return clamp((sc.pain / 100) * (1 - sc.analgesia) * sc.consciousness * 1.4, 0, 1)
+end
+
+-- the monitor: derived from the scene (display + the stability the
+-- server judges with). hr bpm, sys / dia mmHg, spo2 %, the rest 0..1
+function L.vitals(sc)
+    local f = L.bloodFrac(sc)
+    local deficit = math.max(0, 0.9 - f)
+    local pain = sc.pain * (1 - sc.analgesia)
+    local unc = L.uncontrolled(sc)
+    local hr = 72 + 140 * deficit + 0.35 * pain + 25 * math.min(1, unc / 15)
+    local sys = 118 - 120 * deficit - 6 * math.min(1, unc / 15)
+    local dia = 76 - 70 * deficit
+    local spo2 = 98 - 30 * math.max(0, 0.7 - f) - (sc.drunk and 1 or 0)
+    local stability = clamp(1 - deficit * 2.2 - pain / 250 - math.min(0.3, unc / 40), 0, 1)
+    return {
+        hr = math.floor(clamp(hr, 30, 190) + 0.5),
+        sys = math.floor(clamp(sys, 40, 160) + 0.5),
+        dia = math.floor(clamp(dia, 20, 110) + 0.5),
+        spo2 = math.floor(clamp(spo2, 50, 100) + 0.5),
+        blood = f,
+        sterile = clamp(sc.asepsis * (1 - sc.contamination), 0, 1),
+        visibility = sc.visibility,
+        stability = stability,
+        rate = L.totalRate(sc),
+        uncontrolled = unc,
+    }
+end
+
+-- what the server sends after every batch (small: numbers + the bleeders)
+function L.snapshot(sc)
+    local bl = {}
+    for _, b in ipairs(sc.bleeders) do
+        bl[#bl + 1] = { id = b.id, rate = math.floor(b.rate * 10 + 0.5) / 10, controlled = b.controlled == true }
+    end
+    return {
+        lossMl = math.floor(sc.lossMl + 0.5), startMl = math.floor(sc.startMl + 0.5), maxMl = math.floor(sc.maxMl + 0.5),
+        open = sc.open, closed = sc.closed, bleeders = bl,
+        tissue = sc.tissue, contamination = sc.contamination, visibility = sc.visibility, pain = sc.pain,
+        asepsis = sc.asepsis, analgesia = sc.analgesia, consciousness = sc.consciousness, drunk = sc.drunk,
+        alert = L.alert(sc), expectMl = sc.expectMl, steps = sc.steps,
+    }
+end
+
+-- the client's copy, rebuilt from a snapshot
+function L.fromSnapshot(sid, snap)
+    snap = type(snap) == "table" and snap or {}
+    local sc = L.newScene({ sid = sid, startMl = snap.startMl, maxMl = snap.maxMl, asepsis = snap.asepsis,
+        analgesia = snap.analgesia, consciousness = snap.consciousness, drunk = snap.drunk == true })
+    sc.lossMl = tonumber(snap.lossMl) or 0
+    sc.open, sc.closed = snap.open == true, snap.closed == true
+    sc.tissue, sc.contamination = tonumber(snap.tissue) or 0, tonumber(snap.contamination) or 0
+    sc.visibility, sc.pain = tonumber(snap.visibility) or 1, tonumber(snap.pain) or 0
+    sc.expectMl = tonumber(snap.expectMl) or sc.expectMl
+    sc.steps = tonumber(snap.steps) or sc.steps
+    for _, b in ipairs(type(snap.bleeders) == "table" and snap.bleeders or {}) do
+        sc.bleeders[#sc.bleeders + 1] = { id = b.id, rate = tonumber(b.rate) or 0, controlled = b.controlled == true }
+    end
+    return sc
+end
+
+-- which steps of an operation use a consumable slot (its first step), so the
+-- server takes it when that step starts; slots no step uses go at the start
+function L.slotStep(sid)
+    local s = S.Surgeries and S.Surgeries[sid]
+    local out = {}
+    if not s then return out end
+    for n, pid in ipairs(s.steps) do
+        local p = S.Procedures and S.Procedures[pid]
+        if p and p.tool and out[p.tool] == nil then out[p.tool] = n end
+    end
+    return out
+end
+
+return L

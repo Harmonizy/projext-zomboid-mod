@@ -2081,6 +2081,60 @@
   the dose only holds, and the doctor's game says it with SayAction plus
   UI_HomeMedic_MedGive_Held ("the medicine only holds it: it needs
   surgery"). Logged [MedGive] on both sides.
+- Surgery 2.0, phases 1-3 (same HTS 1.3.12, owner 2026-12-09 "Surgery
+  Overhaul 2.0": "one patient, one session, not five minigames"; owner chose
+  phase by phase, the new rules ON by default, in PR 145). The minigames
+  (HM_SurgeryGames) are unchanged; around them:
+  * `shared/HARMONIEHomeMedic/Surgery/HM_SurgicalState.lua` (HM_Surgery.Live,
+    pure Lua): the scene = blood (startMl / lossMl / appliedMl ledger), open /
+    closed, bleeders { rate mL/s, controlled }, tissue, contamination,
+    visibility, pain, analgesia, consciousness, drunk. Ooze of an open wound =
+    surgery bloodLoss / (steps x STEP_SEC 20); P01 / P10 / P13 open it, a
+    good P08 (>= 0.5) leaves 15 percent. A step's bleed effect >= 0.15 adds a
+    bleeder of bleed x 14 mL/s; P02 (planned) and an emergency switch
+    control them (rate x (1 - q), q >= 0.7 or < 1 mL/s = stopped). Alert at
+    >= 5 mL/s uncontrolled. Drunk x 1.25. L.vitals -> HR / BP / SpO2 /
+    stability (display + balance only). L.snapshot / fromSnapshot = what the
+    server sends.
+  * Server (HM_SurgeryServer): permit.scene made at Begin; new command "Act"
+    {permit, seq, events} -- step "start" (order: permit.nextStep, one at a
+    time; takes that step's consumables) / "end" (score, effects; < 1.5 s =
+    0; a step whose consumable vanished counts x 0.6) / "emStart" / "emEnd"
+    (emergency hemostasis) / heartbeat. seq must rise (duplicates ignored),
+    max 8 events, permit time limit kept. Each batch: SV.advance (server
+    clock) -> SV.applyBlood (EHR.Blood.ModifyBloodVolume of what the ledger
+    has not given yet, bloodWhy "surgery <sid>", amputation keeps 10
+    percent; SafeTransmitModData at most every 5 s) -> "State" {scene}.
+    Finish: the session's own scores (the client's final list is ignored
+    once events came), the rest of the blood, NO grade loss; the dressing is
+    used when the wound is dressed; no wound / dressing when stopped before
+    the incision started (scene.open).
+  * Client (HM_SurgeryUI Op): queue / flush (step events at once, empty
+    heartbeat every 2 s), onState, monitor row under the step chips (Mon_* /
+    MonTip_1..8), red veil over the board by visibility, live p.shake =
+    base + 0.5 x motion (games read self.p.shake every frame), alert band
+    "Stop the bleeding now" (switchToHemostasis: the step's game is kept,
+    a "pulse" game with p.emergency runs, backFromHemostasis restores it --
+    progress kept) / "Keep going" (12 s snooze). "State" is not logged
+    (2 s heartbeat).
+  * HM_Surgery: S.anesthesia returns a third value (analgesia /
+    consciousness / drunk); with SurgeryDrunkIsRisk alcohol adds no
+    anaesthesia, aspiration +10 (+5 on an empty stomach), consent risk
+    "alcohol". Prep rows "blood" (Blood_RangeLive / Tip_BloodLive,
+    S.liveBloodEstimate) and supplies "(used when its step starts)"; risk
+    "bloodlive" replaces "blood" when live.
+  * Sandbox (HomeMedic page, all default ON / 1.0): SurgeryDynamicBleeding
+    (off = the old grade loss at the end), SurgeryBleedingMultiplier
+    (0.1..5), SurgeryConsumePerStep (off = all at Begin),
+    SurgeryEmergencySwitch, SurgeryDrunkIsRisk. Texts: scratchpad
+    surg20_texts.py (UI_HomeMedic_Surg_*, guide surgery_P4, Sandbox_*).
+  * Not done yet (later phases of the owner's doc): P16-P24, conditional
+    workflow (skip P01 on an open wound...), instrument condition /
+    sterility per item, theatre readiness, MP assistants, 5-axis outcome +
+    critical objectives, recovery states, MedicalAccuracyMode.
+  Mock tests: scratchpad test_surg20.py (state, server Begin / Act /
+  Finish / Abort, options off) and test_surg20ui.py (window: monitor, alert,
+  switch and back, heartbeat, seq, keys EN = TH).
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's
