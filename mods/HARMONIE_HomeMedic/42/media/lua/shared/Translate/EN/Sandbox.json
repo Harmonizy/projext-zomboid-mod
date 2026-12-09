@@ -268,5 +268,7 @@
     "Sandbox_HomeMedic_SurgeryEnvironment": "Surgery: the place matters",
     "Sandbox_HomeMedic_SurgeryEnvironment_tooltip": "On: the room around the surgeon is read (bed, instrument table, sink, power, light, a medical room; corpses and blood count against). A better place gives better asepsis, a clearer field and fewer complications.",
     "Sandbox_HomeMedic_SurgeryPracticeMode": "Surgery: practice mode",
-    "Sandbox_HomeMedic_SurgeryPracticeMode_tooltip": "On: the pre-op checklist has a Practice button -- the operation on a dummy patient, using nothing, giving no XP, affecting nobody."
+    "Sandbox_HomeMedic_SurgeryPracticeMode_tooltip": "On: the pre-op checklist has a Practice button -- the operation on a dummy patient, using nothing, giving no XP, affecting nobody.",
+    "Sandbox_HomeMedic_SurgeryAssistants": "Surgery: assistants (MP)",
+    "Sandbox_HomeMedic_SurgeryAssistants_tooltip": "On: players next to an operation can right-click to assist: hold the patient, suction the field, stop bleeding on their own screen. XP only for the work really done."
 }

@@ -287,6 +287,7 @@ function SV.Begin(doctor, args)
     end
     HMLog("Surgery", "%s begins %s on %s's %s (First Aid gap %s, skill %.2f, k %.2f, start quality %s, anesthesia %s)", HMLogName(doctor), tostring(sid), HMLogName(patient),
         tostring(args.part), tostring(d.gap), tonumber(d.skill) or -1, tonumber(d.k) or -1, tostring(permit.toolQ), tostring(permit.anesthesia))
+    SV.busy(permit, true)
     SV.reply(doctor, "Begin", { permit = permit.id, sid = sid, part = args.part,
         skill = d.skill, shake = d.shake, tool = d.tool, k = d.k, under = d.under, gap = d.gap, tools = d.tools,
         startQ = permit.toolQ,
@@ -458,7 +459,9 @@ function SV.Act(doctor, args)
     local evs = type(args.events) == "table" and args.events or {}
     for i = 1, math.min(#evs, SV.MAX_EVENTS) do SV.event(permit, evs[i], t) end
     SV.applyBlood(permit, false)
+    permit.scene.held = (permit.holdUntil or 0) > t
     local snap = S.Live.snapshot(permit.scene)
+    SV.toAssistants(permit, "State", { permit = permit.id, scene = snap })
     if snap.alert and not permit.alertLogged then
         permit.alertLogged = true
         HMLog("Surgery", "%s: BLEEDING ALERT during %s (%.1f mL/s uncontrolled)", HMLogName(permit.patient), tostring(permit.sid), S.Live.uncontrolled(permit.scene))
@@ -565,6 +568,8 @@ function SV.Finish(doctor, args)
         -- phase 7: the patient died during the operation -- the doctor's
         -- window says so (nothing else is applied to a dead character)
         HMLog("Surgery", "%s: %s on %s ended -- the patient DIED during the operation", HMLogName(doctor), tostring(permit.sid), HMLogName(patient))
+        if SV.toAssistants then SV.toAssistants(permit, "AssistEnd", { state = "Fatal", xp = 0, grade = "Fatal" }) end
+        if SV.busy then SV.busy(permit, false) end
         SV.reply(doctor, "Result", { permit = permit.id, sid = permit.sid, quality = 0, grade = "Fatal", changes = {},
             blood = permit.scene and math.floor(permit.scene.lossMl + 0.5) or 0, pain = 0, xp = 0, scores = {}, notes = {},
             live = permit.live == true, outcome = { state = "Fatal" } })
@@ -914,6 +919,17 @@ function SV.Finish(doctor, args)
     end
     HMLog("Surgery", "%s finished %s on %s: %s (quality %.2f, %d changes, amputated %s, complication %s, tissue %.2f, ssi %.0f%%)", HMLogName(doctor), tostring(permit.sid), HMLogName(patient),
         grade, tonumber(q) or -1, #changes, tostring(amputated), tostring(complication), tissue, ssi)
+    -- phase 9: the assistants are told, and earn First Aid XP by the work
+    -- they really did (nothing for only standing there)
+    if permit.assistants then
+        for _, a in pairs(permit.assistants) do
+            local axp = math.min(25, math.floor((a.work or 0) * 2 * (0.5 + q) + 0.5))
+            if axp > 0 and EHR and EHR.SkillXP and EHR.SkillXP.AwardXP then pcall(EHR.SkillXP.AwardXP, a.player, axp, "surgery_assist", nil) end
+            HMLog("Surgery", "%s: assisted %s -- work %d, First Aid XP %d", HMLogName(a.player), tostring(permit.sid), a.work or 0, axp)
+            if sendServerCommand then sendServerCommand(a.player, SV.MODULE, "AssistEnd", { state = state, xp = axp, grade = grade }) end
+        end
+    end
+    SV.busy(permit, false)
     SV.reply(doctor, "Result", { permit = permit.id, sid = permit.sid, quality = q, grade = grade,
         changes = changes, blood = blood, bloodAfter = bloodAfter, pain = pain, infected = infected, aspirated = aspirated,
         transfusion = transfusion, xp = xp, scores = scores, complication = complication, notes = notes,
@@ -929,6 +945,141 @@ function SV.Abort(doctor, args)
     SV.Finish(doctor, args)
 end
 
+-- ------------------------------------------------------------ assistants (Surgery 2.0 phase 9)
+-- Another player beside the table can help: hold the patient (less
+-- movement), suction (clearer field) or stop bleeding on their own screen
+-- (the surgeon goes on with the step). Real division of work -- nothing is
+-- added just for standing there. MP only; the server checks every request.
+SV.MAX_ASSIST = 2
+SV.ASSIST_RANGE = 3
+SV.ASSIST_GAP_MS = 300
+SV.HOLD_MS = 5000
+SV.SUCTION_MS = 3000
+SV.BUSY_RANGE = 15
+
+local function onlineId(p) return call(p, "getOnlineID") end
+local function nearbyPlayers(center, range)
+    local out = {}
+    local online = getOnlinePlayers and getOnlinePlayers()
+    if not online then return out end
+    for i = 0, online:size() - 1 do
+        local p = online:get(i)
+        if p and S.distance(center, p) <= range then out[#out + 1] = p end
+    end
+    return out
+end
+
+-- tell the players around that this surgeon is (no longer) operating
+function SV.busy(permit, on)
+    if not (isServer and isServer()) or not sendServerCommand then return end
+    local id = onlineId(permit.doctor)
+    for _, p in ipairs(nearbyPlayers(permit.doctor, SV.BUSY_RANGE)) do
+        if p ~= permit.doctor then
+            sendServerCommand(p, SV.MODULE, "OpBusy", { doctor = id, sid = permit.sid, on = on == true,
+                name = call(permit.doctor, "getDisplayName") or keyOf(permit.doctor) })
+        end
+    end
+end
+
+-- the permit of the operation a surgeon (by online id) is running
+local function permitOfDoctor(id)
+    for _, p in pairs(SV.permits) do
+        if p.scene and onlineId(p.doctor) == tonumber(id) then return p end
+    end
+    return nil
+end
+
+local function assistantsOf(permit)
+    local n = 0
+    for _ in pairs(permit.assistants or {}) do n = n + 1 end
+    return n
+end
+
+function SV.toAssistants(permit, command, args)
+    if not permit.assistants or not sendServerCommand then return end
+    for _, a in pairs(permit.assistants) do
+        if a.player then sendServerCommand(a.player, SV.MODULE, command, args) end
+    end
+end
+
+-- "JoinAssist" {doctor = online id}
+function SV.JoinAssist(player, args)
+    if type(args) ~= "table" then return end
+    local deny = function(why)
+        HMLog("Surgery", "%s: assist REFUSED (%s)", HMLogName(player), why)
+        if sendServerCommand then sendServerCommand(player, SV.MODULE, "AssistDenied", { reason = why }) end
+    end
+    if S.Live.opt("SurgeryAssistants", true) == false then return deny("Disabled") end
+    local permit = permitOfDoctor(args.doctor)
+    if not permit then return deny("NoOperation") end
+    if player == permit.doctor or player == permit.patient then return deny("Self") end
+    if S.distance(player, permit.patient) > SV.ASSIST_RANGE then return deny("TooFar") end
+    permit.assistants = permit.assistants or {}
+    local key = keyOf(player)
+    if not permit.assistants[key] and assistantsOf(permit) >= SV.MAX_ASSIST then return deny("Full") end
+    permit.assistants[key] = permit.assistants[key] or { player = player, at = 0, joined = nowMs(), work = 0 }
+    HMLog("Surgery", "%s joins %s's %s as assistant (%d now)", HMLogName(player), HMLogName(permit.doctor), tostring(permit.sid), assistantsOf(permit))
+    if sendServerCommand then
+        sendServerCommand(player, SV.MODULE, "AssistBegin", { permit = permit.id, sid = permit.sid, doctor = args.doctor,
+            scene = S.Live.snapshot(permit.scene), emergency = S.Live.emergencySwitch() })
+    end
+    SV.reply(permit.doctor, "AssistJoined", { name = call(player, "getDisplayName") or key, count = assistantsOf(permit) })
+end
+
+function SV.LeaveAssist(player, args)
+    local permit = type(args) == "table" and permitOfDoctor(args.doctor) or nil
+    if permit and permit.assistants and permit.assistants[keyOf(player)] then
+        permit.assistants[keyOf(player)] = nil
+        HMLog("Surgery", "%s left the surgery as assistant", HMLogName(player))
+        SV.reply(permit.doctor, "AssistJoined", { name = call(player, "getDisplayName") or keyOf(player), count = assistantsOf(permit), left = true })
+    end
+end
+
+-- "AssistAct" {doctor, kind = hold | suction | emStart | emEnd, score}
+function SV.AssistAct(player, args)
+    if type(args) ~= "table" then return end
+    local permit = permitOfDoctor(args.doctor)
+    local a = permit and permit.assistants and permit.assistants[keyOf(player)]
+    if not a then return end
+    local t = nowMs()
+    if t - (a.at or 0) < SV.ASSIST_GAP_MS then return end
+    a.at = t
+    if S.distance(player, permit.patient) > SV.ASSIST_RANGE + 0.5 then
+        HMLog("Surgery", "%s: assist action refused -- walked away", HMLogName(player))
+        return
+    end
+    SV.advance(permit, t)
+    local sc = permit.scene
+    local kind = tostring(args.kind)
+    if kind == "hold" then
+        permit.holdUntil = t + SV.HOLD_MS
+        a.work = a.work + 1
+    elseif kind == "suction" then
+        if t - (a.suctionAt or 0) >= SV.SUCTION_MS then
+            a.suctionAt = t
+            sc.visibility = math.min(1, sc.visibility + 0.15)
+            a.work = a.work + 1
+        end
+    elseif kind == "emStart" then
+        if not S.Live.emergencySwitch() or a.em then return end
+        a.em = t
+    elseif kind == "emEnd" then
+        if not a.em then return end
+        local q = clamp01(args.score)
+        if t - a.em < SV.MIN_STEP_MS then q = 0 end
+        a.em = nil
+        local stopped = S.Live.onEmergency(sc, q)
+        a.work = a.work + 3
+        HMLog("Surgery", "%s (assistant) stopped bleeding %.2f -- %d bleeder(s) stopped", HMLogName(player), q, stopped)
+    else
+        return
+    end
+    sc.held = (permit.holdUntil or 0) > t
+    local snap = S.Live.snapshot(sc)
+    SV.toAssistants(permit, "State", { permit = permit.id, scene = snap })
+    SV.reply(permit.doctor, "State", { permit = permit.id, seq = permit.seq, scene = snap })
+end
+
 local function onClientCommand(module, command, player, args)
     if module ~= SV.MODULE then return end
     if command == "Begin" then
@@ -936,6 +1087,9 @@ local function onClientCommand(module, command, player, args)
         SV.Begin(player, args)
     elseif command == "ConsentReply" then SV.ConsentReply(player, args)
     elseif command == "Act" then SV.Act(player, args)
+    elseif command == "JoinAssist" then SV.JoinAssist(player, args)
+    elseif command == "LeaveAssist" then SV.LeaveAssist(player, args)
+    elseif command == "AssistAct" then SV.AssistAct(player, args)
     elseif command == "Finish" then SV.Finish(player, args)
     elseif command == "Abort" then HMLog("Surgery", "%s closed the surgery window -- aborted", HMLogName(player)); SV.Abort(player, args)
     else HMLog("Surgery", "%s sent unknown command %s", HMLogName(player), tostring(command)) end

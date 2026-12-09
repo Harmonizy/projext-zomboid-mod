@@ -234,7 +234,8 @@ end
 
 -- patient movement 0..1: pain that is not relieved, in someone awake
 function L.motion(sc)
-    return clamp((sc.pain / 100) * (1 - sc.analgesia) * sc.consciousness * 1.4, 0, 1)
+    -- phase 9: an assistant holding the patient halves it
+    return clamp((sc.pain / 100) * (1 - sc.analgesia) * sc.consciousness * 1.4 * (sc.held and 0.5 or 1), 0, 1)
 end
 
 -- the monitor: derived from the scene (display + the stability the
@@ -274,7 +275,7 @@ function L.snapshot(sc)
         open = sc.open, closed = sc.closed, bleeders = bl,
         tissue = sc.tissue, contamination = sc.contamination, visibility = sc.visibility, pain = sc.pain,
         asepsis = sc.asepsis, analgesia = sc.analgesia, consciousness = sc.consciousness, drunk = sc.drunk,
-        alert = L.alert(sc), expectMl = sc.expectMl, steps = sc.steps, support = sc.support,
+        alert = L.alert(sc), expectMl = sc.expectMl, steps = sc.steps, support = sc.support, held = sc.held == true,
     }
 end
 
@@ -290,6 +291,7 @@ function L.fromSnapshot(sid, snap)
     sc.expectMl = tonumber(snap.expectMl) or sc.expectMl
     sc.steps = tonumber(snap.steps) or sc.steps
     sc.support = tonumber(snap.support) or 0
+    sc.held = snap.held == true
     for _, b in ipairs(type(snap.bleeders) == "table" and snap.bleeders or {}) do
         sc.bleeders[#sc.bleeders + 1] = { id = b.id, rate = tonumber(b.rate) or 0, controlled = b.controlled == true }
     end

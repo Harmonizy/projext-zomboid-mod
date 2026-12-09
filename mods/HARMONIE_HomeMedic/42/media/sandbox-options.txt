@@ -1091,6 +1091,14 @@ option HomeMedic.SurgeryPracticeMode
     translation = HomeMedic_SurgeryPracticeMode,
 }
 
+option HomeMedic.SurgeryAssistants
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryAssistants,
+}
+
 option HomeMedic.DiagnosisRequired
 {
     type = boolean,

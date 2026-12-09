@@ -2224,6 +2224,28 @@
     xp 0, nothing sent, nothing used). Refused while a real operation's
     window is open (never closes it).
   Texts: scratchpad surg20_texts8.py. Mock test: scratchpad test_surg20p8.py.
+  Phase 9 (same night): MP assistants (sandbox SurgeryAssistants).
+  * Server: SV.busy(permit, on) sends "OpBusy" {doctor online id, sid,
+    name} to players within 15 tiles at Begin / Finish (and the Fatal
+    path). "JoinAssist" {doctor}: an operation by that surgeon, not the
+    doctor or patient, <= 3 tiles from the patient, max 2 -> permit.assistants
+    [key] = { player, work }, "AssistBegin" {permit, sid, scene} to them,
+    "AssistJoined" {name, count} to the doctor. "AssistAct" {doctor, kind}
+    (300 ms per assistant, refused if walked away): hold -> permit.holdUntil
+    (+5 s; scene.held halves L.motion on the doctor's board), suction ->
+    visibility +0.15 (once per 3 s), emStart / emEnd -> L.onEmergency (the
+    doctor's step goes on). Every State also goes to the assistants. At
+    Finish: "AssistEnd" {state, xp}; XP = work x 2 x (0.5 + q), max 25
+    (hold 1, suction 1, stopped bleeding 3 per action) -- nothing for
+    standing there.
+  * Client `client/.../Surgery/HM_SurgeryAssist.lua`: C.busy cache (25 min
+    TTL), right-click "Assist <name>'s surgery" near a busy surgeon (HM
+    tag), HM_SurgeryAssistUI (monitor via HM_SurgeryOpUI.drawMonitor, Hold /
+    Suction / Stop the bleeding (a pulse game on its own board) / Leave).
+    C.onAssistCommand is called first by HM_SurgeryUI's handler. The
+    doctor's window shows "Assistants: N - patient held".
+  Texts: scratchpad surg20_texts9.py. Mock tests: scratchpad
+  test_surg20p9.py (server) and test_surg20p9ui.py (client).
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

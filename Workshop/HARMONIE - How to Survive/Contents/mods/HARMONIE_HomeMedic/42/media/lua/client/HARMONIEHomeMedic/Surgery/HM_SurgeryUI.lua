@@ -838,6 +838,10 @@ function Op:prerender()
     end
     local sx = 16
     local sy = self.height - fh() - 18
+    if (self.assistCount or 0) > 0 then
+        local at = S.T("Assistants", "Assistants: %1", self.assistCount) .. ((self.scene and self.scene.held) and ("  -  " .. S.T("Held", "patient held")) or "")
+        self:drawText(at, 16, sy - fh() - 4, COL.info[1], COL.info[2], COL.info[3], 1, FONT)
+    end
     -- starting quality (improvised instruments lower it; HM_Surgery.evaluate)
     local sqv = tonumber(self.startQ) or 1
     local sq = S.T("StartQ", "Starting quality: %1%", math.floor(sqv * 100 + 0.5))
@@ -1192,6 +1196,8 @@ end
 function C.onServerCommand(module, command, args)
     if module ~= MODULE then return end
     args = args or {}
+    -- Surgery 2.0 phase 9: assistant commands (HM_SurgeryAssist.lua)
+    if C.onAssistCommand and C.onAssistCommand(command, args) then return end
     if command ~= "State" then HMLog("SurgeryUI", "server: %s%s", tostring(command), args.reason and (" (" .. tostring(args.reason) .. ")") or (args.grade and (" " .. tostring(args.grade)) or "")) end
     if command == "AwaitConsent" then
         if C.prep then C.prep.waiting = true; C.prep.status = S.T("AskingConsent", "Asking the patient for consent...") end
