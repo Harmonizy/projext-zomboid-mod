@@ -37,6 +37,11 @@ table.insert(keyBinding, bind)
 Events.OnKeyPressed.Add(function(key)
     local wanted = getCore():getKey("TWA_OpenCraftUI")
     if not wanted or key ~= wanted then return end
+    -- 1.8.10 (owner 2026-12-09): off unless the sandbox switches it on
+    if not (TWAConfig and TWAConfig.on and TWAConfig.on("HotkeyOpenWindow")) then
+        TWALogOnce("hotkeyoff", "Trigger", "craft window key pressed but the hotkey is off (sandbox HotkeyOpenWindow)")
+        return
+    end
     local player = getPlayer()
     if not player then return end
     TWALog("Trigger", "craft window key (%s) pressed", tostring(key))

@@ -314,8 +314,23 @@ function Hub.openTab(card, player, id)
     else log("opening %s > %s FAILED: %s -- opening the window instead", card.id, tostring(id), tostring(err)); Hub.openCard(card, player) end
 end
 
+-- Hub 5.5 (owner 2026-12-09: "a sandbox setting for the right-click open
+-- tab, off by default"): one option for every mod, kept on Garden to
+-- Plate's sandbox page (HARMONIE_GardenToPlate.RightClickOpenTab -- a
+-- second copy in another mod would be listed and saved twice). A server
+-- without Garden to Plate has no switch: the menu stays off there.
+function Hub.openTabMenuOn()
+    local t = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    local v = t and t.RightClickOpenTab
+    return v == true
+end
+
 function Hub.onOpenMenu(playerNum, context, worldobjects, test)
     if test then return end
+    if not Hub.openTabMenuOn() then
+        logOnce("opentaboff", "right-click \"open a tab\" is off (sandbox Garden to Plate > Right-click: HARMONIE open a tab)")
+        return
+    end
     local player = getSpecificPlayer and getSpecificPlayer(playerNum)
     if not player or not context then return end
     local parent = context:addOption(T("IGUI_HUB_OpenMenu"), nil, nil)
@@ -502,6 +517,15 @@ function P:onMouseDown(x, y)
     return true
 end
 
+-- Hub 5.6 (owner 2026-12-09: "the tab that opens our tabs in the character
+-- window, sandbox, off by default"): HARMONIE_GardenToPlate.CharacterTab
+-- (one switch for every mod, kept on Garden to Plate's page like the
+-- open-a-tab right-click)
+function Hub.characterTabOn()
+    local t = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    return t ~= nil and t.CharacterTab == true
+end
+
 function Hub.hookCharacterWindow()
     if Hub.charHooked then return end
     if not (ISCharacterInfoWindow and ISCharacterInfoWindow.createChildren) then
@@ -513,6 +537,10 @@ function Hub.hookCharacterWindow()
     ISCharacterInfoWindow.createChildren = function(self, ...)
         orig(self, ...)
         if not self.panel then return end
+        if not Hub.characterTabOn() then
+            logOnce("chartaboff", "HARMONIE tab in the character window is off (sandbox Garden to Plate > Character window: HARMONIE tab)")
+            return
+        end
         local ok, err = pcall(function()
             local view = HARMONIE_HubPanel:new(0, 8, self.panel:getWidth(), self.height - 8, self.playerNum)
             view:initialise()

@@ -80,6 +80,16 @@ local function onKeyPressed(key)
     local playerObj = getSpecificPlayer(0)
     if not playerObj or playerObj:isDead() then return end
 
+    -- GTP 1.12.3 (owner 2026-12-09: "window hotkeys off, on in the sandbox"):
+    -- the guide and nutrition keys need HotkeysOpenWindows; the admin key stays
+    local sv = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    local keysOn = sv and sv.HotkeysOpenWindows == true
+    if not keysOn and (key == HARMONIE_GTP.Keybinds.GetKey(HARMONIE_GTP.Keybinds.IDs.ASSESS_NUTRITION)
+        or key == HARMONIE_GTP.Keybinds.GetKey(HARMONIE_GTP.Keybinds.IDs.OPEN_GUIDE)) then
+        if HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("keysoff", "Keys", "a window key was pressed but the hotkeys are off (sandbox HotkeysOpenWindows)") end
+        return
+    end
+
     if key == HARMONIE_GTP.Keybinds.GetKey(HARMONIE_GTP.Keybinds.IDs.ASSESS_NUTRITION) then
         local target = findNearestOtherPlayer(playerObj) or playerObj
         HARMONIE_NutritionUI.Open(target, playerObj)
@@ -142,6 +152,12 @@ end
 
 local function onFillWorldObjectContextMenu(playerIndex, context, worldobjects, _test)
     if not isClient() then return end -- singleplayer uses the hotkey instead
+    -- GTP 1.12.3 (owner 2026-12-09): off by default (sandbox RightClickNutrition)
+    local sv = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    if not (sv and sv.RightClickNutrition == true) then
+        if HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("assessMenuOff", "Assess", "nutrition right-click is off (sandbox RightClickNutrition) -- the hotkey still works") end
+        return
+    end
 
     local playerObj = getSpecificPlayer(playerIndex)
     if not playerObj then return end

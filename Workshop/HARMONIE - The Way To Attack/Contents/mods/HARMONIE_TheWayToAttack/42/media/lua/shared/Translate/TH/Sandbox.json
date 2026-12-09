@@ -272,5 +272,7 @@
     "Sandbox_HARMONIE_TWA_RegradePrototypeOridecon": "อาวุธ Prototype: โอริเดคอนต่อการรีเกรด",
     "Sandbox_HARMONIE_TWA_RegradePrototypeOridecon_tooltip": "จำนวนโอริเดคอนที่ใช้รีเกรดอาวุธเทียร์ Prototype 1 ครั้ง (0 = ไม่ใช้ ถ้าแร่ทั้ง 3 เป็น 0 = รีเกรดฟรี) ต้องมีแร่ครบทุกชนิดจึงจะหัก",
     "Sandbox_HARMONIE_TWA_RegradePrototypeBradium": "อาวุธ Prototype: บราเดียมต่อการรีเกรด",
-    "Sandbox_HARMONIE_TWA_RegradePrototypeBradium_tooltip": "จำนวนบราเดียมที่ใช้รีเกรดอาวุธเทียร์ Prototype 1 ครั้ง (0 = ไม่ใช้ ถ้าแร่ทั้ง 3 เป็น 0 = รีเกรดฟรี) ต้องมีแร่ครบทุกชนิดจึงจะหัก"
+    "Sandbox_HARMONIE_TWA_RegradePrototypeBradium_tooltip": "จำนวนบราเดียมที่ใช้รีเกรดอาวุธเทียร์ Prototype 1 ครั้ง (0 = ไม่ใช้ ถ้าแร่ทั้ง 3 เป็น 0 = รีเกรดฟรี) ต้องมีแร่ครบทุกชนิดจึงจะหัก",
+    "Sandbox_HARMONIE_TWA_HotkeyOpenWindow": "ปุ่มลัดเปิดหน้าต่างคราฟ",
+    "Sandbox_HARMONIE_TWA_HotkeyOpenWindow_tooltip": "ปุ่มบนคีย์บอร์ด (ตั้งค่า > ปุ่ม ค่าเริ่มต้น L) เปิดหน้าต่างคราฟ ปิด: เปิดจากแท็บ HARMONIE หรือปุ่มอื่นของมัน"
 }

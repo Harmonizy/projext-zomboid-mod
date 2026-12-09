@@ -1068,6 +1068,13 @@ function EHR.MPExamination.OnFillWorldObjectContextMenu(playerNum, context, worl
     local localPlayer = getSpecificPlayer(playerNum)
     if not localPlayer then return end
     if test then return end   -- always there: never the reason a menu opens
+    -- HTS 1.3.11 (owner 2026-12-09): a sandbox switch, ON by default
+    -- (HomeMedic.RightClickExamine); "Draw Blood" is its own entry (kept)
+    local hsv = SandboxVars and SandboxVars.HomeMedic
+    if hsv and hsv.RightClickExamine == false then
+        if HMLogOnce then HMLogOnce("examoff", "Exam", "Examine Health right-click is off (sandbox RightClickExamine)") end
+        return
+    end
 
     local others = isClient() and EHR.MPExamination.NearbyPlayers(localPlayer, worldObjects) or {}
 

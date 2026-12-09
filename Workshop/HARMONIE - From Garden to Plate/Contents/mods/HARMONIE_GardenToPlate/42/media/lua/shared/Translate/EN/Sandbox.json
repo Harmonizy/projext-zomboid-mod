@@ -63,5 +63,15 @@
     "Sandbox_HARMONIE_CookBadDishUnhappy": "Cooking tab: unhappiness from a badly prepared dish",
     "Sandbox_HARMONIE_CookBadDishUnhappy_tooltip": "A dish scoring below 0 adds this much unhappiness when all of it is eaten (default 10).",
     "Sandbox_HARMONIE_CookChefXP": "Cooking tab: cook's XP when others eat",
-    "Sandbox_HARMONIE_CookChefXP_tooltip": "When another player eats a dish of level low or better, its cook gets this much Cooking XP per level (low 1, mid 2, high 3), times the share eaten (default 5)."
+    "Sandbox_HARMONIE_CookChefXP_tooltip": "When another player eats a dish of level low or better, its cook gets this much Cooking XP per level (low 1, mid 2, high 3), times the share eaten (default 5).",
+    "Sandbox_HARMONIE_RightClickOpenTab": "Right-click: HARMONIE open a tab",
+    "Sandbox_HARMONIE_RightClickOpenTab_tooltip": "Shows \"HARMONIE: open a tab\" when you right-click anywhere. Works for every HARMONIE mod (this one setting). Off: open the windows from their own buttons.",
+    "Sandbox_HARMONIE_RightClickNutrition": "Right-click: check nutrition",
+    "Sandbox_HARMONIE_RightClickNutrition_tooltip": "Shows \"Check Nutrition\" (other players nearby) when you right-click. Off: the hotkey still works.",
+    "Sandbox_HARMONIE_RightClickCooking": "Right-click: Cooking on stoves and fridges",
+    "Sandbox_HARMONIE_RightClickCooking_tooltip": "Shows \"Cooking (Garden to Plate)\" when you right-click a stove, oven, grill, campfire, fridge or freezer. Off: open the Cooking tab from the guide window.",
+    "Sandbox_HARMONIE_CharacterTab": "Character window: HARMONIE tab",
+    "Sandbox_HARMONIE_CharacterTab_tooltip": "Adds the HARMONIE tab (buttons that open every HARMONIE window) to the character window. Works for every HARMONIE mod (this one setting). Takes effect the next time the character window is made (reconnect).",
+    "Sandbox_HARMONIE_HotkeysOpenWindows": "Hotkeys open Garden to Plate windows",
+    "Sandbox_HARMONIE_HotkeysOpenWindows_tooltip": "The keyboard keys for the guide window and Check Nutrition (Options > Mods) work. Off: they do nothing; the admin key still works."
 }

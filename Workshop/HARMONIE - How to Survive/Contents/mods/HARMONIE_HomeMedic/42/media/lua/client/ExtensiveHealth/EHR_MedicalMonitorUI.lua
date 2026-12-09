@@ -2851,7 +2851,9 @@ local function onKeyPressedHandler(key)
         return  -- Keybind manager handles it
     end
 
-    -- Fallback to hardcoded H key if manager not loaded
+    -- Fallback to hardcoded H key if manager not loaded (HTS 1.3.11: sandbox switch)
+    local hsv = SandboxVars and SandboxVars.HomeMedic
+    if not (hsv and hsv.HotkeysOpenWindows == true) then return end
     if key == Keyboard.KEY_H then
         local player = getPlayer()
         if player and EHR.UI and EHR.UI.ToggleHealthPanel then

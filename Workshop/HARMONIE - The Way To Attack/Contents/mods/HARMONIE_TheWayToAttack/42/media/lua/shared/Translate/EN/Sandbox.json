@@ -272,5 +272,7 @@
     "Sandbox_HARMONIE_TWA_RegradePrototypeOridecon": "Prototype weapon: Oridecon per re-grade",
     "Sandbox_HARMONIE_TWA_RegradePrototypeOridecon_tooltip": "How many Oridecon one re-grade of a Prototype weapon takes (0 = not needed; all three ores 0 = the re-grade is free). Nothing is taken unless every ore is there.",
     "Sandbox_HARMONIE_TWA_RegradePrototypeBradium": "Prototype weapon: Bradium per re-grade",
-    "Sandbox_HARMONIE_TWA_RegradePrototypeBradium_tooltip": "How many Bradium one re-grade of a Prototype weapon takes (0 = not needed; all three ores 0 = the re-grade is free). Nothing is taken unless every ore is there."
+    "Sandbox_HARMONIE_TWA_RegradePrototypeBradium_tooltip": "How many Bradium one re-grade of a Prototype weapon takes (0 = not needed; all three ores 0 = the re-grade is free). Nothing is taken unless every ore is there.",
+    "Sandbox_HARMONIE_TWA_HotkeyOpenWindow": "Hotkey opens the crafting window",
+    "Sandbox_HARMONIE_TWA_HotkeyOpenWindow_tooltip": "The keyboard key (Options > Keys, default L) opens the crafting window. Off: open it from the HARMONIE tab or its other buttons."
 }

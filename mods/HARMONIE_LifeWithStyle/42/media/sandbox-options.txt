@@ -95,3 +95,69 @@ option LifeWithStyle.PetFearRange
     page = HARMONIE_LifeWithStyle,
     translation = LifeWithStyle_PetFearRange,
 }
+
+option LifeWithStyle.RightClickPet
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_RightClickPet,
+}
+
+option LifeWithStyle.HorseRiddenHours
+{
+    type = integer,
+    min = 1,
+    max = 720,
+    default = 24,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseRiddenHours,
+}
+
+option LifeWithStyle.FoalHungerHours
+{
+    type = integer,
+    min = 1,
+    max = 720,
+    default = 24,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_FoalHungerHours,
+}
+
+option LifeWithStyle.HorseFruitFood
+{
+    type = integer,
+    min = 1,
+    max = 100,
+    default = 5,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseFruitFood,
+}
+
+option LifeWithStyle.FoalFruitFood
+{
+    type = integer,
+    min = 1,
+    max = 100,
+    default = 10,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_FoalFruitFood,
+}
+
+option LifeWithStyle.FoalGrowDays
+{
+    type = integer,
+    min = 1,
+    max = 100,
+    default = 10,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_FoalGrowDays,
+}
+
+option LifeWithStyle.HotkeyOpenWindow
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HotkeyOpenWindow,
+}
