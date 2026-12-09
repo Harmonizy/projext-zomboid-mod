@@ -323,8 +323,8 @@ function PM.build(context, player, animal)
     end)
     sub:addOption(T("IGUI_LWS_OpenPet"), player, function(p)
         if LWSWindow and LWSWindow.open then
-            LWSWindow.open(p, "dress")
-            if LWSWindow.window then LWSWindow.window.slot = "pet"; LWSWindow.window.dressFilter = "slot" end
+            -- 1.5.5: the Pets tab
+            LWSWindow.open(p, "pets")
         end
     end)
 end

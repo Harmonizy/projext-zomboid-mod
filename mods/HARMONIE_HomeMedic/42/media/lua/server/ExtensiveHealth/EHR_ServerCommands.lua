@@ -2523,6 +2523,7 @@ local function sendMedicationAdministerResult(player, role, success, permit, mes
         actionId = permit and permit.actionId or nil,
         targetOnlineID = permit and permit.patientOnlineID or nil,
         targetUsername = permit and permit.patientUsername or nil,
+        held = permit and permit.held or nil,   -- HTS 1.3.12: illnesses the dose only holds
         itemFullType = permit and permit.itemFullType or nil,
         medicationName = permit and permit.medicationName or nil,
         treatmentKind = permit and permit.treatmentKind or nil,
@@ -2679,6 +2680,19 @@ function EHR.ServerCommands.CompleteAdministerMedication(doctor, args)
         return
     end
 
+    -- HTS 1.3.12: an illness that needs surgery is put on hold NOW (not on
+    -- the next medication tick), so the state synced below and the log /
+    -- the doctor's message are the final ones
+    local R = HM_Surgery and HM_Surgery.Rules
+    if R and R.checkCourses then pcall(R.checkCourses, patient) end
+    if HM_Surgery and HM_Surgery.isHeld then
+        for _, did in ipairs(medData and medData.treats or {}) do
+            if HM_Surgery.isHeld(patient, did) then
+                permit.held = permit.held or {}
+                permit.held[#permit.held + 1] = did
+            end
+        end
+    end
     -- HTS 1.3.12: what the dose did on the patient (treatment / hold / none)
     if HMLog then
         local med = patient.getModData and patient:getModData().EHR_Medication

@@ -2045,6 +2045,19 @@
   sends AT ONCE on the server again (the 1.1.2 250 ms merge is gone). Kept
   (owner did not pick them): the light periodic snapshot (RARE sections) and
   the surgery hold rule.
+- Tetanus medicine given to another player "does not show" (same HTS
+  1.3.12, owner 2026-12-09; asked "does the game spit out / refuse
+  medicine?" -- NO: EHR has no such rule; lockjaw blocks FOOD only,
+  EHR.Disease.ShouldBlockEatingDueToTetanus lets every Database medicine
+  through). Causes: tetanus is in S.SURGICAL, so the shot only HOLDS it
+  (owner's rule) -- single-dose (doseInterval 0), the dose record went at
+  once and no TREATING showed; and the doctor's "Administered ..." line went
+  through EHR.Locale.Say, which the one-line-a-minute limit could drop. Now
+  CompleteAdministerMedication runs HM_Surgery.Rules.checkCourses at once
+  (the synced state + log are final), the result carries `held` = illnesses
+  the dose only holds, and the doctor's game says it with SayAction plus
+  UI_HomeMedic_MedGive_Held ("the medicine only holds it: it needs
+  surgery"). Logged [MedGive] on both sides.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's
@@ -2610,6 +2623,32 @@
   Mock test: scratchpad test_horse154.py (server hunger x10 / x2 / cat x1,
   client refuse / allow / not yours, Ride / Get off calls, greyed reasons,
   option removal, auto get-off every 2 s, pet right-click switch).
+  LWS 1.5.5 (owner 2026-12-09): riding uses 1 percent of the food every
+  10 game minutes -- sandbox LifeWithStyle.HorseRiddenPer10Min (double
+  0.1..100, default 1 = full to empty in ~16.7 game h; P.riddenPer10 /
+  P.riddenHours); HorseRiddenHours (1.5.4) is gone. Mock test: scratchpad
+  test_horse155.py.
+  PETS TAB (1.5.5, owner: "a Pets tab next to Dress to look after the pets,
+  cute; actions and the stats of the pet out"): `client/
+  HARMONIELifeWithStyle/LWS_PetTab.lua` (Win:renderPets / onPetButton /
+  onPetTile; Win:tabs puts "pets" right after "dress" when renderPets
+  exists; render / onButton ("pt:" ids) / onTile ("petList") dispatch in
+  LWS_Window). Left: my pet pieces (C.groupedFor("pet")), click = bring out
+  (wearPiece) / put away. Right: portrait (pink square + heart), name,
+  kind (IGUI_LWS_PetsKind_*), what it does (following / staying / coming /
+  ridden), bars: food (+ "about N game h until empty" from the same sandbox
+  rule as the server) and, for a foal, growing up (growH / growNeed);
+  round picture buttons (Win:petButton, media/textures/HARMONIE_LWS/
+  pet_<action>.png + tab_pets.png from tools/gen_lws_art.py pets_art):
+  follow, stay, come, speak, stroke (PM.pet), feed (best food), ride / get
+  off (horse, Horse Mod's Mounting with the same canMountHorse / position
+  checks, greyed with the reason), grow up (foal, greyed before
+  FoalGrowDays), put away; the carried food for it as buttons (PetFeed of
+  that type). Feed / stroke call the pet over first (PM.comeThen). The pet
+  menu's "open" goes to the Pets tab. Texts IGUI_LWS_Pets* / Tab_pets /
+  Next_pets (texts_lws.py). The hub's "open a tab" list (static, in
+  HARMONIE_Hub.lua) does NOT list it yet -- a hub change touches every mod.
+  Mock test: scratchpad test_pettab155.py.
   Death (owner 2026-12-08: "fashion after death stays in the bag and is not
   on the body"): the first wear after a respawn could miss and nothing tried
   again (the server sweep only sends Dress when it makes / deletes an item).

@@ -859,8 +859,19 @@ function EHR.MPMedication.OnAdministerResult(args)
     local message = tostring(args.message or (args.success
         and mpMedText("Success", "Medication administered.")
         or mpMedText("Failed", "Medication administration failed.")))
-    if EHR.Locale and EHR.Locale.Say then
-        EHR.Locale.Say(player, message)
+    -- HTS 1.3.12 (owner: "giving tetanus medicine to someone does not show
+    -- that it was given"): say why the illness does not show TREATING
+    if args.success and type(args.held) == "table" and #args.held > 0 then
+        local t = getText and getText("UI_HomeMedic_MedGive_Held") or nil
+        if not t or t == "UI_HomeMedic_MedGive_Held" then t = "the medicine only holds it: it needs surgery" end
+        message = message .. " (" .. t .. ")"
+    end
+    if HMLog then HMLog("MedGive", "result for %s: %s", tostring(args.role), message) end
+    -- the answer to what the player just did: never dropped by the
+    -- one-line-a-minute limit (EHR.Locale.Say could drop it)
+    local say = EHR.Locale and (EHR.Locale.SayAction or EHR.Locale.Say)
+    if say then
+        say(player, message)
     elseif player.Say then
         player:Say(message)
     end

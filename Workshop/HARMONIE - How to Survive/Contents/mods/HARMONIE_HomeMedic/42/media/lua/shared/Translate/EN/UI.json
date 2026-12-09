@@ -3391,5 +3391,6 @@
     "UI_HomeMedic_Talk_Risk_dirty_water_1": "That water tasted like a swamp.",
     "UI_HomeMedic_Talk_Risk_dirty_water_2": "Should've boiled that first...",
     "UI_HomeMedic_Talk_Risk_dirty_water_3": "Gritty. Something was floating in it.",
-    "UI_HomeMedic_Talk_Risk_dirty_water_4": "Dirty water, but thirst wins."
+    "UI_HomeMedic_Talk_Risk_dirty_water_4": "Dirty water, but thirst wins.",
+    "UI_HomeMedic_MedGive_Held": "the medicine only holds it: it needs surgery"
 }

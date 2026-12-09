@@ -53,7 +53,7 @@ local DEFAULTS = {
     PetsEnabled = true, PetCommands = true, PetFeeding = true, PetHunger = true,
     PetHungerHours = 360, PetSounds = true, PetTeleportDistance = 25,
     PetZombieFear = true, PetFearRange = 7,
-    RightClickPet = true, HorseRiddenHours = 24, FoalHungerHours = 24,
+    RightClickPet = true, HorseRiddenPer10Min = 1.0, FoalHungerHours = 24,
     HorseFruitFood = 5, FoalFruitFood = 10, FoalGrowDays = 10,
 }
 function P.sv(name)
@@ -393,6 +393,14 @@ function P.growTick(player, rec, d, dt)
     end
 end
 
+-- 1.5.5: percent of a full belly a ridden horse uses every 10 game minutes
+function P.riddenPer10()
+    local pct = tonumber(P.sv("HorseRiddenPer10Min")) or 1
+    if pct < 0.1 then pct = 0.1 end
+    return pct
+end
+function P.riddenHours() return (100 / P.riddenPer10()) * 10 / 60 end
+
 function P.hungerTick(player, rec, o)
     local d = P.data(o, rec.uid)
     local h = hour()
@@ -414,8 +422,11 @@ function P.hungerTick(player, rec, o)
     if rec.kind == "foal" then
         hours = math.max(1, tonumber(P.sv("FoalHungerHours")) or 24)
     elseif rec.horse and LWS.Horses and LWS.Horses.ridden and LWS.Horses.ridden(rec.animal) then
-        hours = math.max(1, tonumber(P.sv("HorseRiddenHours")) or 24)
-        LWS.logOnce("riddenhunger:" .. tostring(rec.uid), "Pets", "%s: %s is ridden -- full to empty in %.0f game hours while ridden (logged once per pet)", LWS.name(player), tostring(rec.piece), hours)
+        -- 1.5.5 (owner 2026-12-09: "riding takes 1 percent per 10 game
+        -- minutes, with a sandbox setting"): HorseRiddenPer10Min percent
+        -- every 10 game minutes -> 100 / pct x 10 min from full to empty
+        hours = P.riddenHours()
+        LWS.logOnce("riddenhunger:" .. tostring(rec.uid), "Pets", "%s: %s is ridden -- %.1f percent per 10 game minutes, full to empty in %.1f game hours (logged once per pet)", LWS.name(player), tostring(rec.piece), P.riddenPer10(), hours)
     end
     local before = d.hunger
     d.hunger = math.max(0, d.hunger - dt / hours)
