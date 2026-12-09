@@ -309,6 +309,22 @@ function Base:K() return clamp(tonumber(self.p.k) or 1, 0.3, 1.6) end
 function Base:toolK(weight) return 1 - (weight or 0.3) * (1 - clamp(tonumber(self.p.tool) or 1, 0, 1)) end
 function Base:timeK() return clamp(0.7 + 0.3 * self:K(), 0.6, 1.2) end
 function Base:prev(key) return clamp(tonumber(self.p.prev and self.p.prev[key]) or 0, 0, 1) end
+-- Surgery 2.0 phases 4-5: the live scene the operating window passes in
+-- (p.scene, HM_Surgery.Live); defaults when a game runs without one
+function Base:sceneVal(key, default)
+    local sc = self.p.scene
+    local v = sc and tonumber(sc[key])
+    if v == nil then return default end
+    return v
+end
+function Base:openBleeders()
+    local n, maxr = 0, 0
+    local sc = self.p.scene
+    for _, b in ipairs(sc and sc.bleeders or {}) do
+        if not b.controlled then n = n + 1; maxr = math.max(maxr, tonumber(b.rate) or 0) end
+    end
+    return n, maxr
+end
 function Base:effects() return {} end
 function Base:rightDown(x, y) end
 function Base:wheel(d) end
@@ -509,6 +525,9 @@ function Trace:mouseDown(mx, my)
     end
 end
 function Trace:mouseUp() self.drawing = false end
+function Trace:wheel(d)
+    self.bias = clamp((self.bias or 0) + (d > 0 and -0.04 or 0.04), -0.2, 0.2)
+end
 function Trace:mouseMove(mx, my)
     self:track(mx, my)
     if not self.drawing or not self.box or self.done then return end
@@ -518,7 +537,8 @@ function Trace:mouseMove(mx, my)
     local dist = math.sqrt((mx - (self.lastX or mx)) ^ 2 + (my - (self.lastY or my)) ^ 2)
     self.lastMove, self.lastX, self.lastY = self.t, mx, my
     local speed = dist / dt
-    local want = clamp(0.5 + (Trace.IDEAL_SPEED - speed) / Trace.IDEAL_SPEED * 0.45, 0, 1)
+    -- Surgery 2.0: the wheel sets the blade's pressure apart from the speed
+    local want = clamp(0.5 + (Trace.IDEAL_SPEED - speed) / Trace.IDEAL_SPEED * 0.45 + (self.bias or 0), 0, 1)
     self.depth = self.depth + (want - self.depth) * 0.35 + (rndf() - 0.5) * 0.04 * (self.p.shake or 0)
     self.depth = clamp(self.depth, 0, 1)
     local u = clamp((mx - x - 30) / (w - 60), 0, 1)
@@ -573,12 +593,19 @@ function Pulse:init()
     self.holdNeed = 900 / K
     self.list, self.pools, self.clamps = {}, {}, {}
     self.total = 5 + ((self.p.under or 0) >= 2 and 1 or 0)
+    -- Surgery 2.0: the bleeders the scene really has (an emergency switch
+    -- deals with what is open now; the planned step with them and the ooze)
+    if self.p.scene then
+        local n, maxr = self:openBleeders()
+        self.total = clamp((self.p.emergency and 1 or 3) + n + ((self.p.under or 0) >= 2 and 1 or 0), 2, 7)
+        self.heavy = maxr >= 10
+    end
     self.spawned, self.nextSpawn = 0, 0
     self.lost, self.crush, self.slips = 0, 0, 0
 end
 function Pulse:spawn()
     self.spawned = self.spawned + 1
-    local sev = (self.spawned == 1) and 3 or (1 + rnd(3))
+    local sev = (self.spawned == 1 or (self.heavy and self.spawned == 2)) and 3 or (1 + rnd(3))
     local b = { u = 0.2 + rndf() * 0.6, v = 0.25 + rndf() * 0.5, sev = sev, ph = rndf(), open = true, hold = 0,
                 period = (sev == 3 and 1100 or 1700) * (0.9 + rndf() * 0.2) }
     self.list[#self.list + 1] = b
@@ -727,6 +754,10 @@ function Clean:init()
     local K = self:K() * self:toolK(0.3)
     self.limit = (16000 + 6000 * (self.p.skill or 0)) * self:timeK()
     self.total = 14
+    -- Surgery 2.0: dirtier field (contamination, a dirty earlier step) = more to flush
+    if self.p.scene then
+        self.total = clamp(8 + math.floor(14 * math.max(self:sceneVal("contamination", 0), self:prev("dirt"))) + 2, 8, 22)
+    end
     self.bits = {}
     for i = 1, self.total do
         self.bits[i] = { u = 0.2 + rndf() * 0.6, v = 0.25 + rndf() * 0.5, hp = 1, ph = rndf() * 6, k = 1 + rnd(4), s = 22 + rnd(14) }
@@ -825,7 +856,7 @@ function Necro:init()
     local dusky = clamp(0.20 / K, 0.08, 0.40)
     for i = 1, self.cols * self.rows do
         local roll = rndf()
-        local isDead = roll < 0.30
+        local isDead = roll < (0.30 + 0.15 * self:prev("residual"))
         local c = { dead = isDead, mark = false, jx = rndf() * 6 - 3, jy = rndf() * 6 - 3 }
         c.dusky = rndf() < dusky
         if c.dusky and not isDead and rndf() < 0.5 then c.dead = true end
@@ -1114,6 +1145,9 @@ function Extract:init()
     local K = self:K() * self:toolK(0.35)
     self.limit = (20000 + 6000 * (self.p.skill or 0)) * self:timeK()
     self.count = 1
+    -- Surgery 2.0: the objects really in the wound (Begin reply "foreign")
+    local f = self.p.scene and tonumber(self.p.scene.foreign) or nil
+    if f and f > 0 then self.count = clamp(math.floor(f), 1, 4) end
     self.width = (0.12 + 0.06 * (self.p.skill or 0)) * K
     self.len = self.object == "glass" and 0.09 or (self.object == "worm" and 0.07 or 0.03)
     self.touches, self.impact, self.got, self.torn = 0, 0, 0, false
@@ -1222,6 +1256,13 @@ function Extract:mouseMove(mx, my)
         self.torn = true
         self:hurtAt(mx, my, 0.4)
         self:say(T("UI_HomeMedic_Surg_G_Torn", "It tore - a piece stayed in"), mx, my - 24, { 1, 0.4, 0.3 })
+    end
+    -- Surgery 2.0: glass pulled too fast breaks -- a real fragment to find
+    if self.object == "glass" and not self.broke and (self.speed or 0) > 0.38 then
+        self.broke = true
+        self.count = self.count + 1
+        self:hurtAt(mx, my, 0.3)
+        self:say(T("UI_HomeMedic_Surg_G2_Broke", "It broke - a fragment is left"), mx, my - 24, { 1, 0.6, 0.3 })
     end
     if v <= 0.06 then
         self.got = self.got + 1
@@ -1753,9 +1794,13 @@ function Dialysis:init()
     local K = self:K() * self:toolK(0.3)
     self.limit = (24000 + 6000 * (self.p.skill or 0)) * self:timeK()
     self.band = (0.13 + 0.07 * (self.p.skill or 0)) * K
+    -- Surgery 2.0: a badly placed line (P10 misplace) makes the circuit
+    -- harder to hold and its alarms come sooner
+    local mis = self:prev("misplace")
+    self.band = self.band * (1 - 0.4 * mis)
     self.qb, self.uf, self.fill, self.side = 0.2, 0.2, 0, nil
     self.clotLv, self.unstable, self.total = 0, 0, 0
-    self.air, self.airMissed, self.nextAir = nil, 0, 7000 + rnd(5000)
+    self.air, self.airMissed, self.nextAir = nil, 0, (7000 + rnd(5000)) * (1 - 0.5 * mis)
     self.flushUntil = 0
 end
 function Dialysis:targets()
@@ -2176,6 +2221,8 @@ function Clot:init()
     end
     self.total = #self.bits
     self.removed, self.neuro, self.blood, self.holding = 0, 0, 0, false
+    -- Surgery 2.0: blood already in the field (low visibility) hides more of it
+    self.blood = clamp(1 - self:sceneVal("visibility", 1), 0, 0.6)
 end
 function Clot:update(ms)
     self:tick(ms)

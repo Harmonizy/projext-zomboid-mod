@@ -274,6 +274,13 @@ function SV.Begin(doctor, args)
         -- phase 6: a wound that is already open oozes from the start (and its
         -- operation skips the incision -- S.flowFor)
         if S.woundOpen and S.woundOpen(part) then permit.scene.open = true end
+        -- phases 4-5: the objects really in the wound for the extraction game
+        -- (a bullet = 1, glass = 2 shards; parasites 1, 2 from stage 2)
+        local nf = 0
+        if call(part, "haveBullet") == true then nf = nf + 1 end
+        if call(part, "haveGlass") == true then nf = nf + 2 end
+        if sid == "parasite_extraction" then nf = 1 + ((S.stageOf(patient, "trichinosis") or 0) >= 2 and 1 or 0) end
+        permit.scene.foreign = nf
         -- phase 8: the place -- light and space to see; fewer complications
         permit.envScore = tonumber(ev.envScore) or 50
         permit.scene.visibility = math.min(1, 0.8 + 0.2 * permit.envScore / 100)
@@ -685,8 +692,9 @@ function SV.Finish(doctor, args)
                     if (stepEffect("P04", "residual") or 0) >= 0.5 then change = "failed"
                     else clearWoundInfection(patient, part); change = "cleared" end
                 elseif ind.id == "foreign_body" then
-                    -- only what really came out (P06)
-                    if (stepEffect("P06", "residual") or 0) >= 0.5 then change = "failed"
+                    -- only what really came out (P06) -- phases 4-5: EVERY
+                    -- object (3 in the wound, 2 out = one still inside)
+                    if (stepEffect("P06", "residual") or 0) >= 0.01 then change = "failed"
                     else removeForeignBodies(part); change = "removed" end
                 elseif ind.id == "knox" then
                     change = experimentalKnox(patient, q)

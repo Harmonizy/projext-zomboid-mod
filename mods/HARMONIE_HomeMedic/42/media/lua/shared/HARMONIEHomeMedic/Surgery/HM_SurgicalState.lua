@@ -275,7 +275,7 @@ function L.snapshot(sc)
         open = sc.open, closed = sc.closed, bleeders = bl,
         tissue = sc.tissue, contamination = sc.contamination, visibility = sc.visibility, pain = sc.pain,
         asepsis = sc.asepsis, analgesia = sc.analgesia, consciousness = sc.consciousness, drunk = sc.drunk,
-        alert = L.alert(sc), expectMl = sc.expectMl, steps = sc.steps, support = sc.support, held = sc.held == true,
+        alert = L.alert(sc), expectMl = sc.expectMl, steps = sc.steps, support = sc.support, held = sc.held == true, foreign = sc.foreign,
     }
 end
 
@@ -292,6 +292,7 @@ function L.fromSnapshot(sid, snap)
     sc.steps = tonumber(snap.steps) or sc.steps
     sc.support = tonumber(snap.support) or 0
     sc.held = snap.held == true
+    sc.foreign = tonumber(snap.foreign)
     for _, b in ipairs(type(snap.bleeders) == "table" and snap.bleeders or {}) do
         sc.bleeders[#sc.bleeders + 1] = { id = b.id, rate = tonumber(b.rate) or 0, controlled = b.controlled == true }
     end
@@ -320,7 +321,7 @@ L.AXES = { { "effect", 0.35 }, { "stability", 0.25 }, { "tissue", 0.20 }, { "ase
 L.CRITICAL = {
     debridement = { { "P04", "residual", 0.5 } },
     abscess_drainage = { { "P05", "residual", 0.5 } },
-    foreign_body = { { "P06", "residual", 0.5 } },
+    foreign_body = { { "P06", "residual", 0.01 } },   -- every object out
     parasite_extraction = { { "P06", "residual", 0.5 } },
     thoracic = { { "P15", "organ", 0.5 }, { "P09", "residual", 0.5 } },
     organ_salvage = { { "P15", "organ", 0.5 } },

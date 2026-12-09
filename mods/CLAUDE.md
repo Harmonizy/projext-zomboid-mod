@@ -2246,6 +2246,22 @@
     doctor's window shows "Assistants: N - patient held".
   Texts: scratchpad surg20_texts9.py. Mock tests: scratchpad
   test_surg20p9.py (server) and test_surg20p9ui.py (client).
+  Phases 4-5 (same night): the P01-P15 games read the scene
+  (Base:sceneVal / Base:openBleeders): P01 the wheel sets the blade
+  pressure apart from the speed (self.bias +/-0.2; resuming from the
+  released point already existed); P02 bleeder count = open bleeders + 1
+  (emergency) / + 3 (planned), a heavy one (>= 10 mL/s) makes two severe;
+  P03 debris 8..22 by contamination / earlier dirt; P04 more dead patches
+  with earlier residual; P06 count = scene.foreign (server at Begin: bullet
+  1, glass 2 shards, parasites 1-2) and glass pulled too fast BREAKS into a
+  new fragment; P11 a misplaced P10 line narrows the band and brings air
+  alarms sooner (it already ends on the goal, not the clock); P14 the
+  field starts obscured by (1 - visibility). Foreign body treatment now
+  needs EVERY object out (P06 residual < 0.01, server + L.CRITICAL) -- one
+  shard of three left = failed / Partial. Guide surgery_P6 / P7 describe
+  2.0. Mock test: scratchpad test_surg20p45.py (+ foreign cases in
+  test_surg20p7.py). Every phase of the owner's doc is now in, all in
+  HTS 1.3.12 (PR 145), not yet tried in the real game.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's
