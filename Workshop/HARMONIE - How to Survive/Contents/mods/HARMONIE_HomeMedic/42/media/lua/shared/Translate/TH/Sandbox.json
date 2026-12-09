@@ -270,5 +270,17 @@
     "Sandbox_HomeMedic_SurgeryPracticeMode": "ผ่าตัด: โหมดฝึกซ้อม",
     "Sandbox_HomeMedic_SurgeryPracticeMode_tooltip": "เปิด: หน้าเตรียมผ่าตัดมีปุ่มฝึกซ้อม -- ผ่าตัดกับคนไข้จำลอง ไม่ใช้ของ ไม่ได้ XP ไม่ส่งผลกับใคร",
     "Sandbox_HomeMedic_SurgeryAssistants": "ผ่าตัด: ผู้ช่วยผ่าตัด (MP)",
-    "Sandbox_HomeMedic_SurgeryAssistants_tooltip": "เปิด: ผู้เล่นที่อยู่ข้างการผ่าตัดคลิกขวาเพื่อช่วยได้: จับตัวผู้ป่วย ดูดเลือด ห้ามเลือดบนจอของตัวเอง ได้ XP เฉพาะงานที่ทำจริง"
+    "Sandbox_HomeMedic_SurgeryAssistants_tooltip": "เปิด: ผู้เล่นที่อยู่ข้างการผ่าตัดคลิกขวาเพื่อช่วยได้: จับตัวผู้ป่วย ดูดเลือด ห้ามเลือดบนจอของตัวเอง ได้ XP เฉพาะงานที่ทำจริง",
+    "Sandbox_HomeMedic_SurgeryDifficultyMultiplier": "ผ่าตัด: ความยากของมินิเกม",
+    "Sandbox_HomeMedic_SurgeryDifficultyMultiplier_tooltip": "หารช่วงความคลาดเคลื่อนของทุกมินิเกม (1 = ปกติ, 2 = แคบลงครึ่งหนึ่ง, 0.5 = กว้างขึ้นสองเท่า)",
+    "Sandbox_HomeMedic_SurgeryComplicationMultiplier": "ผ่าตัด: ตัวคูณภาวะแทรกซ้อน",
+    "Sandbox_HomeMedic_SurgeryComplicationMultiplier_tooltip": "คูณโอกาสเกิดภาวะแทรกซ้อนร้ายแรง (1 = ปกติ, 0 = ไม่เกิดเลย)",
+    "Sandbox_HomeMedic_SurgeryAllowImprovisedTools": "ผ่าตัด: เครื่องมือดัดแปลง",
+    "Sandbox_HomeMedic_SurgeryAllowImprovisedTools_tooltip": "เปิด: มีดครัว ด้าย ผ้าขี้ริ้ว... ใช้ได้ (คุณภาพลดลง) ปิด: ใช้ได้เฉพาะเครื่องมือและของการแพทย์จริง",
+    "Sandbox_HomeMedic_SurgeryInstrumentWear": "ผ่าตัด: เครื่องมือสึกหรอ",
+    "Sandbox_HomeMedic_SurgeryInstrumentWear_tooltip": "เปิด: มีดผ่าตัด คีม เลื่อย หรือสว่าน เสื่อมสภาพ 1 หน่วยทุกครั้งที่เริ่มขั้นของมัน และเครื่องมือที่สึกใช้ยากขึ้น",
+    "Sandbox_HomeMedic_SurgeryKnoxObservation": "ผ่าตัด: รอดูผลการรักษา Knox",
+    "Sandbox_HomeMedic_SurgeryKnoxObservation_tooltip": "เปิด: ผลการรักษา Knox แบบทดลอง (หาย ไม่ได้ผล หรือร่างกายต่อต้าน) จะรู้ในราว 6 ชั่วโมงในเกมหลังผ่าตัด ไม่ใช่ทันที",
+    "Sandbox_HomeMedic_SurgeryClinicalMode": "ผ่าตัด: โหมดสมจริงทางการแพทย์",
+    "Sandbox_HomeMedic_SurgeryClinicalMode_tooltip": "ปิด (แบบ HARMONIE เดิม): โรคที่มีการผ่าตัด ยาแค่ประคองไว้จนกว่าจะผ่าตัด เปิด: ยารักษาให้หายได้ตาม EHR และการผ่าตัดยังช่วยเริ่มการรักษาได้เร็วขึ้น"
 }

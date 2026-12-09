@@ -3632,5 +3632,10 @@
     "UI_HomeMedic_Surg_Held": "patient held",
     "UI_HomeMedic_Surg_G2_Broke": "It broke - a fragment is left",
     "UI_HomeMedic_Guide_surgery_P6": "Surgery 2.0: each operation follows its own steps for this patient -- it starts with the patient assessment and the sterile field, skips the incision on an already open wound, and ends with inspection, dressing and an instrument count (a missing gauze must be found). The result weighs treatment, stability, tissue, asepsis and wound care; missing a key goal (something left inside, bleeding left running) makes it only partly successful. After an operation that opened the body the patient recovers in stages (moodle): tired and sore at first, and running can tear tight stitches.",
-    "UI_HomeMedic_Guide_surgery_P7": "The place matters: a bed, an instrument table, a sink, power, light and a medical room make it cleaner and safer; corpses and blood make it worse. The checklist has a Practice button to play any operation on a dummy patient (nothing used, no XP). In multiplayer, players next to the table can right-click to assist: hold the patient, suction the field, or stop bleeding on their own screen while the surgeon goes on."
+    "UI_HomeMedic_Guide_surgery_P7": "The place matters: a bed, an instrument table, a sink, power, light and a medical room make it cleaner and safer; corpses and blood make it worse. The checklist has a Practice button to play any operation on a dummy patient (nothing used, no XP). In multiplayer, players next to the table can right-click to assist: hold the patient, suction the field, or stop bleeding on their own screen while the surgeon goes on.",
+    "UI_HomeMedic_Surg_Res_observing": "%1: experimental cure given -- the result shows in about 6 game hours",
+    "UI_HomeMedic_Surg_Say_Knox_cured": "...I feel it... the fever is breaking. It worked.",
+    "UI_HomeMedic_Surg_Say_Knox_failed": "Nothing changed... it did not take.",
+    "UI_HomeMedic_Surg_Say_Knox_rejected": "*convulses* Something is very wrong...",
+    "UI_HomeMedic_Surg_Say_Knox_none": ""
 }

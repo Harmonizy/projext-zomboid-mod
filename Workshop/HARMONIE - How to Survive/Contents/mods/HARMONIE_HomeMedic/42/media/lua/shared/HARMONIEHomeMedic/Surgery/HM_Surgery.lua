@@ -328,7 +328,11 @@ function S.fillSlot(src, slotId, recipientType)
         end)
         return best or any
     end
+    -- sandbox SurgeryAllowImprovisedTools (default on): off = only proper
+    -- (q 1) instruments and supplies count
+    local improv = not (S.Live and S.Live.opt) or S.Live.opt("SurgeryAllowImprovisedTools", true) ~= false
     for _, opt in ipairs(slot.options) do
+        if improv or (opt.q or 1) >= 1 then
         local item, where
         Src.each(src, function(it, w)
             if optionMatches(opt, it) then item, where = it, w; return true end
@@ -337,8 +341,15 @@ function S.fillSlot(src, slotId, recipientType)
             local need, needWhere
             if opt.needs then need, needWhere = findType(src, opt.needs) end
             if not opt.needs or need then
-                return { slot = slotId, opt = opt, item = item, where = where, need = need, needWhere = needWhere, q = opt.q or 1 }
+                local q = opt.q or 1
+                -- worn instruments handle worse (sandbox SurgeryInstrumentWear)
+                if slot.kind == "tool" and (not (S.Live and S.Live.opt) or S.Live.opt("SurgeryInstrumentWear", true) ~= false) then
+                    local c, m = tonumber(call(item, "getCondition")), tonumber(call(item, "getConditionMax"))
+                    if c and m and m > 0 then q = q * (0.6 + 0.4 * math.max(0, math.min(1, c / m))) end
+                end
+                return { slot = slotId, opt = opt, item = item, where = where, need = need, needWhere = needWhere, q = q }
             end
+        end
         end
     end
     return nil
@@ -498,7 +509,12 @@ function S.isHeld(patient, id, exam)
     return type(d) == "table" and d.harmonieHold ~= nil
 end
 
+-- owner's doc section 7: sandbox SurgeryClinicalMode (default off = the
+-- classic HARMONIE rule). On: no illness NEEDS an operation -- its medicine
+-- cures it as in EHR; an operation still starts TREATING (sooner).
+function S.clinicalMode() return S.Live and S.Live.opt and S.Live.opt("SurgeryClinicalMode", false) == true end
 function S.needsSurgery(patient, id, exam)
+    if S.clinicalMode() then return false end
     local from = S.SURGICAL[id]
     return from ~= nil and S.stageOf(patient, id, exam) >= from
 end
@@ -1196,6 +1212,9 @@ function S.difficulty(doctor, patient, anesthesia, toolQ, sid, slots)
     local under = math.max(0, -gap)
     local over = math.max(0, gap)
     local k = math.max(0.35, math.min(1.5, (1 + 0.08 * over) / (1 + 0.22 * under)))
+    -- sandbox SurgeryDifficultyMultiplier: 2 = every window half as wide
+    local dm = S.Live and S.Live.opt and tonumber(S.Live.opt("SurgeryDifficultyMultiplier", 1.0)) or 1
+    if dm and dm > 0 then k = math.max(0.25, math.min(1.6, k / dm)) end
     local shake = (1 - (anesthesia or 0)) * 0.8 + ((doctor == patient) and 0.5 or 0) + 0.12 * under
     local tools = {}
     for slotId, f in pairs(slots or {}) do

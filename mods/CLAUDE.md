@@ -144,6 +144,9 @@
 - A Java getter that takes an argument, called with none ("expected 1
   argument, got 0"), is logged even inside pcall. When probing getters by
   name, remember a failed one and never call it again (CFC 2.0.1 `num`).
+- A sandbox-options.txt option block missing its closing "}" swallows every
+  option after it (HTS MultiplierConfig.ProstFamiliarity, found 2026-12-09).
+  After editing a sandbox file, check that { and } balance and never nest.
 - A Lua syntax error kills the whole file with one console line and no other
   sign (HM_Settings.lua, 2026-10-10 to 10-23: settings rows gone). Before a
   release, load every changed .lua once (lupa `load()` is enough).
@@ -2262,6 +2265,20 @@
   2.0. Mock test: scratchpad test_surg20p45.py (+ foreign cases in
   test_surg20p7.py). Every phase of the owner's doc is now in, all in
   HTS 1.3.12 (PR 145), not yet tried in the real game.
+  Last options (same night): SurgeryDifficultyMultiplier (S.difficulty k /
+  it, 0.25..4), SurgeryComplicationMultiplier (0..5), SurgeryAllowImprovised
+  Tools (off = fillSlot takes only q 1 options), SurgeryInstrumentWear (a
+  tool slot's item -1 condition when its step starts, permit.tools; fillSlot
+  q x (0.6 + 0.4 x condition / max)), SurgeryKnoxObservation (experimental
+  cure -> md.HARMONIE_KnoxPending { q, at = +6 game h }, change "observing";
+  HM_SurgeryRecovery.tick calls SV.resolveKnox when due, SayAction
+  Say_Knox_<result>), SurgeryClinicalMode (default OFF = classic; on:
+  S.needsSurgery is always false -> medicine cures as in EHR, an operation
+  still starts TREATING). 20 Surgery* sandbox options in all. Mock test:
+  scratchpad test_surg20extra.py.
+  FOUND: sandbox-options.txt had an option block with no closing "}"
+  (MultiplierConfig.ProstFamiliarity, from main) -- every option after it
+  was inside it; fixed. Check { / } balance after editing a sandbox file.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

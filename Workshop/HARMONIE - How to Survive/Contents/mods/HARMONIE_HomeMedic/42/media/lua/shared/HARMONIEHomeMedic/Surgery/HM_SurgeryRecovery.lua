@@ -97,6 +97,11 @@ end
 
 function R.tick(p)
     local md = p and p.getModData and p:getModData()
+    -- the experimental Knox cure's delayed result (HM_SurgeryServer)
+    local kp = md and md.HARMONIE_KnoxPending
+    if type(kp) == "table" and now() >= (tonumber(kp.at) or 0) and S.Server and S.Server.resolveKnox then
+        pcall(S.Server.resolveKnox, p)
+    end
     local rec = md and md.HARMONIE_PostOp
     if type(rec) ~= "table" then return end
     local h = now()

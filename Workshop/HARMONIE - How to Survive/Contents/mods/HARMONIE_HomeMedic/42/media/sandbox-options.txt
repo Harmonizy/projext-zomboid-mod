@@ -941,6 +941,8 @@ option MultiplierConfig.ProstFamiliarity
     default = 5.0,
     page = HARMONIE_HomeMedic,
     translation = TOC_XPMultiplierProstFamiliarity,
+}
+
 option TOC.EnableZombieAmputations
 {
     type = boolean,
@@ -1097,6 +1099,58 @@ option HomeMedic.SurgeryAssistants
     default = true,
     page = HARMONIE_HomeMedic,
     translation = HomeMedic_SurgeryAssistants,
+}
+
+option HomeMedic.SurgeryDifficultyMultiplier
+{
+    type = double,
+    min = 0.25,
+    max = 4.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryDifficultyMultiplier,
+}
+
+option HomeMedic.SurgeryComplicationMultiplier
+{
+    type = double,
+    min = 0.0,
+    max = 5.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryComplicationMultiplier,
+}
+
+option HomeMedic.SurgeryAllowImprovisedTools
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryAllowImprovisedTools,
+}
+
+option HomeMedic.SurgeryInstrumentWear
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryInstrumentWear,
+}
+
+option HomeMedic.SurgeryKnoxObservation
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryKnoxObservation,
+}
+
+option HomeMedic.SurgeryClinicalMode
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryClinicalMode,
 }
 
 option HomeMedic.DiagnosisRequired

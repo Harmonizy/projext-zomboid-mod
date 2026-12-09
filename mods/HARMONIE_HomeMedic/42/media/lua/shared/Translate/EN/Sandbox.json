@@ -270,5 +270,17 @@
     "Sandbox_HomeMedic_SurgeryPracticeMode": "Surgery: practice mode",
     "Sandbox_HomeMedic_SurgeryPracticeMode_tooltip": "On: the pre-op checklist has a Practice button -- the operation on a dummy patient, using nothing, giving no XP, affecting nobody.",
     "Sandbox_HomeMedic_SurgeryAssistants": "Surgery: assistants (MP)",
-    "Sandbox_HomeMedic_SurgeryAssistants_tooltip": "On: players next to an operation can right-click to assist: hold the patient, suction the field, stop bleeding on their own screen. XP only for the work really done."
+    "Sandbox_HomeMedic_SurgeryAssistants_tooltip": "On: players next to an operation can right-click to assist: hold the patient, suction the field, stop bleeding on their own screen. XP only for the work really done.",
+    "Sandbox_HomeMedic_SurgeryDifficultyMultiplier": "Surgery: minigame difficulty",
+    "Sandbox_HomeMedic_SurgeryDifficultyMultiplier_tooltip": "Divides every minigame's tolerance (1 = normal, 2 = half as wide, 0.5 = twice as wide).",
+    "Sandbox_HomeMedic_SurgeryComplicationMultiplier": "Surgery: complication multiplier",
+    "Sandbox_HomeMedic_SurgeryComplicationMultiplier_tooltip": "Multiplies the chance of a serious complication (1 = normal, 0 = never).",
+    "Sandbox_HomeMedic_SurgeryAllowImprovisedTools": "Surgery: improvised tools",
+    "Sandbox_HomeMedic_SurgeryAllowImprovisedTools_tooltip": "On: a kitchen knife, thread, a rag... count (they lower the quality). Off: only proper medical instruments and supplies.",
+    "Sandbox_HomeMedic_SurgeryInstrumentWear": "Surgery: instruments wear",
+    "Sandbox_HomeMedic_SurgeryInstrumentWear_tooltip": "On: a scalpel, forceps, saw or drill loses 1 condition each time its step starts, and a worn one handles worse.",
+    "Sandbox_HomeMedic_SurgeryKnoxObservation": "Surgery: Knox cure result is delayed",
+    "Sandbox_HomeMedic_SurgeryKnoxObservation_tooltip": "On: the experimental Knox cure's result (cured, no effect or a rejection) shows about 6 game hours after the operation, not at once.",
+    "Sandbox_HomeMedic_SurgeryClinicalMode": "Surgery: clinical simulation",
+    "Sandbox_HomeMedic_SurgeryClinicalMode_tooltip": "Off (classic HARMONIE): for illnesses with an operation, medicine only holds them until surgery. On: medicine cures them as in EHR; an operation still starts the treatment sooner."
 }

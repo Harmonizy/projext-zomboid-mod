@@ -244,6 +244,12 @@ function SV.Begin(doctor, args)
             end
         end
     end
+    -- instruments (kind tool) wear a little each time their step starts
+    permit.tools = {}
+    for _, slotId in ipairs(s.supplies) do
+        local fill = ev.slots[slotId]
+        if fill and S.Supplies[slotId].kind == "tool" then permit.tools[slotId] = fill.item end
+    end
     HMLog("Surgery", "%s: supplies taken at the start: %s; kept for their step: %s", HMLogName(doctor),
         #taken > 0 and table.concat(taken, ", ") or "none", #kept > 0 and table.concat(kept, ", ") or "none")
     -- transfusion during the operation (the bag was used up above)
@@ -394,6 +400,22 @@ function SV.event(permit, e, t)
                 end
             end
         end
+        -- instrument wear (sandbox SurgeryInstrumentWear): -1 condition per use
+        if S.Live.opt("SurgeryInstrumentWear", true) ~= false then
+            for slotId, it in pairs(permit.tools or {}) do
+                if permit.slotStep and L.slotStep(permit.sid, steps)[slotId] ~= nil then
+                    local p = S.Procedures[steps[n]]
+                    if p and p.tool == slotId then
+                        local c = tonumber(call(it, "getCondition"))
+                        if c and c > 0 then
+                            call(it, "setCondition", c - 1)
+                            if isServer and isServer() and sendItemStats then pcall(sendItemStats, it) end
+                            HMLog("Surgery", "%s: %s wears (condition %d -> %d)", who, slotId, c, c - 1)
+                        end
+                    end
+                end
+            end
+        end
         L.onStepStart(sc, n, steps[n])
         HMLog("Surgery", "%s: step %d/%d %s started", who, n, #steps, tostring(steps[n]))
     elseif kind == "end" then
@@ -524,6 +546,24 @@ local function experimentalKnox(patient, q)
     return "failed"
 end
 
+-- the delayed result (HM_SurgeryRecovery calls it when the time is up)
+function SV.resolveKnox(patient)
+    local md = patient and patient:getModData()
+    local pend = md and md.HARMONIE_KnoxPending
+    if type(pend) ~= "table" then return nil end
+    md.HARMONIE_KnoxPending = nil
+    local r = experimentalKnox(patient, tonumber(pend.q) or 0.5)
+    HMLog("Surgery", "%s: experimental cure result after observation: %s", HMLogName(patient), tostring(r))
+    local say = EHR and EHR.Locale and (EHR.Locale.SayAction or EHR.Locale.Say)
+    if say and r ~= "none" then
+        local dedicated = isServer and isServer() and not (isClient and isClient())
+        local key = "UI_HomeMedic_Surg_Say_Knox_" .. tostring(r)
+        pcall(say, patient, dedicated and key or S.T("Say_Knox_" .. tostring(r), ""))
+    end
+    if EHR and EHR.SafeTransmitModData then pcall(EHR.SafeTransmitModData, patient) end
+    return r
+end
+
 local function amputate(doctor, patient, part, q, sawDamage)
     local limb = S.tocLimb(part)
     if not limb then return false end
@@ -631,7 +671,8 @@ function SV.Finish(doctor, args)
     -- phase 6: a thorough patient assessment (P16) catches some of it early
     local assessed = permit.scene and tonumber(permit.scene.assessed) or 0
     -- phase 8: a theatre lowers it, a field raises it (x 1.3 .. 0.7)
-    local envK = 1.3 - 0.6 * (tonumber(permit.envScore) or 50) / 100
+    local envK = (1.3 - 0.6 * (tonumber(permit.envScore) or 50) / 100)
+        * math.max(0, tonumber(S.Live.opt("SurgeryComplicationMultiplier", 1.0)) or 1)
     if not aborted and played > 0 and rand100() < S.complicationChance(permit.gap or 0) * (1 - 0.3 * assessed) * envK then
         complication = true
         q = math.max(0, q - S.COMPLICATION_COST)
@@ -697,7 +738,15 @@ function SV.Finish(doctor, args)
                     if (stepEffect("P06", "residual") or 0) >= 0.01 then change = "failed"
                     else removeForeignBodies(part); change = "removed" end
                 elseif ind.id == "knox" then
-                    change = experimentalKnox(patient, q)
+                    -- owner's doc 6.10: the result of the experimental cure is not
+                    -- known at once (sandbox SurgeryKnoxObservation, 6 game h)
+                    if S.Live.opt("SurgeryKnoxObservation", true) ~= false then
+                        patient:getModData().HARMONIE_KnoxPending = { q = q, at = hours() + 6 }
+                        HMLog("Surgery", "%s: experimental cure given -- result in 6 game h (quality %.2f)", HMLogName(patient), q)
+                        change = "observing"
+                    else
+                        change = experimentalKnox(patient, q)
+                    end
                 elseif ind.id == "knox_bite" or ind.id == "necrosis" then
                     if not amputated then amputated = amputate(doctor, patient, part, q, stepEffect("P07", "tissue")) end
                     change = amputated and "amputated" or "failed"
