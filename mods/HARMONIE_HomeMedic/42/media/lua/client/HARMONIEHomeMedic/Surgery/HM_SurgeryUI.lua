@@ -19,6 +19,7 @@ require "ISUI/ISButton"
 require "TimedActions/ISBaseTimedAction"
 require "HARMONIEHomeMedic/Surgery/HM_Surgery"
 require "HARMONIEHomeMedic/Surgery/HM_SurgeryGames"
+require "HARMONIEHomeMedic/Surgery/HM_SurgeryGamesPrep"
 require "HARMONIEHomeMedic/Surgery/HM_SurgeryConsent"
 pcall(require, "HARMONIE_UIKit")
 
@@ -481,7 +482,9 @@ function Op:new(doctor, info)
     local o = ISPanel.new(self, x, y, w, h)
     o.doctor, o.info = doctor, info
     o.sid = info.sid
-    o.steps = S.Surgeries[info.sid].steps
+    -- Surgery 2.0 phase 6: the server's workflow for this patient
+    o.steps = (type(info.steps) == "table" and #info.steps > 0) and info.steps or S.Surgeries[info.sid].steps
+    o.facts = type(info.facts) == "table" and info.facts or {}
     o.stepIndex, o.scores, o.effects = 0, {}, {}
     o.params = { skill = tonumber(info.skill) or 0, shake = tonumber(info.shake) or 0,
                  k = tonumber(info.k) or 1, under = tonumber(info.under) or 0 }
@@ -534,6 +537,8 @@ function Op:nextStep()
         for key, v in pairs(e) do prev[key] = math.max(prev[key] or 0, tonumber(v) or 0) end
     end
     p.prev = prev
+    -- Surgery 2.0 phase 6: the live scene and the assessment facts
+    p.scene, p.facts = self.scene, self.facts
     self.game = G.new(proc.game, p)
     self.pause = 0
     self:queue({ k = "start", n = self.stepIndex }, true)
@@ -568,26 +573,32 @@ function Op:onState(snap)
         G.sfx("Alarm", 1500)
     end
 end
--- the alert band: bleeding nobody controls, not already switched, not snoozed
+-- the alert band: bleeding nobody controls (or, phase 6, an unstable
+-- patient), not already switched, not snoozed -> "bleeding" / "unstable"
 function Op:alertShown()
     if not (self.live and self.emergencyOn and self.scene and self.game) or self.em or self.pause > 0 then return false end
-    if self.steps[self.stepIndex] == "P02" then return false end
     if self.snoozeUntil and nowMs() < self.snoozeUntil then return false end
-    return S.Live.alert(self.scene) == "bleeding"
+    local a = S.Live.alert(self.scene)
+    local pid = self.steps[self.stepIndex]
+    if a == "bleeding" and pid == "P02" then return false end
+    if a == "unstable" and pid == "P23" then return false end
+    return a
 end
--- switch the current step aside and stop the bleeding; its game keeps its progress
-function Op:switchToHemostasis()
+-- switch the current step aside and deal with the emergency; its game keeps
+-- its progress (hemostasis for bleeding, stabilisation P23 when unstable)
+function Op:switchToHemostasis(kind)
     if self.em or not self.game then return end
+    local stab = kind == "unstable"
     local p = {}
     for k, v in pairs(self.game.p or {}) do p[k] = v end
     p.variant, p.emergency = nil, true
-    p.tool = tonumber(self.tools.forceps) or 1
-    local g = G.new("pulse", p)
-    if not g then HMLog("SurgeryUI", "emergency hemostasis game missing"); return end
-    self.em = { game = self.game, step = self.stepIndex }
+    p.tool = stab and 1 or (tonumber(self.tools.forceps) or 1)
+    local g = G.new(stab and "stabilize" or "pulse", p)
+    if not g then HMLog("SurgeryUI", "emergency game missing (%s)", stab and "stabilize" or "pulse"); return end
+    self.em = { game = self.game, step = self.stepIndex, stab = stab }
     self.game = g
-    HMLog("SurgeryUI", "switched to hemostasis during step %d", self.stepIndex)
-    self:queue({ k = "emStart" }, true)
+    HMLog("SurgeryUI", "switched to %s during step %d", stab and "stabilisation" or "hemostasis", self.stepIndex)
+    self:queue({ k = "emStart", kind = stab and "stab" or nil }, true)
 end
 function Op:backFromHemostasis(score)
     local e = self.em
@@ -596,7 +607,7 @@ function Op:backFromHemostasis(score)
     self.game = e.game
     self.backUntil = nowMs() + 1800
     HMLog("SurgeryUI", "hemostasis done (%.2f) -- back to step %d", tonumber(score) or 0, e.step)
-    self:queue({ k = "emEnd", score = score }, true)
+    self:queue({ k = "emEnd", score = score, kind = e.stab and "stab" or nil }, true)
 end
 
 -- chip labels: full names if they fit, else English names only, else numbers
@@ -730,7 +741,10 @@ function Op:prerender()
         local key = "Game_" .. proc.game .. (proc.variant and ("_" .. proc.variant) or "")
         local instr = S.T(key, S.T("Game_" .. proc.game, ""))
         local icol = COL.warn
-        if self.em then
+        if self.em and self.em.stab then
+            instr = S.T("Em_InstrStab", "EMERGENCY: the patient is unstable -- answer the alarms. The step you left keeps its progress.")
+            icol = COL.fail
+        elseif self.em then
             instr = S.T("Em_Instr", "EMERGENCY: stop the bleeding. The step you left keeps its progress.") .. " " .. S.T("Game_pulse", "")
             icol = COL.fail
         elseif self.backUntil and nowMs() < self.backUntil then
@@ -746,7 +760,8 @@ function Op:prerender()
         self.game:render(self, b.x, b.y, b.w, b.h)
         if self.live and self.scene then self:drawVeil(b) end
         self:clearStencilRect()
-        if self:alertShown() then self:drawAlert(b) end
+        local alertKind = self:alertShown()
+        if alertKind then self:drawAlert(b, alertKind) end
         -- patient monitor: heart rate climbs with pain and every slip
         if G.drawVitals and not self.live then
             local vx = self.game.vitalsLeft and (b.x + 6) or (b.x + b.w - 168)
@@ -832,16 +847,20 @@ function Op:drawVeil(b)
 end
 
 -- the alert band across the top of the board: switch or keep going
-function Op:drawAlert(b)
+function Op:drawAlert(b, kind)
+    kind = kind or "bleeding"
+    self.alertKind = kind
     local bh = fh() + 10
     local h = fh(FONT_M) + bh + 18
     local y = b.y + 8
     self:drawRect(b.x + 8, y, b.w - 16, h, 0.9, 0.25, 0.02, 0.02)
     self:drawRectBorder(b.x + 8, y, b.w - 16, h, 1, COL.fail[1], COL.fail[2], COL.fail[3])
     local unc = S.Live.uncontrolled(self.scene)
-    self:drawText(fit(S.T("Em_Alert", "BLEEDING: %1 mL/s nobody controls", string.format("%.1f", unc)), b.w - 40, FONT_M),
-        b.x + 18, y + 6, 1, 0.85, 0.85, 1, FONT_M)
-    local labels = { { id = "switch", text = S.T("Em_Switch", "Stop the bleeding now") }, { id = "keep", text = S.T("Em_Keep", "Keep going") } }
+    local title = kind == "unstable" and S.T("Em_AlertStab", "UNSTABLE: the patient is crashing")
+        or S.T("Em_Alert", "BLEEDING: %1 mL/s nobody controls", string.format("%.1f", unc))
+    self:drawText(fit(title, b.w - 40, FONT_M), b.x + 18, y + 6, 1, 0.85, 0.85, 1, FONT_M)
+    local labels = { { id = "switch", text = kind == "unstable" and S.T("Em_SwitchStab", "Stabilise now") or S.T("Em_Switch", "Stop the bleeding now") },
+        { id = "keep", text = S.T("Em_Keep", "Keep going") } }
     local bx = b.x + 18
     local by = y + fh(FONT_M) + 12
     local mx, my = self:getMouseX(), self:getMouseY()
@@ -925,7 +944,7 @@ function Op:onMouseDown(x, y)
     -- Surgery 2.0: the bleeding alert's buttons come first
     for _, h in ipairs(self.alertHits or {}) do
         if x >= h.x and x <= h.x + h.w and y >= h.y and y <= h.y + h.h then
-            if h.id == "switch" then self:switchToHemostasis()
+            if h.id == "switch" then self:switchToHemostasis(self.alertKind)
             else
                 self.snoozeUntil = nowMs() + Op.SNOOZE_MS
                 HMLog("SurgeryUI", "bleeding alert: keep going (asked again in %d s)", Op.SNOOZE_MS / 1000)

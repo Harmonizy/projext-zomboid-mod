@@ -436,6 +436,16 @@ function S.hasWound(bodyPart)
     return false
 end
 
+-- Surgery 2.0: an OPEN wound (a stitched or only bandaged one is closed)
+S.OPEN_WOUND_METHODS = { "isInfectedWound", "deepWounded", "isCut", "scratched", "bitten", "haveBullet", "haveGlass" }
+function S.woundOpen(bodyPart)
+    if call(bodyPart, "stitched") == true then return false end
+    for _, m in ipairs(S.OPEN_WOUND_METHODS) do
+        if call(bodyPart, m) == true then return true end
+    end
+    return false
+end
+
 -- ---------------------------------------------------------------- indication
 -- `exam` (optional): the snapshot EHR's remote health panel keeps for a
 -- patient on another machine (their ModData is not synced to our client).
@@ -782,6 +792,42 @@ end
 -- ---------------------------------------------------------------- readiness
 -- -> { rows = {...}, canStart, slots = {slotId = fill}, indications, asepsis, anesthesia, toolQ }
 -- row = { key, state = "ok"|"warn"|"fail"|"info", required, label, value, tip }
+-- Surgery 2.0 phase 6: the steps of THIS operation on THIS patient
+-- (S.FLOWS + conditions; the old fixed list with sandbox SurgeryWorkflow2 off)
+function S.workflow2() return not (S.Live and S.Live.opt) or S.Live.opt("SurgeryWorkflow2", true) ~= false end
+function S.prepGames() return not (S.Live and S.Live.opt) or S.Live.opt("SurgeryPrepGames", true) ~= false end
+function S.flowFor(sid, patient, bodyPart, exam)
+    local s = S.Surgeries[sid]
+    if not s then return {} end
+    if not S.workflow2() or not S.FLOWS or not S.FLOWS[sid] then
+        local out = {}
+        for i, pid in ipairs(s.steps) do out[i] = pid end
+        return out
+    end
+    local open = bodyPart and S.woundOpen(bodyPart) == true
+    local switch = S.Live and S.Live.emergencySwitch and S.Live.emergencySwitch()
+    local an, _, info = 1, nil, nil
+    if patient then an, _, info = S.anesthesia(patient) end
+    local awake = info and not info.asleep and (tonumber(an) or 0) < 0.6
+    local out = {}
+    if S.prepGames() then
+        out[#out + 1] = "P16"
+        out[#out + 1] = "P17"
+        local tier = S.TIERS[s.tier] and S.TIERS[s.tier].order or 1
+        if tier >= 3 or awake then out[#out + 1] = "P18" end
+    end
+    for _, e in ipairs(S.FLOWS[sid]) do
+        local pid, when = e, nil
+        if type(e) == "table" then pid, when = e[1], e.when end
+        local ok = true
+        if when == "closed" then ok = not open
+        elseif when == "noSwitch" then ok = not switch
+        elseif when == "awake" then ok = awake == true end
+        if ok then out[#out + 1] = pid end
+    end
+    return out
+end
+
 -- Surgery 2.0: blood left after a clean operation (percent) and what one
 -- minute of a heavy bleeder costs (percent), from the patient's EHR blood
 function S.liveBloodEstimate(patient, sid, exam, bf)
@@ -860,8 +906,10 @@ function S.evaluate(doctor, patient, bodyPart, sid, exam)
               .. (know and "" or ("\n\n" .. S.T("Tip_SkillNoKnow", "You do not know this disease (%1): it counts as %2 levels lower.", table.concat(kn, " / "), S.KNOWLEDGE_GAP)))
               .. "\n\n" .. S.T("Tip_SkillComplication", "Chance of a serious complication: %1%.", math.floor(S.complicationChance(gap) + 0.5)) })
 
-    -- steps: the recommended level of each (a warning, never a lock)
-    for n, pid in ipairs(s.steps) do
+    -- steps: the recommended level of each (a warning, never a lock);
+    -- Surgery 2.0: the workflow for this patient (S.flowFor)
+    r.steps = S.flowFor(sid, patient, bodyPart, exam)
+    for n, pid in ipairs(r.steps) do
         local _, needFa, missing = S.procedureUnlocked(doctor, pid)
         local tip = S.T("Tip_" .. pid, "") .. "\n\n" .. S.T("Tip_RecFA", "Recommended First Aid %1.", needFa)
         if S.Procedures[pid].knowledge then
@@ -1021,11 +1069,11 @@ end
 
 -- ---------------------------------------------------------------- quality
 -- steps: { [n] = score 0..1 }; returns 0..1
-function S.quality(sid, scores, toolQ)
+function S.quality(sid, scores, toolQ, steps)
     local s = S.Surgeries[sid]
     if not s then return 0 end
     local sum, wsum = 0, 0
-    for n, pid in ipairs(s.steps) do
+    for n, pid in ipairs(steps or s.steps) do
         local w = S.Procedures[pid].weight or 1
         local v = tonumber(scores and scores[n]) or 0
         if v < 0 then v = 0 elseif v > 1 then v = 1 end

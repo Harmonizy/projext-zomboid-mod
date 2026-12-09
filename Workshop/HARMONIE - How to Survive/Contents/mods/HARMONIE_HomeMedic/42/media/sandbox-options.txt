@@ -1033,6 +1033,22 @@ option HomeMedic.SurgeryDrunkIsRisk
     translation = HomeMedic_SurgeryDrunkIsRisk,
 }
 
+option HomeMedic.SurgeryWorkflow2
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryWorkflow2,
+}
+
+option HomeMedic.SurgeryPrepGames
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryPrepGames,
+}
+
 option HomeMedic.DiagnosisRequired
 {
     type = boolean,

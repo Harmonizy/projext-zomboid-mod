@@ -2138,6 +2138,38 @@
   Mock tests: scratchpad test_surg20.py (state, server Begin / Act /
   Finish / Abort, options off) and test_surg20ui.py (window: monitor, alert,
   switch and back, heartbeat, seq, keys EN = TH).
+  Phase 6 (same night, owner: "keep going phase by phase until done"):
+  * Workflow: HM_SurgeryData S.FLOWS per operation (entries pid or { pid,
+    when = "closed" | "noSwitch" | "awake" }), HM_Surgery S.flowFor(sid,
+    patient, part, exam) -> this patient's steps (prep P16 / P17 first, P18
+    for advanced / master or an awake patient without relief; P01 skipped on
+    an OPEN wound, S.woundOpen -- stitched counts closed; P02 only while the
+    emergency switch is off). Sandbox SurgeryWorkflow2 (off = old `steps`)
+    and SurgeryPrepGames. S.evaluate puts it in r.steps; the server keeps
+    permit.steps (Begin reply `steps` + `facts` = SV.facts for P16); every
+    step index / quality / stepScore uses it (S.quality takes steps).
+    Ooze uses L.coreSteps (prep steps do not slow it). An open wound oozes
+    from the start (scene.open at Begin).
+  * New games: client HM_SurgeryGamesPrep.lua (games file exports G.Base /
+    G.kind / G.clamp / G.rnd / G.rndf): assess P16, sterile P17, anesthesia
+    P18, exposure P19, inspect P20, dressing P21, recovery P22, stabilize
+    P23 (emergency, switched to on alert "unstable" = stability < 0.4),
+    count P24. Games get p.scene / p.facts. Texts G2_* (TA() passes the
+    arguments to getText). Scene effects (L.onStepEnd): P16 sc.assessed
+    (complication chance x (1 - 0.3 x assessed)), P17 asepsis +/-0.1, P18
+    analgesia +0.3 x score, P19 visibility +0.4 x score, P20 earlier
+    residuals x (1 - 0.7 x score), P21 sc.dressingQ (dressing power x
+    (0.5 + 0.5 q), SSI x (1 - 0.4 q)), P22 sc.recoveryQ, P24 residual 1 =
+    sc.retained (SSI +25, note Retained). L.CALM steps add no pain / dirt.
+    L.onStabilize: pain -30 q, sc.support 0.25 q for 60 s (server clock).
+  * Finish: didStep(pid) = really played (the session list has every step);
+    the dressing goes on a wound this operation cut OR an open wound when
+    P21 was played.
+  * Found + fixed on the way: every surgery game text passed a full key to
+    G.T, which S.T prefixed again -> the Thai never showed (40 G_ keys).
+  Texts: scratchpad surg20_texts6.py. Mock test: scratchpad
+  test_surg20p6.py (flows, scene effects, every new game played to the end,
+  keys EN = TH) + phase 6 cases in test_surg20.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

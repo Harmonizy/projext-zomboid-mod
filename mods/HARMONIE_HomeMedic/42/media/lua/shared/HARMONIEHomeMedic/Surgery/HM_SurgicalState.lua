@@ -41,6 +41,8 @@ L.OPENS = { P01 = true, P10 = true, P13 = true }
 L.CONTROLS = { P02 = true }
 -- the closure step
 L.CLOSES = { P08 = true }
+-- steps that do not touch the tissue (no pain, no tissue / dirt from them)
+L.CALM = { P16 = true, P17 = true, P18 = true, P20 = true, P22 = true, P23 = true, P24 = true }
 
 local function clamp(v, a, b) v = tonumber(v) or 0; if v < a then return a elseif v > b then return b end return v end
 
@@ -65,7 +67,7 @@ function L.newScene(a)
     local s = S.Surgeries and S.Surgeries[a.sid] or nil
     return {
         sid = a.sid, part = a.part, seed = tonumber(a.seed) or 0,
-        steps = s and #s.steps or 1,
+        steps = tonumber(a.steps) or (s and #s.steps) or 1,
         expectMl = s and tonumber(s.bloodLoss) or 200,   -- what a clean operation costs
         startMl = tonumber(a.startMl) or 5000, maxMl = math.max(1, tonumber(a.maxMl) or 5000),
         lossMl = 0, appliedMl = 0,
@@ -180,9 +182,27 @@ function L.onStepEnd(sc, n, pid, score, fx)
         L.addBleeder(sc, bleed * L.CFG.BLEED_PER_EFFECT, n, "step")
     end
     sc.tissue = clamp(sc.tissue + clamp(fx.tissue, 0, 1) * 0.5, 0, 1)
-    sc.contamination = clamp(sc.contamination + clamp(fx.dirt, 0, 1) * 0.5 + (1 - sc.asepsis) * 0.05, 0, 1)
-    sc.pain = clamp(sc.pain + (5 + 20 * clamp(fx.tissue, 0, 1) + 30 * clamp(fx.neuro, 0, 1)) * (1 - 0.8 * sc.analgesia), 0, 100)
+    sc.contamination = clamp(sc.contamination + clamp(fx.dirt, 0, 1) * 0.5 + ((L.CALM[pid] or not sc.open) and 0 or (1 - sc.asepsis) * 0.05), 0, 1)
+    if not L.CALM[pid] then
+        sc.pain = clamp(sc.pain + (5 + 20 * clamp(fx.tissue, 0, 1) + 30 * clamp(fx.neuro, 0, 1)) * (1 - 0.8 * sc.analgesia), 0, 100)
+    end
     if L.CLOSES[pid] and score >= 0.5 then sc.closed = true end
+    -- phase 6 steps change the scene itself
+    if pid == "P16" then sc.assessed = score
+    elseif pid == "P17" then sc.asepsis = clamp(sc.asepsis + (score - 0.5) * 0.2, 0, 1)
+    elseif pid == "P18" then
+        sc.analgesia = clamp(sc.analgesia + 0.3 * score, 0, 1)
+        sc.consciousness = clamp(math.min(sc.consciousness, 1 - 0.5 * score), 0, 1)
+    elseif pid == "P19" then sc.visibility = clamp(sc.visibility + 0.4 * score, 0, 1)
+    elseif pid == "P20" then
+        -- what the inspection found is dealt with: earlier leftovers shrink
+        for m, e in pairs(sc.effects) do
+            if m ~= n and type(e) == "table" and e.residual then e.residual = clamp(e.residual * (1 - 0.7 * score), 0, 1) end
+        end
+        sc.inspected = score
+    elseif pid == "P21" then sc.dressingQ = score
+    elseif pid == "P22" then sc.recoveryQ = score
+    elseif pid == "P24" then sc.retained = clamp(fx.residual, 0, 1) >= 0.5 end
     sc.history[#sc.history + 1] = { n = n, pid = pid, score = score }
 end
 
@@ -192,10 +212,22 @@ function L.onEmergency(sc, q)
     return L.control(sc, q)
 end
 
--- "bleeding" when the uncontrolled bleeders pass the alert rate, else nil
+-- "bleeding" when the uncontrolled bleeders pass the alert rate,
+-- "unstable" when the patient's stability falls under 0.4, else nil
 function L.alert(sc)
     if L.uncontrolled(sc) >= L.CFG.ALERT_RATE then return "bleeding" end
+    if L.vitals(sc).stability < 0.4 then return "unstable" end
     return nil
+end
+
+-- phase 6: emergency stabilisation (P23) -- calms the patient and holds the
+-- circulation up for a minute (sc.supportUntil, server clock in ms)
+function L.onStabilize(sc, q, t)
+    q = clamp(q, 0, 1)
+    sc.emergencies = sc.emergencies + 1
+    sc.pain = clamp(sc.pain - 30 * q, 0, 100)
+    sc.support = 0.25 * q
+    sc.supportUntil = (tonumber(t) or 0) + 60000
 end
 
 -- patient movement 0..1: pain that is not relieved, in someone awake
@@ -214,7 +246,7 @@ function L.vitals(sc)
     local sys = 118 - 120 * deficit - 6 * math.min(1, unc / 15)
     local dia = 76 - 70 * deficit
     local spo2 = 98 - 30 * math.max(0, 0.7 - f) - (sc.drunk and 1 or 0)
-    local stability = clamp(1 - deficit * 2.2 - pain / 250 - math.min(0.3, unc / 40), 0, 1)
+    local stability = clamp(1 - deficit * 2.2 - pain / 250 - math.min(0.3, unc / 40) + (tonumber(sc.support) or 0), 0, 1)
     return {
         hr = math.floor(clamp(hr, 30, 190) + 0.5),
         sys = math.floor(clamp(sys, 40, 160) + 0.5),
@@ -240,7 +272,7 @@ function L.snapshot(sc)
         open = sc.open, closed = sc.closed, bleeders = bl,
         tissue = sc.tissue, contamination = sc.contamination, visibility = sc.visibility, pain = sc.pain,
         asepsis = sc.asepsis, analgesia = sc.analgesia, consciousness = sc.consciousness, drunk = sc.drunk,
-        alert = L.alert(sc), expectMl = sc.expectMl, steps = sc.steps,
+        alert = L.alert(sc), expectMl = sc.expectMl, steps = sc.steps, support = sc.support,
     }
 end
 
@@ -255,6 +287,7 @@ function L.fromSnapshot(sid, snap)
     sc.visibility, sc.pain = tonumber(snap.visibility) or 1, tonumber(snap.pain) or 0
     sc.expectMl = tonumber(snap.expectMl) or sc.expectMl
     sc.steps = tonumber(snap.steps) or sc.steps
+    sc.support = tonumber(snap.support) or 0
     for _, b in ipairs(type(snap.bleeders) == "table" and snap.bleeders or {}) do
         sc.bleeders[#sc.bleeders + 1] = { id = b.id, rate = tonumber(b.rate) or 0, controlled = b.controlled == true }
     end
@@ -263,15 +296,25 @@ end
 
 -- which steps of an operation use a consumable slot (its first step), so the
 -- server takes it when that step starts; slots no step uses go at the start
-function L.slotStep(sid)
+function L.slotStep(sid, steps)
     local s = S.Surgeries and S.Surgeries[sid]
     local out = {}
     if not s then return out end
-    for n, pid in ipairs(s.steps) do
+    for n, pid in ipairs(steps or s.steps) do
         local p = S.Procedures and S.Procedures[pid]
         if p and p.tool and out[p.tool] == nil then out[p.tool] = n end
     end
     return out
+end
+
+-- steps that do the work on the body (prep games do not set the ooze pace)
+function L.coreSteps(steps)
+    local n = 0
+    for _, pid in ipairs(steps or {}) do
+        local p = S.Procedures and S.Procedures[pid]
+        if not (p and p.prep) then n = n + 1 end
+    end
+    return math.max(1, n)
 end
 
 return L

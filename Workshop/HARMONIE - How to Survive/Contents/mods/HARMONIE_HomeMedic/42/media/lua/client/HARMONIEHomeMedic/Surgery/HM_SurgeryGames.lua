@@ -316,6 +316,10 @@ function Base:wheel(d) end
 -- a button drawn on the board (labels via HM_Surgery texts when loaded)
 local function T(key, fallback)
     local S = HM_Surgery
+    -- HTS 1.3.12: the games pass full keys ("UI_HomeMedic_Surg_G_..."); S.T
+    -- adds that prefix itself, so the full key was looked up twice-prefixed
+    -- and the Thai text never showed. Take the prefix off first.
+    if type(key) == "string" and key:sub(1, 18) == "UI_HomeMedic_Surg_" then key = key:sub(19) end
     if S and S.T then return S.T(key, fallback) end
     return fallback
 end
@@ -2334,5 +2338,9 @@ function Organ:effects()
     local need, done = self:counts()
     return { organ = clamp(1 - done / need + 0.12 * self.healthyCut, 0, 1), bleed = clamp(self:tearsLeft(), 0, 1) }
 end
+
+-- Surgery 2.0 phase 6: the base and helpers for the games in other files
+-- (HM_SurgeryGamesPrep.lua)
+G.Base, G.kind, G.clamp, G.rnd, G.rndf, G.tex = Base, kind, clamp, rnd, rndf, tex
 
 return G

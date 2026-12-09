@@ -150,6 +150,23 @@ function SV.ConsentReply(patient, args)
     SV.Begin(doctor, a)
 end
 
+-- Surgery 2.0 phase 6: what the patient assessment (P16) shows -- keys
+-- and numbers only (each client words them in its own language)
+function SV.facts(permit, ev)
+    local f = {}
+    local function add(k, v, bad) f[#f + 1] = { k = k, v = v, bad = bad == true } end
+    local bf = ev.bloodNow
+    if bf then add("blood", math.floor(bf * 100 + 0.5), bf < 0.75) end
+    add("skill", tonumber(ev.gap) or 0, (tonumber(ev.gap) or 0) < 0)
+    add("know", ev.knowsDisease == false and 0 or 1, ev.knowsDisease == false)
+    add("asepsis", math.floor((tonumber(ev.asepsis) or 0) * 100 + 0.5), (tonumber(ev.asepsis) or 0) < 0.6)
+    add("anesthesia", math.floor((tonumber(ev.anesthesia) or 0) * 100 + 0.5), (tonumber(ev.anesthesia) or 0) < 0.6)
+    add("stomach", tonumber(ev.aspiration) or 0, (tonumber(ev.aspiration) or 0) > 0)
+    add("tools", math.floor((tonumber(ev.toolQ) or 1) * 100 + 0.5), (tonumber(ev.toolQ) or 1) < 0.999)
+    if ev.drunkRisk then add("drunk", 1, true) end
+    return f
+end
+
 -- ------------------------------------------------------------ begin
 function SV.Begin(doctor, args)
     if not doctor or type(args) ~= "table" then return end
@@ -209,7 +226,9 @@ function SV.Begin(doctor, args)
     -- reached. Slots no step uses (antiseptic) go now, as before.
     local L = S.Live
     local perStep = L and L.consumePerStep and L.consumePerStep()
-    permit.slotStep = perStep and L.slotStep(sid) or {}
+    -- Surgery 2.0 phase 6: this patient's workflow (S.flowFor via S.evaluate)
+    permit.steps = (type(ev.steps) == "table" and #ev.steps > 0) and ev.steps or s.steps
+    permit.slotStep = perStep and L.slotStep(sid, permit.steps) or {}
     permit.pending, permit.missing = {}, {}
     local taken, kept = {}, {}
     for _, slotId in ipairs(s.supplies) do
@@ -250,7 +269,10 @@ function SV.Begin(doctor, args)
             startMl = type(bd) == "table" and tonumber(bd.currentVolume) or nil,
             maxMl = type(bd) == "table" and tonumber(bd.maxVolume) or nil,
             asepsis = ev.asepsis, analgesia = ev.analgesia, consciousness = ev.consciousness,
-            drunk = ev.drunkRisk == true })
+            drunk = ev.drunkRisk == true, steps = L.coreSteps(permit.steps) })
+        -- phase 6: a wound that is already open oozes from the start (and its
+        -- operation skips the incision -- S.flowFor)
+        if S.woundOpen and S.woundOpen(part) then permit.scene.open = true end
         permit.live = L.dynamicBleeding()
         permit.seq, permit.lastAt, permit.lastSync = 0, nowMs(), nowMs()
         permit.nextStep, permit.stepAt, permit.scores, permit.effects = 1, {}, {}, {}
@@ -263,6 +285,7 @@ function SV.Begin(doctor, args)
     SV.reply(doctor, "Begin", { permit = permit.id, sid = sid, part = args.part,
         skill = d.skill, shake = d.shake, tool = d.tool, k = d.k, under = d.under, gap = d.gap, tools = d.tools,
         startQ = permit.toolQ,
+        steps = permit.steps, facts = SV.facts(permit, ev),
         live = permit.scene ~= nil, liveBlood = permit.live == true, scene = permit.scene and L.snapshot(permit.scene) or nil,
         emergency = L and L.emergencySwitch and L.emergencySwitch() or false })
 end
@@ -278,6 +301,7 @@ function SV.advance(permit, t)
     if not sc then return 0 end
     local dt = ((t or nowMs()) - (permit.lastAt or t)) / 1000
     permit.lastAt = t
+    if sc.supportUntil and t and t > sc.supportUntil then sc.support, sc.supportUntil = 0, nil end
     -- with dynamic bleeding off the scene still runs (alerts, monitor) but
     -- costs no blood: the old grade loss is taken at the end
     return S.Live.advance(sc, dt, permit.live and S.Live.bleedMult() or 0)
@@ -333,11 +357,12 @@ function SV.event(permit, e, t)
     local L = S.Live
     local sc = permit.scene
     local s = S.Surgeries[permit.sid]
+    local steps = permit.steps or s.steps
     local who = HMLogName(permit.doctor)
     local kind = tostring(e.k)
     local n = tonumber(e.n)
     if kind == "start" then
-        if n ~= permit.nextStep or permit.running or not s.steps[n] then
+        if n ~= permit.nextStep or permit.running or not steps[n] then
             HMLog("Surgery", "%s: step start %s REFUSED (next is %s, running %s)", who, tostring(n), tostring(permit.nextStep), tostring(permit.running))
             return
         end
@@ -356,14 +381,14 @@ function SV.event(permit, e, t)
                 end
             end
         end
-        L.onStepStart(sc, n, s.steps[n])
-        HMLog("Surgery", "%s: step %d/%d %s started", who, n, #s.steps, tostring(s.steps[n]))
+        L.onStepStart(sc, n, steps[n])
+        HMLog("Surgery", "%s: step %d/%d %s started", who, n, #steps, tostring(steps[n]))
     elseif kind == "end" then
         if n ~= permit.running then
             HMLog("Surgery", "%s: step end %s REFUSED (running %s)", who, tostring(n), tostring(permit.running))
             return
         end
-        local pid = s.steps[n]
+        local pid = steps[n]
         local score = clamp01(e.score)
         local took = t - (permit.stepAt[n] or t)
         if took < SV.MIN_STEP_MS then
@@ -386,6 +411,7 @@ function SV.event(permit, e, t)
             return
         end
         permit.em = t
+        permit.emKind = e.kind == "stab" and "stab" or "bleed"
         sc.alerts = sc.alerts + 1
         HMLog("Surgery", "%s: switched to hemostasis during step %s (%.1f mL/s uncontrolled)", who, tostring(permit.running), L.uncontrolled(sc))
     elseif kind == "emEnd" then
@@ -393,8 +419,13 @@ function SV.event(permit, e, t)
         local q = clamp01(e.score)
         if t - permit.em < SV.MIN_STEP_MS then q = 0 end
         permit.em = nil
-        local stopped = L.onEmergency(sc, q)
-        HMLog("Surgery", "%s: emergency hemostasis %.2f -- %d bleeder(s) stopped, %.1f mL/s still open", who, q, stopped, L.uncontrolled(sc))
+        if permit.emKind == "stab" then
+            L.onStabilize(sc, q, t)
+            HMLog("Surgery", "%s: emergency stabilisation %.2f -- support for 60 s, pain now %.0f", who, q, sc.pain)
+        else
+            local stopped = L.onEmergency(sc, q)
+            HMLog("Surgery", "%s: emergency hemostasis %.2f -- %d bleeder(s) stopped, %.1f mL/s still open", who, q, stopped, L.uncontrolled(sc))
+        end
     elseif kind ~= "tick" then
         HMLog("Surgery", "%s: unknown surgery event %s -- ignored", who, kind)
     end
@@ -530,9 +561,10 @@ function SV.Finish(doctor, args)
         return
     end
 
+    local steps = permit.steps or s.steps
     -- scores: clamp, and a step finished impossibly fast counts as failed
     local scores = {}
-    local minMs = 1500 * #s.steps
+    local minMs = 1500 * #steps
     local tooFast = (nowMs() - permit.started) < minMs
     local played = 0
     local effects
@@ -542,47 +574,49 @@ function SV.Finish(doctor, args)
         -- (order, time, supplies); the client's final list is not used
         tooFast = false
         effects = {}
-        for n = 1, #s.steps do
+        for n = 1, #steps do
             scores[n] = permit.scores[n] or 0
             effects[n] = permit.effects[n] or {}
             if permit.scores[n] ~= nil then played = played + 1 end
         end
     else
-        for n = 1, #s.steps do
+        for n = 1, #steps do
             scores[n] = tooFast and 0 or clamp01(args.scores and args.scores[n])
             if args.scores and args.scores[n] ~= nil then played = played + 1 end
         end
-        effects = cleanEffects(args.effects, #s.steps)
+        effects = cleanEffects(args.effects, #steps)
     end
     local aborted = args.aborted == true
-    if tooFast then HMLog("Surgery", "%s: steps finished impossibly fast -- all scored 0", HMLogName(doctor)); played = #s.steps end
-    local q = S.quality(permit.sid, scores, permit.toolQ)
+    if tooFast then HMLog("Surgery", "%s: steps finished impossibly fast -- all scored 0", HMLogName(doctor)); played = #steps end
+    local q = S.quality(permit.sid, scores, permit.toolQ, steps)
     -- a serious complication can happen to anyone; far more often below
     -- the recommended level (S.complicationChance)
     local complication = false
-    if not aborted and played > 0 and rand100() < S.complicationChance(permit.gap or 0) then
+    -- phase 6: a thorough patient assessment (P16) catches some of it early
+    local assessed = permit.scene and tonumber(permit.scene.assessed) or 0
+    if not aborted and played > 0 and rand100() < S.complicationChance(permit.gap or 0) * (1 - 0.3 * assessed) then
         complication = true
         q = math.max(0, q - S.COMPLICATION_COST)
         HMLog("Surgery", "%s: COMPLICATION during %s (gap %s) -- quality -%.2f", HMLogName(doctor), tostring(permit.sid), tostring(permit.gap), S.COMPLICATION_COST)
     end
     if aborted then q = math.min(q, S.SUCCESS - 0.01) end
     local function stepScore(pid)
-        for n, p in ipairs(s.steps) do if p == pid then return scores[n] end end
+        for n, p in ipairs(steps) do if p == pid then return scores[n] end end
         return nil
     end
     local function stepEffect(pid, k)
-        for n, p in ipairs(s.steps) do if p == pid then return effects[n][k] end end
+        for n, p in ipairs(steps) do if p == pid then return effects[n][k] end end
         return nil
     end
     -- the worst / summed value of one effect over all steps
     local function worst(k)
         local m
-        for n = 1, #s.steps do local v = effects[n][k]; if v and (not m or v > m) then m = v end end
+        for n = 1, #steps do local v = effects[n][k]; if v and (not m or v > m) then m = v end end
         return m
     end
     local function total(k)
         local t = 0
-        for n = 1, #s.steps do t = t + (effects[n][k] or 0) end
+        for n = 1, #steps do t = t + (effects[n][k] or 0) end
         return math.min(1, t)
     end
     local tissue = total("tissue")
@@ -660,7 +694,7 @@ function SV.Finish(doctor, args)
 
     -- 2. what it costs: blood by grade (S.GRADES: -10% excellent ... -50%
     -- failed, of full volume), in proportion to how far it got
-    local progress = #s.steps > 0 and played / #s.steps or 1
+    local progress = #steps > 0 and played / #steps or 1
     local gradeId, lossShare = S.gradeOf(q)
     local blood = 0
     -- the transfusion given during the operation
@@ -729,13 +763,26 @@ function SV.Finish(doctor, args)
     -- 3. the incision (only operations that open the skin; TOC dresses an amputation stump itself)
     local suture = stepScore("P08") or 0
     local gapE = stepEffect("P08", "gap") or 0
-    -- Surgery 2.0: only when the incision step really started (an operation
-    -- stopped before it leaves no wound and uses no dressing)
-    local opened = (not permit.scene) or permit.scene.open == true
-    if not opened and stepScore("P01") ~= nil then
+    -- Surgery 2.0: a step counts as done only when it was really played
+    -- (the session's list has every step of the workflow, played or not)
+    local function didStep(pid)
+        for n, p in ipairs(steps) do
+            if p == pid then
+                if permit.evented then return permit.scores[n] ~= nil end
+                return true
+            end
+        end
+        return false
+    end
+    local sc2 = permit.scene
+    -- only when the wound is really open (an operation stopped before the
+    -- incision leaves no wound and uses no dressing)
+    local opened = (not sc2) or sc2.open == true
+    if not opened and didStep("P01") then
         HMLog("Surgery", "%s: stopped before the incision -- no wound made, dressing kept", HMLogName(doctor))
     end
-    if not amputated and stepScore("P01") ~= nil and opened then
+    local cut = not amputated and didStep("P01") and opened
+    if cut then
         call(part, "setCut", true)
         -- damaged tissue and a gaping closure heal slower
         call(part, "setCutTime", math.max(tonumber(call(part, "getCutTime")) or 0, 8 + 14 * (1 - suture) + 10 * tissue + 6 * gapE))
@@ -748,6 +795,14 @@ function SV.Finish(doctor, args)
             call(part, "setBleeding", true)
             call(part, "setBleedingTime", math.max(tonumber(call(part, "getBleedingTime")) or 0, 2 + 6 * bleed))
         end
+    elseif didStep("P10") and (worst("misplace") or 0) >= 0.5 then
+        -- a misplaced line: a bruise that bleeds a little and hurts
+        call(part, "setScratched", true, true)
+    end
+    -- the dressing: on the wound this operation made, or (phase 6) on the
+    -- open wound it treated when the dressing step P21 was played
+    local dressQ = didStep("P21") and (stepScore("P21") or 0) or nil
+    if not amputated and opened and (cut or dressQ) then
         local dressOk = permit.dressingType ~= nil
         local pd = permit.pending and permit.pending.dressing
         if pd then
@@ -761,11 +816,9 @@ function SV.Finish(doctor, args)
             end
         end
         if dressOk then
-            pcall(part.setBandaged, part, true, permit.dressingPower or 2, permit.dressingAlcohol == true, permit.dressingType)
+            local power = (permit.dressingPower or 2) * (dressQ and (0.5 + 0.5 * dressQ) or 1)
+            pcall(part.setBandaged, part, true, power, permit.dressingAlcohol == true, permit.dressingType)
         end
-    elseif stepScore("P10") ~= nil and (worst("misplace") or 0) >= 0.5 then
-        -- a misplaced line: a bruise that bleeds a little and hurts
-        call(part, "setScratched", true, true)
     end
 
     -- 4. surgical-site infection: asepsis, dirt left (P03), dead tissue left
@@ -774,7 +827,14 @@ function SV.Finish(doctor, args)
     local dirt = stepEffect("P03", "dirt") or (clean and (1 - clean)) or 0.5
     local contamination = math.min(1, dirt + 0.5 * (stepEffect("P04", "residual") or 0) + 0.3 * tissue)
     local ssi = (1 - (permit.asepsis or 0)) * contamination * 60 + (aborted and 15 or 0)
-    if stepScore("P01") == nil then ssi = ssi * 0.5 + 10 * (worst("misplace") or 0) end
+    if not didStep("P01") then ssi = ssi * 0.5 + 10 * (worst("misplace") or 0) end
+    -- phase 6: a good dressing (P21) protects, a gauze left inside (P24) does not
+    if dressQ then ssi = ssi * (1 - 0.4 * dressQ) end
+    if sc2 and sc2.retained then
+        ssi = ssi + 25
+        notes[#notes + 1] = { k = "Retained", a = 0 }
+        HMLog("Surgery", "%s: an item was left in the wound (instrument count closed anyway)", HMLogName(patient))
+    end
     local infected = false
     local D = EHR and EHR.Disease
     local data = D and D.GetDiseaseData and D.GetDiseaseData(patient)
