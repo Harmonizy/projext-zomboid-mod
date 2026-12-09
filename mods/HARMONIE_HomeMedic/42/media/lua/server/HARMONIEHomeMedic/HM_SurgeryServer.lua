@@ -389,7 +389,16 @@ function SV.Finish(doctor, args)
         md.HARMONIE_Surgery = md.HARMONIE_Surgery or { cool = {} }
         md.HARMONIE_Surgery.cool = md.HARMONIE_Surgery.cool or {}
         local factor = (q >= S.EXCELLENT and S.EXCELLENT_TREAT or 1) * slow
-        for _, ind in ipairs(S.indications(patient, part, permit.sid)) do
+        local inds = S.indications(patient, part, permit.sid)
+        -- HTS 1.3.12: say why an operation that went well changed nothing
+        if #inds == 0 then
+            HMLog("Surgery", "%s: %s went well but %s's %s has nothing it treats any more", HMLogName(doctor), tostring(permit.sid), HMLogName(patient), tostring(permit.part))
+        end
+        for _, ind in ipairs(inds) do
+            if ind.cool or ind.undiagnosed then
+                HMLog("Surgery", "%s: %s on %s NOT treated -- %s", HMLogName(patient), tostring(ind.id), tostring(permit.part),
+                    ind.cool and string.format("operated on in the last %d game h (%.1f h left)", S.COOLDOWN_HOURS, tonumber(ind.cool) or 0) or "not diagnosed on the server")
+            end
             if not ind.cool and not ind.undiagnosed then
                 local t = s.targets[ind.id] or {}
                 local change
@@ -421,6 +430,9 @@ function SV.Finish(doctor, args)
                         if S.Rules.treat(patient, ind.id, h, permit.sid) then
                             changes[#changes + 1] = { id = ind.id, kind = "treat", hours = h }
                             md.HARMONIE_Surgery.cool[S.coolKey(ind.id, part)] = hours()
+                            HMLog("Surgery", "%s: %s now TREATING for %d game h (EHR treatment written)", HMLogName(patient), tostring(ind.id), h)
+                        else
+                            HMLog("Surgery", "%s: %s could NOT be put on treatment (EHR medication data missing)", HMLogName(patient), tostring(ind.id))
                         end
                     end
                 end

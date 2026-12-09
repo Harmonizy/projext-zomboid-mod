@@ -977,7 +977,9 @@ function EHR_MedicalMonitorUI:updateCachedData()
         self.cachedData.diseases["Sepsis"] = {
             severity = sepsisStage,
             progress = sepsisProgress,
-            treating = (sepsisData.treatmentDoses or 0) > 0,
+            -- HTS 1.3.12: an operation treats sepsis with an EHR treatment
+            -- entry, not with antibiotic doses -- count both
+            treating = (sepsisData.treatmentDoses or 0) > 0 or activeTreatmentMap.sepsis == true,
             stage = sepsisStage,
             isSepsis = true,
             sourceBodyPart = sepsisData.sourceBodyPart,

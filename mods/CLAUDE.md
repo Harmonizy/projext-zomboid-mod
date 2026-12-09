@@ -2006,6 +2006,32 @@
   no longer errors when the stump item has not arrived (logged). NOT
   checked in game: sendClothing with a nil item on a B42.20 server (only
   LWS's use backs it). Mock test: scratchpad test_prostsync1310.py.
+- Medicine given to another player + surgery TREATING (HTS 1.3.12, owner
+  2026-12-09, MP: "I gave the medicine but the patient did not take it" and
+  "the surgery succeeded but the illness does not show TREATING"; compared
+  with the original EHR 0.9 zip -- its administer flow is unchanged in ours).
+  Root cause (proved with the old HM_SurgeryRules in a mock): for an
+  illness in S.SURGICAL a medicine course only HOLDS it (owner's 2026-10-09
+  rule) -- but the course goes on, and the NEXT dose after the operation made
+  EHR ApplyTreatment write its own entry over the operation's (other medKey);
+  R.checkCourses then took that off and held the illness again, so TREATING
+  was gone and the illness frozen for good. Now R.treat keeps a copy in
+  md.HARMONIE_Surgery.treat[id] (R.keep / R.kept, dropped when its time is
+  up) and checkCourses puts the operation's entry back instead of holding
+  (logged). The hold line is SayAction (was dropped by the 1-line-a-minute
+  limit) and a dedicated server sends the KEY (player's language).
+  Also: md.HARMONIE_Surgery is synced to the patient (MedicalStateSync field
+  `HARMONIE_Surgery = false`, ClientCommands copies it) and sent in the exam
+  snapshot; S.cooldownLeft reads it from the exam for a remote patient; the
+  doctor's game asks for fresh exam data right after a surgery Result
+  (C.refreshPatientView, like EHR after a medicine); EHR's sepsis row counts
+  activeTreatments.sepsis as TREATING (MedicalMonitorUI + HealthPanelUI,
+  were antibiotic doses only). Logs: [MedGive] every refusal / result + what
+  the dose did on the patient (TREATING / held / none); [Surgery] why an
+  operation that went well treated nothing (cooldown / not diagnosed on the
+  server), each TREATING written, and an operation treatment that ends
+  ("time up" / "TAKEN OFF EARLY"). Mock test: scratchpad
+  test_surgkeep1312.py.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's

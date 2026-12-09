@@ -842,6 +842,24 @@ function C.request(doctor, patient, partName, sid, consent)
     send("Begin", args)
 end
 
+-- HTS 1.3.12 (owner 2026-12-09: "the surgery succeeded but the patient's
+-- illness does not show TREATING"): the doctor's window shows another
+-- player from an exam snapshot that is only read again every 10 s. Ask for
+-- a fresh one as soon as the result arrives (EHR does the same after giving
+-- a medicine), so TREATING and the new cooldown show at once.
+function C.refreshPatientView(patient, why)
+    local me = C.doctor or getPlayer()
+    if not patient or not me or patient == me then return end
+    if not (isClient and isClient()) then return end
+    local MP = EHR and EHR.MPExamination
+    if not (MP and MP.RequestExamData) then
+        HMLog("SurgeryUI", "cannot read %s again after %s: EHR exam request missing", HMLogName(patient), tostring(why))
+        return
+    end
+    HMLog("SurgeryUI", "reading %s again after %s (fresh exam data)", HMLogName(patient), tostring(why))
+    HMLogErr("SurgeryUI", "RequestExamData", pcall(MP.RequestExamData, me, patient, true, true))
+end
+
 function C.onServerCommand(module, command, args)
     if module ~= MODULE then return end
     args = args or {}
@@ -873,6 +891,8 @@ function C.onServerCommand(module, command, args)
         if C.op and C.op.info and C.op.info.permit == args.permit then C.op:showResult(args)
         else HMLog("SurgeryUI", "Result for permit %s but no matching window open", tostring(args.permit)) end
         S.Sources.forget()
+        local p = C.pending
+        if p and p.patient then C.refreshPatientView(p.patient, "surgery " .. tostring(args.grade)) end
     end
 end
 

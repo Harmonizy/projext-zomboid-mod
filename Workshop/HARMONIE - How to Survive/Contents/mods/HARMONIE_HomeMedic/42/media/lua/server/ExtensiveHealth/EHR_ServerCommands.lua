@@ -2230,6 +2230,9 @@ end
 
 local function sendMedicationRequestRejected(doctor, requestId, reason, command)
     if not doctor or not sendServerCommand then return end
+    -- HTS 1.3.12 (owner: "I gave the medicine but the patient did not take
+    -- it"): EHR's own log is quiet, so every refusal goes to the console
+    if HMLog then HMLog("MedGive", "%s: request %s refused -- %s", HMLogName and HMLogName(doctor) or "?", tostring(requestId), tostring(reason)) end
     sendServerCommand(doctor, "EHR_Exam", command or "MedicationRequestRejected", {
         requestId = requestId,
         reason = tostring(reason or "Medication administration request rejected"),
@@ -2506,6 +2509,10 @@ end
 
 local function sendMedicationAdministerResult(player, role, success, permit, message)
     if not player or not sendServerCommand then return end
+    if HMLog and role == "doctor" then
+        HMLog("MedGive", "%s gives %s to %s: %s -- %s", HMLogName and HMLogName(player) or "?", tostring(permit and permit.itemFullType),
+            tostring(permit and permit.patientUsername), success and "DONE" or "FAILED", tostring(message))
+    end
     sendServerCommand(player, "EHR_Exam", "MedicationAdministerResult", {
         success = success == true,
         role = role,
@@ -2669,6 +2676,23 @@ function EHR.ServerCommands.CompleteAdministerMedication(doctor, args)
         return
     end
 
+    -- HTS 1.3.12: what the dose did on the patient (treatment / hold / none)
+    if HMLog then
+        local med = patient.getModData and patient:getModData().EHR_Medication
+        local treats = medData and medData.treats or {}
+        local parts = {}
+        for _, did in ipairs(treats) do
+            local t = med and type(med.activeTreatments) == "table" and med.activeTreatments[did] or nil
+            local held = HM_Surgery and HM_Surgery.isHeld and HM_Surgery.isHeld(patient, did)
+            local has = EHR.Disease and EHR.Disease.GetDiseaseData and EHR.Disease.GetDiseaseData(patient)
+            has = type(has) == "table" and type(has.active) == "table" and has.active[did] ~= nil
+            if t or held or has then
+                parts[#parts + 1] = tostring(did) .. (t and " TREATING" or (held and " held: needs surgery" or " no treatment"))
+            end
+        end
+        HMLog("MedGive", "%s after %s: %s", HMLogName and HMLogName(patient) or "?", tostring(permit.itemFullType),
+            #parts > 0 and table.concat(parts, ", ") or "none of its illnesses on the patient (symptom relief only)")
+    end
     syncModDataToClient(patient)
     syncModDataToClient(doctor)
     local patientName = getPlayerUsernameString(patient) or "patient"
@@ -4752,6 +4776,7 @@ local function OnClientCommand(module, command, player, args)
                 EHR_Immunity = targetData.EHR_Immunity,
                 EHR_Initialized = targetData.EHR_Initialized,
                 HM_Diagnosis = targetData.HM_Diagnosis,  -- HARMONIE: diagnoses (HM_Diagnosis)
+                HARMONIE_Surgery = targetData.HARMONIE_Surgery,  -- HTS 1.3.12: surgery cooldowns
                 serverWorldHour = serverWorldHour,
                 snapshotTimestamp = getTimestampMs and getTimestampMs() or 0,
             }

@@ -189,6 +189,9 @@ local function OnServerCommand(module, command, args)
             -- data intact. This also clears stale module initialization flags.
             EHR.MedicalStateSync.ApplyClearedFields(data, args, inGracePeriod)
 
+            -- HTS 1.3.12: the surgery record (cooldowns) from the server
+            if args.HARMONIE_Surgery ~= nil then data.HARMONIE_Surgery = args.HARMONIE_Surgery end
+
             if args.EHR_Sepsis ~= nil then
                 -- CRITICAL FIX: Respect grace period for sepsis data too
                 if inGracePeriod and data.EHR_Sepsis and data.EHR_Sepsis.active then

@@ -578,7 +578,7 @@ function S.indications(patient, bodyPart, sid, exam)
             local D = HM_Diagnosis
             local did = (id == "knox") and "knox_infection" or id
             local undiagnosed = D and D.gated and D.gated(did) and not D.isDiagnosed(patient, did, exam) or nil
-            out[#out + 1] = { id = id, stage = stage, cool = S.cooldownLeft(patient, id, bodyPart),
+            out[#out + 1] = { id = id, stage = stage, cool = S.cooldownLeft(patient, id, bodyPart, exam),
                 held = S.isHeld(patient, id, exam), needs = S.needsSurgery(patient, id, exam),
                 undiagnosed = undiagnosed }
         end
@@ -598,9 +598,11 @@ function S.coolKey(id, bodyPart)
     return id
 end
 
-function S.cooldownLeft(patient, id, bodyPart)
-    local md = call(patient, "getModData")
-    local c = md and md.HARMONIE_Surgery and md.HARMONIE_Surgery.cool
+-- HTS 1.3.12: a remote patient's record comes in the exam snapshot (the
+-- doctor's game has no copy of another player's modData)
+function S.cooldownLeft(patient, id, bodyPart, exam)
+    local rec = modData(patient, exam, "HARMONIE_Surgery")
+    local c = type(rec) == "table" and rec.cool or nil
     local last = c and tonumber(c[S.coolKey(id, bodyPart)])
     if not last then return nil end
     local left = S.COOLDOWN_HOURS - (now() - last)
