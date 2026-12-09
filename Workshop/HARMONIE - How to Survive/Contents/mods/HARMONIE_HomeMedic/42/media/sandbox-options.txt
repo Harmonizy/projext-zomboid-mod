@@ -967,6 +967,14 @@ option TOC.ZombieAmputationDamageChance
     translation = TOC_ZombieAmputationDamageChance,
 }
 
+option HomeMedic.RightClickExamine
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_RightClickExamine,
+}
+
 option HomeMedic.SurgeryEnabled
 {
     type = boolean,

@@ -1901,9 +1901,12 @@ local function onWorldMenu(playerNum, context, worldObjects, test)
     -- 1.0.4 (owner 2026-11-18): no "fashion and gacha items" option any more --
     -- right-click > HARMONIE: open a tab > Life With Style does the same
     -- the pet out: the same menu as on the pet itself (LWS_PetMenu.lua)
-    if LWS.PetMenu and LWS.PetMenu.build then
+    if LWS.PetMenu and LWS.PetMenu.build and (not LWS.PetMenu.menuOn or LWS.PetMenu.menuOn()) then
         local ok, err = pcall(LWS.PetMenu.build, context, p, nil)
         if not ok then LWS.logOnce("petmenu", "Window", "pet menu FAILED: %s", tostring(err)) end
+        -- 1.5.4: this runs after the animal handlers -- Horse Mod's English
+        -- Mount option on our horse goes (the pet menu has Ride / Get off)
+        if LWS.PetMenu.tidy then LWS.PetMenu.tidy(context) end
     end
 end
 if Events and Events.OnFillWorldObjectContextMenu then

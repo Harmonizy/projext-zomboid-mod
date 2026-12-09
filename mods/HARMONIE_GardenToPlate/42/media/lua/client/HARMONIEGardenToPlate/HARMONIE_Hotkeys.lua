@@ -142,6 +142,12 @@ end
 
 local function onFillWorldObjectContextMenu(playerIndex, context, worldobjects, _test)
     if not isClient() then return end -- singleplayer uses the hotkey instead
+    -- GTP 1.12.3 (owner 2026-12-09): off by default (sandbox RightClickNutrition)
+    local sv = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    if not (sv and sv.RightClickNutrition == true) then
+        if HARMONIE_GTP.LogOnce then HARMONIE_GTP.LogOnce("assessMenuOff", "Assess", "nutrition right-click is off (sandbox RightClickNutrition) -- the hotkey still works") end
+        return
+    end
 
     local playerObj = getSpecificPlayer(playerIndex)
     if not playerObj then return end

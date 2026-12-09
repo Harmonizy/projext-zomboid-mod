@@ -310,3 +310,27 @@ option HARMONIE_GardenToPlate.CookChefXP
     page = HARMONIE_GardenToPlate,
     translation = HARMONIE_CookChefXP,
 }
+
+option HARMONIE_GardenToPlate.RightClickOpenTab
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_RightClickOpenTab,
+}
+
+option HARMONIE_GardenToPlate.RightClickNutrition
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_RightClickNutrition,
+}
+
+option HARMONIE_GardenToPlate.RightClickCooking
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_RightClickCooking,
+}

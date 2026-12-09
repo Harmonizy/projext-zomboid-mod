@@ -21,5 +21,9 @@
     "Sandbox_LifeWithStyle_PetZombieFear_tooltip": "มีซอมบี้อยู่ใกล้: สัตว์เลี้ยงจะร้อง วิ่งหนี ไปนั่งรอในที่ห่างๆ แล้วกลับมาเมื่อซอมบี้ไปแล้ว สั่ง มานี่ ได้ทันที ปิด: สัตว์เลี้ยงไม่สนซอมบี้",
     "Sandbox_LifeWithStyle_PetFearRange": "ระยะที่สัตว์เลี้ยงกลัวซอมบี้ (ช่อง)",
     "Sandbox_LifeWithStyle_PetFearRange_tooltip": "ซอมบี้ที่อยู่ใกล้สัตว์เลี้ยงภายในระยะนี้จะทำให้มันกลัว",
+    "Sandbox_LifeWithStyle_RightClickPet": "คลิกขวา: เมนูสัตว์เลี้ยง",
+    "Sandbox_LifeWithStyle_RightClickPet_tooltip": "แสดงเมนูสัตว์เลี้ยง (ลูบ ให้อาหาร คำสั่ง ขี่ม้า) เมื่อคลิกขวาที่สัตว์เลี้ยงหรือที่ไหนก็ได้ ปิด: ใช้ช่องสัตว์เลี้ยงในหน้าต่างตู้เสื้อผ้า",
+    "Sandbox_LifeWithStyle_HorseRiddenHunger": "ม้าหิวเร็วขึ้นตอนขี่ (เท่า)",
+    "Sandbox_LifeWithStyle_HorseRiddenHunger_tooltip": "ม้าที่มีคนขี่จะหิวเร็วขึ้นเท่านี้ (ต้องเปิด สัตว์เลี้ยงหิว) ค่าเริ่มต้น 10: ถ้าอิ่มจนหิวจัดใช้ 360 ชั่วโมง ม้าที่อิ่มเต็มจะให้ขี่ได้ราว 36 ชั่วโมงในเกม ม้าที่หิวจัดขี่ไม่ได้",
     "Sandbox_LifeWithStyle_TradeMaxDistance_tooltip": "ผู้เล่นสองคนต้องอยู่ใกล้กันแค่ไหนจึงจะแลกได้ 0 = ที่ไหนก็ได้ในเซิร์ฟเวอร์"
 }

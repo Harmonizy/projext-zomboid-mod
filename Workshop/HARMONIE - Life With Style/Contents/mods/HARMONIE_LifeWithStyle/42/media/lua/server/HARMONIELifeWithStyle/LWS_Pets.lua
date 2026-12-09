@@ -53,6 +53,7 @@ local DEFAULTS = {
     PetsEnabled = true, PetCommands = true, PetFeeding = true, PetHunger = true,
     PetHungerHours = 360, PetSounds = true, PetTeleportDistance = 25,
     PetZombieFear = true, PetFearRange = 7,
+    RightClickPet = true, HorseRiddenHunger = 10,
 }
 function P.sv(name)
     local sv = SandboxVars and SandboxVars.LifeWithStyle
@@ -387,6 +388,15 @@ function P.hungerTick(player, rec, o)
         hours = P.OLD_HUNGER_HOURS * 5
         LWS.logOnce("hunger72", "Pets", "PetHungerHours is the old default %d -- pets get hungry 5 times slower (%d h)", P.OLD_HUNGER_HOURS, hours)
     end
+    -- 1.5.4 (owner 2026-12-09: "food like dogs and cats, but it decides
+    -- whether it can be ridden"; picked "faster while ridden"): a horse with a
+    -- rider gets hungry HorseRiddenHunger times faster (default x10: 36 game
+    -- hours of riding from full with the default 360)
+    if rec.horse and LWS.Horses and LWS.Horses.ridden and LWS.Horses.ridden(rec.animal) then
+        local mul = math.max(1, tonumber(P.sv("HorseRiddenHunger")) or 10)
+        dt = dt * mul
+        LWS.logOnce("riddenhunger:" .. tostring(rec.uid), "Pets", "%s: %s is ridden -- hunger x%.1f while ridden (logged once per pet)", LWS.name(player), tostring(rec.piece), mul)
+    end
     local before = d.hunger
     d.hunger = math.max(0, d.hunger - dt / hours)
     -- the owner hears about it at 25 % and when it reaches 0 (once each, until fed)
@@ -396,7 +406,7 @@ function P.hungerTick(player, rec, o)
         P.voice(rec, "hungry")
         P.sendState(player)
     elseif before > 0 and d.hunger <= 0 then
-        log("%s: %s is starving -- it will not take orders until fed", LWS.name(player), rec.piece)
+        log("%s: %s is starving -- it will not take orders%s until fed", LWS.name(player), rec.piece, rec.horse and " or carry a rider" or "")
         LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_PetStarving", arg = LWS.pieceName(rec.piece), text = true })
         P.voice(rec, "hungry")
         P.sendState(player)

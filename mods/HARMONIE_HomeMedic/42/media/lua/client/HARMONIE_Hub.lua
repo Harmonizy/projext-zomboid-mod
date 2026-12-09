@@ -314,8 +314,23 @@ function Hub.openTab(card, player, id)
     else log("opening %s > %s FAILED: %s -- opening the window instead", card.id, tostring(id), tostring(err)); Hub.openCard(card, player) end
 end
 
+-- Hub 5.5 (owner 2026-12-09: "a sandbox setting for the right-click open
+-- tab, off by default"): one option for every mod, kept on Garden to
+-- Plate's sandbox page (HARMONIE_GardenToPlate.RightClickOpenTab -- a
+-- second copy in another mod would be listed and saved twice). A server
+-- without Garden to Plate has no switch: the menu stays off there.
+function Hub.openTabMenuOn()
+    local t = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    local v = t and t.RightClickOpenTab
+    return v == true
+end
+
 function Hub.onOpenMenu(playerNum, context, worldobjects, test)
     if test then return end
+    if not Hub.openTabMenuOn() then
+        logOnce("opentaboff", "right-click \"open a tab\" is off (sandbox Garden to Plate > Right-click: HARMONIE open a tab)")
+        return
+    end
     local player = getSpecificPlayer and getSpecificPlayer(playerNum)
     if not player or not context then return end
     local parent = context:addOption(T("IGUI_HUB_OpenMenu"), nil, nil)

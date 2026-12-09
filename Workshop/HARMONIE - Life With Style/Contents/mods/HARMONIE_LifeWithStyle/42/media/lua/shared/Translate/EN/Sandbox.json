@@ -21,5 +21,9 @@
     "Sandbox_LifeWithStyle_PetZombieFear_tooltip": "A zombie close by: the pet cries, runs off, waits at a safe distance and comes back when the zombies are gone. Calling it (Come here) brings it at once. Off: pets ignore zombies.",
     "Sandbox_LifeWithStyle_PetFearRange": "Zombie fear distance (tiles)",
     "Sandbox_LifeWithStyle_PetFearRange_tooltip": "A zombie this close to the pet scares it.",
+    "Sandbox_LifeWithStyle_RightClickPet": "Right-click: pet menu",
+    "Sandbox_LifeWithStyle_RightClickPet_tooltip": "Shows the pet menu (pet, feed, orders, ride a horse) when you right-click your pet or anywhere. Off: use the Pet box in the wardrobe window.",
+    "Sandbox_LifeWithStyle_HorseRiddenHunger": "Horse hunger while ridden (x)",
+    "Sandbox_LifeWithStyle_HorseRiddenHunger_tooltip": "A horse with a rider gets hungry this many times faster (needs Pets get hungry). Default 10: with 360 hours from full to starving, a full horse carries a rider about 36 in-game hours. A starving horse can not be ridden.",
     "Sandbox_LifeWithStyle_TradeMaxDistance_tooltip": "How close two players must be to trade. 0 = anywhere on the server."
 }

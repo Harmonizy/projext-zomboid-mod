@@ -258,6 +258,11 @@ function PM.build(context, player, animal)
         if not animal then po.notAvailable = true; po.toolTip = tip(T("IGUI_LWS_PetTooFar")) end
     end
     if not mine then return end
+    -- 1.5.4: a horse: Ride / Get off (Horse Mod's riding, our words)
+    if animal and LWS.isHorseAnimal(animal) and LWS.HorseClient and LWS.HorseClient.addRideOptions then
+        local ok, err = pcall(LWS.HorseClient.addRideOptions, sub, player, animal, tip)
+        if not ok then LWS.logOnce("petmenu:ride", "PetMenu", "ride options FAILED: %s", tostring(err)) end
+    end
     -- feed
     if pet.feeding ~= false then
         local fo = sub:addOption(T("IGUI_LWS_PetFeed"), player, nil)
@@ -301,14 +306,30 @@ function PM.build(context, player, animal)
     end)
 end
 
+-- 1.5.4 (owner 2026-12-09): the pet right-click has a sandbox switch, ON by
+-- default (LifeWithStyle.RightClickPet); off = no pet menu (the window's Pet
+-- box still has every button) and Horse Mod's own mount options stay
+function PM.menuOn()
+    local sv = SandboxVars and SandboxVars.LifeWithStyle
+    local v = sv and sv.RightClickPet
+    if v == nil then return true end
+    return v == true
+end
+-- our pet menu is there: Horse Mod's English Mount / Dismount on our horses go
+function PM.tidy(context)
+    if LWS.HorseClient and LWS.HorseClient.dropModOptions then pcall(LWS.HorseClient.dropModOptions, context) end
+end
+
 -- right-click on animals: ours get our menu
 local function onClickedAnimals(playerNum, context, animals)
     local player = getSpecificPlayer(playerNum)
     if not player or type(animals) ~= "table" then return end
+    if not PM.menuOn() then LWS.logOnce("petmenu:off", "PetMenu", "pet right-click is off (sandbox RightClickPet)"); return end
     for _, a in ipairs(animals) do
         if LWS.isPetAnimal(a) then
             local ok, err = pcall(PM.build, context, player, a)
             if not ok then LWS.logOnce("petmenuerr", "PetMenu", "pet menu FAILED: %s", tostring(err)) end
+            PM.tidy(context)
             return
         end
     end
