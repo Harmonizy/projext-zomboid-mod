@@ -998,6 +998,19 @@
   max 200 ids) runs applyDamage on its copies + sendItemStats. "No head
   effect": only weapons with a head (G.hasHead) get it; 1.8.9 was not on
   main yet when the owner tested. Mock test: scratchpad test_gem1810.py.
+- TWA 1.8.11 (owner 2026-12-09: "the bag crafting still uses the same
+  pictures in each step"): all 5 tiers of a bag step shared ONE vanilla icon
+  (BagCut scissors, BagSew needle, BagFit / BagCompress leather strips,
+  BagPocket + BagPad the same rags...) and the 5 tier recipes the ALICE pack.
+  `tools/gen_bag_step_icons.py` (our own art, Pillow, 32x32 drawn 8x like
+  gen_item_icons) draws 50 step pictures -- the family's shape (cut, sew, fit,
+  pocket, compress, pad, rivet, trim = feather, loop, holster) in the tier's
+  material (cloth, denim, tan leather, dark leather, aramid) with its thread
+  colour and 1..5 gold pips -> media/textures/Item_TWA_Step_<id><t>.png --
+  and 5 tier packs Item_TWA_BagTier<t>.png. HARMONIE_TWA_BagUpgrade sets
+  proc.icon = "TWA_Step_" .. id and the tier recipes' stats.icon. A new bag
+  step family: add it to FAMILIES there and rerun. Mock test: scratchpad
+  test_bagicons1811.py (all 55 exist, all different).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,

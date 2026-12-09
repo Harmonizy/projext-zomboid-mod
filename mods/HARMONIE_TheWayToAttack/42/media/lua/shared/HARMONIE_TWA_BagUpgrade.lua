@@ -173,14 +173,20 @@ B.KIND_STEP = {
         consumes = function(t) return { { itemTypes = { "Base.Buckle" }, qty = 1 }, { itemTypes = { "Base.LeatherStrips" }, qty = q(t) } } end },
 }
 B.KIND_ORDER = { "cap", "wr", "run", "combat", "weight", "attachS", "attachL" }
+-- 1.8.11 (owner 2026-12-09: "the bag crafting still uses the same pictures
+-- in each step"): every bag step of every tier has its own picture --
+-- media/textures/Item_TWA_Step_<id>.png (tools/gen_bag_step_icons.py: the
+-- step's own shape in the tier's material, 1..5 gold pips) -- and every bag
+-- tier recipe its own pack (Item_TWA_BagTier<t>.png). Before, all 5 tiers of
+-- a step shared one vanilla icon (scissors, needle, rags...).
 local procIds = {}
 for t = 1, B.MAX_TIER do
     local lvl, time = "Tailoring:" .. t, t * 10 + 10
-    TWAProcedures.List["BagCut" .. t] = { category = "Tailoring", nameKey = "IGUI_TWA_Proc_BagCut" .. t, icon = "Scissors",
+    TWAProcedures.List["BagCut" .. t] = { category = "Tailoring", nameKey = "IGUI_TWA_Proc_BagCut" .. t, icon = "TWA_Step_BagCut" .. t,
         tool = B.CUT[t].tool, consumes = B.CUT[t].consumes, skill = lvl, time = time, sound = "TWA_Craft" }
-    TWAProcedures.List["BagSew" .. t] = { category = "Tailoring", nameKey = "IGUI_TWA_Proc_BagSew" .. t, icon = "Needle",
+    TWAProcedures.List["BagSew" .. t] = { category = "Tailoring", nameKey = "IGUI_TWA_Proc_BagSew" .. t, icon = "TWA_Step_BagSew" .. t,
         tool = B.STITCH[t].needle, consumes = B.STITCH[t].consumes, skill = lvl, time = time, sound = "TWA_Craft" }
-    TWAProcedures.List["BagFit" .. t] = { category = "Tailoring", nameKey = "IGUI_TWA_Proc_BagFit" .. t, icon = "LeatherStrips",
+    TWAProcedures.List["BagFit" .. t] = { category = "Tailoring", nameKey = "IGUI_TWA_Proc_BagFit" .. t, icon = "TWA_Step_BagFit" .. t,
         consumes = { { itemTypes = STRIPS, qty = 1 } }, skill = lvl, time = time, sound = "TWA_Wrap" }
     procIds[#procIds + 1] = "BagCut" .. t
     procIds[#procIds + 1] = "BagSew" .. t
@@ -188,7 +194,7 @@ for t = 1, B.MAX_TIER do
     for _, kind in ipairs(B.KIND_ORDER) do
         local s = B.KIND_STEP[kind]
         local id = s.id .. t
-        TWAProcedures.List[id] = { category = "Tailoring", nameKey = "IGUI_TWA_Proc_" .. id, icon = s.icon,
+        TWAProcedures.List[id] = { category = "Tailoring", nameKey = "IGUI_TWA_Proc_" .. id, icon = "TWA_Step_" .. id,
             tool = s.tool, consumes = s.consumes(t), skill = lvl, time = time, sound = s.sound }
         procIds[#procIds + 1] = id
     end
@@ -221,7 +227,7 @@ for i = 2, #B.BAGS do alts[#alts + 1] = B.BAGS[i] end
 for t = 1, B.MAX_TIER do
     B.RECIPES[#B.RECIPES + 1] = { id = "Make_BagTier" .. t, result = "Base.Bag_ALICEpack", nameKey = "IGUI_TWA_Recipe_BagTier" .. t,
         base = B.BAGS[1], baseAlt = alts, base2 = B.ORE[t], category = B.CAT_TIER, keepType = true, bagTier = t,
-        stats = { icon = "AliceBag", tier = B.displayTier(t), dps = 0 },
+        stats = { icon = "TWA_BagTier" .. t, tier = B.displayTier(t), dps = 0 },
         procedures = { "BagSew" .. t, "BagFit" .. t } }
 end
 do
