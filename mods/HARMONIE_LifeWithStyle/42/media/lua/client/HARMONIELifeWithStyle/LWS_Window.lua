@@ -1887,7 +1887,12 @@ function H.onKey(key)
     local o = H.optKey
     if not key or key == 0 or not o or not o.getValue then return end
     local ok, bound = pcall(o.getValue, o)
-    if ok and bound and bound ~= 0 and bound == key then log("window key pressed"); H.toggle(getPlayer()) end
+    if ok and bound and bound ~= 0 and bound == key then
+        -- 1.5.4 (owner 2026-12-09): off unless the sandbox switches it on
+        local sv = SandboxVars and SandboxVars.LifeWithStyle
+        if not (sv and sv.HotkeyOpenWindow == true) then LWS.logOnce("keyoff", "Window", "window key pressed but the hotkey is off (sandbox HotkeyOpenWindow)"); return end
+        log("window key pressed"); H.toggle(getPlayer())
+    end
 end
 if Events and Events.OnKeyPressed then Events.OnKeyPressed.Add(H.onKey) end
 

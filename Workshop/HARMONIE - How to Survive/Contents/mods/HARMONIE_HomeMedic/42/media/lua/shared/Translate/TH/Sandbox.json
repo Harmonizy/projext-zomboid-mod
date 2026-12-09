@@ -242,5 +242,7 @@
     "Sandbox_HomeMedic_NonLethalHealthFloor": "health ต่ำสุดที่โรคทำได้",
     "Sandbox_HomeMedic_NonLethalHealthFloor_tooltip": "เมื่อโรคทำให้ตายไม่ได้: health รวม (เต็ม 100) จะไม่ต่ำกว่าค่านี้เพราะโรค ค่าเริ่มต้น 40 ยิ่งต่ำยิ่งยาก",
     "Sandbox_HomeMedic_RightClickExamine": "คลิกขวา: ตรวจสุขภาพ",
-    "Sandbox_HomeMedic_RightClickExamine_tooltip": "แสดง \"ตรวจสุขภาพ\" (ตัวเองและผู้เล่นที่อยู่ใกล้) เมื่อคลิกขวา ปิด: เปิดหน้าต่างการแพทย์จากปุ่มของมัน"
+    "Sandbox_HomeMedic_RightClickExamine_tooltip": "แสดง \"ตรวจสุขภาพ\" (ตัวเองและผู้เล่นที่อยู่ใกล้) เมื่อคลิกขวา ปิด: เปิดหน้าต่างการแพทย์จากปุ่มของมัน",
+    "Sandbox_HomeMedic_HotkeysOpenWindows": "ปุ่มลัดเปิดหน้าต่างสุขภาพ",
+    "Sandbox_HomeMedic_HotkeysOpenWindows_tooltip": "ปุ่มบนคีย์บอร์ดสำหรับหน้าต่างการแพทย์และสมุดบันทึกการแพทย์ (ตั้งค่า > ม็อด) ใช้ได้ ปิด: กดแล้วไม่มีอะไรเกิดขึ้น (ปุ่มดีบักใช้กฎของมันเอง)"
 }

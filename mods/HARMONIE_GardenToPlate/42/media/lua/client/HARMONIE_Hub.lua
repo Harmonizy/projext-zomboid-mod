@@ -517,6 +517,15 @@ function P:onMouseDown(x, y)
     return true
 end
 
+-- Hub 5.6 (owner 2026-12-09: "the tab that opens our tabs in the character
+-- window, sandbox, off by default"): HARMONIE_GardenToPlate.CharacterTab
+-- (one switch for every mod, kept on Garden to Plate's page like the
+-- open-a-tab right-click)
+function Hub.characterTabOn()
+    local t = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    return t ~= nil and t.CharacterTab == true
+end
+
 function Hub.hookCharacterWindow()
     if Hub.charHooked then return end
     if not (ISCharacterInfoWindow and ISCharacterInfoWindow.createChildren) then
@@ -528,6 +537,10 @@ function Hub.hookCharacterWindow()
     ISCharacterInfoWindow.createChildren = function(self, ...)
         orig(self, ...)
         if not self.panel then return end
+        if not Hub.characterTabOn() then
+            logOnce("chartaboff", "HARMONIE tab in the character window is off (sandbox Garden to Plate > Character window: HARMONIE tab)")
+            return
+        end
         local ok, err = pcall(function()
             local view = HARMONIE_HubPanel:new(0, 8, self.panel:getWidth(), self.height - 8, self.playerNum)
             view:initialise()

@@ -69,5 +69,9 @@
     "Sandbox_HARMONIE_RightClickNutrition": "คลิกขวา: ตรวจโภชนาการ",
     "Sandbox_HARMONIE_RightClickNutrition_tooltip": "แสดง \"ตรวจโภชนาการ\" (ผู้เล่นอื่นที่อยู่ใกล้) เมื่อคลิกขวา ปิด: ยังใช้ปุ่มลัดได้",
     "Sandbox_HARMONIE_RightClickCooking": "คลิกขวา: ทำอาหาร ที่เตาและตู้เย็น",
-    "Sandbox_HARMONIE_RightClickCooking_tooltip": "แสดง \"ทำอาหาร (Garden to Plate)\" เมื่อคลิกขวาที่เตา เตาอบ เตาย่าง กองไฟ ตู้เย็น หรือช่องแช่แข็ง ปิด: เปิดแท็บทำอาหารจากหน้าต่างคู่มือ"
+    "Sandbox_HARMONIE_RightClickCooking_tooltip": "แสดง \"ทำอาหาร (Garden to Plate)\" เมื่อคลิกขวาที่เตา เตาอบ เตาย่าง กองไฟ ตู้เย็น หรือช่องแช่แข็ง ปิด: เปิดแท็บทำอาหารจากหน้าต่างคู่มือ",
+    "Sandbox_HARMONIE_CharacterTab": "หน้าต่างตัวละคร: แท็บ HARMONIE",
+    "Sandbox_HARMONIE_CharacterTab_tooltip": "เพิ่มแท็บ HARMONIE (ปุ่มเปิดหน้าต่างของทุกม็อด HARMONIE) ในหน้าต่างค่าสถานะตัวละคร มีผลกับทุกม็อด HARMONIE (ตั้งค่าที่นี่ที่เดียว) มีผลเมื่อหน้าต่างตัวละครถูกสร้างใหม่ (เข้าเกมใหม่)",
+    "Sandbox_HARMONIE_HotkeysOpenWindows": "ปุ่มลัดเปิดหน้าต่าง Garden to Plate",
+    "Sandbox_HARMONIE_HotkeysOpenWindows_tooltip": "ปุ่มบนคีย์บอร์ดสำหรับหน้าต่างคู่มือและตรวจโภชนาการ (ตั้งค่า > ม็อด) ใช้ได้ ปิด: กดแล้วไม่มีอะไรเกิดขึ้น ปุ่มของแอดมินยังใช้ได้"
 }

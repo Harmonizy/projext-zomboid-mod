@@ -330,6 +330,17 @@
   and every item right-click (medicine, bandage, saw, gems, gun parts...).
   Each gate logs once when it hides its entry. Mock test: scratchpad
   test_rightclick1123.py.
+- Character tab + window hotkeys off by default (Hub 5.6, owner 2026-12-09,
+  same PR): HARMONIE_GardenToPlate.CharacterTab (false) -- Hub.characterTabOn
+  gates the HARMONIE tab the hub adds to the character info window
+  (ISCharacterInfoWindow.createChildren wrapper returns after orig). Hotkeys
+  that OPEN a window are off unless their mod's switch is on:
+  GTP HotkeysOpenWindows (nutrition / guide keys; the admin key stays),
+  HomeMedic.HotkeysOpenWindows (monitor / journal keys, also the legacy
+  fallback in EHR_MedicalMonitorUI), TWA HotkeyOpenWindow (gen_sandbox.py,
+  CraftTrigger), HARMONIE_SVU3PartWear.HotkeyOpenWindow, LifeWithStyle
+  .HotkeyOpenWindow. Each logs once when it swallows a key. Mock test:
+  scratchpad test_rightclick1123.py.
 - Life With Style's right-click and window title are "แฟชั่นและไอเท็มกาชา" /
   "fashion and gacha items" (1.0.0, owner).
 
@@ -2525,10 +2536,31 @@
     mount path (menus, radial, interact key); HC.tick (OnTick, every
     HC.CHECK_MS 2 s) makes the rider get off a horse that starves under them
     (IGUI_LWS_Msg_HorseStarvedOff, retried when there is no room). Server
-    P.hungerTick: a ridden horse (LWS.Horses.ridden) gets hungry
-    LifeWithStyle.HorseRiddenHunger times faster (double 1..50, default 10:
-    360 h full -> 36 game hours of riding). Feeding = the pet menu's Feed
-    (any food, LWS.petFoodValue) as for dogs / cats.
+    P.hungerTick: a ridden horse (LWS.Horses.ridden) goes full -> empty in
+    LifeWithStyle.HorseRiddenHours (24 game h; 1.5.4's first try, a
+    HorseRiddenHunger multiplier, is gone); an idle grown horse uses
+    PetHungerHours like dogs / cats. Horses eat FRUIT only (FoodType Fruits /
+    Berry, LWS.isFruit; not rotten / poisoned): LWS.horseFoodValue = grown
+    HorseFruitFood 5 percent, foal FoalFruitFood 10 percent a fruit
+    (LWS.petFoodFor picks it for horse kinds; other pets keep
+    LWS.petFoodValue). Empty list -> IGUI_LWS_Msg_HorseNoFruit; the feed
+    tooltip says the percent (IGUI_LWS_HorseFoodInfo).
+  * Foals (owner, same day: "a foal can't be ridden, its food drops with
+    time; it grows after 10 game days out; tell me when it is ready; same
+    breed"): FoalHungerHours (24) by time; P.growTick (called in hungerTick
+    before the PetHunger switch) adds out time to d.outH; at FoalGrowDays x
+    24 (10 days) it says IGUI_LWS_Msg_FoalReady ONCE (d.growTold). The pet
+    menu then shows "โตเป็นม้า" (IGUI_LWS_FoalGrow) -> C.petGrow -> server
+    "PetGrow": still a foal, outH >= need, the entry's piece becomes
+    LWS.adultOf(foal) (catalog horse of the SAME pet.breed), despawn +
+    sync + sendState, IGUI_LWS_Msg_FoalGrew; before that a greyed
+    IGUI_LWS_FoalGrowing (%1 days of %2). stateFor sends kind, growH,
+    growNeed.
+  * Gear: Horse Mod's Gear menu hung under the vanilla animal submenu, which
+    our pet menu replaces -> pet horses had none. HC.addGearOptions calls
+    AttachmentsClient.populateHorseContextMenu(player, horse, OUR sub,
+    Attachments.getAvailableGear(player)) (not for foals). Nothing copied
+    from Horse Mod.
   * Riding speed (Horse Mod RidingMovement, speed x GameTime:getTimeDelta()
     real seconds, tiles): walk 1.6, trot 4, gallop 8.5 (x sandbox WalkSpeed /
     GallopSpeed; gallop falls to 0.35 x below half stamina, RUN -2 stamina a

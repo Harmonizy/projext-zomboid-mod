@@ -242,5 +242,7 @@
     "Sandbox_HomeMedic_NonLethalHealthFloor": "Lowest health an illness can cause",
     "Sandbox_HomeMedic_NonLethalHealthFloor_tooltip": "When illnesses cannot kill: overall health (out of 100) never goes under this because of an illness. Default 40. Lower = harder.",
     "Sandbox_HomeMedic_RightClickExamine": "Right-click: Examine Health",
-    "Sandbox_HomeMedic_RightClickExamine_tooltip": "Shows \"Examine Health\" (yourself and players nearby) when you right-click. Off: open the medical window from its own button."
+    "Sandbox_HomeMedic_RightClickExamine_tooltip": "Shows \"Examine Health\" (yourself and players nearby) when you right-click. Off: open the medical window from its own button.",
+    "Sandbox_HomeMedic_HotkeysOpenWindows": "Hotkeys open the health windows",
+    "Sandbox_HomeMedic_HotkeysOpenWindows_tooltip": "The keyboard keys for the medical window and the medical journal (Options > Mods) work. Off: they do nothing (the debug key keeps its own rule)."
 }

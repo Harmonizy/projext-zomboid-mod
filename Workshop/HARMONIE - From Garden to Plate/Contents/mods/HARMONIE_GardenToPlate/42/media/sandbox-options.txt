@@ -334,3 +334,19 @@ option HARMONIE_GardenToPlate.RightClickCooking
     page = HARMONIE_GardenToPlate,
     translation = HARMONIE_RightClickCooking,
 }
+
+option HARMONIE_GardenToPlate.CharacterTab
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_CharacterTab,
+}
+
+option HARMONIE_GardenToPlate.HotkeysOpenWindows
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_HotkeysOpenWindows,
+}

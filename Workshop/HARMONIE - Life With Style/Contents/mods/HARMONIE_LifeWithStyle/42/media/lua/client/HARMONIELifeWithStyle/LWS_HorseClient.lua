@@ -118,6 +118,24 @@ function HC.addRideOptions(sub, player, animal, tip)
     end
 end
 
+-- 1.5.4 (owner 2026-12-09: "Horse Mod's right-click as a sub-menu of the pet
+-- menu"): its gear menu (saddle, reins, bags...) hangs under the game's own
+-- animal sub-menu, which pets do not get -- so our horses had none. The pet
+-- menu builds it with Horse Mod's own function, in our sub-menu.
+function HC.addGearOptions(sub, player, animal)
+    if not sub or not player or not animal or not LWS.isHorseAnimal(animal) then return false end
+    local AC, A = hm("HorseMod/attachments/AttachmentsClient"), hm("HorseMod/attachments/Attachments")
+    if not AC or not AC.populateHorseContextMenu or not A or not A.getAvailableGear then
+        LWS.logOnce("hc:nogear", "Horses", "Horse Mod's gear menu could not be read -- no gear options in the pet menu")
+        return false
+    end
+    local okG, gear = pcall(A.getAvailableGear, player)
+    if not okG or not gear then return false end
+    local ok, err = pcall(AC.populateHorseContextMenu, player, animal, sub, gear)
+    if not ok then LWS.logOnce("hc:gearerr", "Horses", "gear menu FAILED: %s", tostring(err)); return false end
+    return true
+end
+
 -- Horse Mod's own Mount / Dismount on one of OUR horses: taken off the menu
 -- (ours says it in Thai); someone else's horse is no pet, so no horse here is touched
 function HC.dropModOptions(context)

@@ -43,5 +43,7 @@
     "Sandbox_HARMONIE_MinigameScaleFlatJobs": "ไฟฟ้าและเคลือบผิวยากขึ้นตาม tier",
     "Sandbox_HARMONIE_MinigameScaleFlatJobs_tooltip": "ปิด (ค่าเริ่มต้น): มินิเกมเดินสายไฟและเคลือบผิวเหมือนกันทุก tier เปิด: ซับซ้อนขึ้นตาม tier ด้วย (สายไฟมากขึ้น หลอดไฟดวงที่สอง สนิมมากขึ้น ช่วงความหนาสีแคบลง)",
     "Sandbox_HARMONIE_MinigameQuickCraft": "สร้างด่วนสำหรับแอดมิน",
-    "Sandbox_HARMONIE_MinigameQuickCraft_tooltip": "เปิด: แอดมินข้ามมินิเกมและสร้างได้ทันที (เล่นคนเดียวนับเป็นแอดมิน) คนอื่นยังต้องเล่น"
+    "Sandbox_HARMONIE_MinigameQuickCraft_tooltip": "เปิด: แอดมินข้ามมินิเกมและสร้างได้ทันที (เล่นคนเดียวนับเป็นแอดมิน) คนอื่นยังต้องเล่น",
+    "Sandbox_HARMONIE_SVU_HotkeyOpenWindow": "ปุ่มลัดเปิดหน้าต่าง Car for Crash",
+    "Sandbox_HARMONIE_SVU_HotkeyOpenWindow_tooltip": "ปุ่มบนคีย์บอร์ดที่ตั้งไว้ (ตั้งค่า > ม็อด) เปิดหน้าต่าง ปิด: เปิดจากแท็บ HARMONIE หรือเมนูรถ"
 }

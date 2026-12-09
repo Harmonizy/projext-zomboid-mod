@@ -53,7 +53,8 @@ local DEFAULTS = {
     PetsEnabled = true, PetCommands = true, PetFeeding = true, PetHunger = true,
     PetHungerHours = 360, PetSounds = true, PetTeleportDistance = 25,
     PetZombieFear = true, PetFearRange = 7,
-    RightClickPet = true, HorseRiddenHunger = 10,
+    RightClickPet = true, HorseRiddenHours = 24, FoalHungerHours = 24,
+    HorseFruitFood = 5, FoalFruitFood = 10, FoalGrowDays = 10,
 }
 function P.sv(name)
     local sv = SandboxVars and SandboxVars.LifeWithStyle
@@ -329,6 +330,8 @@ function P.stateFor(player)
     if want then
         local d = P.data(want.o, want.uid)
         st.piece, st.uid, st.mode, st.hunger = want.piece, want.uid, d.mode, d.hunger
+        st.kind = want.pet.kind
+        if want.pet.kind == "foal" then st.growH, st.growNeed = tonumber(d.outH) or 0, P.growHours() end
         st.out = rec ~= nil and valid(rec.animal)
         st.id = rec and rec.id or nil
     end
@@ -375,11 +378,27 @@ end
 
 -- ------------------------------------------------------------- hunger
 P.OLD_HUNGER_HOURS = 72
+-- 1.5.4: a foal grows up after FoalGrowDays game days OUT (counted while it
+-- walks with its owner); the owner is told once when it is ready
+function P.growHours() return math.max(1, tonumber(P.sv("FoalGrowDays")) or 10) * 24 end
+function P.growTick(player, rec, d, dt)
+    if rec.kind ~= "foal" or dt <= 0 then return end
+    d.outH = (tonumber(d.outH) or 0) + dt
+    if d.outH >= P.growHours() and not d.growTold then
+        d.growTold = true
+        log("%s: %s has been out %.0f game hours -- ready to grow up", LWS.name(player), tostring(rec.piece), d.outH)
+        LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_FoalReady", arg = LWS.pieceName(rec.piece), text = true })
+        P.voice(rec, "happy")
+        P.sendState(player)
+    end
+end
+
 function P.hungerTick(player, rec, o)
     local d = P.data(o, rec.uid)
     local h = hour()
     local dt = h - (tonumber(d.hourAt) or h)
     d.hourAt = h
+    P.growTick(player, rec, d, dt)
     if not P.sv("PetHunger") or dt <= 0 then return d end
     -- 0.7.11 (owner: "ความหิวสัตว์เลี้ยงให้ลดช้าลง 5เท่า"): the default went 72 -> 360;
     -- a server still on the old default (saved in its sandbox) gets the new one
@@ -388,14 +407,15 @@ function P.hungerTick(player, rec, o)
         hours = P.OLD_HUNGER_HOURS * 5
         LWS.logOnce("hunger72", "Pets", "PetHungerHours is the old default %d -- pets get hungry 5 times slower (%d h)", P.OLD_HUNGER_HOURS, hours)
     end
-    -- 1.5.4 (owner 2026-12-09: "food like dogs and cats, but it decides
-    -- whether it can be ridden"; picked "faster while ridden"): a horse with a
-    -- rider gets hungry HorseRiddenHunger times faster (default x10: 36 game
-    -- hours of riding from full with the default 360)
-    if rec.horse and LWS.Horses and LWS.Horses.ridden and LWS.Horses.ridden(rec.animal) then
-        local mul = math.max(1, tonumber(P.sv("HorseRiddenHunger")) or 10)
-        dt = dt * mul
-        LWS.logOnce("riddenhunger:" .. tostring(rec.uid), "Pets", "%s: %s is ridden -- hunger x%.1f while ridden (logged once per pet)", LWS.name(player), tostring(rec.piece), mul)
+    -- 1.5.4 (owner 2026-12-09: "ridden, full to empty in 24 game hours; a foal
+    -- goes down with time, it can not be ridden"): a horse with a rider empties
+    -- in HorseRiddenHours, a foal always in FoalHungerHours; a horse standing
+    -- with no rider like a dog or cat (PetHungerHours)
+    if rec.kind == "foal" then
+        hours = math.max(1, tonumber(P.sv("FoalHungerHours")) or 24)
+    elseif rec.horse and LWS.Horses and LWS.Horses.ridden and LWS.Horses.ridden(rec.animal) then
+        hours = math.max(1, tonumber(P.sv("HorseRiddenHours")) or 24)
+        LWS.logOnce("riddenhunger:" .. tostring(rec.uid), "Pets", "%s: %s is ridden -- full to empty in %.0f game hours while ridden (logged once per pet)", LWS.name(player), tostring(rec.piece), hours)
     end
     local before = d.hunger
     d.hunger = math.max(0, d.hunger - dt / hours)
@@ -850,16 +870,16 @@ local function petOf(player)
 end
 
 -- the best food the player carries: dog food first, then the most filling (LWS.petFoodValue)
-local foodValue = function(item) return LWS.petFoodValue(item) end
+local foodValue = function(item, kind) return LWS.petFoodFor and LWS.petFoodFor(item, kind) or LWS.petFoodValue(item) end
 
-function P.findFood(player, wantType)
+function P.findFood(player, wantType, kind)
     local inv = player:getInventory()
     local items = inv:getItems()
     local best, bestV
     for i = 0, items:size() - 1 do
         local it = items:get(i)
         if not wantType or LWS.typeOf(it) == wantType then
-            local v = foodValue(it)
+            local v = foodValue(it, kind)
             if v > 0 and (not bestV or v > bestV) then best, bestV = it, v end
         end
     end
@@ -907,10 +927,10 @@ function P.handle(player, command, args)
         if not P.sv("PetFeeding") then log("REJECTED PetFeed from %s: feeding is off in sandbox", LWS.name(player)); return end
         local rec, d = petOf(player)
         if not rec or not d then return end
-        local item, v = P.findFood(player, args.type and tostring(args.type) or nil)
+        local item, v = P.findFood(player, args.type and tostring(args.type) or nil, rec.kind)
         if not item then
             log("%s: no food the pet can eat%s", LWS.name(player), args.type and (" (" .. tostring(args.type) .. ")") or "")
-            LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_PetNoFood" })
+            LWS.toClient(player, "Msg", { key = LWS.isHorseKind(rec.kind) and "IGUI_LWS_Msg_HorseNoFruit" or "IGUI_LWS_Msg_PetNoFood" })
             return
         end
         local t = LWS.typeOf(item)
@@ -925,6 +945,31 @@ function P.handle(player, command, args)
         P.anim(rec, "lwsEat", true, 4000)
         LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_PetFed", arg = LWS.pieceName(rec.piece), text = true })
         P.sendState(player)
+    elseif command == "PetGrow" then
+        -- 1.5.4: the foal grows into the grown horse of ITS breed (same coat)
+        local rec, d, key = petOf(player)
+        if not rec or not d then return end
+        if rec.kind ~= "foal" then log("REJECTED PetGrow from %s: %s is not a foal", LWS.name(player), tostring(rec.piece)); return end
+        if (tonumber(d.outH) or 0) < P.growHours() then
+            log("REJECTED PetGrow from %s: %s out %.0f of %d game hours", LWS.name(player), tostring(rec.piece), tonumber(d.outH) or 0, P.growHours())
+            LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_FoalNotYet" })
+            return
+        end
+        local want = P.wanted(player)
+        local adult = want and LWS.adultOf(want.piece)
+        if not want or not adult then log("PetGrow from %s: no grown horse of the breed of %s in the catalog", LWS.name(player), tostring(want and want.piece)); return end
+        local from = want.piece
+        want.o.items[want.uid].p = adult.id
+        d.outH, d.growTold = nil, nil
+        log("%s: %s grew up into %s (same breed %s)", LWS.name(player), tostring(from), tostring(adult.id), tostring(adult.pet.breed))
+        if P.despawn(want.key, "grew up") then
+            P.respawnAt = P.respawnAt or {}
+            P.respawnAt[want.key] = nil
+        end
+        P.sync(player, "grew up")
+        if LWS.Server and LWS.Server.sendState then LWS.Server.sendState(player, want.o) end
+        LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_FoalGrew", arg = LWS.pieceName(adult.id), text = true })
+        return
     elseif command == "PetMode" or command == "PetCome" or command == "PetSpeak" then
         if not P.sv("PetCommands") then log("REJECTED %s from %s: commands are off in sandbox", command, LWS.name(player)); return end
         local rec, d = petOf(player)

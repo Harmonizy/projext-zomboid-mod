@@ -303,6 +303,11 @@ for tn, tth, *qty in REGRADE_TIERS:
             "How many %s one re-grade of a %s weapon takes (0 = not needed; all three ores 0 = the re-grade is free). Nothing is taken unless every ore is there." % (on, tn),
             "จำนวน%sที่ใช้รีเกรดอาวุธเทียร์ %s 1 ครั้ง (0 = ไม่ใช้ ถ้าแร่ทั้ง 3 เป็น 0 = รีเกรดฟรี) ต้องมีแร่ครบทุกชนิดจึงจะหัก" % (oth, tth)))
 
+# ---- TWA 1.8.10 (owner 2026-12-09: "window hotkeys off, on in the sandbox")
+OPTS.append(("HotkeyOpenWindow", B, False, None, None, "HARMONIE_TheWayToAttack", "Hotkey opens the crafting window", "ปุ่มลัดเปิดหน้าต่างคราฟ",
+    "The keyboard key (Options > Keys, default L) opens the crafting window. Off: open it from the HARMONIE tab or its other buttons.",
+    "ปุ่มบนคีย์บอร์ด (ตั้งค่า > ปุ่ม ค่าเริ่มต้น L) เปิดหน้าต่างคราฟ ปิด: เปิดจากแท็บ HARMONIE หรือปุ่มอื่นของมัน"))
+
 # ---- TWA 1.8.8 gem shares (after GemDiamondShare): read by
 # TWACraftState.gemShares through TWARecipeData.GemRoll.share
 GEM_SHARES = [  # key, EN name, TH item name

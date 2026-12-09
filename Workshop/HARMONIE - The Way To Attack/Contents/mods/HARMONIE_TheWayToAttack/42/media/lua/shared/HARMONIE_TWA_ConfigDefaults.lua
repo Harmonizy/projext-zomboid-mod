@@ -138,4 +138,5 @@ TWAConfig.DEFAULTS = {
     RegradePrototypeElunium = 0,
     RegradePrototypeOridecon = 10,
     RegradePrototypeBradium = 5,
+    HotkeyOpenWindow = false,
 }

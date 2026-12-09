@@ -975,6 +975,14 @@ option HomeMedic.RightClickExamine
     translation = HomeMedic_RightClickExamine,
 }
 
+option HomeMedic.HotkeysOpenWindows
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_HotkeysOpenWindows,
+}
+
 option HomeMedic.SurgeryEnabled
 {
     type = boolean,

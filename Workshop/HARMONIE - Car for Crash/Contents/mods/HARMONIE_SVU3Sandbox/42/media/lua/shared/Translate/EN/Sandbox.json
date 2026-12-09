@@ -43,5 +43,7 @@
     "Sandbox_HARMONIE_MinigameScaleFlatJobs": "Electrical and coating scale with tier",
     "Sandbox_HARMONIE_MinigameScaleFlatJobs_tooltip": "Off (default): wiring and coating minigames are the same at every tier. On: they also get more complex with the tier (more wires, a second lamp, more rust, a narrower coat band).",
     "Sandbox_HARMONIE_MinigameQuickCraft": "Quick craft for admins",
-    "Sandbox_HARMONIE_MinigameQuickCraft_tooltip": "On: admins skip the minigames and craft straight away (single player counts as admin). Everyone else still plays them."
+    "Sandbox_HARMONIE_MinigameQuickCraft_tooltip": "On: admins skip the minigames and craft straight away (single player counts as admin). Everyone else still plays them.",
+    "Sandbox_HARMONIE_SVU_HotkeyOpenWindow": "Hotkey opens the Car for Crash window",
+    "Sandbox_HARMONIE_SVU_HotkeyOpenWindow_tooltip": "The keyboard key you set (Options > Mods) opens the window. Off: open it from the HARMONIE tab or the car menu."
 }

@@ -295,14 +295,16 @@ function C.petMode(mode) log("pet: %s", tostring(mode)); C.send("PetMode", { mod
 function C.petCome() log("pet: come"); C.send("PetCome", {}) end
 function C.petSpeak() log("pet: speak"); C.send("PetSpeak", {}) end
 function C.petFeed(t) log("pet: feed %s", tostring(t or "best food")); C.send("PetFeed", { type = t }) end
+function C.petGrow() log("pet: grow up"); C.send("PetGrow", {}) end
 -- the foods the player carries a pet can eat: { type, name, value, n }, best first
-function C.petFoods()
+function C.petFoods(kind)
+    kind = kind or (C.pet and C.pet.kind)
     local p = me()
     local out, seen = {}, {}
     local items = p and p:getInventory():getItems()
     for i = 0, (items and items:size() or 0) - 1 do
         local it = items:get(i)
-        local v = LWS.petFoodValue(it)
+        local v = LWS.petFoodFor and LWS.petFoodFor(it, kind) or LWS.petFoodValue(it)
         if v > 0 then
             local t = LWS.typeOf(it)
             if seen[t] then seen[t].n = seen[t].n + 1
