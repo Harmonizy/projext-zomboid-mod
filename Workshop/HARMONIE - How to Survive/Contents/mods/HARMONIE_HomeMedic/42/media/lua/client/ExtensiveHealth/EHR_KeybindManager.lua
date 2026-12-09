@@ -389,11 +389,17 @@ function EHR.Keybinds.OnKeyPressed(key)
     end
 
     -- HTS 1.3.11 (owner 2026-12-09: "window hotkeys off, on in the sandbox"):
-    -- the health window and journal keys need HomeMedic.HotkeysOpenWindows
+    -- the journal key needs HomeMedic.HotkeysOpenWindows. The health window
+    -- key (H) is NOT gated any more (owner, same day: "bring back H opening
+    -- the health window like before") -- it always works, as it did.
     local hsv = SandboxVars and SandboxVars.HomeMedic
-    if not (hsv and hsv.HotkeysOpenWindows == true) and (EHR.Keybinds.IsToggleMonitorKey(key) or EHR.Keybinds.IsToggleJournalKey(key)) then
-        if HMLogOnce then HMLogOnce("keysoff", "Keys", "a health window key was pressed but the hotkeys are off (sandbox HotkeysOpenWindows)") end
+    if not (hsv and hsv.HotkeysOpenWindows == true) and EHR.Keybinds.IsToggleJournalKey(key)
+            and not EHR.Keybinds.IsToggleMonitorKey(key) then
+        if HMLogOnce then HMLogOnce("keysoff", "Keys", "the medical journal key was pressed but the hotkeys are off (sandbox HotkeysOpenWindows)") end
         return
+    end
+    if EHR.Keybinds.IsToggleMonitorKey(key) and HMLogOnce then
+        HMLogOnce("keysH", "Keys", "health window key pressed -- opens the health window (always on)")
     end
 
     -- Toggle Medical Monitor / Health Panel

@@ -336,8 +336,11 @@
   (ISCharacterInfoWindow.createChildren wrapper returns after orig). Hotkeys
   that OPEN a window are off unless their mod's switch is on:
   GTP HotkeysOpenWindows (nutrition / guide keys; the admin key stays),
-  HomeMedic.HotkeysOpenWindows (monitor / journal keys, also the legacy
-  fallback in EHR_MedicalMonitorUI), TWA HotkeyOpenWindow (gen_sandbox.py,
+  HomeMedic.HotkeysOpenWindows (the medical JOURNAL key only -- the health
+  window key H always works again, owner same day: "bring back H opening
+  the health window like before"; EHR_KeybindManager gates only
+  IsToggleJournalKey, the EHR_MedicalMonitorUI H fallback has no gate; mock
+  test scratchpad test_hkey1312.py), TWA HotkeyOpenWindow (gen_sandbox.py,
   CraftTrigger), HARMONIE_SVU3PartWear.HotkeyOpenWindow, LifeWithStyle
   .HotkeyOpenWindow. Each logs once when it swallows a key. Mock test:
   scratchpad test_rightclick1123.py.
