@@ -788,14 +788,15 @@ local function findItemInContainer(container, itemID, visited)
     return nil, nil
 end
 
-local function findInventoryItemByID(player, itemID)
+local function findInventoryItemByID(player, itemID, carriedOnly)
     if not player or itemID == nil then return nil, nil end
     local inventory = player:getInventory()
     if not inventory then return nil, nil end
     local item, container = findItemInContainer(inventory, itemID, {})
     if item then return item, container end
     -- HARMONIE: an item the client found in a box / bag in the same room
-    if HM_Reach and HM_Reach.findById then
+    -- (HTS 1.3.12: not for giving medicine to another player -- carriedOnly)
+    if not carriedOnly and HM_Reach and HM_Reach.findById then
         local near, cont = HM_Reach.findById(player, itemID)
         if near then return near, cont end
     end
@@ -2256,7 +2257,9 @@ local function validateRemoteTreatment(doctor, patient, itemID, expectedFullType
         return nil, nil, nil, nil, nil, "Doctor or patient is no longer available"
     end
 
-    local item = itemID ~= nil and findInventoryItemByID(doctor, itemID) or nil
+    -- HTS 1.3.12 (owner: "do it like the original"): carried items only,
+    -- the item and the IV kit (EHR's own rule)
+    local item = itemID ~= nil and findInventoryItemByID(doctor, itemID, true) or nil
     if not item then
         return nil, nil, nil, nil, nil, "Treatment item is no longer in the doctor's inventory"
     end
@@ -2281,12 +2284,12 @@ local function validateRemoteTreatment(doctor, patient, itemID, expectedFullType
 
         local ivKit = nil
         if expectedIVKitID ~= nil then
-            ivKit = findInventoryItemByID(doctor, expectedIVKitID)
+            ivKit = findInventoryItemByID(doctor, expectedIVKitID, true)
             if not EHR.Medication.IsMedicalSupply(ivKit, "IVKit") then
                 return nil, nil, nil, nil, nil, "IV Administration Kit is no longer available"
             end
         else
-            ivKit = EHR.Medication.FindMedicalSupply(doctor, "IVKit")
+            ivKit = EHR.Medication.FindMedicalSupply(doctor, "IVKit", true)
             if not ivKit then
                 return nil, nil, nil, nil, nil, "Requires IV Administration Kit"
             end

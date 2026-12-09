@@ -136,7 +136,9 @@ local function findInventoryItemByID(player, itemID)
         local ok, currentID = pcall(function() return item:getID() end)
         if ok and tostring(currentID) == tostring(itemID) then found = item end
     end)
-    if not found and HM_Reach and HM_Reach.findById then found = HM_Reach.findById(player, itemID) end
+    -- HTS 1.3.12 (owner 2026-12-09: "do the server / client work like the
+    -- original"): giving medicine to another player uses CARRIED items only,
+    -- as in EHR (the room-box search is gone from this flow)
     return found
 end
 
@@ -278,14 +280,8 @@ function EHR.MPMedication.GetInventoryMedications(doctor)
     local inventory = doctor and doctor:getInventory() or nil
     if not inventory or not EHR.Medication or not EHR.Medication.Database then return {} end
 
-    -- HARMONIE: the inventory, its bags, and every box / bag in the same room
-    local sources = { inventory }
-    if HM_Reach and HM_Reach.containers then
-        sources = {}
-        for _, e in ipairs(HM_Reach.containers(doctor)) do sources[#sources + 1] = e.c end
-    end
-    local visitedSources = {}
-    for _, source in ipairs(sources) do visitInventory(source, function(item)
+    -- HTS 1.3.12: the inventory and its bags only, as in the original EHR
+    visitInventory(inventory, function(item)
         local fullType = item.getFullType and item:getFullType() or nil
         if isBloodBagFullType(fullType) then
             local baseName = getItemDisplayName(item, fullType)
@@ -326,7 +322,7 @@ function EHR.MPMedication.GetInventoryMedications(doctor)
             grouped[fullType] = entry
         end
         entry.doses = entry.doses + doses
-    end, visitedSources) end
+    end)
 
     local entries = {}
     for _, entry in pairs(grouped) do table.insert(entries, entry) end
@@ -440,11 +436,11 @@ function EHR_AdministerMedicationUI:getSelectedRequirementFailure(entry)
 
     local medData = entry.medData
     if (entry.requiresIVKit or (medData and medData.requiresIVKit))
-            and not EHR.Medication.FindMedicalSupply(self.doctor, "IVKit") then
+            and not EHR.Medication.FindMedicalSupply(self.doctor, "IVKit", true) then
         return mpMedText("RequiresIVKit", "Requires IV Administration Kit")
     end
     if medData and medData.requiresSyringe
-            and not EHR.Medication.FindMedicalSupply(self.doctor, "Syringe") then
+            and not EHR.Medication.FindMedicalSupply(self.doctor, "Syringe", true) then
         return mpMedText("RequiresSyringe", "Requires a syringe (sterile or homemade)")
     end
     return nil
@@ -622,7 +618,7 @@ function EHR_AdministerMedicationAction:isValid()
     local item = findInventoryItemByID(self.character, self.itemID)
     if not item or not item.getFullType or item:getFullType() ~= self.itemFullType then return false end
     if self.treatmentKind == "blood_transfusion" then
-        if not EHR.Medication.FindMedicalSupply(self.character, "IVKit") then return false end
+        if not EHR.Medication.FindMedicalSupply(self.character, "IVKit", true) then return false end
         if getBloodBagSpoilageState(item) == "rotten" then return false end
     end
     self.item = item

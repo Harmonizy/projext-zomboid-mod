@@ -398,8 +398,9 @@
   player, CASING_MAX_ACTIVE 16, client sends <= 4 a second, impact sound
   only to the shooter, no broadcast), GTP vitamin sync (whole store sent on
   EVERY Set/Add -> one send per character per second, VitData.SYNC_GAP_MS),
-  HTS full medical-state sync (EHR.SafeTransmitModData on the server marks
-  and sends once per 250 ms per player, EHR.SYNC_COALESCE_MS). Checked and
+  HTS full medical-state sync (EHR.SafeTransmitModData on the server marked
+  and sent once per 250 ms per player -- TAKEN BACK in HTS 1.3.12, owner:
+  "like the original": it sends at once again). Checked and
   fine: TWA damage numbers (8 a second both sides), LWS sweep (10 s, sends
   only on change), pet anim (on change), EHR RequestSync (on events), MIL
   NetGuard (1.0.10), per-frame logs (all Once / state-change).
@@ -1813,10 +1814,11 @@
   on squares of the player's ROOM (same z, <= 12 tiles; any container 1 tile
   away counts), outdoors <= 3 tiles. Client caches 500 ms; never per tick.
   Used by: `EHR.Medication.FindMedicalSupply` (IV kit / syringe fallback),
-  `EHR.MPMedication.GetInventoryMedications` (doctor's list) + its
-  `findInventoryItemByID`, server `findInventoryItemByID` /
-  `findInventoryItemByFullType` (so RemoveItem / UpdateItemDelta / administer
-  / transfusion / DrawBlood resolve a box item; server removes with
+  server `findInventoryItemByID` / `findInventoryItemByFullType` (so
+  RemoveItem / UpdateItemDelta / transfusion / DrawBlood resolve a box item;
+  NOT giving medicine to another player since HTS 1.3.12 -- the doctor's
+  Administer list, its timed action and the server's validateRemoteTreatment
+  use carried items only, as in EHR; server removes with
   sendRemoveItemFromContainer), `HM_DrawBloodFrom.findEmptyBag`, HM_Surgery
   `collect` (boxes room-wide; loose floor items still S.REACH = 1),
   HealthPanelUI `collectDoctorInventoryItems` (bandage / disinfectant / splint
@@ -2032,6 +2034,17 @@
   server), each TREATING written, and an operation treatment that ends
   ("time up" / "TAKEN OFF EARLY"). Mock test: scratchpad
   test_surgkeep1312.py.
+  Same version, owner: "do the server / client work like the original -- it
+  had none of these bugs" (picked 2 of 4): (1) giving medicine to another
+  player uses CARRIED items only (EHR_MPAdministerMedication list +
+  findInventoryItemByID, server validateRemoteTreatment
+  findInventoryItemByID(..., true), FindMedicalSupply(p, kind, carriedOnly)
+  for IV kit / syringe when the giver is not the patient -- CanUseMedication
+  and UseMedication pass supplyPlayer ~= player); a box item could pass the
+  client and fail the server's room check. (2) EHR.SafeTransmitModData
+  sends AT ONCE on the server again (the 1.1.2 250 ms merge is gone). Kept
+  (owner did not pick them): the light periodic snapshot (RARE sections) and
+  the surgery hold rule.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's
