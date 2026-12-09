@@ -3,6 +3,7 @@
 
 Writes 42/media/textures/TWA_UI/:
   tab_craft / tab_weapons / tab_materials / tab_modify / tab_guide .png --
+      (+ tab_bags / bagitems / bagtiers / bagmod / bagguide since TWA 1.8.11)
       the five tab icons, one badge style (dark amber plate, yellow rim),
       the same layout as Home Medic's tab badges but in yellow;
   guide_*.png -- the pictures of the guide tab (512 x 288), simple drawn
@@ -108,6 +109,99 @@ def tab_guide():
     d.line(P(s, [(78, 82), (98, 52)]), fill=WOOD, width=int(5 * s))
     d.rounded_rectangle([82 * s, 44 * s, 104 * s, 56 * s], radius=2 * s, fill=YEL)
     done(img, "tab_guide")
+
+
+# ------------------------------------------------- bag tabs (TWA 1.8.11)
+# Owner 2026-12-09: "the upgrade / modify / craft tabs still use the same
+# picture" -- the bag chooser's craft add-ons (bagitems) and tier (bagtiers)
+# cards both used tab_bags and bagmod an arrow; the bag guide shared the
+# weapons' book. Each one gets its own badge now, same style as above.
+CANVAS = (168, 120, 70, 255)
+CANVAS_D = (112, 76, 40, 255)
+CANVAS_L = (206, 160, 104, 255)
+STRAP = (74, 50, 26, 255)
+
+
+def backpack(d, s, x=0, y=0, k=1.0):
+    """A backpack seen from the front, top-left at (x, y), 64 x 76 at k=1."""
+    def Q(px, py):
+        return (x + px * k) * s, (y + py * k) * s
+    d.rounded_rectangle([*Q(18, 0), *Q(46, 14)], radius=7 * k * s, outline=STRAP, width=int(5 * k * s))
+    d.rounded_rectangle([*Q(4, 10), *Q(60, 76)], radius=16 * k * s, fill=CANVAS, outline=CANVAS_D, width=int(3 * k * s))
+    d.rounded_rectangle([*Q(4, 10), *Q(60, 34)], radius=14 * k * s, fill=CANVAS_L, outline=CANVAS_D, width=int(3 * k * s))
+    d.rounded_rectangle([*Q(14, 44), *Q(50, 70)], radius=6 * k * s, fill=CANVAS_D)
+    d.line([Q(14, 52), Q(50, 52)], fill=STRAP, width=int(3 * k * s))
+    d.rectangle([*Q(29, 28), *Q(35, 40)], fill=YEL)
+
+
+def tab_bags():
+    """Bags (main tab): one backpack in the middle."""
+    img, d, s = canvas()
+    backpack(d, s, 32, 24)
+    done(img, "tab_bags")
+
+
+def tab_bagitems():
+    """Craft add-ons: a leather pouch piece and open scissors cutting it."""
+    img, d, s = canvas()
+    # the pouch piece (a patch with stitch marks)
+    d.rounded_rectangle([18 * s, 52 * s, 72 * s, 104 * s], radius=8 * s, fill=CANVAS_L, outline=CANVAS_D, width=int(3 * s))
+    for i in range(6):
+        d.line(P(s, [(24 + i * 8, 60), (28 + i * 8, 60)]), fill=CANVAS_D, width=int(3 * s))
+    d.rounded_rectangle([28 * s, 70 * s, 62 * s, 96 * s], radius=4 * s, fill=CANVAS, outline=CANVAS_D, width=int(2 * s))
+    # open scissors: two thin blades from the pivot, rings at the lower left
+    d.polygon(P(s, [(58, 66), (110, 26), (66, 74)]), fill=STEEL)
+    d.polygon(P(s, [(60, 64), (112, 60), (64, 76)]), fill=STEEL_D)
+    d.line(P(s, [(62, 70), (108, 30)]), fill=CREAM, width=int(2 * s))
+    d.ellipse([38 * s, 72 * s, 58 * s, 92 * s], outline=YEL, width=int(6 * s))
+    d.ellipse([52 * s, 82 * s, 72 * s, 102 * s], outline=YEL, width=int(6 * s))
+    d.line(P(s, [(54, 76), (62, 70)]), fill=YEL, width=int(6 * s))
+    d.line(P(s, [(64, 84), (63, 72)]), fill=YEL, width=int(6 * s))
+    d.ellipse([58 * s, 66 * s, 66 * s, 74 * s], fill=CREAM)
+    done(img, "tab_bagitems")
+
+
+def tab_bagtiers():
+    """Raise a bag tier: a backpack, a big up arrow and five tier pips."""
+    img, d, s = canvas()
+    backpack(d, s, 14, 30, 0.95)
+    d.polygon(P(s, [(94, 18), (116, 44), (104, 44), (104, 76), (84, 76), (84, 44), (72, 44)]),
+              fill=GREEN, outline=(40, 120, 40, 255))
+    for i in range(5):
+        cx, cy = 22 + i * 18, 110
+        d.ellipse([(cx - 5) * s, (cy - 5) * s, (cx + 5) * s, (cy + 5) * s],
+                  fill=YEL if i < 3 else (90, 70, 30, 255))
+    done(img, "tab_bagtiers")
+
+
+def tab_bagmod():
+    """Fit add-ons: a backpack with a pouch going onto its side and a wrench."""
+    img, d, s = canvas()
+    backpack(d, s, 12, 26)
+    # the add-on pouch, moving in (motion lines)
+    d.rounded_rectangle([82 * s, 48 * s, 110 * s, 80 * s], radius=6 * s, fill=CANVAS_L, outline=CANVAS_D, width=int(3 * s))
+    d.rectangle([88 * s, 56 * s, 104 * s, 60 * s], fill=CANVAS_D)
+    for y in (54, 64, 74):
+        d.line(P(s, [(112, y), (118, y)]), fill=CREAM, width=int(3 * s))
+    d.polygon(P(s, [(70, 58), (80, 64), (70, 70)]), fill=YEL)
+    # wrench below
+    d.line(P(s, [(70, 112), (108, 92)]), fill=STEEL, width=int(8 * s))
+    d.ellipse([100 * s, 82 * s, 118 * s, 100 * s], fill=STEEL)
+    d.polygon(P(s, [(108, 84), (118, 84), (112, 92)]), fill=PLATE)
+    done(img, "tab_bagmod")
+
+
+def tab_bagguide():
+    """Bag guide: the open book with a small backpack on the right page."""
+    img, d, s = canvas()
+    d.polygon(P(s, [(20, 34), (60, 28), (64, 34), (64, 102), (60, 96), (20, 100)]), fill=CREAM)
+    d.polygon(P(s, [(108, 34), (68, 28), (64, 34), (64, 102), (68, 96), (108, 100)]), fill=CREAM)
+    d.line(P(s, [(64, 32), (64, 102)]), fill=YEL_D, width=int(3 * s))
+    for y in (46, 58, 70, 82):
+        d.line(P(s, [(28, y), (54, y - 2)]), fill=(150, 130, 100, 255), width=int(3 * s))
+    backpack(d, s, 72, 42, 0.5)
+    done(img, "tab_bagguide")
+
 
 
 # --------------------------------------------------------------- guide pictures
@@ -403,7 +497,8 @@ def g_plus(d, s):
     d.rectangle([28 * s, 14 * s, 36 * s, 50 * s], fill=CREAM)
 
 
-for f in (tab_craft, tab_weapons, tab_materials, tab_modify, tab_guide, guide_open, guide_recipes, guide_flow,
+for f in (tab_craft, tab_weapons, tab_materials, tab_modify, tab_guide, tab_bags, tab_bagitems, tab_bagtiers,
+          tab_bagmod, tab_bagguide, guide_open, guide_recipes, guide_flow,
           guide_minigame, guide_quality, guide_pause, guide_practice, guide_modify, guide_settings):
     f()
 pin_icon(True)

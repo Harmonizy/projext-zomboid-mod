@@ -1011,6 +1011,16 @@
   proc.icon = "TWA_Step_" .. id and the tier recipes' stats.icon. A new bag
   step family: add it to FAMILIES there and rerun. Mock test: scratchpad
   test_bagicons1811.py (all 55 exist, all different).
+  Same version (owner: "the upgrade / modify / craft tabs still use the same
+  picture"): the bag chooser cards bagitems + bagtiers both used
+  tab_bags.png and bagguide the weapons' tab_guide.png. Now each has its own
+  badge (tools/gen_workbench_art.py tab_bags / tab_bagitems = scissors +
+  leather piece / tab_bagtiers = backpack + green arrow + tier pips /
+  tab_bagmod = backpack + pouch going on + wrench / tab_bagguide = book +
+  backpack); W.CHOOSER.gBags icons bagitems / bagtiers / bagmod / bagguide.
+  tab_bags / tab_bagmod were 64 px line icons with no generator -- now
+  drawn there too. Mock test: scratchpad test_bagtabs1811.py (every chooser
+  / main tab picture exists, all different).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
