@@ -61,6 +61,13 @@ end
 
 local function onWorldMenu(playerNum, context, worldobjects, test)
     if test then return end
+    -- GTP 1.12.3 (owner 2026-12-09: "take the other right-clicks out"): off
+    -- by default (sandbox RightClickCooking)
+    local sv = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    if not (sv and sv.RightClickCooking == true) then
+        K.logOnce("ctxoff", "Cooking right-click on stoves / fridges is off (sandbox RightClickCooking)")
+        return
+    end
     local player = getSpecificPlayer and getSpecificPlayer(playerNum)
     if not player or not context then return end
     local ok, kind = pcall(findAppliance, worldobjects)

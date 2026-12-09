@@ -313,6 +313,34 @@
   per container (carried bags, the room's boxes). Messages
   IGUI_HUB_Inv_SortDone / IGUI_HUB_Inv_Sort_<why>. Mock tests: scratchpad
   test_sort.py / test_inv.py.
+- Right-click switches (Hub 5.5 / GTP 1.12.3 / HTS 1.3.11 / LWS 1.5.4, owner
+  2026-12-09: "a sandbox setting for each; open a tab off, health check on,
+  nutrition off, pet on, take the other right-clicks out"): each switch is
+  defined in ONE mod's sandbox file (a second copy would be listed and saved
+  twice -- SandboxOptions.addCustomOption only appends):
+  HARMONIE_GardenToPlate.RightClickOpenTab (false; read by the hub in every
+  mod: Hub.openTabMenuOn -- a server without GTP has no switch, menu off),
+  HARMONIE_GardenToPlate.RightClickNutrition (false, Hotkeys) and
+  .RightClickCooking (false, CookContext stove / fridge shortcut),
+  HomeMedic.RightClickExamine (true, EHR_MPExamination; nil = on; Draw
+  Blood keeps its own entry), LifeWithStyle.RightClickPet (true,
+  PM.menuOn: OnClickedAnimalForContext + the ground menu). The owner kept
+  every FUNCTIONAL ground right-click (wash hands / heat-stroke bath, herb /
+  hive search, cauterize on a stove, draw blood, tend a placed fruit tree)
+  and every item right-click (medicine, bandage, saw, gems, gun parts...).
+  Each gate logs once when it hides its entry. Mock test: scratchpad
+  test_rightclick1123.py.
+- Character tab + window hotkeys off by default (Hub 5.6, owner 2026-12-09,
+  same PR): HARMONIE_GardenToPlate.CharacterTab (false) -- Hub.characterTabOn
+  gates the HARMONIE tab the hub adds to the character info window
+  (ISCharacterInfoWindow.createChildren wrapper returns after orig). Hotkeys
+  that OPEN a window are off unless their mod's switch is on:
+  GTP HotkeysOpenWindows (nutrition / guide keys; the admin key stays),
+  HomeMedic.HotkeysOpenWindows (monitor / journal keys, also the legacy
+  fallback in EHR_MedicalMonitorUI), TWA HotkeyOpenWindow (gen_sandbox.py,
+  CraftTrigger), HARMONIE_SVU3PartWear.HotkeyOpenWindow, LifeWithStyle
+  .HotkeyOpenWindow. Each logs once when it swallows a key. Mock test:
+  scratchpad test_rightclick1123.py.
 - Life With Style's right-click and window title are "แฟชั่นและไอเท็มกาชา" /
   "fashion and gacha items" (1.0.0, owner).
 
@@ -2490,6 +2518,59 @@
   click = LWSWindow.open(player, "dress"). Panels made before the hook
   (getPlayerInventory(i).equipmentUiPanel) get it too. Mock test: scratchpad
   test_lwstetrisbtn153.py.
+- LWS 1.5.4 horses (owner 2026-12-09: "put the mod's riding in our
+  right-click, in Thai; horse food like dogs and cats, but it decides
+  whether it can be ridden"; picked "faster while ridden"):
+  * LWS_HorseClient: HC.addRideOptions(sub, player, animal, tip) adds
+    "ขี่ม้า" / "ลงจากม้า" (IGUI_LWS_HorseRide / HorseDismount) to MY horse's
+    pet menu -> Horse Mod's Mounting.mountHorse / dismountHorse(player, horse,
+    MountingUtility.getNearestMountPosition) -- greyed with why (no room
+    IGUI_LWS_HorseNoSpot, starving, Horse Mod reasons mapped by HC.WHY to
+    IGUI_LWS_HorseWhy_*). HC.dropModOptions(context) removes Horse Mod's own
+    Mount / Dismount options (onSelect == Mounting.mountHorse / dismountHorse,
+    param1 a pet animal) -- called after our pet menu is built (animal
+    handler + the ground menu, which runs after the animal handlers); with
+    the pet right-click off they stay.
+  * Hunger: the canMountHorse wrapper also refuses MY starving horse
+    (C.pet.hungerOn and hunger <= 0 -> "IGUI_LWS_HorseHungry") on every
+    mount path (menus, radial, interact key); HC.tick (OnTick, every
+    HC.CHECK_MS 2 s) makes the rider get off a horse that starves under them
+    (IGUI_LWS_Msg_HorseStarvedOff, retried when there is no room). Server
+    P.hungerTick: a ridden horse (LWS.Horses.ridden) goes full -> empty in
+    LifeWithStyle.HorseRiddenHours (24 game h; 1.5.4's first try, a
+    HorseRiddenHunger multiplier, is gone); an idle grown horse uses
+    PetHungerHours like dogs / cats. Horses eat FRUIT only (FoodType Fruits /
+    Berry, LWS.isFruit; not rotten / poisoned): LWS.horseFoodValue = grown
+    HorseFruitFood 5 percent, foal FoalFruitFood 10 percent a fruit
+    (LWS.petFoodFor picks it for horse kinds; other pets keep
+    LWS.petFoodValue). Empty list -> IGUI_LWS_Msg_HorseNoFruit; the feed
+    tooltip says the percent (IGUI_LWS_HorseFoodInfo).
+  * Foals (owner, same day: "a foal can't be ridden, its food drops with
+    time; it grows after 10 game days out; tell me when it is ready; same
+    breed"): FoalHungerHours (24) by time; P.growTick (called in hungerTick
+    before the PetHunger switch) adds out time to d.outH; at FoalGrowDays x
+    24 (10 days) it says IGUI_LWS_Msg_FoalReady ONCE (d.growTold). The pet
+    menu then shows "โตเป็นม้า" (IGUI_LWS_FoalGrow) -> C.petGrow -> server
+    "PetGrow": still a foal, outH >= need, the entry's piece becomes
+    LWS.adultOf(foal) (catalog horse of the SAME pet.breed), despawn +
+    sync + sendState, IGUI_LWS_Msg_FoalGrew; before that a greyed
+    IGUI_LWS_FoalGrowing (%1 days of %2). stateFor sends kind, growH,
+    growNeed.
+  * Gear: Horse Mod's Gear menu hung under the vanilla animal submenu, which
+    our pet menu replaces -> pet horses had none. HC.addGearOptions calls
+    AttachmentsClient.populateHorseContextMenu(player, horse, OUR sub,
+    Attachments.getAvailableGear(player)) (not for foals). Nothing copied
+    from Horse Mod.
+  * Riding speed (Horse Mod RidingMovement, speed x GameTime:getTimeDelta()
+    real seconds, tiles): walk 1.6, trot 4, gallop 8.5 (x sandbox WalkSpeed /
+    GallopSpeed; gallop falls to 0.35 x below half stamina, RUN -2 stamina a
+    second) -> per real hour ~5,800 / 14,400 / 30,600 tiles (~12,600 gallop
+    + trot mixed); a car at 60 km/h ~ 60,000 (1 tile ~ 1 m).
+  * Horse Mod's own ContextMenu_Horse_* keys got Thai in
+    HARMONIE_TooManyModThaiTranslate (1.0.1) -- its radial menu too.
+  Mock test: scratchpad test_horse154.py (server hunger x10 / x2 / cat x1,
+  client refuse / allow / not yours, Ride / Get off calls, greyed reasons,
+  option removal, auto get-off every 2 s, pet right-click switch).
   Death (owner 2026-12-08: "fashion after death stays in the bag and is not
   on the body"): the first wear after a respawn could miss and nothing tried
   again (the server sweep only sends Dress when it makes / deletes an item).

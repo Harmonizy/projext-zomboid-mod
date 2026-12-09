@@ -223,6 +223,48 @@ LWS.PET_VOICE = {
 -- not an out pet, the menus / protection treat them as pets.
 LWS.HORSE_TYPES = { stallion = true, mare = true, filly = true }
 function LWS.isHorseKind(kind) return kind == "horse" or kind == "foal" end
+
+-- 1.5.4 (owner 2026-12-09: "a grown horse +5 percent per fruit, a foal +10"):
+-- a horse pet eats FRUIT only (vanilla FoodType Fruits / Berry), each one the
+-- same amount (sandbox HorseFruitFood / FoalFruitFood, in percent)
+LWS.FRUIT_TYPES = { Fruits = true, Berry = true }
+function LWS.isFruit(item)
+    local ok, ft = pcall(function() return item:getFoodType() end)
+    return ok and ft ~= nil and LWS.FRUIT_TYPES[tostring(ft)] == true
+end
+local function lwsSv(name, def)
+    local sv = SandboxVars and SandboxVars.LifeWithStyle
+    local v = sv and tonumber(sv[name])
+    if v == nil then return def end
+    return v
+end
+LWS.sv = lwsSv
+function LWS.horseFoodValue(item, kind)
+    if not item then return 0 end
+    local okF, isFood = pcall(function() return instanceof(item, "Food") end)
+    if not okF or not isFood then return 0 end
+    local okR, rotten = pcall(function() return item:isRotten() end)
+    if okR and rotten then return 0 end
+    local okP, poison = pcall(function() return item:getPoisonPower() end)
+    if okP and tonumber(poison) and poison > 0 then return 0 end
+    if not LWS.isFruit(item) then return 0 end
+    local pct = kind == "foal" and lwsSv("FoalFruitFood", 10) or lwsSv("HorseFruitFood", 5)
+    return math.max(0, math.min(1, pct / 100))
+end
+-- what this pet (kind) gets from this item: horses fruit only, dogs / cats as before
+function LWS.petFoodFor(item, kind)
+    if LWS.isHorseKind(kind) then return LWS.horseFoodValue(item, kind) end
+    return LWS.petFoodValue(item)
+end
+-- the grown horse of a foal piece's breed (catalog), or nil
+function LWS.adultOf(foalPiece)
+    local f = LWS.PIECE and LWS.PIECE[tostring(foalPiece)]
+    if not f or not f.pet or f.pet.kind ~= "foal" then return nil end
+    for _, c in ipairs(LWS.CATALOG or {}) do
+        if c.pet and c.pet.kind == "horse" and c.pet.breed == f.pet.breed then return c end
+    end
+    return nil
+end
 -- 1.3.1: can this piece be used in this game? (a horse needs Horse Mod's animal types)
 function LWS.pieceAvailable(pieceId)
     local c = LWS.PIECE and LWS.PIECE[tostring(pieceId)]

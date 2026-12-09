@@ -201,3 +201,11 @@ option HARMONIE_SVU3PartWear.MinigameQuickCraft
     page = HARMONIE_SVU3PartWear,
     translation = HARMONIE_MinigameQuickCraft,
 }
+
+option HARMONIE_SVU3PartWear.HotkeyOpenWindow
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_SVU_HotkeyOpenWindow,
+}

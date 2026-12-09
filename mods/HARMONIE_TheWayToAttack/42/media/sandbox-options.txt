@@ -1301,3 +1301,11 @@ option HARMONIE_TheWayToAttack.RegradePrototypeBradium
     page = HARMONIE_TWA_Regrade,
     translation = HARMONIE_TWA_RegradePrototypeBradium,
 }
+
+option HARMONIE_TheWayToAttack.HotkeyOpenWindow
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_TheWayToAttack,
+    translation = HARMONIE_TWA_HotkeyOpenWindow,
+}

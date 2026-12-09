@@ -258,6 +258,13 @@ function PM.build(context, player, animal)
         if not animal then po.notAvailable = true; po.toolTip = tip(T("IGUI_LWS_PetTooFar")) end
     end
     if not mine then return end
+    -- 1.5.4: a horse: Ride / Get off (Horse Mod's riding, our words)
+    if animal and LWS.isHorseAnimal(animal) and LWS.HorseClient and LWS.HorseClient.addRideOptions then
+        local ok, err = pcall(LWS.HorseClient.addRideOptions, sub, player, animal, tip)
+        if not ok then LWS.logOnce("petmenu:ride", "PetMenu", "ride options FAILED: %s", tostring(err)) end
+        -- Horse Mod's gear (saddle, reins, bags) as a sub-menu here
+        if pet.kind ~= "foal" and LWS.HorseClient.addGearOptions then pcall(LWS.HorseClient.addGearOptions, sub, player, animal) end
+    end
     -- feed
     if pet.feeding ~= false then
         local fo = sub:addOption(T("IGUI_LWS_PetFeed"), player, nil)
@@ -265,16 +272,37 @@ function PM.build(context, player, animal)
         sub:addSubMenu(fo, fsub)
         local info = fsub:addOption(T("IGUI_LWS_PetFoodWhat"), nil, nil)
         info.notAvailable = true
-        info.toolTip = tip(T("IGUI_LWS_PetFoodInfo"))
-        local foods = C.petFoods()
+        local horseKind = LWS.isHorseKind and LWS.isHorseKind(pet.kind)
+        -- 1.5.4: a horse eats fruit only, the same amount each (sandbox)
+        if horseKind then
+            local pct = pet.kind == "foal" and (LWS.sv and LWS.sv("FoalFruitFood", 10) or 10) or (LWS.sv and LWS.sv("HorseFruitFood", 5) or 5)
+            info.toolTip = tip(T("IGUI_LWS_HorseFoodInfo", tostring(math.floor(pct + 0.5))))
+        else
+            info.toolTip = tip(T("IGUI_LWS_PetFoodInfo"))
+        end
+        local foods = C.petFoods(pet.kind)
         if #foods == 0 then
-            local o = fsub:addOption(T("IGUI_LWS_Msg_PetNoFood"), nil, nil)
+            local o = fsub:addOption(T(horseKind and "IGUI_LWS_Msg_HorseNoFruit" or "IGUI_LWS_Msg_PetNoFood"), nil, nil)
             o.notAvailable = true
         end
         for i = 1, math.min(10, #foods) do
             local f = foods[i]
             fsub:addOption(f.name .. " (" .. f.n .. ")  +" .. math.floor(f.value * 100 + 0.5) .. "%", player,
                 function(p) PM.comeThen(p, "feed " .. tostring(f.type), function() C.petFeed(f.type) end) end)
+        end
+    end
+    -- 1.5.4: a foal grows up after its days out -- progress, then "Grow up"
+    if pet.kind == "foal" and tonumber(pet.growNeed) then
+        local have, need = tonumber(pet.growH) or 0, tonumber(pet.growNeed)
+        if have >= need then
+            sub:addOption(T("IGUI_LWS_FoalGrow"), player, function()
+                log("menu: grow the foal up")
+                C.petGrow()
+            end)
+        else
+            local o = sub:addOption(T("IGUI_LWS_FoalGrowing", string.format("%.1f", have / 24), string.format("%.0f", need / 24)), nil, nil)
+            o.notAvailable = true
+            o.toolTip = tip(T("IGUI_LWS_FoalGrowTip", string.format("%.0f", need / 24)))
         end
     end
     -- orders
@@ -301,14 +329,30 @@ function PM.build(context, player, animal)
     end)
 end
 
+-- 1.5.4 (owner 2026-12-09): the pet right-click has a sandbox switch, ON by
+-- default (LifeWithStyle.RightClickPet); off = no pet menu (the window's Pet
+-- box still has every button) and Horse Mod's own mount options stay
+function PM.menuOn()
+    local sv = SandboxVars and SandboxVars.LifeWithStyle
+    local v = sv and sv.RightClickPet
+    if v == nil then return true end
+    return v == true
+end
+-- our pet menu is there: Horse Mod's English Mount / Dismount on our horses go
+function PM.tidy(context)
+    if LWS.HorseClient and LWS.HorseClient.dropModOptions then pcall(LWS.HorseClient.dropModOptions, context) end
+end
+
 -- right-click on animals: ours get our menu
 local function onClickedAnimals(playerNum, context, animals)
     local player = getSpecificPlayer(playerNum)
     if not player or type(animals) ~= "table" then return end
+    if not PM.menuOn() then LWS.logOnce("petmenu:off", "PetMenu", "pet right-click is off (sandbox RightClickPet)"); return end
     for _, a in ipairs(animals) do
         if LWS.isPetAnimal(a) then
             local ok, err = pcall(PM.build, context, player, a)
             if not ok then LWS.logOnce("petmenuerr", "PetMenu", "pet menu FAILED: %s", tostring(err)) end
+            PM.tidy(context)
             return
         end
     end
