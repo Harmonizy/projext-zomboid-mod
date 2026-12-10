@@ -2896,6 +2896,24 @@
     before guessing again. NOT proven in game that a lost rule was the cause
     (the owner's console of 12-03 showed the rules made at load). The _over
     twin (window "show my real clothes") still hides nothing on purpose.
+    SECOND PASS, same day (owner: "hiding clothes works -- only the bags do
+    not"): the hide rules evidently never reach a worn BAG (attached model).
+    LWS.swapBagLooks(chr) (every game but a dedicated server; OnClothingUpdated,
+    OnGameStart, every 2 s for the characters it sees; no packet): a worn
+    InventoryContainer whose location a worn fashion piece's slot hides
+    (LWS.bagSlotOf: the slots' base hides, LWS.BAG_HIDDEN, else bagSlotFor --
+    holster / sheath / strap never) gets ItemVisual:setItemType(LWS.BAG_PROXY
+    = "HARMONIE_LWSG.GuardianProtectionProxy", clothing item LWSG_GuardianProxy
+    has no model); the fashion piece off / the bag taken off (my inventory, not
+    worn) -> setItemType(item:getFullType()) back; resetModelNextFrame on a
+    change; logged once per bag type + slot. Only the LOOK changes (same item,
+    contents, capacity). RISK: if a client's clothing sync ever carries the
+    proxy look to the server it can be saved there -- LWS puts it back at the
+    next check; with LWS REMOVED such a bag would stay invisible. UNVERIFIED in
+    game. Vanilla petting (owner asked, same day): IsoPlayer.petAnimal (javap)
+    -- once per game hour (lastAnimalPet, calendar 3,600,000 ms), SP / server
+    only: stress -0.15..0.35, unhappiness / pain / boredom -15..35 each, then
+    SyncPlayerStats; the animal side is in classes we do not have.
   * "The horse will not let me ride when a zombie is near": Horse Mod's
     canMountHorse has NO zombie rule; the horse RAN -- our pet fear (P.fearTick,
     FLEE_DIST 12) and the game's own flee (Horse Mod sets fleeZombies = true

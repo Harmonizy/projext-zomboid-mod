@@ -380,6 +380,131 @@ function LWS.checkHides(chr)
     return lost
 end
 
+--[[
+    LWS 1.5.6, second pass (owner 2026-12-10: "hiding clothes works -- only the
+    bags do not"): the hide rules reach clothes but a worn BAG is still drawn
+    (bags are attached models; the rules evidently do not reach them). So on
+    every game (never a dedicated server) the real bag's LOOK is swapped while a
+    fashion piece is worn in the slot that would hide it: its ItemVisual type
+    becomes LWS.BAG_PROXY (the Guardian layer's script item -- its clothing item
+    has no model, nothing is drawn), and back to the bag's own type as soon as
+    the fashion piece comes off or the bag is taken off. Only the look changes:
+    the bag, its contents, capacity and weight are the same item. A bag that
+    still carries the invisible look with no fashion piece over it (a save, an
+    old sync) is put back. Each game does it for the characters it sees; no
+    packet is sent. Logged once per bag type and slot.
+]]--
+LWS.BAG_PROXY = "HARMONIE_LWSG.GuardianProtectionProxy"
+
+-- the fashion slot that hides a body location (bag), or nil
+function LWS.bagSlotOf(name)
+    name = tostring(name or "")
+    ALREADY = ALREADY or slotHides()
+    if ALREADY[name] then return ALREADY[name] end
+    local s = LWS.BAG_HIDDEN[name]
+    if s and s ~= "-" then return s end
+    return bagSlotFor(name)
+end
+
+local function visualType(v)
+    if not v or not v.getItemType then return nil end
+    local ok, t = pcall(v.getItemType, v)
+    return ok and t ~= nil and tostring(t) or nil
+end
+
+local function setLook(item, v, t)
+    if not v.setItemType then
+        LWS.logOnce("baglook:noset", "BodyLocations", "ItemVisual has no setItemType -- worn bags can not be hidden")
+        return false
+    end
+    return pcall(v.setItemType, v, t)
+end
+
+-- one character: hide / show its worn bags' look. -> number changed
+function LWS.swapBagLooks(chr)
+    if isServer and isServer() then return 0 end
+    local worn = chr and call(chr, "getWornItems")
+    if not worn then return 0 end
+    local over, bags, isWorn = {}, {}, {}
+    for i = 0, worn:size() - 1 do
+        local w = worn:get(i)
+        local name = w and tostring(call(w, "getLocation") or "")
+        local it = w and call(w, "getItem")
+        if it then isWorn[it] = true end
+        if name and name:sub(1, 4) == "lws:" then
+            over[name:sub(5)] = true
+        elseif it and instanceof and instanceof(it, "InventoryContainer") then
+            bags[#bags + 1] = { it = it, loc = name }
+        end
+    end
+    local n = 0
+    for _, b in ipairs(bags) do
+        local slot = LWS.bagSlotOf(b.loc)
+        local v = call(b.it, "getVisual")
+        local cur = visualType(v)
+        local own = tostring(call(b.it, "getFullType") or "")
+        if v and cur then
+            if slot and over[slot] then
+                if cur ~= LWS.BAG_PROXY and setLook(b.it, v, LWS.BAG_PROXY) then
+                    n = n + 1
+                    LWS.logOnce("baglook:" .. own .. ">" .. slot, "BodyLocations", "real bag %s (%s) is not drawn under the fashion %s piece (its look swapped)", own, b.loc, slot)
+                end
+            elseif cur == LWS.BAG_PROXY and own ~= "" and setLook(b.it, v, own) then
+                n = n + 1
+                LWS.logOnce("bagshow:" .. own, "BodyLocations", "real bag %s (%s) is drawn again (no fashion piece over it)", own, b.loc)
+            end
+        end
+    end
+    -- bags taken off while hidden: their own look back (my own inventory only)
+    if chr == (getPlayer and getPlayer()) then
+        local inv = call(chr, "getInventory")
+        local items = inv and call(inv, "getItems")
+        for i = 0, (items and items:size() or 0) - 1 do
+            local it = items:get(i)
+            if it and instanceof and instanceof(it, "InventoryContainer") then
+                local v = call(it, "getVisual")
+                local own = tostring(call(it, "getFullType") or "")
+                if visualType(v) == LWS.BAG_PROXY and own ~= "" and not isWorn[it] and setLook(it, v, own) then
+                    n = n + 1
+                    LWS.logOnce("bagback:" .. own, "BodyLocations", "real bag %s taken off -- its own look is back", own)
+                end
+            end
+        end
+    end
+    if n > 0 and chr.resetModelNextFrame then pcall(chr.resetModelNextFrame, chr) end
+    return n
+end
+
+local function swapAll()
+    local list = getOnlinePlayers and getOnlinePlayers()
+    if list and list:size() > 0 then
+        for i = 0, list:size() - 1 do pcall(LWS.swapBagLooks, list:get(i)) end
+    else
+        for i = 0, 3 do
+            local p = getSpecificPlayer and getSpecificPlayer(i)
+            if p then pcall(LWS.swapBagLooks, p) end
+        end
+    end
+end
+LWS.swapAllBagLooks = swapAll
+
+if Events then
+    if Events.OnClothingUpdated then
+        Events.OnClothingUpdated.Add(function(chr) pcall(LWS.swapBagLooks, chr) end)
+    end
+    if Events.OnGameStart then Events.OnGameStart.Add(function() pcall(swapAll) end) end
+    if Events.OnTick then
+        local lastSwap = 0
+        Events.OnTick.Add(function()
+            if isServer and isServer() then return end
+            local now = getTimestampMs and getTimestampMs() or 0
+            if now - lastSwap < 2000 then return end
+            lastSwap = now
+            pcall(swapAll)
+        end)
+    end
+end
+
 if Events then
     for _, ev in ipairs({ "OnGameBoot", "OnGameStart", "OnServerStarted", "OnInitWorld" }) do
         local name = ev
