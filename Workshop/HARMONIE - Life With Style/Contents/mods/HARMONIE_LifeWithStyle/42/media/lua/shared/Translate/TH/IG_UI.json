@@ -341,6 +341,7 @@
     "IGUI_LWS_PetPutAway": "เก็บ",
     "IGUI_LWS_HorseRide": "ขี่ม้า",
     "IGUI_LWS_HorseDismount": "ลงจากม้า",
+    "IGUI_LWS_HorseNoSaddle": "ยังไม่ได้ใส่อาน ใส่อานให้ม้าก่อน (เมนูของม้า: อุปกรณ์ม้า)",
     "IGUI_LWS_HorseHungry": "ม้าหิวเกินกว่าจะให้ขี่ ให้อาหารก่อน",
     "IGUI_LWS_HorseNoSpot": "ไม่มีที่ว่างข้างม้าให้ขึ้นหรือลง",
     "IGUI_LWS_HorseWhy_Ridden": "มีคนขี่อยู่",

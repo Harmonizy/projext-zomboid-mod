@@ -341,6 +341,7 @@
     "IGUI_LWS_PetPutAway": "Put away",
     "IGUI_LWS_HorseRide": "Ride",
     "IGUI_LWS_HorseDismount": "Get off",
+    "IGUI_LWS_HorseNoSaddle": "No saddle -- put a saddle on it first (its menu: Horse Gear).",
     "IGUI_LWS_HorseHungry": "Too hungry to carry you -- feed it first.",
     "IGUI_LWS_HorseNoSpot": "No room beside the horse to get on or off.",
     "IGUI_LWS_HorseWhy_Ridden": "Someone is riding it.",

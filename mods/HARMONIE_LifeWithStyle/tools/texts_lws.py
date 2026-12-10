@@ -221,6 +221,7 @@ T = {
  # 1.5.4 (owner 2026-12-09): riding from the pet menu, horse hunger
  "IGUI_LWS_HorseRide": ("Ride", "ขี่ม้า"),
  "IGUI_LWS_HorseDismount": ("Get off", "ลงจากม้า"),
+ "IGUI_LWS_HorseNoSaddle": ("No saddle -- put a saddle on it first (its menu: Horse Gear).", "ยังไม่ได้ใส่อาน ใส่อานให้ม้าก่อน (เมนูของม้า: อุปกรณ์ม้า)"),
  "IGUI_LWS_HorseHungry": ("Too hungry to carry you -- feed it first.", "ม้าหิวเกินกว่าจะให้ขี่ ให้อาหารก่อน"),
  "IGUI_LWS_HorseNoSpot": ("No room beside the horse to get on or off.", "ไม่มีที่ว่างข้างม้าให้ขึ้นหรือลง"),
  "IGUI_LWS_HorseWhy_Ridden": ("Someone is riding it.", "มีคนขี่อยู่"),
@@ -357,6 +358,10 @@ SANDBOX = {
  "Sandbox_LifeWithStyle_PetFearRange_tooltip": ("A zombie this close to the pet scares it.", "ซอมบี้ที่อยู่ใกล้สัตว์เลี้ยงภายในระยะนี้จะทำให้มันกลัว"),
  "Sandbox_LifeWithStyle_RightClickPet": ("Right-click: pet menu", "คลิกขวา: เมนูสัตว์เลี้ยง"),
  "Sandbox_LifeWithStyle_RightClickPet_tooltip": ("Shows the pet menu (pet, feed, orders, ride a horse) when you right-click your pet or anywhere. Off: use the Pet box in the wardrobe window.", "แสดงเมนูสัตว์เลี้ยง (ลูบ ให้อาหาร คำสั่ง ขี่ม้า) เมื่อคลิกขวาที่สัตว์เลี้ยงหรือที่ไหนก็ได้ ปิด: ใช้ช่องสัตว์เลี้ยงในหน้าต่างตู้เสื้อผ้า"),
+ "Sandbox_LifeWithStyle_HorseNeedSaddle": ("Horse: needs a saddle to be ridden", "ม้า: ต้องใส่อานก่อนถึงจะขี่ได้"),
+ "Sandbox_LifeWithStyle_HorseNeedSaddle_tooltip": ("On: a horse pet can be ridden only with a saddle on (Horse Mod's gear menu). Off: bareback riding is allowed, as in Horse Mod.", "เปิด: ม้าสัตว์เลี้ยงจะขี่ได้ก็ต่อเมื่อใส่อานแล้ว (เมนูอุปกรณ์ของ Horse Mod) ปิด: ขี่ไม่ใส่อานได้ เหมือนใน Horse Mod"),
+ "Sandbox_LifeWithStyle_HorseCalmNearOwner": ("Horse: stays calm near its owner (tiles)", "ม้า: ไม่ตื่นซอมบี้เมื่อเจ้าของอยู่ใกล้ (ช่อง)"),
+ "Sandbox_LifeWithStyle_HorseCalmNearOwner_tooltip": ("A grown horse pet does not run from zombies while its owner is within this many tiles, so it can be ridden away. 0 = it is scared like the other pets. Foals are always scared.", "ม้าโตที่เป็นสัตว์เลี้ยงจะไม่วิ่งหนีซอมบี้ ตอนเจ้าของอยู่ห่างไม่เกินจำนวนช่องนี้ เพื่อให้ขึ้นขี่หนีได้ 0 = กลัวเหมือนสัตว์เลี้ยงตัวอื่น ลูกม้ากลัวเสมอ"),
  "Sandbox_LifeWithStyle_HorseRiddenPer10Min": ("Horse: food used per 10 minutes of riding (percent)", "ม้า: อาหารที่ลดตอนขี่ ทุก 10 นาที (เปอร์เซ็นต์)"),
  "Sandbox_LifeWithStyle_HorseRiddenPer10Min_tooltip": ("Percent of a full belly a grown horse uses every 10 in-game minutes while ridden (default 1: full to empty in about 17 in-game hours). Without a rider it gets hungry like a dog or cat. A starving horse can not be ridden.", "เปอร์เซ็นต์ของความอิ่มที่ม้าโตใช้ไปทุก 10 นาทีในเกมตอนมีคนขี่ (ค่าเริ่มต้น 1: จากอิ่มจนหมดราว 17 ชั่วโมงในเกม) ตอนไม่มีคนขี่จะหิวเหมือนหมาแมว ม้าที่หิวจัดขี่ไม่ได้"),
  "Sandbox_LifeWithStyle_FoalHungerHours": ("Foal: hours from full to empty", "ลูกม้า: จากอิ่มจนหมดกี่ชั่วโมง"),

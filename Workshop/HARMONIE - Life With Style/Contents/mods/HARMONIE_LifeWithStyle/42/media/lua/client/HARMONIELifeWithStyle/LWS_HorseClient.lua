@@ -41,6 +41,13 @@ function HC.install()
             LWS.logOnce("hc:hungry", "Horses", "my horse is starving -- mounting refused until it is fed (logged once)")
             return false, "IGUI_LWS_HorseHungry"
         end
+        -- 1.5.6 (owner 2026-12-10: "a horse needs a saddle first"): Horse Mod
+        -- lets you ride bareback; our horse pets need a saddle on
+        -- (sandbox LifeWithStyle.HorseNeedSaddle, on by default)
+        if horse and LWS.isHorseAnimal(horse) and HC.needSaddle() and not HC.hasSaddle(horse) then
+            LWS.logOnce("hc:nosaddle", "Horses", "my horse has no saddle -- mounting refused until one is put on (logged once)")
+            return false, "IGUI_LWS_HorseNoSaddle"
+        end
         return orig(player, horse, ...)
     end
     log("horse pets: only their owner may ride them, never while starving (Horse Mod's mount check wrapped)")
@@ -58,6 +65,27 @@ local function hm(name)
     return nil
 end
 HC.module = hm
+
+-- the sandbox wants a saddle before riding (nil = on)
+function HC.needSaddle()
+    local sv = SandboxVars and SandboxVars.LifeWithStyle
+    return not (sv and sv.HorseNeedSaddle == false)
+end
+
+-- a saddle is on this horse (Horse Mod's own lookup). Unknown -> true (never block on a missing API)
+function HC.hasSaddle(horse)
+    local A = hm("HorseMod/attachments/Attachments")
+    if not A or type(A.getSaddle) ~= "function" then
+        LWS.logOnce("hc:nosaddleapi", "Horses", "Horse Mod's Attachments.getSaddle could not be read -- riding without a saddle is allowed")
+        return true
+    end
+    local ok, s = pcall(A.getSaddle, horse)
+    if not ok then
+        LWS.logOnce("hc:saddleerr", "Horses", "saddle check FAILED (%s) -- riding allowed", tostring(s))
+        return true
+    end
+    return s ~= nil
+end
 
 -- my horse pet is starving (and hunger is on in the sandbox)
 function HC.starving()

@@ -2880,6 +2880,51 @@
   left to the sweep; never while dead. C.onDeath (OnPlayerDeath, local
   player): pending dress cleared, fashion items taken off the body (the
   server deletes them). Mock test: scratchpad test_lwsheal153.py.
+  LWS 1.5.6 (owner 2026-12-10, four points):
+  * "The worn bag is not hidden even in fashion": every hide rule was made
+    ONCE at load (slot hides, bag locations; add-on rules 3 times) -- a mod
+    loading later that rebuilds the Human group loses them for the whole
+    game. LWS_BodyLocations: LWS.setupBodyLocations = setup;
+    LWS.remakeHides(why) re-runs setup + applyExtraHides + every LWS.BAG_HIDDEN
+    rule at OnGameBoot / OnGameStart / OnServerStarted / OnInitWorld; on a
+    player's game LWS.checkHides (every 15 s) asks the group's isHideModel
+    (lws:back, base:back) -- false = "hide rules were LOST", all made again +
+    resetModelNextFrame; no isHideModel / it errors -> LWS.HIDE_CHECK.broken,
+    logged once, check off. A real bag (InventoryContainer) worn under a
+    fashion back / waist piece is logged once per location with "hidden by
+    rule: yes / NO / the game can not say" -- read that line in the console
+    before guessing again. NOT proven in game that a lost rule was the cause
+    (the owner's console of 12-03 showed the rules made at load). The _over
+    twin (window "show my real clothes") still hides nothing on purpose.
+  * "The horse will not let me ride when a zombie is near": Horse Mod's
+    canMountHorse has NO zombie rule; the horse RAN -- our pet fear (P.fearTick,
+    FLEE_DIST 12) and the game's own flee (Horse Mod sets fleeZombies = true
+    in its animal definitions) -- so Horse Mod said IsRunning and its
+    PathfindToMountPoint waits while the animal moves. Now P.horseCalm: a
+    grown horse pet is not scared while its owner is within sandbox
+    LifeWithStyle.HorseCalmNearOwner tiles (10, 0..30, 0 = scared like
+    other pets); a running one stops (P.stop, logged "waits to be ridden").
+    Foals / dogs / cats unchanged. LWS_Horses H.noFlee sets fleeZombies =
+    false on stallion / mare / filly at load, boot and world (all horses
+    are pets; the pets' own fear decides). UNVERIFIED when the game reads
+    the definitions (boot is before the world starts).
+  * "A horse needs a saddle first": Horse Mod allows bareback. The client
+    canMountHorse wrapper refuses MY horse with no saddle (Horse Mod
+    Attachments.getSaddle; missing API / error -> allowed, logged) with
+    IGUI_LWS_HorseNoSaddle (names Horse Mod's "Horse Gear" menu); sandbox
+    LifeWithStyle.HorseNeedSaddle (true). Every mount path goes through it.
+  * "What horse items are there": answered in chat from Horse Mod's scripts
+    (read from the public repo PZ-HorseTeam/HorseMod in the scratchpad, NOT
+    copied): 23 saddles (HorseSaddle_*: Crude, Western, colours, leather of
+    each horse coat), 22 saddlebags (HorseSaddlebags_*, a container), 4 reins
+    (HorseReins_Crude / Brown / Black / White), magazine Magazine_SaddleUp
+    (teaches the HorseSaddle / HorseSaddlebags / HorseReins recipes,
+    NeedToBeLearn), horse leathers / foal leathers, Horse_Steak / Horse_Loin,
+    Horse_Hoof -> horse glue (pot) -> wood glue, CricketHorse plushie;
+    loot in HorseItemsDistributions (farm, barn, pet supply, camping, wild
+    west store ...).
+  Mock test: scratchpad test_lws156.py (test_lwsbag122's mock Events keeps
+  one handler per event, so two of its checks now fail -- not a bug).
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle

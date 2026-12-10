@@ -55,6 +55,7 @@ local DEFAULTS = {
     PetZombieFear = true, PetFearRange = 7,
     RightClickPet = true, HorseRiddenPer10Min = 1.0, FoalHungerHours = 24,
     HorseFruitFood = 5, FoalFruitFood = 10, FoalGrowDays = 10,
+    HorseNeedSaddle = true, HorseCalmNearOwner = 10,
 }
 function P.sv(name)
     local sv = SandboxVars and SandboxVars.LifeWithStyle
@@ -599,11 +600,32 @@ function P.flee(rec, A, owner)
     return false
 end
 
+-- 1.5.6 (owner 2026-12-10: "the horse will not let me ride it when a zombie
+-- is near"): a grown horse pet ran off like a dog (it is a pet), so its owner
+-- could never get on it to ride away. Now it stands its ground while its owner
+-- is within LifeWithStyle.HorseCalmNearOwner tiles (10; 0 = scared like the
+-- other pets); a horse that was running stops where it is. Foals are still scared.
+function P.horseCalm(rec, dd)
+    if not rec.horse or rec.kind == "foal" then return false end
+    local r = tonumber(P.sv("HorseCalmNearOwner")) or 10
+    return r > 0 and dd <= r
+end
+
 -- true = scared this tick (the normal follow / stay logic waits)
 function P.fearTick(key, rec, owner, d, dd, far)
     local t = now()
     if not P.sv("PetZombieFear") or (rec.braveUntil and t < rec.braveUntil) then
         if rec.afraid then rec.afraid = nil; P.unblock(rec) end
+        return false
+    end
+    if P.horseCalm(rec, dd) then
+        if rec.afraid then
+            rec.afraid = nil
+            rec.run = false
+            P.stop(rec)
+            P.animTick(rec, true)
+            log("%s: %s stops running from the zombies -- its owner is near (%.1f tiles), it waits to be ridden", LWS.name(owner), rec.piece, dd)
+        end
         return false
     end
     local animal = rec.animal
