@@ -347,6 +347,11 @@
   CraftTrigger), HARMONIE_SVU3PartWear.HotkeyOpenWindow, LifeWithStyle
   .HotkeyOpenWindow. Each logs once when it swallows a key. Mock test:
   scratchpad test_rightclick1123.py.
+- Hub 5.7 (2026-12-10, MIL 2.0): the "mfs" card has no gun check any more
+  (IGUI_HUB_NeedGun gone, heldGun removed), texts MFS_Desc / MFS_Want /
+  DebugMIL say Fitness, Hub.NAMESPACES keeps only
+  HARMONIE_ModernFirearmsSystemFix ("Mercenary Is Life: Fitness"). GTP
+  1.12.4, TWA 1.8.12, HTS 1.3.13, SVU 2.1.4, LWS 1.5.6, MIL 2.0.0.
 - Life With Style's right-click and window title are "แฟชั่นและไอเท็มกาชา" /
   "fashion and gacha items" (1.0.0, owner).
 
@@ -1493,6 +1498,122 @@
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
+
+## Mercenary Is Life 2.0 = Fitness (no guns since 2026-12-10)
+- Owner 2026-12-10: "take everything about guns out of MIL -- a Fitness tab
+  for exercising instead" (chose: delete every gun item, Start buttons, keep
+  the name and the id HARMONIE_ModernFirearmsSystemFix), then the same night
+  the "HARMONIE Fitness 2.0" design (muscle targeting, posture control, XP
+  rotation) with "decide yourself, tell me what you decided". MIL 2.0.0.
+- EVERY gun file is gone (scripts, models_X 2 GB, textures, sounds,
+  animations, the whole MFS Lua, the gun sandbox pages, tools/ours,
+  import_mfs.py). Gun items in old saves disappear. The MIL notes ABOVE in
+  this file (Known traps, Hub, MIL x.y) are history -- they describe code
+  that no longer exists. CREDITS.txt / mod.info / workshop.txt rewritten;
+  no `incompatible=` line any more.
+- Kept: the hub copies, the red window frame (header buttons, tabs, cards,
+  pin, text size, settings) and the global HMLWorkbench with open(p, nil,
+  true) / TABS / instance:setTab -- the hub card "mfs", Hub.TABS /
+  OPEN_TAB and the action bar call it unchanged.
+- Files (42/media/lua):
+  * shared/HARMONIE_MIL_FitData.lua (HMLFit): sandbox F.sv / on / num
+    (namespace HARMONIE_ModernFirearmsSystemFix, F.DEFAULTS = the sandbox
+    defaults -- keep both in step); 40 muscles F.MUSCLES (id M01..M40, name
+    slug, group, class L 150 / M 100 / S 75 / T 60 XP per cycle, cap
+    override M01 / M03 120; cooldown from Large/Medium/Small/
+    StabilizerCooldownHours x MuscleCooldownMultiplier); 13 groups (shared
+    fatigue); 5 areas; 12 BONUS groups (max 10..5 percent, weighted average
+    level, never a sum); 12 posture controls in 9 FAMILY sets (ideal range +
+    RELATIVE shift of muscles the exercise already uses -- a posture never
+    adds an unrelated muscle); 48 EXERCISES (kind reps / hold / selfres,
+    vanilla anim, base XP, strength / fitness share, endurance cost,
+    activation table summing to 1, primary group). Rules: activation /
+    postureQuality / targetAccuracy, state {m = {p, c, f, cd, lt}, g, hr}
+    in ABSOLUTE game hours, decay (fatigue -15 / group -10 per game h; a
+    cycle resets when the cooldown is over -- or, not full, its rest time
+    passed since lt -- AND fatigue <= 30), status READY / TRAINING / NEAR
+    (<= 25 percent left) / SATURATED (first 15 min of a cooldown) /
+    RECOVERING, applyRep (RepXP = base x PQ x MQ x RQ x fatigue efficiency
+    x MuscleXPMultiplier; per muscle min(want, room); cooling = want x
+    MuscleXPOnCooldown percent; the rest is LOST unless MuscleXPOverflow;
+    fatigue grows either way; Strength / Fitness XP = awarded total x
+    sf / ff x Strength/FitnessXPConversion 0.4), preview (on a copy),
+    enduranceCost (0.0045 x cost x (1 + 0.3 brace) x EnduranceDrainMultiplier,
+    minus the primary group's bonus), recommend (XP of a good rep now per
+    endurance), bestFor, pack / unpack (rounded; unknown ids dropped).
+    LEVEL_XP cumulative 100 / 300 / 600 / 1050 / 1650 / 2400 / 3400 / 4600 /
+    6100 / 8100. The document's 11.3 example (7.695 -> 5.39) is a test.
+  * shared/HARMONIE_MIL_FitServer.lua (HMLFitServer, authority only):
+    commands on module "HARMONIE_MIL": ask / begin {ex, posture, target}
+    (server computes PQ; refuses when the system is off or endurance <
+    0.10) / posture / rep {mq, rq, form} (one per packet, at least 1.1 s
+    (selfres 1.3 s) apart, else dropped + logged once) / hold {sec, q, form}
+    (credited <= server elapsed + 0.25 and <= 5 s) / done. Each award:
+    applyRep on player modData HARMONIE_Fit, addXp Strength + Fitness,
+    endurance -= cost, "repResult" {xp, total, lost, saturated, en} and
+    "state" (1 s gap, at once on saturation); session ends "tired" under
+    0.10 endurance, "time" after 1 game h when UnlimitedWorkoutDuration is
+    off. Bonuses tick (EveryOneMinute, not during a workout): endurance lost
+    this minute x share comes back -- walking: calves + tibialis; moving:
+    glutes + hamstrings; running / climbing: quads; moving with a heavy load:
+    back; cap 25 percent; hourly log. Chest / shoulders / biceps / triceps /
+    forearms / abs bonuses only lower the endurance cost of exercises they
+    lead (no safe hook for "push / pull efficiency" found).
+  * shared/HARMONIE_MIL_FitAction.lua: HMLFitAction = ISFitnessAction with
+    an EMPTY exeLooped (no vanilla fitness XP from the same rep), the
+    vanilla animation of the exercise's `anim`, 600 game minutes (60 when
+    the duration sandbox is off); stop / perform tell the client.
+    Vanilla Lua read from the public mirror
+    Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua (sparse
+    clone in the scratchpad: FitnessExercises, ISFitnessAction, ISFitnessUI).
+  * client/HARMONIE_MIL_FitClient.lua (HMLFitClient): state copy (+ local
+    decay), posture / target per exercise, start (hand items and worn bags
+    off like ISFitnessUI:equipItems, HMLFitAction, "begin", the panel),
+    stop (Finish / walking / server end: "done", action stopped, items
+    back), presets Zomboid/Lua/HARMONIE_MIL_Postures.txt (3 per exercise),
+    posture changes during a workout sent 0.6 s after they settle.
+  * client/HARMONIE_MIL_FitGame.lua (HMLFitGame panel): reps = drag the
+    green bar down / up with the ghost (tempo slow 3+2 s, normal 1.6+1,
+    explosive 1.6+0.5; MQ = 0.5 depth / 0.9 + 0.5 ghost match; under half
+    depth = no rep); hold = keep the dot in the ring against a drift that
+    grows with fatigue, "hold" every 2 s; selfres = left button works,
+    Space / right button resists, both in their zones for 1.2 s a phase
+    (lift, lower), RQ = time in zone share; F05 form dot drifts with the
+    exercise's fatigue (direction by exercise index, never random), drag
+    back, form = 1 - 0.8 |offset| x PQ on the server (PostureDriftEnabled).
+    Shows REPS / FORM / ELAPSED, the muscles' +XP or cooldown, endurance,
+    Saturated notes (also a halo line), Continue / Rest / Adjust posture
+    (opens the posture tab) / Finish.
+  * client/HARMONIE_MIL_Fitness.lua (window frame, tabs library / posture /
+    muscles / guide; with DetailedMuscleSystem off "library" is the first
+    version: the game's 7 exercises with Start, W:renderFitness) and
+    client/HARMONIE_MIL_FitTabs.lua (renderLibrary with area / recommended
+    chips; renderPosture: front + side figures, a green handle per control
+    on its own track (W.HANDLES), bright = safe range, quality, target
+    (click a simulator line), simulator, presets, Start / Finish;
+    renderMuscles: body map W.MAP (40 boxes, mirrored), status chips, list,
+    detail with best exercises, bonuses).
+  * shared/HARMONIE_MIL_AdminTests.lua: give barbell + dumbbell, Strength /
+    Fitness 10, mil_rest (endurance full, stiffness 0).
+- Texts: tools/texts_mil.py (rewrites IG_UI.json keeping IGUI_HUB_*: 40
+  muscles IGUI_MIL_M_*, 48 exercises IGUI_MIL_Ex_*, controls IGUI_MIL_Ctl_* +
+  CtlTip_*, UI IGUI_MIL_Fit_*, guide 1..8). Sandbox: tools/gen_sandbox_mil.py
+  (24 options, page HARMONIE_MILFitness) -> sandbox-options.txt +
+  Sandbox.json. Art: tools/gen_mil_art.py (python3.12 here) -> MIL_UI
+  tab_library / posture / muscles / guide / fitness, emblem = dumbbell,
+  poster / icon.
+- Decisions taken alone (owner asleep): 48 exercises with activation tables
+  of our own (push-ups use the document's table); stick figures with one
+  green handle per control instead of free joint dragging; holds and
+  self-resistance as described above; the vanilla animations reused
+  (curls / raises use the biceps-curl animation with empty hands, prone and
+  floor work the sit-up one); the game's own Fitness right-click is left
+  as it is (it still gives vanilla XP outside this system); a dead
+  character's muscles go with it (player modData); no wall / step check for
+  incline / decline push-ups.
+- Mock tests: scratchpad test_fit200.py (rules, the document's examples),
+  test_fitui200.py (window tabs, handle drag, SP start -> server -> state,
+  every minigame sends, texts / arguments / no bare percent).
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to
