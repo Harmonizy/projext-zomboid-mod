@@ -788,14 +788,15 @@ local function findItemInContainer(container, itemID, visited)
     return nil, nil
 end
 
-local function findInventoryItemByID(player, itemID)
+local function findInventoryItemByID(player, itemID, carriedOnly)
     if not player or itemID == nil then return nil, nil end
     local inventory = player:getInventory()
     if not inventory then return nil, nil end
     local item, container = findItemInContainer(inventory, itemID, {})
     if item then return item, container end
     -- HARMONIE: an item the client found in a box / bag in the same room
-    if HM_Reach and HM_Reach.findById then
+    -- (HTS 1.3.12: not for giving medicine to another player -- carriedOnly)
+    if not carriedOnly and HM_Reach and HM_Reach.findById then
         local near, cont = HM_Reach.findById(player, itemID)
         if near then return near, cont end
     end
@@ -2230,6 +2231,9 @@ end
 
 local function sendMedicationRequestRejected(doctor, requestId, reason, command)
     if not doctor or not sendServerCommand then return end
+    -- HTS 1.3.12 (owner: "I gave the medicine but the patient did not take
+    -- it"): EHR's own log is quiet, so every refusal goes to the console
+    if HMLog then HMLog("MedGive", "%s: request %s refused -- %s", HMLogName and HMLogName(doctor) or "?", tostring(requestId), tostring(reason)) end
     sendServerCommand(doctor, "EHR_Exam", command or "MedicationRequestRejected", {
         requestId = requestId,
         reason = tostring(reason or "Medication administration request rejected"),
@@ -2253,7 +2257,9 @@ local function validateRemoteTreatment(doctor, patient, itemID, expectedFullType
         return nil, nil, nil, nil, nil, "Doctor or patient is no longer available"
     end
 
-    local item = itemID ~= nil and findInventoryItemByID(doctor, itemID) or nil
+    -- HTS 1.3.12 (owner: "do it like the original"): carried items only,
+    -- the item and the IV kit (EHR's own rule)
+    local item = itemID ~= nil and findInventoryItemByID(doctor, itemID, true) or nil
     if not item then
         return nil, nil, nil, nil, nil, "Treatment item is no longer in the doctor's inventory"
     end
@@ -2278,12 +2284,12 @@ local function validateRemoteTreatment(doctor, patient, itemID, expectedFullType
 
         local ivKit = nil
         if expectedIVKitID ~= nil then
-            ivKit = findInventoryItemByID(doctor, expectedIVKitID)
+            ivKit = findInventoryItemByID(doctor, expectedIVKitID, true)
             if not EHR.Medication.IsMedicalSupply(ivKit, "IVKit") then
                 return nil, nil, nil, nil, nil, "IV Administration Kit is no longer available"
             end
         else
-            ivKit = EHR.Medication.FindMedicalSupply(doctor, "IVKit")
+            ivKit = EHR.Medication.FindMedicalSupply(doctor, "IVKit", true)
             if not ivKit then
                 return nil, nil, nil, nil, nil, "Requires IV Administration Kit"
             end
@@ -2506,6 +2512,10 @@ end
 
 local function sendMedicationAdministerResult(player, role, success, permit, message)
     if not player or not sendServerCommand then return end
+    if HMLog and role == "doctor" then
+        HMLog("MedGive", "%s gives %s to %s: %s -- %s", HMLogName and HMLogName(player) or "?", tostring(permit and permit.itemFullType),
+            tostring(permit and permit.patientUsername), success and "DONE" or "FAILED", tostring(message))
+    end
     sendServerCommand(player, "EHR_Exam", "MedicationAdministerResult", {
         success = success == true,
         role = role,
@@ -2513,6 +2523,7 @@ local function sendMedicationAdministerResult(player, role, success, permit, mes
         actionId = permit and permit.actionId or nil,
         targetOnlineID = permit and permit.patientOnlineID or nil,
         targetUsername = permit and permit.patientUsername or nil,
+        held = permit and permit.held or nil,   -- HTS 1.3.12: illnesses the dose only holds
         itemFullType = permit and permit.itemFullType or nil,
         medicationName = permit and permit.medicationName or nil,
         treatmentKind = permit and permit.treatmentKind or nil,
@@ -2669,6 +2680,36 @@ function EHR.ServerCommands.CompleteAdministerMedication(doctor, args)
         return
     end
 
+    -- HTS 1.3.12: an illness that needs surgery is put on hold NOW (not on
+    -- the next medication tick), so the state synced below and the log /
+    -- the doctor's message are the final ones
+    local R = HM_Surgery and HM_Surgery.Rules
+    if R and R.checkCourses then pcall(R.checkCourses, patient) end
+    if HM_Surgery and HM_Surgery.isHeld then
+        for _, did in ipairs(medData and medData.treats or {}) do
+            if HM_Surgery.isHeld(patient, did) then
+                permit.held = permit.held or {}
+                permit.held[#permit.held + 1] = did
+            end
+        end
+    end
+    -- HTS 1.3.12: what the dose did on the patient (treatment / hold / none)
+    if HMLog then
+        local med = patient.getModData and patient:getModData().EHR_Medication
+        local treats = medData and medData.treats or {}
+        local parts = {}
+        for _, did in ipairs(treats) do
+            local t = med and type(med.activeTreatments) == "table" and med.activeTreatments[did] or nil
+            local held = HM_Surgery and HM_Surgery.isHeld and HM_Surgery.isHeld(patient, did)
+            local has = EHR.Disease and EHR.Disease.GetDiseaseData and EHR.Disease.GetDiseaseData(patient)
+            has = type(has) == "table" and type(has.active) == "table" and has.active[did] ~= nil
+            if t or held or has then
+                parts[#parts + 1] = tostring(did) .. (t and " TREATING" or (held and " held: needs surgery" or " no treatment"))
+            end
+        end
+        HMLog("MedGive", "%s after %s: %s", HMLogName and HMLogName(patient) or "?", tostring(permit.itemFullType),
+            #parts > 0 and table.concat(parts, ", ") or "none of its illnesses on the patient (symptom relief only)")
+    end
     syncModDataToClient(patient)
     syncModDataToClient(doctor)
     local patientName = getPlayerUsernameString(patient) or "patient"
@@ -4752,6 +4793,7 @@ local function OnClientCommand(module, command, player, args)
                 EHR_Immunity = targetData.EHR_Immunity,
                 EHR_Initialized = targetData.EHR_Initialized,
                 HM_Diagnosis = targetData.HM_Diagnosis,  -- HARMONIE: diagnoses (HM_Diagnosis)
+                HARMONIE_Surgery = targetData.HARMONIE_Surgery,  -- HTS 1.3.12: surgery cooldowns
                 serverWorldHour = serverWorldHour,
                 snapshotTimestamp = getTimestampMs and getTimestampMs() or 0,
             }

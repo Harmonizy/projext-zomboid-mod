@@ -363,6 +363,30 @@ function M.fungalImmune(player)
     return 1, T("Fungal_Title"), table.concat(L, "\n"), math.floor(left)
 end
 
+-- ------------------------------------------------------------ post-operative recovery (Surgery 2.0 phase 7)
+-- md.HARMONIE_PostOp (HM_SurgeryRecovery, synced): stage 1 POST-OP is the
+-- worst level (4), REHABILITATION the mildest (1)
+function M.postOp(player)
+    local rec = player:getModData().HARMONIE_PostOp
+    local Rv = HM_SurgeryRecovery
+    if type(rec) ~= "table" or not (Rv and Rv.stageOf) then return 0 end
+    local h = getGameTime():getWorldAgeHours()
+    local st = Rv.stageOf(rec, h)
+    if not st then return 0 end
+    local level = 5 - st
+    local left = math.max(0, (tonumber(rec.untilH) or h) - h)
+    local realMin = math.floor(left * realMinutesPerGameHour() + 0.5)
+    local L = { T("PostOp_Now", tostring(math.floor(left + 0.5)), tostring(realMin)), "", T("PostOp_What" .. st) }
+    if st <= 2 and ((tonumber(rec.tension) or 0) + (tonumber(rec.gap) or 0)) >= 0.4 and not rec.dehisced then L[#L + 1] = T("PostOp_Tension") end
+    if rec.dehisced then L[#L + 1] = T("PostOp_Dehisced") end
+    if rec.retained then L[#L + 1] = T("PostOp_Retained") end
+    if rec.drain and st <= 2 then L[#L + 1] = T("PostOp_Drain") end
+    if (tonumber(rec.neuro) or 0) >= 0.5 then L[#L + 1] = T("PostOp_Neuro") end
+    L[#L + 1] = ""
+    L[#L + 1] = T("PostOp_Fix")
+    return level, T("PostOp_Title" .. st), table.concat(L, "\n"), st .. ":" .. math.floor(left) .. tostring(rec.dehisced) .. tostring(rec.infected)
+end
+
 -- ------------------------------------------------------------ framework
 M.DEFS = {
     { name = "HM_BloodLoss", fn = M.blood },
@@ -370,6 +394,7 @@ M.DEFS = {
     { name = "HM_Stump", fn = M.stump },
     { name = "HM_Decline", fn = M.decline },
     { name = "HM_FungalImmune", fn = M.fungalImmune, good = true },
+    { name = "HM_PostOp", fn = M.postOp },
 }
 local GOOD = 1
 local GOOD_VALUE = 0.65   -- good level 1 (threshold 0.6); 0.5 = hidden

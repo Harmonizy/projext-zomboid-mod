@@ -260,7 +260,10 @@ function Win:new(x, y, w, h, player)
 end
 
 function Win:tabs()
-    local list = { "dress", "collection", "gacha", "trade" }
+    local list = { "dress" }
+    -- 1.5.5: the Pets tab next to Dress (LWS_PetTab.lua)
+    if self.renderPets then list[#list + 1] = "pets" end
+    for _, t in ipairs({ "collection", "gacha", "trade" }) do list[#list + 1] = t end
     -- the Give tab: admins and -debug only (LWS.isAdmin)
     if LWS.isAdmin(self.player) then
         list[#list + 1] = "admin"
@@ -581,6 +584,7 @@ function Win:render()
         end
         if H.compact then self:renderCompact(x, y, w, h)
         elseif self.tab == "dress" then self:renderDress(x, y, w, h)
+        elseif self.tab == "pets" and self.renderPets then self:renderPets(x, y, w, h)
         elseif self.tab == "collection" then self:renderCollection(x, y, w, h)
         elseif self.tab == "gacha" then self:renderGacha(x, y, w, h)
         elseif self.tab == "admin" then self:renderAdmin(x, y, w, h)
@@ -1575,7 +1579,9 @@ function Win:scrollBoxAt(x, y)
 end
 
 function Win:onButton(id)
-    if id:sub(1, 4) == "idx:" and self.onIndexButton then
+    if id:sub(1, 3) == "pt:" and self.onPetButton then
+        self:onPetButton(id:sub(4))
+    elseif id:sub(1, 4) == "idx:" and self.onIndexButton then
         self:onIndexButton(id:sub(5))
     elseif id == "show" then
         local on = not (C.state.show and C.state.show[self.slot] == true)
@@ -1651,7 +1657,9 @@ end
 
 function Win:onTile(key, r, x, y)
     local e = r.e
-    if key == "collection" then
+    if key == "petList" and self.onPetTile then
+        self:onPetTile(r)
+    elseif key == "collection" then
         if e.missing then return end
         self.slot = LWS.PIECE[e.p].slot
         self.dressFilter = "slot"

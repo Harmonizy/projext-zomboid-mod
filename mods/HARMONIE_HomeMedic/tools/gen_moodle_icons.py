@@ -72,6 +72,19 @@ def fungal(S, d):
     d.line([S*0.5, S*0.40, S*0.42, S*0.48], fill=lung, width=w)
     d.line([S*0.5, S*0.40, S*0.58, S*0.48], fill=lung, width=w)
 
+def postop(S, d):
+    # Surgery 2.0 phase 7: a stitched wound (red line + white stitches) and a small clock
+    d.rounded_rectangle([S*0.10, S*0.30, S*0.72, S*0.70], radius=S*0.10, fill=(235, 200, 170, 255))
+    w = max(2, int(S*0.05))
+    d.line([S*0.18, S*0.50, S*0.64, S*0.50], fill=(170, 30, 40, 255), width=w)
+    for i in range(5):
+        x = S*(0.22 + i*0.10)
+        d.line([x, S*0.42, x, S*0.58], fill=(250, 250, 250, 255), width=max(1, int(S*0.03)))
+    d.ellipse([S*0.58, S*0.52, S*0.94, S*0.88], fill=(60, 120, 190, 255))
+    d.ellipse([S*0.62, S*0.56, S*0.90, S*0.84], fill=(225, 238, 250, 255))
+    d.line([S*0.76, S*0.70, S*0.76, S*0.60], fill=(40, 60, 90, 255), width=w)
+    d.line([S*0.76, S*0.70, S*0.84, S*0.70], fill=(40, 60, 90, 255), width=w)
+
 def make(fn, size):
     S = size * 4
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -80,7 +93,7 @@ def make(fn, size):
 
 base = os.path.join("42", "media", "ui")
 os.makedirs(os.path.join(base, "Moodles", "128"), exist_ok=True)
-for name, fn in (("HM_BloodLoss", blood), ("HM_Saline", saline), ("HM_Stump", stump), ("HM_Decline", decline), ("HM_FungalImmune", fungal)):
+for name, fn in (("HM_BloodLoss", blood), ("HM_Saline", saline), ("HM_Stump", stump), ("HM_Decline", decline), ("HM_FungalImmune", fungal), ("HM_PostOp", postop)):
     make(fn, 30).save(os.path.join(base, name + ".png"))
     make(fn, 128).save(os.path.join(base, "Moodles", "128", name + ".png"))
 print("written")

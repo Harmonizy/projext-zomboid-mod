@@ -144,6 +144,9 @@
 - A Java getter that takes an argument, called with none ("expected 1
   argument, got 0"), is logged even inside pcall. When probing getters by
   name, remember a failed one and never call it again (CFC 2.0.1 `num`).
+- A sandbox-options.txt option block missing its closing "}" swallows every
+  option after it (HTS MultiplierConfig.ProstFamiliarity, found 2026-12-09).
+  After editing a sandbox file, check that { and } balance and never nest.
 - A Lua syntax error kills the whole file with one console line and no other
   sign (HM_Settings.lua, 2026-10-10 to 10-23: settings rows gone). Before a
   release, load every changed .lua once (lupa `load()` is enough).
@@ -336,8 +339,11 @@
   (ISCharacterInfoWindow.createChildren wrapper returns after orig). Hotkeys
   that OPEN a window are off unless their mod's switch is on:
   GTP HotkeysOpenWindows (nutrition / guide keys; the admin key stays),
-  HomeMedic.HotkeysOpenWindows (monitor / journal keys, also the legacy
-  fallback in EHR_MedicalMonitorUI), TWA HotkeyOpenWindow (gen_sandbox.py,
+  HomeMedic.HotkeysOpenWindows (the medical JOURNAL key only -- the health
+  window key H always works again, owner same day: "bring back H opening
+  the health window like before"; EHR_KeybindManager gates only
+  IsToggleJournalKey, the EHR_MedicalMonitorUI H fallback has no gate; mock
+  test scratchpad test_hkey1312.py), TWA HotkeyOpenWindow (gen_sandbox.py,
   CraftTrigger), HARMONIE_SVU3PartWear.HotkeyOpenWindow, LifeWithStyle
   .HotkeyOpenWindow. Each logs once when it swallows a key. Mock test:
   scratchpad test_rightclick1123.py.
@@ -398,8 +404,9 @@
   player, CASING_MAX_ACTIVE 16, client sends <= 4 a second, impact sound
   only to the shooter, no broadcast), GTP vitamin sync (whole store sent on
   EVERY Set/Add -> one send per character per second, VitData.SYNC_GAP_MS),
-  HTS full medical-state sync (EHR.SafeTransmitModData on the server marks
-  and sends once per 250 ms per player, EHR.SYNC_COALESCE_MS). Checked and
+  HTS full medical-state sync (EHR.SafeTransmitModData on the server marked
+  and sent once per 250 ms per player -- TAKEN BACK in HTS 1.3.12, owner:
+  "like the original": it sends at once again). Checked and
   fine: TWA damage numbers (8 a second both sides), LWS sweep (10 s, sends
   only on change), pet anim (on change), EHR RequestSync (on events), MIL
   NetGuard (1.0.10), per-frame logs (all Once / state-change).
@@ -997,6 +1004,29 @@
   max 200 ids) runs applyDamage on its copies + sendItemStats. "No head
   effect": only weapons with a head (G.hasHead) get it; 1.8.9 was not on
   main yet when the owner tested. Mock test: scratchpad test_gem1810.py.
+- TWA 1.8.11 (owner 2026-12-09: "the bag crafting still uses the same
+  pictures in each step"): all 5 tiers of a bag step shared ONE vanilla icon
+  (BagCut scissors, BagSew needle, BagFit / BagCompress leather strips,
+  BagPocket + BagPad the same rags...) and the 5 tier recipes the ALICE pack.
+  `tools/gen_bag_step_icons.py` (our own art, Pillow, 32x32 drawn 8x like
+  gen_item_icons) draws 50 step pictures -- the family's shape (cut, sew, fit,
+  pocket, compress, pad, rivet, trim = feather, loop, holster) in the tier's
+  material (cloth, denim, tan leather, dark leather, aramid) with its thread
+  colour and 1..5 gold pips -> media/textures/Item_TWA_Step_<id><t>.png --
+  and 5 tier packs Item_TWA_BagTier<t>.png. HARMONIE_TWA_BagUpgrade sets
+  proc.icon = "TWA_Step_" .. id and the tier recipes' stats.icon. A new bag
+  step family: add it to FAMILIES there and rerun. Mock test: scratchpad
+  test_bagicons1811.py (all 55 exist, all different).
+  Same version (owner: "the upgrade / modify / craft tabs still use the same
+  picture"): the bag chooser cards bagitems + bagtiers both used
+  tab_bags.png and bagguide the weapons' tab_guide.png. Now each has its own
+  badge (tools/gen_workbench_art.py tab_bags / tab_bagitems = scissors +
+  leather piece / tab_bagtiers = backpack + green arrow + tier pips /
+  tab_bagmod = backpack + pouch going on + wrench / tab_bagguide = book +
+  backpack); W.CHOOSER.gBags icons bagitems / bagtiers / bagmod / bagguide.
+  tab_bags / tab_bagmod were 64 px line icons with no generator -- now
+  drawn there too. Mock test: scratchpad test_bagtabs1811.py (every chooser
+  / main tab picture exists, all different).
 - TWA 1.7.5 (owner 2026-11-30: "a separate sandbox value for Elunium,
   Oridecon and Bradium in crafting"): the single OreCost is gone; sandbox
   OreCostElunium / OreCostOridecon / OreCostBradium (20 each, 1..100,
@@ -1813,10 +1843,11 @@
   on squares of the player's ROOM (same z, <= 12 tiles; any container 1 tile
   away counts), outdoors <= 3 tiles. Client caches 500 ms; never per tick.
   Used by: `EHR.Medication.FindMedicalSupply` (IV kit / syringe fallback),
-  `EHR.MPMedication.GetInventoryMedications` (doctor's list) + its
-  `findInventoryItemByID`, server `findInventoryItemByID` /
-  `findInventoryItemByFullType` (so RemoveItem / UpdateItemDelta / administer
-  / transfusion / DrawBlood resolve a box item; server removes with
+  server `findInventoryItemByID` / `findInventoryItemByFullType` (so
+  RemoveItem / UpdateItemDelta / transfusion / DrawBlood resolve a box item;
+  NOT giving medicine to another player since HTS 1.3.12 -- the doctor's
+  Administer list, its timed action and the server's validateRemoteTreatment
+  use carried items only, as in EHR; server removes with
   sendRemoveItemFromContainer), `HM_DrawBloodFrom.findEmptyBag`, HM_Surgery
   `collect` (boxes room-wide; loose floor items still S.REACH = 1),
   HealthPanelUI `collectDoctorInventoryItems` (bandage / disinfectant / splint
@@ -2006,6 +2037,248 @@
   no longer errors when the stump item has not arrived (logged). NOT
   checked in game: sendClothing with a nil item on a B42.20 server (only
   LWS's use backs it). Mock test: scratchpad test_prostsync1310.py.
+- Medicine given to another player + surgery TREATING (HTS 1.3.12, owner
+  2026-12-09, MP: "I gave the medicine but the patient did not take it" and
+  "the surgery succeeded but the illness does not show TREATING"; compared
+  with the original EHR 0.9 zip -- its administer flow is unchanged in ours).
+  Root cause (proved with the old HM_SurgeryRules in a mock): for an
+  illness in S.SURGICAL a medicine course only HOLDS it (owner's 2026-10-09
+  rule) -- but the course goes on, and the NEXT dose after the operation made
+  EHR ApplyTreatment write its own entry over the operation's (other medKey);
+  R.checkCourses then took that off and held the illness again, so TREATING
+  was gone and the illness frozen for good. Now R.treat keeps a copy in
+  md.HARMONIE_Surgery.treat[id] (R.keep / R.kept, dropped when its time is
+  up) and checkCourses puts the operation's entry back instead of holding
+  (logged). The hold line is SayAction (was dropped by the 1-line-a-minute
+  limit) and a dedicated server sends the KEY (player's language).
+  Also: md.HARMONIE_Surgery is synced to the patient (MedicalStateSync field
+  `HARMONIE_Surgery = false`, ClientCommands copies it) and sent in the exam
+  snapshot; S.cooldownLeft reads it from the exam for a remote patient; the
+  doctor's game asks for fresh exam data right after a surgery Result
+  (C.refreshPatientView, like EHR after a medicine); EHR's sepsis row counts
+  activeTreatments.sepsis as TREATING (MedicalMonitorUI + HealthPanelUI,
+  were antibiotic doses only). Logs: [MedGive] every refusal / result + what
+  the dose did on the patient (TREATING / held / none); [Surgery] why an
+  operation that went well treated nothing (cooldown / not diagnosed on the
+  server), each TREATING written, and an operation treatment that ends
+  ("time up" / "TAKEN OFF EARLY"). Mock test: scratchpad
+  test_surgkeep1312.py.
+  Same version, owner: "do the server / client work like the original -- it
+  had none of these bugs" (picked 2 of 4): (1) giving medicine to another
+  player uses CARRIED items only (EHR_MPAdministerMedication list +
+  findInventoryItemByID, server validateRemoteTreatment
+  findInventoryItemByID(..., true), FindMedicalSupply(p, kind, carriedOnly)
+  for IV kit / syringe when the giver is not the patient -- CanUseMedication
+  and UseMedication pass supplyPlayer ~= player); a box item could pass the
+  client and fail the server's room check. (2) EHR.SafeTransmitModData
+  sends AT ONCE on the server again (the 1.1.2 250 ms merge is gone). Kept
+  (owner did not pick them): the light periodic snapshot (RARE sections) and
+  the surgery hold rule.
+- Tetanus medicine given to another player "does not show" (same HTS
+  1.3.12, owner 2026-12-09; asked "does the game spit out / refuse
+  medicine?" -- NO: EHR has no such rule; lockjaw blocks FOOD only,
+  EHR.Disease.ShouldBlockEatingDueToTetanus lets every Database medicine
+  through). Causes: tetanus is in S.SURGICAL, so the shot only HOLDS it
+  (owner's rule) -- single-dose (doseInterval 0), the dose record went at
+  once and no TREATING showed; and the doctor's "Administered ..." line went
+  through EHR.Locale.Say, which the one-line-a-minute limit could drop. Now
+  CompleteAdministerMedication runs HM_Surgery.Rules.checkCourses at once
+  (the synced state + log are final), the result carries `held` = illnesses
+  the dose only holds, and the doctor's game says it with SayAction plus
+  UI_HomeMedic_MedGive_Held ("the medicine only holds it: it needs
+  surgery"). Logged [MedGive] on both sides.
+- Surgery 2.0, phases 1-3 (same HTS 1.3.12, owner 2026-12-09 "Surgery
+  Overhaul 2.0": "one patient, one session, not five minigames"; owner chose
+  phase by phase, the new rules ON by default, in PR 145). The minigames
+  (HM_SurgeryGames) are unchanged; around them:
+  * `shared/HARMONIEHomeMedic/Surgery/HM_SurgicalState.lua` (HM_Surgery.Live,
+    pure Lua): the scene = blood (startMl / lossMl / appliedMl ledger), open /
+    closed, bleeders { rate mL/s, controlled }, tissue, contamination,
+    visibility, pain, analgesia, consciousness, drunk. Ooze of an open wound =
+    surgery bloodLoss / (steps x STEP_SEC 20); P01 / P10 / P13 open it, a
+    good P08 (>= 0.5) leaves 15 percent. A step's bleed effect >= 0.15 adds a
+    bleeder of bleed x 14 mL/s; P02 (planned) and an emergency switch
+    control them (rate x (1 - q), q >= 0.7 or < 1 mL/s = stopped). Alert at
+    >= 5 mL/s uncontrolled. Drunk x 1.25. L.vitals -> HR / BP / SpO2 /
+    stability (display + balance only). L.snapshot / fromSnapshot = what the
+    server sends.
+  * Server (HM_SurgeryServer): permit.scene made at Begin; new command "Act"
+    {permit, seq, events} -- step "start" (order: permit.nextStep, one at a
+    time; takes that step's consumables) / "end" (score, effects; < 1.5 s =
+    0; a step whose consumable vanished counts x 0.6) / "emStart" / "emEnd"
+    (emergency hemostasis) / heartbeat. seq must rise (duplicates ignored),
+    max 8 events, permit time limit kept. Each batch: SV.advance (server
+    clock) -> SV.applyBlood (EHR.Blood.ModifyBloodVolume of what the ledger
+    has not given yet, bloodWhy "surgery <sid>", amputation keeps 10
+    percent; SafeTransmitModData at most every 5 s) -> "State" {scene}.
+    Finish: the session's own scores (the client's final list is ignored
+    once events came), the rest of the blood, NO grade loss; the dressing is
+    used when the wound is dressed; no wound / dressing when stopped before
+    the incision started (scene.open).
+  * Client (HM_SurgeryUI Op): queue / flush (step events at once, empty
+    heartbeat every 2 s), onState, monitor row under the step chips (Mon_* /
+    MonTip_1..8), red veil over the board by visibility, live p.shake =
+    base + 0.5 x motion (games read self.p.shake every frame), alert band
+    "Stop the bleeding now" (switchToHemostasis: the step's game is kept,
+    a "pulse" game with p.emergency runs, backFromHemostasis restores it --
+    progress kept) / "Keep going" (12 s snooze). "State" is not logged
+    (2 s heartbeat).
+  * HM_Surgery: S.anesthesia returns a third value (analgesia /
+    consciousness / drunk); with SurgeryDrunkIsRisk alcohol adds no
+    anaesthesia, aspiration +10 (+5 on an empty stomach), consent risk
+    "alcohol". Prep rows "blood" (Blood_RangeLive / Tip_BloodLive,
+    S.liveBloodEstimate) and supplies "(used when its step starts)"; risk
+    "bloodlive" replaces "blood" when live.
+  * Sandbox (HomeMedic page, all default ON / 1.0): SurgeryDynamicBleeding
+    (off = the old grade loss at the end), SurgeryBleedingMultiplier
+    (0.1..5), SurgeryConsumePerStep (off = all at Begin),
+    SurgeryEmergencySwitch, SurgeryDrunkIsRisk. Texts: scratchpad
+    surg20_texts.py (UI_HomeMedic_Surg_*, guide surgery_P4, Sandbox_*).
+  * Not done yet (later phases of the owner's doc): P16-P24, conditional
+    workflow (skip P01 on an open wound...), instrument condition /
+    sterility per item, theatre readiness, MP assistants, 5-axis outcome +
+    critical objectives, recovery states, MedicalAccuracyMode.
+  Mock tests: scratchpad test_surg20.py (state, server Begin / Act /
+  Finish / Abort, options off) and test_surg20ui.py (window: monitor, alert,
+  switch and back, heartbeat, seq, keys EN = TH).
+  Phase 6 (same night, owner: "keep going phase by phase until done"):
+  * Workflow: HM_SurgeryData S.FLOWS per operation (entries pid or { pid,
+    when = "closed" | "noSwitch" | "awake" }), HM_Surgery S.flowFor(sid,
+    patient, part, exam) -> this patient's steps (prep P16 / P17 first, P18
+    for advanced / master or an awake patient without relief; P01 skipped on
+    an OPEN wound, S.woundOpen -- stitched counts closed; P02 only while the
+    emergency switch is off). Sandbox SurgeryWorkflow2 (off = old `steps`)
+    and SurgeryPrepGames. S.evaluate puts it in r.steps; the server keeps
+    permit.steps (Begin reply `steps` + `facts` = SV.facts for P16); every
+    step index / quality / stepScore uses it (S.quality takes steps).
+    Ooze uses L.coreSteps (prep steps do not slow it). An open wound oozes
+    from the start (scene.open at Begin).
+  * New games: client HM_SurgeryGamesPrep.lua (games file exports G.Base /
+    G.kind / G.clamp / G.rnd / G.rndf): assess P16, sterile P17, anesthesia
+    P18, exposure P19, inspect P20, dressing P21, recovery P22, stabilize
+    P23 (emergency, switched to on alert "unstable" = stability < 0.4),
+    count P24. Games get p.scene / p.facts. Texts G2_* (TA() passes the
+    arguments to getText). Scene effects (L.onStepEnd): P16 sc.assessed
+    (complication chance x (1 - 0.3 x assessed)), P17 asepsis +/-0.1, P18
+    analgesia +0.3 x score, P19 visibility +0.4 x score, P20 earlier
+    residuals x (1 - 0.7 x score), P21 sc.dressingQ (dressing power x
+    (0.5 + 0.5 q), SSI x (1 - 0.4 q)), P22 sc.recoveryQ, P24 residual 1 =
+    sc.retained (SSI +25, note Retained). L.CALM steps add no pain / dirt.
+    L.onStabilize: pain -30 q, sc.support 0.25 q for 60 s (server clock).
+  * Finish: didStep(pid) = really played (the session list has every step);
+    the dressing goes on a wound this operation cut OR an open wound when
+    P21 was played.
+  * Found + fixed on the way: every surgery game text passed a full key to
+    G.T, which S.T prefixed again -> the Thai never showed (40 G_ keys).
+  Texts: scratchpad surg20_texts6.py. Mock test: scratchpad
+  test_surg20p6.py (flows, scene effects, every new game played to the end,
+  keys EN = TH) + phase 6 cases in test_surg20.py.
+  Phase 7 (same night): outcome + recovery.
+  * L.outcome(sc, sid, steps, scores, effects) -> axes effect 35 (scores of
+    the TREATMENT steps -- not L.SUPPORT ones -- x (1 - 0.5 x worst residual /
+    organ)), stability 25 (sc.minStab, tracked in L.advance, and the end),
+    tissue 20, asepsis 10, wound 10 (P08 / P21, x 0.4 when retained) -> q;
+    L.CRITICAL[sid] ({ pid, effect, max } or { pid, min = score }) + every
+    operation "bleeding" (uncontrolled < alert rate) and "retained".
+    L.resultState -> Successful / Partial (q ok, a critical missed) /
+    Incomplete / AbortedStable / AbortedUnstable / CriticalComplication /
+    Fatal. Sandbox SurgeryOutcome2 (off = the old S.quality). Finish: q =
+    outcome.q x toolQ, then complication / abort as before; the per-target
+    residual checks still decide what is treated. A patient who died during
+    the operation gets a "Fatal" Result (nothing else applied).
+  * `shared/.../Surgery/HM_SurgeryRecovery.lua` (HM_SurgeryRecovery):
+    R.start at Finish when scene.open -> md.HARMONIE_PostOp { sid, part,
+    startH, untilH, tension, gap, retained, neuro, drain, dehisced, infected,
+    state }; hours = BASE (12 / 24 / 48 / 72 by tier) x (1.4 - 0.6 x P22
+    score) x (1 + 0.5 tissue) x 1.25 unless Successful x progress x sandbox
+    SurgeryRecoveryMultiplier; a second operation keeps the later end.
+    Stages at 15 / 40 / 75 / 100 percent (POST-OP, RECOVERING, HEALING,
+    REHABILITATION). EveryOneMinute (authority): fatigue +0.0006 / +0.0003
+    in stages 1-2, the part's pain raised to 30 / 15 (never health),
+    dehiscence once (tension + gap >= 0.4, running / sprinting, 3 percent x
+    (tension + gap) a minute: unstitched + bleeding, SayAction
+    UI_HomeMedic_Surg_Say_Dehisced), retained item -> cellulitis 4 percent a
+    game hour once. Synced field HARMONIE_PostOp (MedicalStateSync +
+    ClientCommands). Moodle HM_PostOp (HM_Moodles M.postOp, level 5 -
+    stage, texts UI_HomeMedic_Moodle_PostOp_*, icon gen_moodle_icons.py
+    postop). Sandbox SurgeryPostOpRecovery.
+  * Result window: state line, five axis bars (hover = AxisTip_*), missed
+    critical objectives (Crit_*), "Recovery: about N game hours".
+  Texts: scratchpad surg20_texts7.py. Mock test: scratchpad test_surg20p7.py.
+  Phases 8 + 10 (same night):
+  * Place: HM_Surgery S.environment(player) -> score 0..100, tier Field
+    (< 35) / Improvised / Clinic (>= 60) / Theatre (>= 85), found. Reads the
+    room's squares (<= 6 tiles, same room; outdoors 3, score capped 30):
+    sprites with bedding / _bed, table / counter, sink, lighting / lamp,
+    medical / hospital (NOT "hospitality" -- kitchen counters are
+    location_hospitality_*, test caught it), room name medical / hospital /
+    clinic / operat / pharmac / dentist, power (square haveElectricity or
+    world isHydroPowerOn), corpses (getDeadBodys) and haveBlood count
+    against. envCall: a getter that failed once is never called again.
+    Effects (sandbox SurgeryEnvironment): checklist row "Place", asepsis +
+    (score - 50) / 250, scene visibility starts at 0.8 + 0.2 x score / 100,
+    complication chance x (1.3 - 0.6 x score / 100), consent risk
+    "environment" under 35.
+  * Practice: Prep window button "Practice" (sandbox SurgeryPracticeMode)
+    -> C.practice(prep): Op with info.practice -- a dummy patient (full
+    blood, asleep, relieved), the surgeon's own difficulty, the checklist's
+    workflow; Op:flush -> Op:practiceApply runs the events on the local
+    scene (same S.Live rules), Op:finish -> Op:practiceResult (L.outcome,
+    xp 0, nothing sent, nothing used). Refused while a real operation's
+    window is open (never closes it).
+  Texts: scratchpad surg20_texts8.py. Mock test: scratchpad test_surg20p8.py.
+  Phase 9 (same night): MP assistants (sandbox SurgeryAssistants).
+  * Server: SV.busy(permit, on) sends "OpBusy" {doctor online id, sid,
+    name} to players within 15 tiles at Begin / Finish (and the Fatal
+    path). "JoinAssist" {doctor}: an operation by that surgeon, not the
+    doctor or patient, <= 3 tiles from the patient, max 2 -> permit.assistants
+    [key] = { player, work }, "AssistBegin" {permit, sid, scene} to them,
+    "AssistJoined" {name, count} to the doctor. "AssistAct" {doctor, kind}
+    (300 ms per assistant, refused if walked away): hold -> permit.holdUntil
+    (+5 s; scene.held halves L.motion on the doctor's board), suction ->
+    visibility +0.15 (once per 3 s), emStart / emEnd -> L.onEmergency (the
+    doctor's step goes on). Every State also goes to the assistants. At
+    Finish: "AssistEnd" {state, xp}; XP = work x 2 x (0.5 + q), max 25
+    (hold 1, suction 1, stopped bleeding 3 per action) -- nothing for
+    standing there.
+  * Client `client/.../Surgery/HM_SurgeryAssist.lua`: C.busy cache (25 min
+    TTL), right-click "Assist <name>'s surgery" near a busy surgeon (HM
+    tag), HM_SurgeryAssistUI (monitor via HM_SurgeryOpUI.drawMonitor, Hold /
+    Suction / Stop the bleeding (a pulse game on its own board) / Leave).
+    C.onAssistCommand is called first by HM_SurgeryUI's handler. The
+    doctor's window shows "Assistants: N - patient held".
+  Texts: scratchpad surg20_texts9.py. Mock tests: scratchpad
+  test_surg20p9.py (server) and test_surg20p9ui.py (client).
+  Phases 4-5 (same night): the P01-P15 games read the scene
+  (Base:sceneVal / Base:openBleeders): P01 the wheel sets the blade
+  pressure apart from the speed (self.bias +/-0.2; resuming from the
+  released point already existed); P02 bleeder count = open bleeders + 1
+  (emergency) / + 3 (planned), a heavy one (>= 10 mL/s) makes two severe;
+  P03 debris 8..22 by contamination / earlier dirt; P04 more dead patches
+  with earlier residual; P06 count = scene.foreign (server at Begin: bullet
+  1, glass 2 shards, parasites 1-2) and glass pulled too fast BREAKS into a
+  new fragment; P11 a misplaced P10 line narrows the band and brings air
+  alarms sooner (it already ends on the goal, not the clock); P14 the
+  field starts obscured by (1 - visibility). Foreign body treatment now
+  needs EVERY object out (P06 residual < 0.01, server + L.CRITICAL) -- one
+  shard of three left = failed / Partial. Guide surgery_P6 / P7 describe
+  2.0. Mock test: scratchpad test_surg20p45.py (+ foreign cases in
+  test_surg20p7.py). Every phase of the owner's doc is now in, all in
+  HTS 1.3.12 (PR 145), not yet tried in the real game.
+  Last options (same night): SurgeryDifficultyMultiplier (S.difficulty k /
+  it, 0.25..4), SurgeryComplicationMultiplier (0..5), SurgeryAllowImprovised
+  Tools (off = fillSlot takes only q 1 options), SurgeryInstrumentWear (a
+  tool slot's item -1 condition when its step starts, permit.tools; fillSlot
+  q x (0.6 + 0.4 x condition / max)), SurgeryKnoxObservation (experimental
+  cure -> md.HARMONIE_KnoxPending { q, at = +6 game h }, change "observing";
+  HM_SurgeryRecovery.tick calls SV.resolveKnox when due, SayAction
+  Say_Knox_<result>), SurgeryClinicalMode (default OFF = classic; on:
+  S.needsSurgery is always false -> medicine cures as in EHR, an operation
+  still starts TREATING). 20 Surgery* sandbox options in all. Mock test:
+  scratchpad test_surg20extra.py.
+  FOUND: sandbox-options.txt had an option block with no closing "}"
+  (MultiplierConfig.ProstFamiliarity, from main) -- every option after it
+  was inside it; fixed. Check { / } balance after editing a sandbox file.
 - TOC XP multipliers (HM 1.0.3, owner choice 2): sandbox
   MultiplierConfig.Side_L / Side_R / ProstFamiliarity are the game's own
   per-skill multipliers, read by vanilla only with GlobalToggle OFF (owner's
@@ -2571,6 +2844,32 @@
   Mock test: scratchpad test_horse154.py (server hunger x10 / x2 / cat x1,
   client refuse / allow / not yours, Ride / Get off calls, greyed reasons,
   option removal, auto get-off every 2 s, pet right-click switch).
+  LWS 1.5.5 (owner 2026-12-09): riding uses 1 percent of the food every
+  10 game minutes -- sandbox LifeWithStyle.HorseRiddenPer10Min (double
+  0.1..100, default 1 = full to empty in ~16.7 game h; P.riddenPer10 /
+  P.riddenHours); HorseRiddenHours (1.5.4) is gone. Mock test: scratchpad
+  test_horse155.py.
+  PETS TAB (1.5.5, owner: "a Pets tab next to Dress to look after the pets,
+  cute; actions and the stats of the pet out"): `client/
+  HARMONIELifeWithStyle/LWS_PetTab.lua` (Win:renderPets / onPetButton /
+  onPetTile; Win:tabs puts "pets" right after "dress" when renderPets
+  exists; render / onButton ("pt:" ids) / onTile ("petList") dispatch in
+  LWS_Window). Left: my pet pieces (C.groupedFor("pet")), click = bring out
+  (wearPiece) / put away. Right: portrait (pink square + heart), name,
+  kind (IGUI_LWS_PetsKind_*), what it does (following / staying / coming /
+  ridden), bars: food (+ "about N game h until empty" from the same sandbox
+  rule as the server) and, for a foal, growing up (growH / growNeed);
+  round picture buttons (Win:petButton, media/textures/HARMONIE_LWS/
+  pet_<action>.png + tab_pets.png from tools/gen_lws_art.py pets_art):
+  follow, stay, come, speak, stroke (PM.pet), feed (best food), ride / get
+  off (horse, Horse Mod's Mounting with the same canMountHorse / position
+  checks, greyed with the reason), grow up (foal, greyed before
+  FoalGrowDays), put away; the carried food for it as buttons (PetFeed of
+  that type). Feed / stroke call the pet over first (PM.comeThen). The pet
+  menu's "open" goes to the Pets tab. Texts IGUI_LWS_Pets* / Tab_pets /
+  Next_pets (texts_lws.py). The hub's "open a tab" list (static, in
+  HARMONIE_Hub.lua) does NOT list it yet -- a hub change touches every mod.
+  Mock test: scratchpad test_pettab155.py.
   Death (owner 2026-12-08: "fashion after death stays in the bag and is not
   on the body"): the first wear after a respawn could miss and nothing tried
   again (the server sweep only sends Dress when it makes / deletes an item).

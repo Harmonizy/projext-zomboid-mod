@@ -52,10 +52,12 @@ W.CHOOSER = {
         { tab = "guide", key = "IGUI_TWA_Tab_Guide", icon = "guide" },
     },
     gBags = {
-        { tab = "bagitems", key = "IGUI_TWA_Tab_BagItems", icon = "bags" },
-        { tab = "bagtiers", key = "IGUI_TWA_Tab_BagTiers", icon = "bags" },
+        -- 1.8.11 (owner: "upgrade / modify / craft still use the same
+        -- picture"): one picture each (tools/gen_workbench_art.py)
+        { tab = "bagitems", key = "IGUI_TWA_Tab_BagItems", icon = "bagitems" },
+        { tab = "bagtiers", key = "IGUI_TWA_Tab_BagTiers", icon = "bagtiers" },
         { tab = "bagmod", key = "IGUI_TWA_Tab_BagMod", icon = "bagmod" },
-        { tab = "bagguide", key = "IGUI_TWA_Tab_BagGuide", icon = "guide" },
+        { tab = "bagguide", key = "IGUI_TWA_Tab_BagGuide", icon = "bagguide" },
     },
 }
 local BAG_TABS = { bags = true, bagitems = true, bagtiers = true, bagmod = true, bagguide = true }

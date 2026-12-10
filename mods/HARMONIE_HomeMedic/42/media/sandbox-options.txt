@@ -941,6 +941,8 @@ option MultiplierConfig.ProstFamiliarity
     default = 5.0,
     page = HARMONIE_HomeMedic,
     translation = TOC_XPMultiplierProstFamiliarity,
+}
+
 option TOC.EnableZombieAmputations
 {
     type = boolean,
@@ -989,6 +991,166 @@ option HomeMedic.SurgeryEnabled
     default = true,
     page = HARMONIE_HomeMedic,
     translation = HomeMedic_SurgeryEnabled,
+}
+
+option HomeMedic.SurgeryDynamicBleeding
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryDynamicBleeding,
+}
+
+option HomeMedic.SurgeryBleedingMultiplier
+{
+    type = double,
+    min = 0.1,
+    max = 5.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryBleedingMultiplier,
+}
+
+option HomeMedic.SurgeryConsumePerStep
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryConsumePerStep,
+}
+
+option HomeMedic.SurgeryEmergencySwitch
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryEmergencySwitch,
+}
+
+option HomeMedic.SurgeryDrunkIsRisk
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryDrunkIsRisk,
+}
+
+option HomeMedic.SurgeryWorkflow2
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryWorkflow2,
+}
+
+option HomeMedic.SurgeryPrepGames
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryPrepGames,
+}
+
+option HomeMedic.SurgeryOutcome2
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryOutcome2,
+}
+
+option HomeMedic.SurgeryPostOpRecovery
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryPostOpRecovery,
+}
+
+option HomeMedic.SurgeryRecoveryMultiplier
+{
+    type = double,
+    min = 0.1,
+    max = 5.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryRecoveryMultiplier,
+}
+
+option HomeMedic.SurgeryEnvironment
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryEnvironment,
+}
+
+option HomeMedic.SurgeryPracticeMode
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryPracticeMode,
+}
+
+option HomeMedic.SurgeryAssistants
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryAssistants,
+}
+
+option HomeMedic.SurgeryDifficultyMultiplier
+{
+    type = double,
+    min = 0.25,
+    max = 4.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryDifficultyMultiplier,
+}
+
+option HomeMedic.SurgeryComplicationMultiplier
+{
+    type = double,
+    min = 0.0,
+    max = 5.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryComplicationMultiplier,
+}
+
+option HomeMedic.SurgeryAllowImprovisedTools
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryAllowImprovisedTools,
+}
+
+option HomeMedic.SurgeryInstrumentWear
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryInstrumentWear,
+}
+
+option HomeMedic.SurgeryKnoxObservation
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryKnoxObservation,
+}
+
+option HomeMedic.SurgeryClinicalMode
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryClinicalMode,
 }
 
 option HomeMedic.DiagnosisRequired

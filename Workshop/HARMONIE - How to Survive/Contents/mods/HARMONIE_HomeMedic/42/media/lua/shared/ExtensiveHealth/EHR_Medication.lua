@@ -3439,7 +3439,9 @@ function EHR.Medication.IsMedicalSupply(item, kind)
     return doseInfo ~= nil and doseInfo.remainingDoses > 0
 end
 
-function EHR.Medication.FindMedicalSupply(player, kind)
+-- HTS 1.3.12: carriedOnly = the original EHR search (inventory and bags);
+-- used when a doctor gives medicine to another player
+function EHR.Medication.FindMedicalSupply(player, kind, carriedOnly)
     local inventory = player and player:getInventory() or nil
     if not inventory or not EHR.Medication.MedicalSupplyTypes[kind] then return nil end
     -- The engine recursively searches actual player-owned containers. Unlike
@@ -3452,7 +3454,7 @@ function EHR.Medication.FindMedicalSupply(player, kind)
     end)
     if not ok or not item then
         -- HARMONIE: not carried -> a box / bag in the same room (HM_Reach)
-        if HM_Reach and HM_Reach.findFirstNearby then
+        if not carriedOnly and HM_Reach and HM_Reach.findFirstNearby then
             local near, cont = HM_Reach.findFirstNearby(player, function(candidate)
                 return EHR.Medication.IsMedicalSupply(candidate, kind)
             end)
@@ -3841,13 +3843,13 @@ function EHR.Medication.CanUseMedication(player, item, supplyPlayer)
 
     -- Check for required supplies
     if medData.requiresIVKit then
-        if not EHR.Medication.FindMedicalSupply(supplyPlayer, "IVKit") then
+        if not EHR.Medication.FindMedicalSupply(supplyPlayer, "IVKit", supplyPlayer ~= player) then
             return false, "Requires IV Administration Kit", "RequiresIVKit"
         end
     end
 
     if medData.requiresSyringe then
-        if not EHR.Medication.FindMedicalSupply(supplyPlayer, "Syringe") then
+        if not EHR.Medication.FindMedicalSupply(supplyPlayer, "Syringe", supplyPlayer ~= player) then
             return false, "Requires a syringe (sterile or homemade)", "RequiresSyringe"
         end
     end
@@ -4093,11 +4095,12 @@ function EHR.Medication.UseMedication(player, item, administeringPlayer)
     -- Consume exactly one usable supply unit from the practitioner's inventory.
     -- A failed supply mutation must stop before treatment effects are applied.
     if medData.requiresIVKit then
-        local ivKit = EHR.Medication.FindMedicalSupply(inventoryOwner, "IVKit")
+        -- HTS 1.3.12: a doctor giving it to someone else -> carried only (EHR)
+        local ivKit = EHR.Medication.FindMedicalSupply(inventoryOwner, "IVKit", inventoryOwner ~= player)
         if not ivKit or not EHR.Medication.ConsumeOneDose(inventoryOwner, ivKit, inventory) then return false end
     end
     if medData.requiresSyringe then
-        local syringe = EHR.Medication.FindMedicalSupply(inventoryOwner, "Syringe")
+        local syringe = EHR.Medication.FindMedicalSupply(inventoryOwner, "Syringe", inventoryOwner ~= player)
         if not syringe or not EHR.Medication.ConsumeOneDose(inventoryOwner, syringe, inventory) then return false end
     end
 

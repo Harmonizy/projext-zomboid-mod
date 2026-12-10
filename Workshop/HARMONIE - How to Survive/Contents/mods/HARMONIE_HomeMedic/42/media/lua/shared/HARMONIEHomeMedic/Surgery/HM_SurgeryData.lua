@@ -57,6 +57,17 @@ S.Procedures = {
     P13 = { game = "gauge",    variant = "drill", tier = "master", weight = 1.5, tool = "drill" },      -- Craniotomy
     P14 = { game = "extract",  variant = "clot",  tier = "master", weight = 1.5, tool = "forceps" },    -- Hematoma evacuation
     P15 = { game = "necro",    variant = "organ", tier = "advanced", weight = 1.5, tool = "blade" },    -- Organ repair
+    -- Surgery 2.0 phase 6 (owner's doc, 2026-12-09): preparation, checks and
+    -- after-care steps shared by every operation (HM_SurgeryGamesPrep.lua)
+    P16 = { game = "assess",   tier = "field",    weight = 0.5, prep = true },      -- Patient assessment
+    P17 = { game = "sterile",  tier = "field",    weight = 0.5, prep = true },      -- Sterile field
+    P18 = { game = "anesthesia", tier = "clinical", weight = 0.5, prep = true },    -- Anaesthesia management
+    P19 = { game = "exposure", tier = "field",    weight = 0.5, tool = "forceps" }, -- Surgical exposure
+    P20 = { game = "inspect",  tier = "field",    weight = 1.0 },                   -- Surgical inspection
+    P21 = { game = "dressing", tier = "field",    weight = 0.7, tool = "dressing" },-- Wound dressing
+    P22 = { game = "recovery", tier = "clinical", weight = 0.5 },                   -- Patient recovery
+    P23 = { game = "stabilize", tier = "clinical", weight = 0.5 },                  -- Emergency stabilisation (switched to)
+    P24 = { game = "count",    tier = "field",    weight = 0.5 },                   -- Instrument count
 }
 
 -- Side effects a step can report (0..1 each; HM_SurgeryGames :effects()).
@@ -249,6 +260,28 @@ S.Surgeries = {
         bloodLoss = 80, pain = 30,
         targets = { knox = {} } },
 }
+-- Surgery 2.0 phase 6: the WORKFLOW of each operation (sandbox
+-- SurgeryWorkflow2, default on; off = `steps` above). Entries are a pid or
+-- { pid, when = condition } -- S.flowFor (HM_Surgery.lua) picks the steps
+-- for this patient: "closed" = only when the body part has no open wound
+-- (an open wound needs no incision), "noSwitch" = only when the emergency
+-- hemostasis switch is off (else bleeding is handled whenever it happens),
+-- "awake" = only when the patient is not asleep and has little pain relief.
+-- The prep steps P16 / P17 (/ P18 for advanced and master, or an awake
+-- patient) come first when sandbox SurgeryPrepGames is on.
+S.FLOWS = {
+    debridement = { { "P01", when = "closed" }, "P19", "P04", "P03", { "P02", when = "noSwitch" }, "P20", "P08", "P21", "P24" },
+    abscess_drainage = { "P19", "P01", "P05", "P03", "P20", "P21", "P24" },
+    foreign_body = { { "P01", when = "closed" }, "P19", "P06", { "P02", when = "noSwitch" }, "P03", "P20", "P08", "P21", "P24" },
+    parasite_extraction = { "P01", "P19", "P06", "P03", "P20", "P08", "P21", "P24" },
+    thoracic = { "P01", "P19", "P15", "P09", "P20", "P08", "P21", "P22", "P24" },
+    organ_salvage = { "P01", "P19", "P15", "P03", "P20", "P08", "P21", "P22", "P24" },
+    neurosurgery = { "P13", "P19", "P14", { "P02", when = "noSwitch" }, "P20", "P08", "P21", "P22", "P24" },
+    blood_purification = { "P10", "P11", { "P02", when = "noSwitch" }, "P20", "P22" },
+    amputation = { "P01", "P07", { "P02", when = "noSwitch" }, "P15", "P20", "P08", "P21", "P22", "P24" },
+    experimental = { "P12", "P10", "P11", "P20", "P22" },
+}
+
 -- Operations nobody can do on themselves (chest, abdomen, skull, dialysis,
 -- gene therapy). A -debug game or a server admin may anyway (S.privileged).
 S.NO_SELF = { thoracic = true, organ_salvage = true, neurosurgery = true, blood_purification = true, experimental = true }

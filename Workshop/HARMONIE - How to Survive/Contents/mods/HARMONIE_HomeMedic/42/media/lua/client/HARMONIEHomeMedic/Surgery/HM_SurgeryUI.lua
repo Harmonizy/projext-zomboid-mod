@@ -19,6 +19,7 @@ require "ISUI/ISButton"
 require "TimedActions/ISBaseTimedAction"
 require "HARMONIEHomeMedic/Surgery/HM_Surgery"
 require "HARMONIEHomeMedic/Surgery/HM_SurgeryGames"
+require "HARMONIEHomeMedic/Surgery/HM_SurgeryGamesPrep"
 require "HARMONIEHomeMedic/Surgery/HM_SurgeryConsent"
 pcall(require, "HARMONIE_UIKit")
 
@@ -164,6 +165,19 @@ function Prep:createChildren()
         end
     end
     if self.embedded then self.closeBtn:setVisible(false) end
+    -- Surgery 2.0 phase 10: practise this operation on a dummy patient
+    -- (sandbox SurgeryPracticeMode): no supplies, no XP, nobody affected
+    if not (S.Live and S.Live.opt) or S.Live.opt("SurgeryPracticeMode", true) ~= false then
+        local pl = S.T("Practice", "Practice")
+        self.practiceBtn = ISButton:new(0, 0, tw(pl) + 24, bh, pl, self, Prep.onPractice)
+        self.practiceBtn.tooltip = S.T("Tip_Practice", "Play this operation on a dummy patient: nothing is used, no First Aid XP, nobody is affected.")
+        self.practiceBtn:initialise(); self:addChild(self.practiceBtn)
+    end
+end
+
+function Prep:onPractice()
+    HMLog("SurgeryUI", "practice %s", tostring(self.sid))
+    C.practice(self)
 end
 
 -- vertical metrics
@@ -241,6 +255,10 @@ function Prep:layout()
     self.startBtn:setX(self.width - (self.embedded and 132 or 238)); self.startBtn:setY(by)
     self.closeBtn:setX(self.width - 112); self.closeBtn:setY(by)
     if self.refreshBtn then self.refreshBtn:setX(self.startBtn.x - self.refreshBtn.width - 8); self.refreshBtn:setY(by) end
+    if self.practiceBtn then
+        local left = self.refreshBtn and self.refreshBtn.x or self.startBtn.x
+        self.practiceBtn:setX(left - self.practiceBtn.width - 8); self.practiceBtn:setY(by)
+    end
     self.m = m
 end
 
@@ -481,12 +499,22 @@ function Op:new(doctor, info)
     local o = ISPanel.new(self, x, y, w, h)
     o.doctor, o.info = doctor, info
     o.sid = info.sid
-    o.steps = S.Surgeries[info.sid].steps
+    -- Surgery 2.0 phase 6: the server's workflow for this patient
+    o.steps = (type(info.steps) == "table" and #info.steps > 0) and info.steps or S.Surgeries[info.sid].steps
+    o.facts = type(info.facts) == "table" and info.facts or {}
     o.stepIndex, o.scores, o.effects = 0, {}, {}
     o.params = { skill = tonumber(info.skill) or 0, shake = tonumber(info.shake) or 0,
                  k = tonumber(info.k) or 1, under = tonumber(info.under) or 0 }
     o.tools = type(info.tools) == "table" and info.tools or {}
     o.startQ = tonumber(info.startQ) or 1
+    -- Surgery 2.0: the live scene (server-owned; this is our copy)
+    o.live = info.live == true and S.Live ~= nil
+    o.liveBlood = info.liveBlood == true
+    o.emergencyOn = info.emergency == true
+    o.scene = o.live and S.Live.fromSnapshot(info.sid, info.scene) or nil
+    o.seq, o.outbox, o.lastBeat = 0, {}, nowMs()
+    o.practice = info.practice == true
+    o.baseShake = o.params.shake
     o.backgroundColor = { r = COL.bg[1], g = COL.bg[2], b = COL.bg[3], a = 0.97 }
     o.borderColor = { r = COL.border[1], g = COL.border[2], b = COL.border[3], a = 1 }
     o.moveWithMouse = true   -- drag by the title bar / edges (not the board)
@@ -494,7 +522,9 @@ function Op:new(doctor, info)
     -- measured layout: title, chips, instruction, board, timer, footer
     local top = 10 + fh(FONT_M) + 8
     o.chipY, o.chipH = top, fh() + 8
-    o.instrY = top + o.chipH + 8
+    -- Surgery 2.0: the patient monitor row under the step chips
+    o.monY, o.monH = top + o.chipH + 6, fh() * 2 + 8
+    o.instrY = (o.live and (o.monY + o.monH + 6)) or (top + o.chipH + 8)
     local boardY = o.instrY + (fh() + 2) * 2 + 6     -- the instruction gets two lines
     local footer = fh() + 14 + 28 + 10
     o.board = { x = 20, y = boardY, w = w - 40, h = h - boardY - footer - 16 }
@@ -525,8 +555,107 @@ function Op:nextStep()
         for key, v in pairs(e) do prev[key] = math.max(prev[key] or 0, tonumber(v) or 0) end
     end
     p.prev = prev
+    -- Surgery 2.0 phase 6: the live scene and the assessment facts
+    p.scene, p.facts = self.scene, self.facts
     self.game = G.new(proc.game, p)
     self.pause = 0
+    self:queue({ k = "start", n = self.stepIndex }, true)
+end
+
+-- ------------------------------------------------------------ live session (Surgery 2.0)
+-- events go to the server in small batches: at once for a step start / end
+-- or an emergency switch, else an empty heartbeat every 2 s (the server
+-- moves the bleeding on and answers with the scene)
+Op.BEAT_MS = 2000
+Op.SNOOZE_MS = 12000
+function Op:queue(ev, now)
+    if not self.live or self.sent then return end
+    self.outbox[#self.outbox + 1] = ev
+    if now then self:flush() end
+end
+function Op:flush()
+    if not self.live then return end
+    if self.practice then return self:practiceApply() end
+    self.seq = self.seq + 1
+    self.lastBeat = nowMs()
+    local events = self.outbox
+    self.outbox = {}
+    send("Act", { permit = self.info.permit, seq = self.seq, events = events })
+end
+-- phase 10: practice runs the scene here (no server): the same rules
+function Op:practiceApply()
+    local Lv = S.Live
+    local sc = self.scene
+    for _, e in ipairs(self.outbox) do
+        local pid = e.n and self.steps[e.n]
+        if e.k == "start" and pid then Lv.onStepStart(sc, e.n, pid)
+        elseif e.k == "end" and pid then Lv.onStepEnd(sc, e.n, pid, e.score, e.fx)
+        elseif e.k == "emEnd" then
+            if e.kind == "stab" then Lv.onStabilize(sc, e.score, nowMs()) else Lv.onEmergency(sc, e.score) end
+        end
+    end
+    self.outbox = {}
+    self.lastBeat = nowMs()
+end
+function Op:practiceResult(aborted)
+    local Lv = S.Live
+    local sc = self.scene
+    local o = Lv.outcome(sc, self.sid, self.steps, self.scores, self.effects)
+    local q = o.q * (tonumber(self.startQ) or 1)
+    if aborted then q = math.min(q, S.SUCCESS - 0.01) end
+    o.state = Lv.resultState(o, q, S.SUCCESS, aborted, false, false)
+    local grade = aborted and "Aborted" or (S.gradeOf(q))
+    HMLog("SurgeryUI", "practice %s done: %s (%.2f)", tostring(self.sid), tostring(o.state), q)
+    self:showResult({ permit = self.info.permit, sid = self.sid, quality = q, grade = grade, changes = {},
+        blood = math.floor(sc.lossMl + 0.5), bloodAfter = Lv.bloodFrac(sc), pain = 0, xp = 0, notes = {}, live = true,
+        emergencies = sc.emergencies or 0, outcome = { state = o.state, axes = o.axes, critical = o.critical }, practice = true })
+end
+
+function Op:onState(snap)
+    if not self.live or type(snap) ~= "table" then return end
+    local was = self.scene and S.Live.alert(self.scene)
+    self.scene = S.Live.fromSnapshot(self.sid, snap)
+    local now = S.Live.alert(self.scene)
+    if now and not was then
+        HMLog("SurgeryUI", "bleeding alert: %.1f mL/s uncontrolled", S.Live.uncontrolled(self.scene))
+        G.sfx("Alarm", 1500)
+    end
+end
+-- the alert band: bleeding nobody controls (or, phase 6, an unstable
+-- patient), not already switched, not snoozed -> "bleeding" / "unstable"
+function Op:alertShown()
+    if not (self.live and self.emergencyOn and self.scene and self.game) or self.em or self.pause > 0 then return false end
+    if self.snoozeUntil and nowMs() < self.snoozeUntil then return false end
+    local a = S.Live.alert(self.scene)
+    local pid = self.steps[self.stepIndex]
+    if a == "bleeding" and pid == "P02" then return false end
+    if a == "unstable" and pid == "P23" then return false end
+    return a
+end
+-- switch the current step aside and deal with the emergency; its game keeps
+-- its progress (hemostasis for bleeding, stabilisation P23 when unstable)
+function Op:switchToHemostasis(kind)
+    if self.em or not self.game then return end
+    local stab = kind == "unstable"
+    local p = {}
+    for k, v in pairs(self.game.p or {}) do p[k] = v end
+    p.variant, p.emergency = nil, true
+    p.tool = stab and 1 or (tonumber(self.tools.forceps) or 1)
+    local g = G.new(stab and "stabilize" or "pulse", p)
+    if not g then HMLog("SurgeryUI", "emergency game missing (%s)", stab and "stabilize" or "pulse"); return end
+    self.em = { game = self.game, step = self.stepIndex, stab = stab }
+    self.game = g
+    HMLog("SurgeryUI", "switched to %s during step %d", stab and "stabilisation" or "hemostasis", self.stepIndex)
+    self:queue({ k = "emStart", kind = stab and "stab" or nil }, true)
+end
+function Op:backFromHemostasis(score)
+    local e = self.em
+    if not e then return end
+    self.em = nil
+    self.game = e.game
+    self.backUntil = nowMs() + 1800
+    HMLog("SurgeryUI", "hemostasis done (%.2f) -- back to step %d", tonumber(score) or 0, e.step)
+    self:queue({ k = "emEnd", score = score, kind = e.stab and "stab" or nil }, true)
 end
 
 -- chip labels: full names if they fit, else English names only, else numbers
@@ -561,6 +690,11 @@ function Op:finish(aborted)
     -- (and enables it again); disabling it afterwards locked the window
     self.abortBtn:setTitle(S.T("Close", "Close"))
     self.abortBtn:setEnable(false)
+    if self.practice then
+        self:flush()
+        self:practiceResult(aborted == true)
+        return
+    end
     local args = { permit = self.info.permit, scores = self.scores, effects = self.effects, aborted = aborted == true }
     HMLog("SurgeryUI", "%s %s (%d step scores)", aborted and "aborting" or "finishing", tostring(self.sid), #self.scores)
     send(aborted and "Abort" or "Finish", args)
@@ -589,7 +723,24 @@ function Op:update()
         self.waiting = false
         self.abortBtn:setEnable(true)
     end
-    if self.game then
+    -- Surgery 2.0: the scene runs on between the server's answers (its
+    -- next "State" replaces our guess), the heartbeat, and patient movement
+    if self.live and self.scene and not self.sent then
+        S.Live.advance(self.scene, dt / 1000, self.liveBlood and nil or 0)
+        if self.practice and self.scene.supportUntil and t > self.scene.supportUntil then self.scene.support, self.scene.supportUntil = 0, nil end
+        if t - self.lastBeat >= Op.BEAT_MS then self:flush() end
+        if self.game and self.game.p then
+            self.game.p.shake = (self.baseShake or 0) + 0.5 * S.Live.motion(self.scene)
+        end
+    end
+    if self.game and self.em then
+        self.game:update(dt)
+        if self.game.done then
+            local sc = self.game:score()
+            G.sfx(sc >= 0.45 and "Good" or "Bad")
+            self:backFromHemostasis(sc)
+        end
+    elseif self.game then
         if self.pause > 0 then
             self.pause = self.pause - dt
             if self.pause <= 0 then self:nextStep() end
@@ -605,6 +756,7 @@ function Op:update()
                 table.sort(parts)
                 HMLog("SurgeryUI", "step %d effects: %s", self.stepIndex, #parts > 0 and table.concat(parts, " ") or "none")
                 HMLog("SurgeryUI", "step %d (%s) scored %.2f", self.stepIndex, tostring(self.steps[self.stepIndex]), tonumber(sc) or -1)
+                self:queue({ k = "end", n = self.stepIndex, score = sc, fx = fx }, true)
                 self.pause = 900
                 G.sfx(sc >= 0.45 and "Good" or "Bad")
             end
@@ -612,11 +764,12 @@ function Op:update()
     end
 end
 
-local GRADE_COL = { Excellent = COL.ok, Good = COL.ok, Fair = COL.warn, Poor = COL.fail, Success = COL.ok, Failed = COL.fail, Aborted = COL.warn }
+local GRADE_COL = { Excellent = COL.ok, Good = COL.ok, Fair = COL.warn, Poor = COL.fail, Success = COL.ok, Failed = COL.fail, Aborted = COL.warn, Fatal = COL.fail }
 
 function Op:prerender()
     ISPanel.prerender(self)
-    self:drawText(fit(S.T("Name_" .. self.sid, self.sid), self.width - 32, FONT_M), 16, 10, COL.text[1], COL.text[2], COL.text[3], 1, FONT_M)
+    local title = S.T("Name_" .. self.sid, self.sid) .. (self.practice and ("  -  " .. S.T("PracticeTitle", "PRACTICE (dummy patient)")) or "")
+    self:drawText(fit(title, self.width - 32, FONT_M), 16, 10, COL.text[1], COL.text[2], COL.text[3], 1, FONT_M)
     self.hoverTip = nil
     local mx, my = self:getMouseX(), self:getMouseY()
     local x = 16
@@ -631,7 +784,9 @@ function Op:prerender()
         end
         x = x + chip.w + 4
     end
+    if self.live and self.scene then self:drawMonitor() end
     local b = self.board
+    self.alertHits = nil
     if self.result then
         self:drawResult(b)
     elseif self.waiting then
@@ -639,16 +794,31 @@ function Op:prerender()
     elseif self.game then
         local proc = S.Procedures[self.steps[self.stepIndex]]
         local key = "Game_" .. proc.game .. (proc.variant and ("_" .. proc.variant) or "")
-        local lines = wrap(S.T(key, S.T("Game_" .. proc.game, "")), self.width - 32)
+        local instr = S.T(key, S.T("Game_" .. proc.game, ""))
+        local icol = COL.warn
+        if self.em and self.em.stab then
+            instr = S.T("Em_InstrStab", "EMERGENCY: the patient is unstable -- answer the alarms. The step you left keeps its progress.")
+            icol = COL.fail
+        elseif self.em then
+            instr = S.T("Em_Instr", "EMERGENCY: stop the bleeding. The step you left keeps its progress.") .. " " .. S.T("Game_pulse", "")
+            icol = COL.fail
+        elseif self.backUntil and nowMs() < self.backUntil then
+            instr = S.T("Em_Back", "Bleeding handled -- back to the step where you left it.")
+            icol = COL.ok
+        end
+        local lines = wrap(instr, self.width - 32)
         for i = 1, math.min(2, #lines) do
             local l = (i == 2 and #lines > 2) and fit(lines[2] .. " " .. lines[3], self.width - 32) or lines[i]
-            self:drawText(l, 16, self.instrY + (i - 1) * (fh() + 2), COL.warn[1], COL.warn[2], COL.warn[3], 1, FONT)
+            self:drawText(l, 16, self.instrY + (i - 1) * (fh() + 2), icol[1], icol[2], icol[3], 1, FONT)
         end
         self:setStencilRect(b.x, b.y, b.w, b.h)   -- blood and the instrument stay on the board
         self.game:render(self, b.x, b.y, b.w, b.h)
+        if self.live and self.scene then self:drawVeil(b) end
         self:clearStencilRect()
+        local alertKind = self:alertShown()
+        if alertKind then self:drawAlert(b, alertKind) end
         -- patient monitor: heart rate climbs with pain and every slip
-        if G.drawVitals then
+        if G.drawVitals and not self.live then
             local vx = self.game.vitalsLeft and (b.x + 6) or (b.x + b.w - 168)
             if self.game.vitalsAt == "center" then vx = b.x + (b.w - 162) / 2 end
             G.drawVitals(self, self.game, vx, b.y + 6, 162, 58)
@@ -668,6 +838,10 @@ function Op:prerender()
     end
     local sx = 16
     local sy = self.height - fh() - 18
+    if (self.assistCount or 0) > 0 then
+        local at = S.T("Assistants", "Assistants: %1", self.assistCount) .. ((self.scene and self.scene.held) and ("  -  " .. S.T("Held", "patient held")) or "")
+        self:drawText(at, 16, sy - fh() - 4, COL.info[1], COL.info[2], COL.info[3], 1, FONT)
+    end
     -- starting quality (improvised instruments lower it; HM_Surgery.evaluate)
     local sqv = tonumber(self.startQ) or 1
     local sq = S.T("StartQ", "Starting quality: %1%", math.floor(sqv * 100 + 0.5))
@@ -684,6 +858,85 @@ function Op:prerender()
     end
 end
 
+-- Surgery 2.0: the monitor row (numbers come from the live scene)
+function Op:drawMonitor()
+    local v = S.Live.vitals(self.scene)
+    local x0, y, w, h = 16, self.monY, self.width - 32, self.monH
+    self:drawRect(x0, y, w, h, 0.55, 0, 0, 0)
+    self:drawRectBorder(x0, y, w, h, 0.6, COL.border[1], COL.border[2], COL.border[3])
+    local stateKey = v.stability >= 0.7 and "Stable" or (v.stability >= 0.4 and "Unstable" or "Critical")
+    local stateCol = v.stability >= 0.7 and COL.ok or (v.stability >= 0.4 and COL.warn or COL.fail)
+    local function col(good, bad) if good then return COL.ok elseif bad then return COL.fail end return COL.warn end
+    local cells = {
+        { S.T("Mon_State", "Patient"), S.T("Mon_" .. stateKey, stateKey), stateCol },
+        { S.T("Mon_HR", "HR"), tostring(v.hr), col(v.hr <= 100, v.hr >= 130) },
+        { S.T("Mon_SpO2", "SpO2"), v.spo2 .. "%", col(v.spo2 >= 95, v.spo2 < 90) },
+        { S.T("Mon_BP", "BP"), v.sys .. "/" .. v.dia, col(v.sys >= 100, v.sys < 85) },
+        { S.T("Mon_Blood", "Blood"), math.floor(v.blood * 100 + 0.5) .. "%", col(v.blood >= 0.7, v.blood < 0.4) },
+        { S.T("Mon_Bleed", "Bleeding"), string.format("%.1f", v.rate) .. " mL/s", col(v.uncontrolled < 1, v.uncontrolled >= S.Live.CFG.ALERT_RATE) },
+        { S.T("Mon_Sterile", "Sterile"), math.floor(v.sterile * 100 + 0.5) .. "%", col(v.sterile >= 0.6, v.sterile < 0.3) },
+        { S.T("Mon_Vision", "Vision"), math.floor(v.visibility * 100 + 0.5) .. "%", col(v.visibility >= 0.7, v.visibility < 0.45) },
+    }
+    local cw = w / #cells
+    local mx, my = self:getMouseX(), self:getMouseY()
+    for i, c in ipairs(cells) do
+        local cx = x0 + (i - 1) * cw
+        self:drawText(fit(c[1], cw - 8), cx + 6, y + 3, COL.dim[1], COL.dim[2], COL.dim[3], 1, FONT)
+        self:drawText(fit(c[2], cw - 8), cx + 6, y + 4 + fh(), c[3][1], c[3][2], c[3][3], 1, FONT)
+        if mx >= cx and mx < cx + cw and my >= y and my < y + h then
+            self.hoverTip = S.T("MonTip_" .. i, "")
+        end
+    end
+end
+
+-- blood in the field hides it (visibility); pseudo-random pools per step
+local VEIL = { { 0.18, 0.30 }, { 0.62, 0.22 }, { 0.40, 0.58 }, { 0.80, 0.66 }, { 0.12, 0.78 }, { 0.55, 0.85 }, { 0.30, 0.12 } }
+function Op:drawVeil(b)
+    local hide = 1 - (self.scene.visibility or 1)
+    if hide <= 0.05 then return end
+    self:drawRect(b.x, b.y, b.w, b.h, math.min(0.4, hide * 0.45), 0.35, 0.0, 0.0)
+    local shift = (self.stepIndex or 1) * 0.13
+    for i, pnt in ipairs(VEIL) do
+        if i / #VEIL <= hide * 1.6 then
+            local fx, fy = (pnt[1] + shift) % 1, (pnt[2] + shift * 0.7) % 1
+            local r = math.min(b.w, b.h) * (0.10 + 0.12 * hide)
+            G.img(self, "drop", b.x + fx * b.w - r, b.y + fy * b.h - r, r * 2, r * 2, math.min(0.85, 0.35 + hide), 0.5, 0.02, 0.02)
+        end
+    end
+end
+
+-- the alert band across the top of the board: switch or keep going
+function Op:drawAlert(b, kind)
+    kind = kind or "bleeding"
+    self.alertKind = kind
+    local bh = fh() + 10
+    local h = fh(FONT_M) + bh + 18
+    local y = b.y + 8
+    self:drawRect(b.x + 8, y, b.w - 16, h, 0.9, 0.25, 0.02, 0.02)
+    self:drawRectBorder(b.x + 8, y, b.w - 16, h, 1, COL.fail[1], COL.fail[2], COL.fail[3])
+    local unc = S.Live.uncontrolled(self.scene)
+    local title = kind == "unstable" and S.T("Em_AlertStab", "UNSTABLE: the patient is crashing")
+        or S.T("Em_Alert", "BLEEDING: %1 mL/s nobody controls", string.format("%.1f", unc))
+    self:drawText(fit(title, b.w - 40, FONT_M), b.x + 18, y + 6, 1, 0.85, 0.85, 1, FONT_M)
+    local labels = { { id = "switch", text = kind == "unstable" and S.T("Em_SwitchStab", "Stabilise now") or S.T("Em_Switch", "Stop the bleeding now") },
+        { id = "keep", text = S.T("Em_Keep", "Keep going") } }
+    local bx = b.x + 18
+    local by = y + fh(FONT_M) + 12
+    local mx, my = self:getMouseX(), self:getMouseY()
+    self.alertHits = {}
+    for _, l in ipairs(labels) do
+        local bw = tw(l.text) + 24
+        local hov = mx >= bx and mx <= bx + bw and my >= by and my <= by + bh
+        local c = l.id == "switch" and COL.fail or COL.border
+        self:drawRect(bx, by, bw, bh, hov and 0.9 or 0.6, c[1] * 0.6, c[2] * 0.6, c[3] * 0.6)
+        self:drawRectBorder(bx, by, bw, bh, 1, c[1], c[2], c[3])
+        self:drawText(l.text, bx + 12, by + 5, 1, 1, 1, 1, FONT)
+        self.alertHits[#self.alertHits + 1] = { x = bx, y = by, w = bw, h = bh, id = l.id }
+        if hov then self.hoverTip = S.T("Em_Tip_" .. l.id, "") end
+        bx = bx + bw + 10
+    end
+end
+
 function Op:drawResult(b)
     local r = self.result
     local c = GRADE_COL[r.grade] or COL.text
@@ -692,6 +945,36 @@ function Op:drawResult(b)
     self:drawText(S.T("Grade_" .. tostring(r.grade), tostring(r.grade)) .. "  (" .. math.floor((tonumber(r.quality) or 0) * 100 + 0.5) .. "%)",
         b.x + 10, y, c[1], c[2], c[3], 1, FONT_M)
     y = y + fh(FONT_M) + 10
+    -- phase 7: the result state, the five axes and the critical objectives
+    local oc = r.outcome
+    if type(oc) == "table" and oc.state then
+        local good = oc.state == "Successful" or oc.state == "AbortedStable"
+        local sc = good and COL.ok or ((oc.state == "Partial" or oc.state == "Incomplete") and COL.warn or COL.fail)
+        self:drawText(fit(S.T("State_" .. oc.state, oc.state), maxW, FONT), b.x + 10, y, sc[1], sc[2], sc[3], 1, FONT)
+        y = y + fh() + 4
+        if type(oc.axes) == "table" then
+            local names = { "effect", "stability", "tissue", "asepsis", "wound" }
+            local cw = maxW / #names
+            local mx, my = self:getMouseX(), self:getMouseY()
+            for i, k in ipairs(names) do
+                local v = tonumber(oc.axes[k]) or 0
+                local cx = b.x + 10 + (i - 1) * cw
+                local c = v >= 0.7 and COL.ok or (v >= 0.45 and COL.warn or COL.fail)
+                self:drawText(fit(S.T("Axis_" .. k, k), cw - 8), cx, y, COL.dim[1], COL.dim[2], COL.dim[3], 1, FONT)
+                self:drawRect(cx, y + fh() + 2, cw - 12, 6, 0.6, 0.15, 0.15, 0.15)
+                self:drawRect(cx, y + fh() + 2, (cw - 12) * v, 6, 1, c[1], c[2], c[3])
+                if mx >= cx and mx < cx + cw and my >= y and my < y + fh() + 10 then self.hoverTip = S.T("AxisTip_" .. k, "") end
+            end
+            y = y + fh() + 14
+        end
+        for _, c in ipairs(type(oc.critical) == "table" and oc.critical or {}) do
+            if not c.ok then
+                self:drawText(fit("x " .. S.T("Crit_" .. tostring(c.key), tostring(c.key)), maxW, FONT), b.x + 10, y, COL.fail[1], COL.fail[2], COL.fail[3], 1, FONT)
+                y = y + fh() + 2
+            end
+        end
+        y = y + 4
+    end
     local function line(text, col)
         col = col or COL.text
         for _, l in ipairs(wrap(text, maxW)) do
@@ -713,12 +996,14 @@ function Op:drawResult(b)
     else
         line(S.T("Res_NoChange", "Nothing improved."), COL.warn)
     end
+    if r.practice then line(S.T("Res_Practice", "Practice: nothing was used, no XP, nobody was affected."), COL.info) end
     if r.complication then line(S.T("Res_Complication", "A serious complication happened during the operation."), COL.fail) end
     for _, n in ipairs(r.notes or {}) do
         local k = tostring(n.k)
         line(S.T("Res_Note_" .. k, k, n.a or 0), (k == "Slow") and COL.warn or COL.fail)
     end
     line(S.T("Res_Blood", "Blood lost: %1 mL", r.blood or 0), COL.dim)
+    if r.live and (tonumber(r.emergencies) or 0) > 0 then line(S.T("Res_Emergencies", "Bleeding stopped mid-step: %1 time(s)", r.emergencies), COL.info) end
     if r.bloodAfter then
         local ba = tonumber(r.bloodAfter) or 1
         line(S.T("Res_BloodAfter", "Blood left: %1%", math.floor(ba * 100 + 0.5)), ba < 0.3 and COL.fail or (ba < 0.7 and COL.warn or COL.dim))
@@ -732,6 +1017,9 @@ function Op:drawResult(b)
         else line(S.T("Res_Saline", "Saline: +%1 mL of volume (it dilutes the blood)", tr.amount or 0), COL.warn) end
     end
     if r.aspirated then line(S.T("Res_Aspirated", "The patient vomited and breathed it in: aspiration pneumonia!"), COL.fail) end
+    if type(r.postop) == "table" and r.postop.hours then
+        line(S.T("Res_PostOp", "Recovery: about %1 game hours (moodle on the patient)", r.postop.hours), COL.info)
+    end
     line(S.T("Res_XP", "First Aid XP +%1", r.xp or 0), COL.info)
     line(S.T("Res_Aftercare", "Keep the wound dressed."), COL.dim)
 end
@@ -746,6 +1034,18 @@ local function inBoard(self, x, y)
     return x >= b.x and y >= b.y and x <= b.x + b.w and y <= b.y + b.h
 end
 function Op:onMouseDown(x, y)
+    -- Surgery 2.0: the bleeding alert's buttons come first
+    for _, h in ipairs(self.alertHits or {}) do
+        if x >= h.x and x <= h.x + h.w and y >= h.y and y <= h.y + h.h then
+            if h.id == "switch" then self:switchToHemostasis(self.alertKind)
+            else
+                self.snoozeUntil = nowMs() + Op.SNOOZE_MS
+                HMLog("SurgeryUI", "bleeding alert: keep going (asked again in %d s)", Op.SNOOZE_MS / 1000)
+            end
+            self.alertHits = nil
+            return true
+        end
+    end
     if self.game and self.pause <= 0 and inBoard(self, x, y) then self.game:mouseDown(x, y); return true end
     return ISPanel.onMouseDown(self, x, y)
 end
@@ -828,6 +1128,39 @@ function HM_SurgeryAction:perform()
     ISBaseTimedAction.perform(self)
 end
 
+-- ============================================================= practice (phase 10)
+-- a dummy patient: full blood, asleep, relieved; the surgeon's own skill and
+-- the instruments the checklist found; this patient's workflow
+function C.practice(prep)
+    local doctor, sid = prep.doctor, prep.sid
+    local ev = prep.eval or {}
+    local steps = (type(ev.steps) == "table" and #ev.steps > 0) and ev.steps or S.flowFor(sid, nil, nil)
+    local dummy = {}
+    local d = S.difficulty(doctor, dummy, 0.8, 1, sid, ev.slots)
+    local Lv = S.Live
+    local sc = Lv.newScene({ sid = sid, startMl = 5000, maxMl = 5000, asepsis = ev.asepsis or 0.7, analgesia = 0.8,
+        consciousness = 0.15, steps = Lv.coreSteps(steps) })
+    local facts = { { k = "blood", v = 100 }, { k = "skill", v = d.gap or 0, bad = (d.gap or 0) < 0 },
+        { k = "asepsis", v = math.floor((ev.asepsis or 0.7) * 100 + 0.5), bad = (ev.asepsis or 0.7) < 0.6 },
+        { k = "tools", v = math.floor((ev.toolQ or 1) * 100 + 0.5), bad = (ev.toolQ or 1) < 0.999 } }
+    local info = { permit = "practice-" .. tostring(nowMs()), practice = true, sid = sid, steps = steps, facts = facts,
+        skill = d.skill, shake = d.shake, k = d.k, under = d.under, tools = d.tools, startQ = ev.toolQ or 1,
+        live = true, liveBlood = Lv.dynamicBleeding(), emergency = Lv.emergencySwitch(), scene = Lv.snapshot(sc) }
+    -- never close a REAL operation for a practice one
+    if C.op and not C.op.practice and not C.op.result then
+        HMLog("SurgeryUI", "practice refused: an operation is under way")
+        prep.status = S.T("PracticeBusy", "Finish the operation under way first.")
+        return nil
+    end
+    if C.op then C.op:close() end
+    local ui = Op:new(doctor, info)
+    ui:initialise()
+    ui:addToUIManager()
+    C.op = ui
+    HMLog("SurgeryUI", "practice window for %s (%d steps)", tostring(sid), #steps)
+    return ui
+end
+
 -- ============================================================= requests
 function C.request(doctor, patient, partName, sid, consent)
     HMLog("SurgeryUI", "asking to begin %s on %s's %s (consent here: %s)", tostring(sid), HMLogName(patient), tostring(partName), tostring(consent))
@@ -842,10 +1175,30 @@ function C.request(doctor, patient, partName, sid, consent)
     send("Begin", args)
 end
 
+-- HTS 1.3.12 (owner 2026-12-09: "the surgery succeeded but the patient's
+-- illness does not show TREATING"): the doctor's window shows another
+-- player from an exam snapshot that is only read again every 10 s. Ask for
+-- a fresh one as soon as the result arrives (EHR does the same after giving
+-- a medicine), so TREATING and the new cooldown show at once.
+function C.refreshPatientView(patient, why)
+    local me = C.doctor or getPlayer()
+    if not patient or not me or patient == me then return end
+    if not (isClient and isClient()) then return end
+    local MP = EHR and EHR.MPExamination
+    if not (MP and MP.RequestExamData) then
+        HMLog("SurgeryUI", "cannot read %s again after %s: EHR exam request missing", HMLogName(patient), tostring(why))
+        return
+    end
+    HMLog("SurgeryUI", "reading %s again after %s (fresh exam data)", HMLogName(patient), tostring(why))
+    HMLogErr("SurgeryUI", "RequestExamData", pcall(MP.RequestExamData, me, patient, true, true))
+end
+
 function C.onServerCommand(module, command, args)
     if module ~= MODULE then return end
     args = args or {}
-    HMLog("SurgeryUI", "server: %s%s", tostring(command), args.reason and (" (" .. tostring(args.reason) .. ")") or (args.grade and (" " .. tostring(args.grade)) or ""))
+    -- Surgery 2.0 phase 9: assistant commands (HM_SurgeryAssist.lua)
+    if C.onAssistCommand and C.onAssistCommand(command, args) then return end
+    if command ~= "State" then HMLog("SurgeryUI", "server: %s%s", tostring(command), args.reason and (" (" .. tostring(args.reason) .. ")") or (args.grade and (" " .. tostring(args.grade)) or "")) end
     if command == "AwaitConsent" then
         if C.prep then C.prep.waiting = true; C.prep.status = S.T("AskingConsent", "Asking the patient for consent...") end
         return
@@ -869,10 +1222,15 @@ function C.onServerCommand(module, command, args)
         if C.prep then C.prep:close() end
         S.Sources.forget()
         ISTimedActionQueue.add(HM_SurgeryAction:new(C.doctor or getPlayer(), p.patient, args))
+    elseif command == "State" then
+        if C.op and C.op.info and C.op.info.permit == args.permit then C.op:onState(args.scene) end
+        return
     elseif command == "Result" then
         if C.op and C.op.info and C.op.info.permit == args.permit then C.op:showResult(args)
         else HMLog("SurgeryUI", "Result for permit %s but no matching window open", tostring(args.permit)) end
         S.Sources.forget()
+        local p = C.pending
+        if p and p.patient then C.refreshPatientView(p.patient, "surgery " .. tostring(args.grade)) end
     end
 end
 

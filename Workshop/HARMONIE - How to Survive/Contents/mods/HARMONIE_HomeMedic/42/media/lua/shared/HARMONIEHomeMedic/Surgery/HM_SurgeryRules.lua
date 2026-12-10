@@ -64,8 +64,80 @@ function R.treat(player, id, treatHours, sid)
         tier = 3, startTime = now, cureTimeHours = treatHours,
         medicationName = sid, source = S.TREATMENT_SOURCE, surgery = sid, diseaseId = id,
     }
+    R.keep(player, id, md.activeTreatments[id])
     R.release(player, id)
     return true
+end
+
+-- HTS 1.3.12 (owner 2026-12-09: "I gave the medicine but the patient did not
+-- take it" + "the surgery succeeded but no TREATING"): a medicine course
+-- started before the operation goes on (EHR's dose reminders ask for the
+-- next dose). The next dose made EHR write its own treatment over the
+-- operation's (ApplyTreatment replaces an entry with another medKey), and
+-- checkCourses then took that one off and put the illness back on hold --
+-- the operation's TREATING was gone and the illness frozen for good.
+-- A copy of the operation's treatment is kept in the patient's surgery
+-- record (HARMONIE_Surgery.treat, synced) until its time is up.
+local function plainCopy(t)
+    local o = {}
+    for k, v in pairs(t) do if type(v) ~= "table" then o[k] = v end end
+    return o
+end
+
+function R.keep(player, id, entry)
+    local md = player and player.getModData and player:getModData()
+    if not md or type(entry) ~= "table" then return end
+    md.HARMONIE_Surgery = md.HARMONIE_Surgery or { cool = {} }
+    md.HARMONIE_Surgery.treat = md.HARMONIE_Surgery.treat or {}
+    md.HARMONIE_Surgery.treat[id] = plainCopy(entry)
+end
+
+-- the operation's treatment of this illness, if it is still running
+function R.kept(player, id, now)
+    local md = player and player.getModData and player:getModData()
+    local rec = md and md.HARMONIE_Surgery
+    local t = type(rec) == "table" and type(rec.treat) == "table" and rec.treat[id] or nil
+    if type(t) ~= "table" then return nil end
+    local st, cure = tonumber(t.startTime), tonumber(t.cureTimeHours)
+    if not st or not cure or (now or hours()) - st >= cure then
+        rec.treat[id] = nil
+        return nil
+    end
+    return t
+end
+
+-- HTS 1.3.12 (owner: "the surgery succeeded but no TREATING"): watch the
+-- operation's treatments through EHR's medication loop and log when one
+-- goes away -- cured at its time, or taken off early (and why we think so).
+function R.surgeryTreatments(player)
+    local md = player and player.getModData and player:getModData()
+    local med = md and md.EHR_Medication
+    local list
+    if med and type(med.activeTreatments) == "table" then
+        for id, t in pairs(med.activeTreatments) do
+            if type(t) == "table" and t.source == S.TREATMENT_SOURCE then
+                list = list or {}
+                list[id] = { startTime = tonumber(t.startTime), cure = tonumber(t.cureTimeHours) }
+            end
+        end
+    end
+    return list
+end
+
+function R.reportGone(player, before)
+    local now = hours()
+    local after = R.surgeryTreatments(player) or {}
+    for id, b in pairs(before) do
+        if not after[id] then
+            local due = b.startTime and b.cure and (now - b.startTime) >= b.cure - 0.01
+            local still = S.stageOf and (tonumber(S.stageOf(player, id)) or 0) > 0
+            if HMLog then
+                HMLog("Surgery", "%s: operation treatment of %s ended -- %s (%.1f of %.1f game h, illness %s)",
+                    HMLogName and HMLogName(player) or "?", tostring(id), due and "time up" or "TAKEN OFF EARLY",
+                    b.startTime and (now - b.startTime) or -1, b.cure or -1, still and "still there" or "gone")
+            end
+        end
+    end
 end
 
 -- Before EHR checks its courses: a medicine course on a disease that needs
@@ -79,14 +151,31 @@ function R.checkCourses(player)
     local now = hours()
     local changed = false
     for id, t in pairs(med.activeTreatments) do
-        if type(t) == "table" and t.source ~= S.TREATMENT_SOURCE and S.needsSurgery(player, id) then
+        local kept = type(t) == "table" and t.source ~= S.TREATMENT_SOURCE and R.kept(player, id, now) or nil
+        if kept then
+            -- HTS 1.3.12: already operated on -- the operation's treatment
+            -- stays; the dose still counts for EHR's course (activeDoses)
+            med.activeTreatments[id] = plainCopy(kept)
+            R.release(player, id)
+            changed = true
+            if HMLog then HMLog("Surgery", "%s: a dose of %s after the operation on %s -- the operation's treatment kept (TREATING, %.1f game h left)",
+                HMLogName and HMLogName(player) or "?", tostring(t.medicationName or t.medKey), tostring(id),
+                (tonumber(kept.startTime) or now) + (tonumber(kept.cureTimeHours) or 0) - now) end
+        elseif type(t) == "table" and t.source ~= S.TREATMENT_SOURCE and S.needsSurgery(player, id) then
             do
                 med.activeTreatments[id] = nil
                 if R.hold(player, id) then
                     changed = true
                     if HMLog then HMLog("Surgery", "%s: medicine for %s -> awaiting surgery", HMLogName and HMLogName(player) or "?", tostring(id)) end
-                    if EHR.Locale and EHR.Locale.Say then
-                        pcall(EHR.Locale.Say, player, S.T("Say_Held", "The medicine held it back... but this needs surgery now."))
+                    -- HTS 1.3.12: an answer to the dose just taken -- never
+                    -- dropped by the one-line-a-minute limit (SayAction)
+                    local say = EHR.Locale and (EHR.Locale.SayAction or EHR.Locale.Say)
+                    if say then
+                        -- a dedicated server sends the KEY: the player's game
+                        -- puts it in its own language (EHR sayOut, HTS 1.3.8)
+                        local dedicated = isServer and isServer() and not (isClient and isClient())
+                        pcall(say, player, dedicated and "UI_HomeMedic_Surg_Say_Held"
+                            or S.T("Say_Held", "The medicine held it back... but this needs surgery now."))
                     end
                 end
             end
@@ -146,7 +235,9 @@ function R.install()
     local orig = EHR.Medication.Update
     EHR.Medication.Update = function(player, ...)
         pcall(R.checkCourses, player)
-        return orig(player, ...)
+        local before = authoritative() and R.surgeryTreatments(player) or nil
+        orig(player, ...)
+        if before then pcall(R.reportGone, player, before) end
     end
 end
 
