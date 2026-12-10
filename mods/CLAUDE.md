@@ -2914,6 +2914,45 @@
     -- once per game hour (lastAnimalPet, calendar 3,600,000 ms), SP / server
     only: stress -0.15..0.35, unhappiness / pain / boredom -15..35 each, then
     SyncPlayerStats; the animal side is in classes we do not have.
+  * Horse gear from OUR pet menu (owner, same day: "horse items go on from
+    the pet right-click instead of the mod's menu, and must really work; the
+    saddlebags hold very little -- the server runs Tetris; food 0 = no
+    stroking; does stroking give XP?"):
+    - HC.addGearOptions(sub, player, animal, tip) no longer hangs Horse
+      Mod's "Horse Gear" sub-menu: one line per carried kind x slot
+      "IGUI_LWS_HorseGearOn" (%1 item, %2 Horse Mod's ContextMenu_Horse_Slot_*
+      text) and per piece on the horse "IGUI_LWS_HorseGearOff" -> Horse Mod's
+      AttachmentsClient.equipAccessory / unequipAccessory (its own timed
+      actions + server attachment / saddlebag container = the gear is real).
+      Greyed: canChangeAttachments reason, no mount spot, rider +
+      canEquipWithRider, verifyRequirements (IGUI_LWS_HorseGearNeedsFirst +
+      slot names), findDependentAttachments on take-off
+      (IGUI_LWS_HorseGearNeeded); a filled slot says it replaces
+      (IGUI_LWS_HorseGearReplace); nothing at all -> greyed
+      IGUI_LWS_HorseGearNone. Each line first sends PetHold { id, ms =
+      HC.GEAR_HOLD_MS 30000 } (server P.PET_HOLD_MAX_MS caps it): Horse Mod's
+      HorseEquipGear:complete refuses silently when the horse is > ~1.2 tiles
+      off at the end, and a following pet walked away. Ride sends it too
+      (HC.hold). test_horse155's "gear menu inside our pet sub-menu" check now
+      fails on purpose.
+    - `shared/HARMONIELifeWithStyle/LWS_HorseBags.lua` (LWS.HorseBags):
+      every script "HorseMod.HorseSaddlebags*" (22 bags + the hidden world
+      container HorseSaddlebagsContainer, which must stay equal -- Horse Mod
+      checks) gets DoParam "Capacity = N", N = sandbox
+      LifeWithStyle.HorseBagCapacity (4, 1..40), at load / OnGameBoot /
+      OnInitWorld / OnGameStart / OnServerStarted (again only when N
+      changed). Tetris (client): TetrisContainerData.registerContainerDefinitions
+      { ["<container type>_<N>"] = { gridDefinitions = {{ size = {w, h},
+      position = {0, 0} }} } }, w = ceil(sqrt N), h = ceil(N / w) (4 = 2x2);
+      container type read from instanceItem(...):getInventory():getType(),
+      else the short type. The def shape is the one TWA copies from Tetris'
+      hand-made defs -- UNVERIFIED that a def with only gridDefinitions is
+      enough (logged "registered" / "FAILED").
+    - No stroking a starving pet: PM.starving() (pet out, hungerOn, hunger
+      <= 0) greys "Stroke" in the pet menu and the Pets tab
+      (IGUI_LWS_PetHungryNoStroke) and PM.pet refuses (C.say, nothing sent).
+    - XP: IsoPlayer.petAnimal gives none (stats only). Vanilla's Lua
+      ISPetAnimal is not in the repo -- not checked.
   * "The horse will not let me ride when a zombie is near": Horse Mod's
     canMountHorse has NO zombie rule; the horse RAN -- our pet fear (P.fearTick,
     FLEE_DIST 12) and the game's own flee (Horse Mod sets fleeZombies = true

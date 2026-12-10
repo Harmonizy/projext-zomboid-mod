@@ -132,6 +132,16 @@ option LifeWithStyle.HorseCalmNearOwner
     translation = LifeWithStyle_HorseCalmNearOwner,
 }
 
+option LifeWithStyle.HorseBagCapacity
+{
+    type = integer,
+    min = 1,
+    max = 40,
+    default = 4,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseBagCapacity,
+}
+
 option LifeWithStyle.FoalHungerHours
 {
     type = integer,

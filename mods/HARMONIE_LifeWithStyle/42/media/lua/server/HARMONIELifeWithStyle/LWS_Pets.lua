@@ -931,6 +931,7 @@ end
 
 P.PET_HOLD_MS = 6000
 P.PET_WAIT_MS = 10000
+P.PET_HOLD_MAX_MS = 30000
 function P.handle(player, command, args)
     -- 0.7.12: someone walks over to pet it -- it stands still meanwhile (it
     -- kept walking off and the stroke went into the air)
@@ -941,10 +942,12 @@ function P.handle(player, command, args)
     elseif command == "PetHold" then
         local rec = recById(tonumber(args.id))
         if not rec then log("REJECTED PetHold from %s: no such pet out (%s)", LWS.name(player), tostring(args.id)); return end
-        rec.holdUntil = now() + P.PET_WAIT_MS
+        -- 1.5.6: the horse gear lines ask for longer (args.ms, at most P.PET_HOLD_MAX_MS)
+        local ms = math.max(P.PET_WAIT_MS, math.min(P.PET_HOLD_MAX_MS, tonumber(args.ms) or 0))
+        rec.holdUntil = now() + ms
         pcall(function() rec.animal:stopAllMovementNow() end)
         pcall(function() rec.animal:faceThisObject(player) end)
-        log("%s walks over to pet %s -- it waits", LWS.name(player), tostring(rec.piece))
+        log("%s walks over to %s -- it waits %d s", LWS.name(player), tostring(rec.piece), math.floor(ms / 1000))
         return
     elseif command == "PetPet" then
         local rec = recById(tonumber(args.id))
