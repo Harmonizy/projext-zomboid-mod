@@ -44,9 +44,11 @@ function HMLFitAction:perform()
 end
 
 -- character, our exercise id, game minutes
+-- (a server that rebuilds the action with the game's own arguments -- character,
+-- exercise type, minutes, ... -- passes a vanilla type here: it is used as the animation)
 function HMLFitAction:new(character, exId, minutes)
     local e = HMLFit and HMLFit.EXERCISE and HMLFit.EXERCISE[exId]
-    local anim = e and e.anim or "squats"
+    local anim = e and e.anim or (FitnessExercises and FitnessExercises.exercisesType and FitnessExercises.exercisesType[exId] and exId) or "squats"
     local data = FitnessExercises and FitnessExercises.exercisesType and FitnessExercises.exercisesType[anim]
     if not data then anim = "squats"; data = FitnessExercises.exercisesType.squats end
     local o = ISFitnessAction.new(self, character, anim, minutes or 600, data, data.type)

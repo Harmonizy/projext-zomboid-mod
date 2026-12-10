@@ -91,6 +91,12 @@ function FC.handle(cmd, args)
     if cmd == "state" then
         FC.state = F.unpack(args.s)
         FC.stateAt = getTimestampMs and getTimestampMs() or 0
+        -- the same copy in this game's player modData (never transmitted from here):
+        -- if the game ever sends the player's modData up, it carries the server's latest
+        if isClient and isClient() then
+            local p = me()
+            if p then pcall(function() p:getModData().HARMONIE_Fit = args.s end) end
+        end
     elseif cmd == "began" then
         if FC.session and FC.session.ex == args.ex then FC.session.pq = tonumber(args.pq) or FC.session.pq end
     elseif cmd == "repResult" then
