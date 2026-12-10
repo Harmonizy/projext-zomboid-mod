@@ -207,6 +207,86 @@ def tab_index(path):
     done(img, 128, path)
 
 
+# ---------------------------------------------------------------- 1.5.5 pets tab
+# owner 2026-12-09: "a Pets tab next to Dress, cute" -- soft pink / gold paws
+PINK = (240, 160, 170, 255)
+PEACH = (247, 196, 150, 255)
+SKY = (140, 190, 230, 255)
+MINT = (130, 200, 160, 255)
+
+
+def paw(d, s, cx, cy, r, col):
+    """a paw print centred at cx, cy (r = pad radius)"""
+    d.ellipse(P(s, [(cx - r, cy - r * 0.8), (cx + r, cy + r * 1.0)]), fill=col)
+    for dx, dy in ((-1.15, -1.25), (-0.4, -1.75), (0.4, -1.75), (1.15, -1.25)):
+        tr = r * 0.42
+        x, y = cx + dx * r, cy + dy * r
+        d.ellipse(P(s, [(x - tr, y - tr * 1.15), (x + tr, y + tr * 1.15)]), fill=col)
+
+
+def heart(d, s, cx, cy, r, col):
+    d.ellipse(P(s, [(cx - r, cy - r * 0.6), (cx, cy + r * 0.4)]), fill=col)
+    d.ellipse(P(s, [(cx, cy - r * 0.6), (cx + r, cy + r * 0.4)]), fill=col)
+    d.polygon(P(s, [(cx - r * 0.97, cy - r * 0.02), (cx + r * 0.97, cy - r * 0.02), (cx, cy + r * 1.05)]), fill=col)
+
+
+def tab_pets(path):
+    img, d, s = canvas()
+    paw(d, s, 56, 76, 22, INK)
+    heart(d, s, 96, 34, 15, PINK)
+    done(img, 128, path)
+
+
+def pet_icon(path, kind):
+    """round pastel button icons for the Pets tab actions"""
+    img, d, s = canvas()
+    bg = {"follow": SKY, "stay": PEACH, "come": MINT, "speak": PEACH, "feed": PEACH, "stroke": PINK,
+          "ride": SKY, "grow": MINT, "away": (210, 200, 190, 255), "food": PEACH}[kind]
+    d.ellipse(P(s, [(6, 6), (122, 122)]), fill=bg)
+    if kind == "follow":
+        paw(d, s, 44, 82, 11, WHITE); paw(d, s, 84, 54, 11, WHITE)
+    elif kind == "stay":
+        d.rounded_rectangle(P(s, [(34, 70), (94, 96)]), radius=10 * s, fill=WHITE)
+        paw(d, s, 64, 56, 12, WHITE)
+    elif kind == "come":
+        d.line(P(s, [(30, 64), (90, 64)]), fill=WHITE, width=int(12 * s))
+        d.polygon(P(s, [(86, 44), (106, 64), (86, 84)]), fill=WHITE)
+    elif kind == "speak":
+        d.ellipse(P(s, [(28, 34), (100, 86)]), fill=WHITE)
+        d.polygon(P(s, [(42, 78), (36, 100), (60, 84)]), fill=WHITE)
+        for x in (48, 64, 80):
+            d.ellipse(P(s, [(x - 5, 55), (x + 5, 65)]), fill=bg)
+    elif kind in ("feed", "food"):
+        d.pieslice(P(s, [(26, 40), (102, 104)]), 0, 180, fill=WHITE)
+        for x, y in ((48, 62), (64, 56), (80, 62), (56, 50), (72, 50)):
+            d.ellipse(P(s, [(x - 7, y - 6), (x + 7, y + 6)]), fill=(200, 140, 90, 255))
+    elif kind == "stroke":
+        heart(d, s, 64, 60, 30, WHITE)
+    elif kind == "ride":
+        d.arc(P(s, [(30, 30), (98, 98)]), 200, 340, fill=WHITE, width=int(12 * s))
+        d.rounded_rectangle(P(s, [(40, 62), (88, 80)]), radius=8 * s, fill=WHITE)
+        d.line(P(s, [(52, 80), (48, 100)]), fill=WHITE, width=int(8 * s))
+        d.line(P(s, [(76, 80), (80, 100)]), fill=WHITE, width=int(8 * s))
+    elif kind == "grow":
+        d.line(P(s, [(64, 100), (64, 52)]), fill=WHITE, width=int(10 * s))
+        d.ellipse(P(s, [(36, 36), (66, 60)]), fill=WHITE)
+        d.ellipse(P(s, [(62, 28), (96, 54)]), fill=WHITE)
+    elif kind == "away":
+        d.rounded_rectangle(P(s, [(32, 46), (96, 100)]), radius=10 * s, fill=WHITE)
+        d.line(P(s, [(28, 46), (100, 46)]), fill=WHITE, width=int(10 * s))
+        paw(d, s, 64, 76, 9, (210, 200, 190, 255))
+    done(img, 64, path)
+
+
+PET_ICONS = ("follow", "stay", "come", "speak", "feed", "stroke", "ride", "grow", "away")
+
+
+def pets_art(path=None):
+    tab_pets(os.path.join(UI, "tab_pets.png"))
+    for k in PET_ICONS:
+        pet_icon(os.path.join(UI, "pet_" + k + ".png"), k)
+
+
 if __name__ == "__main__":
     import sys
     # 1.5.0: "python3 tools/gen_lws_art.py tab_index" draws only the named pictures
@@ -230,6 +310,7 @@ if __name__ == "__main__":
     pin(os.path.join(UI, "pin_on.png"), True)
     pin(os.path.join(UI, "pin_off.png"), False)
     tab_index(os.path.join(UI, "tab_index.png"))
+    pets_art()
     lipstick(os.path.join(MOD, "media", "textures", "Item_LWS_Makeup.png"))
     poster(os.path.join(MOD, "poster.png"), (512, 512))
     poster(os.path.join(MOD, "icon.png"), (64, 64))

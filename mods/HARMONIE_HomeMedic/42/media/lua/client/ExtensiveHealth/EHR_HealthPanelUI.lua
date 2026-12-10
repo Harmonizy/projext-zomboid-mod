@@ -2798,7 +2798,11 @@ function EHR_HealthPanelUI:addSpecialConditionEntries(activeDiseases, data)
         activeDiseases["Sepsis"] = {
             severity = sepsisStage,
             progress = sepsisProgress,
-            treating = (tonumber(sepsisData.treatmentDoses) or 0) > 0,
+            -- HTS 1.3.12: an operation treats sepsis with an EHR treatment
+            -- entry, not with antibiotic doses -- count both
+            treating = (tonumber(sepsisData.treatmentDoses) or 0) > 0
+                or (type(data.EHR_Medication) == "table" and type(data.EHR_Medication.activeTreatments) == "table"
+                    and data.EHR_Medication.activeTreatments.sepsis ~= nil),
             stage = sepsisStage,
             isSepsis = true,
             sourceBodyPart = sepsisData.sourceBodyPart,

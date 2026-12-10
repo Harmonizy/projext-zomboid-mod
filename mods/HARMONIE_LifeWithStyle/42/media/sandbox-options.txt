@@ -104,14 +104,14 @@ option LifeWithStyle.RightClickPet
     translation = LifeWithStyle_RightClickPet,
 }
 
-option LifeWithStyle.HorseRiddenHours
+option LifeWithStyle.HorseRiddenPer10Min
 {
-    type = integer,
-    min = 1,
-    max = 720,
-    default = 24,
+    type = double,
+    min = 0.1,
+    max = 100.0,
+    default = 1.0,
     page = HARMONIE_LifeWithStyle,
-    translation = LifeWithStyle_HorseRiddenHours,
+    translation = LifeWithStyle_HorseRiddenPer10Min,
 }
 
 option LifeWithStyle.FoalHungerHours
