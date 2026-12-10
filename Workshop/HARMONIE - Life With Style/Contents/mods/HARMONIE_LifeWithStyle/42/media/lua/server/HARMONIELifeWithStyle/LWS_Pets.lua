@@ -929,6 +929,50 @@ local function recById(id)
     return nil
 end
 
+-- 1.5.6 (owner 2026-12-10: "the stroking buff as a moodle -- when can I
+-- stroke again and what did it give"): the game's own stroking reward is
+-- IsoPlayer.petAnimal (javap): once per game hour, on SP / the server only,
+-- stress -0.15..0.35 and unhappiness / pain / boredom -15..35 each. Our own
+-- stroking of dogs and cats (ISLWSPetAnimal) never called it, so they gave
+-- nothing; horses go through the vanilla action. Now every stroke of a pet
+-- (PetPet) calls player:petAnimal() HERE (its own hour limit stays the rule),
+-- measures what it took off, and tells the owner "PetBuff" { got, gains,
+-- left = game hours until the next one counts } for the moodle (LWS_PetMoodle).
+P.PET_BUFF_HOURS = 1
+P.petBuffAt = P.petBuffAt or {}   -- owner key -> world hour of the last stroke that counted
+P.PET_STATS = { { "stress", "STRESS", 100 }, { "unhappy", "UNHAPPINESS", 1 }, { "pain", "PAIN", 1 }, { "boredom", "BOREDOM", 1 } }
+local function statNow(stats, name)
+    local st = CharacterStat and CharacterStat[name]
+    if not st or not stats or not stats.get then return nil end
+    local ok, v = pcall(function() return stats:get(st) end)
+    return ok and tonumber(v) or nil
+end
+function P.petBuff(player, rec)
+    if not player then return end
+    local key = LWS.ownerKey(player)
+    local stats = player.getStats and player:getStats()
+    local before = {}
+    for _, e in ipairs(P.PET_STATS) do before[e[1]] = statNow(stats, e[2]) end
+    local called = false
+    if player.petAnimal then called = pcall(player.petAnimal, player) end
+    if not called then LWS.logOnce("petbuff:nocall", "Pets", "IsoPlayer.petAnimal could not be called -- stroking gives the game's reward only through the vanilla action") end
+    local gains, got = {}, false
+    for _, e in ipairs(P.PET_STATS) do
+        local a = statNow(stats, e[2])
+        local g = (before[e[1]] and a) and (before[e[1]] - a) * e[3] or 0
+        if g > 0.05 then got = true end
+        gains[e[1]] = math.floor(math.max(0, g) + 0.5)
+    end
+    local h = hour()
+    if got and key then P.petBuffAt[key] = h end
+    local at = key and P.petBuffAt[key]
+    local left = at and math.max(0, at + P.PET_BUFF_HOURS - h) or 0
+    log("%s strokes %s: %s (stress -%d, unhappy -%d, pain -%d, bored -%d), next in %.2f game h",
+        LWS.name(player), tostring(rec and rec.piece), got and "the game's stroking reward" or "no reward (the game's 1-hour limit)",
+        gains.stress, gains.unhappy, gains.pain, gains.boredom, left)
+    LWS.toClient(player, "PetBuff", { got = got, gains = gains, left = left })
+end
+
 P.PET_HOLD_MS = 6000
 P.PET_WAIT_MS = 10000
 P.PET_HOLD_MAX_MS = 30000
@@ -958,6 +1002,8 @@ function P.handle(player, command, args)
         pcall(function() rec.animal:faceThisObject(player) end)
         P.voice(rec, "happy")
         log("%s pets %s", LWS.name(player), tostring(rec.piece))
+        local okB, errB = pcall(P.petBuff, player, rec)
+        if not okB then log("stroking reward FAILED: %s", tostring(errB)) end
         return
     elseif command == "PetFeed" then
         if not P.sv("PetFeeding") then log("REJECTED PetFeed from %s: feeding is off in sandbox", LWS.name(player)); return end

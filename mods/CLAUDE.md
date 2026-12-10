@@ -2953,6 +2953,23 @@
       (IGUI_LWS_PetHungryNoStroke) and PM.pet refuses (C.say, nothing sent).
     - XP: IsoPlayer.petAnimal gives none (stats only). Vanilla's Lua
       ISPetAnimal is not in the repo -- not checked.
+  * Stroking moodle (owner, same day: "the stroking buff as a moodle -- when
+    can I stroke again, what did it give"): our dog / cat stroke
+    (ISLWSPetAnimal) never called the game's reward, so it gave NOTHING.
+    Server P.petBuff(player, rec), from every PetPet (SP / server): reads
+    CharacterStat STRESS (x100) / UNHAPPINESS / PAIN / BOREDOM, calls
+    player:petAnimal() (the game's own 1-game-hour limit decides), reads
+    again; a gain > 0.05 = counted (P.petBuffAt[owner key] = world hour, Lua
+    memory, lost on a restart); sends "PetBuff" { got, gains, left = game h
+    until the next counts } (logged). Client C.petBuff { got, gains,
+    untilH }. `client/HARMONIELifeWithStyle/LWS_PetMoodle.lua` (LWS.PetMoodle,
+    SOFT MoodleFramework like HTS): moodle LWSPetJoy, good level 1 (0.65)
+    while untilH is ahead -- IGUI_LWS_PetBuffGot (%1..%4) or PetBuffNone,
+    PetBuffNext (%1 game min, %2 real min from getMinutesPerDay), PetBuffHow;
+    0.5 = hidden when the hour is up. Icon tools/gen_lws_art.py
+    moodle_petjoy (needs python3.12 here: 3.11's Pillow is broken) ->
+    media/ui/LWSPetJoy.png + Moodles/128. Horses also go through the vanilla
+    action; the Java limit makes a second reward impossible.
   * "The horse will not let me ride when a zombie is near": Horse Mod's
     canMountHorse has NO zombie rule; the horse RAN -- our pet fear (P.fearTick,
     FLEE_DIST 12) and the game's own flee (Horse Mod sets fleeZombies = true
