@@ -124,8 +124,21 @@ function ISLWSPetAnimal:new(character, animal)
     return o
 end
 
+-- my pet is out with an empty belly (and hunger is on in the sandbox)
+function PM.starving()
+    local pet = C.pet or {}
+    return pet.hungerOn == true and pet.out == true and (tonumber(pet.hunger) or 1) <= 0
+end
+
 function PM.pet(player, animal, retried)
     if not player or not animal then return end
+    -- 1.5.6 (owner 2026-12-10: "if the food is 0, no stroking"): my starving
+    -- pet can not be stroked (menus grey it; this catches every other way in)
+    if PM.starving() and PM.isMine and PM.isMine(animal) then
+        LWS.logOnce("pm:hungrystroke", "PetMenu", "stroking refused: my pet is starving (logged once)")
+        C.say(T("IGUI_LWS_PetHungryNoStroke"))
+        return
+    end
     local sq = animal:getSquare()
     if not sq then return end
     -- 0.7.12: the pet stands still while we walk over (server PetHold)
@@ -252,7 +265,9 @@ function PM.build(context, player, animal)
     -- pet (anyone)
     if fromGround or mine then
         -- my pet: it comes over first, wherever it is (0.7.11)
-        sub:addOption(T("IGUI_LWS_PetStroke"), player, function(p) PM.comeThen(p, "pet it", PM.pet) end)
+        local so = sub:addOption(T("IGUI_LWS_PetStroke"), player, function(p) PM.comeThen(p, "pet it", PM.pet) end)
+        -- 1.5.6 (owner: "food at 0 -- no stroking")
+        if mine and PM.starving() then so.notAvailable = true; so.toolTip = tip(T("IGUI_LWS_PetHungryNoStroke")) end
     else
         local po = sub:addOption(T("IGUI_LWS_PetStroke"), player, function(p) PM.pet(p, animal) end)
         if not animal then po.notAvailable = true; po.toolTip = tip(T("IGUI_LWS_PetTooFar")) end
@@ -262,8 +277,11 @@ function PM.build(context, player, animal)
     if animal and LWS.isHorseAnimal(animal) and LWS.HorseClient and LWS.HorseClient.addRideOptions then
         local ok, err = pcall(LWS.HorseClient.addRideOptions, sub, player, animal, tip)
         if not ok then LWS.logOnce("petmenu:ride", "PetMenu", "ride options FAILED: %s", tostring(err)) end
-        -- Horse Mod's gear (saddle, reins, bags) as a sub-menu here
-        if pet.kind ~= "foal" and LWS.HorseClient.addGearOptions then pcall(LWS.HorseClient.addGearOptions, sub, player, animal) end
+        -- 1.5.6: Horse Mod's gear (saddle, reins, saddlebags): one Put on / Take off line each, here
+        if pet.kind ~= "foal" and LWS.HorseClient.addGearOptions then
+            local okG, errG = pcall(LWS.HorseClient.addGearOptions, sub, player, animal, tip)
+            if not okG then LWS.logOnce("petmenu:gear", "PetMenu", "gear lines FAILED: %s", tostring(errG)) end
+        end
     end
     -- feed
     if pet.feeding ~= false then

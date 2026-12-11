@@ -287,6 +287,30 @@ def pets_art(path=None):
         pet_icon(os.path.join(UI, "pet_" + k + ".png"), k)
 
 
+
+def moodle_petjoy(_path=None):
+    """1.5.6: the stroking moodle -- a pink heart with a little paw on it (ours, Pillow)."""
+    from PIL import Image, ImageDraw
+    for size, out in ((30, os.path.join(MOD, "media", "ui", "LWSPetJoy.png")),
+                      (128, os.path.join(MOD, "media", "ui", "Moodles", "128", "LWSPetJoy.png"))):
+        S = 4
+        W = size * S
+        im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        u = W / 128.0
+        heart = (232, 96, 150, 255)
+        r = 30 * u
+        d.ellipse([22 * u, 26 * u, 22 * u + 2 * r, 26 * u + 2 * r], fill=heart)
+        d.ellipse([46 * u, 26 * u, 46 * u + 2 * r, 26 * u + 2 * r], fill=heart)
+        d.polygon([(24 * u, 64 * u), (104 * u, 64 * u), (64 * u, 110 * u)], fill=heart)
+        paw = (255, 240, 246, 255)
+        d.ellipse([50 * u, 58 * u, 78 * u, 82 * u], fill=paw)
+        for cx, cy in ((46, 50), (58, 42), (70, 42), (82, 50)):
+            d.ellipse([(cx - 6) * u, (cy - 6) * u, (cx + 6) * u, (cy + 6) * u], fill=paw)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        im.resize((size, size), Image.LANCZOS).save(out)
+        print("written", out)
+
 if __name__ == "__main__":
     import sys
     # 1.5.0: "python3 tools/gen_lws_art.py tab_index" draws only the named pictures
@@ -311,6 +335,7 @@ if __name__ == "__main__":
     pin(os.path.join(UI, "pin_off.png"), False)
     tab_index(os.path.join(UI, "tab_index.png"))
     pets_art()
+    moodle_petjoy()
     lipstick(os.path.join(MOD, "media", "textures", "Item_LWS_Makeup.png"))
     poster(os.path.join(MOD, "poster.png"), (512, 512))
     poster(os.path.join(MOD, "icon.png"), (64, 64))

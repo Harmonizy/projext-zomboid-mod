@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""HARMONIE - Mercenary Is Life: the workbench window's own icons (drawn
-here, red theme -- the same badge idea as How to Survive / The Way To
-Attack / Car for Crash). Writes tools/ours/media/textures/MIL_UI/*.png and
-copies them into 42/ (re-run after edits)."""
+"""HARMONIE - Mercenary Is Life: the Fitness window's own icons (drawn here,
+red theme -- the same badge idea as How to Survive / The Way To Attack / Car
+for Crash) and the mod's poster / icon. Writes 42/media/textures/MIL_UI/*.png,
+42/poster.png and 42/icon.png (re-run after edits). 2026-12-10: the guns are
+gone (owner) -- the emblem is a dumbbell, the tabs fitness + guide."""
 import os, shutil, math
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "ours", "media", "textures", "MIL_UI")
 MOD = os.path.join(HERE, "..", "42", "media", "textures", "MIL_UI")
 K = 4                     # supersampling
 N = 64 * K
@@ -64,6 +64,57 @@ def book(d):
         d.line(S(36, y + 2, 48, y), fill=RED, width=2 * K)
 
 
+def dumbbell(d):
+    d.rectangle(S(20, 29, 44, 35), fill=WHITE)
+    for x in (12, 44):
+        d.rounded_rectangle(S(x, 18, x + 8, 46), radius=2 * K, fill=RED)
+    for x in (6, 52):
+        d.rounded_rectangle(S(x, 23, x + 6, 41), radius=2 * K, fill=LIGHT)
+
+
+def runner(d):
+    # a figure in a squat, arms forward
+    d.ellipse(S(26, 8, 38, 20), fill=WHITE)
+    d.line(S(32, 20, 30, 36), fill=WHITE, width=6 * K)          # body
+    d.line(S(31, 25, 48, 27), fill=LIGHT, width=4 * K)          # arms forward
+    d.line(S(30, 36, 42, 42), fill=WHITE, width=5 * K)          # thigh
+    d.line(S(42, 42, 38, 54), fill=WHITE, width=5 * K)          # shin
+    d.line(S(30, 36, 20, 44), fill=RED, width=5 * K)
+    d.line(S(20, 44, 22, 55), fill=RED, width=5 * K)
+    d.line(S(10, 56, 54, 56), fill=RED, width=2 * K)
+
+
+def library(d):
+    # three exercise cards
+    for i, y in enumerate((14, 28, 42)):
+        d.rounded_rectangle(S(12, y, 52, y + 10), radius=2 * K, fill=(WHITE, LIGHT, RED)[i])
+        d.ellipse(S(15, y + 2, 21, y + 8), fill=DARK)
+
+
+def posture(d):
+    # a stick figure with green handles
+    G = (70, 230, 110, 255)
+    d.ellipse(S(28, 8, 36, 16), fill=WHITE)
+    d.line(S(32, 16, 32, 36), fill=WHITE, width=3 * K)
+    d.line(S(32, 22, 16, 30), fill=WHITE, width=3 * K)
+    d.line(S(32, 22, 48, 30), fill=WHITE, width=3 * K)
+    d.line(S(32, 36, 22, 54), fill=WHITE, width=3 * K)
+    d.line(S(32, 36, 42, 54), fill=WHITE, width=3 * K)
+    for cx, cy in ((16, 30), (48, 30), (32, 36), (22, 54), (42, 54)):
+        d.ellipse(S(cx - 4, cy - 4, cx + 4, cy + 4), fill=G)
+
+
+def muscles(d):
+    # a torso with coloured muscle blocks
+    d.rounded_rectangle(S(18, 10, 46, 54), radius=6 * K, outline=WHITE, width=2 * K)
+    d.rectangle(S(22, 16, 31, 24), fill=RED)
+    d.rectangle(S(33, 16, 42, 24), fill=(70, 230, 110, 255))
+    d.rectangle(S(24, 28, 31, 34), fill=LIGHT)
+    d.rectangle(S(33, 28, 40, 34), fill=(250, 200, 80, 255))
+    d.rectangle(S(24, 37, 31, 43), fill=(70, 230, 110, 255))
+    d.rectangle(S(33, 37, 40, 43), fill=RED)
+
+
 def close(d):
     d.line(S(20, 20, 44, 44), fill=WHITE, width=6 * K)
     d.line(S(44, 20, 20, 44), fill=WHITE, width=6 * K)
@@ -94,18 +145,24 @@ def pin(on):
     return f
 
 
-ICONS = {"tab_inspect": cube, "tab_stats": bars, "tab_parts": wrench, "tab_ammo": bullet,
-         "tab_guide": book, "icon_close": close, "emblem": crosshair,
+ICONS = {"tab_fitness": runner, "tab_library": library, "tab_posture": posture, "tab_muscles": muscles, "tab_guide": book, "icon_close": close, "emblem": dumbbell,
          "icon_plus": plus, "icon_minus": minus, "pin_on": pin(True), "pin_off": pin(False)}
 
+def poster(size, path):
+    im, d = badge()
+    dumbbell(d)
+    im = im.resize((size, size), Image.LANCZOS)
+    im.save(path, optimize=True)
+    print(path)
+
+
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
     os.makedirs(MOD, exist_ok=True)
     for name, fn in ICONS.items():
         im, d = badge()
         fn(d)
         im = im.resize((64, 64), Image.LANCZOS)
-        p = os.path.join(OUT, name + ".png")
-        im.save(p, optimize=True)
-        shutil.copy2(p, os.path.join(MOD, name + ".png"))
+        im.save(os.path.join(MOD, name + ".png"), optimize=True)
         print(name)
+    poster(512, os.path.join(HERE, "..", "42", "poster.png"))
+    poster(64, os.path.join(HERE, "..", "42", "icon.png"))

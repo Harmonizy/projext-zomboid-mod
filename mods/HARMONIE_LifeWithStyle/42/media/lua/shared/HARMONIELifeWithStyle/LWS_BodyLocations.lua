@@ -69,6 +69,7 @@ end
 
 local ok, err = pcall(setup)
 if not ok then LWS.log("BodyLocations", "setup FAILED: %s", tostring(err)) end
+LWS.setupBodyLocations = setup
 
 --[[
     LWS 1.4.0: an ADD-ON adds hide rules of its own for body locations of the
@@ -122,17 +123,7 @@ function LWS.addHides(slot, names, source)
     return n
 end
 
-if Events then
-    for _, ev in ipairs({ "OnGameBoot", "OnGameStart", "OnServerStarted" }) do
-        local name = ev
-        if Events[name] then
-            Events[name].Add(function()
-                local okA, errA = pcall(applyExtraHides, name)
-                if not okA then LWS.log("BodyLocations", "add-on hide rules FAILED at %s: %s", name, tostring(errA)) end
-            end)
-        end
-    end
-end
+LWS.applyExtraHides = applyExtraHides
 
 --[[
     LWS 1.2.2 (owner 2026-11-30: "the bag fashion pieces should hide the bag
@@ -268,6 +259,273 @@ if Events then
                     local p = getSpecificPlayer and getSpecificPlayer(i)
                     if p then pcall(LWS.hideWornBags, p) end
                 end
+            end
+        end)
+    end
+end
+
+--[[
+    LWS 1.5.6 (owner 2026-12-10: "the bag does not replace the old bag -- the
+    bag I wear is not hidden even in fashion"). Every hide rule above was made
+    ONCE, when this file loaded (the add-on rules three times). A mod that
+    loads later and rebuilds the "Human" group (BodyLocations.reset(), then
+    its own copy) drops rules it does not copy -- and nothing made ours again,
+    so the real bag was drawn over / under the fashion bag for the whole game.
+    Now LWS.remakeHides(why) makes EVERY rule again -- the slots' own hides
+    (setup), the add-ons', and every bag location found so far
+    (LWS.BAG_HIDDEN) -- at OnGameBoot, OnGameStart, OnServerStarted and
+    OnInitWorld (setHideModel twice is harmless). On a player's game it also
+    CHECKS, every 15 s, that lws:back still hides base:back (the group's
+    isHideModel, when it exists and takes the two locations); a lost rule is
+    logged ("hide rules were LOST") and everything is made again, then the
+    player's model is rebuilt. A worn bag under a fashion back piece is logged
+    once per bag location with what the check says, so the console tells
+    which bag still shows and why.
+]]--
+local function bagRules(why)
+    if not BodyLocations or not ItemBodyLocation or not ResourceLocation then return 0 end
+    local group = BodyLocations.getGroup("Human")
+    if not group then return 0 end
+    local n = 0
+    for name, slot in pairs(LWS.BAG_HIDDEN) do
+        if slot ~= "-" and LWS.SLOT[slot] then
+            local mine, other = loc("lws:" .. slot), loc(name)
+            if mine and other and pcall(function() group:setHideModel(mine, other) end) then n = n + 1 end
+        end
+    end
+    return n
+end
+
+function LWS.remakeHides(why)
+    local okS, errS = pcall(setup)
+    if not okS then LWS.log("BodyLocations", "remake (%s): setup FAILED: %s", tostring(why), tostring(errS)) end
+    local okA, errA = pcall(applyExtraHides, why)
+    if not okA then LWS.log("BodyLocations", "remake (%s): add-on hide rules FAILED: %s", tostring(why), tostring(errA)) end
+    local okB, nb = pcall(bagRules, why)
+    LWS.log("BodyLocations", "hide rules made again (%s): bag locations %s", tostring(why), okB and tostring(nb) or ("FAILED: " .. tostring(nb)))
+end
+
+-- does lws:<slot> hide that location now? true / false, or nil = the game cannot say
+LWS.HIDE_CHECK = LWS.HIDE_CHECK or { broken = false }
+function LWS.hidesNow(slot, name)
+    if LWS.HIDE_CHECK.broken then return nil end
+    if not BodyLocations or not ItemBodyLocation or not ResourceLocation then return nil end
+    local group = BodyLocations.getGroup("Human")
+    if not group or not group.isHideModel then
+        LWS.HIDE_CHECK.broken = true
+        LWS.logOnce("hidecheck:none", "BodyLocations", "the body location group has no isHideModel -- lost hide rules can not be seen, only made again at load")
+        return nil
+    end
+    local mine, other = loc("lws:" .. slot), loc(name)
+    if not mine or not other then return nil end
+    local ok, v = pcall(function() return group:isHideModel(mine, other) end)
+    if not ok then
+        LWS.HIDE_CHECK.broken = true
+        LWS.logOnce("hidecheck:err", "BodyLocations", "isHideModel could not be asked (%s) -- check turned off", tostring(v))
+        return nil
+    end
+    return v == true
+end
+
+-- the fashion piece worn in a slot's own (hiding) location, or nil
+local function fashionIn(chr, slot)
+    local worn = chr and call(chr, "getWornItems")
+    if not worn then return nil end
+    local want = "lws:" .. slot
+    for i = 0, worn:size() - 1 do
+        local w = worn:get(i)
+        local where = w and call(w, "getLocation")
+        if where and tostring(where) == want then return call(w, "getItem") end
+    end
+    return nil
+end
+
+-- a player's game: rules still there? (15 s) + one line per bag worn under a fashion bag
+LWS.BAG_TOLD = LWS.BAG_TOLD or {}
+function LWS.checkHides(chr)
+    local lost = LWS.hidesNow("back", "base:back") == false
+    if lost then
+        LWS.log("BodyLocations", "hide rules were LOST (lws:back no longer hides base:back -- another mod rebuilt the body locations) -- made again")
+        LWS.remakeHides("lost")
+        if chr and chr.resetModelNextFrame then pcall(chr.resetModelNextFrame, chr) end
+    end
+    if not chr then return lost end
+    for _, slot in ipairs({ "back", "waist" }) do
+        if fashionIn(chr, slot) then
+            local worn = call(chr, "getWornItems")
+            for i = 0, (worn and worn:size() or 0) - 1 do
+                local w = worn:get(i)
+                local it = w and call(w, "getItem")
+                if it and instanceof and instanceof(it, "InventoryContainer") then
+                    local name = tostring(call(w, "getLocation") or "?")
+                    local key = slot .. ">" .. name
+                    if not LWS.BAG_TOLD[key] and name:sub(1, 4) ~= "lws:" then
+                        LWS.BAG_TOLD[key] = true
+                        local h = LWS.hidesNow(slot, name)
+                        LWS.log("BodyLocations", "a real bag (%s) is worn at %s under a fashion %s piece -- hidden by rule: %s",
+                            tostring(call(it, "getFullType") or "?"), name, slot,
+                            h == true and "yes" or (h == false and "NO" or "the game can not say"))
+                        if h == false then
+                            -- the rule is not there: make it (a bag location of its own) and every other one again
+                            LWS.BAG_HIDDEN[name] = nil
+                            LWS.hideBagLocation(name, "worn under a fashion piece")
+                            LWS.remakeHides("bag under a fashion piece")
+                            if chr.resetModelNextFrame then pcall(chr.resetModelNextFrame, chr) end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return lost
+end
+
+--[[
+    LWS 1.5.6, second pass (owner 2026-12-10: "hiding clothes works -- only the
+    bags do not"): the hide rules reach clothes but a worn BAG is still drawn
+    (bags are attached models; the rules evidently do not reach them). So on
+    every game (never a dedicated server) the real bag's LOOK is swapped while a
+    fashion piece is worn in the slot that would hide it: its ItemVisual type
+    becomes LWS.BAG_PROXY (the Guardian layer's script item -- its clothing item
+    has no model, nothing is drawn), and back to the bag's own type as soon as
+    the fashion piece comes off or the bag is taken off. Only the look changes:
+    the bag, its contents, capacity and weight are the same item. A bag that
+    still carries the invisible look with no fashion piece over it (a save, an
+    old sync) is put back. Each game does it for the characters it sees; no
+    packet is sent. Logged once per bag type and slot.
+]]--
+LWS.BAG_PROXY = "HARMONIE_LWSG.GuardianProtectionProxy"
+
+-- the fashion slot that hides a body location (bag), or nil
+function LWS.bagSlotOf(name)
+    name = tostring(name or "")
+    ALREADY = ALREADY or slotHides()
+    if ALREADY[name] then return ALREADY[name] end
+    local s = LWS.BAG_HIDDEN[name]
+    if s and s ~= "-" then return s end
+    return bagSlotFor(name)
+end
+
+local function visualType(v)
+    if not v or not v.getItemType then return nil end
+    local ok, t = pcall(v.getItemType, v)
+    return ok and t ~= nil and tostring(t) or nil
+end
+
+local function setLook(item, v, t)
+    if not v.setItemType then
+        LWS.logOnce("baglook:noset", "BodyLocations", "ItemVisual has no setItemType -- worn bags can not be hidden")
+        return false
+    end
+    return pcall(v.setItemType, v, t)
+end
+
+-- one character: hide / show its worn bags' look. -> number changed
+function LWS.swapBagLooks(chr)
+    if isServer and isServer() then return 0 end
+    local worn = chr and call(chr, "getWornItems")
+    if not worn then return 0 end
+    local over, bags, isWorn = {}, {}, {}
+    for i = 0, worn:size() - 1 do
+        local w = worn:get(i)
+        local name = w and tostring(call(w, "getLocation") or "")
+        local it = w and call(w, "getItem")
+        if it then isWorn[it] = true end
+        if name and name:sub(1, 4) == "lws:" then
+            over[name:sub(5)] = true
+        elseif it and instanceof and instanceof(it, "InventoryContainer") then
+            bags[#bags + 1] = { it = it, loc = name }
+        end
+    end
+    local n = 0
+    for _, b in ipairs(bags) do
+        local slot = LWS.bagSlotOf(b.loc)
+        local v = call(b.it, "getVisual")
+        local cur = visualType(v)
+        local own = tostring(call(b.it, "getFullType") or "")
+        if v and cur then
+            if slot and over[slot] then
+                if cur ~= LWS.BAG_PROXY and setLook(b.it, v, LWS.BAG_PROXY) then
+                    n = n + 1
+                    LWS.logOnce("baglook:" .. own .. ">" .. slot, "BodyLocations", "real bag %s (%s) is not drawn under the fashion %s piece (its look swapped)", own, b.loc, slot)
+                end
+            elseif cur == LWS.BAG_PROXY and own ~= "" and setLook(b.it, v, own) then
+                n = n + 1
+                LWS.logOnce("bagshow:" .. own, "BodyLocations", "real bag %s (%s) is drawn again (no fashion piece over it)", own, b.loc)
+            end
+        end
+    end
+    -- bags taken off while hidden: their own look back (my own inventory only)
+    if chr == (getPlayer and getPlayer()) then
+        local inv = call(chr, "getInventory")
+        local items = inv and call(inv, "getItems")
+        for i = 0, (items and items:size() or 0) - 1 do
+            local it = items:get(i)
+            if it and instanceof and instanceof(it, "InventoryContainer") then
+                local v = call(it, "getVisual")
+                local own = tostring(call(it, "getFullType") or "")
+                if visualType(v) == LWS.BAG_PROXY and own ~= "" and not isWorn[it] and setLook(it, v, own) then
+                    n = n + 1
+                    LWS.logOnce("bagback:" .. own, "BodyLocations", "real bag %s taken off -- its own look is back", own)
+                end
+            end
+        end
+    end
+    if n > 0 and chr.resetModelNextFrame then pcall(chr.resetModelNextFrame, chr) end
+    return n
+end
+
+local function swapAll()
+    local list = getOnlinePlayers and getOnlinePlayers()
+    if list and list:size() > 0 then
+        for i = 0, list:size() - 1 do pcall(LWS.swapBagLooks, list:get(i)) end
+    else
+        for i = 0, 3 do
+            local p = getSpecificPlayer and getSpecificPlayer(i)
+            if p then pcall(LWS.swapBagLooks, p) end
+        end
+    end
+end
+LWS.swapAllBagLooks = swapAll
+
+if Events then
+    if Events.OnClothingUpdated then
+        Events.OnClothingUpdated.Add(function(chr) pcall(LWS.swapBagLooks, chr) end)
+    end
+    if Events.OnGameStart then Events.OnGameStart.Add(function() pcall(swapAll) end) end
+    if Events.OnTick then
+        local lastSwap = 0
+        Events.OnTick.Add(function()
+            if isServer and isServer() then return end
+            local now = getTimestampMs and getTimestampMs() or 0
+            if now - lastSwap < 2000 then return end
+            lastSwap = now
+            pcall(swapAll)
+        end)
+    end
+end
+
+if Events then
+    for _, ev in ipairs({ "OnGameBoot", "OnGameStart", "OnServerStarted", "OnInitWorld" }) do
+        local name = ev
+        if Events[name] then
+            Events[name].Add(function()
+                local okR, errR = pcall(LWS.remakeHides, name)
+                if not okR then LWS.log("BodyLocations", "hide rules FAILED at %s: %s", name, tostring(errR)) end
+            end)
+        end
+    end
+    if Events.OnTick then
+        local last = 0
+        Events.OnTick.Add(function()
+            if isServer and isServer() then return end
+            local now = getTimestampMs and getTimestampMs() or 0
+            if now - last < 15000 then return end
+            last = now
+            local p = getPlayer and getPlayer()
+            if p then
+                local okC, errC = pcall(LWS.checkHides, p)
+                if not okC then LWS.logOnce("hidecheck:fail", "BodyLocations", "hide check FAILED: %s", tostring(errC)) end
             end
         end)
     end

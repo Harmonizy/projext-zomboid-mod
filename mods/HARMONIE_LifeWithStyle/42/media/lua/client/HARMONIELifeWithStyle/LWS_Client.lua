@@ -53,6 +53,13 @@ function C.handle(command, args)
         local was = C.pet and C.pet.out
         C.pet = args
         if was ~= (args.out == true) then log("pet %s: %s", args.out and "out" or "not out", tostring(args.piece)) end
+    elseif command == "PetBuff" then
+        -- 1.5.6: what the last stroke gave + game hours until the next one counts (LWS_PetMoodle)
+        local gt = getGameTime and getGameTime()
+        local h = gt and gt:getWorldAgeHours() or 0
+        C.petBuff = { got = args.got == true, gains = type(args.gains) == "table" and args.gains or {}, untilH = h + (tonumber(args.left) or 0) }
+        log("pet stroke: %s, next in %.2f game h", args.got and "the game's reward" or "no reward (1-hour limit)", tonumber(args.left) or 0)
+        if LWS.PetMoodle and LWS.PetMoodle.update then pcall(LWS.PetMoodle.update) end
     elseif command == "PetSound" then
         local a = getAnimal and getAnimal(tonumber(args.id) or -1)
         if a then pcall(function() a:getEmitter():playSoundImpl(tostring(args.s), nil) end) end

@@ -227,7 +227,9 @@ function Win:renderPets(x, y, w, h)
         { "stay", "stay", T("IGUI_LWS_PetStay"), cmd, pet.mode == "stay" },
         { "come", "come", T("IGUI_LWS_PetCome"), cmd },
         { "speak", "speak", T("IGUI_LWS_PetSpeak"), cmd },
-        { "stroke", "stroke", T("IGUI_LWS_PetStroke"), out and animal ~= nil },
+        -- 1.5.6: no stroking while it starves (owner)
+        { "stroke", "stroke", T("IGUI_LWS_PetStroke"), out and animal ~= nil and not (PM and PM.starving and PM.starving()), false,
+            (PM and PM.starving and PM.starving()) and T("IGUI_LWS_PetHungryNoStroke") or nil },
         { "feed", "feed", T("IGUI_LWS_PetFeed"), out and pet.feeding ~= false },
     }
     local rideState, rideOk, rideWhy

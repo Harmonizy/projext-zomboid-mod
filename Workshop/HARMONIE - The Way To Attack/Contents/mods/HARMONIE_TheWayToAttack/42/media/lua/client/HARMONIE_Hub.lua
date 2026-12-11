@@ -181,11 +181,6 @@ end
 -- ------------------------------------------------------------------ the windows
 -- one card per window; shown only when its mod is loaded. need(player)
 -- returns nil when it can open, else the text key of what is missing.
-local function heldGun(p)
-    local w = call(p, "getPrimaryHandItem")
-    if w and instanceof(w, "HandWeapon") and call(w, "isRanged") then return w end
-    return nil
-end
 -- accent: each card in its mod's own window colour (owner, 2026-10-24)
 Hub.CARDS = {
     { id = "gtp", want = "IGUI_HUB_GTP_Want", guideTab = "overview", accent = { 0.50, 0.90, 0.52 }, -- green
@@ -210,10 +205,9 @@ Hub.CARDS = {
       open = function(p) HSVU.open(p, HSVU.nearVehicle and HSVU.nearVehicle(p) or nil) end },
     { id = "mfs", want = "IGUI_HUB_MFS_Want", guideTab = "guide", accent = { 0.92, 0.24, 0.20 }, -- red
       name = "IGUI_HUB_MFS_Name", desc = "IGUI_HUB_MFS_Desc",
-      present = function() return (HMLWorkbench ~= nil and HMLWorkbench.open ~= nil) or (MFSInspectFix ~= nil and MFSInspectFix.open ~= nil) end,
-      note = function(p) if not heldGun(p) then return "IGUI_HUB_NeedGun" end end,
+      present = function() return HMLWorkbench ~= nil and HMLWorkbench.open ~= nil end,
       open = function(p)
-          if HMLWorkbench and HMLWorkbench.open then HMLWorkbench.open(p, nil, true) else MFSInspectFix.open(p) end
+          HMLWorkbench.open(p, nil, true)
       end },
     -- 2026-10-20: HARMONIE - Life With Style, the wardrobe
     { id = "lws", want = "IGUI_HUB_LWS_Want", guideTab = "guide", accent = { 0.70, 0.49, 0.28 }, -- fashion brown
@@ -563,12 +557,8 @@ Hub.NAMESPACES = {
     { ns = "TOC", label = "How to Survive: amputation" },
     { ns = "MultiplierConfig", label = "How to Survive: multipliers" },
     { ns = "HARMONIE_SVU3PartWear", label = "Car for Crash" },
-    { ns = "HARMONIE_ModernFirearmsSystemFix", label = "Mercenary Is Life: HARMONIE" },
-    { ns = "MFSSandbox", label = "Mercenary Is Life" },
-    { ns = "MFSEject", label = "Mercenary Is Life: eject" },
-    { ns = "MFSCommunityFixLoot", label = "Mercenary Is Life: loot" },
-    { ns = "MFSCommunityFixGunRates", label = "Mercenary Is Life: gun rates" },
-    { ns = "ModernFirearmsSystemSandboxGun", label = "Mercenary Is Life: guns on/off" },
+    -- Hub 5.7 (2026-12-10): Mercenary Is Life has no guns any more -- a Fitness window
+    { ns = "HARMONIE_ModernFirearmsSystemFix", label = "Mercenary Is Life: Fitness" },
     { ns = "LifeWithStyle", label = "Life With Style" },
 }
 

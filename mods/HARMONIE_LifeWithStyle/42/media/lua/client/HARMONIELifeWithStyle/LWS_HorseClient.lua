@@ -41,6 +41,13 @@ function HC.install()
             LWS.logOnce("hc:hungry", "Horses", "my horse is starving -- mounting refused until it is fed (logged once)")
             return false, "IGUI_LWS_HorseHungry"
         end
+        -- 1.5.6 (owner 2026-12-10: "a horse needs a saddle first"): Horse Mod
+        -- lets you ride bareback; our horse pets need a saddle on
+        -- (sandbox LifeWithStyle.HorseNeedSaddle, on by default)
+        if horse and LWS.isHorseAnimal(horse) and HC.needSaddle() and not HC.hasSaddle(horse) then
+            LWS.logOnce("hc:nosaddle", "Horses", "my horse has no saddle -- mounting refused until one is put on (logged once)")
+            return false, "IGUI_LWS_HorseNoSaddle"
+        end
         return orig(player, horse, ...)
     end
     log("horse pets: only their owner may ride them, never while starving (Horse Mod's mount check wrapped)")
@@ -58,6 +65,27 @@ local function hm(name)
     return nil
 end
 HC.module = hm
+
+-- the sandbox wants a saddle before riding (nil = on)
+function HC.needSaddle()
+    local sv = SandboxVars and SandboxVars.LifeWithStyle
+    return not (sv and sv.HorseNeedSaddle == false)
+end
+
+-- a saddle is on this horse (Horse Mod's own lookup). Unknown -> true (never block on a missing API)
+function HC.hasSaddle(horse)
+    local A = hm("HorseMod/attachments/Attachments")
+    if not A or type(A.getSaddle) ~= "function" then
+        LWS.logOnce("hc:nosaddleapi", "Horses", "Horse Mod's Attachments.getSaddle could not be read -- riding without a saddle is allowed")
+        return true
+    end
+    local ok, s = pcall(A.getSaddle, horse)
+    if not ok then
+        LWS.logOnce("hc:saddleerr", "Horses", "saddle check FAILED (%s) -- riding allowed", tostring(s))
+        return true
+    end
+    return s ~= nil
+end
 
 -- my horse pet is starving (and hunger is on in the sandbox)
 function HC.starving()
@@ -108,6 +136,7 @@ function HC.addRideOptions(sub, player, animal, tip)
     if not can and not reason then return end   -- Horse Mod's own "nothing to say" (butcher hook...)
     local o = sub:addOption(LWS.T("IGUI_LWS_HorseRide"), player, function(p)
         log("menu: ride the horse")
+        if HC.hold then HC.hold(animal, "ride") end
         local ok, err = pcall(Mounting.mountHorse, p, animal, pos)
         if not ok then log("ride FAILED: %s", tostring(err)) end
     end)
@@ -118,21 +147,141 @@ function HC.addRideOptions(sub, player, animal, tip)
     end
 end
 
--- 1.5.4 (owner 2026-12-09: "Horse Mod's right-click as a sub-menu of the pet
--- menu"): its gear menu (saddle, reins, bags...) hangs under the game's own
--- animal sub-menu, which pets do not get -- so our horses had none. The pet
--- menu builds it with Horse Mod's own function, in our sub-menu.
-function HC.addGearOptions(sub, player, animal)
+-- 1.5.6 (owner 2026-12-10: "horse items go on the horse from OUR pet
+-- right-click, instead of the mod's menu, and they must really work"): 1.5.4
+-- hung Horse Mod's whole "Horse Gear" sub-menu in ours. Now every carried
+-- piece of horse gear is its own line in the pet menu -- "Put on: <item>
+-- (<slot>)" -- and every piece on the horse a "Take off: <item>" line, in our
+-- words. They run Horse Mod's OWN actions (AttachmentsClient.equipAccessory /
+-- unequipAccessory: item to hand, walk to the horse, its timed action, the
+-- server's attachment + saddlebag container), so the gear is real: the saddle
+-- lets you ride (HorseNeedSaddle), the reins steer, the saddlebags hold things.
+-- Before that the horse is asked to stand still (server PetHold, HC.GEAR_HOLD_MS):
+-- Horse Mod's equip refuses (silently) when the horse is more than ~1.2 tiles
+-- away when it ends, and a following pet walked off. Greyed with the reason
+-- Horse Mod gives (running, foal, rider, no room, a slot it needs first).
+HC.GEAR_HOLD_MS = 30000
+
+local function slotName(slot)
+    local k = "ContextMenu_Horse_Slot_" .. tostring(slot)
+    local t = getText(k)
+    if t == k then return tostring(slot) end
+    return t
+end
+
+local function itemName(fullType)
+    local ok, n = pcall(getItemNameFromFullType, fullType)
+    return ok and n or tostring(fullType)
+end
+
+local function holdHorse(animal, why)
+    local id
+    pcall(function() id = animal:getOnlineID() end)
+    if LWS.Client and LWS.Client.send then LWS.Client.send("PetHold", { id = id, ms = HC.GEAR_HOLD_MS }) end
+    log("gear: the horse is asked to stand still (%s)", tostring(why))
+end
+
+HC.hold = holdHorse
+
+-- run one gear action of Horse Mod's (pcall'd, logged)
+function HC.gearDo(player, animal, what, fn, ...)
+    holdHorse(animal, what)
+    local ok, err = pcall(fn, player, animal, ...)
+    log("gear: %s%s", tostring(what), ok and "" or (" FAILED: " .. tostring(err)))
+    return ok
+end
+
+-- adds Put on / Take off lines to the pet menu `sub`; tip(text) makes a tooltip
+function HC.addGearOptions(sub, player, animal, tip)
     if not sub or not player or not animal or not LWS.isHorseAnimal(animal) then return false end
-    local AC, A = hm("HorseMod/attachments/AttachmentsClient"), hm("HorseMod/attachments/Attachments")
-    if not AC or not AC.populateHorseContextMenu or not A or not A.getAvailableGear then
-        LWS.logOnce("hc:nogear", "Horses", "Horse Mod's gear menu could not be read -- no gear options in the pet menu")
+    tip = tip or function(t) return { description = t } end
+    local AC, A, MU = hm("HorseMod/attachments/AttachmentsClient"), hm("HorseMod/attachments/Attachments"), hm("HorseMod/mounting/MountingUtility")
+    if not AC or not A or not MU or not AC.equipAccessory or not AC.unequipAccessory or not A.getAvailableGear or not A.getAll then
+        LWS.logOnce("hc:nogear", "Horses", "Horse Mod's gear functions could not be read -- no gear lines in the pet menu")
         return false
     end
     local okG, gear = pcall(A.getAvailableGear, player)
-    if not okG or not gear then return false end
-    local ok, err = pcall(AC.populateHorseContextMenu, player, animal, sub, gear)
-    if not ok then LWS.logOnce("hc:gearerr", "Horses", "gear menu FAILED: %s", tostring(err)); return false end
+    if not okG then gear = nil end
+    local okA, attached = pcall(A.getAll, animal)
+    if not okA or type(attached) ~= "table" then attached = {} end
+    local okC, canChange, reason = pcall(AC.canChangeAttachments, player, animal)
+    if not okC then canChange, reason = true, nil end
+    local okP, pos = pcall(MU.getNearestMountPosition, player, animal)
+    pos = okP and pos or nil
+    local blockWhy = (not canChange) and (reason and getText(reason) or "") or ((not pos) and LWS.T("IGUI_LWS_HorseNoSpot")) or nil
+    local n = 0
+
+    -- take off (what is on the horse)
+    table.sort(attached, function(a, b) return itemName(a.item) < itemName(b.item) end)
+    for _, at in ipairs(attached) do
+        local o = sub:addOption(LWS.T("IGUI_LWS_HorseGearOff", itemName(at.item)), player, function(p)
+            HC.gearDo(p, animal, "take off " .. tostring(at.item), AC.unequipAccessory, at.slot, pos)
+        end)
+        pcall(function() o.iconTexture = getTexture(getItemTextureName(at.item)) end)
+        n = n + 1
+        local why = blockWhy
+        if not why and A.findDependentAttachments then
+            local okD, has = pcall(A.findDependentAttachments, animal, at.item, at.slot)
+            if okD and has then why = LWS.T("IGUI_LWS_HorseGearNeeded") end
+        end
+        if why then o.notAvailable = true; o.toolTip = tip(why) end
+    end
+
+    -- put on (what I carry; one line per kind and slot, every container its own)
+    local list, seen = {}, {}
+    for i = 0, (gear and gear:size() or 0) - 1 do
+        local it = gear:get(i)
+        local nm = it and it:getDisplayName() or "?"
+        local isBag = instanceof(it, "InventoryContainer")
+        if it and (isBag or not seen[nm]) then
+            seen[nm] = true
+            list[#list + 1] = { it = it, name = nm }
+        end
+    end
+    table.sort(list, function(a, b) return a.name < b.name end)
+    local rider = false
+    local M = hm("HorseMod/Mounts")
+    if M and M.hasRider then local okR, r = pcall(M.hasRider, animal); rider = okR and r == true end
+    for _, e in ipairs(list) do
+        local ft = e.it:getFullType()
+        local okS, slots = pcall(A.getSlots, ft)
+        for _, slot in ipairs(okS and type(slots) == "table" and slots or {}) do
+            local o = sub:addOption(LWS.T("IGUI_LWS_HorseGearOn", e.name, slotName(slot)), player, function(p)
+                HC.gearDo(p, animal, "put on " .. tostring(ft) .. " (" .. tostring(slot) .. ")", AC.equipAccessory, e.it, slot, pos)
+            end)
+            pcall(function() o.iconTexture = e.it:getTexture() end)
+            n = n + 1
+            local why = blockWhy
+            if not why and rider and A.canEquipWithRider then
+                local okW, can = pcall(A.canEquipWithRider, ft, slot)
+                if okW and not can then why = getText("ContextMenu_Horse_CannotEquipWithRider") end
+            end
+            if not why and A.verifyRequirements then
+                local okV, good, missing = pcall(A.verifyRequirements, animal, ft, slot)
+                if okV and not good then
+                    local names = {}
+                    for _, k in ipairs((missing and missing.allOf) or {}) do names[#names + 1] = slotName(k) end
+                    for _, k in ipairs((missing and missing.oneOf) or {}) do names[#names + 1] = slotName(k) end
+                    why = LWS.T("IGUI_LWS_HorseGearNeedsFirst", table.concat(names, ", "))
+                end
+            end
+            local old = nil
+            if A.get then
+                local okO, v = pcall(A.get, animal, slot)
+                if okO then old = v end
+            end
+            if why then
+                o.notAvailable = true; o.toolTip = tip(why)
+            elseif type(old) == "string" then
+                o.toolTip = tip(LWS.T("IGUI_LWS_HorseGearReplace", itemName(old)))
+            end
+        end
+    end
+    if n == 0 then
+        local o = sub:addOption(LWS.T("IGUI_LWS_HorseGearNone"), nil, nil)
+        o.notAvailable = true
+        o.toolTip = tip(LWS.T("IGUI_LWS_HorseGearNoneTip"))
+    end
     return true
 end
 

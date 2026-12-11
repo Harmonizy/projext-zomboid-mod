@@ -347,6 +347,11 @@
   CraftTrigger), HARMONIE_SVU3PartWear.HotkeyOpenWindow, LifeWithStyle
   .HotkeyOpenWindow. Each logs once when it swallows a key. Mock test:
   scratchpad test_rightclick1123.py.
+- Hub 5.7 (2026-12-10, MIL 2.0): the "mfs" card has no gun check any more
+  (IGUI_HUB_NeedGun gone, heldGun removed), texts MFS_Desc / MFS_Want /
+  DebugMIL say Fitness, Hub.NAMESPACES keeps only
+  HARMONIE_ModernFirearmsSystemFix ("Mercenary Is Life: Fitness"). GTP
+  1.12.4, TWA 1.8.12, HTS 1.3.13, SVU 2.1.4, LWS 1.5.6, MIL 2.0.0.
 - Life With Style's right-click and window title are "แฟชั่นและไอเท็มกาชา" /
   "fashion and gacha items" (1.0.0, owner).
 
@@ -1493,6 +1498,195 @@
 - Chopping game: TWICE the cuts (`CUT_MUL` 2, one click = one cut; owner
   "หั่นเพิ่มเป็น 2 เท่า"). "Half the minigame time below the dish's level" was
   tried and taken back (owner: original time).
+
+## Mercenary Is Life 2.0 = Fitness (no guns since 2026-12-10)
+- Owner 2026-12-10: "take everything about guns out of MIL -- a Fitness tab
+  for exercising instead" (chose: delete every gun item, Start buttons, keep
+  the name and the id HARMONIE_ModernFirearmsSystemFix), then the same night
+  the "HARMONIE Fitness 2.0" design (muscle targeting, posture control, XP
+  rotation) with "decide yourself, tell me what you decided". MIL 2.0.0.
+- EVERY gun file is gone (scripts, models_X 2 GB, textures, sounds,
+  animations, the whole MFS Lua, the gun sandbox pages, tools/ours,
+  import_mfs.py). Gun items in old saves disappear. The MIL notes ABOVE in
+  this file (Known traps, Hub, MIL x.y) are history -- they describe code
+  that no longer exists. CREDITS.txt / mod.info / workshop.txt rewritten;
+  no `incompatible=` line any more.
+- Kept: the hub copies, the red window frame (header buttons, tabs, cards,
+  pin, text size, settings) and the global HMLWorkbench with open(p, nil,
+  true) / TABS / instance:setTab -- the hub card "mfs", Hub.TABS /
+  OPEN_TAB and the action bar call it unchanged.
+- Files (42/media/lua):
+  * shared/HARMONIE_MIL_FitData.lua (HMLFit): sandbox F.sv / on / num
+    (namespace HARMONIE_ModernFirearmsSystemFix, F.DEFAULTS = the sandbox
+    defaults -- keep both in step); 40 muscles F.MUSCLES (id M01..M40, name
+    slug, group, class L 150 / M 100 / S 75 / T 60 XP per cycle, cap
+    override M01 / M03 120; cooldown from Large/Medium/Small/
+    StabilizerCooldownHours x MuscleCooldownMultiplier); 13 groups (shared
+    fatigue); 5 areas; 12 BONUS groups (max 10..5 percent, weighted average
+    level, never a sum); 12 posture controls in 9 FAMILY sets (ideal range +
+    RELATIVE shift of muscles the exercise already uses -- a posture never
+    adds an unrelated muscle); 48 EXERCISES (kind reps / hold / selfres,
+    vanilla anim, base XP, strength / fitness share, endurance cost,
+    activation table summing to 1, primary group). Rules: activation /
+    postureQuality / targetAccuracy, state {m = {p, c, f, cd, lt}, g, hr}
+    in ABSOLUTE game hours, decay (fatigue -15 / group -10 per game h; a
+    cycle resets when the cooldown is over -- or, not full, its rest time
+    passed since lt -- AND fatigue <= 30), status READY / TRAINING / NEAR
+    (<= 25 percent left) / SATURATED (first 15 min of a cooldown) /
+    RECOVERING, applyRep (RepXP = base x PQ x MQ x RQ x fatigue efficiency
+    x MuscleXPMultiplier; per muscle min(want, room); cooling = want x
+    MuscleXPOnCooldown percent; the rest is LOST unless MuscleXPOverflow;
+    fatigue grows either way; Strength / Fitness XP = awarded total x
+    sf / ff x Strength/FitnessXPConversion 0.4), preview (on a copy),
+    enduranceCost (0.0045 x cost x (1 + 0.3 brace) x EnduranceDrainMultiplier,
+    minus the primary group's bonus), recommend (XP of a good rep now per
+    endurance), bestFor, pack / unpack (rounded; unknown ids dropped).
+    LEVEL_XP cumulative 100 / 300 / 600 / 1050 / 1650 / 2400 / 3400 / 4600 /
+    6100 / 8100. The document's 11.3 example (7.695 -> 5.39) is a test.
+  * shared/HARMONIE_MIL_FitServer.lua (HMLFitServer, authority only):
+    commands on module "HARMONIE_MIL": ask / begin {ex, posture, target}
+    (server computes PQ; refuses when the system is off or endurance <
+    0.10) / posture / rep {mq, rq, form} (one per packet, at least 1.1 s
+    (selfres 1.3 s) apart, else dropped + logged once) / hold {sec, q, form}
+    (credited <= server elapsed + 0.25 and <= 5 s) / done. Each award:
+    applyRep on player modData HARMONIE_Fit, addXp Strength + Fitness,
+    endurance -= cost, "repResult" {xp, total, lost, saturated, en} and
+    "state" (1 s gap, at once on saturation); session ends "tired" under
+    0.10 endurance, "time" after 1 game h when UnlimitedWorkoutDuration is
+    off. Bonuses tick (EveryOneMinute, not during a workout): endurance lost
+    this minute x share comes back -- walking: calves + tibialis; moving:
+    glutes + hamstrings; running / climbing: quads; moving with a heavy load:
+    back; cap 25 percent; hourly log. Chest / shoulders / biceps / triceps /
+    forearms / abs bonuses only lower the endurance cost of exercises they
+    lead (no safe hook for "push / pull efficiency" found).
+  * shared/HARMONIE_MIL_FitAction.lua: HMLFitAction = ISFitnessAction with
+    an EMPTY exeLooped (no vanilla fitness XP from the same rep), the
+    vanilla animation of the exercise's `anim`, 600 game minutes (60 when
+    the duration sandbox is off); stop / perform tell the client.
+    Vanilla Lua read from the public mirror
+    Project-Zomboid-Community-Modding/ProjectZomboid-Vanilla-Lua (sparse
+    clone in the scratchpad: FitnessExercises, ISFitnessAction, ISFitnessUI).
+  * client/HARMONIE_MIL_FitClient.lua (HMLFitClient): state copy (+ local
+    decay), posture / target per exercise, start (hand items and worn bags
+    off like ISFitnessUI:equipItems, HMLFitAction, "begin", the panel),
+    stop (Finish / walking / server end: "done", action stopped, items
+    back), presets Zomboid/Lua/HARMONIE_MIL_Postures.txt (3 per exercise),
+    posture changes during a workout sent 0.6 s after they settle.
+  * client/HARMONIE_MIL_FitGame.lua (HMLFitGame panel): reps = drag the
+    green bar down / up with the ghost (tempo slow 3+2 s, normal 1.6+1,
+    explosive 1.6+0.5; MQ = 0.5 depth / 0.9 + 0.5 ghost match; under half
+    depth = no rep); hold = keep the dot in the ring against a drift that
+    grows with fatigue, "hold" every 2 s; selfres = left button works,
+    Space / right button resists, both in their zones for 1.2 s a phase
+    (lift, lower), RQ = time in zone share; F05 form dot drifts with the
+    exercise's fatigue (direction by exercise index, never random), drag
+    back, form = 1 - 0.8 |offset| x PQ on the server (PostureDriftEnabled).
+    Shows REPS / FORM / ELAPSED, the muscles' +XP or cooldown, endurance,
+    Saturated notes (also a halo line), Continue / Rest / Adjust posture
+    (opens the posture tab) / Finish.
+  * client/HARMONIE_MIL_Fitness.lua (window frame, tabs library / posture /
+    muscles / guide; with DetailedMuscleSystem off "library" is the first
+    version: the game's 7 exercises with Start, W:renderFitness) and
+    client/HARMONIE_MIL_FitTabs.lua (renderLibrary with area / recommended
+    chips; renderPosture: front + side figures, a green handle per control
+    on its own track (W.HANDLES), bright = safe range, quality, target
+    (click a simulator line), simulator, presets, Start / Finish;
+    renderMuscles: body map W.MAP (40 boxes, mirrored), status chips, list,
+    detail with best exercises, bonuses).
+  * shared/HARMONIE_MIL_AdminTests.lua: give barbell + dumbbell, Strength /
+    Fitness 10, mil_rest (endurance full, stiffness 0).
+- Texts: tools/texts_mil.py (rewrites IG_UI.json keeping IGUI_HUB_*: 40
+  muscles IGUI_MIL_M_*, 48 exercises IGUI_MIL_Ex_*, controls IGUI_MIL_Ctl_* +
+  CtlTip_*, UI IGUI_MIL_Fit_*, guide 1..8). Sandbox: tools/gen_sandbox_mil.py
+  (24 options, page HARMONIE_MILFitness) -> sandbox-options.txt +
+  Sandbox.json. Art: tools/gen_mil_art.py (python3.12 here) -> MIL_UI
+  tab_library / posture / muscles / guide / fitness, emblem = dumbbell,
+  poster / icon.
+- Decisions taken alone (owner asleep): 48 exercises with activation tables
+  of our own (push-ups use the document's table); stick figures with one
+  green handle per control instead of free joint dragging; holds and
+  self-resistance as described above; the vanilla animations reused
+  (curls / raises use the biceps-curl animation with empty hands, prone and
+  floor work the sit-up one); the game's own Fitness right-click is left
+  as it is (it still gives vanilla XP outside this system); a dead
+  character's muscles go with it (player modData); no wall / step check for
+  incline / decline push-ups.
+- Mock tests: scratchpad test_fit200.py (rules, the document's examples),
+  test_fitui200.py (window tabs, handle drag, SP start -> server -> state,
+  every minigame sends, texts / arguments / no bare percent).
+- Vanilla yardstick (owner 2026-12-11: "more efficient than vanilla when done
+  fully in the same time; how long in real life?"). Read from the game
+  42.20.2 (decompiled Fitness.java / IsoPlayer / PerkFactory, public mirror
+  Ketum-Git/PZ-Javacode, saved in the scratchpad untrusted_vfit/ -- NOT in
+  the repo): push-up 6 Strength XP a rep (incStats: arms 4 + chest 2 x
+  xpMod; the level bonus is an integer division = always 0; MP truncates to
+  int), a rep every 1.3 real s (ISFitnessAction.serverStart periods: squats
+  3.0, sit-ups 1.3, burpees 2.4, barbell 2.2, dumbbell press 1.5, curls 1.9),
+  0.015 endurance a rep (x1.3 heavy), stops at endurance moodle 3 (< 0.25).
+  Strength / Fitness level XP 1500 / 3000 / 6000 / 9000 / 18000 / 30000 /
+  60000 / 90000 / 120000 / 150000 (x1.5 in AddPerk), Lua addXp = the same
+  AddXP path as the game's own exercise (protein x1.5 Strength, sandbox
+  multipliers). Endurance comes back 0.000031 x 48 a real second standing
+  (x5 sitting) x Fitness recovery 0.7 (lv 0) .. 1.6 (lv 10) -- real time,
+  NOT game time, so DayLength does not change how long training takes.
+  Rule now (HMLFit.applyRep / enduranceCost, F.VANILLA_*): everything per
+  SECOND -- a rep counts the real time since the last on the server's clock
+  (1.1 .. F.REP_MAX_SEC 5.5 s; muscle XP scale = sec / F.REF_REP_SEC 2.6 =
+  one Normal-tempo rep, so the document's examples at scale 1 still hold),
+  a hold its seconds. Endurance = 0.015 / 1.3 a second x cost x (1 + 0.3 x
+  (brace - 0.5)); the session ends at 0.25 (SV.MIN_ENDURANCE). Strength +
+  Fitness XP = 6 / 1.3 a second x cost x pq x mq x rq x (awarded / requested
+  muscle XP -- caps and cooldowns cut it, fatigue does not) x sandbox
+  VanillaXPEfficiency (1.7, replaces StrengthXPConversion /
+  FitnessXPConversion -- new key so old 0.4 values are not read), split by
+  sf / ff. A full push-up set = 65 s like vanilla, 510 XP vs 300 when
+  perfect. Panel line IGUI_MIL_Fit_Gained (this workout vs the game's
+  push-ups), end-of-session log line has both. Estimate (scratchpad
+  fit_time_sim.py, sitting rest, no sleep / food): vanilla Strength 0->10
+  push-ups ~64 real h, Fitness 0->10 squats ~133 h, both ~191 h; ours
+  (PushUp for Strength, Burpee for Fitness) at perfect ~54 / ~49 / ~62 h,
+  at 90 percent quality ~60 / ~54 / ~69 h, at 80 percent ~67 / ~61 / ~77 h. Mock
+  test: scratchpad test_fit201.py.
+- Stiffness like vanilla (owner 2026-12-11, same day): HMLFitAction's empty
+  exeLooped meant no vanilla stiffness. HMLFitServer.addStiffness calls the
+  GAME's own Fitness on the authority side (p:getFitness(); init() once per
+  session, setCurrentExercise(type), incRegularity() + incFutureStiffness()
+  n times, max 10 a rep, then setCurrentExercise(anim) back; every method
+  tested first, a missing one logged once). n = endurance spent x sandbox
+  StiffnessMultiplier (1, 0 = off) / F.stiffStepOf(type) (0.015, heavy
+  0.0195 = one vanilla rep), carried in ses.stiffAcc -- a set as tiring as a
+  vanilla set leaves the same aches (push-up set: 50 steps = vanilla's 50).
+  The game then does the rest exactly as for its own exercise: a 12 game h
+  timer per area, +2.5 stiffness on the parts every 10 game min, less with
+  regularity, more when tired, saved and synced by the game. Type =
+  F.STIFF_TYPE override (Y / T / W raises, reverse snow angel, reverse fly
+  -> pushups = arms + chest; glute bridge, side leg raise, hip adduction ->
+  squats = legs) else the animation. Not reproduced: the game's exeTimer
+  (private, set only by exerciseRepeat), so regularity from our exercises
+  does not decay after 24 h without that exercise. repResult carries stiffH
+  (timer / 6 game h), stiffInc (piled-up 10-minute steps) and stiffAreas;
+  panel line IGUI_MIL_Fit_StiffIn / StiffNow with IGUI_MIL_Fit_Area_<area>;
+  guide page 7 sentence; admin "Rest" also clears the future stiffness
+  (removeStiffnessValue arms / legs / chest / abs). Mock test: scratchpad
+  test_fit202.py.
+- Admin debug (owner 2026-12-11: "a debug so an admin can play every
+  exercise's minigame without equipment"): admin test row IGUI_MIL_Test_Free
+  (window flask, every tab) flips HMLFitClient.debugFree (memory only, off
+  after a restart; Say IGUI_MIL_Fit_DebugOn / Off). FC.debugOn(p) = the
+  switch AND HARMONIE_AdminTest.isAdmin(p). While on: FC.blocked keeps only
+  car / climbing / no action (no tired, heavy load or pain limit); the
+  sandbox-off window (W.blocked / whyNot / start) needs no barbell /
+  dumbbell and starts the game's action with empty hands; "begin" carries
+  debug = true, the server allows it only for AT.serverAllows(sender)
+  (logged "allowed" / "REFUSED") -> ses.debug: no endurance used, no
+  stiffness, never ended as "tired", XP and muscles as usual; "began"
+  returns debug, the panel shows IGUI_MIL_Fit_DebugTag. HMLFitAction:new
+  takes debug as 4th argument -> hmlDebug: its isValidStart / update lift
+  the game's ISFitnessUI.enduranceLevelThreshold to 99 during the call only
+  (put back at once), so an exhausted admin's action starts and is not
+  stopped. A server-rebuilt action (MP) has no hmlDebug -- it would still
+  stop at the endurance moodle 3, but debug uses no endurance. Mock test:
+  scratchpad test_fit203.py.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to
@@ -2880,6 +3074,125 @@
   left to the sweep; never while dead. C.onDeath (OnPlayerDeath, local
   player): pending dress cleared, fashion items taken off the body (the
   server deletes them). Mock test: scratchpad test_lwsheal153.py.
+  LWS 1.5.6 (owner 2026-12-10, four points):
+  * "The worn bag is not hidden even in fashion": every hide rule was made
+    ONCE at load (slot hides, bag locations; add-on rules 3 times) -- a mod
+    loading later that rebuilds the Human group loses them for the whole
+    game. LWS_BodyLocations: LWS.setupBodyLocations = setup;
+    LWS.remakeHides(why) re-runs setup + applyExtraHides + every LWS.BAG_HIDDEN
+    rule at OnGameBoot / OnGameStart / OnServerStarted / OnInitWorld; on a
+    player's game LWS.checkHides (every 15 s) asks the group's isHideModel
+    (lws:back, base:back) -- false = "hide rules were LOST", all made again +
+    resetModelNextFrame; no isHideModel / it errors -> LWS.HIDE_CHECK.broken,
+    logged once, check off. A real bag (InventoryContainer) worn under a
+    fashion back / waist piece is logged once per location with "hidden by
+    rule: yes / NO / the game can not say" -- read that line in the console
+    before guessing again. NOT proven in game that a lost rule was the cause
+    (the owner's console of 12-03 showed the rules made at load). The _over
+    twin (window "show my real clothes") still hides nothing on purpose.
+    SECOND PASS, same day (owner: "hiding clothes works -- only the bags do
+    not"): the hide rules evidently never reach a worn BAG (attached model).
+    LWS.swapBagLooks(chr) (every game but a dedicated server; OnClothingUpdated,
+    OnGameStart, every 2 s for the characters it sees; no packet): a worn
+    InventoryContainer whose location a worn fashion piece's slot hides
+    (LWS.bagSlotOf: the slots' base hides, LWS.BAG_HIDDEN, else bagSlotFor --
+    holster / sheath / strap never) gets ItemVisual:setItemType(LWS.BAG_PROXY
+    = "HARMONIE_LWSG.GuardianProtectionProxy", clothing item LWSG_GuardianProxy
+    has no model); the fashion piece off / the bag taken off (my inventory, not
+    worn) -> setItemType(item:getFullType()) back; resetModelNextFrame on a
+    change; logged once per bag type + slot. Only the LOOK changes (same item,
+    contents, capacity). RISK: if a client's clothing sync ever carries the
+    proxy look to the server it can be saved there -- LWS puts it back at the
+    next check; with LWS REMOVED such a bag would stay invisible. UNVERIFIED in
+    game. Vanilla petting (owner asked, same day): IsoPlayer.petAnimal (javap)
+    -- once per game hour (lastAnimalPet, calendar 3,600,000 ms), SP / server
+    only: stress -0.15..0.35, unhappiness / pain / boredom -15..35 each, then
+    SyncPlayerStats; the animal side is in classes we do not have.
+  * Horse gear from OUR pet menu (owner, same day: "horse items go on from
+    the pet right-click instead of the mod's menu, and must really work; the
+    saddlebags hold very little -- the server runs Tetris; food 0 = no
+    stroking; does stroking give XP?"):
+    - HC.addGearOptions(sub, player, animal, tip) no longer hangs Horse
+      Mod's "Horse Gear" sub-menu: one line per carried kind x slot
+      "IGUI_LWS_HorseGearOn" (%1 item, %2 Horse Mod's ContextMenu_Horse_Slot_*
+      text) and per piece on the horse "IGUI_LWS_HorseGearOff" -> Horse Mod's
+      AttachmentsClient.equipAccessory / unequipAccessory (its own timed
+      actions + server attachment / saddlebag container = the gear is real).
+      Greyed: canChangeAttachments reason, no mount spot, rider +
+      canEquipWithRider, verifyRequirements (IGUI_LWS_HorseGearNeedsFirst +
+      slot names), findDependentAttachments on take-off
+      (IGUI_LWS_HorseGearNeeded); a filled slot says it replaces
+      (IGUI_LWS_HorseGearReplace); nothing at all -> greyed
+      IGUI_LWS_HorseGearNone. Each line first sends PetHold { id, ms =
+      HC.GEAR_HOLD_MS 30000 } (server P.PET_HOLD_MAX_MS caps it): Horse Mod's
+      HorseEquipGear:complete refuses silently when the horse is > ~1.2 tiles
+      off at the end, and a following pet walked away. Ride sends it too
+      (HC.hold). test_horse155's "gear menu inside our pet sub-menu" check now
+      fails on purpose.
+    - `shared/HARMONIELifeWithStyle/LWS_HorseBags.lua` (LWS.HorseBags):
+      every script "HorseMod.HorseSaddlebags*" (22 bags + the hidden world
+      container HorseSaddlebagsContainer, which must stay equal -- Horse Mod
+      checks) gets DoParam "Capacity = N", N = sandbox
+      LifeWithStyle.HorseBagCapacity (4, 1..40), at load / OnGameBoot /
+      OnInitWorld / OnGameStart / OnServerStarted (again only when N
+      changed). Tetris (client): TetrisContainerData.registerContainerDefinitions
+      { ["<container type>_<N>"] = { gridDefinitions = {{ size = {w, h},
+      position = {0, 0} }} } }, w = ceil(sqrt N), h = ceil(N / w) (4 = 2x2);
+      container type read from instanceItem(...):getInventory():getType(),
+      else the short type. The def shape is the one TWA copies from Tetris'
+      hand-made defs -- UNVERIFIED that a def with only gridDefinitions is
+      enough (logged "registered" / "FAILED").
+    - No stroking a starving pet: PM.starving() (pet out, hungerOn, hunger
+      <= 0) greys "Stroke" in the pet menu and the Pets tab
+      (IGUI_LWS_PetHungryNoStroke) and PM.pet refuses (C.say, nothing sent).
+    - XP: IsoPlayer.petAnimal gives none (stats only). Vanilla's Lua
+      ISPetAnimal is not in the repo -- not checked.
+  * Stroking moodle (owner, same day: "the stroking buff as a moodle -- when
+    can I stroke again, what did it give"): our dog / cat stroke
+    (ISLWSPetAnimal) never called the game's reward, so it gave NOTHING.
+    Server P.petBuff(player, rec), from every PetPet (SP / server): reads
+    CharacterStat STRESS (x100) / UNHAPPINESS / PAIN / BOREDOM, calls
+    player:petAnimal() (the game's own 1-game-hour limit decides), reads
+    again; a gain > 0.05 = counted (P.petBuffAt[owner key] = world hour, Lua
+    memory, lost on a restart); sends "PetBuff" { got, gains, left = game h
+    until the next counts } (logged). Client C.petBuff { got, gains,
+    untilH }. `client/HARMONIELifeWithStyle/LWS_PetMoodle.lua` (LWS.PetMoodle,
+    SOFT MoodleFramework like HTS): moodle LWSPetJoy, good level 1 (0.65)
+    while untilH is ahead -- IGUI_LWS_PetBuffGot (%1..%4) or PetBuffNone,
+    PetBuffNext (%1 game min, %2 real min from getMinutesPerDay), PetBuffHow;
+    0.5 = hidden when the hour is up. Icon tools/gen_lws_art.py
+    moodle_petjoy (needs python3.12 here: 3.11's Pillow is broken) ->
+    media/ui/LWSPetJoy.png + Moodles/128. Horses also go through the vanilla
+    action; the Java limit makes a second reward impossible.
+  * "The horse will not let me ride when a zombie is near": Horse Mod's
+    canMountHorse has NO zombie rule; the horse RAN -- our pet fear (P.fearTick,
+    FLEE_DIST 12) and the game's own flee (Horse Mod sets fleeZombies = true
+    in its animal definitions) -- so Horse Mod said IsRunning and its
+    PathfindToMountPoint waits while the animal moves. Now P.horseCalm: a
+    grown horse pet is not scared while its owner is within sandbox
+    LifeWithStyle.HorseCalmNearOwner tiles (10, 0..30, 0 = scared like
+    other pets); a running one stops (P.stop, logged "waits to be ridden").
+    Foals / dogs / cats unchanged. LWS_Horses H.noFlee sets fleeZombies =
+    false on stallion / mare / filly at load, boot and world (all horses
+    are pets; the pets' own fear decides). UNVERIFIED when the game reads
+    the definitions (boot is before the world starts).
+  * "A horse needs a saddle first": Horse Mod allows bareback. The client
+    canMountHorse wrapper refuses MY horse with no saddle (Horse Mod
+    Attachments.getSaddle; missing API / error -> allowed, logged) with
+    IGUI_LWS_HorseNoSaddle (names Horse Mod's "Horse Gear" menu); sandbox
+    LifeWithStyle.HorseNeedSaddle (true). Every mount path goes through it.
+  * "What horse items are there": answered in chat from Horse Mod's scripts
+    (read from the public repo PZ-HorseTeam/HorseMod in the scratchpad, NOT
+    copied): 23 saddles (HorseSaddle_*: Crude, Western, colours, leather of
+    each horse coat), 22 saddlebags (HorseSaddlebags_*, a container), 4 reins
+    (HorseReins_Crude / Brown / Black / White), magazine Magazine_SaddleUp
+    (teaches the HorseSaddle / HorseSaddlebags / HorseReins recipes,
+    NeedToBeLearn), horse leathers / foal leathers, Horse_Steak / Horse_Loin,
+    Horse_Hoof -> horse glue (pot) -> wood glue, CricketHorse plushie;
+    loot in HorseItemsDistributions (farm, barn, pet supply, camping, wild
+    west store ...).
+  Mock test: scratchpad test_lws156.py (test_lwsbag122's mock Events keeps
+  one handler per event, so two of its checks now fail -- not a bug).
 - Car for Crash 1.3.0, also (owner 2026-12-02: "the car shown must show
   every value"): This car > stats card is a scroll list -- the 4 tier stats
   (bars) then `H.allStats(vehicle)` (H.ALL_STATS: key, live BaseVehicle
@@ -3076,6 +3389,23 @@
   mg_harness.py / mg_bots.lua / mgkeys.py; mg_preview.py renders the mock
   draw calls to a PNG with Pillow (layout check). test_cfcui200 fixed (its
   map mock had no squares since 2.0.1's car search).
+- Car for Crash 2.1.4 coat job made easier (owner 2026-12-11: "painting is
+  too hard, I can't find the spots left, it is so slow I fall asleep"),
+  HCFC_MG_Coat.lua only: E1 brush 30 -> 44 px, rub rate 1.6 -> 2.6, done at
+  90 percent clean (goal 0.03 -> 0.10), a bare-metal scratch after 1.6 s
+  (was 1.0); E2 spray 34 -> 48 px, 0.9 -> 2.4 thickness a second, runs above
+  RUN 1.7 (was 1.3; one constant for spray / coverage / stripes / E3 "Run"),
+  Done at 85 percent covered (minor below, major below 60; were 92 / 80);
+  E3 light 70 -> 110, Done after Insp.LOOK 60 percent looked over (was 85),
+  a fault is found when ANY of its cells is lit, touch-up 0.6 -> 0.35 s,
+  grab 30 / keep 40 px, darkness 0.6 -> 0.45. What is LEFT blinks
+  (blinkLeft(g, st, want, col): a ring per cell, alpha from st.time): rusty
+  cells in E1, thin squares in E2 once half is covered, unfound faults as a
+  faint pulsing disc in E3. Texts T_ / H_coat_* (EN / TH; scratchpad
+  mg_texts.py kept in step). A human-like sweep (400 px a second, rows one
+  brush apart): rust 103 -> 23 s, paint 161 -> 29 s, inspection sweep 6 ->
+  3 s. Mock tests: scratchpad test_cfccoat215.py (old vs new times, markers,
+  thresholds); test_cfcmg210.py still passes.
 - Car for Crash 2.1.2 (owner 2026-12-08: "an easy explanation of the car
   upgrade values -- read it and know"): WindowCFC statLine = what the kit
   does in plain words: armour / bullbar / chains as the HITS it takes

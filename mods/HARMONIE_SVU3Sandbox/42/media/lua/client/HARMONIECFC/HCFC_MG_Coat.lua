@@ -11,6 +11,12 @@
                      them up, then compare before / after
     Flat difficulty (does not change with the tier unless the sandbox option
     "electrical and coating scale with tier" is on: more rust, a narrower band).
+
+    Easier since 2.1.4 (owner 2026-12-11: "painting is too hard, I can't find
+    the spots left, it is so slow I fall asleep"): bigger brush / spray /
+    light and faster work; what is LEFT blinks (rust rings in E1, uncovered
+    squares in E2 once half is done, faint glows of the faults in E3); done
+    at 90 percent clean / 85 percent covered / 60 percent looked over.
 ]]--
 
 require "HARMONIECFC/HCFC_MG_Core"
@@ -19,6 +25,7 @@ local M = HCFCMG
 local T, clamp = M.T, M.clamp
 
 local COLS, ROWS = 24, 12
+local RUN = 1.7          -- paint thicker than this runs (was 1.3; the spray is faster now)
 local PAINT = { 0.40, 0.53, 0.60 }
 local SHADES = {}
 for k = 1, 9 do
@@ -83,12 +90,28 @@ local function drawSurface(g, st, jd, mode, x0, x1)
             if th > 0.05 then
                 local shade = clamp(1.15 - th * 0.25, 0.7, 1.1)
                 g:R(x, y, st.cw + 0.5, st.ch + 0.5, SHADES[clamp(math.floor((shade - 0.7) / 0.05) + 1, 1, 9)], clamp(th / 0.6, 0.2, 1))
-                if th > 1.3 then g:R(x + st.cw * 0.3, y, st.cw * 0.4, st.ch, C.primary, 0.6) end
+                if th > RUN then g:R(x + st.cw * 0.3, y, st.cw * 0.4, st.ch, C.primary, 0.6) end
             end
             if rust > 0.02 and th < 0.6 then g:R(x, y, st.cw + 0.5, st.ch + 0.5, C.rust, clamp(rust, 0.15, 0.95) * (1 - th)) end
         end
     end
     g:Bd(st.gx, st.gy, st.gw, st.gh, C.steel, 1)
+end
+
+-- what is still left: a blinking ring on each cell for which want(i) is true
+-- (time = the stage's own clock, so it blinks without any per-frame closure)
+local function blinkLeft(g, st, want, col, minA)
+    local a = (minA or 0.35) + 0.5 * (0.5 + 0.5 * math.sin((st.time or 0) * 6))
+    local r = math.max(st.cw, st.ch) * 0.55
+    local n = 0
+    for i = 1, COLS * ROWS do
+        if want(st, i) then
+            local cx, cy = cellCentre(st, i)
+            g:Ring(cx, cy, r, col, a)
+            n = n + 1
+        end
+    end
+    return n
 end
 
 -- ============================================================ E1 rust
@@ -98,10 +121,10 @@ function Rust:enter(g)
     self.jd = surface(g)
     self.scratch = {}
     self.flagged = 0
-    self.radius = 30 + 8 * g.assist
-    self.goal = 0.03 + 0.03 * g.assist
+    self.radius = 44 + 8 * g.assist
+    self.goal = 0.10 + 0.03 * g.assist          -- 90 percent clean is enough
     self.lastScratch = -10
-    self.rate = 1.6 * (1 + 0.4 * g.assist)
+    self.rate = 2.6 * (1 + 0.4 * g.assist)
     self.hint = "coat_rust_1"
 end
 function Rust:rustyFrac()
@@ -118,7 +141,7 @@ function Rust.scrubCell(self, i, f)
         jd.rust[i] = math.max(0, jd.rust[i] - self.dt * self.rate * (0.5 + 0.5 * f))
     else
         self.scratch[i] = (self.scratch[i] or 0) + self.dt * f
-        if self.scratch[i] > 1.0 and self.scratch[i] < 50 then
+        if self.scratch[i] > 1.6 and self.scratch[i] < 50 then
             self.scratch[i] = 99
             self.flagged = self.flagged + 1
             if self.flagged <= 4 and self.time - self.lastScratch > 1.5 then
@@ -138,9 +161,11 @@ function Rust:update(g, dt, mx, my)
         g:stageDone(math.max(0, self.flagged - 4) * 0.5)
     end
 end
+function Rust.isLeft(self, i) return self.jd.rust[i] > 0.05 end
 function Rust:draw(g)
     local C = M.C
     drawSurface(g, self, self.jd, "now")
+    blinkLeft(g, self, Rust.isLeft, C.warn)
     for i, v in pairs(self.scratch) do
         if v >= 99 then
             local cx, cy = cellCentre(self, i)
@@ -163,7 +188,7 @@ local Paint = {}
 function Paint:enter(g)
     grid(self)
     self.jd = surface(g)
-    self.radius = 34 + 6 * g.assist
+    self.radius = 48 + 6 * g.assist
     local narrow = g.cx * 0.02
     self.lo, self.hi = 0.6 - 0.05 * g.assist + narrow, 1.0 + 0.05 * g.assist - narrow
     self.runs, self.lastRun = 0, -10
@@ -172,7 +197,7 @@ end
 function Paint:coverage()
     local n = 0
     local th = self.jd.thick
-    for i = 1, COLS * ROWS do if th[i] >= self.lo and th[i] <= 1.3 then n = n + 1 end end
+    for i = 1, COLS * ROWS do if th[i] >= self.lo and th[i] <= RUN then n = n + 1 end end
     return n / (COLS * ROWS)
 end
 function Paint:avg()
@@ -183,8 +208,8 @@ end
 function Paint.sprayCell(self, i, f)
     local jd = self.jd
     local before = jd.thick[i]
-    jd.thick[i] = before + self.dt * 0.9 * f
-    if before <= 1.3 and jd.thick[i] > 1.3 then
+    jd.thick[i] = before + self.dt * 2.4 * f
+    if before <= RUN and jd.thick[i] > RUN then
         self.runs = self.runs + 1
         if self.time - self.lastRun > 1.2 then self.lastRun = self.time; self.g:minor("Run", 2) end
     end
@@ -206,14 +231,17 @@ end
 function Paint:button(g, id)
     if id ~= "done" then return end
     local cov = self:coverage()
-    if cov < 0.8 then g:major("Incomplete"); return end
-    if cov < 0.92 then g:minor("Thin", 2); return end
+    if cov < 0.6 then g:major("Incomplete"); return end
+    if cov < 0.85 then g:minor("Thin", 2); return end
     if self.jd.overRust then g:note("OverRust") end
     g:stageDone(math.min(10, self.runs * 0.3))
 end
+function Paint.isThin(self, i) return self.jd.thick[i] < self.lo end
 function Paint:draw(g)
     local C = M.C
     drawSurface(g, self, self.jd, "now")
+    -- once half is covered, the squares still thin blink (they are hard to see)
+    if self:coverage() >= 0.5 then blinkLeft(g, self, Paint.isThin, C.hi) end
     local mx, my = g:wsMouse()
     g:Ring(mx, my, self.radius, g.held and C.hi or C.dim, 0.7)
     g:button("s:done", self.W - 150, self.H - 44, 136, 30, T("IGUI_HCFC_B_Done"), true, "primary")
@@ -221,12 +249,12 @@ end
 function Paint:panel(g, x, y, w)
     local C = M.C
     local cov = math.floor(self:coverage() * 100)
-    local h = g:gauge(x, y, w, T("IGUI_HCFC_I_Coverage"), cov, 100, 92, 100, T("IGUI_HCFC_UI_Percent", tostring(cov)))
+    local h = g:gauge(x, y, w, T("IGUI_HCFC_I_Coverage"), cov, 100, 85, 100, T("IGUI_HCFC_UI_Percent", tostring(cov)))
     local mx, my = g:wsMouse()
     self.peek = 0
     eachNear(self, mx, my, 1 + math.max(self.cw, self.ch), Paint.peekCell)
     local here = self.peek
-    h = h + g:gauge(x, y + h, w, T("IGUI_HCFC_I_Thickness"), here, 1.6, self.lo, self.hi, string.format("%d um", math.floor(here * 100)))
+    h = h + g:gauge(x, y + h, w, T("IGUI_HCFC_I_Thickness"), here, RUN + 0.3, self.lo, self.hi, string.format("%d um", math.floor(here * 100)))
     h = h + g:readout(x, y + h, w, T("IGUI_HCFC_I_Average"), string.format("%d um", math.floor(self:avg() * 100)))
     h = h + g:readout(x, y + h, w, T("IGUI_HCFC_I_Runs"), tostring(self.runs), self.runs > 0 and C.warn or C.text)
     return h
@@ -234,6 +262,7 @@ end
 
 -- ============================================================ E3 inspect + before / after
 local Insp = {}
+Insp.LOOK = 0.60          -- the share of the panel to look over before Done (was 0.85)
 function Insp:enter(g)
     grid(self)
     self.jd = surface(g)
@@ -243,12 +272,12 @@ function Insp:enter(g)
     local painted = false
     for i = 1, COLS * ROWS do if jd.thick[i] > 0 then painted = true; break end end
     if not painted then
-        for i = 1, COLS * ROWS do jd.rust[i] = 0; jd.thick[i] = (i % 37 == 0) and 0.3 or ((i % 53 == 0) and 1.5 or 0.8) end
+        for i = 1, COLS * ROWS do jd.rust[i] = 0; jd.thick[i] = (i % 37 == 0) and 0.3 or ((i % 53 == 0) and RUN + 0.2 or 0.8) end
     end
     local kind = {}
     for i = 1, COLS * ROWS do
         if jd.rust[i] > 0.05 then kind[i] = "Rust"
-        elseif jd.thick[i] > 1.3 then kind[i] = "Run"
+        elseif jd.thick[i] > RUN then kind[i] = "Run"
         elseif jd.thick[i] < lo then kind[i] = "ThinSpot" end
     end
     for _ = 1, 2 do
@@ -271,12 +300,12 @@ function Insp:enter(g)
             local sx, sy = 0, 0
             for _, j in ipairs(gr.cells) do local x, y = cellCentre(self, j); sx, sy = sx + x, sy + y end
             gr.x, gr.y = sx / #gr.cells, sy / #gr.cells
-            gr.need = 0.6 * (1 - 0.3 * g.assist)
+            gr.need = 0.35 * (1 - 0.3 * g.assist)
             self.groups[#self.groups + 1] = gr
         end
     end
     self.seen = {}
-    self.light = 70 + 15 * g.assist
+    self.light = 110 + 15 * g.assist
     self.phase = "inspect"
     self.divider = self.W / 2
     self.hint = "coat_inspect_1"
@@ -293,7 +322,7 @@ function Insp:down(g, mx, my, btn)
         return
     end
     for _, gr in ipairs(self.groups) do
-        if gr.found and not gr.fixed and M.dist(mx, my, gr.x, gr.y) <= 22 then self.work = gr; return end
+        if gr.found and not gr.fixed and M.dist(mx, my, gr.x, gr.y) <= 30 then self.work = gr; return end
     end
 end
 function Insp:up(g) self.work, self.dragDiv = nil, nil end
@@ -305,11 +334,15 @@ function Insp:update(g, dt, mx, my)
     end
     eachNear(self, mx, my, self.light, Insp.seeCell)
     for _, gr in ipairs(self.groups) do
-        if not gr.found and self.seen[gr.cells[1]] then gr.found = true; g:sound("Beep") end
+        if not gr.found then
+            for _, j in ipairs(gr.cells) do
+                if self.seen[j] then gr.found = true; g:sound("Beep"); break end
+            end
+        end
     end
     local gr = self.work
     if gr and g.held then
-        if M.dist(mx, my, gr.x, gr.y) > 28 then self.work = nil; return end
+        if M.dist(mx, my, gr.x, gr.y) > 40 then self.work = nil; return end
         gr.prog = gr.prog + dt
         g:loop(gr.kind == "ThinSpot" and "Spray" or "Brush")
         if gr.prog >= gr.need then
@@ -348,10 +381,14 @@ function Insp:draw(g)
     end
     drawSurface(g, self, self.jd, "now")
     local mx, my = g:wsMouse()
-    g:R(0, 0, self.W, self.H, C.bg, 0.6)
+    g:R(0, 0, self.W, self.H, C.bg, 0.45)
     g:Img("glow", mx - self.light * 1.3, my - self.light * 1.3, self.light * 2.6, self.light * 2.6, C.white, 0.45)
+    local pulse = 0.5 + 0.5 * math.sin((self.time or 0) * 4)
     for _, gr in ipairs(self.groups) do
-        if gr.found then
+        if not gr.found then
+            -- not found yet: a faint glow through the dark, so you know where to shine
+            g:Disc(gr.x, gr.y, 10, C.warn, 0.15 + 0.25 * pulse)
+        elseif gr.found then
             local col = gr.fixed and C.good or C.warn
             g:Ring(gr.x, gr.y, 18, col, 1)
             if not gr.fixed then
@@ -360,13 +397,13 @@ function Insp:draw(g)
             end
         end
     end
-    g:button("s:done", self.W - 150, self.H - 44, 136, 30, T("IGUI_HCFC_B_Done"), self:coverage() >= 0.85 - 0.05 * g.assist, "primary")
+    g:button("s:done", self.W - 150, self.H - 44, 136, 30, T("IGUI_HCFC_B_Done"), self:coverage() >= Insp.LOOK - 0.05 * g.assist, "primary")
 end
 function Insp:panel(g, x, y, w)
     local C = M.C
     if self.phase == "compare" then return g:wrap(T("IGUI_HCFC_UI_CompareTip"), x, y, w, C.dim) end
     local cov = math.floor(self:coverage() * 100)
-    local h = g:gauge(x, y, w, T("IGUI_HCFC_I_Coverage"), cov, 100, 85, 100, T("IGUI_HCFC_UI_Percent", tostring(cov)))
+    local h = g:gauge(x, y, w, T("IGUI_HCFC_I_Coverage"), cov, 100, Insp.LOOK * 100, 100, T("IGUI_HCFC_UI_Percent", tostring(cov)))
     local found, fixed = 0, 0
     for _, gr in ipairs(self.groups) do
         if gr.found then found = found + 1 end

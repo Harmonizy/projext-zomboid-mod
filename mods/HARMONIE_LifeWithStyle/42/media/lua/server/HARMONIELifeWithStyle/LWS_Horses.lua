@@ -170,12 +170,40 @@ function H.noWildSpawns(why)
         tostring(why), zones, types)
 end
 
+-- ------------------------------------------------------------- calm horses
+-- 1.5.6 (owner 2026-12-10: "the horse will not let me ride it when a zombie is
+-- near"): Horse Mod gives its horses the game's own flee-from-zombies (the
+-- animal definition's fleeZombies), so a horse ran off on its own whenever a
+-- zombie came near -- Horse Mod then refuses to mount a running horse and the
+-- walk to it never ends. Every horse here is a pet (wild ones are deleted), and
+-- the pets' own fear (LWS_Pets P.fearTick) already decides when one runs; so
+-- the game's flee is switched off for Horse Mod's horse types. Done at load and
+-- again at boot (the game reads the definitions when the world starts).
+H.HORSE_TYPES = { "stallion", "mare", "filly" }
+function H.noFlee(why)
+    if not (AnimalDefinitions and AnimalDefinitions.animals) then return 0 end
+    local n, was = 0, {}
+    for _, t in ipairs(H.HORSE_TYPES) do
+        local d = AnimalDefinitions.animals[t]
+        if type(d) == "table" and d.fleeZombies ~= false then
+            was[#was + 1] = t .. "=" .. tostring(d.fleeZombies)
+            d.fleeZombies = false
+            n = n + 1
+        end
+    end
+    if n > 0 then
+        log("horses do not flee from zombies by themselves (%s): %s -> false (the pets' own fear decides)", tostring(why), table.concat(was, ", "))
+    end
+    return n
+end
+
 if not H.registered then
     H.registered = true
     -- now (before Horse Mod makes its zones at OnLoadMapZones) and again later
     pcall(H.noWildSpawns, "load")
-    if Events and Events.OnGameBoot then Events.OnGameBoot.Add(function() pcall(H.noWildSpawns, "boot") end) end
-    if Events and Events.OnInitGlobalModData then Events.OnInitGlobalModData.Add(function() pcall(H.noWildSpawns, "world") end) end
+    pcall(H.noFlee, "load")
+    if Events and Events.OnGameBoot then Events.OnGameBoot.Add(function() pcall(H.noWildSpawns, "boot"); pcall(H.noFlee, "boot") end) end
+    if Events and Events.OnInitGlobalModData then Events.OnInitGlobalModData.Add(function() pcall(H.noWildSpawns, "world"); pcall(H.noFlee, "world") end) end
 end
 
 return H
