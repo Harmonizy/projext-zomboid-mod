@@ -3132,6 +3132,14 @@
   left to the sweep; never while dead. C.onDeath (OnPlayerDeath, local
   player): pending dress cleared, fashion items taken off the body (the
   server deletes them). Mock test: scratchpad test_lwsheal153.py.
+  LWS 1.5.7 (owner's console 2026-12-11): 16 exceptions at every login --
+  "Registry.getLocation(Object) is null" in ItemBodyLocation.toString from
+  LWS.swapBagLooks (tostring of a worn bag's location) run at OnGameStart,
+  while the body locations are being made again (LWS.remakeHides). The
+  bag-look swap no longer runs at OnGameStart: the first one waits
+  LWS.BAG_SWAP_DELAY_MS (5 s) after it, then every 2 s as before;
+  OnClothingUpdated swaps only after that first one (LWS.bagSwapReady).
+  Mock test: scratchpad test_lws157.py.
   LWS 1.5.6 (owner 2026-12-10, four points):
   * "The worn bag is not hidden even in fashion": every hide rule was made
     ONCE at load (slot hides, bag locations; add-on rules 3 times) -- a mod
