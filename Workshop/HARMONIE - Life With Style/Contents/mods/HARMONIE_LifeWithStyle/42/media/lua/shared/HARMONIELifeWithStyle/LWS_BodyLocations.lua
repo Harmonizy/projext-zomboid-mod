@@ -490,16 +490,30 @@ LWS.swapAllBagLooks = swapAll
 
 if Events then
     if Events.OnClothingUpdated then
-        Events.OnClothingUpdated.Add(function(chr) pcall(LWS.swapBagLooks, chr) end)
+        Events.OnClothingUpdated.Add(function(chr)
+            if not LWS.bagSwapReady then return end
+            pcall(LWS.swapBagLooks, chr)
+        end)
     end
-    if Events.OnGameStart then Events.OnGameStart.Add(function() pcall(swapAll) end) end
+    -- NOT at OnGameStart itself (LWS 1.5.7, owner's console 2026-12-11): the
+    -- body locations are being made again then, and reading a worn bag's
+    -- location (tostring) threw "Registry.getLocation is null" in
+    -- ItemBodyLocation.toString -- 16 exceptions at every login. The first
+    -- swap waits LWS.BAG_SWAP_DELAY_MS after the game started.
+    LWS.BAG_SWAP_DELAY_MS = 5000
+    local startedAt = nil
+    if Events.OnGameStart then
+        Events.OnGameStart.Add(function() startedAt = getTimestampMs and getTimestampMs() or 0 end)
+    end
     if Events.OnTick then
         local lastSwap = 0
         Events.OnTick.Add(function()
             if isServer and isServer() then return end
             local now = getTimestampMs and getTimestampMs() or 0
+            if not startedAt or now - startedAt < LWS.BAG_SWAP_DELAY_MS then return end
             if now - lastSwap < 2000 then return end
             lastSwap = now
+            LWS.bagSwapReady = true
             pcall(swapAll)
         end)
     end

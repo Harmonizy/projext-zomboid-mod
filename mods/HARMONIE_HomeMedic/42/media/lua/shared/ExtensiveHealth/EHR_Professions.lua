@@ -19,9 +19,10 @@ local EHR_MEDICAL_PROFESSIONS = {
 local SCALPEL_FULL_TYPE = "Base.Scalpel"
 local SCALPEL_CONDITION_MULTIPLIER = 100
 local SCALPEL_DAMAGE_MULTIPLIER = 9
-local INVENTORY_RESTORE_SCAN_TICKS = 120
 
 local playerTickState = {}
+EHR.Professions.CHECK_MS = 500
+EHR.Professions.SCAN_MS = 4000
 local scalpelScriptTagsPatched = false
 
 local function safeCall(obj, methodName, ...)
@@ -604,6 +605,19 @@ function EHR.Professions.OnPlayerUpdate(player)
         state = { ticks = 0, player = player }
     end
     playerTickState[key] = state
+    -- HARMONIE (server load, 2026-12-11): this ran on EVERY update of every
+    -- player (the server updates all of them each frame): trait checks, both
+    -- hand items and a new table each time. Traits and held items change
+    -- rarely -- now at most once per CHECK_MS real ms per player; the
+    -- inventory restore scan every SCAN_MS (was 120 updates, ~4 s).
+    local nowMs = getTimestampMs and getTimestampMs() or 0
+    if nowMs < (state.nextMs or 0) then return end
+    state.nextMs = nowMs + EHR.Professions.CHECK_MS
+    if not EHR.Professions._perfLogged then
+        EHR.Professions._perfLogged = true
+        local line = string.format("professions (traits, scalpel master): once every %d ms per player, inventory scan every %d ms", EHR.Professions.CHECK_MS, EHR.Professions.SCAN_MS)
+        if HMLog then HMLog("Perf", "%s", line) else print("[HARMONIE_HM][Perf] " .. line) end
+    end
     state.ticks = state.ticks + 1
 
     -- One check per player instance also covers dedicated-server players, where
@@ -615,7 +629,8 @@ function EHR.Professions.OnPlayerUpdate(player)
 
     EHR.Professions.ApplyPatientZeroTrait(player)
 
-    local scanInventory = (state.ticks % INVENTORY_RESTORE_SCAN_TICKS) == 0
+    local scanInventory = nowMs >= (state.nextScanMs or 0)
+    if scanInventory then state.nextScanMs = nowMs + EHR.Professions.SCAN_MS end
     EHR.Professions.UpdateScalpelMaster(player, scanInventory)
 end
 

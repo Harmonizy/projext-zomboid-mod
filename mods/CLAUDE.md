@@ -415,6 +415,34 @@
   fine: TWA damage numbers (8 a second both sides), LWS sweep (10 s, sends
   only on change), pet anim (on change), EHR RequestSync (on events), MIL
   NetGuard (1.0.10), per-frame logs (all Once / state-change).
+- Server load pass (2026-12-11, owner: "optimise every mod -- tick only when
+  used, the server is taking load"). Audit of every OnTick / OnPlayerUpdate a
+  server runs (scratchpad tickscan.py lists them with their first lines):
+  GTP, MIL, SVU, hub and the HM_* files already had a real-time gate (1-45 s)
+  and do nothing between. Changed:
+  * EHR Concussion / Insomnia / PainkillerAddiction ran TWICE per player
+    (OnPlayerUpdate -- every update of every player on the server -- AND an
+    OnTick sweep), each with a new player list, pcall and game-clock read,
+    only for UpdateTracking's own game-time gate to say "not yet". Now ONE
+    OnTick pass every EHR.<mod>.SWEEP_MS (Concussion 200, the others 1000;
+    players 0-3 in SP / split screen); OnPlayerUpdate stays defined but is
+    not registered. Game-time gates inside unchanged. HTS 1.3.14.
+  * EHR_Professions OnPlayerUpdate (traits, scalpel master on both hands, a
+    new table each update): once per EHR.Professions.CHECK_MS 500 per
+    player, inventory restore scan every SCAN_MS 4000 (was 120 updates).
+  * Inventory walks for every player in ONE frame -> one player per tick
+    from a queue, then the timer again: LWS sweep (S.ensure, 10 s), Frockin /
+    Tomb convert (10 s; Frockin 1.0.1, Tomb 1.1.5), TWA bag upkeep (server,
+    5 s; TWA 1.8.13). SP paths unchanged.
+  * LWS Gacha (1 s): the Guardian layer is looked for in worn items only
+    while an armour capsule is on, or once per player object
+    (G.noProxy weak table; a relog checks once again).
+  Each logs one "Perf" line. Left as they are (by design every tick, need a
+  measurement before touching): EHR Disease SyncVanillaFoodSickness (POISON
+  spikes), BodyTemperature heat adapter, KnoxCure infection suppression,
+  CorpseSickness / Food / Environmental tick counters. Measure with
+  HARMONIE_PerfProbe on the server (top handlers by ms every 10 s). Mock
+  test: scratchpad test_perf1211.py.
 - New Dawn set: LWS 1.1.3 (owner): all four = +30 percent MORE -> 50 percent
   in all (SET_FULL_BONUS 0.30).
 
@@ -1687,6 +1715,64 @@
   stopped. A server-rebuilt action (MP) has no hmlDebug -- it would still
   stop at the endurance moodle 3, but debug uses no endurance. Mock test:
   scratchpad test_fit203.py.
+- MIL 2.1.0 pixel UI (owner 2026-12-11: "rest should stop the animation;
+  open with the exercise buttons; gym names in Thai; at first I did not
+  know what the minigame wanted; pictures instead of text, pixel art, the
+  muscle view not blocky; the minigame is not fun or pretty; text on
+  hover"; mid-way: "the posture should not start in the green").
+  * Art = ours, drawn by code: tools/fit_poses.py (48 exercises, joints in
+    a 32 x 32 side / front view, pose a = start, b = the hard end of a rep,
+    props, corner marks) + tools/gen_fit_pixel.py (python3.12) ->
+    media/textures/MIL_UI/fit/ ex_<id>.png (64 px), body_f / body_b +
+    m_<Mxx>_<f|b> masks + lines_<f|b> (180 x 360 = 90 x 180 art x 2, smooth
+    Catmull-Rom shapes, left half mirrored), ic_<name>.png (32 px, 37 icons)
+    and shared/HARMONIE_MIL_FitArt.lua (HMLFitArt: LIMBS, COL, POSES, the
+    body map click grid MAP_F / MAP_B + CODE). Rerun after a pose change.
+  * client/HARMONIE_MIL_FitDraw.lua (HMLFitDraw): icon / exIcon, figure(ui,
+    exId, t, x, y, s) = the LIVE pixel character between pose a and b (rect
+    stamps on the art grid: outline, limbs, head), bodyMap(view, k,
+    colorOf, sel) tinted masks, muscleAt (grid lookup), tip.
+  * Thai names = gym transliterations (texts_mil.py: พุชอัพ, สควอท, แลต,
+    ไบเซ็ป ลองเฮด, กลูตแม็กซ์, ...).
+  * Posture starts OUTSIDE the green: F.startPosture(exId) (each control
+    F.START_OFFSET 0.18 below its safe range, else above, alternating; a
+    full-range control 0.5); FC.postureOf starts there, Reset goes back
+    there. Start quality 0.25 .. 0.69 (calf raises).
+  * Rest = FC.pause (forceStop the action: the character stands still,
+    ses.paused, onActionEnd ignored) / FC.resume (queue HMLFitAction again,
+    the game's limits checked). The server session is untouched.
+  * Workout panel (HARMONIE_MIL_FitGame.lua, 640 x 540) rebuilt: exercise
+    picture + name, a row of icon + number cells (reps / held, form, time,
+    Strength + Fitness XP -- the words and the vanilla comparison on hover,
+    endurance bar), a gym stage (wall, mirror, wooden floor) with the live
+    figure, a mini body map (hover = +XP or resting), icon buttons (play,
+    rest, posture, help, tempo turtle / walker / bolt, finish).
+    ZONE game (reps + self-resistance): a green zone runs down and up in the
+    rhythm (G.TEMPO / G.ZONE_REPS; self-res G.ZONE_SELFRES slower and
+    narrower); hold the mouse on the stage or Space = down, let go = up;
+    the figure follows YOUR arrow; one cycle = one rep: rom = depth / 0.85,
+    share = time in the zone; reps mq = 0.5 rom + 0.5 share, self-res mq =
+    rom, rq = share; under 0.35 depth = no rep. Form = 0.4 + 0.6 x a running
+    share (sandbox drift off: 1; on: the zone also wobbles with fatigue).
+    BALANCE game (holds): a bubble level drifts (fatigue), the mouse x
+    counters it, hold sent every 2 s as before. PERFECT >= 0.85 / GREAT 0.65
+    / GOOD 0.40 / MISS pops, combo, sparks. First time per kind (and "?"):
+    a how-to overlay with an animated mouse, one line, click = seen
+    (Zomboid/Lua/HARMONIE_MIL_FitTips.txt).
+  * Window tabs (FitTabs): library = filter icons + a grid of picture cards
+    (kind icon, star = recommended, hover = trains + XP) and the chosen
+    exercise (the moving figure, mini body maps, +XP / lost, Start,
+    posture); posture = the same handles (thicker pixel figure), presets as
+    icons, quality / target as icons, each control a small bar (name on
+    hover), the muscle map (click = target); muscles = status dots, the big
+    pixel body map (hover = name, status, level, cycle XP; click = choose),
+    the chosen muscle as icon bars, its best exercises as pictures, the
+    bonuses. W:iconBtn / W:exerciseMaps / W:shareColour shared.
+  * Mock tests: scratchpad test_fitui200.py (rewritten for this UI; the
+    old one kept as test_fitui200_old.py), test_fit201 / 202 / 203 read the
+    hover tips now. Previews: scratchpad fit_harness.py + fit_shots.py /
+    fit_shots2.py (python3, dumps draw calls) + fit_preview.py (python3.12,
+    renders them with the Thai Loma font) -> shot_*.png.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to
@@ -3074,6 +3160,14 @@
   left to the sweep; never while dead. C.onDeath (OnPlayerDeath, local
   player): pending dress cleared, fashion items taken off the body (the
   server deletes them). Mock test: scratchpad test_lwsheal153.py.
+  LWS 1.5.7 (owner's console 2026-12-11): 16 exceptions at every login --
+  "Registry.getLocation(Object) is null" in ItemBodyLocation.toString from
+  LWS.swapBagLooks (tostring of a worn bag's location) run at OnGameStart,
+  while the body locations are being made again (LWS.remakeHides). The
+  bag-look swap no longer runs at OnGameStart: the first one waits
+  LWS.BAG_SWAP_DELAY_MS (5 s) after it, then every 2 s as before;
+  OnClothingUpdated swaps only after that first one (LWS.bagSwapReady).
+  Mock test: scratchpad test_lws157.py.
   LWS 1.5.6 (owner 2026-12-10, four points):
   * "The worn bag is not hidden even in fashion": every hide rule was made
     ONCE at load (slot hides, bag locations; add-on rules 3 times) -- a mod

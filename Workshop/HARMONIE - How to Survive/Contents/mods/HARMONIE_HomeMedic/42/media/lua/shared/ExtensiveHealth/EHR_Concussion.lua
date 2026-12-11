@@ -1027,31 +1027,43 @@ function EHR.Concussion.OnDisconnect()
     EHR.Concussion.State = setmetatable({}, { __mode = "k" })
 end
 
+-- HARMONIE (server load, 2026-12-11, owner: "tick only when used"): this
+-- tracker ran TWICE for every player -- from OnPlayerUpdate (every update of
+-- every player, on the server too) AND from this OnTick sweep -- and both
+-- rebuilt a player list and paid a pcall + game-clock read per player per
+-- frame, only for UpdateTracking's own game-time gate to say "not yet".
+-- Now ONE pass: OnTick, at most every SWEEP_MS real ms (the game-time gate
+-- inside is unchanged). OnPlayerUpdate stays defined (other code may call
+-- it) but is no longer registered.
+EHR.Concussion.SWEEP_MS = 200
+local hmSweepNext, hmSweepLogged = 0, false
 function EHR.Concussion.OnTick()
-    local players = {}
-    if isServer and isServer() and getOnlinePlayers then
-        local online = getOnlinePlayers()
-        if online then
-            for i = 0, online:size() - 1 do
-                local player = online:get(i)
-                if player then table.insert(players, player) end
-            end
+    local t = getTimestampMs and getTimestampMs() or 0
+    if t < hmSweepNext then return end
+    hmSweepNext = t + EHR.Concussion.SWEEP_MS
+    if not hmSweepLogged then
+        hmSweepLogged = true
+        local line = string.format("concussion (falls / car crashes) tracking: one pass every %d ms from OnTick (OnPlayerUpdate path off)", EHR.Concussion.SWEEP_MS)
+        if HMLog then HMLog("Perf", "%s", line) else print("[HARMONIE_HM][Perf] " .. line) end
+    end
+    local online = isServer and isServer() and getOnlinePlayers and getOnlinePlayers() or nil
+    local count = online and online:size() or 0
+    if count > 0 then
+        for i = 0, count - 1 do
+            local player = online:get(i)
+            if player then EHR.Concussion.OnPlayerUpdate(player) end
+        end
+        return
+    end
+    if getSpecificPlayer then
+        for i = 0, 3 do
+            local player = getSpecificPlayer(i)
+            if player then EHR.Concussion.OnPlayerUpdate(player) end
         end
     end
-
-    if #players == 0 and getSpecificPlayer then
-        local player = getSpecificPlayer(0)
-        if player then table.insert(players, player) end
-    end
-
-    for _, player in ipairs(players) do
-        EHR.Concussion.OnPlayerUpdate(player)
-    end
 end
 
-if Events and Events.OnPlayerUpdate then
-    Events.OnPlayerUpdate.Add(EHR.Concussion.OnPlayerUpdate)
-end
+-- (HARMONIE 2026-12-11: no OnPlayerUpdate -- the OnTick sweep covers every player)
 
 if Events and Events.OnTick then
     Events.OnTick.Add(EHR.Concussion.OnTick)
