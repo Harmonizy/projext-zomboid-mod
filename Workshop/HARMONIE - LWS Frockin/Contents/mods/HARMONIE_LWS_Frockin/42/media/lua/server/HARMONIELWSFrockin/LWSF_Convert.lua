@@ -172,16 +172,34 @@ function LWSF.convertPlayer(player)
 end
 
 local nextAt = 0
+local hmQueue, hmQi, hmQueueLogged = nil, 0, false
 local function onTick()
     local t = getTimestampMs and getTimestampMs() or 0
+    if hmQueue then
+        hmQi = hmQi + 1
+        local p = hmQueue[hmQi]
+        if hmQi >= #hmQueue then hmQueue = nil end
+        if p and not (p.isDead and p:isDead()) then
+            local ok, err = pcall(LWSF.convertPlayer, p)
+            if not ok then LWS.logOnce("lwsfconv", "Frockin", "converting Frockin items FAILED: %s", tostring(err)) end
+        end
+        return
+    end
     if t < nextAt then return end
     nextAt = t + POLL_MS
     if not LWSF.twinsGuarded then LWSF.twinsGuarded = LWSF.guardTwins() end
     if isServer and isServer() then
+        -- HARMONIE (server load, 2026-12-11, owner: "tick only when used"): the
+        -- server no longer walks EVERY player's inventory in one frame (a hitch
+        -- that grows with the player count) -- the players are queued and done
+        -- ONE PER TICK until the queue is empty; then the timer starts again.
         local list = getOnlinePlayers and getOnlinePlayers()
-        for i = 0, (list and list:size() or 0) - 1 do
-            local ok, err = pcall(LWSF.convertPlayer, list:get(i))
-            if not ok then LWS.logOnce("lwsfconv", "Frockin", "converting Frockin items FAILED: %s", tostring(err)) end
+        local q = {}
+        for i = 0, (list and list:size() or 0) - 1 do q[#q + 1] = list:get(i) end
+        if #q > 0 then hmQueue, hmQi = q, 0 end
+        if not hmQueueLogged then
+            hmQueueLogged = true
+            LWS.log("Perf", "LWSF.convertPlayer: one player per tick (%d online now), every %d s", #q, POLL_MS / 1000)
         end
     elseif not (isClient and isClient()) then
         for i = 0, (getNumActivePlayers and getNumActivePlayers() or 1) - 1 do

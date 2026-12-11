@@ -541,15 +541,33 @@ end
 -- every 10 s: the sweep (a piece taken off a corpse, a stale twin)
 S.SWEEP_MS = 10000
 local nextSweep = 0
+local hmQueue, hmQi, hmQueueLogged = nil, 0, false
 local function onTick()
     local now = getTimestampMs and getTimestampMs() or 0
+    if hmQueue then
+        hmQi = hmQi + 1
+        local p = hmQueue[hmQi]
+        if hmQi >= #hmQueue then hmQueue = nil end
+        if p and not (p.isDead and p:isDead()) then
+            local ok, err = pcall(S.ensure, p, "sweep")
+            if not ok then LWS.logOnce("sweeperr", "Server", "sweep FAILED: %s", tostring(err)) end
+        end
+        return
+    end
     if now < nextSweep then return end
     nextSweep = now + S.SWEEP_MS
     if isServer and isServer() then
+        -- HARMONIE (server load, 2026-12-11, owner: "tick only when used"): the
+        -- server no longer walks EVERY player's inventory in one frame (a hitch
+        -- that grows with the player count) -- the players are queued and done
+        -- ONE PER TICK until the queue is empty; then the timer starts again.
         local online = getOnlinePlayers and getOnlinePlayers()
-        for i = 0, (online and online:size() or 0) - 1 do
-            local ok, err = pcall(S.ensure, online:get(i), "sweep")
-            if not ok then LWS.logOnce("sweeperr", "Server", "sweep FAILED: %s", tostring(err)) end
+        local q = {}
+        for i = 0, (online and online:size() or 0) - 1 do q[#q + 1] = online:get(i) end
+        if #q > 0 then hmQueue, hmQi = q, 0 end
+        if not hmQueueLogged then
+            hmQueueLogged = true
+            LWS.log("Perf", "S.ensure: one player per tick (%d online now), every %d s", #q, S.SWEEP_MS / 1000)
         end
     elseif not (isClient and isClient()) then
         local p = getPlayer and getPlayer()

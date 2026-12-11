@@ -717,14 +717,32 @@ end
 
 -- ------------------------------------------------------------ keep values on
 local nextAt = 0
+-- HARMONIE (server load, 2026-12-11, owner: "tick only when used"): the
+-- server no longer walks every player's bags in ONE frame every 5 s (a hitch
+-- that grows with the player count): the players are queued and done one
+-- per tick, then the 5 s timer starts again.
+local mQueue, mQi, mLogged = nil, 0, false
 if Events and Events.OnTick then
     Events.OnTick.Add(function()
+        if mQueue then
+            mQi = mQi + 1
+            local p = mQueue[mQi]
+            if mQi >= #mQueue then mQueue = nil end
+            if p then pcall(B.maintain, p) end
+            return
+        end
         local t = getTimestampMs and getTimestampMs() or 0
         if t < nextAt then return end
         nextAt = t + 5000
         if isServer and isServer() then
             local list = getOnlinePlayers and getOnlinePlayers()
-            for i = 0, (list and list:size() or 0) - 1 do pcall(B.maintain, list:get(i)) end
+            local q = {}
+            for i = 0, (list and list:size() or 0) - 1 do q[#q + 1] = list:get(i) end
+            if #q > 0 then mQueue, mQi = q, 0 end
+            if not mLogged then
+                mLogged = true
+                log("bag upkeep on the server: one player per tick, every 5 s (%d online now)", #q)
+            end
         else
             for i = 0, (getNumActivePlayers and getNumActivePlayers() or 1) - 1 do
                 local p = getSpecificPlayer and getSpecificPlayer(i)
