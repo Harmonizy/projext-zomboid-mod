@@ -19,5 +19,6 @@
     "ContextMenu_CleanWound": "Clean Wound",
     "ContextMenu_Admin_TOC": "How to Survive: Amputation",
     "ContextMenu_Admin_ResetTOC": "Reset Amputations",
-    "ContextMenu_Admin_ForceAmputation": "Force Amputation"
+    "ContextMenu_Admin_ForceAmputation": "Force Amputation",
+    "ContextMenu_Amputate_NoBite": "No bitten arm part -- only a bitten hand, forearm or upper arm can be amputated"
 }

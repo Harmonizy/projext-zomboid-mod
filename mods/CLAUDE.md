@@ -483,6 +483,22 @@
   * GTP CookRefund (1.12.5): each player object checked once, the list
     forgotten every 60 game minutes (was every online player every minute).
   HTS 1.3.15. Mock test: scratchpad test_perfmemo1211.py.
+- Amputation only on a bitten part (HTS 1.3.15, owner 2026-12-11: "the
+  cut-arm option shows only on the body part that was bitten"):
+  TOC CutLimbInteractionHandler `isLimbBitten(patient, limb)` = that limb's
+  own body part `bitten()`. The saw's inventory submenu lists only bitten,
+  uncut limbs (none: one greyed ContextMenu_Amputate_NoBite line, EN / TH
+  in Translate/*/ContextMenu.json); the health panel body-part menu (yours,
+  a patient's, the stump menu's cut-higher too -- all go through addToMenu)
+  and dropping a saw on a part need a bite there. Cutting ABOVE a bite
+  (forearm for a bitten hand) is not offered -- owner's word was "only".
+  Hidden options are logged once per player + limb. Mock test: scratchpad
+  test_ampbite1315.py.
+- LWS 1.5.8 (owner 2026-12-11: "fashion pieces should say their ID in the
+  dress tab"): Win:tile `opts.idText` = the piece id, small and dim top
+  left (cut before the count badge); hover adds IGUI_LWS_PieceId ("ID: %1
+  (piece #%2)", the uid); the dress search matches the id and "#uid".
+  Text in tools/texts_lws.py. Mock test: scratchpad test_lwsid158.py.
 - New Dawn set: LWS 1.1.3 (owner): all four = +30 percent MORE -> 50 percent
   in all (SET_FULL_BONUS 0.30).
 

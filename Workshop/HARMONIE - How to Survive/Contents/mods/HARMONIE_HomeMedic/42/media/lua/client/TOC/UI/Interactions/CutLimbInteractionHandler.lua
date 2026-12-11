@@ -78,6 +78,27 @@ local function GetStitchesConsumableItem(player)
 end
 
 
+-- HARMONIE (HTS 1.3.15, owner 2026-12-11: "the amputation option shows
+-- only on a body part that was bitten"): a limb is offered only while its
+-- own body part has a bite. Read from the patient's body damage (the
+-- health panel of another player shows the same copy).
+local function isLimbBitten(patient, limbName)
+    local bpt = StaticData.LIMBS_TO_BODYLOCS_IND_BPT[limbName]
+    if not patient or not bpt then return false end
+    local ok, bitten = pcall(function()
+        local part = patient:getBodyDamage():getBodyPart(bpt)
+        return part ~= nil and part:bitten() == true
+    end)
+    return ok and bitten == true
+end
+local loggedHidden = {}
+local function logHidden(who, limbName)
+    local key = tostring(who) .. "|" .. tostring(limbName)
+    if loggedHidden[key] then return end
+    loggedHidden[key] = true
+    if HMLog then HMLog("Amputation", "cut option for %s on %s hidden: not bitten", tostring(limbName), tostring(who)) end
+end
+
 local textConfirmAmp = getText("IGUI_Confirmation_Amputate")
 local textAmp = getText("ContextMenu_Amputate")
 local textAmpBandage = getText("ContextMenu_Amputate_Bandage")
@@ -176,12 +197,23 @@ local function AddInvAmputationOptions(player, context, sawItem, stitchesItem, b
 
 
     local dc = DataController.GetInstance(player:getUsername())
+    local shown = 0
     for i = 1, #StaticData.LIMBS_STR do
         local limbName = StaticData.LIMBS_STR[i]
         if not dc:getIsCut(limbName) then
-            local limbTranslatedName = getText("ContextMenu_Limb_" .. limbName)
-            subMenu:addOption(limbTranslatedName, player, PerformAction, player, limbName, sawItem, stitchesItem, bandageItem)
+            if isLimbBitten(player, limbName) then
+                local limbTranslatedName = getText("ContextMenu_Limb_" .. limbName)
+                subMenu:addOption(limbTranslatedName, player, PerformAction, player, limbName, sawItem, stitchesItem, bandageItem)
+                shown = shown + 1
+            else
+                logHidden(player:getUsername(), limbName)
+            end
         end
+    end
+    if shown == 0 then
+        -- nothing bitten: one greyed line that says why
+        local none = subMenu:addOption(getText("ContextMenu_Amputate_NoBite"), nil, nil)
+        none.notAvailable = true
     end
 end
 
@@ -274,7 +306,10 @@ function CutLimbInteractionHandler:addToMenu(context)
     --TOC_DEBUG.print("CutLimbInteractionHandler addToMenu")
     local types = self:getAllItemTypes(self.items.ITEMS)
     local patientUsername = self:getPatient():getUsername()
-    if #types > 0 and StaticData.LIMBS_TO_BODYLOCS_IND_BPT[self.limbName] and not DataController.GetInstance(patientUsername):getIsCut(self.limbName) then
+    if #types > 0 and StaticData.LIMBS_TO_BODYLOCS_IND_BPT[self.limbName] and not DataController.GetInstance(patientUsername):getIsCut(self.limbName)
+        and not isLimbBitten(self:getPatient(), self.limbName) then
+        logHidden(patientUsername, self.limbName)
+    elseif #types > 0 and StaticData.LIMBS_TO_BODYLOCS_IND_BPT[self.limbName] and not DataController.GetInstance(patientUsername):getIsCut(self.limbName) then
         TOC_DEBUG.print("addToMenu, types > 0")
 
         local doctor = self:getDoctor()
@@ -303,7 +338,8 @@ end
 
 function CutLimbInteractionHandler:dropItems(items)
     local types = self:getAllItemTypes(items)
-    if #self.items.ITEMS > 0 and #types == 1 and StaticData.LIMBS_TO_BODYLOCS_IND_BPT[self.limbName] then
+    if #self.items.ITEMS > 0 and #types == 1 and StaticData.LIMBS_TO_BODYLOCS_IND_BPT[self.limbName]
+        and isLimbBitten(self:getPatient(), self.limbName) then
         local doctor = self:getDoctor()
         self.stitchesItem = GetStitchesConsumableItem(doctor)
         self.bandageItem  = GetBandageItem(doctor)
