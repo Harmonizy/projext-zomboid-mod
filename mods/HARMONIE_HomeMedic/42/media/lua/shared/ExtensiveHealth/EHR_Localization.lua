@@ -147,7 +147,7 @@ end
 
 local function sayWho(player)
     local key
-    pcall(function() key = player:getUsername() end)
+    pcall(function() key = EHR.Perf.username(player) end)
     if not key or key == "" then pcall(function() key = "id" .. tostring(player:getOnlineID()) end) end
     return tostring(key or "?")
 end

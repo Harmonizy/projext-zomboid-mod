@@ -443,6 +443,46 @@
   CorpseSickness / Food / Environmental tick counters. Measure with
   HARMONIE_PerfProbe on the server (top handlers by ms every 10 s). Mock
   test: scratchpad test_perf1211.py.
+- Server load pass 2 (same day, owner: "do as much as you can"). Measured
+  with a MOCK SERVER PROFILER (scratchpad perf_harness.py + perf_mock.lua:
+  loads a mod's shared + server Lua -- MODE=client: shared + client -- with a
+  universal Java mock, runs N ticks at 10 a second with P players and prints
+  per handler: CPU, calls, mock Java calls; LINES=1 adds Java calls per
+  source line). A dedicated server runs at 10 ticks a second
+  (GameServer.FPS = 10, decompiled 42.20.2), so EHR's "60 ticks ~ 2 s" is
+  6 s there. Results (10 players): HomeMedic 918 Java calls a tick before,
+  290 after; GTP 18, LWS 3, TWA 1, MIL 5 -- HomeMedic is the load.
+  * `shared/ExtensiveHealth/000_EHR_Perf.lua` (loads before every EHR file;
+    EHR_Main requires it): EHR.Perf per-tick memo -- modData, stats,
+    bodyDamage, worldHours, alive / dead (dropped at OnPlayerDeath),
+    onlineId, username (kept per object), isServer / mpClient (per session),
+    isLocal(player) (getSpecificPlayer 0-3 once a tick), perTick(f) for
+    one-argument id helpers. Before the first OnTick every call asks the
+    game (loading). Tick stamps per player + prune every 3000 ticks (the
+    game's Lua may not honour weak tables). Every EHR shared / server file
+    (not AutoTests) uses it: `player:getModData()` -> `EHR.Perf.modData(player)`,
+    the same for getStats / getBodyDamage / getUsername / isAlive / isDead and
+    `getGameTime():getWorldAgeHours()` -> `EHR.Perf.worldHours()`; the six
+    getPlayerId / GetPlayerKey helpers are wrapped with perTick. New EHR
+    code: use EHR.Perf too. A mock test that loads one EHR file must load
+    000_EHR_Perf.lua first (test_asperg / examconsent137 / offline136 /
+    perf1211 do).
+  * Concussion: the body snapshot (every part, twice) only while a
+    concussion can start: in / just out of a car, z >= 1, a pending window,
+    or highestZ - z >= FALL_DROP_FLOORS (highestZ sticks at the top floor
+    until a fall is seen).
+  * MP client OnPlayerUpdate (fires for every player near you): EHR
+    Medication (server check first), Professions, Insomnia / Concussion /
+    Painkiller wrappers, LastChanceEpinephrine, TOC ExpActions use
+    EHR.Perf.isLocal -- no game call for someone else. TWA GemEdge (1.8.14)
+    has its own once-a-tick list of local players (it also used to touch
+    OTHER players' weapons on your client).
+  * EHR_WatchBattery (client OnPreUIDraw, every UI frame): the worn +
+    carried items walk for a watch every CLOCK_CHECK_MS 500; the clock is
+    still shown / hidden every frame.
+  * GTP CookRefund (1.12.5): each player object checked once, the list
+    forgotten every 60 game minutes (was every online player every minute).
+  HTS 1.3.15. Mock test: scratchpad test_perfmemo1211.py.
 - New Dawn set: LWS 1.1.3 (owner): all four = +30 percent MORE -> 50 percent
   in all (SET_FULL_BONUS 0.30).
 

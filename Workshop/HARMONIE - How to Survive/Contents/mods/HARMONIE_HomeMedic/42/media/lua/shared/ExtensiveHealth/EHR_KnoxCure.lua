@@ -327,7 +327,7 @@ end
 function EHR.KnoxCure.InitializePlayer(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData.EHR_KnoxCure then return end
 
     modData.EHR_KnoxCure = {
@@ -379,7 +379,7 @@ end
 ]]--
 function EHR.KnoxCure.GetData(player)
     if not player then return nil end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData.EHR_KnoxCure then
         EHR.KnoxCure.InitializePlayer(player)
     end
@@ -437,7 +437,7 @@ end
 
 local function EHRKnoxGetZombieStat(player, stat)
     if not player or not stat then return 0 end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return 0 end
 
     local ok, result = pcall(function()
@@ -451,7 +451,7 @@ end
 
 local function EHRKnoxSetZombieStat(player, stat, value)
     if not player or not stat then return false end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return false end
 
     local ok = pcall(function()
@@ -501,7 +501,7 @@ function EHR.KnoxCure.ClearStaleExternalInfection(player)
     if not player then return false end
 
     local changed = false
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
 
     if bodyDamage then
         pcall(function() bodyDamage:setInfected(false) end)
@@ -518,7 +518,7 @@ function EHR.KnoxCure.ClearStaleExternalInfection(player)
         end
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local diseaseData = modData and modData.EHR_Disease
     local active = diseaseData and diseaseData.active
     if type(active) == "table" then
@@ -560,7 +560,7 @@ end
 function EHR.KnoxCure.IsInfected(player)
     if not player then return false end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return false end
 
     -- Method 1: Check boolean infection flag (primary B42 method).
@@ -595,7 +595,7 @@ end
 
 function EHR.KnoxCure.IsVanillaInfectionPresent(player)
     if not player then return false end
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return false end
 
     if EHRKnoxCallBool(bodyDamage, { "IsInfected", "isInfected" }) then
@@ -684,7 +684,7 @@ EHR.KnoxCure.INFECTION_STAT_MAX = 100
 function EHR.KnoxCure.GetInfectionProgress(player)
     if not player then return 0 end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return 0 end
 
     -- HARMONIE 0.25.0: B42's ZOMBIE_INFECTION stat runs 0-100 (TOC's own
@@ -710,7 +710,7 @@ end
 function EHR.KnoxCure.SetInfectionProgress(player, progress)
     if not player then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     progress = math.max(0, math.min(1, progress))
@@ -794,10 +794,10 @@ end
 function EHR.KnoxCure.CureInfection(player)
     if not player then return end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
 
     -- =====================================
     -- Step 1: Clear the boolean infection flag
@@ -840,7 +840,7 @@ end
 function EHR.KnoxCure.HasBites(player)
     if not player then return false end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return false end
 
     local foundBite = false
@@ -987,7 +987,7 @@ end
 function EHR.KnoxCure.ApplyGeneTherapySideEffects(player)
     if not player then return end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return end
 
     -- Reduce max health by 10%
@@ -1121,11 +1121,11 @@ end
 function EHR.KnoxCure.ApplyPhalanxSideEffects(player)
     if not player then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     local config = EHR.KnoxCure.Config
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     -- Record when side effects should end
     local data = EHR.KnoxCure.GetData(player)
@@ -1174,7 +1174,7 @@ function EHR.KnoxCure.UseAntibodyTest(player, item)
         rating = rating,
         chance = chance,
         bloodType = bloodType,
-        testTime = getGameTime():getWorldAgeHours(),
+        testTime = EHR.Perf.worldHours(),
     }
 
     -- Consume item
@@ -1209,7 +1209,7 @@ function EHR.KnoxCure.IsImmunoboosterActive(player)
     local data = EHR.KnoxCure.GetData(player)
     if not data then return false end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local activeUntil = tonumber(data.immunoboosterActiveUntil) or 0
     return activeUntil > currentHour
 end
@@ -1221,7 +1221,7 @@ function EHR.KnoxCure.GetImmunoboosterRemaining(player)
     local data = EHR.KnoxCure.GetData(player)
     if not data then return 0 end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local activeUntil = tonumber(data.immunoboosterActiveUntil) or 0
     return math.max(0, activeUntil - currentHour)
 end
@@ -1233,7 +1233,7 @@ function EHR.KnoxCure.IsImmunoboosterOnCooldown(player)
     local data = EHR.KnoxCure.GetData(player)
     if not data then return false end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local config = EHR.KnoxCure.Config
     local lastUsed = tonumber(data.immunoboosterLastUsed)
     if data.immunoboosterHasBeenUsed ~= true and not (lastUsed and lastUsed > 0) then
@@ -1254,7 +1254,7 @@ function EHR.KnoxCure.GetImmunoboosterCooldownRemaining(player)
     end
     if not lastUsed then return 0 end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local config = EHR.KnoxCure.Config
     return math.max(0, config.immunoboosterCooldown - (currentHour - lastUsed))
 end
@@ -1302,7 +1302,7 @@ function EHR.KnoxCure.UseImmunobooster(player, item)
         consumeKnoxItem(player, item)
     end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local config = EHR.KnoxCure.Config
 
     -- Activate immunity
@@ -1326,7 +1326,7 @@ end
 function EHR.KnoxCure.ApplyImmunoboosterSideEffects(player)
     if not player then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     -- Mild nausea
@@ -1381,12 +1381,12 @@ local tickStateByPlayer = {}
 local function getPlayerId(player)
     if not player then return nil end
     local onlineId = nil
-    pcall(function() onlineId = player:getOnlineID() end)
+    onlineId = EHR.Perf.onlineId(player)
     if onlineId and onlineId >= 0 then
         return tostring(onlineId)
     end
     local username = nil
-    pcall(function() username = player:getUsername() end)
+    pcall(function() username = EHR.Perf.username(player) end)
     if username and username ~= "" then
         return username
     end
@@ -1394,6 +1394,8 @@ local function getPlayerId(player)
     pcall(function() num = player:getPlayerNum() end)
     return tostring(num or "0")
 end
+-- HARMONIE (server load): the same player's id is asked many times a tick
+getPlayerId = EHR.Perf.perTick(getPlayerId)
 
 local function getTickState(player)
     local id = getPlayerId(player) or "0"
@@ -1437,8 +1439,8 @@ local suppressionLoggedThisSession = false  -- Prevent log spam
 local function SuppressVanillaInfection(player, data)
     if not player or not data then return end
 
-    local bodyDamage = player:getBodyDamage()
-    local stats = player:getStats()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
+    local stats = EHR.Perf.stats(player)
     if not bodyDamage or not stats then return end
 
     -- Check if player should be immune
@@ -1520,7 +1522,7 @@ end
 
 local function processPlayerTick(player)
     if not player then return end
-    if not player:isAlive() then return end
+    if not EHR.Perf.alive(player) then return end
 
     local data = EHR.KnoxCure.GetData(player)
     if not data then return end
@@ -1544,10 +1546,10 @@ local function processPlayerTick(player)
     -- Keeps EHR in sync with external Knox cure mods that clear vanilla infection
     -- state without touching EHR's cached disease/monitor data.
     local isInfected = EHR.KnoxCure.IsInfected(player)
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     handleKnoxInfectionDialogue(player, data, isInfected == true, currentHour)
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
 
     -- Gene Therapy survivor: random migraines
     if data.geneTherapySurvivor and stats then
@@ -1592,7 +1594,7 @@ function EHR.KnoxCure.OnTick()
     -- MP: server-authoritative processing, client-only suppression
     if isClient and isClient() and not (isServer and isServer()) then
         local player = getSpecificPlayer(0)
-        if player and player:isAlive() then
+        if player and EHR.Perf.alive(player) then
             local data = EHR.KnoxCure.GetData(player)
             if data then
                 SuppressVanillaInfection(player, data)

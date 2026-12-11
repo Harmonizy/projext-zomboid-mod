@@ -334,18 +334,34 @@ local function suppressLuaDigitalWatch(shouldSuppress)
     end
 end
 
+-- HARMONIE (client load, 2026-12-11): this runs on EVERY UI frame and
+-- walked every worn item AND every item carried to find a watch -- a few
+-- hundred game calls 60 times a second with a full backpack. Whether a
+-- watch is worn / powered is now looked up every CLOCK_CHECK_MS real ms;
+-- the clock is still shown / hidden on every frame from that answer.
+Client.CLOCK_CHECK_MS = 500
+local clockCheckAt, cachedSuppress = 0, false
 function Client.UpdateVanillaClockVisibility()
-    local hasFunctionalClock = false
-    local hasUnpoweredMedicalWatch = false
-    local playerCount = getNumActivePlayers and getNumActivePlayers() or 1
-    for playerNum = 0, math.max(0, playerCount - 1) do
-        local player = getSpecificPlayer(playerNum)
-        local functional, unpoweredMedical = playerClockState(player)
-        hasFunctionalClock = hasFunctionalClock or functional
-        hasUnpoweredMedicalWatch = hasUnpoweredMedicalWatch or unpoweredMedical
+    local nowMs = getTimestampMs and getTimestampMs() or 0
+    if nowMs >= clockCheckAt then
+        clockCheckAt = nowMs + Client.CLOCK_CHECK_MS
+        local hasFunctionalClock = false
+        local hasUnpoweredMedicalWatch = false
+        local playerCount = getNumActivePlayers and getNumActivePlayers() or 1
+        for playerNum = 0, math.max(0, playerCount - 1) do
+            local player = getSpecificPlayer(playerNum)
+            local functional, unpoweredMedical = playerClockState(player)
+            hasFunctionalClock = hasFunctionalClock or functional
+            hasUnpoweredMedicalWatch = hasUnpoweredMedicalWatch or unpoweredMedical
+        end
+        cachedSuppress = hasUnpoweredMedicalWatch and not hasFunctionalClock
+        if not Client._perfLogged then
+            Client._perfLogged = true
+            print("[HARMONIE_HM][Perf] medical watch / clock check every " .. tostring(Client.CLOCK_CHECK_MS) .. " ms (was every UI frame)")
+        end
     end
 
-    local shouldSuppress = hasUnpoweredMedicalWatch and not hasFunctionalClock
+    local shouldSuppress = cachedSuppress
     suppressLuaDigitalWatch(shouldSuppress)
 
     local clock = UIManager and UIManager.getClock and UIManager.getClock() or nil

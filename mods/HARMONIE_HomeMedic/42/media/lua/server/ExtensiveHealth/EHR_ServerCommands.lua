@@ -83,7 +83,7 @@ local function buildBodyStatusSnapshot(player)
     if not player or not player.getBodyDamage then return snapshot end
 
     local okDamage, bodyDamage = pcall(function()
-        return player:getBodyDamage()
+        return EHR.Perf.bodyDamage(player)
     end)
     if not okDamage or not bodyDamage or not bodyDamage.getBodyParts then
         return snapshot
@@ -231,7 +231,7 @@ function EHR.ServerCommands.ClaimMedicationRequest(player, requestKey)
     end)
     if not playerKey then
         pcall(function()
-            if player.getUsername then playerKey = "user:" .. tostring(player:getUsername()) end
+            if player.getUsername then playerKey = "user:" .. tostring(EHR.Perf.username(player)) end
         end)
     end
     playerKey = playerKey or tostring(player)
@@ -272,7 +272,7 @@ local DEBUG_WOUND_BODY_PARTS = {
 local function getDebugBodyPart(player, partName)
     if not player or not partName or not BodyPartType then return nil end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return nil end
 
     local partType = BodyPartType[partName]
@@ -356,7 +356,7 @@ end
 
 local function setDebugBandaged(player, bodyPart, bandaged, dirty)
     if not player or not bodyPart then return false end
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return false end
 
     if bandaged then
@@ -531,7 +531,7 @@ local function getBloodTypeStorageKey(player, fallbackUsername)
 
     if player and player.getUsername then
         pcall(function()
-            username = tostring(player:getUsername() or username)
+            username = tostring(EHR.Perf.username(player) or username)
         end)
     end
 
@@ -669,7 +669,7 @@ end
 local function setWoundStage(data, partName, stage, player)
     if not partName then return end
     local woundData = ensureWoundData(data)
-    local currentHour = getGameTime() and getGameTime():getWorldAgeHours() or 0
+    local currentHour = getGameTime() and EHR.Perf.worldHours() or 0
     stage = math.max(0, math.min(4, tonumber(stage) or 0))
 
     woundData.incubating[partName] = nil
@@ -731,7 +731,7 @@ local function clearAllWounds(data, player)
     woundData.incubating = {}
     woundData.totalInfectedParts = 0
     woundData.worstStage = 0
-    woundData.lastCheck = getGameTime() and getGameTime():getWorldAgeHours() or 0
+    woundData.lastCheck = getGameTime() and EHR.Perf.worldHours() or 0
     data.EHR_WoundInfections = nil
     data.EHR_WoundInfections_Initialized = nil
     clearDebugVanillaWoundInfections(player)
@@ -743,7 +743,7 @@ end
 local function syncModDataToClient(player)
     if not player then return end
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     -- Send only EHR-owned data. Full transmitModData can overwrite other mods'
     -- client-side player fields, such as Lifestyle bathroom/hygiene state.
@@ -898,7 +898,7 @@ end
 
 local function getPlayerUsernameString(player)
     if not player or not player.getUsername then return nil end
-    local ok, value = pcall(function() return player:getUsername() end)
+    local ok, value = pcall(function() return EHR.Perf.username(player) end)
     if not ok or not value or value == "" then return nil end
     return tostring(value)
 end
@@ -933,7 +933,7 @@ function EHR.ServerCommands.ConcussionCandidate(player, args)
 
     local dead = false
     pcall(function()
-        if player.isDead then dead = player:isDead() == true end
+        if player.isDead then dead = EHR.Perf.dead(player) == true end
     end)
     if dead then return false end
 
@@ -1325,7 +1325,7 @@ end
 
 local function getBodyPartByIndex(player, bodyPartIndex)
     if not player or bodyPartIndex == nil then return nil end
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     local bodyParts = bodyDamage and bodyDamage.getBodyParts and bodyDamage:getBodyParts() or nil
     local index = tonumber(bodyPartIndex)
     if not bodyParts or not index then return nil end
@@ -1366,7 +1366,7 @@ end
 
 local function addCharacterStat(player, stat, amount, maxValue)
     if not player or not stat or not amount then return end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat or not CharacterStat[stat] then return end
 
     pcall(function()
@@ -1381,11 +1381,11 @@ local function ensureServerBloodData(player)
     if EHR and EHR.GetPlayerData then
         data = EHR.GetPlayerData(player)
     end
-    data = data or player:getModData()
+    data = data or EHR.Perf.modData(player)
     if not data then return nil end
 
     local username = nil
-    pcall(function() username = player:getUsername() end)
+    pcall(function() username = EHR.Perf.username(player) end)
     initializeBloodData(data, username, player)
     return data
 end
@@ -1454,7 +1454,7 @@ end
 
 local function applyServerSpoiledBloodReaction(player, data, spoilageState)
     local severityMult = spoilageState == "rotten" and 2.0 or 1.0
-    local bodyDamage = player and player:getBodyDamage() or nil
+    local bodyDamage = player and EHR.Perf.bodyDamage(player) or nil
 
     addCharacterStat(player, "SICKNESS", 0.6 * severityMult, 1)
     addCharacterStat(player, "FOOD_SICKNESS", 0.7 * severityMult, 1)
@@ -1501,7 +1501,7 @@ local function applyServerBadBloodReaction(player, data)
         local active = diseaseData and diseaseData.active and diseaseData.active.ahtr or nil
         if active then
             active.severity = math.min(1.25, (tonumber(active.severity) or 0.95) + 0.25)
-            active.endTime = math.max(tonumber(active.endTime) or 0, getGameTime():getWorldAgeHours() + 72)
+            active.endTime = math.max(tonumber(active.endTime) or 0, EHR.Perf.worldHours() + 72)
             active.incompatibleTransfusion = true
         else
             EHR.Disease.Contract(player, "ahtr")
@@ -1712,7 +1712,7 @@ local function heatStrokeBathCurrentHour()
 end
 
 local function clearHeatStrokeBathServerState(player)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     if not modData then return end
 
     modData.EHR_HeatStrokeColdBathActive = nil
@@ -1834,7 +1834,7 @@ function EHR.ServerCommands.HeatStrokeBath(player, args)
     if not player or type(args) ~= "table" then return end
 
     local action = tostring(args.action or "")
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local now = heatStrokeBathCurrentHour()
 
     if action == "stop" then
@@ -1856,7 +1856,7 @@ function EHR.ServerCommands.HeatStrokeBath(player, args)
         modData.EHR_HeatStrokeColdBathX = tonumber(args.x)
         modData.EHR_HeatStrokeColdBathY = tonumber(args.y)
         modData.EHR_HeatStrokeColdBathZ = tonumber(args.z)
-        log("[EHR Server] HeatStrokeBath started for " .. tostring(player:getUsername()))
+        log("[EHR Server] HeatStrokeBath started for " .. tostring(EHR.Perf.username(player)))
         return
     end
 
@@ -1898,7 +1898,7 @@ function EHR.ServerCommands.HeatStrokeBath(player, args)
     end
     clearHeatStrokeBathServerState(player)
     syncModDataToClient(player)
-    log("[EHR Server] HeatStrokeBath completed for " .. tostring(player:getUsername())
+    log("[EHR Server] HeatStrokeBath completed for " .. tostring(EHR.Perf.username(player))
         .. ", cured=" .. tostring(cured))
 end
 
@@ -2736,7 +2736,7 @@ local function getServerBodyPart(player, partName)
     local partType = resolveWoundBodyPartType(partName)
     if not player or not partType or not player.getBodyDamage then return nil, nil end
     local ok, bodyPart = pcall(function()
-        return player:getBodyDamage():getBodyPart(partType)
+        return EHR.Perf.bodyDamage(player):getBodyPart(partType)
     end)
     if not ok then return nil, nil end
     return bodyPart, partType
@@ -3154,7 +3154,7 @@ function EHR.ServerCommands.DrawBlood(player, args)
 
     pcall(function() filledBag:setAge(0) end)
     pcall(function()
-        local now = getGameTime() and getGameTime():getWorldAgeHours() or 0
+        local now = getGameTime() and EHR.Perf.worldHours() or 0
         local modData = filledBag:getModData()
         modData.EHR_BloodSpoilage = {
             createdHour = now,
@@ -3178,7 +3178,7 @@ function EHR.ServerCommands.DrawBlood(player, args)
 
     addCharacterStat(player, "FATIGUE", 0.15, 0.7)
     if CharacterStat and CharacterStat.ENDURANCE then
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats then
             pcall(function()
                 local endurance = stats:get(CharacterStat.ENDURANCE) or 1
@@ -3210,7 +3210,7 @@ function EHR.ServerCommands.UnlockDiseaseKnowledge(player, args)
         diseaseId = EHR.DiseaseFlyers.NormalizeDiseaseId(diseaseId)
     end
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     if not data then return end
 
     local isKnox = EHR.DiseaseFlyers
@@ -3246,8 +3246,8 @@ function EHR.ServerCommands.UnlockDiseaseKnowledge(player, args)
         end
         data.EHR_MedicalJournal = data.EHR_MedicalJournal or { entries = {}, discoveries = {} }
         data.EHR_MedicalJournal.discoveries = data.EHR_MedicalJournal.discoveries or {}
-        data.EHR_MedicalJournal.discoveries[diseaseId] = getGameTime():getWorldAgeHours()
-        data.EHR_MedicalJournal.lastUpdated = getGameTime():getWorldAgeHours()
+        data.EHR_MedicalJournal.discoveries[diseaseId] = EHR.Perf.worldHours()
+        data.EHR_MedicalJournal.lastUpdated = EHR.Perf.worldHours()
     end
 
     syncModDataToClient(player)
@@ -3269,9 +3269,9 @@ end
 function EHR.ServerCommands.KillPlayer(player, args)
     if not player then return end
 
-    log("[EHR Server] KillPlayer command received for: " .. tostring(player:getUsername()))
+    log("[EHR Server] KillPlayer command received for: " .. tostring(EHR.Perf.username(player)))
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
 
     -- Method 1: Set overall body health to 0
     if bodyDamage then
@@ -3332,9 +3332,9 @@ end
 function EHR.ServerCommands.FullHeal(player, args)
     if not player then return end
 
-    log("[EHR Server] FullHeal command received for: " .. tostring(player:getUsername()))
+    log("[EHR Server] FullHeal command received for: " .. tostring(EHR.Perf.username(player)))
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     -- Reset blood
     if EHR.Blood and EHR.Blood.SetBloodVolume then
@@ -3383,13 +3383,13 @@ function EHR.ServerCommands.FullHeal(player, args)
     end
 
     -- Heal vanilla body damage
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if bodyDamage then
         bodyDamage:RestoreToFullHealth()
     end
 
     -- Reset stats
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat then
         pcall(function()
             stats:set(CharacterStat.HUNGER, 0)
@@ -3506,9 +3506,9 @@ end
 function EHR.ServerCommands.ResetAll(player, args)
     if not player then return end
 
-    log("[EHR Server] ResetAll command received for: " .. tostring(player:getUsername()))
+    log("[EHR Server] ResetAll command received for: " .. tostring(EHR.Perf.username(player)))
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     if EHR and EHR.WoundInfection and EHR.WoundInfection.ClearAllSymptomPain then
         EHR.WoundInfection.ClearAllSymptomPain(player)
@@ -3560,12 +3560,12 @@ end
 function EHR.ServerCommands.CureAllDiseases(player, args)
     if not player then return end
 
-    log("[EHR Server] CureAllDiseases command received for: " .. tostring(player:getUsername()))
+    log("[EHR Server] CureAllDiseases command received for: " .. tostring(EHR.Perf.username(player)))
 
     if EHR.Disease and EHR.Disease.CureAll then
         EHR.Disease.CureAll(player)
     else
-        local data = player:getModData()
+        local data = EHR.Perf.modData(player)
         if data.EHR_Disease and data.EHR_Disease.active then
             for id, _ in pairs(data.EHR_Disease.active) do
                 data.EHR_Disease.active[id] = nil
@@ -3594,7 +3594,7 @@ function EHR.ServerCommands.InflictDisease(player, args)
     local diseaseId = args.diseaseId
     log("[EHR Server] InflictDisease command received: " .. tostring(diseaseId))
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     -- Ensure disease data structure exists (may not be initialized on server)
     if not data.EHR_Disease then
@@ -3656,7 +3656,7 @@ function EHR.ServerCommands.SetDiseaseStage(player, args)
     if EHR.Disease and EHR.Disease.SetStage then
         changed = EHR.Disease.SetStage(player, diseaseId, stage)
     else
-        local data = player:getModData()
+        local data = EHR.Perf.modData(player)
         if data and data.EHR_Disease and data.EHR_Disease.active and data.EHR_Disease.active[diseaseId] then
             data.EHR_Disease.active[diseaseId].stage = stage
             changed = true
@@ -3688,8 +3688,8 @@ function EHR.ServerCommands.SetBloodPercent(player, args)
     local pct = args.percent
     log("[EHR Server] SetBloodPercent command received: " .. tostring(pct) .. "%")
 
-    local data = player:getModData()
-    local playerUsername = player:getUsername() or ("Player" .. player:getPlayerNum())
+    local data = EHR.Perf.modData(player)
+    local playerUsername = EHR.Perf.username(player) or ("Player" .. player:getPlayerNum())
 
     -- Ensure blood structure is fully initialized with proper blood type
     if not data.EHR_Blood or not data.EHR_Blood.maxVolume then
@@ -3725,8 +3725,8 @@ function EHR.ServerCommands.AdjustBlood(player, args)
     local amount = args.amount
     log("[EHR Server] AdjustBlood command received: " .. tostring(amount))
 
-    local data = player:getModData()
-    local playerUsername = player:getUsername() or ("Player" .. player:getPlayerNum())
+    local data = EHR.Perf.modData(player)
+    local playerUsername = EHR.Perf.username(player) or ("Player" .. player:getPlayerNum())
 
     -- Ensure blood structure is fully initialized with proper blood type
     if not data.EHR_Blood or not data.EHR_Blood.maxVolume then
@@ -3762,8 +3762,8 @@ function EHR.ServerCommands.AddSaline(player, args)
     local amount = args and args.amount or 500
     log("[EHR Server] AddSaline command received: " .. tostring(amount))
 
-    local data = player:getModData()
-    local playerUsername = player:getUsername() or ("Player" .. player:getPlayerNum())
+    local data = EHR.Perf.modData(player)
+    local playerUsername = EHR.Perf.username(player) or ("Player" .. player:getPlayerNum())
 
     -- Ensure blood structure is fully initialized with proper blood type
     if not data.EHR_Blood or not data.EHR_Blood.maxVolume then
@@ -3796,7 +3796,7 @@ function EHR.ServerCommands.ClearSaline(player, args)
 
     log("[EHR Server] ClearSaline command received")
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     if data.EHR_Blood then
         data.EHR_Blood.transfusedSaline = 0
         data.EHR_Blood.transfusedBlood = 0
@@ -3814,7 +3814,7 @@ function EHR.ServerCommands.TriggerBlackout(player, args)
 
     log("[EHR Server] TriggerBlackout command received")
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     data.EHR_Blood = data.EHR_Blood or {}
     data.EHR_Blood.blackoutTriggered = true
     data.EHR_Blood.blackoutTime = 5
@@ -3833,9 +3833,9 @@ end
 function EHR.ServerCommands.ClearSepsis(player, args)
     if not player then return end
 
-    log("[EHR Server] ClearSepsis command received for: " .. tostring(player:getUsername()))
+    log("[EHR Server] ClearSepsis command received for: " .. tostring(EHR.Perf.username(player)))
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     -- Use proper API if available
     if EHR.Sepsis and EHR.Sepsis.Cure then
@@ -3861,7 +3861,7 @@ function EHR.ServerCommands.ClearSepsis(player, args)
     -- Downgrade septic wounds
     local woundData = data.EHR_WoundInfection
     if woundData and woundData.parts then
-        local currentHour = getGameTime() and getGameTime():getWorldAgeHours() or 0
+        local currentHour = getGameTime() and EHR.Perf.worldHours() or 0
         for _, partData in pairs(woundData.parts) do
             if partData.stage and partData.stage >= 4 then
                 partData.stage = 3
@@ -3885,7 +3885,7 @@ function EHR.ServerCommands.TriggerSepsis(player, args)
 
     log("[EHR Server] TriggerSepsis command received")
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     local gameTime = getGameTime()
     local currentHour = gameTime and gameTime:getWorldAgeHours() or 0
 
@@ -3916,7 +3916,7 @@ function EHR.ServerCommands.InfectRandom(player, args)
 
     log("[EHR Server] InfectRandom command received")
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     -- Pick a random body part
     local bodyParts = {
@@ -3942,7 +3942,7 @@ function EHR.ServerCommands.SetWoundStage(player, args)
 
     local partName = tostring(args.partId)
     local stage = math.max(0, math.min(4, tonumber(args.stage) or 0))
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     setWoundStage(data, partName, stage, player)
     syncModDataToClient(player)
@@ -3957,7 +3957,7 @@ function EHR.ServerCommands.ClearAllInfections(player, args)
 
     log("[EHR Server] ClearAllInfections command received")
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     clearAllWounds(data, player)
 
     syncModDataToClient(player)
@@ -4016,7 +4016,7 @@ function EHR.ServerCommands.ClearAllMedications(player, args)
 
     log("[EHR Server] ClearAllMedications command received")
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     if data.EHR_Medication then
         if data.EHR_Medication.activeTreatments then
@@ -4050,7 +4050,7 @@ function EHR.ServerCommands.ClearSideEffects(player, args)
 
     log("[EHR Server] ClearSideEffects command received")
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     if EHR.Medication and EHR.Medication.ClearAllSideEffectState then
         pcall(function()
@@ -4101,7 +4101,7 @@ function EHR.ServerCommands.ApplyMedicationTier(player, args)
     local tier = args.tier
     log("[EHR Server] ApplyMedicationTier command received: tier " .. tostring(tier))
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     data.EHR_Medication = data.EHR_Medication or {}
     data.EHR_Medication.activeTreatments = data.EHR_Medication.activeTreatments or {}
     data.EHR_Medication.activeDoses = data.EHR_Medication.activeDoses or {}
@@ -4138,7 +4138,7 @@ function EHR.ServerCommands.AddSideEffect(player, args)
             EHR.Medication.ApplySideEffect(player, effectId, { force = true })
         end)
     else
-        local data = player:getModData()
+        local data = EHR.Perf.modData(player)
         data.EHR_Medication = data.EHR_Medication or {}
         data.EHR_Medication.activeSideEffects = data.EHR_Medication.activeSideEffects or {}
 
@@ -4171,7 +4171,7 @@ function EHR.ServerCommands.SetStat(player, args)
     local value = args.value
     log("[EHR Server] SetStat command received: " .. tostring(statName) .. " = " .. tostring(value))
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat[statName] then
         pcall(function()
             stats:set(CharacterStat[statName], value)
@@ -4192,7 +4192,7 @@ function EHR.ServerCommands.AdjustStat(player, args)
     local amount = args.amount
     log("[EHR Server] AdjustStat command received: " .. tostring(statName) .. " += " .. tostring(amount))
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat[statName] then
         pcall(function()
             local current = stats:get(CharacterStat[statName]) or 0
@@ -4211,7 +4211,7 @@ function EHR.ServerCommands.StatPresetPerfect(player, args)
 
     log("[EHR Server] StatPresetPerfect command received")
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat then
         pcall(function()
             stats:set(CharacterStat.HUNGER, 0)
@@ -4241,7 +4241,7 @@ function EHR.ServerCommands.StatPresetNearDeath(player, args)
 
     log("[EHR Server] StatPresetNearDeath command received")
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat then
         pcall(function()
             stats:set(CharacterStat.HUNGER, 0.95)
@@ -4267,7 +4267,7 @@ function EHR.ServerCommands.StatPresetMaxBad(player, args)
 
     log("[EHR Server] StatPresetMaxBad command received")
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat then
         pcall(function()
             stats:set(CharacterStat.HUNGER, 1)
@@ -4303,7 +4303,7 @@ function EHR.ServerCommands.ApplyScenario(player, args)
     local scenarioId = args.scenarioId
     log("[EHR Server] ApplyScenario command received: " .. tostring(scenarioId))
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     local gameTime = getGameTime()
     local currentHour = gameTime and gameTime:getWorldAgeHours() or 0
 
@@ -4412,7 +4412,7 @@ function EHR.ServerCommands.ApplyScenario(player, args)
         setWoundStage(data, "Torso_Upper", 4, player)
         setWoundStage(data, "UpperLeg_L", 3, player)
         -- Bad stats
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats and CharacterStat then
             pcall(function()
                 stats:set(CharacterStat.PAIN, 0.8)
@@ -4437,7 +4437,7 @@ function EHR.ServerCommands.Ping(player, args)
     if not player then return end
 
     local message = args and args.message or "Ping received!"
-    log("[EHR Server] PING from " .. tostring(player:getUsername()) .. ": " .. message)
+    log("[EHR Server] PING from " .. tostring(EHR.Perf.username(player)) .. ": " .. message)
 
     -- Send a response back to the client
     if sendServerCommand then
@@ -4476,7 +4476,7 @@ local function OnClientCommand(module, command, player, args)
         log("[EHR Server DEBUG] ========== OnClientCommand ==========")
         log("[EHR Server DEBUG] module = '" .. tostring(module) .. "'")
         log("[EHR Server DEBUG] command = '" .. tostring(command) .. "'")
-        log("[EHR Server DEBUG] player = " .. tostring(player and player:getUsername() or "nil"))
+        log("[EHR Server DEBUG] player = " .. tostring(player and EHR.Perf.username(player) or "nil"))
     end
 
     -- ============================================
@@ -4569,7 +4569,7 @@ local function OnClientCommand(module, command, player, args)
             local item, container = findInventoryItemByID(player, args.itemID)
             if item then
                 removeInventoryItem(item, container)
-                log("[EHR] Server: Synced item removal for " .. player:getUsername())
+                log("[EHR] Server: Synced item removal for " .. EHR.Perf.username(player))
                 return
             end
             if HM_Reach and HM_Reach.serverMissing then HM_Reach.serverMissing(player, args.itemID, "RemoveItem") end
@@ -4590,14 +4590,14 @@ local function OnClientCommand(module, command, player, args)
                 local newUsed = math.max(0, math.min(1, args.usedDelta))
                 pcall(function() item:setUsedDelta(newUsed) end)
                 syncInventoryItem(item)
-                log("[EHR] Server: Synced item usedDelta for " .. player:getUsername())
+                log("[EHR] Server: Synced item usedDelta for " .. EHR.Perf.username(player))
                 return
             end
             if HM_Reach and HM_Reach.serverMissing then HM_Reach.serverMissing(player, args.itemID, "UpdateItemDelta") end
             return
         elseif command == "TrackMedication" and args and args.medKey then
             -- Sync medication tracking from client (for generic medical items)
-            local data = player:getModData()
+            local data = EHR.Perf.modData(player)
             if not data then return end
 
             data.EHR_Medication = data.EHR_Medication or {}
@@ -4627,12 +4627,12 @@ local function OnClientCommand(module, command, player, args)
             end
 
             syncModDataToClient(player)
-            log("[EHR] Server: Tracked medication " .. args.medKey .. " for " .. player:getUsername())
+            log("[EHR] Server: Tracked medication " .. args.medKey .. " for " .. EHR.Perf.username(player))
             return
         elseif command == "RequestSync" then
             -- Client requests immediate sync (after transfusion, medication, etc.)
             syncModDataToClient(player)
-            log("[EHR] Server: Sync requested by " .. player:getUsername())
+            log("[EHR] Server: Sync requested by " .. EHR.Perf.username(player))
             return
         elseif command == "RequestExamData" then
             -- Remote medical data is available only inside a short-lived
@@ -4768,7 +4768,7 @@ local function OnClientCommand(module, command, player, args)
             end
 
             local serverWorldHour = nil
-            pcall(function() serverWorldHour = getGameTime():getWorldAgeHours() end)
+            pcall(function() serverWorldHour = EHR.Perf.worldHours() end)
 
             local examData = {
                 targetUsername = requestKey,
@@ -4800,7 +4800,7 @@ local function OnClientCommand(module, command, player, args)
 
             -- Send data to requesting player
             sendServerCommand(player, "EHR_Exam", "ExamDataResponse", examData)
-            log("[EHR] Server: Sent exam data for " .. tostring(requestKey) .. " to " .. player:getUsername())
+            log("[EHR] Server: Sent exam data for " .. tostring(requestKey) .. " to " .. EHR.Perf.username(player))
             return
         end
         return
@@ -4834,7 +4834,7 @@ local function OnClientCommand(module, command, player, args)
     local isAdmin = accessLevel == "admin" or accessLevel == "moderator" or accessLevel == "gm" or accessLevel == "observer"
 
     if not isAdmin then
-        log("[EHR Server] Command rejected - player " .. tostring(player:getUsername()) .. " is not admin (level: " .. accessLevel .. ")")
+        log("[EHR Server] Command rejected - player " .. tostring(EHR.Perf.username(player)) .. " is not admin (level: " .. accessLevel .. ")")
         return
     end
 
@@ -4936,11 +4936,11 @@ function EHR.ServerCommands.RequestInitData(player, args)
     if EHR.OfflineProgression and EHR.OfflineProgression.EnsureSessionPrepared
             and not EHR.OfflineProgression.EnsureSessionPrepared(player) then return end
 
-    local playerUsername = player:getUsername() or ("Player" .. player:getPlayerNum())
+    local playerUsername = EHR.Perf.username(player) or ("Player" .. player:getPlayerNum())
     log("[EHR Server] ====== RequestInitData ======")
     log("[EHR Server] Player: " .. playerUsername)
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     -- Initialize blood data with the authoritative blood type
     initializeBloodData(data, playerUsername, player)
@@ -4979,12 +4979,12 @@ local function OnServerCreatePlayer(playerIndex, player)
     if EHR.OfflineProgression and EHR.OfflineProgression.EnsureSessionPrepared
             and not EHR.OfflineProgression.EnsureSessionPrepared(player) then return end
 
-    local playerUsername = player:getUsername() or ("Player" .. player:getPlayerNum())
+    local playerUsername = EHR.Perf.username(player) or ("Player" .. player:getPlayerNum())
     log("[EHR Server] ====== OnServerCreatePlayer ======")
     log("[EHR Server] Player: " .. playerUsername)
     log("[EHR Server] PlayerIndex: " .. tostring(playerIndex))
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     -- Initialize blood data with authoritative blood type
     initializeBloodData(data, playerUsername, player)
@@ -5009,7 +5009,7 @@ local function OnServerCreatePlayer(playerIndex, player)
     -- Using a timer to delay the sync
     local syncUsername = playerUsername  -- Capture for closure
     local function delayedSync()
-        if player and player:isAlive() then
+        if player and EHR.Perf.alive(player) then
             -- Re-verify blood type is correct before sync
             local currentBloodType = data.EHR_Blood and data.EHR_Blood.bloodType
             log("[EHR Server] delayedSync for " .. syncUsername .. " - blood type: " .. tostring(currentBloodType))
@@ -5039,14 +5039,14 @@ end
 local function OnServerPlayerDeath(player)
     if not player then return end
 
-    local playerUsername = player:getUsername() or ("Player" .. player:getPlayerNum())
+    local playerUsername = EHR.Perf.username(player) or ("Player" .. player:getPlayerNum())
     local globalBloodTypes = ModData.getOrCreate("EHR_BloodTypes_Server")
     local storageKey = getBloodTypeStorageKey(player, playerUsername)
 
     globalBloodTypes[storageKey] = nil
     globalBloodTypes[playerUsername] = nil -- legacy username-only key
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     if data then
         data.EHR_DeadCharacter = true
     end
@@ -5104,7 +5104,7 @@ local function syncAllPlayers()
 
     for i = 0, playerCount - 1 do
         local player = players:get(i)
-        if player and player:isAlive() then
+        if player and EHR.Perf.alive(player) then
             syncModDataToClient(player)
         end
     end
@@ -5128,19 +5128,19 @@ local function syncBloodDataToClient(player, data)
 end
 
 local function processPlayerBlood(player, shouldSync)
-    if not player or not player:isAlive() then return end
+    if not player or not EHR.Perf.alive(player) then return end
     if not (EHR and EHR.Blood and EHR.Blood.UpdateBloodVolume) then return end
 
     local data = nil
     if EHR.GetPlayerData then
         data = EHR.GetPlayerData(player)
     end
-    data = data or player:getModData()
+    data = data or EHR.Perf.modData(player)
     if not data then return end
 
     if not data.EHR_Blood then
         local username = nil
-        pcall(function() username = player:getUsername() end)
+        pcall(function() username = EHR.Perf.username(player) end)
         initializeBloodData(data, username, player)
     end
 
@@ -5167,7 +5167,7 @@ local function processPlayerBlood(player, shouldSync)
 end
 
 local function processPlayerMedication(player)
-    if not player or not player:isAlive() then return end
+    if not player or not EHR.Perf.alive(player) then return end
     if EHR.Medication and EHR.Medication.Update then
         local ok, err = pcall(function()
             EHR.Medication.Update(player)
@@ -5269,7 +5269,7 @@ end
 function EHR.ServerCommands.TriggerSync(player)
     if not player then return end
     syncModDataToClient(player)
-    log("[EHR Server] Event-triggered sync for " .. tostring(player:getUsername()))
+    log("[EHR Server] Event-triggered sync for " .. tostring(EHR.Perf.username(player)))
 end
 
 -- Global function for other server modules to call

@@ -1130,7 +1130,7 @@ EHR.Medication.Database = {
         -- Special effects handled separately - revives from blackout, counters anaphylaxis
         immediateEffects = function(player)
             if not player then return end
-            local stats = player:getStats()
+            local stats = EHR.Perf.stats(player)
             if stats then
                 -- Reduce fatigue dramatically
                 if CharacterStat and CharacterStat.FATIGUE then
@@ -1287,7 +1287,7 @@ local function EHRMedicationGetStats(player)
     if not player then return nil end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     return stats
 end
 
@@ -1322,7 +1322,7 @@ local function EHRMedicationRefreshMoodles(player, force)
     if not player then return end
 
     local modData = nil
-    pcall(function() modData = player:getModData() end)
+    pcall(function() modData = EHR.Perf.modData(player) end)
     local currentHour = 0
     pcall(function()
         local gameTime = getGameTime and getGameTime() or nil
@@ -1451,7 +1451,7 @@ local function EHRMedicationForEachBodyPart(player, callback)
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return false end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return false end
 
     local changed = false
@@ -1480,7 +1480,7 @@ local function EHRMedicationDamageUpdate(player)
     if not player then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if bodyDamage and bodyDamage.DamageUpdate then
         pcall(function() bodyDamage:DamageUpdate() end)
     end
@@ -1490,7 +1490,7 @@ end
 local function EHRMedicationApplyKidneyBackPain(player, effectData)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return false end
     local alreadyApplied = effectData and effectData.backPainApplied
 
@@ -1554,7 +1554,7 @@ end
 local function EHRMedicationClearKidneyBackPain(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local tracked = modData and modData.EHR_KidneyStressBodyPain or nil
     if not tracked then return end
 
@@ -1618,7 +1618,7 @@ end
 local function EHRMedicationApplyWholeBodyMusclePain(player, effectData)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return false end
 
     modData.EHR_WholeBodyMusclePain = modData.EHR_WholeBodyMusclePain or {}
@@ -1680,7 +1680,7 @@ end
 local function EHRMedicationClearWholeBodyMusclePain(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local tracked = modData and modData.EHR_WholeBodyMusclePain or nil
     if not tracked then return end
 
@@ -1742,7 +1742,7 @@ end
 local function EHRMedicationApplyCombatStimulantLimbPain(player, effectData)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return false end
 
     modData.EHR_CombatStimulantLimbPain = modData.EHR_CombatStimulantLimbPain or {}
@@ -1804,7 +1804,7 @@ end
 local function EHRMedicationClearCombatStimulantLimbPain(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local tracked = modData and modData.EHR_CombatStimulantLimbPain or nil
     if not tracked then return end
 
@@ -1871,7 +1871,7 @@ end
 local function EHRMedicationReconcileLastChanceHeadPain(player, ignoredEffectId)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return false end
 
     local currentHour = 0
@@ -1975,7 +1975,7 @@ end
 local function EHRMedicationClearStaleSideEffectFlags(player, activeSideEffects)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
 
     if not activeSideEffects or not activeSideEffects.tendon_weakness then
@@ -2095,11 +2095,11 @@ EHR.Medication.SideEffects = {
         severity = 1,
         effects = function(player)
             -- Makes it harder to sleep - handled in sleep system
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_Insomnia = true
         end,
         onEnd = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_Insomnia = nil
         end,
     },
@@ -2304,7 +2304,7 @@ EHR.Medication.SideEffects = {
         severity = 2,
         effects = function(player)
             -- Reduces movement speed slightly
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_TendonWeakness = true
 
             local stats = EHRMedicationGetStats(player)
@@ -2313,7 +2313,7 @@ EHR.Medication.SideEffects = {
             end
         end,
         onEnd = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_TendonWeakness = nil
         end,
     },
@@ -2339,11 +2339,11 @@ EHR.Medication.SideEffects = {
         severity = 3,
         effects = function(player)
             -- Makes player more susceptible to diseases
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_Immunosuppressed = true
         end,
         onEnd = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_Immunosuppressed = nil
         end,
     },
@@ -2355,7 +2355,7 @@ EHR.Medication.SideEffects = {
         mpFatigueRecoveryTarget = 0.30,
         mpFatigueRecoveryHours = 5,
         effects = function(player, effectData)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_KidneyStress = true
             local backPainApplied = EHRMedicationApplyKidneyBackPain(player, effectData)
 
@@ -2368,7 +2368,7 @@ EHR.Medication.SideEffects = {
             end
         end,
         onEnd = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_KidneyStress = nil
             EHRMedicationClearKidneyBackPain(player)
         end,
@@ -2382,7 +2382,7 @@ EHR.Medication.SideEffects = {
         mpFatigueRecoveryHours = 6,
         effects = function(player)
             -- Reduces effectiveness of other medications
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_LiverStress = true
 
             local stats = EHRMedicationGetStats(player)
@@ -2394,7 +2394,7 @@ EHR.Medication.SideEffects = {
             end
         end,
         onEnd = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_LiverStress = nil
         end,
     },
@@ -2429,7 +2429,7 @@ EHR.Medication.SideEffects = {
             end
 
             local stats = nil
-            pcall(function() stats = player:getStats() end)
+            pcall(function() stats = EHR.Perf.stats(player) end)
             if stats and CharacterStat then
                 local function raiseStat(stat, target)
                     if not stat then return end
@@ -2465,7 +2465,7 @@ EHR.Medication.SideEffects = {
             )
 
             local bodyDamage = nil
-            pcall(function() bodyDamage = player:getBodyDamage() end)
+            pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
             if bodyDamage then
                 local okHealth, currentHealth = pcall(function()
                     return bodyDamage:getOverallBodyHealth()
@@ -2778,7 +2778,7 @@ function EHR.Medication.KillFromOverdose(player, overdoseInfo, offScheduleCount)
     end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if bodyDamage and bodyDamage.setOverallBodyHealth then
         pcall(function() bodyDamage:setOverallBodyHealth(0) end)
     end
@@ -2878,7 +2878,7 @@ EHR.Medication.DrugInteractions = {
         severity = "danger",
         message = "Antibiotics + Corticosteroids: Risk of immunosuppression!",
         effect = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_Immunosuppressed = true
         end,
     },
@@ -2887,7 +2887,7 @@ EHR.Medication.DrugInteractions = {
         severity = "danger",
         message = "Chelation + IV Antifungal: Strong kidney stress!",
         effect = function(player)
-            local stats = player:getStats()
+            local stats = EHR.Perf.stats(player)
             if stats and CharacterStat then
                 if CharacterStat.FATIGUE then
                     local current = stats:get(CharacterStat.FATIGUE) or 0
@@ -2905,10 +2905,10 @@ EHR.Medication.DrugInteractions = {
         severity = "danger",
         message = "Rifampicin + Isoniazid: SEVERE liver toxicity risk!",
         effect = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_LiverStress = true
             -- Increase unhappiness from feeling unwell
-            local stats = player:getStats()
+            local stats = EHR.Perf.stats(player)
             if stats and CharacterStat and CharacterStat.UNHAPPINESS then
                 local current = stats:get(CharacterStat.UNHAPPINESS) or 0
                 stats:set(CharacterStat.UNHAPPINESS, math.min(1, current + 0.2))
@@ -2920,7 +2920,7 @@ EHR.Medication.DrugInteractions = {
         severity = "danger",
         message = "Multiple antibiotics + Rifampicin: High liver stress!",
         effect = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_LiverStress = true
         end,
     },
@@ -2933,7 +2933,7 @@ EHR.Medication.DrugInteractions = {
         severity = "warning",
         message = "Muscle Relaxants + Beta Blockers: May cause excessive sedation",
         effect = function(player)
-            local stats = player:getStats()
+            local stats = EHR.Perf.stats(player)
             if stats and CharacterStat and CharacterStat.FATIGUE then
                 local current = stats:get(CharacterStat.FATIGUE) or 0
                 stats:set(CharacterStat.FATIGUE, math.min(0.8, current + 0.15))
@@ -2945,7 +2945,7 @@ EHR.Medication.DrugInteractions = {
         severity = "warning",
         message = "Anti-inflammatory + Corticosteroids: Increased GI bleeding risk",
         effect = function(player)
-            local stats = player:getStats()
+            local stats = EHR.Perf.stats(player)
             if stats and CharacterStat and CharacterStat.PAIN then
                 local current = stats:get(CharacterStat.PAIN) or 0
                 stats:set(CharacterStat.PAIN, math.min(0.5, current + 0.1))
@@ -2957,7 +2957,7 @@ EHR.Medication.DrugInteractions = {
         severity = "warning",
         message = "Antivirals + TB Antibiotics: Liver stress risk",
         effect = function(player)
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             modData.EHR_LiverStress = true
         end,
     },
@@ -2966,7 +2966,7 @@ EHR.Medication.DrugInteractions = {
         severity = "warning",
         message = "NSAIDs + Antibiotics: Increased GI upset",
         effect = function(player)
-            local stats = player:getStats()
+            local stats = EHR.Perf.stats(player)
             if stats and CharacterStat and CharacterStat.FOOD_SICKNESS then
                 local current = stats:get(CharacterStat.FOOD_SICKNESS) or 0
                 stats:set(CharacterStat.FOOD_SICKNESS, math.min(0.3, current + 0.1))
@@ -2978,7 +2978,7 @@ EHR.Medication.DrugInteractions = {
         severity = "warning",
         message = "Painkillers + Muscle Relaxants: Increased drowsiness",
         effect = function(player)
-            local stats = player:getStats()
+            local stats = EHR.Perf.stats(player)
             if stats and CharacterStat and CharacterStat.FATIGUE then
                 local current = stats:get(CharacterStat.FATIGUE) or 0
                 stats:set(CharacterStat.FATIGUE, math.min(0.7, current + 0.1))
@@ -3094,7 +3094,7 @@ EHR.Medication.DrugCategories = {
 
 function EHR.Medication.GetMedicationData(player)
     if not player then return nil end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData.EHR_Medication then
         modData.EHR_Medication = {
             activeTreatments = {},  -- { diseaseId = { medId, startTime, cureTimeHours } }
@@ -3125,7 +3125,7 @@ function EHR.Medication.GetLastChanceOverallHealth(player)
     local bodyDamage = nil
     local health = nil
     local ok = pcall(function()
-        bodyDamage = player:getBodyDamage()
+        bodyDamage = EHR.Perf.bodyDamage(player)
         if bodyDamage and bodyDamage.getOverallBodyHealth then
             health = tonumber(bodyDamage:getOverallBodyHealth())
         end
@@ -3254,7 +3254,7 @@ function EHR.Medication.CaptureLastChanceBodyPartHealth(player)
 
     local snapshot = nil
     local ok = pcall(function()
-        local bodyDamage = player:getBodyDamage()
+        local bodyDamage = EHR.Perf.bodyDamage(player)
         local parts = bodyDamage and bodyDamage:getBodyParts() or nil
         if not parts or not parts.size or not parts.get then return end
 
@@ -3293,7 +3293,7 @@ function EHR.Medication.ApplyLastChanceBodyPartHealth(player, snapshot, targetHe
     local originals = {}
     local validated = {}
     local okValidate = pcall(function()
-        bodyDamage = player:getBodyDamage()
+        bodyDamage = EHR.Perf.bodyDamage(player)
         originalOverall = bodyDamage and bodyDamage.getOverallBodyHealth
             and tonumber(bodyDamage:getOverallBodyHealth()) or nil
         local parts = bodyDamage and bodyDamage:getBodyParts() or nil
@@ -3711,7 +3711,7 @@ function EHR.Medication.HasActiveWound(player)
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return false end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return false end
 
     for i = 0, BodyPartType.ToIndex(BodyPartType.MAX) - 1 do
@@ -4349,7 +4349,7 @@ function EHR.Medication.TrackDoseOnly(player, medData, itemFullType)
         if type(trackedDose) == "table" then
             local initialPain = 0
             pcall(function()
-                local stats = player:getStats()
+                local stats = EHR.Perf.stats(player)
                 if stats and CharacterStat and CharacterStat.PAIN then
                     initialPain = tonumber(stats:get(CharacterStat.PAIN)) or 0
                 end
@@ -4465,7 +4465,7 @@ local function EHR_MedicationReducePain(player, reduction)
     if not player or not reduction or reduction <= 0 then return false end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if not stats then return false end
 
     local changed = false
@@ -4486,7 +4486,7 @@ local function EHR_MedicationReducePain(player, reduction)
     end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if bodyDamage and BodyPartType and BodyPartType.ToIndex and BodyPartType.FromIndex then
         local partDrop = math.max(2.0, reduction * 18)
         local partChanged = false
@@ -4517,7 +4517,7 @@ local function EHR_MedicationAdjustStat(player, stat, delta, minValue, maxValue)
     if not player or not stat or not delta or delta == 0 then return false end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if not stats then return false end
 
     minValue = minValue or 0
@@ -4540,7 +4540,7 @@ local function EHR_MedicationGetStat(player, stat)
     if not player or not stat then return nil end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if not stats then return nil end
 
     local ok, value = pcall(function()
@@ -4558,7 +4558,7 @@ local function EHR_MedicationSetStat(player, stat, value)
     if not player or not stat or value == nil then return false end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if not stats then return false end
 
     local ok = pcall(function()
@@ -4707,7 +4707,7 @@ local function EHR_MedicationReduceFever(player, reduction, activeHours)
     end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if stats and CharacterStat and CharacterStat.TEMPERATURE then
         pcall(function()
             local current = stats:get(CharacterStat.TEMPERATURE) or 37.0
@@ -4916,7 +4916,7 @@ function EHR.Medication.StartFatigueBlock(player, medData)
         medicationName = medData.displayName or "Caffeine Pills",
     }
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         modData.EHR_CaffeineAwake = true
     end
@@ -4988,7 +4988,7 @@ local function EHRMedicationSetPerceivedPain(player, value)
     if not player or not CharacterStat or not CharacterStat.PAIN then return false end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if not stats then return false end
 
     local ok = pcall(function()
@@ -4999,12 +4999,12 @@ end
 
 local function EHRMedicationUpdateAnalgesic(player, medTracking, currentHour)
     if not player or not medTracking then return end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
 
     local currentPain = 0
     local hasPain = false
     pcall(function()
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats and CharacterStat and CharacterStat.PAIN then
             currentPain = tonumber(stats:get(CharacterStat.PAIN)) or 0
             hasPain = true
@@ -5153,7 +5153,7 @@ end
 local function EHRMedicationRestoreCombatWeaponSpeed(player, explicitWeapon)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local weapon = explicitWeapon
     if not weapon and modData and modData.EHR_CombatStimWeaponId then
         local inventory = nil
@@ -5188,7 +5188,7 @@ local function EHRMedicationApplyCombatWeaponSpeed(player, effect)
 
     local weapon = nil
     pcall(function() weapon = player:getPrimaryHandItem() end)
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
 
     if not weapon or not weapon.getBaseSpeed or not weapon.setBaseSpeed or not weapon.getModData then
         if modData and modData.EHR_CombatStimWeaponId then
@@ -5241,7 +5241,7 @@ end
 local function EHRMedicationHasOtherSpeedPenalty(player)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local active = modData and modData.EHR_Disease and modData.EHR_Disease.active or nil
     if not active or not EHR or not EHR.Disease or not EHR.Disease.Diseases then return false end
 
@@ -5260,7 +5260,7 @@ end
 local function EHRMedicationClearCombatSpeedBoost(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_CombatStimSpeedActive then return end
 
     if player.setSpeedMod and not EHRMedicationHasOtherSpeedPenalty(player) then
@@ -5279,7 +5279,7 @@ local function EHRMedicationApplyCombatSpeedBoost(player, effect)
 
     local ok = pcall(function() player:setSpeedMod(speedMod) end)
     if ok then
-        local modData = player:getModData()
+        local modData = EHR.Perf.modData(player)
         if modData then
             modData.EHR_CombatStimSpeedActive = true
         end
@@ -5314,7 +5314,7 @@ function EHR.Medication.StartCombatStimulants(player, medData)
         medicationName = medData.displayName or "Combat Stimulants",
     }
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         modData.EHR_CombatStimulantsActive = true
     end
@@ -5331,7 +5331,7 @@ function EHR.Medication.KillFromLastChanceEpinephrine(player)
     -- HARMONIE (2026-10-12): illnesses do not kill unless sandbox HomeMedic.LethalConditions (HM_NonLethal.lua)
     if EHR.Lethal and not EHR.Lethal.allowed() then return false end
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
 
     local originalOverall = nil
     if bodyDamage and bodyDamage.getOverallBodyHealth then
@@ -5412,7 +5412,7 @@ function EHR.Medication.ApplyLastChanceRescueVitals(player, targetHealth, highRi
 
     local dead = false
     if player.isDead then
-        local okDead, value = pcall(function() return player:isDead() end)
+        local okDead, value = pcall(function() return EHR.Perf.dead(player) end)
         dead = okDead and value == true
     end
     if not dead and player.getHealth then
@@ -5451,7 +5451,7 @@ function EHR.Medication.ApplyLastChanceEpinephrine(player, medData)
     if not player or not support or not EHRMedicationIsAuthoritative() then return false end
 
     if player.isDead then
-        local okDead, dead = pcall(function() return player:isDead() end)
+        local okDead, dead = pcall(function() return EHR.Perf.dead(player) end)
         if okDead and dead == true then return false end
     end
     if player.getHealth then
@@ -5470,7 +5470,7 @@ function EHR.Medication.ApplyLastChanceEpinephrine(player, medData)
     elseif highRisk and EHR.Medication.RollLastChanceEpinephrineDeath(support.highHealthDeathChance) then
         local fatalToken = "fatal:" .. tostring(currentHealth)
         pcall(function()
-            fatalToken = "fatal:" .. tostring(player:getUsername() or player:getOnlineID() or "player")
+            fatalToken = "fatal:" .. tostring(EHR.Perf.username(player) or player:getOnlineID() or "player")
                 .. ":" .. tostring(getTimestampMs and getTimestampMs() or currentHealth)
         end)
         if EHR.Medication.KillFromLastChanceEpinephrine(player) ~= true then
@@ -5502,7 +5502,7 @@ function EHR.Medication.ApplyLastChanceEpinephrine(player, medData)
     medTracking.lastChanceUseSerial = (tonumber(medTracking.lastChanceUseSerial) or 0) + 1
     local playerKey = "player"
     pcall(function()
-        playerKey = tostring(player:getUsername() or player:getOnlineID() or player:getPlayerNum() or "player")
+        playerKey = tostring(EHR.Perf.username(player) or player:getOnlineID() or player:getPlayerNum() or "player")
     end)
     local applicationToken = string.format(
         "%s:%.6f:%d",
@@ -5571,7 +5571,7 @@ function EHR.Medication.UpdateGeneralEffects(player, medTracking, currentHour)
     EHRMedicationUpdateMPFatigueRecovery(player, medTracking, currentHour)
     EHRMedicationUpdateAnalgesic(player, medTracking, currentHour)
 
-    local betaModData = player:getModData()
+    local betaModData = EHR.Perf.modData(player)
     local betaActive = EHR.Medication.IsBetaBlockerActive
         and EHR.Medication.IsBetaBlockerActive(player)
     if betaActive then
@@ -5708,7 +5708,7 @@ function EHR.Medication.UpdateGeneralEffects(player, medTracking, currentHour)
             changed = true
             EHRMedicationRestoreCombatWeaponSpeed(player)
             EHRMedicationClearCombatSpeedBoost(player)
-            local modDataCombat = player:getModData()
+            local modDataCombat = EHR.Perf.modData(player)
             if modDataCombat then
                 modDataCombat.EHR_CombatStimulantsActive = nil
             end
@@ -5739,7 +5739,7 @@ function EHR.Medication.UpdateGeneralEffects(player, medTracking, currentHour)
                 end
             end
 
-            local modDataCombat = player:getModData()
+            local modDataCombat = EHR.Perf.modData(player)
             if modDataCombat then
                 modDataCombat.EHR_CombatStimulantsActive = true
             end
@@ -5783,7 +5783,7 @@ function EHR.Medication.UpdateGeneralEffects(player, medTracking, currentHour)
     end
 
     local fatigueBlock = medTracking.activeGeneralEffects.fatigueBlock
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if type(fatigueBlock) == "table" then
         local endTime = tonumber(fatigueBlock.endTime) or currentHour
         if currentHour >= endTime then
@@ -5830,7 +5830,7 @@ local function EHR_MedicationClampStatMax(player, stat, maxAllowed)
     if not player or not stat or not maxAllowed then return false end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if not stats then return false end
 
     local changed = false
@@ -5878,7 +5878,7 @@ local function EHR_MedicationSetCorpseNauseaTarget(player, diseaseId, reductions
         target = 0.12
     end
 
-    currentHour = currentHour or (getGameTime and getGameTime():getWorldAgeHours()) or 0
+    currentHour = currentHour or (getGameTime and EHR.Perf.worldHours()) or 0
     local activeHours = doseTiming and doseTiming.activeHours or 0.25
     if activeHours <= 0 then activeHours = 0.25 end
 
@@ -5888,7 +5888,7 @@ local function EHR_MedicationSetCorpseNauseaTarget(player, diseaseId, reductions
     disease.corpseSicknessSymptomTargetUntil = currentHour + activeHours
 
     local maxAllowed = target + 0.015
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     local beforeEnum, beforeLegacy, afterEnum, afterLegacy = nil, nil, nil, nil
     if stats and CharacterStat and CharacterStat.SICKNESS then
         pcall(function() beforeEnum = stats:get(CharacterStat.SICKNESS) end)
@@ -5927,7 +5927,7 @@ local function EHR_MedicationReduceMuscleStiffness(player, reduction)
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return false end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return false end
 
     local changed = false
@@ -6098,7 +6098,7 @@ function EHR.Medication.IsModuleDiseaseActive(player, diseaseId)
             local sepsisData = EHR.Sepsis.GetData(player)
             return sepsisData and sepsisData.active == true and (tonumber(sepsisData.stage) or 0) > 0
         end
-        local modData = player:getModData()
+        local modData = EHR.Perf.modData(player)
         local sepsisData = modData and modData.EHR_Sepsis
         return sepsisData and sepsisData.active == true and (tonumber(sepsisData.stage) or 0) > 0
     end
@@ -7006,7 +7006,7 @@ end
 function EHR.Medication.ClearAllSideEffectState(player, resetStats)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return false end
 
     local medTracking = EHR.Medication.GetMedicationData(player)
@@ -7269,16 +7269,20 @@ Events.OnFillInventoryObjectContextMenu.Add((HARMONIE_Ours or function(f) return
 -- ============================================
 
 local function OnPlayerUpdate(player)
-    if not player or player:isDead() then return end
-    -- HARMONIE 0.24.0 (server lag): on a multiplayer client OnPlayerUpdate
-    -- also fires for the OTHER players near you; their medical data lives on
-    -- the server, so only this client's own player is worth the work.
-    if isClient and isClient() and player and player.isLocalPlayer and not player:isLocalPlayer() then return end
+    if not player then return end
     -- The dedicated/listen server already owns authoritative medication
     -- progression in EHR_ServerCommands at a one-second cadence. Running the
     -- shared per-player callback there as well duplicated the full medication
     -- update every frame for every connected player.
-    if EHRMedicationIsServer() then return end
+    -- HARMONIE (server load, 2026-12-11): asked FIRST and from the session
+    -- memo -- before, every player's update on the server paid isDead +
+    -- isClient + isServer only to return here.
+    if EHR.Perf.isServer() then return end
+    -- HARMONIE 0.24.0 (server lag): on a multiplayer client OnPlayerUpdate
+    -- also fires for the OTHER players near you; their medical data lives on
+    -- the server, so only this client's own player is worth the work.
+    if EHR.Perf.mpClient() and not EHR.Perf.isLocal(player) then return end
+    if EHR.Perf.dead(player) then return end
     EHR.Medication.Update(player)
 end
 

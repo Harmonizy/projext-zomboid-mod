@@ -88,7 +88,7 @@ end
 
 local function getZombieStat(player, stat)
     if not player or not stat then return 0 end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not stats.get then return 0 end
 
     local ok, value = pcall(function() return stats:get(stat) end)
@@ -98,7 +98,7 @@ end
 
 local function setZombieStat(player, stat, value)
     if not player or not stat then return false end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not stats.set then return false end
 
     local ok = pcall(function() stats:set(stat, value) end)
@@ -131,14 +131,14 @@ local function hasBodyPartKnoxPayload(bodyDamage)
 end
 
 local function hasKnoxDiseaseEntry(player)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     local diseaseData = modData and modData.EHR_Disease
     local active = diseaseData and diseaseData.active
     return type(active) == "table" and (active.Knox_Infection ~= nil or active.knox_infection ~= nil)
 end
 
 local function captureKnoxState(player)
-    local bodyDamage = player and player.getBodyDamage and player:getBodyDamage() or nil
+    local bodyDamage = player and player.getBodyDamage and EHR.Perf.bodyDamage(player) or nil
     if not bodyDamage then return { infected = false } end
 
     local infected = callBool(bodyDamage, { "IsInfected", "isInfected" })
@@ -157,7 +157,7 @@ end
 local function clearKnoxIfCreatedByHerbalScratch(player, snapshot)
     if not player or (snapshot and snapshot.infected == true) then return end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if bodyDamage then
         callSet(bodyDamage, "setInfected", false)
         callSet(bodyDamage, "setInfectionTime", -1.0)
@@ -175,7 +175,7 @@ local function clearKnoxIfCreatedByHerbalScratch(player, snapshot)
         setZombieStat(player, CharacterStat.ZOMBIE_FEVER, 0)
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local diseaseData = modData and modData.EHR_Disease
     local active = diseaseData and diseaseData.active
     if type(active) == "table" then
@@ -447,7 +447,7 @@ end
 
 local function randomBodyPart(player)
     if not player or not BodyPartType then return nil end
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return nil end
     local names = {
         "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R", "Hand_L", "Hand_R",
@@ -488,7 +488,7 @@ local function applyScratch(player)
     end
     if changed then
         pcall(function() syncBodyPart(part, 0x00570188) end)
-        local bd = player:getBodyDamage()
+        local bd = EHR.Perf.bodyDamage(player)
         if bd and bd.DamageUpdate then pcall(function() bd:DamageUpdate() end) end
         clearKnoxIfCreatedByHerbalScratch(player, knoxSnapshot)
     end
@@ -497,10 +497,10 @@ end
 
 function EHR.HerbalSearchServer.UnlockKnowledge(player, args)
     if not player then return end
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     if not data then return end
     data.EHR_MedicalWildPlantsKnown = true
-    data.EHR_MedicalWildPlantsReadHour = getGameTime():getWorldAgeHours()
+    data.EHR_MedicalWildPlantsReadHour = EHR.Perf.worldHours()
     if EHR and EHR.SafeTransmitModData then EHR.SafeTransmitModData(player) end
 end
 
@@ -516,7 +516,7 @@ function EHR.HerbalSearchServer.RequestStart(player, args)
     if not square or distanceToSquare(player, square) > 4.5 or not squareLooksNatural(square) then return end
 
     local md = square:getModData()
-    local now = getGameTime():getWorldAgeHours()
+    local now = EHR.Perf.worldHours()
     local last = tonumber(md.EHR_HerbalSearchLastHour)
     local out = squareArgs(square, args)
     if not out then return end
@@ -534,7 +534,7 @@ function EHR.HerbalSearchServer.Complete(player, args)
     if not square or distanceToSquare(player, square) > 4.5 or not squareLooksNatural(square) then return end
 
     local md = square:getModData()
-    local now = getGameTime():getWorldAgeHours()
+    local now = EHR.Perf.worldHours()
     local last = tonumber(md.EHR_HerbalSearchLastHour)
     if last and now - last < COOLDOWN_HOURS then
         say(player, "Depleted", "This patch has already been searched recently.")

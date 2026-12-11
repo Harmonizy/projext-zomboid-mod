@@ -6,6 +6,9 @@
 ]]--
 
 EHR = EHR or {}
+
+require "ExtensiveHealth/000_EHR_Perf"  -- HARMONIE per-tick memo (server load)
+
 if isServer and isServer() then
     pcall(function() require "ExtensiveHealth/EHR_OfflineProgression" end)
 end
@@ -37,7 +40,7 @@ function EHR.RecordDeathCause(player, cause)
     if not player then return end
 
     local playerName = "Unknown"
-    pcall(function() playerName = player:getUsername() or ("Player " .. player:getPlayerNum()) end)
+    pcall(function() playerName = EHR.Perf.username(player) or ("Player " .. player:getPlayerNum()) end)
 
     EHR.DeathTracking.lastCause = cause
     EHR.DeathTracking.timestamp = os.time()
@@ -48,7 +51,7 @@ function EHR.RecordDeathCause(player, cause)
     EHR.Log("DEATH RECORDED: " .. playerName .. " - " .. tostring(cause))
 
     -- Store in player modData for persistence
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         modData.EHR_DeathCause = cause
         modData.EHR_DeathTime = os.time()
@@ -60,7 +63,7 @@ end
 ]]--
 function EHR.GetDeathCause(player)
     if player then
-        local modData = player:getModData()
+        local modData = EHR.Perf.modData(player)
         if modData and modData.EHR_DeathCause then
             return modData.EHR_DeathCause
         end
@@ -111,9 +114,9 @@ local function EHR_PrintDeathSnapshot(player)
 
     print("[EHR] ---- Death Snapshot ----")
 
-    local modData = EHR_DeathSnapshotTry(function() return player:getModData() end, nil)
-    local bodyDamage = EHR_DeathSnapshotTry(function() return player:getBodyDamage() end, nil)
-    local stats = EHR_DeathSnapshotTry(function() return player:getStats() end, nil)
+    local modData = EHR_DeathSnapshotTry(function() return EHR.Perf.modData(player) end, nil)
+    local bodyDamage = EHR_DeathSnapshotTry(function() return EHR.Perf.bodyDamage(player) end, nil)
+    local stats = EHR_DeathSnapshotTry(function() return EHR.Perf.stats(player) end, nil)
 
     if bodyDamage then
         print("[EHR] BodyDamage: overallHealth=" ..
@@ -268,11 +271,11 @@ function EHR.OnPlayerDeath(player)
 
     local cause = EHR.GetDeathCause(player)
     local playerName = "Unknown"
-    pcall(function() playerName = player:getUsername() or ("Player " .. player:getPlayerNum()) end)
+    pcall(function() playerName = EHR.Perf.username(player) or ("Player " .. player:getPlayerNum()) end)
 
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         modData.EHR_DeadCharacter = true
     end
@@ -400,7 +403,7 @@ end
 function EHR.InitializePlayer(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData.EHR_Initialized then
         EHR.Log("Player already initialized")
         return
@@ -414,7 +417,7 @@ function EHR.InitializePlayer(player)
     local existingVolume = (not isDeadCharacterData) and modData.EHR_Blood and modData.EHR_Blood.currentVolume or nil
 
     -- Determine if we're in MP context
-    local playerUsername = player:getUsername() or ("Player" .. player:getPlayerNum())
+    local playerUsername = EHR.Perf.username(player) or ("Player" .. player:getPlayerNum())
     local isServerContext = isServer()
     local isClientContext = isClient()
     local isDedicatedServer = isServerContext and not isClientContext
@@ -493,7 +496,7 @@ end
 ]]--
 function EHR.GetPlayerData(player)
     if not player then return nil end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_Initialized then return nil end
     return modData
 end
@@ -533,12 +536,12 @@ end
 local function getPlayerId(player)
     if not player then return nil end
     local onlineId = nil
-    pcall(function() onlineId = player:getOnlineID() end)
+    onlineId = EHR.Perf.onlineId(player)
     if onlineId and onlineId >= 0 then
         return tostring(onlineId)
     end
     local username = nil
-    pcall(function() username = player:getUsername() end)
+    pcall(function() username = EHR.Perf.username(player) end)
     if username and username ~= "" then
         return username
     end
@@ -598,7 +601,7 @@ end
 function EHR.SyncEHRModDataToClient(player, opts)
     if not player or not sendServerCommand then return false end
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     if not data then return false end
 
     local packet = EHR.MedicalStateSync.Build(data, player, opts)
@@ -627,7 +630,7 @@ end
 
 local function processPlayerTick(player)
     if not player then return end
-    if not player:isAlive() then return end
+    if not EHR.Perf.alive(player) then return end
 
     local state = getTickState(player)
 
@@ -704,7 +707,7 @@ function EHR.OnTick()
     if isClient and isClient() and not (isServer and isServer()) then
         if hasRequestedInitData then return end
         local player = getSpecificPlayer(0)
-        if not player or not player:isAlive() then return end
+        if not player or not EHR.Perf.alive(player) then return end
         local data = EHR.GetPlayerData(player)
         if not data then return end
         handleInitDataRequest(player, data)
@@ -748,12 +751,12 @@ function EHR.OnCreatePlayer(playerIndex, player)
     initDataRequestTick = 0
     initDataRequestAttempts = 0
 
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
 
     -- If this is an existing character (relog), do not wipe persistent data
     -- BUG FIX v2.7.4: Check ALL possible EHR data fields to prevent accidental data wipes
     -- Previously only checked 4 fields - if a player had sepsis/medication/wounds but not those 4, data was wiped!
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local hasExistingData = modData and (
         modData.EHR_Initialized or
         modData.EHR_Blood or
@@ -812,7 +815,7 @@ function EHR.OnCreatePlayer(playerIndex, player)
     -- CRITICAL: Force fresh initialization for new characters
     -- Clear any stale flags that might prevent re-initialization
     -- BUG FIX: Clear ALL EHR modules, not just blood/disease (sepsis was persisting between characters!)
-    modData = player:getModData()
+    modData = EHR.Perf.modData(player)
     if modData then
         -- Preserve blood type only for the same living character. A newly-created
         -- survivor after death should roll their own blood type.
@@ -882,7 +885,7 @@ end
 -- Called when a player disconnects from the server (without dying)
 function EHR.OnPlayerDisconnect(player)
     if not player then return end
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
     EHR.Log("Player disconnecting: " .. playerID)
     -- Clean up per-player tick state
     cleanupTickState(playerID, player)

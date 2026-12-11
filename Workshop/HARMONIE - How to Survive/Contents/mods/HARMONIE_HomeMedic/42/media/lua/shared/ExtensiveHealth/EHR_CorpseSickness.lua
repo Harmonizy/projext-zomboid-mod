@@ -184,7 +184,7 @@ end
 
 function EHR.CorpseSickness.GetExposureData(player)
     if not player then return nil end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
 
     modData.EHR_CorpseSickness = modData.EHR_CorpseSickness or {
@@ -237,7 +237,7 @@ end
 
 function EHR.CorpseSickness.MigrateOldData(player)
     if not player then return end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
 
     if modData.EHR_Disease and modData.EHR_Disease.active then
@@ -253,7 +253,7 @@ function EHR.CorpseSickness.IsImmune(player)
     local data = EHR.CorpseSickness.GetExposureData(player)
     if not data then return false end
 
-    local currentTime = getGameTime():getWorldAgeHours()
+    local currentTime = EHR.Perf.worldHours()
     if data.immuneUntil and data.immuneUntil > currentTime then
         local maxUntil = currentTime + EHR.CorpseSickness.Config.IMMUNITY_DURATION
         if data.immuneUntil > maxUntil then
@@ -267,7 +267,7 @@ function EHR.CorpseSickness.GrantImmunity(player)
     local data = EHR.CorpseSickness.GetExposureData(player)
     if not data then return end
 
-    local currentTime = getGameTime():getWorldAgeHours()
+    local currentTime = EHR.Perf.worldHours()
     data.immuneUntil = currentTime + EHR.CorpseSickness.Config.IMMUNITY_DURATION
     EHR.Log("Corpse sickness immunity granted until hour " .. data.immuneUntil)
 end
@@ -286,7 +286,7 @@ function EHR.CorpseSickness.ResetAfterCure(player)
     data.lastVanillaCorpseSignalHour = 0
     data.suppressFoodSicknessUntil = 0
     data.lastWarningTime = 0
-    data.lastUpdateHour = getGameTime():getWorldAgeHours()
+    data.lastUpdateHour = EHR.Perf.worldHours()
 
     EHR.CorpseSickness.GrantImmunity(player)
 
@@ -295,7 +295,7 @@ function EHR.CorpseSickness.ResetAfterCure(player)
         targetB42 = (EHR.Disease.GetTargetVanillaSickness(player, "corpse_sickness") or 0) / 100
     end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat then
         if CharacterStat.SICKNESS then
             pcall(function()
@@ -341,7 +341,7 @@ function EHR.CorpseSickness.ScanNearbyCorpses(player)
     local cell = getCell()
     if not cell then return result end
 
-    local currentTime = getGameTime():getWorldAgeHours()
+    local currentTime = EHR.Perf.worldHours()
     local seenCorpses = {}
     local usedNearbyCorpseLists = false
 
@@ -848,7 +848,7 @@ local function getPlayerWetness(player)
         if ok and wetness then return wetness end
     end
 
-    local stats = player and player:getStats()
+    local stats = player and EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.WETNESS then
         local ok, wetness = pcall(function() return stats:get(CharacterStat.WETNESS) end)
         if ok and wetness then return wetness end
@@ -1053,7 +1053,7 @@ function EHR.CorpseSickness.UpdateAspergillosisExposure(player, context)
     if not data then return end
 
     local config = EHR.CorpseSickness.Config
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local lastHour = data.lastFungalUpdateHour or currentHour
     local deltaHours = currentHour - lastHour
     if deltaHours <= 0 or deltaHours > 1 then
@@ -1280,7 +1280,7 @@ function EHR.CorpseSickness.UpdateExposure(player)
     end
 
     local config = EHR.CorpseSickness.Config
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local lastHour = data.lastUpdateHour or currentHour
     local deltaHours = currentHour - lastHour
     if deltaHours <= 0 or deltaHours > 1 then
@@ -1289,7 +1289,7 @@ function EHR.CorpseSickness.UpdateExposure(player)
     data.lastUpdateHour = currentHour
 
     local vanillaSickness = 0
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat then
         if CharacterStat.SICKNESS then
             local ok, value = pcall(function() return stats:get(CharacterStat.SICKNESS) end)
@@ -1583,7 +1583,7 @@ function EHR.CorpseSickness.HasRecentFoodRisk(player, currentHour)
     local lastBadFood = (history and history.lastBadFood) or (foodMemory and foodMemory.lastBadFood)
     if not lastBadFood then return false end
 
-    currentHour = currentHour or getGameTime():getWorldAgeHours()
+    currentHour = currentHour or EHR.Perf.worldHours()
     local foodCuredTime = history and history.lastFoodCuredTime
     if foodCuredTime and foodCuredTime >= lastBadFood then
         if EHR.Disease and EHR.Disease.ClearFoodRiskMemory then
@@ -1670,7 +1670,7 @@ function EHR.CorpseSickness.HasRecentFoodRisk(player, currentHour)
     end
 
     if elapsed > 0.25 and not EHR.CorpseSickness.HasActiveFoodDisease(player) then
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats and CharacterStat and CharacterStat.FOOD_SICKNESS then
             local ok, foodSickness = pcall(function() return stats:get(CharacterStat.FOOD_SICKNESS) end)
             if ok and (foodSickness or 0) <= 0.02 then
@@ -1706,7 +1706,7 @@ function EHR.CorpseSickness.ShouldSuppressFoodSickness(player, currentHour)
     local data = EHR.CorpseSickness.GetExposureData(player)
     if not data then return false end
 
-    currentHour = currentHour or getGameTime():getWorldAgeHours()
+    currentHour = currentHour or EHR.Perf.worldHours()
     if data.suppressFoodSicknessUntil and data.suppressFoodSicknessUntil > currentHour then
         return true
     end
@@ -1718,7 +1718,7 @@ function EHR.CorpseSickness.SuppressFoodSicknessComponent(player)
     if not player then return end
     if not EHR.CorpseSickness.ShouldSuppressFoodSickness(player) then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat or not CharacterStat.FOOD_SICKNESS then return end
 
     pcall(function()
@@ -1732,7 +1732,7 @@ end
 function EHR.CorpseSickness.GetCurrentVanillaSickness(player)
     if not player then return 0 end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat then return 0 end
 
     local value = 0
@@ -1766,7 +1766,7 @@ function EHR.CorpseSickness.QuickClampVanillaSickness(player)
     local data = EHR.CorpseSickness.GetExposureData(player)
     if not data then return end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local protection = EHR.CorpseSickness.GetProtectionLevel(player)
     local fullyProtected = protection >= 1.0 or EHR.CorpseSickness.IsProtectedInVehicle(player)
     local exposure = math.max(data.currentExposure or 0, data.vanillaCorpseExposure or 0)
@@ -1804,7 +1804,7 @@ function EHR.CorpseSickness.DecayVanillaSickness(player, exposure, deltaHours)
     if EHR.CorpseSickness.HasActiveFoodDisease(player) then return end
     if EHR.CorpseSickness.HasRecentFoodRisk(player) then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat then return end
 
     local target = EHR.CorpseSickness.GetVanillaSicknessTarget(exposure or 0)
@@ -1837,7 +1837,7 @@ function EHR.CorpseSickness.ClearTinyVanillaSickness(player, threshold)
     if EHR.CorpseSickness.HasActiveFoodDisease(player) then return end
     if EHR.CorpseSickness.HasRecentFoodRisk(player) then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat then return end
 
     threshold = threshold or 0.06
@@ -1867,7 +1867,7 @@ function EHR.CorpseSickness.ClampVanillaSickness(player, exposure)
     if EHR.CorpseSickness.HasActiveFoodDisease(player) then return end
     if EHR.CorpseSickness.HasRecentFoodRisk(player) then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat then return end
 
     local target = EHR.CorpseSickness.GetVanillaSicknessTarget(exposure or 0)
@@ -1902,7 +1902,7 @@ function EHR.CorpseSickness.ApplyNauseaMoodle(player, exposure)
 
     if EHR.CorpseSickness.HasActiveCorpseDisease(player) then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat or not CharacterStat.SICKNESS then return end
 
     local current = stats:get(CharacterStat.SICKNESS) or 0
@@ -1991,12 +1991,12 @@ local tickStateByPlayer = {}
 local function getPlayerId(player)
     if not player then return nil end
     local onlineId = nil
-    pcall(function() onlineId = player:getOnlineID() end)
+    onlineId = EHR.Perf.onlineId(player)
     if onlineId and onlineId >= 0 then
         return tostring(onlineId)
     end
     local username = nil
-    pcall(function() username = player:getUsername() end)
+    pcall(function() username = EHR.Perf.username(player) end)
     if username and username ~= "" then
         return username
     end
@@ -2004,6 +2004,8 @@ local function getPlayerId(player)
     pcall(function() num = player:getPlayerNum() end)
     return tostring(num or "0")
 end
+-- HARMONIE (server load): the same player's id is asked many times a tick
+getPlayerId = EHR.Perf.perTick(getPlayerId)
 
 local function getTickState(player)
     local id = getPlayerId(player) or "0"
@@ -2051,7 +2053,7 @@ function EHR.CorpseSickness.OnTick()
 
     local players = getActivePlayers()
     for _, player in ipairs(players) do
-        if player and player:isAlive() then
+        if player and EHR.Perf.alive(player) then
             local state = getTickState(player)
             -- HARMONIE (server load): set up / migrate once per character
             -- (a new character after death is a new player object), not on

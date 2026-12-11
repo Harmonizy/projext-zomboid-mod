@@ -49,14 +49,14 @@ end
 
 function EHR.Disease.MarkDebugSet(player)
     if not player then return end
-    local username = player:getUsername() or tostring(player:getPlayerNum())
+    local username = EHR.Perf.username(player) or tostring(player:getPlayerNum())
     EHR.Disease.DebugGracePeriod[username] = EHR_DiseaseGetDebugClockSeconds()
     EHR.Log("Disease debug grace period started for " .. username)
 end
 
 function EHR.Disease.IsInDebugGracePeriod(player)
     if not player then return false end
-    local username = player:getUsername() or tostring(player:getPlayerNum())
+    local username = EHR.Perf.username(player) or tostring(player:getPlayerNum())
     local setTime = EHR.Disease.DebugGracePeriod[username]
     if not setTime then return false end
 
@@ -902,12 +902,12 @@ local SYNC_TICK_INTERVAL = 300  -- ~10 seconds
 local function getPlayerId(player)
     if not player then return nil end
     local onlineId = nil
-    pcall(function() onlineId = player:getOnlineID() end)
+    onlineId = EHR.Perf.onlineId(player)
     if onlineId and onlineId >= 0 then
         return tostring(onlineId)
     end
     local username = nil
-    pcall(function() username = player:getUsername() end)
+    pcall(function() username = EHR.Perf.username(player) end)
     if username and username ~= "" then
         return username
     end
@@ -915,11 +915,13 @@ local function getPlayerId(player)
     pcall(function() num = player:getPlayerNum() end)
     return tostring(num or "0")
 end
+-- HARMONIE (server load): the same player's id is asked many times a tick
+getPlayerId = EHR.Perf.perTick(getPlayerId)
 
 local function EHR_DiseasePlayerDebugName(player)
     local username = nil
     pcall(function()
-        if player and player.getUsername then username = player:getUsername() end
+        if player and player.getUsername then username = EHR.Perf.username(player) end
     end)
     if username and username ~= "" then return tostring(username) end
     return tostring(getPlayerId(player) or "unknown")
@@ -939,7 +941,7 @@ local function EHR_DiseaseDebugFood(player, reason, detail, force)
     state[id] = state[id] or {}
     local playerState = state[id]
 
-    local now = getGameTime and getGameTime() and getGameTime():getWorldAgeHours() or 0
+    local now = getGameTime and getGameTime() and EHR.Perf.worldHours() or 0
     if not force then
         local throttle = tonumber((EHR.Disease.FoodRiskAccumulation or {}).debugFoodPoisoningThrottleHours) or 0.02
         local lastReason = tostring(playerState.lastReason or "")
@@ -973,7 +975,7 @@ end
 function EHR.Disease.InitializePlayer(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData.EHR_Disease_Initialized then
         return
     end
@@ -1232,7 +1234,7 @@ function EHR.Disease.ApplyHealingBonuses(player, data)
     if not EHR.LifestyleCompat then return end
     if not EHR.LifestyleCompat.IsModLoaded() then return end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     for diseaseId, disease in pairs(data.EHR_Disease.active) do
         -- Only apply to diseases in recovery stage (stage 4) or symptomatic stages
@@ -1550,7 +1552,7 @@ function EHR.Disease.OnRecovery(player, diseaseId)
     end
 
     if diseaseId == "tetanus" then
-        local modData = player and player:getModData() or nil
+        local modData = player and EHR.Perf.modData(player) or nil
         if modData then modData.EHR_TetanusEatWarnAfter = nil end
     elseif diseaseId == "ahtr" then
         local active = data.active and data.active[diseaseId] or nil
@@ -1567,7 +1569,7 @@ function EHR.Disease.OnRecovery(player, diseaseId)
             EHR.Concussion.ClearHeadPain(player)
         end
     elseif diseaseId == "insomnia" then
-        local modData = player and player:getModData() or nil
+        local modData = player and EHR.Perf.modData(player) or nil
         if modData then modData.EHR_Insomnia = nil end
         if EHR.Insomnia and EHR.Insomnia.ClearAfterCure then
             EHR.Insomnia.ClearAfterCure(player)
@@ -1719,7 +1721,7 @@ local function EHR_DiseaseMoveBodyTemperatureToward(player, target, step)
             local gameTime = getGameTime and getGameTime() or nil
             tempData.diseaseTargetTempUntil = gameTime and (gameTime:getWorldAgeHours() + 1.0) or nil
             local stats = nil
-            pcall(function() stats = player:getStats() end)
+            pcall(function() stats = EHR.Perf.stats(player) end)
             if stats and CharacterStat and CharacterStat.TEMPERATURE then
                 pcall(function()
                     stats:set(CharacterStat.TEMPERATURE, tempData.bodyTemp)
@@ -1730,7 +1732,7 @@ local function EHR_DiseaseMoveBodyTemperatureToward(player, target, step)
     end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if stats and CharacterStat and CharacterStat.TEMPERATURE then
         pcall(function()
             local current = stats:get(CharacterStat.TEMPERATURE) or target
@@ -2039,7 +2041,7 @@ local function EHR_DiseaseKillPlayer(player, cause)
     end)
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if bodyDamage then
         pcall(function() bodyDamage:setOverallBodyHealth(0) end)
     end
@@ -2049,7 +2051,7 @@ local function EHR_DiseaseApplyBodyHealthDamage_hmInner(player, amount, cause)
     if not player or not amount or amount <= 0 then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return nil end
 
     local okHealth, currentHealth = pcall(function()
@@ -2119,7 +2121,7 @@ local function EHR_DiseaseClampBodyHealth_hmInner(player, maxHealth)
     if not player or not maxHealth then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return nil end
 
     local okHealth, currentHealth = pcall(function()
@@ -2168,7 +2170,7 @@ local function EHR_DiseaseGetBodyHealth(player)
     if not player then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return nil end
 
     local okHealth, currentHealth = pcall(function()
@@ -2185,7 +2187,7 @@ end
 local function EHR_DiseaseGetActiveCurativeTreatment(player, diseaseId)
     if not player or not diseaseId then return nil end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local medTracking = modData and modData.EHR_Medication
     local treatments = medTracking and medTracking.activeTreatments
     local treatment = treatments and treatments[diseaseId]
@@ -2223,7 +2225,7 @@ local function EHR_DiseaseGetActiveSymptomMultiplier(player, diseaseId, disease)
         disease.symptomSeverity = 1.0
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local medTracking = modData and modData.EHR_Medication
     local activeDoses = medTracking and medTracking.activeDoses
     if activeDoses and EHR.Medication and EHR.Medication.TierEffectiveness then
@@ -2265,7 +2267,7 @@ local function EHR_DiseaseGetActiveSymptomReduction(player, diseaseId, reduction
 
     local gameTime = getGameTime and getGameTime() or nil
     local currentHour = gameTime and gameTime:getWorldAgeHours() or 0
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local medTracking = modData and modData.EHR_Medication
     local activeDoses = medTracking and medTracking.activeDoses
     if not activeDoses then return 0 end
@@ -2313,7 +2315,7 @@ end
 function EHR.Disease.HasActiveTetanusLockjaw(player)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local diseaseData = modData and modData.EHR_Disease
     local tetanus = diseaseData and diseaseData.active and diseaseData.active.tetanus
     if not tetanus then return false end
@@ -2354,7 +2356,7 @@ end
 function EHR.Disease.WarnTetanusEatingBlocked(player)
     if not player or not player.Say then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local gameTime = getGameTime and getGameTime() or nil
     local currentHour = gameTime and gameTime:getWorldAgeHours() or 0
     local nextWarn = modData and tonumber(modData.EHR_TetanusEatWarnAfter) or nil
@@ -2459,7 +2461,7 @@ local function EHR_DiseaseApplyTargetedMuscleStrain(player, targetStiffness, ste
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return end
 
     targetStiffness = math.min(100, math.max(0, targetStiffness))
@@ -2535,7 +2537,7 @@ local function EHR_DiseaseReduceTargetedMuscleStrainToward(player, targetStiffne
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return end
 
     targetStiffness = math.min(100, math.max(0, targetStiffness))
@@ -2577,7 +2579,7 @@ local function EHR_DiseaseReduceTargetedPainToward(player, targetPain, step, inc
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return end
 
     targetPain = math.min(100, math.max(0, targetPain))
@@ -2609,7 +2611,7 @@ local function EHR_DiseaseMoveTargetedPainToward(player, targetPain, raiseStep, 
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return end
 
     targetPain = math.min(100, math.max(0, targetPain))
@@ -2646,7 +2648,7 @@ local function EHR_DiseaseApplyMuscleStrain(player, targetStiffness, step)
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return end
 
     targetStiffness = math.min(100, math.max(0, targetStiffness))
@@ -2723,7 +2725,7 @@ local function EHR_DiseaseReduceMuscleStrainToward(player, targetStiffness, step
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return end
 
     targetStiffness = math.min(100, math.max(0, targetStiffness))
@@ -3103,9 +3105,9 @@ end
 
 function EHR.Disease.ApplyEffects(player, diseaseId, disease, def)
     -- HARMONIE 1.0.5: symptom-cooldown mirror owner (any caller)
-    local okName, uname = pcall(function() return player:getUsername() end)
+    local okName, uname = pcall(function() return EHR.Perf.username(player) end)
     EHR.Disease._symptomOwner = okName and uname and (tostring(uname) .. "|" .. tostring(diseaseId)) or nil
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     local severity = disease.severity or (def and def.baseSeverity) or 0.5
@@ -3955,7 +3957,7 @@ function EHR.Disease.ApplyEffects(player, diseaseId, disease, def)
         healthDamage = healthDamage * math.max(0.65, symptomMult)
 
         disease.concussionSicknessTarget = math.max(0, math.min((EHR.Disease.VANILLA_SICKNESS_CAP or 65) / 100, sicknessTarget))
-        disease.concussionSicknessTargetUntil = (getGameTime and getGameTime():getWorldAgeHours() or 0) + 0.10
+        disease.concussionSicknessTargetUntil = (getGameTime and EHR.Perf.worldHours() or 0) + 0.10
 
         EHR_DiseaseMovePainToward(stats, generalPainTarget, 0.0026 * severity, 0.010 + (0.030 * painRelief))
         EHR_DiseaseMoveTargetedPainToward(player, headPainTarget, 1.2 * severity, 1.6 + (painRelief * 5.0), EHR_DiseaseIsHeadPart)
@@ -4065,7 +4067,7 @@ function EHR.Disease.CheckDialogue(player, data)
                     local dialogueAllowed = true
                     if def.dialogueCooldownHours and (def.dialogueCooldownHours or 0) > 0 then
                         local lastDialogueHour = tonumber(disease.lastRandomDialogueHour) or -999999
-                        local currentHour = getGameTime():getWorldAgeHours()
+                        local currentHour = EHR.Perf.worldHours()
                         dialogueAllowed = (currentHour - lastDialogueHour) >= def.dialogueCooldownHours
                     end
 
@@ -4073,7 +4075,7 @@ function EHR.Disease.CheckDialogue(player, data)
                         local line = stageDialogue[ZombRand(#stageDialogue) + 1]
                         EHR.Dialogue.SayStageChange(player, line)  -- Use stage change since it's symptom dialogue
                         if def.dialogueCooldownHours and (def.dialogueCooldownHours or 0) > 0 then
-                            disease.lastRandomDialogueHour = getGameTime():getWorldAgeHours()
+                            disease.lastRandomDialogueHour = EHR.Perf.worldHours()
                         end
                         return  -- Only one line per check
                     end
@@ -4275,7 +4277,7 @@ function EHR.Disease.GetAccumulatedFoodRisk(player, addedRisk, riskReason, disea
 
     diseaseId = diseaseId or "food_poisoning"
     local cfg = EHR.Disease.FoodRiskAccumulation or {}
-    local now = getGameTime():getWorldAgeHours()
+    local now = EHR.Perf.worldHours()
     if history then
         history.foodRiskAccumulatedByDisease = history.foodRiskAccumulatedByDisease or {}
         history.foodRiskLastTimeByDisease = history.foodRiskLastTimeByDisease or {}
@@ -4351,7 +4353,7 @@ function EHR.Disease.GetPendingFoodRiskSickness(player)
     end
 
     local cfg = EHR.Disease.FoodRiskAccumulation or {}
-    local now = getGameTime():getWorldAgeHours()
+    local now = EHR.Perf.worldHours()
     local diseaseId = (memory and memory.lastDiseaseId)
         or (history and history.lastFoodRiskDiseaseId)
         or "food_poisoning"
@@ -4415,7 +4417,7 @@ function EHR.Disease.ApplyVanillaPoisonDisease(player, itemName, poisonPower, to
     local data = EHR.Disease.GetDiseaseData(player)
     if not data or not data.active then return end
 
-    local now = getGameTime():getWorldAgeHours()
+    local now = EHR.Perf.worldHours()
     local severity = EHR.Disease.GetPoisonSeverity(poisonPower, toxinType)
     local active = data.active["toxin_poisoning"]
     if not active then
@@ -4460,10 +4462,10 @@ function EHR.Disease.ClearVanillaPoison(player)
     local data = EHR.Disease.GetDiseaseData(player)
     if data and data.history then
         data.history.vanillaPoison = nil
-        data.history.suppressExternalFoodSicknessUntil = getGameTime():getWorldAgeHours() + 24
+        data.history.suppressExternalFoodSicknessUntil = EHR.Perf.worldHours() + 24
     end
 
-    local stats = player and player:getStats() or nil
+    local stats = player and EHR.Perf.stats(player) or nil
     if stats and CharacterStat and CharacterStat.POISON then
         pcall(function() stats:set(CharacterStat.POISON, 0) end)
     end
@@ -4482,7 +4484,7 @@ function EHR.Disease.ShouldSuppressExternalFoodSickness(player)
     local suppressUntil = tonumber(history.suppressExternalFoodSicknessUntil)
     if not suppressUntil then return false end
 
-    local now = getGameTime():getWorldAgeHours()
+    local now = EHR.Perf.worldHours()
     if now > suppressUntil then
         history.suppressExternalFoodSicknessUntil = nil
         return false
@@ -4491,7 +4493,7 @@ function EHR.Disease.ShouldSuppressExternalFoodSickness(player)
     local active = data and data.active or {}
     if active["corpse_sickness"] then return false end
 
-    local modData = player and player:getModData() or nil
+    local modData = player and EHR.Perf.modData(player) or nil
     local corpseData = modData and modData.EHR_CorpseSickness
     if corpseData and (corpseData.currentExposure or 0) > 0.01 then return false end
 
@@ -4503,7 +4505,7 @@ function EHR.Disease.MarkVanillaPoisonFood(player, itemName, poisonPower, poison
     local history = data and data.history
     if not history then return end
 
-    local now = getGameTime():getWorldAgeHours()
+    local now = EHR.Perf.worldHours()
     history.suppressExternalFoodSicknessUntil = nil
     history.vanillaPoison = {
         source = itemName or "unknown",
@@ -4530,7 +4532,7 @@ function EHR.Disease.ShouldPreserveVanillaPoison(player, currentPoison)
     local poisonData = history and history.vanillaPoison
     if not poisonData then return false end
 
-    local now = getGameTime():getWorldAgeHours()
+    local now = EHR.Perf.worldHours()
     local poisonLevel = currentPoison or 0
 
     if EHR_DiseaseGetActiveCurativeTreatment(player, "toxin_poisoning") then
@@ -5305,7 +5307,7 @@ end
 ]]--
 function EHR.Disease.GetDiseaseData(player)
     if not player then return nil end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_Disease then return nil end
     return modData.EHR_Disease
 end
@@ -5344,7 +5346,7 @@ function EHR.Disease.Cure(player, diseaseId)
         end
 
         if diseaseId == "tetanus" then
-            local modData = player and player:getModData() or nil
+            local modData = player and EHR.Perf.modData(player) or nil
             if modData then modData.EHR_TetanusEatWarnAfter = nil end
         end
 
@@ -5369,7 +5371,7 @@ function EHR.Disease.Cure(player, diseaseId)
         end
 
         if diseaseId == "insomnia" then
-            local modData = player and player:getModData() or nil
+            local modData = player and EHR.Perf.modData(player) or nil
             if modData then modData.EHR_Insomnia = nil end
             if EHR.Insomnia and EHR.Insomnia.ClearAfterCure then
                 EHR.Insomnia.ClearAfterCure(player)
@@ -5510,7 +5512,7 @@ function EHR.Disease.CureAll(player)
     end
 
     if curedTetanus then
-        local modData = player and player:getModData() or nil
+        local modData = player and EHR.Perf.modData(player) or nil
         if modData then modData.EHR_TetanusEatWarnAfter = nil end
     end
 
@@ -5569,7 +5571,7 @@ function EHR.Disease.SetStage(player, diseaseId, stage)
 
     if data.active[diseaseId] then
         local disease = data.active[diseaseId]
-        local currentHour = getGameTime() and getGameTime():getWorldAgeHours() or 0
+        local currentHour = getGameTime() and EHR.Perf.worldHours() or 0
         local def = EHR.Disease.Diseases and EHR.Disease.Diseases[diseaseId] or nil
         local maxStage = tonumber(def and def.stageCount) or tonumber(disease.stageCount) or 4
         stage = math.max(1, math.min(maxStage, tonumber(stage) or 1))
@@ -5817,7 +5819,7 @@ local function EHR_DiseaseGetSystemicSicknessTarget(player, ignoreDiseaseId)
     if not data or not data.active then return 0 end
 
     local target = 0
-    local currentHour = getGameTime and getGameTime():getWorldAgeHours() or 0
+    local currentHour = getGameTime and EHR.Perf.worldHours() or 0
 
     local ahtr = data.active.ahtr
     if ahtr and ignoreDiseaseId ~= "ahtr" then
@@ -5968,11 +5970,11 @@ function EHR.Disease.ResetFoodSicknessAfterCure(player, curedDiseaseId)
     local data = EHR.Disease.GetDiseaseData(player)
     if data and data.history then
         EHR.Disease.ClearFoodRiskHistory(data.history)
-        data.history.lastFoodCuredTime = getGameTime():getWorldAgeHours()
+        data.history.lastFoodCuredTime = EHR.Perf.worldHours()
     end
     EHR.Disease.ClearFoodRiskMemory(player, curedDiseaseId)
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat then return end
 
     local active = data and data.active or {}
@@ -5981,7 +5983,7 @@ function EHR.Disease.ResetFoodSicknessAfterCure(player, curedDiseaseId)
     local targetB42 = EHR.Disease.GetTargetVanillaSickness(player, curedDiseaseId) / 100
 
     if EHR.CorpseSickness and EHR.CorpseSickness.GetVanillaSicknessTarget then
-        local modData = player:getModData()
+        local modData = EHR.Perf.modData(player)
         local corpseData = modData and modData.EHR_CorpseSickness
         local exposure = corpseData and (corpseData.currentExposure or 0) or 0
         if exposure > 0 then
@@ -6016,8 +6018,8 @@ function EHR.Disease.ResetFoodSicknessAfterCure(player, curedDiseaseId)
         end
     end
 
-    local playerID = player:getUsername() or "default"
-    cachedSicknessTargets[playerID] = { target = targetB42, lastSetTime = getGameTime():getWorldAgeHours() }
+    local playerID = EHR.Perf.username(player) or "default"
+    cachedSicknessTargets[playerID] = { target = targetB42, lastSetTime = EHR.Perf.worldHours() }
 
     if EHR and EHR.SafeTransmitModData then
         EHR.SafeTransmitModData(player)
@@ -6033,14 +6035,14 @@ end
     - Cap vanilla to prevent lethal health drain
 ]]--
 function EHR.Disease.SyncVanillaFoodSickness(player)
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then
         EHR.Log("SyncVanilla: No bodyDamage!")
         return
     end
 
     -- B42 uses CharacterStat.FOOD_SICKNESS through Stats API
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then
         EHR.Log("SyncVanilla: No stats object!")
         return
@@ -6108,10 +6110,10 @@ function EHR.Disease.SyncVanillaFoodSickness(player)
 
     local corpseSicknessSignal = false
     if EHR.CorpseSickness then
-        local modData = player:getModData()
+        local modData = EHR.Perf.modData(player)
         local corpseData = modData and modData.EHR_CorpseSickness
         if corpseData then
-            local currentHour = getGameTime():getWorldAgeHours()
+            local currentHour = EHR.Perf.worldHours()
             corpseSicknessSignal = (corpseData.currentExposure or 0) > 0
                     or (corpseData.vanillaCorpseExposure or 0) > 0
                     or (corpseData.suppressFoodSicknessUntil or 0) > currentHour
@@ -6130,7 +6132,7 @@ function EHR.Disease.SyncVanillaFoodSickness(player)
         if activeCorpseIllness and activeCorpseDisease and CharacterStat.SICKNESS then
             local symptomTarget = activeCorpseDisease.corpseSicknessSymptomTarget
             local symptomTargetUntil = activeCorpseDisease.corpseSicknessSymptomTargetUntil
-            local currentHour = getGameTime():getWorldAgeHours()
+            local currentHour = EHR.Perf.worldHours()
             if symptomTarget and symptomTargetUntil and symptomTargetUntil > currentHour then
                 local maxAllowed = symptomTarget + 0.015
                 EHR_DiseaseClampSicknessStat(stats, maxAllowed)
@@ -6151,8 +6153,8 @@ function EHR.Disease.SyncVanillaFoodSickness(player)
                 pcall(function() stats:set(CharacterStat.POISON, 0) end)
             end
 
-            local playerID = player:getUsername() or "default"
-            cachedSicknessTargets[playerID] = {target = 0, lastSetTime = getGameTime():getWorldAgeHours()}
+            local playerID = EHR.Perf.username(player) or "default"
+            cachedSicknessTargets[playerID] = {target = 0, lastSetTime = EHR.Perf.worldHours()}
 
             if EHR.DEBUG then
                 EHR.Log(string.format("SyncVanilla: Cleared post-cure FOOD_SICKNESS residue %.3f", currentVanilla))
@@ -6216,9 +6218,9 @@ function EHR.Disease.SyncVanillaFoodSickness(player)
     local preserveVanillaPoison = EHR.Disease.ShouldPreserveVanillaPoison(player, currentPoison)
 
     -- Hysteresis: Only change target if it's significantly different from cached
-    local playerID = player:getUsername() or "default"
+    local playerID = EHR.Perf.username(player) or "default"
     local cached = cachedSicknessTargets[playerID]
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     if cached then
         local targetDiff = math.abs(cached.target - targetB42)
@@ -6314,10 +6316,10 @@ end
 
 local function processPlayerTick(player)
     if not player then return end
-    if not player:isAlive() then return end
+    if not EHR.Perf.alive(player) then return end
 
     -- Get player mod data
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
 
     local state = getTickState(player)
@@ -6418,7 +6420,7 @@ function EHR.Disease.OnTick()
 
     for _, player in ipairs(players) do
         -- HARMONIE 1.0.5: whose symptom cooldowns are being checked (mirror)
-        local okName, uname = pcall(function() return player:getUsername() end)
+        local okName, uname = pcall(function() return EHR.Perf.username(player) end)
         EHR.Disease._symptomOwner = okName and uname and tostring(uname) or nil
         processPlayerTick(player)
     end

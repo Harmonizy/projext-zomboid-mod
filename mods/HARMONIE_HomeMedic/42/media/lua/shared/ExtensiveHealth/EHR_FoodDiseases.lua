@@ -82,7 +82,7 @@ EHR.Food.HandData = EHR.Food.HandData or {}
 function EHR.Food.InitializePlayer(player)
     if not player then return end
 
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
 
     if EHR.Food.HandData[playerID] then
         return
@@ -103,7 +103,7 @@ end
 ]]--
 function EHR.Food.GetHandData(player)
     if not player then return nil end
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
     return EHR.Food.HandData[playerID]
 end
 
@@ -145,7 +145,7 @@ function EHR.Food.WashHands(player, method)
     handData.bloodLevel = math.max(0, handData.bloodLevel - reduction)
     handData.dirtLevel = math.max(0, handData.dirtLevel - reduction)
     handData.rawMeatLevel = math.max(0, handData.rawMeatLevel - reduction)
-    handData.lastWashTime = getGameTime():getWorldAgeHours()
+    handData.lastWashTime = EHR.Perf.worldHours()
 
     EHR.Log(string.format("Hands washed (%s): effectiveness=%.0f%%", method, effectiveness * 100))
 
@@ -486,12 +486,12 @@ local tickStateByPlayer = {}
 local function getPlayerId(player)
     if not player then return nil end
     local onlineId = nil
-    pcall(function() onlineId = player:getOnlineID() end)
+    onlineId = EHR.Perf.onlineId(player)
     if onlineId and onlineId >= 0 then
         return tostring(onlineId)
     end
     local username = nil
-    pcall(function() username = player:getUsername() end)
+    pcall(function() username = EHR.Perf.username(player) end)
     if username and username ~= "" then
         return username
     end
@@ -499,6 +499,8 @@ local function getPlayerId(player)
     pcall(function() num = player:getPlayerNum() end)
     return tostring(num or "0")
 end
+-- HARMONIE (server load): the same player's id is asked many times a tick
+getPlayerId = EHR.Perf.perTick(getPlayerId)
 
 local function getTickState(player)
     local id = getPlayerId(player) or "0"
@@ -580,10 +582,10 @@ function EHR.Food.ScanTetanusWounds(player)
     if playerAlreadyHasTetanus(player) then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
 
     modData.EHR_TetanusGlassWounds = modData.EHR_TetanusGlassWounds or {}
@@ -639,7 +641,7 @@ end
 
 local function processPlayerTick(player)
     if not player then return end
-    if not player:isAlive() then return end
+    if not EHR.Perf.alive(player) then return end
 
     -- Initialize if needed
     EHR.Food.InitializePlayer(player)

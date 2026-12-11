@@ -93,7 +93,7 @@ end
 local function isAlivePlayer(player)
     if not player then return false end
     if not player.isAlive then return true end
-    local ok, alive = pcall(function() return player:isAlive() end)
+    local ok, alive = pcall(function() return EHR.Perf.alive(player) end)
     return not ok or alive == true
 end
 
@@ -193,7 +193,7 @@ function Offline.ShiftPlayerState(player, gapHours)
     if not player or not player.getModData then return 0 end
     local gap = tonumber(gapHours) or 0
     if gap <= Offline.MIN_GAP_HOURS then return 0 end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if type(modData) ~= "table" then return 0 end
     return applyShiftPlan(buildShiftPlan(modData), gap)
 end
@@ -213,7 +213,7 @@ function Offline.HandlePlayerConnected(player, currentHour)
         return false, 0, "already_online"
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if type(modData) ~= "table" then return false, 0, "no_mod_data" end
     local marker = modData[Offline.MARKER_KEY]
     local savedHour = type(marker) == "table" and tonumber(marker.version) == Offline.VERSION
@@ -270,7 +270,7 @@ function Offline.TouchPlayer(player, currentHour)
     if not player or not player.getModData then return false end
     local now = tonumber(currentHour) or worldHour()
     if now == nil then return false end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if type(modData) ~= "table" then return false end
     local marker = modData[Offline.MARKER_KEY]
     if type(marker) ~= "table" or tonumber(marker.version) ~= Offline.VERSION then
@@ -295,7 +295,7 @@ end
 function Offline.OnPlayerDeath(player)
     if not player or not player.getModData then return end
     onlineSessions[player] = nil
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if type(modData) == "table" then modData[Offline.MARKER_KEY] = nil end
 end
 

@@ -220,7 +220,7 @@ local function EHR_EnvironmentalPlayerName(player)
     local name = "unknown"
     pcall(function()
         if player and player.getUsername then
-            name = tostring(player:getUsername() or name)
+            name = tostring(EHR.Perf.username(player) or name)
         elseif player and player.getPlayerNum then
             name = "Player" .. tostring(player:getPlayerNum())
         end
@@ -270,7 +270,7 @@ function EHR.Environmental.GetPlayerKey(player)
 
     local onlineId = nil
     if player.getOnlineID then
-        pcall(function() onlineId = player:getOnlineID() end)
+        onlineId = EHR.Perf.onlineId(player)
     end
     if onlineId and onlineId >= 0 then
         return tostring(onlineId)
@@ -278,7 +278,7 @@ function EHR.Environmental.GetPlayerKey(player)
 
     local username = nil
     if player.getUsername then
-        pcall(function() username = player:getUsername() end)
+        pcall(function() username = EHR.Perf.username(player) end)
     end
     if username and username ~= "" then
         return tostring(username)
@@ -290,6 +290,8 @@ function EHR.Environmental.GetPlayerKey(player)
     end
     return tostring(playerNum or "0")
 end
+-- HARMONIE (server load): the same player's id is asked many times a tick
+EHR.Environmental.GetPlayerKey = EHR.Perf.perTick(EHR.Environmental.GetPlayerKey)
 
 --[[
     Initialize exposure tracking for a player
@@ -457,7 +459,7 @@ end
     B42: CharacterStat.TEMPERATURE through stats:get()
 ]]--
 function EHR.Environmental.GetBodyTemperature(player)
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return 0.5 end
 
     if CharacterStat and CharacterStat.TEMPERATURE then
@@ -497,7 +499,7 @@ end
 ]]--
 function EHR.Environmental.GetWetness(player)
     if not player then return 0 end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return 0 end
 
     if CharacterStat and CharacterStat.WETNESS then
@@ -536,7 +538,7 @@ function EHR.Environmental.SuppressVanillaTemperature(player)
         return
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_Disease then return end
 
     -- Check if mod is managing a temperature-related or respiratory disease
@@ -562,7 +564,7 @@ function EHR.Environmental.SuppressVanillaTemperature(player)
     local safeMid = 0.50
 
     if currentTemp < safeMin or currentTemp > safeMax then
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats and CharacterStat and CharacterStat.TEMPERATURE then
             pcall(function() stats:set(CharacterStat.TEMPERATURE, safeMid) end)
             if EHR.DEBUG then
@@ -590,10 +592,10 @@ EHR.Environmental.RespiratoryDiseaseIds = EHR.Environmental.RespiratoryDiseaseId
 function EHR.Environmental.SuppressVanillaCold(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_Disease then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     -- Check if mod is managing any respiratory disease
@@ -873,7 +875,7 @@ function EHR.Environmental.IsExerting(player)
     end
 
     -- Check endurance (low endurance = was exerting)
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.ENDURANCE then
         local success, endurance = pcall(function() return stats:get(CharacterStat.ENDURANCE) end)
         if success and endurance and endurance < 0.5 then
@@ -990,11 +992,11 @@ end
 local function EHR_EnvironmentalIsControlledBathing(player)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         if modData.EHR_HeatStrokeColdBathActive == true then
             local untilHour = tonumber(modData.EHR_HeatStrokeColdBathUntil) or 0
-            local worldHour = getGameTime() and getGameTime():getWorldAgeHours() or 0
+            local worldHour = getGameTime() and EHR.Perf.worldHours() or 0
             if untilHour <= 0 or worldHour <= untilHour then
                 return true
             end
@@ -1024,7 +1026,7 @@ end
 
 local function EHR_EnvironmentalReadThirst(player)
     if not player then return 0 end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.THIRST then
         local success, thirst = pcall(function() return stats:get(CharacterStat.THIRST) end)
         if success and thirst then return tonumber(thirst) or 0 end
@@ -1074,7 +1076,7 @@ function EHR.Environmental.BuildClientSnapshot(player)
     end
 
     return {
-        hour = getGameTime() and getGameTime():getWorldAgeHours() or 0,
+        hour = getGameTime() and EHR.Perf.worldHours() or 0,
         airTemp = airTemp,
         heatAirTemp = heatAirTemp,
         isInVehicle = isInVehicle == true,
@@ -1103,7 +1105,7 @@ function EHR.Environmental.StoreClientSnapshot(player, args)
     if not player or type(args) ~= "table" then return end
 
     local playerID = EHR.Environmental.GetPlayerKey(player)
-    local currentHour = getGameTime() and getGameTime():getWorldAgeHours() or 0
+    local currentHour = getGameTime() and EHR.Perf.worldHours() or 0
     local usesIndoorClimateLite = args.temperatureSource == "IndoorClimateLite"
         and args.iclActive == true
     local iclVersion = usesIndoorClimateLite and tostring(args.iclVersion or "") or nil
@@ -1171,7 +1173,7 @@ function EHR.Environmental.GetClientSnapshot(player)
             return nil
         end
     else
-        local currentHour = getGameTime() and getGameTime():getWorldAgeHours() or 0
+        local currentHour = getGameTime() and EHR.Perf.worldHours() or 0
         if (currentHour - (snapshot.receivedHour or 0)) > 0.5 then
             return nil
         end
@@ -1499,7 +1501,7 @@ function EHR.Environmental.CheckHeatDiseases(player, exposure)
     local highRatio = tonumber(config.heatExposureHighRatio) or 0.85
     if ratio < highRatio then return end
 
-    local currentHour = getGameTime and getGameTime():getWorldAgeHours() or 0
+    local currentHour = getGameTime and EHR.Perf.worldHours() or 0
     local interval = config.heatStrokeRiskCheckInterval or (5 / 60)
     local elapsedSinceRiskCheck = currentHour - (exposure.lastHeatStrokeRiskCheck or 0)
     local guaranteed = ratio >= 1.0
@@ -1513,7 +1515,7 @@ function EHR.Environmental.CheckHeatDiseases(player, exposure)
             (ratio - highRatio) / math.max(0.01, 1.0 - highRatio)))
         chance = highChance + (t * (1.0 - highChance))
 
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats and CharacterStat and CharacterStat.THIRST then
             local ok, thirst = pcall(function() return stats:get(CharacterStat.THIRST) end)
             if ok and thirst then
@@ -1613,7 +1615,7 @@ function EHR.Environmental.CheckHeatCooling(player, deltaHours, runtimeEnvironme
                 -- If in recovery (stage 4) but not cool, regress
                 if disease.stage == 4 and not isCool then
                     disease.stage = 3
-                    disease.stageStartTime = getGameTime():getWorldAgeHours()
+                    disease.stageStartTime = EHR.Perf.worldHours()
 
                     EHR.Log(diseaseId .. ": Regressed from recovery to peak (not cool enough)")
 
@@ -1721,7 +1723,7 @@ function EHR.Environmental.CheckColdDiseases(player, exposure)
 
         if contracted then
             -- Record when cold was contracted for pneumonia progression
-            exposure.coldContractedHour = getGameTime():getWorldAgeHours()
+            exposure.coldContractedHour = EHR.Perf.worldHours()
             -- Reset exposure after contracting
             exposure.coldExposure = 0
             exposure.soakedColdExposure = 0
@@ -1741,7 +1743,7 @@ end
 local function EHR_EnvironmentalHasActiveDiseaseTreatment(player, diseaseId)
     if not player or not diseaseId then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local medTracking = modData and modData.EHR_Medication
     if not medTracking then return false end
 
@@ -1789,7 +1791,7 @@ end
 local function EHR_EnvironmentalHasActiveDiseaseCureTreatment(player, diseaseId)
     if not player or not diseaseId then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local medTracking = modData and modData.EHR_Medication
     if not medTracking then return false end
 
@@ -1838,7 +1840,7 @@ local function EHR_EnvironmentalSetVanillaCold(player, strength)
     if not player or not player.getBodyDamage then return end
 
     local okBody, bodyDamage = pcall(function()
-        return player:getBodyDamage()
+        return EHR.Perf.bodyDamage(player)
     end)
     if not okBody or not bodyDamage then return end
 
@@ -2061,7 +2063,7 @@ function EHR.Environmental.OnDrinkWater(player, waterItem, sourceType)
         -- Record for tracking
         local exposure = EHR.Environmental.GetExposureData(player)
         if exposure then
-            exposure.lastUntreatedWater = getGameTime():getWorldAgeHours()
+            exposure.lastUntreatedWater = EHR.Perf.worldHours()
         end
     end
 end
@@ -2129,7 +2131,7 @@ local function EHR_EnvironmentalGetCurrentHour()
 end
 
 function EHR.Environmental.IsHeatStrokeColdBathActive(player)
-    local modData = player and player:getModData() or nil
+    local modData = player and EHR.Perf.modData(player) or nil
     if not modData or modData.EHR_HeatStrokeColdBathActive ~= true then return false end
 
     local untilHour = tonumber(modData.EHR_HeatStrokeColdBathUntil) or 0
@@ -2254,7 +2256,7 @@ local function EHR_EnvironmentalGetActiveSymptomReduction(player, diseaseId, red
 end
 
 local function EHR_EnvironmentalHasOtherSprintBlock(player, ignoredDiseaseId)
-    local modData = player and player:getModData() or nil
+    local modData = player and EHR.Perf.modData(player) or nil
     local active = modData and modData.EHR_Disease and modData.EHR_Disease.active or nil
     if not active or not EHR.Disease or not EHR.Disease.Diseases then return false end
 
@@ -2272,7 +2274,7 @@ local function EHR_EnvironmentalHasOtherSprintBlock(player, ignoredDiseaseId)
 end
 
 local function EHR_EnvironmentalHasOtherSpeedPenalty(player, ignoredDiseaseId)
-    local modData = player and player:getModData() or nil
+    local modData = player and EHR.Perf.modData(player) or nil
     local active = modData and modData.EHR_Disease and modData.EHR_Disease.active or nil
     if not active or not EHR.Disease or not EHR.Disease.Diseases then return false end
 
@@ -2292,7 +2294,7 @@ end
 function EHR.Environmental.ClearHypothermiaMovementPenalty(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_HypothermiaSpeedActive then return end
 
     if player.setSpeedMod and not EHR_EnvironmentalHasOtherSpeedPenalty(player, "hypothermia") then
@@ -2308,7 +2310,7 @@ end
 function EHR.Environmental.ClearHeatMovementPenalty(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_HeatSpeedActive then return end
 
     if player.setSpeedMod and not EHR_EnvironmentalHasOtherSpeedPenalty(player, nil) then
@@ -2335,7 +2337,7 @@ local function EHR_EnvironmentalKillPlayer(player, cause)
     end)
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if bodyDamage and bodyDamage.setOverallBodyHealth then
         pcall(function() bodyDamage:setOverallBodyHealth(0) end)
     end
@@ -2345,7 +2347,7 @@ local function EHR_EnvironmentalApplyBodyHealthDamage_hmInner(player, amount, ca
     if not player or not amount or amount <= 0 then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return nil end
 
     local okHealth, currentHealth = pcall(function()
@@ -2413,7 +2415,7 @@ local function EHR_EnvironmentalClampBodyHealth_hmInner(player, maxHealth)
     if not player or maxHealth == nil then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage or not bodyDamage.getOverallBodyHealth then return nil end
 
     local okHealth, currentHealth = pcall(function()
@@ -2492,7 +2494,7 @@ local function EHR_EnvironmentalGetBodyHealth(player)
     if not player or not player.getBodyDamage then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage or not bodyDamage.getOverallBodyHealth then return nil end
 
     local ok, health = pcall(function()
@@ -2538,7 +2540,7 @@ local EHR_EnvironmentalHeatStrokeRegenFields = {
 function EHR.Environmental.SetHeatStrokeSleepRegenSuppressed(player, suppressed)
     if not player or not player.getBodyDamage or not player.getModData then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return false end
     local state = modData.EHR_HeatStrokeRegenState
     -- The healthy-player path calls this periodically. Avoid touching
@@ -2546,7 +2548,7 @@ function EHR.Environmental.SetHeatStrokeSleepRegenSuppressed(player, suppressed)
     if not suppressed and type(state) ~= "table" then return false end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return false end
 
     if suppressed then
@@ -2583,7 +2585,7 @@ local function EHR_EnvironmentalApplyEnduranceCap(player, cap, diseaseId, reduct
     cap = tonumber(cap)
     if not player or not cap or cap <= 0 or not CharacterStat or not CharacterStat.ENDURANCE then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     local relief = EHR_EnvironmentalGetActiveSymptomReduction(player, diseaseId, reductionKey or "breathingDifficulty")
@@ -2628,7 +2630,7 @@ end
 local function EHR_EnvironmentalApplyHypothermiaEffects(player, disease, effects)
     if not player or not disease or not effects then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         modData.EHR_HypothermiaSpeedActive = true
     end
@@ -2710,7 +2712,7 @@ end
 local function EHR_EnvironmentalHasHydrationSupport(player)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local medTracking = modData and modData.EHR_Medication
     local generalEffects = medTracking and medTracking.activeGeneralEffects
     local hydration = generalEffects and generalEffects.electrolytes
@@ -2858,14 +2860,14 @@ local function EHR_EnvironmentalApplyTrackedAbdominalPain(player, targetPain)
 
     local bodyDamage = nil
     pcall(function()
-        bodyDamage = player:getBodyDamage()
+        bodyDamage = EHR.Perf.bodyDamage(player)
     end)
     if not bodyDamage then return end
 
     local bodyPart, partName = EHR_EnvironmentalFindAbdomenPart(bodyDamage)
     if not bodyPart or not bodyPart.getAdditionalPain or not bodyPart.setAdditionalPain then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     modData.EHR_DysenteryPain = modData.EHR_DysenteryPain or {}
     local painData = modData.EHR_DysenteryPain
     local painKey = tostring(partName or "abdomen")
@@ -2926,13 +2928,13 @@ end
 function EHR.Environmental.ClearDysenteryPain(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local painData = modData and modData.EHR_DysenteryPain
     if type(painData) ~= "table" then return end
 
     local bodyDamage = nil
     pcall(function()
-        bodyDamage = player:getBodyDamage()
+        bodyDamage = EHR.Perf.bodyDamage(player)
     end)
     if not bodyDamage then
         modData.EHR_DysenteryPain = nil
@@ -3020,14 +3022,14 @@ local function EHR_EnvironmentalApplyTrackedChestPain(player, targetPain)
 
     local bodyDamage = nil
     pcall(function()
-        bodyDamage = player:getBodyDamage()
+        bodyDamage = EHR.Perf.bodyDamage(player)
     end)
     if not bodyDamage then return end
 
     local bodyPart, partName = EHR_EnvironmentalFindChestPart(bodyDamage)
     if not bodyPart or not bodyPart.getAdditionalPain or not bodyPart.setAdditionalPain then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     modData.EHR_PneumoniaPain = modData.EHR_PneumoniaPain or {}
     local painData = modData.EHR_PneumoniaPain
     local painKey = tostring(partName or "chest")
@@ -3077,13 +3079,13 @@ end
 function EHR.Environmental.ClearPneumoniaPain(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local painData = modData and modData.EHR_PneumoniaPain
     if type(painData) ~= "table" then return end
 
     local bodyDamage = nil
     pcall(function()
-        bodyDamage = player:getBodyDamage()
+        bodyDamage = EHR.Perf.bodyDamage(player)
     end)
     if not bodyDamage then
         modData.EHR_PneumoniaPain = nil
@@ -3166,7 +3168,7 @@ end
 local function EHR_EnvironmentalApplyDysenteryEffects(player, disease, effects)
     if not player or not disease or not effects then return false end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return false end
 
     local diarrheaMultiplier = EHR_EnvironmentalGetSymptomMultiplier(player, "dysentery", disease, "diarrhea")
@@ -3243,7 +3245,7 @@ function EHR.Environmental.ApplyDiseaseEffects(player, diseaseId, disease, def)
     local effects = def.effects and def.effects[stage]
     if not effects then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     if diseaseId == "heat_stroke" and (
@@ -3333,7 +3335,7 @@ function EHR.Environmental.ApplyDiseaseEffects(player, diseaseId, disease, def)
             pcall(function() player:setCanSprint(false) end)
         end
         if diseaseId == "heat_stroke" then
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             if modData then modData.EHR_HeatSpeedActive = true end
         end
     end
@@ -3348,7 +3350,7 @@ function EHR.Environmental.ApplyDiseaseEffects(player, diseaseId, disease, def)
             pcall(function() player:setSpeedMod(effects.movementPenalty) end)
         end
         if diseaseId == "heat_stroke" then
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             if modData then modData.EHR_HeatSpeedActive = true end
         end
     end
@@ -3658,7 +3660,7 @@ end
 function EHR.Environmental.TriggerCough(player, severe)
     if not player or EHR_EnvironmentalIsPlayerAsleep(player) then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local currentHour = EHR_EnvironmentalGetCurrentHour()
     local lastSoundHour = tonumber(modData and modData.EHR_LastCoughSoundHour) or -999999
     if currentHour - lastSoundHour < 0.02 then
@@ -3741,7 +3743,7 @@ function EHR.Environmental.TriggerVomit(player, options)
     end
 
     -- Increase hunger (lost food)
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.HUNGER and not options.skipHungerLoss then
         local current = stats:get(CharacterStat.HUNGER) or 0
         local loss = tonumber(options.hungerLoss) or 0.1
@@ -3785,7 +3787,7 @@ local function EHR_EnvironmentalSayLimited(player, cooldownKey, cooldownHours, l
     if not player or not player.Say or not lines or #lines == 0 then return false end
 
     if cooldownKey and cooldownHours and cooldownHours > 0 then
-        local modData = player:getModData()
+        local modData = EHR.Perf.modData(player)
         if modData then
             modData.EHR_EnvironmentalDialogueCooldowns = modData.EHR_EnvironmentalDialogueCooldowns or {}
             local currentHour = EHR_EnvironmentalGetCurrentHour()
@@ -3814,7 +3816,7 @@ function EHR.Environmental.TriggerConfusion(player, cooldownKey, cooldownHours)
     })
 
     -- Apply panic (disorientation effect)
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.PANIC then
         local current = stats:get(CharacterStat.PANIC) or 0
         pcall(function()
@@ -3840,7 +3842,7 @@ function EHR.Environmental.TriggerCramp(player)
     end
 
     -- Apply pain
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.PAIN then
         local current = stats:get(CharacterStat.PAIN) or 0
         pcall(function()
@@ -3876,7 +3878,7 @@ function EHR.Environmental.TriggerDizziness(player, cooldownKey, cooldownHours)
     })
 
     -- Apply panic (disorientation)
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.PANIC then
         local current = stats:get(CharacterStat.PANIC) or 0
         pcall(function()
@@ -3918,7 +3920,7 @@ local function EHR_EnvironmentalForceSleep(player, hours)
 
     hours = math.max(0.25, tonumber(hours) or 1)
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.FATIGUE then
         pcall(function()
             stats:set(CharacterStat.FATIGUE, 1)
@@ -3971,7 +3973,7 @@ function EHR.Environmental.TriggerHeatStrokeBlackout(player)
     local alive = true
     if player.isAlive then
         pcall(function()
-            alive = player:isAlive()
+            alive = EHR.Perf.alive(player)
         end)
     end
     if not alive then return false end
@@ -3995,7 +3997,7 @@ function EHR.Environmental.TriggerHeatStrokeBlackout(player)
         "*collapses*",
     })
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.PANIC then
         pcall(function()
             stats:set(CharacterStat.PANIC, math.max(stats:get(CharacterStat.PANIC) or 0, 0.8))
@@ -4015,7 +4017,7 @@ function EHR.Environmental.TriggerHypothermiaBlackout(player)
     local alive = true
     if player.isAlive then
         pcall(function()
-            alive = player:isAlive()
+            alive = EHR.Perf.alive(player)
         end)
     end
     if not alive then return false end
@@ -4028,7 +4030,7 @@ function EHR.Environmental.TriggerHypothermiaBlackout(player)
     end
     if asleep then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local now = EHR_EnvironmentalGetCurrentHour()
     local cooldownHours = 0.75
     local lastBlackout = tonumber(modData and modData.EHR_HypothermiaBlackoutHour) or nil
@@ -4064,7 +4066,7 @@ function EHR.Environmental.TriggerCollapse(player)
     end
 
     -- Apply massive fatigue
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.FATIGUE then
         local current = stats:get(CharacterStat.FATIGUE) or 0
         pcall(function()
@@ -4181,7 +4183,7 @@ function EHR.Environmental.CheckHypothermiaWarmth(player)
     -- If in recovery (stage 4) but not warm, regress to peak (stage 3)
     if hypothermia.stage == 4 and not isWarm then
         hypothermia.stage = 3
-        hypothermia.stageStartTime = getGameTime():getWorldAgeHours()
+        hypothermia.stageStartTime = EHR.Perf.worldHours()
 
         EHR.Log("Hypothermia: Regressed from recovery to peak (not warm enough)")
 
@@ -4196,7 +4198,7 @@ function EHR.Environmental.CheckHypothermiaWarmth(player)
 
         -- Extend endTime to prevent automatic recovery
         -- Push endTime forward by 0.1 game hours per check while cold
-        local currentHour = getGameTime():getWorldAgeHours()
+        local currentHour = EHR.Perf.worldHours()
         if hypothermia.endTime and currentHour > hypothermia.endTime - 2 then
             hypothermia.endTime = hypothermia.endTime + 0.1
             if EHR.DEBUG then
@@ -4233,7 +4235,7 @@ function EHR.Environmental.CheckDiseaseLethal(player, diseaseId, disease, def)
 
     -- Special case: Dysentery kills through dehydration
     if def.killMechanic == "dehydration" then
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats and CharacterStat and CharacterStat.THIRST then
             local thirst = stats:get(CharacterStat.THIRST) or 0
             if thirst >= (def.deathThirstLevel or 0.95) then
@@ -4389,7 +4391,7 @@ local function getTickState(player)
 end
 
 local function processPlayerTick(player)
-    if not player or not player:isAlive() then return end
+    if not player or not EHR.Perf.alive(player) then return end
 
     local state = getTickState(player)
 
@@ -4538,7 +4540,7 @@ local function shouldSendClientSnapshot(state, snapshot, nowMs)
 end
 
 local function processClientEnvironmentalTick(player, snapshotOnly)
-    if not player or not player:isAlive() then return end
+    if not player or not EHR.Perf.alive(player) then return end
 
     local state = getTickState(player)
     state.suppressionTick = (state.suppressionTick or 0) + 1

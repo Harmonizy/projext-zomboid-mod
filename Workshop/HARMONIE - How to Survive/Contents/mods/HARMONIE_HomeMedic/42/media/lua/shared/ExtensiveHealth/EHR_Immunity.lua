@@ -77,7 +77,7 @@ local function getCharacterStat(player, enumName, legacyGetter, fallback)
     if not player or not player.getStats then return fallback end
 
     local statsOk, stats = pcall(function()
-        return player:getStats()
+        return EHR.Perf.stats(player)
     end)
     if not statsOk or not stats then return fallback end
 
@@ -112,7 +112,7 @@ local function getBloodPercent(player)
         end
     end
 
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     local blood = modData and modData.EHR_Blood or nil
     local current = blood and tonumber(blood.currentVolume) or nil
     local maximum = blood and tonumber(blood.maxVolume) or nil
@@ -128,7 +128,7 @@ local function getOverallHealthPercent(player)
 
     if player.getBodyDamage then
         local ok, bodyDamage = pcall(function()
-            return player:getBodyDamage()
+            return EHR.Perf.bodyDamage(player)
         end)
         if ok and bodyDamage and bodyDamage.getOverallBodyHealth then
             local healthOk, health = pcall(function()
@@ -153,7 +153,7 @@ local function getOverallHealthPercent(player)
 end
 
 local function getDiseasePressure(player)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     if not modData then return 0 end
 
     local pressure = 0
@@ -449,7 +449,7 @@ end
 function EHR.Immunity.InitializePlayer(player)
     if not player or not player.getModData then return nil end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local state = modData.EHR_Immunity
     if type(state) ~= "table" then
         state = {}
@@ -490,7 +490,7 @@ function EHR.Immunity.UpdatePlayer(player, force)
     if not player or not player.getModData then return nil end
     if player.isAlive then
         local aliveOk, alive = pcall(function()
-            return player:isAlive()
+            return EHR.Perf.alive(player)
         end)
         if aliveOk and not alive then return nil end
     end
@@ -565,7 +565,7 @@ end
 
 function EHR.Immunity.GetData(player)
     if not player or not player.getModData then return nil end
-    return player:getModData().EHR_Immunity
+    return EHR.Perf.modData(player).EHR_Immunity
 end
 
 function EHR.Immunity.GetScore(player)
@@ -584,7 +584,7 @@ end
 
 function EHR.Immunity.ResetPlayer(player)
     if not player or not player.getModData then return nil end
-    player:getModData().EHR_Immunity = nil
+    EHR.Perf.modData(player).EHR_Immunity = nil
     return EHR.Immunity.InitializePlayer(player)
 end
 
