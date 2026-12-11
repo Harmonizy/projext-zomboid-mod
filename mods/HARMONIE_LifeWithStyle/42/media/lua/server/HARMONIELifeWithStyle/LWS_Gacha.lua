@@ -140,9 +140,23 @@ function G.clearProxy(player)
     log("%s: Guardian armour layer off", LWS.name(player))
 end
 
+-- HARMONIE (server load, 2026-12-11, owner: "tick only when used"): the
+-- once-a-second upkeep looked through every online player's worn items for
+-- the Guardian layer, buff or not. A player object found WITHOUT the layer
+-- (and no armour capsule on) is remembered (weak table) and not looked at
+-- again until a capsule puts the layer on; a relog is a new object, so it
+-- is checked once more.
+G.noProxy = setmetatable({}, { __mode = "k" })
 function G.reconcileProxy(player, o)
     local _, def = G.activeCapsule(o)
-    if def and def.effects and (tonumber(def.effects.armorProtection) or 0) > 0 then G.ensureProxy(player) else G.clearProxy(player) end
+    if def and def.effects and (tonumber(def.effects.armorProtection) or 0) > 0 then
+        G.noProxy[player] = nil
+        G.ensureProxy(player)
+    elseif not G.noProxy[player] then
+        G.clearProxy(player)
+        G.noProxy[player] = true
+        LWS.logOnce("noproxyskip", "Gacha", "Guardian layer: a player without it is looked at once, not every second (perf)")
+    end
 end
 
 -- ------------------------------------------------------------- effects (RWZ's, unchanged)

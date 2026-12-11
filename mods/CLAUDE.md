@@ -415,6 +415,34 @@
   fine: TWA damage numbers (8 a second both sides), LWS sweep (10 s, sends
   only on change), pet anim (on change), EHR RequestSync (on events), MIL
   NetGuard (1.0.10), per-frame logs (all Once / state-change).
+- Server load pass (2026-12-11, owner: "optimise every mod -- tick only when
+  used, the server is taking load"). Audit of every OnTick / OnPlayerUpdate a
+  server runs (scratchpad tickscan.py lists them with their first lines):
+  GTP, MIL, SVU, hub and the HM_* files already had a real-time gate (1-45 s)
+  and do nothing between. Changed:
+  * EHR Concussion / Insomnia / PainkillerAddiction ran TWICE per player
+    (OnPlayerUpdate -- every update of every player on the server -- AND an
+    OnTick sweep), each with a new player list, pcall and game-clock read,
+    only for UpdateTracking's own game-time gate to say "not yet". Now ONE
+    OnTick pass every EHR.<mod>.SWEEP_MS (Concussion 200, the others 1000;
+    players 0-3 in SP / split screen); OnPlayerUpdate stays defined but is
+    not registered. Game-time gates inside unchanged. HTS 1.3.14.
+  * EHR_Professions OnPlayerUpdate (traits, scalpel master on both hands, a
+    new table each update): once per EHR.Professions.CHECK_MS 500 per
+    player, inventory restore scan every SCAN_MS 4000 (was 120 updates).
+  * Inventory walks for every player in ONE frame -> one player per tick
+    from a queue, then the timer again: LWS sweep (S.ensure, 10 s), Frockin /
+    Tomb convert (10 s; Frockin 1.0.1, Tomb 1.1.5), TWA bag upkeep (server,
+    5 s; TWA 1.8.13). SP paths unchanged.
+  * LWS Gacha (1 s): the Guardian layer is looked for in worn items only
+    while an armour capsule is on, or once per player object
+    (G.noProxy weak table; a relog checks once again).
+  Each logs one "Perf" line. Left as they are (by design every tick, need a
+  measurement before touching): EHR Disease SyncVanillaFoodSickness (POISON
+  spikes), BodyTemperature heat adapter, KnoxCure infection suppression,
+  CorpseSickness / Food / Environmental tick counters. Measure with
+  HARMONIE_PerfProbe on the server (top handlers by ms every 10 s). Mock
+  test: scratchpad test_perf1211.py.
 - New Dawn set: LWS 1.1.3 (owner): all four = +30 percent MORE -> 50 percent
   in all (SET_FULL_BONUS 0.30).
 

@@ -5,5 +5,5 @@ poster=poster.png
 icon=icon.png
 require=HARMONIE_LifeWithStyle,GanydeBielovzki's Frockin Backstage!,GanydeBielovzki's Frockin Splendor! Vol.6
 loadModAfter=\GanydeBielovzki's Frockin Splendor! Vol.6
-modversion=1.0.0
+modversion=1.0.1
 versionMin=42.0.0

@@ -5,5 +5,5 @@ poster=poster.png
 icon=icon.png
 require=HARMONIE_LifeWithStyle,TombBody,TombWardrobeALT
 loadModAfter=\TombWardrobeALT
-modversion=1.1.4
+modversion=1.1.5
 versionMin=42.0.0
