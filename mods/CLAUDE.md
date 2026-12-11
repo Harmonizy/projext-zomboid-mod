@@ -3349,6 +3349,23 @@
   mg_harness.py / mg_bots.lua / mgkeys.py; mg_preview.py renders the mock
   draw calls to a PNG with Pillow (layout check). test_cfcui200 fixed (its
   map mock had no squares since 2.0.1's car search).
+- Car for Crash 2.1.4 coat job made easier (owner 2026-12-11: "painting is
+  too hard, I can't find the spots left, it is so slow I fall asleep"),
+  HCFC_MG_Coat.lua only: E1 brush 30 -> 44 px, rub rate 1.6 -> 2.6, done at
+  90 percent clean (goal 0.03 -> 0.10), a bare-metal scratch after 1.6 s
+  (was 1.0); E2 spray 34 -> 48 px, 0.9 -> 2.4 thickness a second, runs above
+  RUN 1.7 (was 1.3; one constant for spray / coverage / stripes / E3 "Run"),
+  Done at 85 percent covered (minor below, major below 60; were 92 / 80);
+  E3 light 70 -> 110, Done after Insp.LOOK 60 percent looked over (was 85),
+  a fault is found when ANY of its cells is lit, touch-up 0.6 -> 0.35 s,
+  grab 30 / keep 40 px, darkness 0.6 -> 0.45. What is LEFT blinks
+  (blinkLeft(g, st, want, col): a ring per cell, alpha from st.time): rusty
+  cells in E1, thin squares in E2 once half is covered, unfound faults as a
+  faint pulsing disc in E3. Texts T_ / H_coat_* (EN / TH; scratchpad
+  mg_texts.py kept in step). A human-like sweep (400 px a second, rows one
+  brush apart): rust 103 -> 23 s, paint 161 -> 29 s, inspection sweep 6 ->
+  3 s. Mock tests: scratchpad test_cfccoat215.py (old vs new times, markers,
+  thresholds); test_cfcmg210.py still passes.
 - Car for Crash 2.1.2 (owner 2026-12-08: "an easy explanation of the car
   upgrade values -- read it and know"): WindowCFC statLine = what the kit
   does in plain words: armour / bullbar / chains as the HITS it takes
