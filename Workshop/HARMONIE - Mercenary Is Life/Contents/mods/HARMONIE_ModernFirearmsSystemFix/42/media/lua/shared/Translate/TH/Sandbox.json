@@ -44,6 +44,8 @@
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_SaveCustomPostures_tooltip": "ผู้เล่นบันทึกท่าได้ 3 ท่าต่อการออกกำลังกาย (เก็บในเครื่องของผู้เล่น)",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration": "ออกกำลังกายได้ไม่จำกัดเวลา",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration_tooltip": "ปิด: การออกกำลังกายจบเองเมื่อครบ 60 นาทีในเกม",
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_StiffnessMultiplier": "ความปวดเมื่อยหลังออกกำลังกาย",
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_StiffnessMultiplier_tooltip": "ความปวดเมื่อยแบบของเกม: 1 = เท่ากับเซ็ตของเกมที่เหนื่อยเท่ากัน (เริ่มปวดราว 12 ชั่วโมงในเกมหลังฝึก) 0 = ไม่ปวด",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency": "XP ความแข็งแรง / ความฟิต เทียบกับวิดพื้นของเกม",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency_tooltip": "หนึ่งเซ็ตใช้ความอึดเร็วเท่าวิดพื้นของเกม และหยุดที่ระดับเหนื่อยเดียวกัน (ใช้เวลาเท่ากัน) ถ้าทำได้สมบูรณ์จะได้ XP เป็นกี่เท่าของวิดพื้นของเกมในเวลาเท่ากัน แบ่งให้สองสกิลตามท่า 1 = เท่ากับเกม"
 }

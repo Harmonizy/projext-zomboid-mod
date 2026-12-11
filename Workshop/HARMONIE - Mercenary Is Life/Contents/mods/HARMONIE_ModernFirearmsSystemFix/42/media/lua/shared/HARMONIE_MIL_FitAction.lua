@@ -5,9 +5,10 @@
     The game's own exercise action (ISFitnessAction) with the game's own
     animation for the movement (push-ups, squats, sit-ups, burpees, curls),
     but WITHOUT the game's own XP: its exeLooped (the game's "one rep" ->
-    Fitness:exerciseRepeat, vanilla XP / stiffness) is empty here, because the
-    XP comes from our minigame through HMLFitServer (owner's design 12.2: no
-    XP twice from the same rep). It runs until the player finishes (or for 60
+    Fitness:exerciseRepeat, vanilla XP / endurance / stiffness) is empty here,
+    because the XP comes from our minigame through HMLFitServer (owner's
+    design 12.2: no XP twice from the same rep). The game's stiffness is added
+    there too (HMLFitServer.addStiffness, the game's own incFutureStiffness). It runs until the player finishes (or for 60
     game minutes when the sandbox UnlimitedWorkoutDuration is off); moving,
     exhaustion or Stop end it like the game's own.
 ]]--

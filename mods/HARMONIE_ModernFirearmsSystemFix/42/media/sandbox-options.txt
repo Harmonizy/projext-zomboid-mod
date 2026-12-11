@@ -196,6 +196,16 @@ option HARMONIE_ModernFirearmsSystemFix.UnlimitedWorkoutDuration
     translation = HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration,
 }
 
+option HARMONIE_ModernFirearmsSystemFix.StiffnessMultiplier
+{
+    type = double,
+    min = 0.0,
+    max = 10.0,
+    default = 1.0,
+    page = HARMONIE_MILFitness,
+    translation = HARMONIE_ModernFirearmsSystemFix_StiffnessMultiplier,
+}
+
 option HARMONIE_ModernFirearmsSystemFix.VanillaXPEfficiency
 {
     type = double,

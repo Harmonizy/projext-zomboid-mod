@@ -312,6 +312,17 @@ function G:render()
         self:text(line, x, y, better and c.good or c.warn, sf)
         y = y + fh(sf) + 6
     end
+    -- the game's stiffness: when the aches start and where
+    local last = ses.last
+    if last and tonumber(last.stiffH) and tonumber(last.stiffInc) and tonumber(last.stiffInc) > 0 then
+        local names = {}
+        for a in tostring(last.stiffAreas or ""):gmatch("[^,]+") do names[#names + 1] = T("IGUI_MIL_Fit_Area_" .. a) end
+        local h, ache = tonumber(last.stiffH), string.format("%.1f", tonumber(last.stiffInc) / 6)
+        local line = h > 0 and T("IGUI_MIL_Fit_StiffIn", string.format("%.1f", h), table.concat(names, ", "), ache)
+            or T("IGUI_MIL_Fit_StiffNow", table.concat(names, ", "), ache)
+        self:text(line, x, y, c.textDim, sf)
+        y = y + fh(sf) + 6
+    end
     -- notes (saturated)
     for i, n in ipairs(ses.notes or {}) do
         if i > 2 or nowMs() - n.at > 12000 then break end

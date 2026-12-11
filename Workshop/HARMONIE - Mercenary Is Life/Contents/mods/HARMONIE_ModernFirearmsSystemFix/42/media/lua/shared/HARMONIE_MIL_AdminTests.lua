@@ -29,7 +29,12 @@ AT.serverOp("mil_rest", function(p)
             if part.setStiffness then part:setStiffness(0); n = n + 1 end
         end
     end)
-    log("mil_rest: %s rested (endurance full, stiffness 0 on %d parts)", tostring(p:getUsername()), n)
+    -- and the aches still to come (the game's future stiffness of each area)
+    local fit = p.getFitness and p:getFitness()
+    if fit and fit.removeStiffnessValue then
+        for _, a in ipairs({ "arms", "legs", "chest", "abs" }) do pcall(function() fit:removeStiffnessValue(a) end) end
+    end
+    log("mil_rest: %s rested (endurance full, stiffness 0 on %d parts, future stiffness cleared)", tostring(p:getUsername()), n)
 end)
 
 AT.register("mfs", "*", {

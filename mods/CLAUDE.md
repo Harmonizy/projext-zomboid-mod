@@ -1647,6 +1647,28 @@
   (PushUp for Strength, Burpee for Fitness) at perfect ~54 / ~49 / ~62 h,
   at 90 percent quality ~60 / ~54 / ~69 h, at 80 percent ~67 / ~61 / ~77 h. Mock
   test: scratchpad test_fit201.py.
+- Stiffness like vanilla (owner 2026-12-11, same day): HMLFitAction's empty
+  exeLooped meant no vanilla stiffness. HMLFitServer.addStiffness calls the
+  GAME's own Fitness on the authority side (p:getFitness(); init() once per
+  session, setCurrentExercise(type), incRegularity() + incFutureStiffness()
+  n times, max 10 a rep, then setCurrentExercise(anim) back; every method
+  tested first, a missing one logged once). n = endurance spent x sandbox
+  StiffnessMultiplier (1, 0 = off) / F.stiffStepOf(type) (0.015, heavy
+  0.0195 = one vanilla rep), carried in ses.stiffAcc -- a set as tiring as a
+  vanilla set leaves the same aches (push-up set: 50 steps = vanilla's 50).
+  The game then does the rest exactly as for its own exercise: a 12 game h
+  timer per area, +2.5 stiffness on the parts every 10 game min, less with
+  regularity, more when tired, saved and synced by the game. Type =
+  F.STIFF_TYPE override (Y / T / W raises, reverse snow angel, reverse fly
+  -> pushups = arms + chest; glute bridge, side leg raise, hip adduction ->
+  squats = legs) else the animation. Not reproduced: the game's exeTimer
+  (private, set only by exerciseRepeat), so regularity from our exercises
+  does not decay after 24 h without that exercise. repResult carries stiffH
+  (timer / 6 game h), stiffInc (piled-up 10-minute steps) and stiffAreas;
+  panel line IGUI_MIL_Fit_StiffIn / StiffNow with IGUI_MIL_Fit_Area_<area>;
+  guide page 7 sentence; admin "Rest" also clears the future stiffness
+  (removeStiffnessValue arms / legs / chest / abs). Mock test: scratchpad
+  test_fit202.py.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to

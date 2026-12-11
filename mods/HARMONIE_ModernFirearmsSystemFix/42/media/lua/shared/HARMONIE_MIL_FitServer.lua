@@ -113,6 +113,37 @@ local function setEndurance(p, v)
     if not st or not stats then return end
     pcall(function() stats:set(st, math.max(0, math.min(1, v))) end)
 end
+-- the game's own "future stiffness" (HMLFit stiffness notes): n vanilla reps'
+-- worth on the game's Fitness object, then the current exercise back to the
+-- animation's. -> hours until the aches start, piled-up amount (or nil)
+function SV.addStiffness(p, ses, n)
+    if n <= 0 then return nil end
+    local fit = p.getFitness and p:getFitness()
+    if not fit or not fit.incFutureStiffness or not fit.setCurrentExercise then
+        logOnce("nostiff", "the game's Fitness has no incFutureStiffness / setCurrentExercise -- no stiffness from our exercises (logged once)")
+        return nil
+    end
+    local ty = F.stiffTypeOf(ses.ex)
+    local e = F.EXERCISE[ses.ex]
+    local hours, inc
+    local ok, err = pcall(function()
+        if not ses.fitInit and fit.init then fit:init(); ses.fitInit = true end
+        fit:setCurrentExercise(ty)
+        if fit.getCurrentExe and fit:getCurrentExe() == nil then error("the game has no exercise type " .. tostring(ty)) end
+        for _ = 1, math.min(n, 10) do
+            if fit.incRegularity then fit:incRegularity() end
+            fit:incFutureStiffness()
+        end
+        local areas = F.VANILLA_AREAS[ty] or ty
+        if fit.getCurrentExeStiffnessTimer then hours = (tonumber(fit:getCurrentExeStiffnessTimer(areas)) or 0) / 6 end
+        if fit.getCurrentExeStiffnessInc then inc = tonumber(fit:getCurrentExeStiffnessInc(areas)) end
+        if e and e.anim and e.anim ~= ty then fit:setCurrentExercise(e.anim) end
+    end)
+    if not ok then logOnce("stifferr:" .. tostring(ty), "stiffness for %s (%s) FAILED: %s (logged once)", tostring(ses.ex), tostring(ty), tostring(err)); return nil end
+    ses.stiffSteps = (ses.stiffSteps or 0) + math.min(n, 10)
+    return hours, inc
+end
+
 local function giveXp(p, perkName, amount)
     if not amount or amount <= 0 then return end
     local perk = Perks and Perks[perkName]
@@ -126,8 +157,9 @@ function SV.endSession(p, why, quiet)
     local ses = SV.sessions[k]
     if not ses then return end
     SV.sessions[k] = nil
-    log("%s: %s over (%s): %d rep(s), %.0f s held, %.0f s counted, %.1f muscle XP, %.1f lost to caps / cooldowns, Strength +%.1f, Fitness +%.1f (vanilla push-ups in the same time: +%.1f)",
-        nameOf(p), ses.ex, tostring(why), ses.reps, ses.holdSec, ses.sec or 0, ses.xp, ses.lost, ses.str or 0, ses.fit or 0, ses.van or 0)
+    log("%s: %s over (%s): %d rep(s), %.0f s held, %.0f s counted, %.1f muscle XP, %.1f lost to caps / cooldowns, Strength +%.1f, Fitness +%.1f (vanilla push-ups in the same time: +%.1f), %d stiffness step(s) as %s",
+        nameOf(p), ses.ex, tostring(why), ses.reps, ses.holdSec, ses.sec or 0, ses.xp, ses.lost, ses.str or 0, ses.fit or 0, ses.van or 0,
+        ses.stiffSteps or 0, tostring(F.stiffTypeOf(ses.ex)))
     local s = SV.state(p)
     SV.sendState(p, s, true)
     if not quiet then SV.toClient(p, "ended", { why = why, reps = ses.reps, xp = ses.xp, lost = ses.lost }) end
@@ -174,11 +206,25 @@ local function award(p, ses, q, scale)
     local cost = F.enduranceCost(s, ses.ex, ses.posture, scale)
     local en = endurance(p)
     if en then setEndurance(p, en - cost) end
+    -- stiffness: one vanilla step per vanilla rep's worth of endurance
+    local stiffH, stiffInc
+    local mult = math.max(0, F.num("StiffnessMultiplier"))
+    if mult > 0 then
+        local ty = F.stiffTypeOf(ses.ex)
+        ses.stiffAcc = (ses.stiffAcc or 0) + cost * mult / F.stiffStepOf(ty)
+        local n = math.floor(ses.stiffAcc)
+        if n > 0 then
+            ses.stiffAcc = ses.stiffAcc - n
+            stiffH, stiffInc = SV.addStiffness(p, ses, n)
+            ses.stiffH, ses.stiffInc = stiffH or ses.stiffH, stiffInc or ses.stiffInc
+        end
+    end
     local xp = {}
     for id, v in pairs(r.xp) do xp[id] = math.floor(v * 100 + 0.5) / 100 end
     for _, id in ipairs(r.saturated) do log("%s: %s saturated (%d XP) -- cooldown %.1f game h", nameOf(p), id, math.floor(F.capOf(id)), F.cooldownHoursOf(id)) end
     SV.toClient(p, "repResult", { xp = xp, total = math.floor(r.total * 100 + 0.5) / 100, lost = math.floor(r.lost * 100 + 0.5) / 100,
-        saturated = r.saturated, str = r.str, fit = r.fit, van = r.vanilla, en = en and (en - cost) or nil })
+        saturated = r.saturated, str = r.str, fit = r.fit, van = r.vanilla, en = en and (en - cost) or nil,
+        stiffH = ses.stiffH, stiffInc = ses.stiffInc, stiffAreas = F.VANILLA_AREAS[F.stiffTypeOf(ses.ex)] })
     SV.sendState(p, s, #r.saturated > 0)
     if en and en - cost < SV.MIN_ENDURANCE then SV.endSession(p, "tired") end
 end

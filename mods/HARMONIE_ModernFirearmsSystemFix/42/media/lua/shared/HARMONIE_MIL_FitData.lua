@@ -36,7 +36,7 @@ F.DEFAULTS = {
     StabilizerCooldownHours = 3, EnduranceDrainMultiplier = 1.0, PostureDifficultyMultiplier = 1.0,
     PostureDriftEnabled = true, MusclePermanentBonusEnabled = true, MuscleRecommendationEnabled = true,
     SaveCustomPostures = true, UnlimitedWorkoutDuration = true,
-    VanillaXPEfficiency = 1.7,
+    VanillaXPEfficiency = 1.7, StiffnessMultiplier = 1.0,
 }
 function F.sv(name)
     local sv = SandboxVars and SandboxVars[F.SANDBOX]
@@ -68,6 +68,31 @@ F.VANILLA_STOP_ENDURANCE = 0.25
 F.REF_REP_SEC = 2.6           -- one rep at the Normal tempo (1.6 s down + 1.0 s up) = scale 1
 F.HOLD_UNIT_SEC = 10          -- a hold's base XP is per 10 s
 F.REP_MAX_SEC = 5.5           -- a rep never counts for more than this (Slow tempo 5 s + a little)
+-- STIFFNESS like the game's own exercise (owner 2026-12-11). The game adds
+-- "future stiffness" with Fitness.incFutureStiffness() once per rep: a timer
+-- of 12 game hours on each body area the exercise uses (arms / legs / chest /
+-- abs), then +2.5 stiffness on those parts every 10 game minutes for as long
+-- as it piled up (less with regularity, more when tired). We call the SAME
+-- game functions (HMLFitServer.addStiffness), once per 0.015 endurance spent
+-- (0.0195 for the heavy ones) -- what one vanilla rep costs -- so a set as
+-- tiring as a vanilla set leaves the same aches. The game's exercise type
+-- decides the areas: the exercise's animation, or STIFF_TYPE when the
+-- animation is on the wrong body part.
+F.STIFF_TYPE = {
+    YRaise = "pushups", TRaise = "pushups", WRaise = "pushups", ReverseSnowAngel = "pushups", ReverseFly = "pushups",
+    GluteBridge = "squats", SideLegRaise = "squats", HipAdduction = "squats",
+}
+F.VANILLA_AREAS = { squats = "legs", situp = "abs", pushups = "arms,chest", burpees = "legs,arms,chest",
+    barbellcurl = "arms,chest", dumbbellpress = "arms", bicepscurl = "arms" }
+F.VANILLA_HEAVY = { burpees = true, barbellcurl = true, dumbbellpress = true, bicepscurl = true }
+function F.stiffTypeOf(exId)
+    local e = F.EXERCISE and F.EXERCISE[exId]
+    if not e then return nil end
+    return F.STIFF_TYPE[exId] or e.anim
+end
+-- endurance one vanilla rep of that type costs = one stiffness step
+function F.stiffStepOf(ty) return F.VANILLA_HEAVY[ty] and 0.0195 or 0.015 end
+
 -- real seconds a rep / hold slice of this scale stands for
 function F.secondsOf(exId, scale)
     local e = F.EXERCISE and F.EXERCISE[exId]

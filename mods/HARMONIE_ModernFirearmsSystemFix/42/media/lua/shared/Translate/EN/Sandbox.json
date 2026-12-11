@@ -44,6 +44,8 @@
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_SaveCustomPostures_tooltip": "Players may save 3 postures per exercise (on their computer).",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration": "Unlimited workout",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration_tooltip": "Off: an exercise ends after 60 game minutes.",
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_StiffnessMultiplier": "Stiffness after exercise",
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_StiffnessMultiplier_tooltip": "The game's own stiffness: 1 = as much as a vanilla set that tires you as much (aches start about 12 game hours later). 0 = none.",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency": "Strength / Fitness XP against the game's push-ups",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency_tooltip": "A set spends endurance as fast as the game's push-ups and stops at the same tiredness (it lasts as long). Done perfectly it gives this many times the push-ups' XP for the same time, split by the exercise. 1 = the same as the game."
 }
