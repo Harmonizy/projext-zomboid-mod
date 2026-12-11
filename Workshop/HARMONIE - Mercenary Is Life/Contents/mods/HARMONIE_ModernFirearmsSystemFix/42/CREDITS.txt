@@ -1,24 +1,12 @@
 HARMONIE - Mercenary Is Life -- credits
 =====================================
 
-This mod is based on "Modern Firearms System" (Steam Workshop item
-3633421539, mod id ModernFirearmsSystem), whose author is no longer
-developing it. Its guns, ammunition, magazines, weapon parts and
-attachments, 3D models, textures, animations, sounds, item scripts and its
-3D inspect / modification interface are the original author's work, used
-and redistributed here WITH THE ORIGINAL AUTHOR'S PERMISSION (obtained by
-HARMONIE, 2026-10-09). All credit for that work goes to its author.
+Since 2.0.0 (2026-12-10, owner) this mod is a Fitness window only. Every
+gun, ammunition, magazine, part, model, texture, animation, sound, item
+script and interface that came from "Modern Firearms System" (Steam
+Workshop 3633421539, used earlier with its author's permission) has been
+removed -- nothing of that mod is in here any more. Thanks again to its
+author for the permission while the guns were part of it.
 
-Taken over (gun-related parts only): guns, ammo, magazines, parts and
-attachments, the inspect / 3D view, reload / eject / fire systems,
-grenades and launchers, the flamethrower, shields -- with their models,
-textures, animations and sounds, and the original's translations.
-Left out: the air drops and the radio trade.
-
-HARMONIE's own additions: the gun / ammo drop-rate sandbox multiplier,
-the ammo-not-depleting guard, Inspect only on firearms, English (and
-Thai) texts the original never shipped, and the HARMONIE window work.
-
-Do not load this mod together with the original Modern Firearms System:
-both define the same items (on purpose, so guns in existing saves keep
-working).
+The Fitness window is HARMONIE's own work. It starts the game's own
+exercises (FitnessExercises / ISFitnessAction of Project Zomboid).

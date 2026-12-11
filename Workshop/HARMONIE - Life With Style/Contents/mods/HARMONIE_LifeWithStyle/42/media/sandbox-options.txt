@@ -114,6 +114,34 @@ option LifeWithStyle.HorseRiddenPer10Min
     translation = LifeWithStyle_HorseRiddenPer10Min,
 }
 
+option LifeWithStyle.HorseNeedSaddle
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseNeedSaddle,
+}
+
+option LifeWithStyle.HorseCalmNearOwner
+{
+    type = integer,
+    min = 0,
+    max = 30,
+    default = 10,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseCalmNearOwner,
+}
+
+option LifeWithStyle.HorseBagCapacity
+{
+    type = integer,
+    min = 1,
+    max = 40,
+    default = 4,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseBagCapacity,
+}
+
 option LifeWithStyle.FoalHungerHours
 {
     type = integer,
