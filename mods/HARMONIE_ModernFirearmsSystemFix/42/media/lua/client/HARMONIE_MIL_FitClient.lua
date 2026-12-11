@@ -47,7 +47,7 @@ function FC.exerciseName(id) return T("IGUI_MIL_Ex_" .. tostring(id)) end
 
 function FC.postureOf(exId)
     local p = FC.posture[exId]
-    if not p then p = F.cleanPosture(exId, nil); FC.posture[exId] = p end
+    if not p then p = F.cleanPosture(exId, F.startPosture(exId)); FC.posture[exId] = p end
     return p
 end
 function FC.setPosture(exId, controlId, v)
@@ -271,9 +271,42 @@ function FC.stop(p, why, fromServer)
     if ses then log("%s finished (%s): %d rep(s), %.1f XP, %.1f lost", ses.ex, tostring(why), ses.reps, ses.xp, ses.lost) end
 end
 
--- the action ended by itself (moving, exhausted, time)
+-- the action ended by itself (moving, exhausted, time) -- not while resting
 function FC.onActionEnd(p, exId, why)
-    if FC.session and FC.session.ex == exId then FC.stop(p, "action " .. tostring(why)) end
+    if FC.session and FC.session.ex == exId and not FC.session.paused then FC.stop(p, "action " .. tostring(why)) end
+end
+
+-- REST (owner 2026-12-11: "resting should stop the animation"): the exercise
+-- action stops (the character stands still), the session and the panel stay;
+-- Continue queues the action again. The server session is not touched: a rep
+-- after the pause counts at most HMLFit.REP_MAX_SEC.
+function FC.pause(p)
+    p = p or me()
+    local ses = FC.session
+    if not ses or ses.paused then return false end
+    ses.paused = true
+    local a = p and FC.currentAction(p)
+    if a then
+        pcall(function() p:setVariable("ExerciseStarted", false) end)
+        pcall(function() a.action:forceStop() end)
+    end
+    log("rest: %s paused, the exercise animation stopped", tostring(ses.ex))
+    return true
+end
+function FC.resume(p)
+    p = p or me()
+    local ses = FC.session
+    if not ses or not ses.paused then return false end
+    local why = FC.blocked(p)
+    if why then say(p, why); log("continue %s refused: %s", tostring(ses.ex), why); return false, why end
+    local ok, err = pcall(function()
+        local minutes = F.on("UnlimitedWorkoutDuration") and 600 or 60
+        ISTimedActionQueue.addGetUpAndThen(p, HMLFitAction:new(p, ses.ex, minutes, ses.debug))
+    end)
+    if not ok then log("continue %s FAILED: %s", tostring(ses.ex), tostring(err)); return false, tostring(err) end
+    ses.paused = false
+    log("continue: %s again", tostring(ses.ex))
+    return true
 end
 
 -- the minigame's results

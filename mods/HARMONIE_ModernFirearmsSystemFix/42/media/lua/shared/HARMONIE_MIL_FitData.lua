@@ -400,6 +400,24 @@ function F.cleanPosture(exId, posture)
     return out
 end
 
+-- where the handles START (owner 2026-12-11: "the posture should not start in
+-- the green"): every control a little OUTSIDE its safe range -- below it when
+-- there is room, else above it, alternating -- so a good posture is the
+-- player's own work. A control whose safe range is the whole track stays at 0.5.
+F.START_OFFSET = 0.18
+function F.startPosture(exId)
+    local out = {}
+    for i, c in ipairs(F.controlsOf(exId)) do
+        local lo, hi = c.ideal[1], c.ideal[2]
+        local below, above = lo >= 0.1, hi <= 0.9
+        local v = 0.5
+        if below and (not above or i % 2 == 1) then v = math.max(0, lo - F.START_OFFSET)
+        elseif above then v = math.min(1, hi + F.START_OFFSET) end
+        out[c.id] = v
+    end
+    return out
+end
+
 -- ----------------------------------------------------------------- activation + posture quality
 -- the activation of every muscle for this exercise and posture, summing to 1
 function F.activation(exId, posture)
