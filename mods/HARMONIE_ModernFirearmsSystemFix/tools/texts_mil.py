@@ -58,6 +58,10 @@ T = {
  "IGUI_MIL_Test_Gear": ("Give a barbell and a dumbbell", "ให้บาร์เบลและดัมเบล"),
  "IGUI_MIL_Test_Skills": ("Strength and Fitness to 10", "ความแข็งแรงและความฟิตเป็น 10"),
  "IGUI_MIL_Test_Rest": ("Endurance full, no stiffness", "ความอึดเต็ม ไม่ปวดเมื่อย"),
+ "IGUI_MIL_Test_Free": ("Debug: exercise without equipment or limits (on / off)", "ดีบัก: ออกกำลังกายได้ทุกท่าโดยไม่ต้องมีอุปกรณ์และไม่ติดเงื่อนไข (เปิด / ปิด)"),
+ "IGUI_MIL_Fit_DebugOn": ("Admin debug ON: every exercise, no equipment, no limits, no endurance used", "เปิดดีบักแอดมิน: เล่นได้ทุกท่า ไม่ต้องมีอุปกรณ์ ไม่ติดเงื่อนไข ไม่เสียความอึด"),
+ "IGUI_MIL_Fit_DebugOff": ("Admin debug off", "ปิดดีบักแอดมินแล้ว"),
+ "IGUI_MIL_Fit_DebugTag": ("ADMIN DEBUG", "ดีบักแอดมิน"),
 }
 
 

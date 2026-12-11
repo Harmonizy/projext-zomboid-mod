@@ -132,6 +132,11 @@ end
 function W.blocked(player)
     if not player then return "?" end
     if call(player, "getVehicle") then return T("Tooltip_CantDriveAndFitness") end
+    -- admin debug (HMLFitClient.debugOn): no tired / heavy / pain limits
+    if HMLFitClient and HMLFitClient.debugOn and HMLFitClient.debugOn(player) then
+        if call(player, "isClimbing") then return T("IGUI_MIL_Fit_Climbing") end
+        return nil
+    end
     if moodle(player, "ENDURANCE") > W.ENDURANCE_LEVEL_MAX then return T("Tooltip_TooExhaustedFitness") end
     if moodle(player, "HEAVY_LOAD") > W.HEAVY_LOAD_MAX then return T("Tooltip_TooHeavyFitness") end
     if moodle(player, "PAIN") > W.PAIN_MAX then return T("Tooltip_TooMuchPainFitness") end
@@ -145,7 +150,7 @@ function W.whyNot(player, id)
     if not data then return T("IGUI_MIL_Fit_NoExercise") end
     local b = W.blocked(player)
     if b then return b end
-    if data.item then
+    if data.item and not (HMLFitClient and HMLFitClient.debugOn and HMLFitClient.debugOn(player)) then
         local inv = call(player, "getInventory")
         local ok, has = pcall(function() return inv:contains(data.item, true) end)
         if not (ok and has) then return T("IGUI_MIL_Fit_NeedItem", W.itemName(data.item)) end
@@ -188,8 +193,17 @@ function W.start(player, id, minutes)
         if prim then back.items[#back.items + 1] = { "primary", prim } end
         if sec then back.items[#back.items + 1] = { "secondary", sec } end
     end
+    -- admin debug without the barbell / dumbbell: empty hands (the game's
+    -- action does not need the item, only the window asks for it)
+    local hasItem = true
+    if data.item then
+        local inv = call(player, "getInventory")
+        local okc, has = pcall(function() return inv:contains(data.item, true) end)
+        hasItem = okc and has == true
+        if not hasItem then log("admin debug: %s without %s (empty hands)", tostring(id), tostring(data.item)) end
+    end
     local ok, err = pcall(function()
-        if not data.prop then
+        if not data.prop or not hasItem then
             if prim then ISInventoryPaneContextMenu.unequipItem(prim, pn) end
             if sec and not both then ISInventoryPaneContextMenu.unequipItem(sec, pn) end
         elseif data.prop == "twohands" then

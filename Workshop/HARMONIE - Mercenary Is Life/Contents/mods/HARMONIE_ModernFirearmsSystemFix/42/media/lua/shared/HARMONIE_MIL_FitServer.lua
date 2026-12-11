@@ -169,8 +169,16 @@ local function begin(p, args)
     if not F.on("DetailedMuscleSystem") then log("REJECTED begin from %s: the muscle system is off in the sandbox", nameOf(p)); return end
     local ex = F.EXERCISE[tostring(args.ex or "")]
     if not ex then log("REJECTED begin from %s: no exercise %s", nameOf(p), tostring(args.ex)); return end
+    -- admin debug: only for a real admin (the hub's server check)
+    local debug = false
+    if args.debug then
+        local AT = HARMONIE_AdminTest
+        local ok, allowed, why = pcall(function() return AT and AT.serverAllows and AT.serverAllows(p) end)
+        debug = ok and allowed == true
+        log("%s asks for the admin debug: %s (%s)", nameOf(p), debug and "allowed" or "REFUSED", tostring(why))
+    end
     local en = endurance(p)
-    if en and en < SV.MIN_ENDURANCE then
+    if en and en < SV.MIN_ENDURANCE and not debug then
         log("REJECTED begin from %s: too tired (endurance %.2f)", nameOf(p), en)
         SV.toClient(p, "ended", { why = "tired" })
         return
@@ -180,12 +188,12 @@ local function begin(p, args)
     local target = args.target and F.MUSCLE[tostring(args.target)] and tostring(args.target) or nil
     SV.sessions[keyOf(p)] = { ex = ex.id, posture = posture, target = target, pq = F.postureQuality(ex.id, posture),
         startH = hours(), lastRep = nowMs(), lastHold = nowMs(), reps = 0, holdSec = 0, xp = 0, lost = 0,
-        sec = 0, str = 0, fit = 0, van = 0 }
+        sec = 0, str = 0, fit = 0, van = 0, debug = debug }
     local s = SV.state(p)
     F.decay(s, hours())
     SV.save(p, s)
     SV.sendState(p, s, true)
-    SV.toClient(p, "began", { ex = ex.id, pq = SV.sessions[keyOf(p)].pq })
+    SV.toClient(p, "began", { ex = ex.id, pq = SV.sessions[keyOf(p)].pq, debug = debug })
     log("%s begins %s (posture quality %.2f%s)", nameOf(p), ex.id, SV.sessions[keyOf(p)].pq, target and (", target " .. target) or "")
 end
 
@@ -205,10 +213,11 @@ local function award(p, ses, q, scale)
     giveXp(p, "Fitness", r.fit)
     local cost = F.enduranceCost(s, ses.ex, ses.posture, scale)
     local en = endurance(p)
-    if en then setEndurance(p, en - cost) end
+    if ses.debug then cost = 0 end   -- admin debug: no endurance, no stiffness
+    if en and cost > 0 then setEndurance(p, en - cost) end
     -- stiffness: one vanilla step per vanilla rep's worth of endurance
     local stiffH, stiffInc
-    local mult = math.max(0, F.num("StiffnessMultiplier"))
+    local mult = ses.debug and 0 or math.max(0, F.num("StiffnessMultiplier"))
     if mult > 0 then
         local ty = F.stiffTypeOf(ses.ex)
         ses.stiffAcc = (ses.stiffAcc or 0) + cost * mult / F.stiffStepOf(ty)
@@ -226,7 +235,7 @@ local function award(p, ses, q, scale)
         saturated = r.saturated, str = r.str, fit = r.fit, van = r.vanilla, en = en and (en - cost) or nil,
         stiffH = ses.stiffH, stiffInc = ses.stiffInc, stiffAreas = F.VANILLA_AREAS[F.stiffTypeOf(ses.ex)] })
     SV.sendState(p, s, #r.saturated > 0)
-    if en and en - cost < SV.MIN_ENDURANCE then SV.endSession(p, "tired") end
+    if en and en - cost < SV.MIN_ENDURANCE and not ses.debug then SV.endSession(p, "tired") end
 end
 
 local function clamp01(v, d) v = tonumber(v); if not v or v ~= v then return d end; return math.max(0, math.min(1, v)) end

@@ -1669,6 +1669,24 @@
   guide page 7 sentence; admin "Rest" also clears the future stiffness
   (removeStiffnessValue arms / legs / chest / abs). Mock test: scratchpad
   test_fit202.py.
+- Admin debug (owner 2026-12-11: "a debug so an admin can play every
+  exercise's minigame without equipment"): admin test row IGUI_MIL_Test_Free
+  (window flask, every tab) flips HMLFitClient.debugFree (memory only, off
+  after a restart; Say IGUI_MIL_Fit_DebugOn / Off). FC.debugOn(p) = the
+  switch AND HARMONIE_AdminTest.isAdmin(p). While on: FC.blocked keeps only
+  car / climbing / no action (no tired, heavy load or pain limit); the
+  sandbox-off window (W.blocked / whyNot / start) needs no barbell /
+  dumbbell and starts the game's action with empty hands; "begin" carries
+  debug = true, the server allows it only for AT.serverAllows(sender)
+  (logged "allowed" / "REFUSED") -> ses.debug: no endurance used, no
+  stiffness, never ended as "tired", XP and muscles as usual; "began"
+  returns debug, the panel shows IGUI_MIL_Fit_DebugTag. HMLFitAction:new
+  takes debug as 4th argument -> hmlDebug: its isValidStart / update lift
+  the game's ISFitnessUI.enduranceLevelThreshold to 99 during the call only
+  (put back at once), so an exhausted admin's action starts and is not
+  stopped. A server-rebuilt action (MP) has no hmlDebug -- it would still
+  stop at the endurance moodle 3, but debug uses no endurance. Mock test:
+  scratchpad test_fit203.py.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to

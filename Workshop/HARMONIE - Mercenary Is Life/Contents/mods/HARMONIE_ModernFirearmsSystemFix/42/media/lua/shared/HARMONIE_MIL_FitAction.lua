@@ -44,16 +44,32 @@ function HMLFitAction:perform()
     ISFitnessAction.perform(self)
 end
 
--- character, our exercise id, game minutes
+-- admin debug (HMLFitClient.debugOn): the game's action stops at the
+-- endurance moodle 3 (ISFitnessUI.enduranceLevelThreshold, read in its
+-- isValidStart / update) -- lifted for this action only, put back at once
+local function withoutTiredLimit(self, fn)
+    if not (self.hmlDebug and ISFitnessUI and ISFitnessUI.enduranceLevelThreshold) then return fn(self) end
+    local old = ISFitnessUI.enduranceLevelThreshold
+    ISFitnessUI.enduranceLevelThreshold = 99
+    local ok, r = pcall(fn, self)
+    ISFitnessUI.enduranceLevelThreshold = old
+    if not ok then error(r) end
+    return r
+end
+function HMLFitAction:isValidStart() return withoutTiredLimit(self, ISFitnessAction.isValidStart) end
+function HMLFitAction:update() return withoutTiredLimit(self, ISFitnessAction.update) end
+
+-- character, our exercise id, game minutes, admin debug
 -- (a server that rebuilds the action with the game's own arguments -- character,
 -- exercise type, minutes, ... -- passes a vanilla type here: it is used as the animation)
-function HMLFitAction:new(character, exId, minutes)
+function HMLFitAction:new(character, exId, minutes, debug)
     local e = HMLFit and HMLFit.EXERCISE and HMLFit.EXERCISE[exId]
     local anim = e and e.anim or (FitnessExercises and FitnessExercises.exercisesType and FitnessExercises.exercisesType[exId] and exId) or "squats"
     local data = FitnessExercises and FitnessExercises.exercisesType and FitnessExercises.exercisesType[anim]
     if not data then anim = "squats"; data = FitnessExercises.exercisesType.squats end
     local o = ISFitnessAction.new(self, character, anim, minutes or 600, data, data.type)
     o.hmlExercise = exId
+    o.hmlDebug = debug == true
     return o
 end
 

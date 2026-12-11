@@ -255,6 +255,10 @@ function G:render()
     local sf, mf = UIFont.Small, UIFont.Medium
     local x, y, w = 12, 10, self.width - 24
     self:text(T("IGUI_MIL_Fit_PanelTitle"), x, y, c.accent, mf)
+    if ses.debug then
+        local tag = T("IGUI_MIL_Fit_DebugTag")
+        self:text(tag, x + w - tw(sf, tag), y + fh(mf) + 2, c.warn, sf)
+    end
     self:text(HMLFitClient.exerciseName(e.id), x, y + fh(mf) + 2, c.text, sf)
     local st = self.paused and T("IGUI_MIL_Fit_Resting") or T("IGUI_MIL_Fit_Active")
     self:text(st, x + w - tw(sf, st), y, self.paused and c.warn or c.good, sf)

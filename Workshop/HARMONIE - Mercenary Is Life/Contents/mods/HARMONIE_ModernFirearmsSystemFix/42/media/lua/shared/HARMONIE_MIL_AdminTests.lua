@@ -41,6 +41,10 @@ AT.register("mfs", "*", {
     T("Gear", "Give a barbell and a dumbbell", function(p) AT.give(p, { { "Base.BarBell", 1 }, { "Base.DumbBell", 1 } }) end),
     T("Skills", "Strength and Fitness to 10", function(p) AT.skill(p, "Strength", 10); AT.skill(p, "Fitness", 10) end),
     T("Rest", "Endurance full, no stiffness", function(p) AT.send(p, "mil_rest") end),
+    -- switch: every exercise without equipment or limits (HMLFitClient.debugOn)
+    T("Free", "Debug: exercise without equipment or limits (on / off)", function(p)
+        if HMLFitClient and HMLFitClient.setDebugFree then HMLFitClient.setDebugFree(p, not HMLFitClient.debugFree) end
+    end),
 })
 AT.register("mfs", "fitness", {})
 AT.register("mfs", "guide", {})

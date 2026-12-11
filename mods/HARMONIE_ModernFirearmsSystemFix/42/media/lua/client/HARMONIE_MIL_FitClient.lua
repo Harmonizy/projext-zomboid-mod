@@ -98,7 +98,10 @@ function FC.handle(cmd, args)
             if p then pcall(function() p:getModData().HARMONIE_Fit = args.s end) end
         end
     elseif cmd == "began" then
-        if FC.session and FC.session.ex == args.ex then FC.session.pq = tonumber(args.pq) or FC.session.pq end
+        if FC.session and FC.session.ex == args.ex then
+            FC.session.pq = tonumber(args.pq) or FC.session.pq
+            if args.debug ~= nil then FC.session.debug = args.debug == true end
+        end
     elseif cmd == "repResult" then
         local ses = FC.session
         if ses then
@@ -145,11 +148,37 @@ local function moodle(p, name)
     return ok and tonumber(v) or 0
 end
 
+-- ADMIN DEBUG (owner 2026-12-11: "a debug so an admin can play every
+-- exercise's minigame without equipment"): switched in the window's admin
+-- test flask. While on (and only for an admin): no equipment, no "too tired /
+-- too heavy / too much pain" limits, and the server (which checks the admin
+-- again) uses no endurance and adds no stiffness; XP and muscles as usual.
+-- Kept in memory only (off after a restart).
+FC.debugFree = FC.debugFree or false
+function FC.debugOn(p)
+    if not FC.debugFree then return false end
+    local AT = HARMONIE_AdminTest
+    local ok, admin = pcall(function() return AT and AT.isAdmin and AT.isAdmin(p or me()) end)
+    return ok and admin == true
+end
+function FC.setDebugFree(p, on)
+    FC.debugFree = on and true or false
+    local msg = T(FC.debugFree and "IGUI_MIL_Fit_DebugOn" or "IGUI_MIL_Fit_DebugOff")
+    say(p or me(), msg)
+    log("admin debug (no equipment / limits / endurance): %s", FC.debugFree and "ON" or "off")
+    return FC.debugFree
+end
+
 -- why the player can not start now, or nil (the game's own limits)
 function FC.blocked(p)
     if not p then return "?" end
     if not F.on("DetailedMuscleSystem") then return T("IGUI_MIL_Fit_SystemOff") end
     if p:getVehicle() then return T("Tooltip_CantDriveAndFitness") end
+    if FC.debugOn(p) then
+        if p.isClimbing and p:isClimbing() then return T("IGUI_MIL_Fit_Climbing") end
+        if not HMLFitAction then return T("IGUI_MIL_Fit_NoAction") end
+        return nil
+    end
     if moodle(p, "ENDURANCE") > 2 then return T("Tooltip_TooExhaustedFitness") end
     if moodle(p, "HEAVY_LOAD") > 2 then return T("Tooltip_TooHeavyFitness") end
     if moodle(p, "PAIN") > 3 then return T("Tooltip_TooMuchPainFitness") end
@@ -187,14 +216,15 @@ function FC.start(p, exId)
             end
         end
         local minutes = F.on("UnlimitedWorkoutDuration") and 600 or 60
-        local action = HMLFitAction:new(p, exId, minutes)
+        local action = HMLFitAction:new(p, exId, minutes, FC.debugOn(p))
         ISTimedActionQueue.addGetUpAndThen(p, action)
     end)
     if not ok then log("start %s FAILED: %s", tostring(exId), tostring(err)); return false, tostring(err) end
     FC.reequip = back
+    local dbg = FC.debugOn(p)
     FC.session = { ex = exId, startMs = getTimestampMs and getTimestampMs() or 0, reps = 0, xp = 0, lost = 0,
-        pq = F.postureQuality(exId, FC.postureOf(exId)) }
-    FC.send("begin", { ex = exId, posture = FC.postureOf(exId), target = FC.target[exId] })
+        pq = F.postureQuality(exId, FC.postureOf(exId)), debug = dbg }
+    FC.send("begin", { ex = exId, posture = FC.postureOf(exId), target = FC.target[exId], debug = dbg or nil })
     log("start %s (%d item(s) to put back)", exId, #back)
     if HMLFitGame and HMLFitGame.open then HMLFitGame.open(p) end
     return true
