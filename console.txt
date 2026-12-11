@@ -4402,3 +4402,1492 @@ LOG  : Lua          f:266692 st:11,210,072,014> [RWZ NPC] MP SPECTATOR LOCOMOTIO
 WARN : Network      f:266701 st:11,210,072,282 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
 WARN : Network      f:266701 st:11,210,072,282 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
 LOG  : Lua          f:266703 st:11,210,072,312> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=2.32 // pace=run // pose=generic
+WARN : Network      f:266736 st:11,210,073,293 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266736 st:11,210,073,293 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:266737 st:11,210,073,300> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266738 st:11,210,073,341> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=walktoward-network actionState=walktoward-network realState=pathfind nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+LOG  : Lua          f:266738 st:11,210,073,342> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.16 // pace=walk // pose=generic
+LOG  : Lua          f:266740 st:11,210,073,418> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.38 // pace=run // pose=generic
+LOG  : Lua          f:266747 st:11,210,073,699> [HARMONIE_Hub][Refresh] items changed (clothing) -- open lists' Refresh buttons glow
+LOG  : Lua          f:266762 st:11,210,074,070> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266766 st:11,210,074,170> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.01 // pace=run // pose=generic
+LOG  : Lua          f:266768 st:11,210,074,224> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266770 st:11,210,074,278> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.38 // pace=run // pose=generic
+LOG  : Lua          f:266772 st:11,210,074,342> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266774 st:11,210,074,399> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.67 // pace=run // pose=generic
+LOG  : Lua          f:266776 st:11,210,074,447> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266778 st:11,210,074,521> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6266:5235:0:W open=true rev=919
+LOG  : Lua          f:266778 st:11,210,074,521> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6266:5235:0:W open=true rev=919
+LOG  : Lua          f:266779 st:11,210,074,525> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.39 // pace=walk // pose=generic
+WARN : Network      f:266779 st:11,210,074,547 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266779 st:11,210,074,547 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:266780 st:11,210,074,551> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.22 // pace=run // pose=generic
+LOG  : Lua          f:266783 st:11,210,074,630> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266784 st:11,210,074,657> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=4.45 // pace=run // pose=generic
+LOG  : Lua          f:266787 st:11,210,074,735> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266789 st:11,210,074,788> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=5.77 // pace=run // pose=generic
+ERROR: General      f:266790 st:11,210,074,828 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:266790 st:11,210,074,829 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:266790 st:11,210,074,829> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:266790 st:11,210,074,829 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Network      f:266809 st:11,210,075,328 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266809 st:11,210,075,328 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:266814 st:11,210,075,445> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266816 st:11,210,075,504> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=4.64 // pace=run // pose=generic
+LOG  : Lua          f:266819 st:11,210,075,596> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=3.92 // pace=run // pose=generic
+LOG  : Lua          f:266823 st:11,210,075,751> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6266:5235:0:W open=false rev=920
+LOG  : Lua          f:266823 st:11,210,075,752> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6266:5235:0:W open=false rev=920
+LOG  : Lua          f:266833 st:11,210,076,014> [RWZ SKILL COMBAT v0.23-SURV3-NATIVE-KNIFE CLIENT] MERC NATIVE SHOVE WINDOW target=17039
+WARN : Network      f:266841 st:11,210,076,237 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266841 st:11,210,076,238 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:266846 st:11,210,076,353> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=turnalerted nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+LOG  : Lua          f:266869 st:11,210,076,975> [RWZ SKILL COMBAT v0.23-SURV3-NATIVE-KNIFE CLIENT] REMOTE LEON ATTACK-STATE START actor=56 stage=1 call=true result=false animState=strafe actionState=strafe track=n/a
+LOG  : Lua          f:266869 st:11,210,076,975> [RWZ SKILL COMBAT v0.23-SURV3-NATIVE-KNIFE CLIENT] REMOTE LEON CQB visual START actor=56 stage=1 // observer ATTACK_STATE
+LOG  : Lua          f:266875 st:11,210,077,112> [RWZ SKILL COMBAT v0.23-SURV3-NATIVE-KNIFE CLIENT] REMOTE LEON ATTACK-STATE REPLAY actor=56 stage=1 call=true result=false animState=strafe actionState=strafe track=n/a
+WARN : Network      f:266880 st:11,210,077,267 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266880 st:11,210,077,267 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:266884 st:11,210,077,399> [RWZ SKILL COMBAT v0.23-SURV3-NATIVE-KNIFE CLIENT] CQB KNOCKDOWN target=17039 source=LeonsCQB-main-client
+LOG  : Lua          f:266884 st:11,210,077,399> [RWZ SKILL COMBAT v0.23-SURV3-NATIVE-KNIFE CLIENT] LEON'S CQB client main knockdown mirror stage=1
+ERROR: General      f:266899 st:11,210,077,854 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:266899 st:11,210,077,854 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:266899 st:11,210,077,855> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:266899 st:11,210,077,855 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:266911 st:11,210,078,324> [RWZ SKILL COMBAT v0.23-SURV3-NATIVE-KNIFE CLIENT] REMOTE LEON CQB visual END actor=56 reason=server-stop forceRestore=false
+WARN : Network      f:266913 st:11,210,078,410 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266913 st:11,210,078,410 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:266930 st:11,210,079,104> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:266931 st:11,210,079,143> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.28 // pace=walk // pose=generic
+LOG  : Lua          f:266933 st:11,210,079,220> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.89 // pace=run // pose=generic
+WARN : Network      f:266933 st:11,210,079,252 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266933 st:11,210,079,252 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:266936 st:11,210,079,343> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=4.24 // pace=run // pose=generic
+LOG  : Lua          f:266937 st:11,210,079,383> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+LOG  : Lua          f:266939 st:11,210,079,470> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 actorGen=86 actorOID=11523 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:534  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11523 shellUID=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 shellGen=86 shellSession=rwz:1796994733847 animSet=zombie animState=pathfind actionState=pathfind realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:266960 st:11,210,080,229 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266960 st:11,210,080,229 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: General      f:266983 st:11,210,080,876 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:266983 st:11,210,080,876 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:266983 st:11,210,080,876> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:266983 st:11,210,080,876 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:266984 st:11,210,080,902> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MEDIC:1.796735064932E9:6 actorGen=96 actorOID=11522 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:533  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11522 shellUID=rwznpc:MENTOR_MEDIC:1.796735064932E9:6 shellGen=96 shellSession=rwz:1796994733847 animSet=zombie animState=bumped actionState=bumped realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+LOG  : Lua          f:266987 st:11,210,080,987> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 actorGen=86 actorOID=11523 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:534  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11523 shellUID=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 shellGen=86 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:266996 st:11,210,081,247 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:266996 st:11,210,081,247 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:267033 st:11,210,082,245 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267033 st:11,210,082,245 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267041 st:11,210,082,424> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MEDIC:1.796735064932E9:6 actorGen=96 actorOID=11522 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:533  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11522 shellUID=rwznpc:MENTOR_MEDIC:1.796735064932E9:6 shellGen=96 shellSession=rwz:1796994733847 animSet=zombie animState=bumped actionState=bumped realState=bumped nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:267071 st:11,210,083,234 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267071 st:11,210,083,234 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: General      f:267097 st:11,210,083,894 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:267097 st:11,210,083,895 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:267097 st:11,210,083,895> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:267097 st:11,210,083,895 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:267099 st:11,210,083,934> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MEDIC:1.796735064932E9:6 actorGen=96 actorOID=11522 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:533  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11522 shellUID=rwznpc:MENTOR_MEDIC:1.796735064932E9:6 shellGen=96 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:267111 st:11,210,084,243 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267111 st:11,210,084,243 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:267152 st:11,210,085,242 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267152 st:11,210,085,242 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:267190 st:11,210,086,239 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267190 st:11,210,086,239 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267195 st:11,210,086,344> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267204 st:11,210,086,575> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.57 // pace=run // pose=generic
+LOG  : Lua          f:267205 st:11,210,086,603> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267213 st:11,210,086,793> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.69 // pace=run // pose=generic
+LOG  : Lua          f:267217 st:11,210,086,902> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+ERROR: General      f:267217 st:11,210,086,918 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:267217 st:11,210,086,918 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:267217 st:11,210,086,918> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:267217 st:11,210,086,919 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:267218 st:11,210,086,939> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=walktoward-network actionState=walktoward-network realState=walktoward nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+WARN : Network      f:267228 st:11,210,087,231 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267228 st:11,210,087,231 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:267263 st:11,210,088,246 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267263 st:11,210,088,246 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267271 st:11,210,088,442> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+LOG  : Lua          f:267278 st:11,210,088,638> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267279 st:11,210,088,714> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.12 // pace=walk // pose=generic
+LOG  : Lua          f:267282 st:11,210,088,826> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=6.59 // pace=run // pose=generic
+WARN : Network      f:267295 st:11,210,089,252 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267295 st:11,210,089,252 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : General      f:267300 st:11,210,089,366> IsoFallingClothing added x=6189.2715 y=5261.456
+LOG  : Lua          f:267310 st:11,210,089,619> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267312 st:11,210,089,672> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.28 // pace=walk // pose=generic
+LOG  : Lua          f:267314 st:11,210,089,719> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.64 // pace=run // pose=generic
+LOG  : Lua          f:267318 st:11,210,089,819> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=3.92 // pace=run // pose=generic
+ERROR: General      f:267322 st:11,210,089,934 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:267322 st:11,210,089,934 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:267322 st:11,210,089,934> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:267322 st:11,210,089,935 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:267323 st:11,210,089,952> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=walktoward nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+LOG  : Lua          f:267323 st:11,210,089,979> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6259:5212:0:N open=true rev=75
+LOG  : Lua          f:267323 st:11,210,089,979> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6259:5212:0:N open=true rev=75
+LOG  : Lua          f:267325 st:11,210,090,013> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267326 st:11,210,090,038> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.16 // pace=walk // pose=generic
+LOG  : Lua          f:267329 st:11,210,090,112> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.82 // pace=run // pose=generic
+LOG  : Lua          f:267330 st:11,210,090,144> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=1.46 // pace=walk // pose=generic
+WARN : Network      f:267333 st:11,210,090,246 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267333 st:11,210,090,246 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267343 st:11,210,090,476> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267345 st:11,210,090,528> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.30 // pace=walk // pose=generic
+LOG  : Lua          f:267348 st:11,210,090,623> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.86 // pace=run // pose=generic
+LOG  : Lua          f:267349 st:11,210,090,651> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=3.58 // pace=run // pose=generic
+LOG  : Lua          f:267359 st:11,210,090,910> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267360 st:11,210,090,937> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.37 // pace=walk // pose=generic
+LOG  : Lua          f:267363 st:11,210,091,012> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.87 // pace=run // pose=generic
+LOG  : Lua          f:267367 st:11,210,091,104> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=3.84 // pace=run // pose=generic
+WARN : Network      f:267376 st:11,210,091,350 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267376 st:11,210,091,350 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:267413 st:11,210,092,243 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267413 st:11,210,092,243 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267421 st:11,210,092,427> [RWZ NPC][MENTOR DIAG][CLIENT][SHELL_BOUND] uid=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 actorGen=99 actorOID=11524 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2302  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11524 shellUID=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 shellGen=99 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=bound_uid_generation
+LOG  : Lua          f:267421 st:11,210,092,427> [RWZ NPC] BIND OK // rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 // via=bound_uid_generation // onlineId=11524
+ERROR: Multiplayer  f:267430 st:11,210,092,653 at Player.isConsistent                 > player is not found
+ERROR: General      f:267442 st:11,210,092,935 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:267442 st:11,210,092,936 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:267442 st:11,210,092,936> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:267442 st:11,210,092,936 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Network      f:267454 st:11,210,093,232 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267454 st:11,210,093,233 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267486 st:11,210,093,976> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6259:5212:0:N open=false rev=76
+LOG  : Lua          f:267486 st:11,210,093,976> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6259:5212:0:N open=false rev=76
+WARN : Network      f:267498 st:11,210,094,271 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267498 st:11,210,094,271 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:267544 st:11,210,095,330 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267544 st:11,210,095,330 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: General      f:267570 st:11,210,095,941 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:267570 st:11,210,095,941 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:267570 st:11,210,095,941> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:267570 st:11,210,095,941 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Network      f:267582 st:11,210,096,228 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267582 st:11,210,096,228 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267601 st:11,210,096,672> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6256:5212:0:N open=true rev=1309
+LOG  : Lua          f:267601 st:11,210,096,673> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6256:5212:0:N open=true rev=1309
+WARN : Network      f:267623 st:11,210,097,236 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267623 st:11,210,097,236 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267634 st:11,210,097,476> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+LOG  : Lua          f:267659 st:11,210,098,082> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267660 st:11,210,098,104> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.13 // pace=walk // pose=generic
+LOG  : Lua          f:267661 st:11,210,098,128> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+WARN : Network      f:267665 st:11,210,098,246 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267665 st:11,210,098,246 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : General      f:267667 st:11,210,098,278> [2569-12-11 23:07:52.521] [INFO] [PathfindGovernor] last 30s: 32 paths (1.1/s, avg 0.84 ms, max 1.8 ms), 13 graph rebuilds (2.5 paths each), backlog max 1, squares 279 (0 merged), vehicle updates 0 sent / 0 skipped
+LOG  : Lua          f:267668 st:11,210,098,301> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.29 // pace=run // pose=generic
+LOG  : Lua          f:267669 st:11,210,098,324> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267674 st:11,210,098,442> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=2.32 // pace=run // pose=generic
+LOG  : Lua          f:267677 st:11,210,098,519> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=3.43 // pace=run // pose=generic
+ERROR: General      f:267695 st:11,210,098,961 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:267695 st:11,210,098,962 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:267695 st:11,210,098,962> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:267695 st:11,210,098,962 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Network      f:267706 st:11,210,099,230 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267706 st:11,210,099,230 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267732 st:11,210,099,887> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6256:5212:0:N open=false rev=1310
+LOG  : Lua          f:267732 st:11,210,099,887> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6256:5212:0:N open=false rev=1310
+WARN : Network      f:267747 st:11,210,100,233 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267747 st:11,210,100,234 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267764 st:11,210,100,624> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 actorGen=86 actorOID=11523 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:534  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11523 shellUID=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 shellGen=86 shellSession=rwz:1796994733847 animSet=zombie animState=bumped actionState=bumped realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+LOG  : General      f:267787 st:11,210,101,173> IsoFallingClothing added x=6193.3506 y=5261.6245
+WARN : Network      f:267789 st:11,210,101,243 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267789 st:11,210,101,243 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267814 st:11,210,101,825> [RWZ NPC][MENTOR DIAG][CLIENT][HEARTBEAT] uid=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 actorGen=99 actorOID=11524 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2302  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11524 shellUID=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 shellGen=99 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+ERROR: General      f:267820 st:11,210,101,977 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:267820 st:11,210,101,977 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:267820 st:11,210,101,978> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:267820 st:11,210,101,978 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:267827 st:11,210,102,139> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 actorGen=86 actorOID=11523 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:534  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11523 shellUID=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 shellGen=86 shellSession=rwz:1796994733847 animSet=zombie animState=bumped actionState=bumped realState=bumped nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:267831 st:11,210,102,248 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267831 st:11,210,102,248 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267850 st:11,210,102,693> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6259:5212:0:N open=true rev=77
+LOG  : Lua          f:267850 st:11,210,102,694> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6259:5212:0:N open=true rev=77
+WARN : Network      f:267882 st:11,210,103,485 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267882 st:11,210,103,485 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267885 st:11,210,103,535> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=pathfind nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+LOG  : Lua          f:267890 st:11,210,103,651> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 actorGen=86 actorOID=11523 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:534  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11523 shellUID=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 shellGen=86 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+LOG  : Lua          f:267893 st:11,210,103,721> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:267895 st:11,210,103,770> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.39 // pace=walk // pose=generic
+LOG  : Lua          f:267898 st:11,210,103,854> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=3.28 // pace=run // pose=generic
+LOG  : Lua          f:267911 st:11,210,104,180> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6259:5212:0:N open=false rev=78
+LOG  : Lua          f:267911 st:11,210,104,181> [RWZSD][LATEJOIN] CLIENT_STATE_CONFIRMED key=6259:5212:0:N open=false rev=78
+WARN : Network      f:267915 st:11,210,104,277 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267915 st:11,210,104,277 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:267927 st:11,210,104,538> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=5.50 // pace=run // pose=generic
+LOG  : Lua          f:267940 st:11,210,104,848> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 actorGen=99 actorOID=11524 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2302  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11524 shellUID=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 shellGen=99 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=bumped nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+ERROR: General      f:267945 st:11,210,104,982 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:267945 st:11,210,104,982 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:267945 st:11,210,104,982> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:267945 st:11,210,104,982 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:267948 st:11,210,105,049> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+WARN : Network      f:267961 st:11,210,105,385 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267961 st:11,210,105,385 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:267998 st:11,210,106,267 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:267998 st:11,210,106,267 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268042 st:11,210,107,291 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268042 st:11,210,107,291 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:268067 st:11,210,107,880> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 actorGen=99 actorOID=11524 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2302  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11524 shellUID=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 shellGen=99 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+ERROR: General      f:268071 st:11,210,107,999 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:268071 st:11,210,107,999 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268071 st:11,210,107,999> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:268071 st:11,210,108,000 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Network      f:268082 st:11,210,108,269 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268082 st:11,210,108,269 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:268085 st:11,210,108,316> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:268087 st:11,210,108,362> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.25 // pace=walk // pose=generic
+LOG  : Lua          f:268092 st:11,210,108,479> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.68 // pace=run // pose=generic
+LOG  : Lua          f:268093 st:11,210,108,505> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.47 // pace=walk // pose=generic
+LOG  : Lua          f:268094 st:11,210,108,527> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=3.95 // pace=run // pose=generic
+LOG  : Lua          f:268100 st:11,210,108,662> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+WARN : Network      f:268125 st:11,210,109,278 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268125 st:11,210,109,278 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268169 st:11,210,110,290 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268169 st:11,210,110,290 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: General      f:268198 st:11,210,111,000 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:268198 st:11,210,111,001 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268198 st:11,210,111,001> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:268198 st:11,210,111,001 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Network      f:268209 st:11,210,111,281 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268209 st:11,210,111,281 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268251 st:11,210,112,295 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268251 st:11,210,112,295 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268293 st:11,210,113,273 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268293 st:11,210,113,273 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: General      f:268325 st:11,210,114,020 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:268325 st:11,210,114,020 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268325 st:11,210,114,020> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:268325 st:11,210,114,021 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:268329 st:11,210,114,109> [RWZ NPC][MENTOR DIAG][CLIENT][HEARTBEAT] uid=rwznpc:MENTOR_MEDIC:1.796735064932E9:6 actorGen=96 actorOID=11522 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:533  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11522 shellUID=rwznpc:MENTOR_MEDIC:1.796735064932E9:6 shellGen=96 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:268335 st:11,210,114,275 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268335 st:11,210,114,276 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268377 st:11,210,115,265 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268377 st:11,210,115,265 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268421 st:11,210,116,298 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268421 st:11,210,116,298 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: General      f:268452 st:11,210,117,024 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:268452 st:11,210,117,024 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268452 st:11,210,117,025> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:268452 st:11,210,117,025 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:268457 st:11,210,117,137> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=turnalerted nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+WARN : Network      f:268462 st:11,210,117,272 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268462 st:11,210,117,273 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268503 st:11,210,118,275 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268503 st:11,210,118,275 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:268538 st:11,210,119,098> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.00 // pace=walk // pose=generic
+LOG  : Lua          f:268540 st:11,210,119,145> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=0.27 // pace=walk // pose=generic
+LOG  : Lua          f:268543 st:11,210,119,210> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=walktoward-network // velocity=1.94 // pace=run // pose=generic
+LOG  : Lua          f:268549 st:11,210,119,346> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // localOwner=false // actionState=idle // velocity=4.79 // pace=run // pose=generic
+WARN : Network      f:268549 st:11,210,119,369 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268549 st:11,210,119,370 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:268559 st:11,210,119,602> [RWZ NPC] MP SPECTATOR LOCOMOTION // rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 // localOwner=false // actionState=idle // velocity=1.16 // pace=walk // pose=generic
+ERROR: General      f:268577 st:11,210,120,034 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:268577 st:11,210,120,035 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268577 st:11,210,120,035> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:268577 st:11,210,120,035 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : Lua          f:268581 st:11,210,120,143> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:1024  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=false reason=periodic
+WARN : Network      f:268585 st:11,210,120,300 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268585 st:11,210,120,300 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268625 st:11,210,121,292 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268625 st:11,210,121,292 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:268668 st:11,210,122,286 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268668 st:11,210,122,286 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: General      f:268697 st:11,210,123,044 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:268697 st:11,210,123,045 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268697 st:11,210,123,045> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:268697 st:11,210,123,045 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268817 st:11,210,126,049 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:268817 st:11,210,126,049 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268817 st:11,210,126,049> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:268817 st:11,210,126,050 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+LOG  : General      f:268903 st:11,210,127,992> Zombie: removing stale zombie 5000 id=17084
+LOG  : General      f:268903 st:11,210,127,993> Zombie: removing stale zombie 5000 id=11521
+LOG  : General      f:268903 st:11,210,127,994> Zombie: removing stale zombie 5000 id=17019
+LOG  : General      f:268903 st:11,210,127,994> Zombie: removing stale zombie 5000 id=17066
+LOG  : General      f:268904 st:11,210,128,015> Zombie: removing stale zombie 5000 id=16886
+LOG  : General      f:268905 st:11,210,128,038> Zombie: removing stale zombie 5000 id=11524
+LOG  : Lua          f:268939 st:11,210,128,703> [RWZ NPC][IDENTITY] BODY RECYCLED uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 left_world oid=-1
+LOG  : Lua          f:268939 st:11,210,128,703> [RWZ NPC][IDENTITY] BODY RECYCLED uid=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 left_world oid=-1
+ERROR: General      f:268956 st:11,210,129,066 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:268956 st:11,210,129,067 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:268956 st:11,210,129,067> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:268956 st:11,210,129,067 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Multiplayer  f:268958 st:11,210,129,120 at ObjectModDataPacket.parse           > ObjectModDataPacket.parse: object is null ({ "MovingObject": { "objectType" : 2, "objectId" : 28, "squareX" : 6259, "squareY" : 5212, "squareZ" : 0 }  })
+WARN : Network      f:268970 st:11,210,129,370 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268970 st:11,210,129,370 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : General      f:268971 st:11,210,129,372> [2569-12-11 23:08:23.614] [INFO] [PathfindGovernor] last 31s: 5 paths (0.2/s, avg 1.60 ms, max 2.1 ms), 5 graph rebuilds (1.0 paths each), backlog max 1, squares 225 (0 merged), vehicle updates 0 sent / 0 skipped
+WARN : Multiplayer  f:268976 st:11,210,129,534 at ObjectModDataPacket.parse           > ObjectModDataPacket.parse: object is null ({ "MovingObject": { "objectType" : 2, "objectId" : 72, "squareX" : 6259, "squareY" : 5212, "squareZ" : 0 }  })
+WARN : Network      f:268986 st:11,210,129,748 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268986 st:11,210,129,748 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Multiplayer  f:268992 st:11,210,129,869 at ObjectModDataPacket.parse           > ObjectModDataPacket.parse: object is null ({ "MovingObject": { "objectType" : 2, "objectId" : 72, "squareX" : 6259, "squareY" : 5212, "squareZ" : 0 }  })
+WARN : Network      f:268994 st:11,210,129,911 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:268994 st:11,210,129,911 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Multiplayer  f:269010 st:11,210,130,255 at ObjectModDataPacket.parse           > ObjectModDataPacket.parse: object is null ({ "MovingObject": { "objectType" : 2, "objectId" : 28, "squareX" : 6259, "squareY" : 5212, "squareZ" : 0 }  })
+WARN : Network      f:269023 st:11,210,130,517 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:269029 st:11,210,130,638 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Multiplayer  f:269029 st:11,210,130,639 at ObjectModDataPacket.parse           > ObjectModDataPacket.parse: object is null ({ "MovingObject": { "objectType" : 2, "objectId" : 28, "squareX" : 6259, "squareY" : 5212, "squareZ" : 0 }  })
+ERROR: Multiplayer  f:269029 st:11,210,130,639 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,640 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,640 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,640 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,640 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,640 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,641 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,641 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,641 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,641 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,641 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,641 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,641 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,641 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,642 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,642 at Player.isConsistent                 > player is not found
+WARN : Network      f:269029 st:11,210,130,642 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+ERROR: Multiplayer  f:269029 st:11,210,130,642 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,642 at Player.isConsistent                 > player is not found
+WARN : Network      f:269029 st:11,210,130,642 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: Multiplayer  f:269029 st:11,210,130,642 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,643 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,643 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,643 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,643 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,643 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,643 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,643 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,644 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,644 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,644 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,644 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,644 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,644 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,645 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269029 st:11,210,130,645 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,666 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,666 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,667 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,668 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,668 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,668 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,668 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,668 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,668 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269030 st:11,210,130,668 at Player.isConsistent                 > player is not found
+LOG  : Lua          f:269041 st:11,210,130,902> [RWZ NPC][IDENTITY] harmless reason=outfit_key key=-2129854110 uid=- at=6265,5216
+LOG  : Lua          f:269041 st:11,210,130,903> [RWZ NPC][IDENTITY] harmless reason=outfit_key key=18350256 uid=- at=6273,5202
+WARN : Network      f:269046 st:11,210,131,042 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:269046 st:11,210,131,042 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:269049 st:11,210,131,104> [RWZ NPC] VISUAL CLOTH OK // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // slot=Shirt // item=Base.Tshirt_ArmyGreen
+LOG  : Lua          f:269049 st:11,210,131,105> [RWZ NPC] VISUAL CLOTH OK // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // slot=Jacket // item=Base.Dungarees
+LOG  : Lua          f:269049 st:11,210,131,105> [RWZ NPC] VISUAL CLOTH OK // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // slot=Shoes // item=Base.Shoes_WorkBoots
+LOG  : Lua          f:269049 st:11,210,131,105> [RWZ NPC] PRESENT // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // onlineId=11521 // itemVisuals=3 // pose=generic // SURVIVOR_ONCE=OK | OUTFIT_KEY=OK | BASE=OK | HUMAN_VISUAL=OK | CLEAR_VISUALS=OK | MODEL_RESET=OK | HUMAN_SKIN_NAME=unknown
+LOG  : Lua          f:269049 st:11,210,131,105> [RWZ NPC] ANIM PROBE // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // BIND // animSet=zombie | animState=idle | actionState=idle | realState=idle | walkType=slow3 | rwz=1 | pose=generic | usingWorn=false | randomOutfit=false
+LOG  : Lua          f:269049 st:11,210,131,105> [RWZ NPC][MENTOR DIAG][CLIENT][SHELL_BOUND] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2283  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=outfit_key
+LOG  : Lua          f:269049 st:11,210,131,105> [RWZ NPC] BIND OK // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // via=outfit_key // onlineId=11521
+LOG  : Lua          f:269049 st:11,210,131,107> [RWZ NPC] VISUAL CLOTH OK // rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 // slot=Jacket // item=Base.Boilersuit
+LOG  : Lua          f:269049 st:11,210,131,107> [RWZ NPC] VISUAL CLOTH OK // rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 // slot=Shoes // item=Base.Shoes_WorkBoots
+LOG  : Lua          f:269049 st:11,210,131,107> [RWZ NPC] PRESENT // rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 // onlineId=11524 // itemVisuals=2 // pose=generic // SURVIVOR_ONCE=OK | OUTFIT_KEY=OK | BASE=OK | HUMAN_VISUAL=OK | CLEAR_VISUALS=OK | MODEL_RESET=OK | HUMAN_SKIN_NAME=unknown
+LOG  : Lua          f:269049 st:11,210,131,107> [RWZ NPC] ANIM PROBE // rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 // BIND // animSet=zombie | animState=idle | actionState=idle | realState=idle | walkType=sprint1 | rwz=1 | pose=generic | usingWorn=false | randomOutfit=false
+LOG  : Lua          f:269049 st:11,210,131,107> [RWZ NPC][MENTOR DIAG][CLIENT][SHELL_BOUND] uid=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 actorGen=99 actorOID=11524 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2287  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk, CanCrawlUnderVehicle }}} shellOID=11524 shellUID=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 shellGen=99 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=outfit_key
+LOG  : Lua          f:269049 st:11,210,131,107> [RWZ NPC] BIND OK // rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 // via=outfit_key // onlineId=11524
+LOG  : Lua          f:269050 st:11,210,131,125> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2283  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+LOG  : Lua          f:269050 st:11,210,131,126> [RWZ NPC] WEAPON VISUAL SAFE // rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 // mode=primary // none
+LOG  : Lua          f:269050 st:11,210,131,128> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 actorGen=99 actorOID=11524 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2287  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk, CanCrawlUnderVehicle }}} shellOID=11524 shellUID=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 shellGen=99 shellSession=rwz:1796994733847 animSet=zombie animState=- actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+LOG  : Lua          f:269050 st:11,210,131,128> [RWZ NPC] WEAPON VISUAL SAFE // rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 // mode=primary // none
+ERROR: Multiplayer  f:269057 st:11,210,131,296 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269057 st:11,210,131,296 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269057 st:11,210,131,297 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269057 st:11,210,131,297 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269057 st:11,210,131,298 at Player.isConsistent                 > player is not found
+ERROR: Multiplayer  f:269057 st:11,210,131,298 at Player.isConsistent                 > player is not found
+WARN : Network      f:269062 st:11,210,131,412 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:269062 st:11,210,131,413 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+ERROR: General      f:269089 st:11,210,132,081 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:269089 st:11,210,132,081 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:269089 st:11,210,132,081> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:269089 st:11,210,132,082 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Network      f:269093 st:11,210,132,193 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:269093 st:11,210,132,193 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:269108 st:11,210,132,568 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:269108 st:11,210,132,568 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:269108 st:11,210,132,571 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:269108 st:11,210,132,571 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:269111 st:11,210,132,644> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 actorGen=99 actorOID=11524 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2287  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk, CanCrawlUnderVehicle }}} shellOID=11524 shellUID=rwznpc:MENTOR_MECHANIC:1.79673515145E9:9 shellGen=99 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:269139 st:11,210,133,309 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+WARN : Network      f:269139 st:11,210,133,309 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+LOG  : Lua          f:269163 st:11,210,133,871> [RWZ NPC][MENTOR DIAG][CLIENT][HEARTBEAT] uid=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 actorGen=86 actorOID=11523 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:534  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11523 shellUID=rwznpc:MENTOR_MERCENARY:1.796735116596E9:8 shellGen=86 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+LOG  : Lua          f:269170 st:11,210,134,150> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2283  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=pathfind nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:269174 st:11,210,134,292 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:269174 st:11,210,134,292 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+ERROR: General      f:269203 st:11,210,135,097 at KahluaThread.flushErrorMessage      > -------------------------------------------------------------
+attempted index: getName of non-table: null
+ERROR: General      f:269203 st:11,210,135,100 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+ERROR: General      f:269203 st:11,210,135,100> LuaJit.reportLog> Exception thrown
+	java.lang.RuntimeException: attempted index: getName of non-table: null at KahluaThread.tableget(KahluaThread.java:1430).
+	Stack trace:
+		se.krka.kahlua.vm.KahluaThread.tableget(KahluaThread.java:1430)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+		Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:459)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.stdlib.BaseLib.pcall(BaseLib.java:313)
+		se.krka.kahlua.stdlib.BaseLib.call(BaseLib.java:111)
+		se.krka.kahlua.vm.KahluaThread.callJava(KahluaThread.java:178)
+		se.krka.kahlua.vm.KahluaThread.luaMainloop(KahluaThread.java:795)
+		se.krka.kahlua.vm.KahluaThread.call(KahluaThread.java:162)
+		se.krka.kahlua.vm.KahluaThread.pcall(KahluaThread.java:1740)
+		se.krka.kahlua.vm.KahluaThread.pcallvoid(KahluaThread.java:1572)
+		se.krka.kahlua.integration.LuaCaller.pcallvoid(LuaCaller.java:60)
+		se.krka.kahlua.integration.LuaCaller.protectedCallVoid(LuaCaller.java:131)
+		com.pzoptimizer.LuaEventPatches.call(LuaEventPatches.java:354)
+		zombie.Lua.Event.trigger(Event.java:55)
+		zombie.Lua.LuaEventManager.triggerEvent(LuaEventManager.java:279)
+		zombie.gameStates.IngameState.onTick(IngameState.java:1657)
+		zombie.gameStates.IngameState.updateInternal(IngameState.java:1573)
+		zombie.gameStates.IngameState.update(IngameState.java:1370)
+		zombie.gameStates.GameStateMachine.update(GameStateMachine.java:65)
+		zombie.GameWindow.logic(GameWindow.java:391)
+		zombie.GameWindow.frameStep(GameWindow.java:780)
+		zombie.GameWindow.mainThreadStep(GameWindow.java:568)
+		com.pzoptimizer.EngineThreadGovernor$MainThreadDiagnosticHook.run(EngineThreadGovernor.java:268)
+		zombie.MainThread.mainLoop(MainThread.java:69)
+		java.base/java.lang.Thread.run(Unknown Source)
+ERROR: General      f:269203 st:11,210,135,100 at KahluaThread.flushErrorMessage      > dumping Lua stack trace
+-----------------------------------------
+STACK TRACE
+-----------------------------------------
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).pcall(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).isExchangeTile(RWZ_ColonyCore.lua:823)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).apply(RWZ_SupplyExchangeNative3D.lua:23)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).applySquare(RWZ_SupplyExchangeNative3D.lua:38)
+	Lua((MOD:T.R.A.C.E. RealWorldZ Colony Core v0.10.46.19-VIP1)).tick(RWZ_SupplyExchangeNative3D.lua:48)
+WARN : Network      f:269211 st:11,210,135,313 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:269211 st:11,210,135,313 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+LOG  : Lua          f:269225 st:11,210,135,708> [RWZ NAMEPLATE] suppressed username=HARMONIE blocker=MainScreen renderer=POST_UI_ZOOM_REMOTE_103725_GUARD
+WARN : Network      f:269262 st:11,210,136,319 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:269262 st:11,210,136,319 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+LOG  : Lua          f:269316 st:11,210,137,206> [RWZ NPC][MENTOR DIAG][CLIENT][STATE_CHANGED] uid=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 actorGen=170 actorOID=11521 mirrorSession=rwz:1796994733847 shellRef=IsoZombie{  Name:null,  ID:2283  StateFlags:zombie.popman.ZombieStateFlags{ { Initialized, CanWalk }}} shellOID=11521 shellUID=rwznpc:MENTOR_CRAFTSMANSHIP:1.796735040334E9:5 shellGen=170 shellSession=rwz:1796994733847 animSet=zombie animState=idle actionState=idle realState=idle nativeTarget=false dead=false square=true survivorAPI=true localOwner=true reason=periodic
+WARN : Network      f:269321 st:11,210,137,305 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6252,5182,0
+WARN : Network      f:269321 st:11,210,137,306 at GameClient.receiveSyncIsoObject     > SyncIsoObject: index=2 is invalid x,y,z=6269,5200,0
+LOG  : Lua          f:269333> removing all player data
+LOG  : Lua          f:269333> - player: 0
+LOG  : Lua          f:269333> removing tuningUI
+LOG  : Lua          f:269333> removing all player data
+LOG  : Lua          f:269333> - player: 0
+LOG  : General      f:269333> waiting for UdpEngine thread termination
+LOG  : General      f:269333> GameThread exited.
