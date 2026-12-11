@@ -31,7 +31,7 @@
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_StabilizerCooldownHours": "Stabiliser cooldown (game hours)",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_StabilizerCooldownHours_tooltip": "Serratus, rotator cuff, transversus abdominis.",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_EnduranceDrainMultiplier": "Endurance cost multiplier",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_EnduranceDrainMultiplier_tooltip": "Multiplies the endurance each rep or hold costs.",
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_EnduranceDrainMultiplier_tooltip": "Multiplies the endurance each rep or hold costs (1 = as fast as the game's push-ups, per second).",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_PostureDifficultyMultiplier": "Posture strictness",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_PostureDifficultyMultiplier_tooltip": "How much a posture outside its safe range lowers the posture quality.",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_PostureDriftEnabled": "Form drift",
@@ -44,8 +44,6 @@
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_SaveCustomPostures_tooltip": "Players may save 3 postures per exercise (on their computer).",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration": "Unlimited workout",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration_tooltip": "Off: an exercise ends after 60 game minutes.",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_StrengthXPConversion": "Strength XP per muscle XP",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_StrengthXPConversion_tooltip": "The XP a rep really gave times the exercise's strength share times this.",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_FitnessXPConversion": "Fitness XP per muscle XP",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_FitnessXPConversion_tooltip": "The XP a rep really gave times the exercise's fitness share times this."
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency": "Strength / Fitness XP against the game's push-ups",
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency_tooltip": "A set spends endurance as fast as the game's push-ups and stops at the same tiredness (it lasts as long). Done perfectly it gives this many times the push-ups' XP for the same time, split by the exercise. 1 = the same as the game."
 }

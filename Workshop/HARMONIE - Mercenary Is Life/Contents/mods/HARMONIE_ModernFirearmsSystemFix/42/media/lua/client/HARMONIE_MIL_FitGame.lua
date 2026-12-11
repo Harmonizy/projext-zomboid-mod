@@ -305,6 +305,13 @@ function G:render()
     self:drawRect(x + 130, y + 3, w - 130, 10, 0.9, c.card[1], c.card[2], c.card[3])
     if en then self:drawRect(x + 131, y + 4, (w - 132) * clamp(en, 0, 1), 8, 0.95, c.good[1], c.good[2], c.good[3]) end
     y = y + fh(sf) + 8
+    -- Strength / Fitness XP of this workout against the game's push-ups in the same time
+    if (ses.van or 0) > 0 then
+        local line = T("IGUI_MIL_Fit_Gained", string.format("%.0f", ses.str or 0), string.format("%.0f", ses.fit or 0), string.format("%.0f", ses.van or 0))
+        local better = (ses.str or 0) + (ses.fit or 0) >= (ses.van or 0)
+        self:text(line, x, y, better and c.good or c.warn, sf)
+        y = y + fh(sf) + 6
+    end
     -- notes (saturated)
     for i, n in ipairs(ses.notes or {}) do
         if i > 2 or nowMs() - n.at > 12000 then break end

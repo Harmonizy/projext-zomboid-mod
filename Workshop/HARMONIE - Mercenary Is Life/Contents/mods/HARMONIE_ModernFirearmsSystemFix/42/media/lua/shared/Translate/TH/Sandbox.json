@@ -31,7 +31,7 @@
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_StabilizerCooldownHours": "เวลาพักกล้ามเนื้อพยุง (ชั่วโมงในเกม)",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_StabilizerCooldownHours_tooltip": "กล้ามเนื้อด้านข้างซี่โครง รอบข้อไหล่ หน้าท้องชั้นลึก",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_EnduranceDrainMultiplier": "ตัวคูณความอึดที่เสีย",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_EnduranceDrainMultiplier_tooltip": "คูณความอึดที่เสียในแต่ละครั้งหรือแต่ละช่วงที่ค้างท่า",
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_EnduranceDrainMultiplier_tooltip": "คูณความอึดที่เสียในแต่ละครั้งหรือแต่ละช่วงที่ค้างท่า (1 = เร็วเท่าวิดพื้นของเกม ต่อวินาที)",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_PostureDifficultyMultiplier": "ความเข้มงวดของท่าทาง",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_PostureDifficultyMultiplier_tooltip": "ท่าที่เกินช่วงปลอดภัยทำให้คุณภาพท่าลดลงมากแค่ไหน",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_PostureDriftEnabled": "ฟอร์มเคลื่อนตามความล้า",
@@ -44,8 +44,6 @@
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_SaveCustomPostures_tooltip": "ผู้เล่นบันทึกท่าได้ 3 ท่าต่อการออกกำลังกาย (เก็บในเครื่องของผู้เล่น)",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration": "ออกกำลังกายได้ไม่จำกัดเวลา",
     "Sandbox_HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration_tooltip": "ปิด: การออกกำลังกายจบเองเมื่อครบ 60 นาทีในเกม",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_StrengthXPConversion": "XP ความแข็งแรงต่อ XP กล้ามเนื้อ",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_StrengthXPConversion_tooltip": "XP ที่ได้จริงคูณสัดส่วนความแข็งแรงของท่า แล้วคูณค่านี้",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_FitnessXPConversion": "XP ความฟิตต่อ XP กล้ามเนื้อ",
-    "Sandbox_HARMONIE_ModernFirearmsSystemFix_FitnessXPConversion_tooltip": "XP ที่ได้จริงคูณสัดส่วนความฟิตของท่า แล้วคูณค่านี้"
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency": "XP ความแข็งแรง / ความฟิต เทียบกับวิดพื้นของเกม",
+    "Sandbox_HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency_tooltip": "หนึ่งเซ็ตใช้ความอึดเร็วเท่าวิดพื้นของเกม และหยุดที่ระดับเหนื่อยเดียวกัน (ใช้เวลาเท่ากัน) ถ้าทำได้สมบูรณ์จะได้ XP เป็นกี่เท่าของวิดพื้นของเกมในเวลาเท่ากัน แบ่งให้สองสกิลตามท่า 1 = เท่ากับเกม"
 }

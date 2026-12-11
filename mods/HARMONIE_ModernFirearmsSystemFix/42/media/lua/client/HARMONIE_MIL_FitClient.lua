@@ -105,6 +105,9 @@ function FC.handle(cmd, args)
             ses.last = args
             ses.xp = ses.xp + (tonumber(args.total) or 0)
             ses.lost = ses.lost + (tonumber(args.lost) or 0)
+            ses.str = (ses.str or 0) + (tonumber(args.str) or 0)
+            ses.fit = (ses.fit or 0) + (tonumber(args.fit) or 0)
+            ses.van = (ses.van or 0) + (tonumber(args.van) or 0)
         end
         local p = me()
         for _, id in ipairs(type(args.saturated) == "table" and args.saturated or {}) do

@@ -11,6 +11,14 @@
                         rep {mq, rq, form} / hold {sec, q, form} / done
       server -> client: state {s} / began {ex, pq} / repResult {...} / ended {why}
 
+    XP and endurance are PER SECOND (2026-12-11): a rep counts for the real
+    time since the last one on the server's clock (at least MIN_REP_MS, at
+    most HMLFit.REP_MAX_SEC), a hold for the seconds held. Endurance goes as
+    fast as the game's push-ups and the exercise ends where the game's does
+    (endurance 0.25), so a set lasts as long as a vanilla set; Strength /
+    Fitness XP = the push-ups' XP for that time x VanillaXPEfficiency (1.7)
+    x quality x the share the muscles could take (HMLFit.applyRep).
+
     The player's muscles: player modData HARMONIE_Fit (HMLFit.pack), kept on
     the server; the client gets a copy with "state" (at most every
     STATE_GAP_MS while training, at once on ask / begin / end).
@@ -51,7 +59,7 @@ end
 SV.MIN_REP_MS = { reps = 1100, selfres = 1300 }
 SV.MAX_HOLD_SEC = 5
 SV.STATE_GAP_MS = 1000
-SV.MIN_ENDURANCE = 0.10
+SV.MIN_ENDURANCE = F.VANILLA_STOP_ENDURANCE   -- 0.25 = the game's own exercise stops there (endurance moodle 3)
 SV.MAX_SESSION_H = 1          -- UnlimitedWorkoutDuration off
 SV.sessions = SV.sessions or {}   -- key -> session
 SV.sentAt = SV.sentAt or {}
@@ -118,8 +126,8 @@ function SV.endSession(p, why, quiet)
     local ses = SV.sessions[k]
     if not ses then return end
     SV.sessions[k] = nil
-    log("%s: %s over (%s): %d rep(s), %.0f s held, %.1f muscle XP, %.1f lost to caps / cooldowns",
-        nameOf(p), ses.ex, tostring(why), ses.reps, ses.holdSec, ses.xp, ses.lost)
+    log("%s: %s over (%s): %d rep(s), %.0f s held, %.0f s counted, %.1f muscle XP, %.1f lost to caps / cooldowns, Strength +%.1f, Fitness +%.1f (vanilla push-ups in the same time: +%.1f)",
+        nameOf(p), ses.ex, tostring(why), ses.reps, ses.holdSec, ses.sec or 0, ses.xp, ses.lost, ses.str or 0, ses.fit or 0, ses.van or 0)
     local s = SV.state(p)
     SV.sendState(p, s, true)
     if not quiet then SV.toClient(p, "ended", { why = why, reps = ses.reps, xp = ses.xp, lost = ses.lost }) end
@@ -139,7 +147,8 @@ local function begin(p, args)
     local posture = F.cleanPosture(ex.id, args.posture)
     local target = args.target and F.MUSCLE[tostring(args.target)] and tostring(args.target) or nil
     SV.sessions[keyOf(p)] = { ex = ex.id, posture = posture, target = target, pq = F.postureQuality(ex.id, posture),
-        startH = hours(), lastRep = 0, lastHold = nowMs(), reps = 0, holdSec = 0, xp = 0, lost = 0 }
+        startH = hours(), lastRep = nowMs(), lastHold = nowMs(), reps = 0, holdSec = 0, xp = 0, lost = 0,
+        sec = 0, str = 0, fit = 0, van = 0 }
     local s = SV.state(p)
     F.decay(s, hours())
     SV.save(p, s)
@@ -156,6 +165,10 @@ local function award(p, ses, q, scale)
     SV.save(p, s)
     ses.xp = ses.xp + r.total
     ses.lost = ses.lost + r.lost
+    ses.sec = (ses.sec or 0) + (r.sec or 0)
+    ses.str = (ses.str or 0) + r.str
+    ses.fit = (ses.fit or 0) + r.fit
+    ses.van = (ses.van or 0) + (r.vanilla or 0)
     giveXp(p, "Strength", r.str)
     giveXp(p, "Fitness", r.fit)
     local cost = F.enduranceCost(s, ses.ex, ses.posture, scale)
@@ -165,7 +178,7 @@ local function award(p, ses, q, scale)
     for id, v in pairs(r.xp) do xp[id] = math.floor(v * 100 + 0.5) / 100 end
     for _, id in ipairs(r.saturated) do log("%s: %s saturated (%d XP) -- cooldown %.1f game h", nameOf(p), id, math.floor(F.capOf(id)), F.cooldownHoursOf(id)) end
     SV.toClient(p, "repResult", { xp = xp, total = math.floor(r.total * 100 + 0.5) / 100, lost = math.floor(r.lost * 100 + 0.5) / 100,
-        saturated = r.saturated, str = r.str, fit = r.fit, en = en and (en - cost) or nil })
+        saturated = r.saturated, str = r.str, fit = r.fit, van = r.vanilla, en = en and (en - cost) or nil })
     SV.sendState(p, s, #r.saturated > 0)
     if en and en - cost < SV.MIN_ENDURANCE then SV.endSession(p, "tired") end
 end
@@ -184,11 +197,16 @@ local function rep(p, args)
         return
     end
     if not F.on("UnlimitedWorkoutDuration") and hours() - ses.startH > SV.MAX_SESSION_H then SV.endSession(p, "time"); return end
+    -- the rep counts for the real time it took (server clock), at most
+    -- F.REP_MAX_SEC: XP and endurance are per second, so a fast tempo is not
+    -- worth more than a slow one, and a pause is not worth anything
+    local sec = math.max(gap, math.min(t - ses.lastRep, F.REP_MAX_SEC * 1000)) / 1000
     ses.lastRep = t
     ses.reps = ses.reps + 1
     local form = clamp01(args.form, 1)
     if not F.on("PostureDriftEnabled") then form = 1 end
-    award(p, ses, { pq = ses.pq * math.max(0.2, form), mq = clamp01(args.mq, 0), rq = ex.kind == "selfres" and clamp01(args.rq, 0) or 1 }, 1)
+    award(p, ses, { pq = ses.pq * math.max(0.2, form), mq = clamp01(args.mq, 0), rq = ex.kind == "selfres" and clamp01(args.rq, 0) or 1 },
+        sec / F.REF_REP_SEC)
 end
 
 local function hold(p, args)

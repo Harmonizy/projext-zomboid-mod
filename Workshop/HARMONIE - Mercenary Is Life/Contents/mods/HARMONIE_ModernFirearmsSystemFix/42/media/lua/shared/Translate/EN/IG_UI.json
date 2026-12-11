@@ -368,6 +368,7 @@
     "IGUI_MIL_Fit_LastRes": "Last rep: balance %1/100",
     "IGUI_MIL_Fit_Saturated": "%1 is full (%2 XP) -- train another muscle while it recovers.",
     "IGUI_MIL_Fit_TooTired": "Too tired to go on -- rest first.",
+    "IGUI_MIL_Fit_Gained": "This workout: Strength +%1, Fitness +%2 (the game's push-ups in the same time: +%3)",
     "IGUI_MIL_Fit_SystemOff": "The muscle system is off in the sandbox (DetailedMuscleSystem).",
     "IGUI_MIL_Fit_NoAction": "The game's exercise action is missing.",
     "IGUI_MIL_Fit_Status_all": "All",
@@ -402,7 +403,7 @@
     "IGUI_MIL_Guide_6_Title": "Caps, cooldowns, fatigue",
     "IGUI_MIL_Guide_6_Body": "Large muscles take 150 XP a cycle (8 game h cooldown), medium 100 (6 h), small 75 (4 h), stabilisers 60 (3 h). A full muscle gets nothing until it has rested and its fatigue is low -- it still tires, and its XP is never moved to other muscles. Muscles of one group share a fatigue, so changing the posture does not give a fresh muscle.",
     "IGUI_MIL_Guide_7_Title": "Levels, skills, bonuses",
-    "IGUI_MIL_Guide_7_Body": "Every muscle has its own level 0 to 10 from all the XP it ever got. The XP a rep really gave turns into Strength and Fitness XP once (never twice). Muscle levels give small bonuses: the Muscles tab lists them.",
+    "IGUI_MIL_Guide_7_Body": "Every muscle has its own level 0 to 10 from all the XP it ever got. Strength and Fitness XP: a set spends endurance as fast as the game's push-ups and stops at the same tiredness, so it lasts as long; done perfectly it gives 1.7 times (by default) the push-ups' XP for that time, split between the two skills by the exercise. Bad form, a missed tempo or full muscles give less. The workout panel shows both numbers. Muscle levels give small bonuses: the Muscles tab lists them.",
     "IGUI_MIL_Guide_8_Title": "When you can not",
     "IGUI_MIL_Guide_8_Body": "The game does not let you exercise while too tired, carrying too much, in too much pain, in a car or climbing; a grey Start button says why. Walking off ends the exercise. Your hand items and worn bags come off for it and go back on afterwards."
 }

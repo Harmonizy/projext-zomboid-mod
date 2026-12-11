@@ -1614,6 +1614,39 @@
 - Mock tests: scratchpad test_fit200.py (rules, the document's examples),
   test_fitui200.py (window tabs, handle drag, SP start -> server -> state,
   every minigame sends, texts / arguments / no bare percent).
+- Vanilla yardstick (owner 2026-12-11: "more efficient than vanilla when done
+  fully in the same time; how long in real life?"). Read from the game
+  42.20.2 (decompiled Fitness.java / IsoPlayer / PerkFactory, public mirror
+  Ketum-Git/PZ-Javacode, saved in the scratchpad untrusted_vfit/ -- NOT in
+  the repo): push-up 6 Strength XP a rep (incStats: arms 4 + chest 2 x
+  xpMod; the level bonus is an integer division = always 0; MP truncates to
+  int), a rep every 1.3 real s (ISFitnessAction.serverStart periods: squats
+  3.0, sit-ups 1.3, burpees 2.4, barbell 2.2, dumbbell press 1.5, curls 1.9),
+  0.015 endurance a rep (x1.3 heavy), stops at endurance moodle 3 (< 0.25).
+  Strength / Fitness level XP 1500 / 3000 / 6000 / 9000 / 18000 / 30000 /
+  60000 / 90000 / 120000 / 150000 (x1.5 in AddPerk), Lua addXp = the same
+  AddXP path as the game's own exercise (protein x1.5 Strength, sandbox
+  multipliers). Endurance comes back 0.000031 x 48 a real second standing
+  (x5 sitting) x Fitness recovery 0.7 (lv 0) .. 1.6 (lv 10) -- real time,
+  NOT game time, so DayLength does not change how long training takes.
+  Rule now (HMLFit.applyRep / enduranceCost, F.VANILLA_*): everything per
+  SECOND -- a rep counts the real time since the last on the server's clock
+  (1.1 .. F.REP_MAX_SEC 5.5 s; muscle XP scale = sec / F.REF_REP_SEC 2.6 =
+  one Normal-tempo rep, so the document's examples at scale 1 still hold),
+  a hold its seconds. Endurance = 0.015 / 1.3 a second x cost x (1 + 0.3 x
+  (brace - 0.5)); the session ends at 0.25 (SV.MIN_ENDURANCE). Strength +
+  Fitness XP = 6 / 1.3 a second x cost x pq x mq x rq x (awarded / requested
+  muscle XP -- caps and cooldowns cut it, fatigue does not) x sandbox
+  VanillaXPEfficiency (1.7, replaces StrengthXPConversion /
+  FitnessXPConversion -- new key so old 0.4 values are not read), split by
+  sf / ff. A full push-up set = 65 s like vanilla, 510 XP vs 300 when
+  perfect. Panel line IGUI_MIL_Fit_Gained (this workout vs the game's
+  push-ups), end-of-session log line has both. Estimate (scratchpad
+  fit_time_sim.py, sitting rest, no sleep / food): vanilla Strength 0->10
+  push-ups ~64 real h, Fitness 0->10 squats ~133 h, both ~191 h; ours
+  (PushUp for Strength, Burpee for Fitness) at perfect ~54 / ~49 / ~62 h,
+  at 90 percent quality ~60 / ~54 / ~69 h, at 80 percent ~67 / ~61 / ~77 h. Mock
+  test: scratchpad test_fit201.py.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to

@@ -35,15 +35,16 @@ OPTS = [
  ("MediumMuscleCooldownHours", I, 6, 0, 72, "Medium muscle cooldown (game hours)", "เวลาพักกล้ามเนื้อกลาง (ชั่วโมงในเกม)", "Most muscles.", "กล้ามเนื้อส่วนใหญ่"),
  ("SmallMuscleCooldownHours", I, 4, 0, 72, "Small muscle cooldown (game hours)", "เวลาพักกล้ามเนื้อเล็ก (ชั่วโมงในเกม)", "Forearms, brachialis, small heads, calves (soleus), shins.", "แขนท่อนล่าง กล้ามเนื้อมัดเล็ก น่องชั้นลึก หน้าแข้ง"),
  ("StabilizerCooldownHours", I, 3, 0, 72, "Stabiliser cooldown (game hours)", "เวลาพักกล้ามเนื้อพยุง (ชั่วโมงในเกม)", "Serratus, rotator cuff, transversus abdominis.", "กล้ามเนื้อด้านข้างซี่โครง รอบข้อไหล่ หน้าท้องชั้นลึก"),
- ("EnduranceDrainMultiplier", D, 1.0, 0.0, 10.0, "Endurance cost multiplier", "ตัวคูณความอึดที่เสีย", "Multiplies the endurance each rep or hold costs.", "คูณความอึดที่เสียในแต่ละครั้งหรือแต่ละช่วงที่ค้างท่า"),
+ ("EnduranceDrainMultiplier", D, 1.0, 0.0, 10.0, "Endurance cost multiplier", "ตัวคูณความอึดที่เสีย", "Multiplies the endurance each rep or hold costs (1 = as fast as the game's push-ups, per second).", "คูณความอึดที่เสียในแต่ละครั้งหรือแต่ละช่วงที่ค้างท่า (1 = เร็วเท่าวิดพื้นของเกม ต่อวินาที)"),
  ("PostureDifficultyMultiplier", D, 1.0, 0.1, 5.0, "Posture strictness", "ความเข้มงวดของท่าทาง", "How much a posture outside its safe range lowers the posture quality.", "ท่าที่เกินช่วงปลอดภัยทำให้คุณภาพท่าลดลงมากแค่ไหน"),
  ("PostureDriftEnabled", B, True, None, None, "Form drift", "ฟอร์มเคลื่อนตามความล้า", "The form slowly drifts with fatigue and must be corrected.", "ฟอร์มค่อยๆ เคลื่อนตามความล้า และต้องคอยแก้"),
  ("MusclePermanentBonusEnabled", B, True, None, None, "Muscle bonuses", "โบนัสจากกล้ามเนื้อ", "Muscle levels give small endurance bonuses.", "เลเวลกล้ามเนื้อให้โบนัสความอึดเล็กน้อย"),
  ("MuscleRecommendationEnabled", B, True, None, None, "Recommended exercises", "แนะนำท่าออกกำลังกาย", "The exercise list can show the exercises that give the most XP now.", "รายการท่าแสดงท่าที่ได้ XP มากที่สุดตอนนี้"),
  ("SaveCustomPostures", B, True, None, None, "Saved postures", "บันทึกท่าทางเอง", "Players may save 3 postures per exercise (on their computer).", "ผู้เล่นบันทึกท่าได้ 3 ท่าต่อการออกกำลังกาย (เก็บในเครื่องของผู้เล่น)"),
  ("UnlimitedWorkoutDuration", B, True, None, None, "Unlimited workout", "ออกกำลังกายได้ไม่จำกัดเวลา", "Off: an exercise ends after 60 game minutes.", "ปิด: การออกกำลังกายจบเองเมื่อครบ 60 นาทีในเกม"),
- ("StrengthXPConversion", D, 0.4, 0.0, 5.0, "Strength XP per muscle XP", "XP ความแข็งแรงต่อ XP กล้ามเนื้อ", "The XP a rep really gave times the exercise's strength share times this.", "XP ที่ได้จริงคูณสัดส่วนความแข็งแรงของท่า แล้วคูณค่านี้"),
- ("FitnessXPConversion", D, 0.4, 0.0, 5.0, "Fitness XP per muscle XP", "XP ความฟิตต่อ XP กล้ามเนื้อ", "The XP a rep really gave times the exercise's fitness share times this.", "XP ที่ได้จริงคูณสัดส่วนความฟิตของท่า แล้วคูณค่านี้"),
+ ("VanillaXPEfficiency", D, 1.7, 0.0, 10.0, "Strength / Fitness XP against the game's push-ups", "XP ความแข็งแรง / ความฟิต เทียบกับวิดพื้นของเกม",
+  "A set spends endurance as fast as the game's push-ups and stops at the same tiredness (it lasts as long). Done perfectly it gives this many times the push-ups' XP for the same time, split by the exercise. 1 = the same as the game.",
+  "หนึ่งเซ็ตใช้ความอึดเร็วเท่าวิดพื้นของเกม และหยุดที่ระดับเหนื่อยเดียวกัน (ใช้เวลาเท่ากัน) ถ้าทำได้สมบูรณ์จะได้ XP เป็นกี่เท่าของวิดพื้นของเกมในเวลาเท่ากัน แบ่งให้สองสกิลตามท่า 1 = เท่ากับเกม"),
 ]
 lines = ["VERSION = 1,", ""]
 for name, typ, dflt, lo, hi, *_ in OPTS:

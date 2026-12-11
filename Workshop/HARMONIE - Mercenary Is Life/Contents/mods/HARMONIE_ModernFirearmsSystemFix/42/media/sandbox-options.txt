@@ -196,22 +196,12 @@ option HARMONIE_ModernFirearmsSystemFix.UnlimitedWorkoutDuration
     translation = HARMONIE_ModernFirearmsSystemFix_UnlimitedWorkoutDuration,
 }
 
-option HARMONIE_ModernFirearmsSystemFix.StrengthXPConversion
+option HARMONIE_ModernFirearmsSystemFix.VanillaXPEfficiency
 {
     type = double,
     min = 0.0,
-    max = 5.0,
-    default = 0.4,
+    max = 10.0,
+    default = 1.7,
     page = HARMONIE_MILFitness,
-    translation = HARMONIE_ModernFirearmsSystemFix_StrengthXPConversion,
-}
-
-option HARMONIE_ModernFirearmsSystemFix.FitnessXPConversion
-{
-    type = double,
-    min = 0.0,
-    max = 5.0,
-    default = 0.4,
-    page = HARMONIE_MILFitness,
-    translation = HARMONIE_ModernFirearmsSystemFix_FitnessXPConversion,
+    translation = HARMONIE_ModernFirearmsSystemFix_VanillaXPEfficiency,
 }

@@ -36,7 +36,7 @@ F.DEFAULTS = {
     StabilizerCooldownHours = 3, EnduranceDrainMultiplier = 1.0, PostureDifficultyMultiplier = 1.0,
     PostureDriftEnabled = true, MusclePermanentBonusEnabled = true, MuscleRecommendationEnabled = true,
     SaveCustomPostures = true, UnlimitedWorkoutDuration = true,
-    StrengthXPConversion = 0.4, FitnessXPConversion = 0.4,
+    VanillaXPEfficiency = 1.7,
 }
 function F.sv(name)
     local sv = SandboxVars and SandboxVars[F.SANDBOX]
@@ -46,6 +46,34 @@ function F.sv(name)
 end
 function F.on(name) return F.sv(name) == true end
 function F.num(name) return tonumber(F.sv(name)) or tonumber(F.DEFAULTS[name]) or 0 end
+
+-- ----------------------------------------------------------------- the game's own exercise (the yardstick)
+-- Owner 2026-12-11: "more efficient than vanilla when done fully in the same
+-- time". Read from the game (42.20.2): Fitness.incStats gives a push-up
+-- 6 Strength XP (arms 4 + chest 2, x xpMod 1; the level bonus there is an
+-- integer division that is always 0), Fitness.reduceEndurance takes 0.015
+-- endurance a rep (x1.3 for the heavy ones), ISFitnessAction.serverStart
+-- loops a push-up every 1.3 real seconds, and the exercise stops at the
+-- endurance moodle 3 (endurance under 0.25). The push-up is the game's best
+-- XP per endurance (400; burpees 410 split over both skills, curls 369,
+-- squats 267, sit-ups 133) and endurance is what limits training in real
+-- time -- resting takes longer than the set.
+-- Here every exercise spends endurance as fast as a push-up per second
+-- (x its cost, 1 = a push-up), so a full set lasts as long as a vanilla one,
+-- and gives VanillaXPEfficiency x the push-up's XP for that time when every
+-- rep is perfect, split between Strength and Fitness by the exercise.
+F.VANILLA_XP_PER_SEC = 6 / 1.3
+F.VANILLA_END_PER_SEC = 0.015 / 1.3
+F.VANILLA_STOP_ENDURANCE = 0.25
+F.REF_REP_SEC = 2.6           -- one rep at the Normal tempo (1.6 s down + 1.0 s up) = scale 1
+F.HOLD_UNIT_SEC = 10          -- a hold's base XP is per 10 s
+F.REP_MAX_SEC = 5.5           -- a rep never counts for more than this (Slow tempo 5 s + a little)
+-- real seconds a rep / hold slice of this scale stands for
+function F.secondsOf(exId, scale)
+    local e = F.EXERCISE and F.EXERCISE[exId]
+    local unit = (e and e.kind == "hold") and F.HOLD_UNIT_SEC or F.REF_REP_SEC
+    return math.max(0, tonumber(scale) or 1) * unit
+end
 
 -- ----------------------------------------------------------------- muscles
 -- class: L large 150 / M medium 100 / S small 75 / T stabilizer 60 (cap per
@@ -546,8 +574,17 @@ function F.applyRep(state, exId, posture, q, now, scale)
         end
     end
     res.lost = math.max(0, overflow)
-    res.str = res.total * e.sf * math.max(0, F.num("StrengthXPConversion"))
-    res.fit = res.total * e.ff * math.max(0, F.num("FitnessXPConversion"))
+    -- Strength / Fitness XP: the push-up yardstick for the seconds this took,
+    -- x cost x quality x the share the muscles could still take (caps and
+    -- cooldowns cut it too -- rotate muscles to keep it) x VanillaXPEfficiency.
+    -- Muscle fatigue lowers the muscle XP only, not this.
+    local taken = res.requested > 0 and math.min(1, res.total / res.requested) or 1
+    local sec = F.secondsOf(exId, scale)
+    local skill = F.VANILLA_XP_PER_SEC * sec * e.cost * pq * mq * rq * taken * math.max(0, F.num("VanillaXPEfficiency"))
+    res.sec = sec
+    res.vanilla = F.VANILLA_XP_PER_SEC * sec    -- what vanilla push-ups give in the same time
+    res.str = skill * e.sf
+    res.fit = skill * e.ff
     return res
 end
 
@@ -563,8 +600,9 @@ function F.preview(state, exId, posture, q, now)
     return F.applyRep(copyState(state or F.newState()), exId, posture, q, now, 1)
 end
 
--- endurance (0..1) a rep costs (per 10 s for a hold), less with the bonus of its primary group
-F.BASE_ENDURANCE = 0.0045
+-- endurance (0..1) a rep / hold slice costs: a push-up's endurance per second
+-- (F.VANILLA_END_PER_SEC) x the seconds it stands for x the exercise's cost,
+-- +-15 percent for the core brace, less with the bonus of its primary group
 F.PRIMARY_BONUS = { Chest = "chest", Shoulders = "shoulders", Back = "back", Biceps = "biceps", Triceps = "triceps",
     Forearms = "forearms", Abs = "abs", Glutes = "glutes", Quads = "quads", Hamstrings = "hamstrings",
     Adductors = "glutes", Calves = "calves", Tibialis = "tibialis" }
@@ -573,7 +611,8 @@ function F.enduranceCost(state, exId, posture, scale)
     if not e then return 0 end
     posture = F.cleanPosture(exId, posture)
     local brace = posture.CoreBrace or 0.5
-    local c = F.BASE_ENDURANCE * e.cost * (1 + 0.3 * brace) * math.max(0, F.num("EnduranceDrainMultiplier")) * (tonumber(scale) or 1)
+    local c = F.VANILLA_END_PER_SEC * F.secondsOf(exId, scale) * e.cost * (1 + 0.3 * (brace - 0.5))
+        * math.max(0, F.num("EnduranceDrainMultiplier"))
     local b = F.PRIMARY_BONUS[e.primary or ""]
     if b then c = c * (1 - F.bonus(state, b)) end
     return c
