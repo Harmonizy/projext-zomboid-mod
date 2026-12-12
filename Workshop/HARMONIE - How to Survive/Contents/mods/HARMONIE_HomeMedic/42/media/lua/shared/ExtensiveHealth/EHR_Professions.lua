@@ -215,7 +215,7 @@ function EHR.Professions.GrantAllDiseaseKnowledge(player)
     local isMedicalProfession, professionKey = isEHRMedicalProfession(player)
     if not isMedicalProfession then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return false end
     if modData.EHR_ProfessionDiseaseKnowledge == professionKey then return false end
 
@@ -268,7 +268,7 @@ local function getKnoxData(player)
         if ok and data then return data end
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
     modData.EHR_KnoxCure = modData.EHR_KnoxCure or {}
     return modData.EHR_KnoxCure
@@ -281,7 +281,7 @@ function EHR.Professions.RemovePatientZeroTrait(player)
     removedTried[player] = true
     local token = EHRCharacterTraits and EHRCharacterTraits.patientzero
     local who = "?"
-    pcall(function() who = tostring(player:getUsername()) end)
+    pcall(function() who = tostring(EHR.Perf.username(player)) end)
     local removed = false
     if token and type(token) ~= "string" then
         local traitsOk, traits = safeCall(player, "getCharacterTraits")
@@ -597,7 +597,7 @@ function EHR.Professions.OnPlayerUpdate(player)
     -- HARMONIE 0.24.0 (server lag): on a multiplayer client OnPlayerUpdate
     -- also fires for the OTHER players near you; their medical data lives on
     -- the server, so only this client's own player is worth the work.
-    if isClient and isClient() and player and player.isLocalPlayer and not player:isLocalPlayer() then return end
+    if player and EHR.Perf.mpClient() and not EHR.Perf.isLocal(player) then return end
 
     local key = getPlayerKey(player)
     local state = playerTickState[key]

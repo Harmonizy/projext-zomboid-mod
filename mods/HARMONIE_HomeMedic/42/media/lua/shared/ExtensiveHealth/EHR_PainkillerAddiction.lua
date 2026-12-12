@@ -51,14 +51,14 @@ end
 local function isValidPlayer(player)
     if not player then return false end
     local okDead, dead = pcall(function()
-        if player.isDead then return player:isDead() end
+        if player.isDead then return EHR.Perf.dead(player) end
         return false
     end)
     return not (okDead and dead == true)
 end
 
 local function getState(player, create)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     if not modData then return nil end
 
     if type(modData.EHR_PainkillerAddiction) ~= "table" then
@@ -190,7 +190,7 @@ function EHR.PainkillerAddiction.Contract(player, source)
 end
 
 function EHR.PainkillerAddiction.ClearAfterCure(player)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     if modData then modData.EHR_PainkillerAddiction = nil end
 end
 
@@ -326,7 +326,7 @@ function EHR.PainkillerAddiction.OnPlayerUpdate(player)
     -- HARMONIE 0.24.0 (server lag): on a multiplayer client OnPlayerUpdate
     -- also fires for the OTHER players near you; their medical data lives on
     -- the server, so only this client's own player is worth the work.
-    if isClient and isClient() and player and player.isLocalPlayer and not player:isLocalPlayer() then return end
+    if player and EHR.Perf.mpClient() and not EHR.Perf.isLocal(player) then return end
     local ok, err = pcall(EHR.PainkillerAddiction.UpdateTracking, player)
     if not ok and EHR and EHR.Log then
         EHR.Log("Painkiller addiction tracking error: " .. tostring(err))

@@ -88,7 +88,7 @@ local function playerName(player)
     local name = "unknown"
     pcall(function()
         if player and player.getUsername then
-            name = tostring(player:getUsername() or name)
+            name = tostring(EHR.Perf.username(player) or name)
         elseif player and player.getPlayerNum then
             name = "Player" .. tostring(player:getPlayerNum())
         end
@@ -152,7 +152,7 @@ end
 local function isValidPlayer(player)
     if not player then return false end
     local okDead, dead = pcall(function()
-        if player.isDead then return player:isDead() end
+        if player.isDead then return EHR.Perf.dead(player) end
         return false
     end)
     return not (okDead and dead == true)
@@ -160,7 +160,7 @@ end
 
 local function getOverallHealth(player)
     local bodyDamage = nil
-    pcall(function() bodyDamage = player and player:getBodyDamage() or nil end)
+    pcall(function() bodyDamage = player and EHR.Perf.bodyDamage(player) or nil end)
     if bodyDamage and bodyDamage.getOverallBodyHealth then
         local ok, health = pcall(function() return bodyDamage:getOverallBodyHealth() end)
         if ok and health then return tonumber(health) or 100 end
@@ -195,7 +195,7 @@ end
 
 local function getHeadPain(player)
     local bodyDamage = nil
-    pcall(function() bodyDamage = player and player:getBodyDamage() or nil end)
+    pcall(function() bodyDamage = player and EHR.Perf.bodyDamage(player) or nil end)
     if not bodyDamage or not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return 0 end
 
     local pain = 0
@@ -215,7 +215,7 @@ end
 
 local function clearHeadPain(player)
     local bodyDamage = nil
-    pcall(function() bodyDamage = player and player:getBodyDamage() or nil end)
+    pcall(function() bodyDamage = player and EHR.Perf.bodyDamage(player) or nil end)
     if not bodyDamage or not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return end
 
     local changed = false
@@ -247,7 +247,7 @@ end
 function EHR.Concussion.ClearAfterCure(player)
     clearHeadPain(player)
 
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     if modData and modData.EHR_Concussion then
         modData.EHR_Concussion.cooldownUntil = nil
         modData.EHR_Concussion.lastSource = nil
@@ -271,7 +271,7 @@ end
 
 local function getBodySnapshot(player)
     local bodyDamage = nil
-    pcall(function() bodyDamage = player and player:getBodyDamage() or nil end)
+    pcall(function() bodyDamage = player and EHR.Perf.bodyDamage(player) or nil end)
 
     local snapshot = {
         overallHealth = getOverallHealth(player),
@@ -441,7 +441,7 @@ local function ensureDiseaseData(player)
         pcall(function() EHR.Disease.InitializePlayer(player) end)
     end
 
-    local modData = player and player:getModData() or nil
+    local modData = player and EHR.Perf.modData(player) or nil
     if not modData then return nil end
     modData.EHR_Disease = modData.EHR_Disease or {
         active = {},
@@ -493,7 +493,7 @@ function EHR.Concussion.Start(player, source, force)
     end
 
     local now = worldHour()
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     modData.EHR_Concussion = modData.EHR_Concussion or {}
     if not force and (modData.EHR_Concussion.cooldownUntil or 0) > now then
         debugConcussion(player, modData.EHR_Concussion, "start-blocked", string.format(
@@ -580,7 +580,7 @@ function EHR.Concussion.TryStart(player, source, chance)
     end
 
     local now = worldHour()
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     modData.EHR_Concussion = modData.EHR_Concussion or {}
     if (modData.EHR_Concussion.cooldownUntil or 0) > now then
         debugConcussion(player, modData.EHR_Concussion, "try-blocked", string.format(
@@ -622,7 +622,7 @@ function EHR.Concussion.TryStart(player, source, chance)
 end
 
 local function normalizeOldCooldown(player, now, cfg)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     local concussionData = modData and modData.EHR_Concussion or nil
     if not concussionData then return end
 
@@ -880,10 +880,31 @@ function EHR.Concussion.UpdateTracking(player)
     local z = getPlayerZ(player)
     local fallZ = getFallTrackingZ(z)
     local x, y = getPlayerXY(player)
-    local snapshot = getBodySnapshot(player)
-    local health = snapshot.overallHealth
-    local headPain = snapshot.headPain
     local vehicle = getVehicle(player)
+    -- HARMONIE (server load, 2026-12-11): the body snapshot reads EVERY body
+    -- part twice (health, pain, wounds -- a few hundred game calls) and was
+    -- taken for every player every sample. A concussion needs a fall of
+    -- FALL_DROP_FLOORS (2) floors or a car crash, so the snapshot is only
+    -- taken while one is possible: in a car, just out of a moving one, above
+    -- the ground floor (now or the highest point being tracked), or while a
+    -- trauma window is open. On the ground floor on foot nothing can start,
+    -- and the first sample upstairs / in a car takes one before any window
+    -- can open (a window compares against the PREVIOUS sample).
+    -- (highestZ stays at the top floor reached until a fall is seen, so
+    -- it counts only when a fall from it could still be FALL_DROP_FLOORS.)
+    local atRisk = vehicle ~= nil
+        or state.pendingFall ~= nil or state.pendingCrash ~= nil
+        or fallZ >= 1 or (tonumber(state.lastFallZ) or 0) >= 1
+        or (tonumber(state.highestZ) or 0) - fallZ >= (cfg.FALL_DROP_FLOORS or 1.0)
+        or (tonumber(state.lastVehicleSpeed) or 0) > 0
+    local snapshot = atRisk and getBodySnapshot(player) or nil
+    if not atRisk and not EHR.Concussion._idleLogged then
+        EHR.Concussion._idleLogged = true
+        local line = "concussion: no body snapshot on the ground floor on foot (nothing can start there)"
+        if HMLog then HMLog("Perf", "%s", line) else print("[HARMONIE_HM][Perf] " .. line) end
+    end
+    local health = snapshot and snapshot.overallHealth or nil
+    local headPain = snapshot and snapshot.headPain or nil
     local lastSnapshot = state.lastSnapshot or snapshot
 
     local vehicleChance = getVehicleChance(cfg)
@@ -1012,7 +1033,7 @@ function EHR.Concussion.OnPlayerUpdate(player)
     -- HARMONIE 0.24.0 (server lag): on a multiplayer client OnPlayerUpdate
     -- also fires for the OTHER players near you; their medical data lives on
     -- the server, so only this client's own player is worth the work.
-    if isClient and isClient() and player and player.isLocalPlayer and not player:isLocalPlayer() then return end
+    if player and EHR.Perf.mpClient() and not EHR.Perf.isLocal(player) then return end
     local ok, err = pcall(EHR.Concussion.UpdateTracking, player)
     if not ok and EHR and EHR.Log then
         EHR.Log("Concussion tracking error: " .. tostring(err))

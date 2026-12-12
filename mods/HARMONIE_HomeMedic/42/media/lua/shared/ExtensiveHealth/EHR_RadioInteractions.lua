@@ -56,7 +56,7 @@ end
 
 local function getRadioData(player)
     if not player then return nil end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
 
     modData[RADIO_DATA_KEY] = modData[RADIO_DATA_KEY] or {
@@ -144,7 +144,7 @@ local function handleKnowledge(player, token)
 end
 
 local function handlePlayer(player, codes, x, y, z)
-    if not player or player:isDead() or player:isAsleep() then return end
+    if not player or EHR.Perf.dead(player) or player:isAsleep() then return end
     if not playerInRange(player, x, y, z) then return end
 
     local tokens = splitCodes(codes)

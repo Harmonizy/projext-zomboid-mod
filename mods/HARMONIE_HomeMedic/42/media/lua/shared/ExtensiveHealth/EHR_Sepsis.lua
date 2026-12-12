@@ -36,7 +36,7 @@ EHR.Sepsis.GRACE_PERIOD_SECONDS = 10  -- Don't overwrite for 10 seconds after de
 -- Call this from debug menu when setting sepsis data
 function EHR.Sepsis.MarkDebugSet(player)
     if not player then return end
-    local username = player:getUsername() or tostring(player:getPlayerNum())
+    local username = EHR.Perf.username(player) or tostring(player:getPlayerNum())
     EHR.Sepsis.DebugGracePeriod[username] = os.time()
     EHR.Log("Sepsis debug grace period started for " .. username)
 end
@@ -44,7 +44,7 @@ end
 -- Check if we're in grace period (shouldn't overwrite debug data)
 function EHR.Sepsis.IsInDebugGracePeriod(player)
     if not player then return false end
-    local username = player:getUsername() or tostring(player:getPlayerNum())
+    local username = EHR.Perf.username(player) or tostring(player:getPlayerNum())
     local setTime = EHR.Sepsis.DebugGracePeriod[username]
     if not setTime then return false end
 
@@ -184,7 +184,7 @@ local function EHR_SepsisClampBodyHealth_hmInner(player, maxHealth)
     if not player or not maxHealth then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return nil end
 
     local okHealth, currentHealth = pcall(function()
@@ -233,7 +233,7 @@ local function EHR_SepsisApplyBodyHealthDamage_hmInner(player, amount, cause)
     if not player or not amount or amount <= 0 then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return nil end
 
     local okHealth, currentHealth = pcall(function()
@@ -322,7 +322,7 @@ local function EHR_SepsisApplyHealthDamage(player, data, effects, currentHour)
     data.lastHealthDamageHour = currentHour
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return false end
 
     local okHealth, currentHealth = pcall(function()
@@ -401,12 +401,12 @@ local tickStateByPlayer = {}
 local function getPlayerId(player)
     if not player then return nil end
     local onlineId = nil
-    pcall(function() onlineId = player:getOnlineID() end)
+    onlineId = EHR.Perf.onlineId(player)
     if onlineId and onlineId >= 0 then
         return tostring(onlineId)
     end
     local username = nil
-    pcall(function() username = player:getUsername() end)
+    pcall(function() username = EHR.Perf.username(player) end)
     if username and username ~= "" then
         return username
     end
@@ -414,6 +414,8 @@ local function getPlayerId(player)
     pcall(function() num = player:getPlayerNum() end)
     return tostring(num or "0")
 end
+-- HARMONIE (server load): the same player's id is asked many times a tick
+getPlayerId = EHR.Perf.perTick(getPlayerId)
 
 local function getTickState(player)
     local id = getPlayerId(player) or "0"
@@ -459,7 +461,7 @@ end
 function EHR.Sepsis.InitializePlayer(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData.EHR_Sepsis_Initialized then
         return
     end
@@ -510,7 +512,7 @@ end
 ]]--
 function EHR.Sepsis.GetData(player)
     if not player then return nil end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_Sepsis then return nil end
     return modData.EHR_Sepsis
 end
@@ -660,7 +662,7 @@ function EHR.Sepsis.ApplyEffects(player)
     local data = EHR.Sepsis.GetData(player)
     if not data or not data.stage or data.stage <= 0 then return end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     local effects = EHR.Sepsis.StageEffects[data.stage]
@@ -788,7 +790,7 @@ function EHR.Sepsis.OnDeath(player, reason)
     end
 
     -- Alternative: use body damage
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if bodyDamage and bodyDamage.setOverallBodyHealth then
         pcall(function() bodyDamage:setOverallBodyHealth(0) end)
     end
@@ -903,7 +905,7 @@ function EHR.Sepsis.Cure(player)
     end
 
     -- Clear sickness stat
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.SICKNESS then
         pcall(function()
             -- Don't zero it completely, just reduce
@@ -1047,10 +1049,10 @@ local function processPlayerTick(player)
     end
 
     if not player then return end
-    if not player:isAlive() then return end
+    if not EHR.Perf.alive(player) then return end
 
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
-    local modData = player:getModData()
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
+    local modData = EHR.Perf.modData(player)
 
     -- DEBUG: Check raw modData every tick
     local state = getTickState(player)
@@ -1150,13 +1152,13 @@ end
 
 function EHR.Sepsis.OnPlayerDeath(player)
     if not player then return end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
 
     modData.EHR_Sepsis = nil
     modData.EHR_Sepsis_Initialized = nil
 
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
     lastKnownSepsisStage[playerID] = 0
     lastKnownSepsisData[playerID] = nil
 

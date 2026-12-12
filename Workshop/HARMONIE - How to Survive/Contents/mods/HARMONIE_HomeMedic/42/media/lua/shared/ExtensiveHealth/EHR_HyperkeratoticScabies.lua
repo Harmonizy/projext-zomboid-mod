@@ -29,7 +29,7 @@ end
 local function isValidPlayer(player)
     if not player then return false end
     local okDead, dead = pcall(function()
-        if player.isDead then return player:isDead() end
+        if player.isDead then return EHR.Perf.dead(player) end
         return false
     end)
     return not (okDead and dead == true)
@@ -79,7 +79,7 @@ end
 local function playerName(player)
     local name = "unknown"
     pcall(function()
-        if player and player.getUsername then name = tostring(player:getUsername() or name) end
+        if player and player.getUsername then name = tostring(EHR.Perf.username(player) or name) end
     end)
     return name
 end
@@ -295,7 +295,7 @@ local function chooseBodyPart(player)
     if not player or not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return nil, nil, nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return nil, nil, nil end
 
     local candidates = {}
@@ -355,7 +355,7 @@ end
 
 local function getZombieStat(player, stat)
     if not player or not stat then return 0 end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not stats.get then return 0 end
 
     local ok, value = pcall(function() return stats:get(stat) end)
@@ -365,7 +365,7 @@ end
 
 local function setZombieStat(player, stat, value)
     if not player or not stat then return false end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not stats.set then return false end
 
     local ok = pcall(function() stats:set(stat, value) end)
@@ -398,14 +398,14 @@ local function hasBodyPartKnoxPayload(bodyDamage)
 end
 
 local function hasKnoxDiseaseEntry(player)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     local diseaseData = modData and modData.EHR_Disease
     local active = diseaseData and diseaseData.active
     return type(active) == "table" and (active.Knox_Infection ~= nil or active.knox_infection ~= nil)
 end
 
 local function captureKnoxState(player)
-    local bodyDamage = player and player.getBodyDamage and player:getBodyDamage() or nil
+    local bodyDamage = player and player.getBodyDamage and EHR.Perf.bodyDamage(player) or nil
     if not bodyDamage then return { infected = false } end
 
     local infected = callBool(bodyDamage, { "IsInfected", "isInfected" })
@@ -424,7 +424,7 @@ end
 local function clearKnoxIfCreatedByScabies(player, snapshot)
     if not player or (snapshot and snapshot.infected == true) then return end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if bodyDamage then
         callSet(bodyDamage, "setInfected", false)
         callSet(bodyDamage, "setInfectionTime", -1.0)
@@ -442,7 +442,7 @@ local function clearKnoxIfCreatedByScabies(player, snapshot)
         setZombieStat(player, CharacterStat.ZOMBIE_FEVER, 0)
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local diseaseData = modData and modData.EHR_Disease
     local active = diseaseData and diseaseData.active
     if type(active) == "table" then
@@ -486,7 +486,7 @@ local function setPartScratch(player, part, partType)
     end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player and player:getBodyDamage() or nil end)
+    pcall(function() bodyDamage = player and EHR.Perf.bodyDamage(player) or nil end)
     if changed and bodyDamage and bodyDamage.DamageUpdate then
         pcall(function() bodyDamage:DamageUpdate() end)
     end
@@ -529,7 +529,7 @@ local function openScabiesParts(player, disease)
     local list = {}
     if type(disease) ~= "table" or type(disease.hmScabiesParts) ~= "table" then return list end
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage or not BodyPartType or not BodyPartType.FromIndex then return list end
     for index in pairs(disease.hmScabiesParts) do
         local i = tonumber(index)
@@ -580,7 +580,7 @@ function EHR.HyperkeratoticScabies.ApplyScratch(player, source, disease)
 end
 
 function EHR.HyperkeratoticScabies.ClearAfterCure(player)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     if modData and modData.EHR_HyperkeratoticScabies then
         modData.EHR_HyperkeratoticScabies.lastGroundCheckHour = nil
         modData.EHR_HyperkeratoticScabies.sittingStartedHour = nil
@@ -606,7 +606,7 @@ function EHR.HyperkeratoticScabies.Start(player, source)
     disease.peakTime = disease.peakTime or (disease.incubationEnd + 24)
     EHR.HyperkeratoticScabies.ApplyScratch(player, "initial_bite", disease)
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     modData.EHR_HyperkeratoticScabies = modData.EHR_HyperkeratoticScabies or {}
     modData.EHR_HyperkeratoticScabies.lastTriggerHour = worldHour()
 
@@ -626,7 +626,7 @@ function EHR.HyperkeratoticScabies.UpdatePlayer(player)
     if not isValidPlayer(player) then return end
     if isScabiesActive(player) then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
     modData.EHR_HyperkeratoticScabies = modData.EHR_HyperkeratoticScabies or {}
     local state = modData.EHR_HyperkeratoticScabies

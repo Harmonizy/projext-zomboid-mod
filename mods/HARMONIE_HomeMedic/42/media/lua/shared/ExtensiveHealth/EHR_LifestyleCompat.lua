@@ -89,7 +89,7 @@ local TOILET_COMPAT_TICK_INTERVAL = 90
 ]]--
 function EHR.LifestyleCompat.IsModLoaded()
     -- Check cache (refresh every 60 seconds in case of late loading)
-    local currentTime = getGameTime and getGameTime():getWorldAgeHours() or 0
+    local currentTime = getGameTime and EHR.Perf.worldHours() or 0
     if modLoadedCache ~= nil and (currentTime - lastModCheckTime) < 1 then
         return modLoadedCache
     end
@@ -141,7 +141,7 @@ function EHR.LifestyleCompat.IsModLoaded()
     if not detected then
         local player = getPlayer and getPlayer()
         if player then
-            local modData = player:getModData()
+            local modData = EHR.Perf.modData(player)
             if modData then
                 -- Check various Lifestyle modData keys
                 if modData.hygieneNeed ~= nil or
@@ -185,7 +185,7 @@ function EHR.LifestyleCompat.GetLifestyleData(player)
     if not player then return nil end
     if not EHR.LifestyleCompat.IsModLoaded() then return nil end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
 
     -- Lifestyle stores data directly in modData
@@ -244,12 +244,12 @@ end
 ]]--
 function EHR.LifestyleCompat.TrackHygieneChange(player)
     if not player then return end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
 
     local currentHygiene = EHR.LifestyleCompat.GetHygieneNeed(player)
     local lastHygiene = modData.EHR_LastHygieneNeed or currentHygiene
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     -- If hygiene improved by 30+ points suddenly, player likely bathed
     local improvement = lastHygiene - currentHygiene
@@ -301,7 +301,7 @@ function EHR.LifestyleCompat.GetYogaLevel(player)
     end
 
     -- Fallback: read directly from modData
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData and modData.LSHiddenSkills and modData.LSHiddenSkills.Yoga then
         return modData.LSHiddenSkills.Yoga[1] or 0  -- [1] is level
     end
@@ -342,7 +342,7 @@ function EHR.LifestyleCompat.HasToiletSystem(player)
         return false
     end
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     if not data then return false end
     if type(data.LSMoodles) ~= "table" then return false end
     if type(data.LSMoodles.BladderNeed) ~= "table" then return false end
@@ -355,7 +355,7 @@ end
 
 function EHR.LifestyleCompat.GetBathroomNeed(player)
     if not EHR.LifestyleCompat.HasToiletSystem(player) then return nil end
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     return math.max(0, math.min(100, tonumber(data.bathroomNeed) or 0))
 end
 
@@ -407,13 +407,13 @@ function EHR.LifestyleCompat.ApplyDysenteryBathroomPressure(player, disease)
     if not player or not disease then return false end
     if not EHR.LifestyleCompat.HasToiletSystem(player) then return false end
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     if not data then return false end
 
     data.EHR_LifestyleDysenteryToilet = data.EHR_LifestyleDysenteryToilet or {}
     local tracking = data.EHR_LifestyleDysenteryToilet
 
-    local currentHour = getGameTime and getGameTime():getWorldAgeHours() or 0
+    local currentHour = getGameTime and EHR.Perf.worldHours() or 0
     local lastHour = tonumber(tracking.lastHour)
     local deltaHours = lastHour and (currentHour - lastHour) or 0.1
 
@@ -462,10 +462,10 @@ function EHR.LifestyleCompat.ApplyMedicationBathroomPressure(player, effectData,
     if not player or not effectData then return false end
     if not EHR.LifestyleCompat.HasToiletSystem(player) then return false end
 
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
     if not data then return false end
 
-    local currentHour = getGameTime and getGameTime():getWorldAgeHours() or 0
+    local currentHour = getGameTime and EHR.Perf.worldHours() or 0
     local lastHour = tonumber(effectData.lastBathroomHour)
     local deltaHours = lastHour and (currentHour - lastHour) or 0.05
 
@@ -502,13 +502,13 @@ function EHR.LifestyleCompat.ApplyMedicationBathroomPressure(player, effectData,
 end
 
 function EHR.LifestyleCompat.ProcessDysenteryToiletCompat(player)
-    if not player or not player:isAlive() then return end
+    if not player or not EHR.Perf.alive(player) then return end
     if not EHR.LifestyleCompat.HasToiletSystem(player) then return end
     if not (EHR.Disease and EHR.Disease.GetDiseaseData) then return end
 
     local diseaseData = EHR.Disease.GetDiseaseData(player)
     local dysentery = diseaseData and diseaseData.active and diseaseData.active.dysentery
-    local data = player:getModData()
+    local data = EHR.Perf.modData(player)
 
     if dysentery then
         EHR.LifestyleCompat.ApplyDysenteryBathroomPressure(player, dysentery)
@@ -560,7 +560,7 @@ function EHR.LifestyleCompat.GetHealingMultiplier(player)
     if not EHR.LifestyleCompat.IsModLoaded() then return 1.0 end
 
     local config = EHR.LifestyleCompat.Config
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local totalBonus = 0
 
     -- =====================================
@@ -568,7 +568,7 @@ function EHR.LifestyleCompat.GetHealingMultiplier(player)
     -- =====================================
     local isShowering = EHR.LifestyleCompat.IsShowering(player)
     local recentBathTime = modData.EHR_LastBathTime or 0
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     if isShowering then
         -- Currently showering - full bonus
@@ -656,7 +656,7 @@ function EHR.LifestyleCompat.GetBonusDetails(player)
     if not EHR.LifestyleCompat.IsModLoaded() then return result end
 
     local config = EHR.LifestyleCompat.Config
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
 
     -- Track hygiene changes to detect baths
     EHR.LifestyleCompat.TrackHygieneChange(player)
@@ -667,7 +667,7 @@ function EHR.LifestyleCompat.GetBonusDetails(player)
     -- =====================================
     local isShowering = EHR.LifestyleCompat.IsShowering(player)
     local recentBathTime = modData.EHR_LastBathTime or 0
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     -- Track when player showers for "recent bath" bonus
     if isShowering then
@@ -809,9 +809,9 @@ function EHR.LifestyleCompat.GetDiseaseHealingMultiplier(player, diseaseId)
         end
 
         -- Bonus from recent bath is already in base, but being very clean helps wounds
-        local modData = player:getModData()
+        local modData = EHR.Perf.modData(player)
         local recentBathTime = modData.EHR_LastBathTime or 0
-        local currentHour = getGameTime():getWorldAgeHours()
+        local currentHour = EHR.Perf.worldHours()
         if recentBathTime > 0 and (currentHour - recentBathTime) < 2.0 then
             -- Recent bath gives extra wound healing bonus
             baseMultiplier = baseMultiplier + 0.05
@@ -889,7 +889,7 @@ function EHR.LifestyleCompat.DebugDetection()
     -- Check player modData
     local player = getPlayer and getPlayer()
     if player then
-        local modData = player:getModData()
+        local modData = EHR.Perf.modData(player)
         if modData then
             print("")
             print("[PLAYER MODDATA]")

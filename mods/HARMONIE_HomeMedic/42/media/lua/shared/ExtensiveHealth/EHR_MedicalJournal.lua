@@ -41,7 +41,7 @@ EHR.MedicalJournal.MODDATA_KEY = "EHR_MedicalJournal"
 function EHR.MedicalJournal.Init(player)
     if not player then return nil end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
 
     if not modData[EHR.MedicalJournal.MODDATA_KEY] then
@@ -73,8 +73,8 @@ function EHR.MedicalJournal.Init(player)
             },
 
             -- Metadata
-            createdTime = getGameTime():getWorldAgeHours(),
-            lastUpdated = getGameTime():getWorldAgeHours(),
+            createdTime = EHR.Perf.worldHours(),
+            lastUpdated = EHR.Perf.worldHours(),
         }
     end
 
@@ -89,7 +89,7 @@ end
 function EHR.MedicalJournal.GetJournal(player)
     if not player then return nil end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
 
     -- Auto-initialize if needed
@@ -144,7 +144,7 @@ function EHR.MedicalJournal.RecordDiagnosis(player, actualDisease, stage, diagno
     -- Create entry
     local entry = {
         -- Timing
-        timestamp = getGameTime():getWorldAgeHours(),
+        timestamp = EHR.Perf.worldHours(),
         gameDay = getGameTime():getNightsSurvived() + 1,
 
         -- Disease info
@@ -173,7 +173,7 @@ function EHR.MedicalJournal.RecordDiagnosis(player, actualDisease, stage, diagno
     EHR.MedicalJournal.UpdateStatistics(journal, actualDisease, isCorrect)
 
     -- Update timestamp
-    journal.lastUpdated = getGameTime():getWorldAgeHours()
+    journal.lastUpdated = EHR.Perf.worldHours()
 
     if EHR.DEBUG then
         EHR.Log(string.format("Journal: Recorded diagnosis - %s (correct: %s)",
@@ -239,7 +239,7 @@ function EHR.MedicalJournal.RecordTreatment(player, disease, treatment, wasEffec
 
     -- Create treatment record
     local record = {
-        timestamp = getGameTime():getWorldAgeHours(),
+        timestamp = EHR.Perf.worldHours(),
         gameDay = getGameTime():getNightsSurvived() + 1,
         disease = disease,
         treatment = treatment,
@@ -274,7 +274,7 @@ function EHR.MedicalJournal.RecordTreatment(player, disease, treatment, wasEffec
     end
 
     -- Update timestamp
-    journal.lastUpdated = getGameTime():getWorldAgeHours()
+    journal.lastUpdated = EHR.Perf.worldHours()
 
     return true
 end
@@ -303,7 +303,7 @@ function EHR.MedicalJournal.RecordCure(player, disease)
     end
     stats.diseasesCured[disease] = stats.diseasesCured[disease] + 1
 
-    journal.lastUpdated = getGameTime():getWorldAgeHours()
+    journal.lastUpdated = EHR.Perf.worldHours()
 end
 
 -- ============================================
@@ -475,7 +475,7 @@ end
 function EHR.MedicalJournal.ClearJournal(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         modData[EHR.MedicalJournal.MODDATA_KEY] = nil
         EHR.MedicalJournal.Init(player)

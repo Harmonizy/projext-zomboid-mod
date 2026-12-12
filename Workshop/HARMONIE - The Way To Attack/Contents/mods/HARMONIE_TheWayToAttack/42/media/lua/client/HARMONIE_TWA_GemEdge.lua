@@ -18,8 +18,27 @@ local function edgeOf(w)
     return e
 end
 
+-- TWA 1.8.14 (server / client load, 2026-12-11): OnPlayerUpdate fires for
+-- EVERY player near you on an MP client; this asked each of them for their
+-- weapon every frame (and could have changed a copy of SOMEONE ELSE's
+-- weapon here). Only this game's own players now: the list is read once a
+-- tick (split screen 0-3), the rest return before any game call.
+local mine, mineAt = {}, -1
+local ticks = 0
+Events.OnTick.Add(function() ticks = ticks + 1 end)
+local function isMine(player)
+    if mineAt ~= ticks then
+        mine = {}
+        for i = 0, 3 do
+            local p = getSpecificPlayer and getSpecificPlayer(i)
+            if p then mine[p] = true end
+        end
+        mineAt = ticks
+    end
+    return mine[player] == true
+end
 local function check(player)
-    if not player or player:isDead() then return end
+    if not player or not isMine(player) or player:isDead() then return end
     local w = player:getPrimaryHandItem()
     if not w or not instanceof(w, "HandWeapon") or not w.getSharpness then return end
     local edge = edgeOf(w)
@@ -35,3 +54,4 @@ local function check(player)
     last[id] = sh
 end
 Events.OnPlayerUpdate.Add(check)
+if TWALog then TWALog("GemEdge", "Jade edge: only this game's own players are looked at (perf)") end

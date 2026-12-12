@@ -83,7 +83,7 @@ local XP_DATA_KEY = "EHR_SkillXP_Data"
 function EHR.SkillXP.GetData(player)
     if not player then return nil end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
 
     if not modData[XP_DATA_KEY] then
@@ -130,7 +130,7 @@ function EHR.SkillXP.AwardXP(player, amount, actionType, cooldownKey)
     if cooldownKey then
         local cooldownHours = EHR.SkillXP.Cooldowns[actionType] or 0
         if cooldownHours > 0 then
-            local currentHours = getGameTime():getWorldAgeHours()
+            local currentHours = EHR.Perf.worldHours()
             local lastTime = data.lastActions[cooldownKey] or 0
 
             if currentHours - lastTime < cooldownHours then

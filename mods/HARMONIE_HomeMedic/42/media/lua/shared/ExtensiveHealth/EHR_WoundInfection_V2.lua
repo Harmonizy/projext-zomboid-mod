@@ -265,7 +265,7 @@ local function ResolveImmuneContainment(player, data, partName, bodyPart, incuba
     if succeeded then
         data.immuneContained = data.immuneContained or {}
         data.immuneContained[partName] = {
-            resolvedTime = getGameTime() and getGameTime():getWorldAgeHours() or 0,
+            resolvedTime = getGameTime() and EHR.Perf.worldHours() or 0,
             reason = reason,
             chance = chance,
             roll = roll,
@@ -405,7 +405,7 @@ local function SuppressVanillaInfectionDuringAntiseptic(player, data, partName, 
 
     data.antisepticBlocked = data.antisepticBlocked or {}
     data.antisepticBlocked[partName] = {
-        blockedTime = getGameTime() and getGameTime():getWorldAgeHours() or 0,
+        blockedTime = getGameTime() and EHR.Perf.worldHours() or 0,
         vanillaLevel = math.max(1, tonumber(vanillaLevel) or 1),
     }
 
@@ -448,7 +448,7 @@ local function GetBodyPartByName(player, partName)
     if not player or not partName or not BodyPartType then return nil, nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage then return nil, nil end
 
     local partType = BodyPartType[partName]
@@ -492,7 +492,7 @@ local function ForEachBodyPart(player, callback)
     if not player or type(callback) ~= "function" then return end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if not bodyDamage or not bodyDamage.getBodyParts then return end
 
     local bodyParts = nil
@@ -650,7 +650,7 @@ function EHR.WoundInfection.ClearForGodMode(player)
     data.infectedCount = 0
     data.worstStage = 0
     data.worstPart = nil
-    data.lastGodModeClear = getGameTime() and getGameTime():getWorldAgeHours() or 0
+    data.lastGodModeClear = getGameTime() and EHR.Perf.worldHours() or 0
 
     EHR.WoundInfection.RecalculateStats(player)
 
@@ -679,7 +679,7 @@ function EHR.WoundInfection.MigrateLegacyData(player, modData)
     end
 
     local legacy = modData.EHR_WoundInfections
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local Stage = EHR.WoundInfection.Stage
 
     modData.EHR_WoundInfection = modData.EHR_WoundInfection or {
@@ -723,7 +723,7 @@ end
 function EHR.WoundInfection.InitializePlayer(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData.EHR_WoundInfection_V2_Initialized then return end
 
     EHR.Log("Initializing wound infection V2 data...")
@@ -751,7 +751,7 @@ end
 
 function EHR.WoundInfection.GetData(player)
     if not player then return nil end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     return modData.EHR_WoundInfection
 end
 
@@ -867,7 +867,7 @@ function EHR.WoundInfection.ScanForInfections(player)
     if not player then return end
     if not EHR.WoundInfection.IsEnabled() then return end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return end
 
     local data = EHR.WoundInfection.GetData(player)
@@ -879,7 +879,7 @@ function EHR.WoundInfection.ScanForInfections(player)
     data.antisepticBlocked = data.antisepticBlocked or {}
     data.immuneContained = data.immuneContained or {}
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local config = EHR.WoundInfection.Config
     local Stage = EHR.WoundInfection.Stage
 
@@ -1198,7 +1198,7 @@ function EHR.WoundInfection.UpdateProgression(player)
     local data = EHR.WoundInfection.GetData(player)
     if not data then return end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local config = EHR.WoundInfection.Config
     local Stage = EHR.WoundInfection.Stage
     local speedMult = EHR.WoundInfection.GetSpeedMultiplier()
@@ -1314,7 +1314,7 @@ function EHR.WoundInfection.TriggerSepsis(player, data)
         return
     end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local Stage = EHR.WoundInfection.Stage
 
     -- Find the worst infected body part as source
@@ -1407,7 +1407,7 @@ function EHR.WoundInfection.OnDisinfect(player, bodyPartType)
         data.immuneContained[partName] = nil
     end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then
         if EHR and EHR.DISINFECT_DEBUG == true then
             print("[EHR][DisinfectDebug][WoundInfection] OnDisinfect skip no bodyDamage part=" .. tostring(partName))
@@ -1425,7 +1425,7 @@ function EHR.WoundInfection.OnDisinfect(player, bodyPartType)
 
     local config = EHR.WoundInfection.Config
     local Stage = EHR.WoundInfection.Stage
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     local vanillaInfected = EHR.WoundInfection.IsVanillaInfected(bodyPart)
     local vanillaLevel = EHR.WoundInfection.GetVanillaInfectionLevel(bodyPart)
@@ -1613,7 +1613,7 @@ function EHR.WoundInfection.TreatPart(player, partName, partData)
         EHR.Log("Wound infection on " .. partName .. " fully cured")
     else
         -- Reset stage timer
-        partData.stageStartTime = getGameTime():getWorldAgeHours()
+        partData.stageStartTime = EHR.Perf.worldHours()
     end
 
     -- MP: Trigger server sync after wound treatment
@@ -1877,7 +1877,7 @@ function EHR.WoundInfection.OnTick()
 
     local players = getActivePlayers()
     for _, player in ipairs(players) do
-        if player and not player:isDead() then
+        if player and not EHR.Perf.dead(player) then
             if EHR.WoundInfection.IsGodModeActive(player) then
                 EHR.WoundInfection.ClearForGodMode(player)
             else

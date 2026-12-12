@@ -384,11 +384,11 @@ local TEMP_DATA_KEY = "EHR_Temperature"
 function EHR.BodyTemp.InitializePlayer(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
 
     if not modData[TEMP_DATA_KEY] then
-        local currentHour = getGameTime():getWorldAgeHours()
+        local currentHour = EHR.Perf.worldHours()
 
         modData[TEMP_DATA_KEY] = {
             -- Core temperature tracking (Celsius)
@@ -430,7 +430,7 @@ end
 function EHR.BodyTemp.GetTemperatureData(player)
     if not player then return nil end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
 
     return modData[TEMP_DATA_KEY]
@@ -444,7 +444,7 @@ function EHR.BodyTemp.GetActiveWarmingPackEffect(player)
     if not player then return nil end
 
     local modData = nil
-    pcall(function() modData = player:getModData() end)
+    pcall(function() modData = EHR.Perf.modData(player) end)
     local medication = modData and modData.EHR_Medication or nil
     local effects = type(medication) == "table" and medication.activeGeneralEffects or nil
     local effect = type(effects) == "table" and effects.warmingPack or nil
@@ -516,7 +516,7 @@ function EHR.BodyTemp.ReadVanillaBodyTemperature(player)
     if not player then return nil end
 
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if bodyDamage and bodyDamage.getTemperature then
         local ok, temp = pcall(function() return bodyDamage:getTemperature() end)
         temp = ok and EHR_BodyTempNormalizeCelsius(temp) or nil
@@ -524,7 +524,7 @@ function EHR.BodyTemp.ReadVanillaBodyTemperature(player)
     end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if stats and CharacterStat and CharacterStat.TEMPERATURE then
         local ok, temp = pcall(function() return stats:get(CharacterStat.TEMPERATURE) end)
         temp = ok and EHR_BodyTempNormalizeCelsius(temp) or nil
@@ -552,7 +552,7 @@ local function EHR_BodyTempWriteRealisticTemperatureCore(player, bodyTemp)
     end
 
     local modData = nil
-    pcall(function() modData = player:getModData() end)
+    pcall(function() modData = EHR.Perf.modData(player) end)
     local rec = modData and modData.RC_TempSimBodyTemp or nil
     if type(rec) ~= "table" then return false end
 
@@ -583,14 +583,14 @@ function EHR.BodyTemp.WriteDiseaseBodyTemperature(player, bodyTemp)
 
     local wrote = EHR_BodyTempWriteRealisticTemperatureCore(player, bodyTemp)
     local bodyDamage = nil
-    pcall(function() bodyDamage = player:getBodyDamage() end)
+    pcall(function() bodyDamage = EHR.Perf.bodyDamage(player) end)
     if bodyDamage and bodyDamage.setTemperature then
         local ok = pcall(function() bodyDamage:setTemperature(bodyTemp) end)
         wrote = wrote or ok
     end
 
     local stats = nil
-    pcall(function() stats = player:getStats() end)
+    pcall(function() stats = EHR.Perf.stats(player) end)
     if stats and CharacterStat and CharacterStat.TEMPERATURE then
         local statTemp = EHR_BodyTempCelsiusToNativeStat(stats, bodyTemp)
         local ok = pcall(function() stats:set(CharacterStat.TEMPERATURE, statTemp) end)
@@ -714,7 +714,7 @@ function EHR.BodyTemp.SyncHypothermiaFromTemperature(player, tempData)
     local disease = diseaseData.active["hypothermia"]
     local currentStage = disease and disease.stage or 0
     local stage = EHR.BodyTemp.GetHypothermiaStageFromBodyTemp(tempData.bodyTemp, currentStage)
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     if stage <= 0 then
         if disease and disease.temperatureDriven then
@@ -871,7 +871,7 @@ function EHR.BodyTemp.GetActiveDiseaseFeverTarget(player)
     if not player then return nil end
 
     local modData = nil
-    pcall(function() modData = player:getModData() end)
+    pcall(function() modData = EHR.Perf.modData(player) end)
     if not modData then return nil end
 
     local bestTarget = nil
@@ -1050,7 +1050,7 @@ function EHR.BodyTemp.IsExerting(player)
     if player:isRunning() then return true end
 
     -- Check stamina drain as proxy for exertion
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats then
         local endurance = 1.0
         if CharacterStat and CharacterStat.ENDURANCE then
@@ -1091,7 +1091,7 @@ function EHR.BodyTemp.GetMetabolicHeatState(player)
     if not player then return state end
 
     pcall(function()
-        local bodyDamage = player:getBodyDamage()
+        local bodyDamage = EHR.Perf.bodyDamage(player)
         local thermoregulator = bodyDamage and bodyDamage:getThermoregulator() or nil
         if not thermoregulator then return end
 
@@ -1152,7 +1152,7 @@ end
 function EHR.BodyTemp.IsDehydrated(player)
     if not player then return false end
 
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return false end
 
     if CharacterStat and CharacterStat.THIRST then
@@ -1292,7 +1292,7 @@ function EHR.BodyTemp.GetColdStage(bodyTemp, player)
     local hyst = cfg.stageHysteresis or 0.3
 
     -- Get player state cache
-    local playerID = player and player:getUsername() or "default"
+    local playerID = player and EHR.Perf.username(player) or "default"
     if not playerTempStates[playerID] then
         playerTempStates[playerID] = {coldStage = 0, hotStage = 0}
     end
@@ -1333,7 +1333,7 @@ function EHR.BodyTemp.GetHotStage(bodyTemp, player)
     local hyst = cfg.stageHysteresis or 0.3
 
     -- Get player state cache
-    local playerID = player and player:getUsername() or "default"
+    local playerID = player and EHR.Perf.username(player) or "default"
     if not playerTempStates[playerID] then
         playerTempStates[playerID] = {coldStage = 0, hotStage = 0}
     end
@@ -1766,7 +1766,7 @@ local function EHR_BodyTempGetThermoregulator(player)
     if not player or not player.getBodyDamage then return nil end
 
     local ok, thermo = pcall(function()
-        local bodyDamage = player:getBodyDamage()
+        local bodyDamage = EHR.Perf.bodyDamage(player)
         return bodyDamage and bodyDamage:getThermoregulator() or nil
     end)
     if not ok then return nil end
@@ -2339,7 +2339,7 @@ function EHR.BodyTemp.UpdateBodyTemperature(player, deltaHours)
         -- EHR only mirrors that value here, then layers disease fever on top.
         local rec = nil
         pcall(function()
-            local modData = player and player:getModData()
+            local modData = player and EHR.Perf.modData(player)
             rec = modData and modData.RC_TempSimBodyTemp or nil
         end)
         if type(rec) == "table" then
@@ -2504,7 +2504,7 @@ function EHR.BodyTemp.UpdateBodyTemperature(player, deltaHours)
     tempData.hotStage = EHR.BodyTemp.GetHotStage(tempData.bodyTemp, player)
     if tempData.diseaseFeverActive and (not tempData.environmentTargetTemp or tempData.environmentTargetTemp < cfg.hotStage1) then
         tempData.hotStage = 0
-        local playerID = player and player:getUsername() or "default"
+        local playerID = player and EHR.Perf.username(player) or "default"
         if playerTempStates[playerID] then
             playerTempStates[playerID].hotStage = 0
         end
@@ -2531,7 +2531,7 @@ function EHR.BodyTemp.ApplyPreDiseaseEffects(player, tempData)
     if not player or not tempData then return end
     if not EHR.BodyTemp.PreDiseaseEffectsEnabled() then return end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local cfg = EHR.BodyTemp.Config
 
     -- Cold effects
@@ -2787,7 +2787,7 @@ local function tryDisableThermoregulator(player)
     if not player then return false end
 
     local success = pcall(function()
-        local bodyDamage = player:getBodyDamage()
+        local bodyDamage = EHR.Perf.bodyDamage(player)
         if bodyDamage then
             local thermo = bodyDamage:getThermoregulator()
             if thermo and thermo.setSimulationMultiplier then
@@ -2842,7 +2842,7 @@ function EHR.BodyTemp.SuppressVanillaTemperature(player)
     vanillaSuppression.suppressTickCounter = 0  -- Reset counter
 
     -- Check if vanilla temperature drifted (mod conflict, game load, etc.)
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return end
 
     if not CharacterStat or not CharacterStat.TEMPERATURE then return end
@@ -2972,7 +2972,7 @@ local function getTickState(player)
             end)
         end
         if not id and player and player.getUsername then
-            pcall(function() id = tostring(player:getUsername() or "") end)
+            pcall(function() id = tostring(EHR.Perf.username(player) or "") end)
         end
         if not id or id == "" then id = "0" end
 
@@ -2990,7 +2990,7 @@ local function getTickState(player)
 end
 
 local function processPlayerTick(player, clientPredictionOnly, systemEnabled)
-    if not player or not player:isAlive() then return end
+    if not player or not EHR.Perf.alive(player) then return end
 
     -- Check if custom body temp system is enabled
     -- If disabled, don't suppress vanilla temp - allows other temp mods to work
@@ -3023,7 +3023,7 @@ local function processPlayerTick(player, clientPredictionOnly, systemEnabled)
     state.tick = 0
 
     -- Calculate delta time
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local lastHour = tempData.lastUpdateHour or currentHour
     local deltaHours = currentHour - lastHour
 

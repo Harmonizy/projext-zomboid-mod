@@ -107,13 +107,13 @@ local FOOD_TEMP_DATA_KEY = "EHR_FoodTempEffects"
 function EHR.FoodTemp.InitializePlayer(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return end
 
     if not modData[FOOD_TEMP_DATA_KEY] then
         modData[FOOD_TEMP_DATA_KEY] = {
             activeEffects = {},  -- List of {magnitude, remainingHours, isLiquid, sourceName}
-            lastUpdateHour = getGameTime():getWorldAgeHours(),
+            lastUpdateHour = EHR.Perf.worldHours(),
         }
     end
 
@@ -128,7 +128,7 @@ end
 function EHR.FoodTemp.GetFoodTempData(player)
     if not player then return nil end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return nil end
 
     return modData[FOOD_TEMP_DATA_KEY]
@@ -516,7 +516,7 @@ local function hookEatAction()
             local player = self.character
             local hungerBefore = 0
             if player then
-                local stats = player:getStats()
+                local stats = EHR.Perf.stats(player)
                 if stats and CharacterStat and CharacterStat.HUNGER then
                     local success, val = pcall(function() return stats:get(CharacterStat.HUNGER) end)
                     if success and val then hungerBefore = val end
@@ -529,7 +529,7 @@ local function hookEatAction()
             -- Calculate hunger reduction and trigger our hook
             if player and self.item then
                 local hungerAfter = 0
-                local stats = player:getStats()
+                local stats = EHR.Perf.stats(player)
                 if stats and CharacterStat and CharacterStat.HUNGER then
                     local success, val = pcall(function() return stats:get(CharacterStat.HUNGER) end)
                     if success and val then hungerAfter = val end
@@ -566,7 +566,7 @@ local function hookDrinkAction()
             local player = self.character
             local thirstBefore = 0
             if player then
-                local stats = player:getStats()
+                local stats = EHR.Perf.stats(player)
                 if stats and CharacterStat and CharacterStat.THIRST then
                     local success, val = pcall(function() return stats:get(CharacterStat.THIRST) end)
                     if success and val then thirstBefore = val end
@@ -578,7 +578,7 @@ local function hookDrinkAction()
             if player and self.item then
                 -- Estimate "portion" from thirst reduction
                 local thirstAfter = 0
-                local stats = player:getStats()
+                local stats = EHR.Perf.stats(player)
                 if stats and CharacterStat and CharacterStat.THIRST then
                     local success, val = pcall(function() return stats:get(CharacterStat.THIRST) end)
                     if success and val then thirstAfter = val end
@@ -607,7 +607,7 @@ local FOOD_TEMP_TICK_INTERVAL = 60  -- Same interval as body temp
 function EHR.FoodTemp.OnTick()
     local player = getSpecificPlayer(0)
     if not player then return end
-    if not player:isAlive() then return end
+    if not EHR.Perf.alive(player) then return end
 
     -- Throttled updates
     foodTempTickCounter = foodTempTickCounter + 1
@@ -622,7 +622,7 @@ function EHR.FoodTemp.OnTick()
     if not data then return end
 
     -- Calculate delta time
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     local deltaHours = currentHour - (data.lastUpdateHour or currentHour)
 
     -- Sanity check

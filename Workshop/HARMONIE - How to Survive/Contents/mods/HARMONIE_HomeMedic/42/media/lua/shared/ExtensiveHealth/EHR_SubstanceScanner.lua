@@ -204,7 +204,7 @@ function EHR.SubstanceScanner.Scan(player)
         return EHR.SubstanceScanner._cache
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return {} end
 
     local detected = {}

@@ -40,12 +40,12 @@ EHR.Dialogue.COOLDOWN_HOURS = 24
 local function getPlayerId(player)
     if not player then return "unknown" end
     local onlineId = nil
-    pcall(function() onlineId = player:getOnlineID() end)
+    onlineId = EHR.Perf.onlineId(player)
     if onlineId and onlineId >= 0 then
         return tostring(onlineId)
     end
     local username = nil
-    pcall(function() username = player:getUsername() end)
+    pcall(function() username = EHR.Perf.username(player) end)
     if username and username ~= "" then
         return username
     end
@@ -72,7 +72,7 @@ function EHR.Dialogue.IsOnCooldown(player, disease, stage)
     local lastTime = diseaseCooldowns[stage]
     if not lastTime then return false end
 
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
     return (currentHour - lastTime) < EHR.Dialogue.COOLDOWN_HOURS
 end
 
@@ -86,7 +86,7 @@ function EHR.Dialogue.RecordCooldown(player, disease, stage)
     if not player or not disease then return end
 
     local playerId = getPlayerId(player)
-    local currentHour = getGameTime():getWorldAgeHours()
+    local currentHour = EHR.Perf.worldHours()
 
     EHR.Dialogue.cooldowns[playerId] = EHR.Dialogue.cooldowns[playerId] or {}
     EHR.Dialogue.cooldowns[playerId][disease] = EHR.Dialogue.cooldowns[playerId][disease] or {}
@@ -437,12 +437,12 @@ function EHR.Dialogue.HandleMisdiagnosis(player, actualDisease, diagnosedAs)
     if not player then return end
 
     -- Store misdiagnosis in ModData for treatment checks
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         modData.EHR_LastMisdiagnosis = {
             actual = actualDisease,
             diagnosed = diagnosedAs,
-            time = getGameTime():getWorldAgeHours(),
+            time = EHR.Perf.worldHours(),
         }
 
         -- Log for debug
@@ -465,13 +465,13 @@ function EHR.Dialogue.GetRecentMisdiagnosis(player, maxAgeHours)
 
     maxAgeHours = maxAgeHours or 24
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or not modData.EHR_LastMisdiagnosis then
         return nil
     end
 
     local misdiagnosis = modData.EHR_LastMisdiagnosis
-    local currentTime = getGameTime():getWorldAgeHours()
+    local currentTime = EHR.Perf.worldHours()
 
     -- Check if misdiagnosis is still recent
     if currentTime - misdiagnosis.time > maxAgeHours then
@@ -491,7 +491,7 @@ end
 function EHR.Dialogue.ClearMisdiagnosis(player)
     if not player then return end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if modData then
         modData.EHR_LastMisdiagnosis = nil
     end

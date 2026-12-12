@@ -78,6 +78,7 @@ T = {
  "IGUI_LWS_Colour": ("Colour %1 / %2", "สี %1 / %2"),
  "IGUI_LWS_NColours": ("%1 colours", "%1 สี"),
  "IGUI_LWS_ColColours": ("Several colours", "หลายสี"),
+ "IGUI_LWS_PieceId": ("ID: %1 (piece #%2)", "ไอดี: %1 (ชิ้นที่ #%2)"),
  "IGUI_LWS_ColourTip": ("Colour %1 of %2 - right-click: next colour (or wear it and use < > above)", "สี %1 จาก %2 - คลิกขวา: เปลี่ยนเป็นสีถัดไป (หรือสวมแล้วกด < > ด้านบน)"),
  "IGUI_LWS_HideNote": ("While a piece is worn here, your real clothes of this slot are not drawn (they still protect and keep you warm). Nothing pokes through.",
                        "ระหว่างที่สวมชิ้นแฟชั่นในช่องนี้ ชุดจริงของช่องนี้จะไม่ถูกวาด (แต่ยังป้องกันและให้ความอบอุ่นตามปกติ) จึงไม่มีอะไรทะลุออกมา"),
