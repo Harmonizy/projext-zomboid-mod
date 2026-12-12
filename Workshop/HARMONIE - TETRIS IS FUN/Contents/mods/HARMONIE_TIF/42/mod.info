@@ -1,0 +1,9 @@
+name=HARMONIE - TETRIS IS FUN
+id=HARMONIE_TIF
+description=Smart inventory management on top of Inventory Tetris -- less sorting, more surviving. Find any item around you (words or filters such as tier:rare+ mod:TWA size:2x3 weight:>2), see your inventory, bags and the containers nearby (nearest first, which ones you can reach, Tetris search state), move everything / only the types the target already holds / only into existing stacks / your selection, and quick-stack what you carry into the nearest boxes that hold the same kind. Favourites, locked items, worn and equipped items stay put. Every move is the game's own transfer, checked by Inventory Tetris and the server: no grid data written, no item copied. Mini, compact and expanded window; settings for the player, limits for the admin (sandbox). Works with Vanilla items, HARMONIE mods and other mods. English and Thai.
+poster=poster.png
+icon=icon.png
+require=INVENTORY_TETRIS
+loadModAfter=\INVENTORY_TETRIS
+modversion=1.0.0
+versionMin=42.0.0

@@ -1,0 +1,17 @@
+version=1
+title=HARMONIE - TETRIS IS FUN
+description=Smart inventory management for Inventory Tetris. Less sorting. More surviving.
+description=
+description=Find any item around you -- type a word (Thai or English) or a filter: type:Base.Hammer tier:rare+ mod:TWA size:2x3 weight:>2 condition:>80 category:food fresh:true favorite:true equipped:true distance:<=2. Locate shows which container holds it and how far it is.
+description=
+description=Move items without dragging them one by one: Move All, Move Matching (only the types the target already holds), Fill Stacks Only (no new stack, no new Tetris cells), Move Selected (search results too) and Quick Stack Nearby (everything you carry goes to the nearest box that already holds its type).
+description=
+description=Nothing breaks Inventory Tetris: every move is the game's own transfer, checked by Tetris (space, size, weight) and by the server in multiplayer. TIF never writes grid data and never copies an item. Favourites, locked items, worn / equipped items and bags with things inside stay put; Legendary items, fresh food and keys can be protected too. A preview shows what will move, what will not fit and what is protected.
+description=
+description=Mini, compact and expanded window, a button in Tetris' equipment panel (next to Life With Style's Dress up) and Ctrl + I. The scanner runs only while the window is open, a few containers per frame. Admins set the limits in the sandbox (range, containers, corpses, vehicles, auto walk).
+description=
+description=Needs: Inventory Tetris. Works with Vanilla items, the HARMONIE mods (TWA tiers) and other mods.
+description=
+description=Mod ID: HARMONIE_TIF
+tags=Build 42;Interface;Multiplayer
+visibility=public
