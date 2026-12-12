@@ -23,6 +23,8 @@ require "ISUI/ISContextMenu"
 require "ISUI/ISToolTip"
 require "HARMONIE_TIF/TIF_Search"
 require "HARMONIE_TIF/TIF_Transfer"
+require "HARMONIE_TIF/TIF_Pack"
+require "HARMONIE_TIF/TIF_Refill"
 
 local TIF = HARMONIE_TIF
 local call = TIF.call
@@ -96,6 +98,7 @@ function W:new(player)
     o.tip = nil
     o.preview = nil
     o.located = nil
+    o.gridView = { src = false, dst = false }   -- a pane shows its Tetris grid (TIF_WindowGrid)
     return o
 end
 
@@ -365,7 +368,11 @@ function W:render()
         self:drawActions(PAD, top + bodyH + 4, self.width - PAD * 2)
         self:drawStatus(PAD, self.height - 20, self.width - PAD * 2)
     end
-    if self.preview then self:drawPreview() end
+    if self.preview then
+        -- the search box is a child (drawn after this panel): keep it from covering the preview
+        self.searchBox:setVisible(false)
+        self:drawPreview()
+    end
     -- resize grip
     if not TIF.get("pinned") and self.mode ~= "mini" then
         local g = { x = self.width - 12, y = self.height - 12, w = 12, h = 12 }
@@ -416,6 +423,7 @@ end
 
 local KIND_ICON = { inv = "tif_k_inv", worn = "tif_k_bag", held = "tif_k_bag", bag = "tif_k_bag", box = "tif_k_box",
     fridge = "tif_k_fridge", floor = "tif_k_floor", vehicle = "tif_k_car", corpse = "tif_k_corpse", pcorpse = "tif_k_corpse" }
+W.KIND_ICON = KIND_ICON
 
 function W:entryLine(e)
     local s = string.format("%.1f / %.0f kg", e.weight or 0, e.cap or 0)
@@ -444,14 +452,16 @@ function W:drawEntryHead(e, x, y, w, side)
     local label = T(side == "src" and "IGUI_TIF_Source" or "IGUI_TIF_Target")
     local tx = x + h + 2
     if e then
+        -- the Tetris tools of this container (grid view, Auto Pack, Refill)
+        local toolsW = self.drawPaneTools and self:drawPaneTools(side, e, x, y + 2, w) or 0
         -- the words From / To only when the pane is wide (the hover says it)
-        local title = (w >= 260) and (label .. ": " .. e.name) or ((side == "src" and "A  " or "B  ") .. e.name)
-        self:text(fit(title, w - h - 22), tx, y + 2, C.text)
+        local title = (w >= 260 + toolsW) and (label .. ": " .. e.name) or ((side == "src" and "A  " or "B  ") .. e.name)
+        self:text(fit(title, w - h - 8 - toolsW), tx, y + 2, C.text)
         local col = e.unsearched and C.warn or (e.reach and C.dim or C.bad)
         self:text(fit(e.unsearched and T("IGUI_TIF_Unsearched") or self:entryLine(e), w - h - 6), tx, y + 3 + fontH(), col)
-        if not e.reach then
+        if not e.reach and not e.carried then
             local far = tex("tif_far")
-            if far then self:drawTextureScaled(far, x + w - 18, y + 2, 16, 16, 1, 1, 0.5, 0.4) end
+            if far then self:drawTextureScaled(far, x + w - 18, y + 4 + fontH(), 14, 14, 1, 1, 0.5, 0.4) end
         end
     else
         self:text(label .. ": " .. T("IGUI_TIF_None"), tx, y + 2, C.dim)
@@ -474,6 +484,10 @@ function W:drawPane(side, x, y, w, h)
     local isz = math.max(16, math.min(40, tonumber(TIF.get("iconSize")) or 24))
     local rowH = math.max(isz + 4, fontH() * (searching and side == "src" and 2 or 1) + 6)
     local e = side == "src" and self:srcEntry() or self:dstEntry()
+    if not searching and e and self.gridView and self.gridView[side] and self.drawGridView and not e.unsearched then
+        self:drawGridView(side, e, x, ly, w, lh)
+        return
+    end
     if not searching and e and e.unsearched then
         self:text(fit(T("IGUI_TIF_UnsearchedTip"), w - 10), x + 5, ly + 4, C.warn)
         return
@@ -686,6 +700,9 @@ end
 -- ------------------------------------------------------------------ preview
 function W:drawPreview()
     local p = self.preview
+    if p.op == "pack" and self.drawPackPreview then return self:drawPackPreview() end
+    if p.op == "refill" and self.drawRefillPreview then return self:drawRefillPreview() end
+    if p.op == "space" and self.drawSpacePanel then return self:drawSpacePanel() end
     local plan = p.plan
     local bw, bh = math.min(self.width - 40, 380), 170
     local x, y = math.floor((self.width - bw) / 2), math.floor((self.height - bh) / 2)
@@ -742,6 +759,9 @@ W.SETTINGS = {
     { key = "fillStackOnly" }, { key = "protectFavorite" }, { key = "protectLegendary" }, { key = "protectFreshFood" },
     { key = "protectKeys" }, { key = "stopOnWalk" }, { key = "stopOnCombat" }, { key = "autoWalk", sv = "AllowAutoWalk" },
     { key = "previewOver", step = { -1, 0, 5, 10, 25, 50 } },
+    { head = "IGUI_TIF_Set_Tetris" },
+    { key = "packMode", step = { "compact", "large", "small", "category", "heavy", "merge", "preserve" }, sv = "AllowAutoPacking" },
+    { key = "rotateToFit" }, { key = "refillFluids", sv = "AllowDrainableRefill" },
 }
 
 function W:drawSettings(x, y, w, h)
@@ -771,6 +791,7 @@ function W:drawSettings(x, y, w, h)
                 local shown = tostring(v)
                 if s.key == "previewOver" then shown = v < 0 and T("IGUI_TIF_Never") or (v == 0 and T("IGUI_TIF_Always") or (">" .. v)) end
                 if s.key == "range" then shown = tostring(v) .. " (" .. T("IGUI_TIF_Max") .. " " .. TIF.svNum("MaxScanRadius", 1, 8) .. ")" end
+                if s.key == "packMode" then shown = T("IGUI_TIF_PackMode_" .. tostring(v)) end
                 self:text(fit(label, w - 120), x + 10, ry + 4, adminOff and C.dim or C.text)
                 self:textR("< " .. shown .. " >", x + w - 14, ry + 4, C.accent)
             else
@@ -867,6 +888,15 @@ function W:rowMenu(r)
         ctx:addOption(T("IGUI_TIF_Locate"), self, W.locate, r.entry)
         if r.entry.c ~= self.src then ctx:addOption(T("IGUI_TIF_UseAsSource"), self, W.setEnd, "src", r.entry.c) end
     end
+    -- Tetris tools (TIF_WindowGrid): find space, lock the stack's grid position
+    if self.openSpace then
+        ctx:addOption(T("IGUI_TIF_FindSpace"), self, W.openSpace, m)
+        local e = r.entry or SC.entryOf(m.cont)
+        local s = e and self.stackOf and self:stackOf(e, m.item)
+        if s and TIF.sv("AllowAutoPacking") then
+            ctx:addOption(T(s.fixed and "IGUI_TIF_UnlockPos" or "IGUI_TIF_LockPos"), self, function() TIF.Pack.togglePos(s.ids, "row menu") end)
+        end
+    end
 end
 
 function W:locate(e)
@@ -892,6 +922,7 @@ function W:onMouseDown(x, y)
     if not self:isVisible() then return false end
     local r = self:hitAt(x, y)
     if self.preview then
+        if self.previewClick then return self:previewClick(r) end
         if r and r.id == "pv:ok" then local p = self.preview.plan; self.preview = nil; self:run(p)
         elseif r and r.id == "pv:cancel" then self.preview = nil; TIF.log("Window", "preview cancelled") end
         return true
@@ -930,6 +961,18 @@ function W:onMouseDown(x, y)
     elseif id == "locate" then self:locate(r.data.entry)
     elseif id == "row:src" then self:clickRow(r.data.row)
     elseif id == "set" then self:clickSetting(r.data.s, r.data.off, 1)
+    elseif id:sub(1, 5) == "tool:" then
+        local tool, side = id:match("^tool:(%a+):(%a+)$")
+        if r.data and r.data.off then self:say(T(r.data.off), C.warn)
+        elseif tool == "grid" then
+            self.gridView[side] = not self.gridView[side]
+            self.scroll[side] = 0
+            TIF.log("Window", "%s pane: %s view", side, self.gridView[side] and "grid" or "list")
+        elseif tool == "pack" then self:openPack(side)
+        elseif tool == "refill" then self:openRefill(side)
+        end
+    elseif id == "gstack" then
+        if r.data.side == "src" then self:selectStack(r.data.e, r.data.s) end
     end
     return true
 end
@@ -940,6 +983,8 @@ function W:onRightMouseDown(x, y)
     if not r then return true end
     if r.id == "list" then self:setEnd("dst", r.data.entry.c)
     elseif r.id == "row:src" or r.id == "row:dst" then self:rowMenu(r.data.row)
+    elseif r.id == "gstack" and self.stackMenu then self:stackMenu(r.data.e, r.data.s)
+    elseif r.id:sub(1, 10) == "tool:pack:" and self.packMenu then self:packMenu(r.id:sub(11))
     elseif r.id == "sort" then TIF.set("sortDesc", not TIF.get("sortDesc"))
     elseif r.id == "set" then self:clickSetting(r.data.s, r.data.off, -1)
     end
@@ -1020,6 +1065,13 @@ function W:onMouseUpOutside() return self:onMouseUp() end
 
 function W:onMouseWheel(del)
     local mx, my = self:getMouseX(), self:getMouseY()
+    if self.preview then
+        local b = self.scrollBox and self.scrollBox.space
+        if self.preview.op == "space" and b and inside(b, mx, my) then
+            self.scroll.space = math.max(0, math.min(b.max or 0, (self.scroll.space or 0) + del * 40))
+        end
+        return true
+    end
     for key, b in pairs(self.scrollBox or {}) do
         if inside(b, mx, my) then
             self.scroll[key] = math.max(0, math.min(b.max or 0, (self.scroll[key] or 0) + del * 40))

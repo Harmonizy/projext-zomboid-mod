@@ -1858,11 +1858,11 @@
   require=INVENTORY_TETRIS), 4 phases. 1.0.0 = Phase 1 (separate mod, the
   button, compact UI, proximity scanner, search, sorting, Move All, Move
   Matching, Fill Stack Only, protection, settings) + Mini / Expanded modes,
-  Quick Stack Nearby (Phase 2), Locate and item / type locks. NOT yet:
-  Auto Packing, Smart Refill, Space Finder, Grid Preview, Position Lock
-  (Phase 2), Container Labels, Smart Routing, Auto Learn, Minimum Reserve,
-  Stock Overview (Phase 3), Loadout Preset, History / Undo (Phase 4). The
-  sandbox already has Allow* switches for them ("later version").
+  Quick Stack Nearby (Phase 2), Locate and item / type locks. Phase 2's
+  rest is 1.1.0 (below). NOT yet: Container Labels, Smart Routing, Auto
+  Learn, Minimum Reserve, Stock Overview (Phase 3), Loadout Preset,
+  History / Undo (Phase 4). The sandbox already has Allow* switches for
+  Smart Routing / shared labels ("later version").
 - Files (42/media/lua): shared/HARMONIE_TIF/TIF_Core.lua (HARMONIE_TIF: log
   [HARMONIE_TIF][tag], T, call (method tested first), sandbox TIF.sv /
   svNum with TIF.SV_DEFAULTS = sandbox-options.txt, the player's settings
@@ -1917,6 +1917,75 @@
 - Mock tests: scratchpad test_tif100.py (89 checks: scan, search, planner,
   queue, window modes, button, hub card, texts); previews tif_shots.py
   (python3) + tif_preview.py (python3.12) -> tifshot_*.png.
+- TIF 1.1.0 = Phase 2 "Tetris Intelligence" (owner 2026-12-12: "ทำ Phase 2
+  ของ TIF ต่อเลย"): Auto Packing, Position Lock, Grid Preview, Space Finder,
+  Smart Refill (Quick Stack Nearby was in 1.0.0). New files
+  client/HARMONIE_TIF/TIF_Pack.lua (TIF.Pack), TIF_Refill.lua (TIF.Refill),
+  TIF_WindowGrid.lua (adds methods to TIFWindow; TIF_Window calls them
+  only when they exist). No server file still.
+  * Tetris API used (42.20 source, owner's zip): ItemGrid:getStacks /
+    moveStack (= Tetris' own drag inside a grid: area check, tetrisLockTime
+    in MP, queueModDataSync) / containsStack / _removeStack /
+    _insertStack_premade / gatherSameItems; ItemContainerGrid:isItemAllowed.
+    PK.api(grid) tests each; a missing one turns packing off for that grid
+    (logged once). Tetris always lets an item turn (canAddItem tries both).
+  * Plan on plain tables (PK.layout reads FindInstance grids only, never
+    builds one): movable stacks placed again at the first free place
+    (rows top-down, bottom-up with SandboxVars.InventoryTetris.EnableGravity),
+    turned when it fits earlier (setting rotateToFit). Modes PK.MODES:
+    compact (orders area / tall / wide / now within PK.BUDGET_MS 12, best
+    kept), large, small, category, heavy, merge (gatherSameItems into the
+    fullest stack; a type with a locked stack is skipped), preserve (each
+    stack only slides to a free place BEFORE it, same turn). Score =
+    largest empty rectangle, then fewer separate free areas. Strict modes
+    never apply a worse plan ("Worse"); category / heavy may, the preview
+    says so. Same layout -> "AlreadyPacked".
+  * Apply: grid checked to be exactly as planned (else "Changed", nothing
+    moves); moveStack for every stack whose new place is free, repeated;
+    the rest (they block each other) _removeStack all, then
+    _insertStack_premade all (+ tetrisLockTime in MP); TetrisClient
+    .suppressSync on during it, ONE _sendModData after; every stack checked
+    where planned (logged "not where planned"). On an error lifted stacks go
+    back to their old places.
+  * Position lock: "pos=<item id>" lines in HARMONIE_TIF_Locks.txt (LK.pos);
+    a stack holding a locked id is fixed (its cells taken). Grid view right
+    click / row menu "Lock its position in the grid".
+  * Grid view: pane head buttons (right to left) refill / pack / grid-list
+    toggle (W:drawPaneTools). Cached by SC.gen + PK.gen (Refresh rule -- no
+    timer; a Tetris drag shows after Refresh). Left click a stack (From
+    side) selects its row, right click = lock position / find space / lock
+    item. Pack preview: grid NOW | AFTER, 7 mode chips (click = plan again,
+    remembered as setting packMode), biggest space / free areas before ->
+    after, stacks moved. Right click the pack button = mode menu.
+  * Space Finder (PK.spaceFor): every scanned container but the item's own
+    and the floor: weight, then (grid loaded) isItemAllowed, a stack with
+    room (ItemStack.canAddItem) > a free place (both turns) > "afterPack"
+    (a Compact pack with the item as a ghost) > "NoGridOpen" (with a cells
+    estimate). Panel: Show (= To side, grid view, place outlined 60 s,
+    W.spaceHl) / Move here (packs Compact first for afterPack, then one
+    "selected" move).
+  * Smart Refill (RF.plan): drainables = DrainableComboItem + canConsolidate()
+    + same FullType -> vanilla ISConsolidateDrainable (both items must be
+    in the MAIN inventory; the game uses an emptied one up); fluids = same
+    FullType + FluidContainer:isPureFluid(primary) with the same fluid type
+    string (tainted / mixed never join) -> vanilla ISFluidTransferAction
+    (ISFluidContainer:new(fc), amount worked out when the step runs,
+    FluidContainer.CanTransfer first; setting refillFluids). Not unique, not
+    protected, not full / empty. Two pointers: the emptiest pours into the
+    fullest. Items in a bag / box: "move" + bring first, "move" + optional
+    + noProtect back after. Queue steps now have kinds (Q.STEP move / pour /
+    fluid), result poured / emptied / used.
+  * Settings packMode, rotateToFit, refillFluids (head "Tetris tools");
+    sandbox AllowAutoPacking / AllowDrainableRefill no longer "later
+    version". Icons tif_grid / tif_list / tif_pack / tif_refill / tif_pinpos
+    (gen_tif_art.py). Texts +101 keys (texts_tif.py, 297 now).
+  * Mock test: scratchpad test_tif110.py (84 checks) runs Inventory
+    Tetris' REAL ItemGrid.lua + ItemStack.lua from it_src with mocked
+    TetrisItemData / Category / Validation / TetrisClient: pack, swap
+    (lift path), lock, merge, changed, preserve, gravity, worse, space
+    finder, refill (drain, bag bring / back, fluids), window tools, texts.
+    Previews tif_shots110.py (EN / TH) -> tif11shot_*.png. test_tif100
+    still passes. Nothing run in the real game yet.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to

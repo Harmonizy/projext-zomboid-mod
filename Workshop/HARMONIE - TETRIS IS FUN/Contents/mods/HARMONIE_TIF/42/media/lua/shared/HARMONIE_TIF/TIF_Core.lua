@@ -20,7 +20,7 @@ HARMONIE_TIF = HARMONIE_TIF or {}
 local TIF = HARMONIE_TIF
 if TIF.coreLoaded then return TIF end
 TIF.coreLoaded = true
-TIF.VERSION = "1.0.0"
+TIF.VERSION = "1.1.0"
 TIF.NS = "HARMONIE_TIF"          -- sandbox namespace
 TIF.SETTINGS_FILE = "HARMONIE_TIF_Settings.txt"
 
@@ -175,6 +175,9 @@ TIF.DEFAULTS = {
     autoWalk = false,          -- only with sandbox AllowAutoWalk
     showWhy = true,
     previewOver = 10,          -- ask first when a move has more items than this (0 = always, -1 = never)
+    packMode = "compact",      -- Auto Packing: compact | large | small | category | heavy | merge | preserve (1.1.0)
+    rotateToFit = true,        -- Auto Packing / Space Finder may turn items
+    refillFluids = true,       -- Smart Refill also pours fluid containers (same single fluid)
     sortBy = "distance",
     sortDesc = false,
     -- window

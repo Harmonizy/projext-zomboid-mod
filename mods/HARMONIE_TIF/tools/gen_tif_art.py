@@ -138,6 +138,32 @@ im, d = canvas()  # quick stack: bolt into a box
 d.rounded_rectangle([20, 70, 108, 112], radius=6, outline=W, width=10)
 d.polygon([(70, 10), (40, 54), (62, 54), (52, 84), (88, 38), (66, 38)], fill=W); save(im, 'tif_quick')
 
+# ---------------------------------------------------------------- Tetris tools (white, 1.1.0)
+im, d = canvas()  # grid view: a 3 x 3 grid
+for i in range(4):
+    L(d, [(20 + i * 29, 20), (20 + i * 29, 108)], W, 8)
+    L(d, [(20, 20 + i * 29), (108, 20 + i * 29)], W, 8)
+save(im, 'tif_grid')
+im, d = canvas()  # list view: three rows with a dot
+for i in range(3):
+    d.ellipse([16, 26 + i * 32, 32, 42 + i * 32], fill=W); L(d, [(46, 34 + i * 32), (110, 34 + i * 32)], W, 10)
+save(im, 'tif_list')
+im, d = canvas()  # auto pack: a big block, two small ones pushed into the corner by an arrow
+d.rounded_rectangle([14, 14, 62, 62], radius=6, fill=W)
+d.rounded_rectangle([68, 14, 94, 40], radius=5, fill=W)
+d.rounded_rectangle([14, 68, 40, 94], radius=5, fill=W)
+arrow(d, 112, 112, 66, 66, W, 11, 22)
+save(im, 'tif_pack')
+im, d = canvas()  # refill: a drop pouring into a half-full jar
+d.polygon([(40, 10), (26, 36), (54, 36)], fill=W); d.ellipse([26, 24, 54, 52], fill=W)
+d.rounded_rectangle([46, 52, 110, 118], radius=10, outline=W, width=10)
+d.rectangle([54, 86, 102, 110], fill=W)
+save(im, 'tif_refill')
+im, d = canvas()  # position lock: a push pin over a cell
+d.rectangle([16, 72, 112, 112], outline=W, width=8)
+d.ellipse([42, 12, 86, 56], fill=W); L(d, [(64, 50), (64, 96)], W, 10)
+save(im, 'tif_pinpos')
+
 # ---------------------------------------------------------------- container kinds (colour)
 def kind_inv():
     im, d = canvas()  # a person

@@ -3,7 +3,9 @@
     transfer queue (client only).
 
     Protection (TIF.protectedWhy, TIF_Meta) + the player's LOCKS: one item
-    (by id) or a whole type, saved in Zomboid/Lua/HARMONIE_TIF_Locks.txt.
+    (by id) or a whole type, saved in Zomboid/Lua/HARMONIE_TIF_Locks.txt
+    (id= / type= lines; pos= = a Tetris POSITION lock of TIF_Pack: the stack
+    holding that item keeps its place when Auto Packing).
 
     Planner -- TIF.Plan.make(op, args) -> plan, nothing moves yet:
       all       every item of the source (Move All)
@@ -36,11 +38,11 @@ local call = TIF.call
 
 -- ------------------------------------------------------------------ locks
 TIF.LOCK_FILE = "HARMONIE_TIF_Locks.txt"
-TIF.Locks = TIF.Locks or { ids = {}, types = {}, loaded = false }
+TIF.Locks = TIF.Locks or { ids = {}, types = {}, pos = {}, loaded = false }
 local LK = TIF.Locks
 
 function LK.load()
-    LK.ids, LK.types = {}, {}
+    LK.ids, LK.types, LK.pos = {}, {}, {}
     local n = 0
     pcall(function()
         local r = getFileReader and getFileReader(TIF.LOCK_FILE, false)
@@ -49,7 +51,8 @@ function LK.load()
         while line do
             local k, v = tostring(line):match("^%s*(%a+)=(.-)%s*$")
             if k == "id" and tonumber(v) then LK.ids[tonumber(v)] = true; n = n + 1
-            elseif k == "type" and v ~= "" then LK.types[v] = true; n = n + 1 end
+            elseif k == "type" and v ~= "" then LK.types[v] = true; n = n + 1
+            elseif k == "pos" and tonumber(v) then LK.pos[tonumber(v)] = true; n = n + 1 end
             line = r:readLine()
         end
         r:close()
@@ -63,6 +66,7 @@ function LK.save()
         if not w then return end
         for id in pairs(LK.ids) do w:write("id=" .. tostring(id) .. "\n") end
         for t in pairs(LK.types) do w:write("type=" .. tostring(t) .. "\n") end
+        for id in pairs(LK.pos or {}) do w:write("pos=" .. tostring(id) .. "\n") end
         w:close()
     end)
 end
@@ -230,11 +234,12 @@ function Q.start(player, plan)
     for _, mv in ipairs(plan.moves) do Q.list[#Q.list + 1] = mv end
     Q.player = player
     Q.running = true
-    Q.result = { moved = 0, nospace = 0, gone = 0, prot = #plan.prot, far = 0, failed = 0, total = #plan.moves, op = plan.op }
+    Q.result = { moved = 0, nospace = 0, gone = 0, prot = #(plan.prot or {}), far = 0, failed = 0, total = #plan.moves, op = plan.op,
+        poured = 0, emptied = 0, used = 0, steps = 0 }
     Q.startX, Q.startY = call(player, "getX"), call(player, "getY")
     Q.walking = false
     Q.waitFor = nil
-    TIF.log("Queue", "%s: %d item(s) to move (%d protected, %d would not fit)", tostring(plan.op), #plan.moves, #plan.prot, #plan.nospace)
+    TIF.log("Queue", "%s: %d step(s) (%d protected, %d would not fit)", tostring(plan.op), #plan.moves, #(plan.prot or {}), #(plan.nospace or {}))
     return true
 end
 
@@ -242,22 +247,43 @@ function Q.stop(why)
     if not Q.running then return end
     Q.running = false
     local r = Q.result or {}
-    TIF.log("Queue", "%s stopped (%s): moved %d of %d, no room %d, gone %d, too far %d, failed %d",
-        tostring(r.op), tostring(why), r.moved or 0, r.total or 0, r.nospace or 0, r.gone or 0, r.far or 0, r.failed or 0)
+    TIF.log("Queue", "%s stopped (%s): moved %d of %d, no room %d, gone %d, too far %d, failed %d, poured %d, emptied %d, used up %d",
+        tostring(r.op), tostring(why), r.moved or 0, r.total or 0, r.nospace or 0, r.gone or 0, r.far or 0, r.failed or 0,
+        r.poured or 0, r.emptied or 0, r.used or 0)
     Q.list = {}
     Q.stopWhy = why
     TIF.Scan.dirty("queue done", 100)
     if Q.onDone then pcall(Q.onDone, r, why) end
 end
 
--- did the last transfer land?
+local function usesOf(item)
+    return tonumber(call(item, "getCurrentUsesFloat")) or 0
+end
+local function fluidOf(item)
+    return call(item, "getFluidContainer")
+end
+Q.usesOf, Q.fluidOf = usesOf, fluidOf
+
+-- did the last step land?
 local function settle()
     local w = Q.waitFor
     if not w then return end
-    local c = call(w.item, "getContainer")
-    if c == w.dst then Q.result.moved = Q.result.moved + 1
-    elseif c == w.src then Q.result.failed = Q.result.failed + 1
-    else Q.result.gone = Q.result.gone + 1 end
+    if w.kind == "pour" or w.kind == "fluid" then
+        Q.result.poured = Q.result.poured + 1
+        if w.kind == "pour" then
+            -- vanilla uses a drainable up (removes it) when it is poured empty
+            if call(w.from, "getContainer") == nil then Q.result.used = Q.result.used + 1
+            elseif usesOf(w.from) <= 0.0001 then Q.result.emptied = Q.result.emptied + 1 end
+        else
+            local fc = fluidOf(w.from)
+            if fc and (call(fc, "isEmpty") or (tonumber(call(fc, "getAmount")) or 1) <= 0.0001) then Q.result.emptied = Q.result.emptied + 1 end
+        end
+    else
+        local c = call(w.item, "getContainer")
+        if c == w.dst then Q.result.moved = Q.result.moved + 1
+        elseif c == w.src then Q.result.failed = Q.result.failed + 1
+        elseif not w.optional then Q.result.gone = Q.result.gone + 1 end
+    end
     Q.waitFor = nil
 end
 
@@ -274,13 +300,127 @@ local function stopNeeded(player)
     return nil
 end
 
+local function queueAction(a, wait)
+    local ok, err = pcall(function() ISTimedActionQueue.add(a) end)
+    if ok then
+        wait.at = TIF.now()
+        Q.waitFor = wait
+        Q.startX, Q.startY = call(Q.player, "getX"), call(Q.player, "getY")
+        return true
+    end
+    TIF.logOnce("queueadd:" .. tostring(wait.kind), "Queue", "adding a %s step FAILED: %s", tostring(wait.kind or "move"), tostring(err))
+    Q.result.failed = Q.result.failed + 1
+    return false
+end
+
+-- one step of the list: true = an action is on the game's queue now
+local STEP = {}
+
+-- pour one drainable into another of the same type (vanilla
+-- ISConsolidateDrainable: both must be in the main inventory)
+function STEP.pour(mv, player)
+    local inv = call(player, "getInventory")
+    local from, into = mv.from, mv.into
+    if call(from, "getContainer") ~= inv or call(into, "getContainer") ~= inv then Q.result.gone = Q.result.gone + 1; return false end
+    if usesOf(from) <= 0.0001 or usesOf(into) >= 0.9999 then return false end
+    if not ISConsolidateDrainable or not ISConsolidateDrainable.new then
+        TIF.logOnce("noconsolidate", "Refill", "vanilla ISConsolidateDrainable is missing -- drainables are not merged")
+        Q.result.failed = Q.result.failed + 1
+        return false
+    end
+    local ok, a = pcall(ISConsolidateDrainable.new, ISConsolidateDrainable, player, from, into, nil)
+    if not ok or not a then
+        TIF.logOnce("consolidatenew", "Refill", "making a pour action FAILED: %s", tostring(a))
+        Q.result.failed = Q.result.failed + 1
+        return false
+    end
+    return queueAction(a, { kind = "pour", from = from, into = into })
+end
+
+-- pour one fluid container into another (vanilla ISFluidTransferAction,
+-- the same call as the game's fluid transfer window); the amount is worked
+-- out NOW from the live containers
+function STEP.fluid(mv, player)
+    local inv = call(player, "getInventory")
+    local from, into = mv.from, mv.into
+    if call(from, "getContainer") ~= inv or call(into, "getContainer") ~= inv then Q.result.gone = Q.result.gone + 1; return false end
+    local a, b = fluidOf(from), fluidOf(into)
+    if not a or not b or not ISFluidContainer or not ISFluidTransferAction then
+        TIF.logOnce("nofluidapi", "Refill", "vanilla fluid classes are missing -- fluids are not merged")
+        Q.result.failed = Q.result.failed + 1
+        return false
+    end
+    if TIF.Refill and TIF.Refill.sameFluid and not TIF.Refill.sameFluid(a, b) then
+        Q.result.failed = Q.result.failed + 1
+        TIF.log("Refill", "not poured: the two containers no longer hold the same single fluid")
+        return false
+    end
+    if FluidContainer and FluidContainer.CanTransfer then
+        local okC, can = pcall(FluidContainer.CanTransfer, a, b)
+        if okC and not can then return false end
+    end
+    local amount = math.min(tonumber(call(a, "getAmount")) or 0, tonumber(call(b, "getFreeCapacity")) or 0)
+    if amount <= 0.0001 then return false end
+    local ok, act = pcall(function()
+        local ca, cb = ISFluidContainer:new(a), ISFluidContainer:new(b)
+        return ISFluidTransferAction:new(player, ca, ca:getFluidObject(), cb, cb:getFluidObject(), amount)
+    end)
+    if not ok or not act then
+        TIF.logOnce("fluidnew", "Refill", "making a fluid pour action FAILED: %s", tostring(act))
+        Q.result.failed = Q.result.failed + 1
+        return false
+    end
+    return queueAction(act, { kind = "fluid", from = from, into = into })
+end
+
+-- a plain transfer (Move All / Matching / Selected / Quick Stack and the
+-- refill's bring / put back)
+function STEP.move(mv, player, playerNum)
+    local item, src, dst = mv.m.item, mv.src.c, mv.dst.c
+    if call(item, "getContainer") ~= src then
+        if not mv.optional then Q.result.gone = Q.result.gone + 1 end
+        return false
+    end
+    local why = (not mv.noProtect) and TIF.protectedWhy(player, TIF.meta(item, player)) or nil
+    if why and (Q.result.op ~= "selected" or why == "equipped" or why == "bagFull") then
+        Q.result.prot = Q.result.prot + 1
+        return false
+    end
+    if not mv.bring and TIF.Tetris.canAdd(dst, item, playerNum) == false then
+        Q.result.nospace = Q.result.nospace + 1
+        return false
+    end
+    local needWalk
+    for _, c in ipairs({ src, dst }) do
+        if not carried(player, c) and not inLootWindow(player, c) then needWalk = c end
+    end
+    if needWalk then
+        if TIF.sv("AllowAutoWalk") and TIF.get("autoWalk") and luautils and luautils.walkToContainer then
+            local ok, walked = pcall(luautils.walkToContainer, needWalk, playerNum)
+            if not (ok and walked) then Q.result.far = Q.result.far + 1; return false end
+            Q.walking = true
+        else
+            Q.result.far = Q.result.far + 1
+            return false
+        end
+    end
+    local okNew, a = pcall(function() return ISInventoryTransferAction:new(player, item, src, dst) end)
+    if not okNew or not a then
+        TIF.logOnce("queueadd", "Queue", "making a transfer FAILED: %s", tostring(a))
+        Q.result.failed = Q.result.failed + 1
+        return false
+    end
+    return queueAction(a, { kind = "move", item = item, src = src, dst = dst, optional = mv.optional })
+end
+Q.STEP = STEP
+
 function Q.tick()
     if not Q.running then return end
     local player = Q.player
     if not player or call(player, "isDead") then Q.stop("player gone"); return end
     if not actionQueueEmpty(player) then
         if Q.waitFor and TIF.now() - Q.waitFor.at > Q.TIMEOUT_MS then
-            TIF.log("Queue", "a transfer took over %d s -- stopping", Q.TIMEOUT_MS / 1000)
+            TIF.log("Queue", "a step took over %d s -- stopping", Q.TIMEOUT_MS / 1000)
             Q.stop("timeout")
         end
         return
@@ -292,44 +432,9 @@ function Q.tick()
     local playerNum = tonumber(call(player, "getPlayerNum")) or 0
     while #Q.list > 0 do
         local mv = table.remove(Q.list, 1)
-        local item, src, dst = mv.m.item, mv.src.c, mv.dst.c
-        if call(item, "getContainer") ~= src then
-            Q.result.gone = Q.result.gone + 1
-        elseif (function()
-                local why = TIF.protectedWhy(player, TIF.meta(item, player))
-                return why and (Q.result.op ~= "selected" or why == "equipped" or why == "bagFull")
-            end)() then
-            Q.result.prot = Q.result.prot + 1
-        elseif TIF.Tetris.canAdd(dst, item, playerNum) == false then
-            Q.result.nospace = Q.result.nospace + 1
-        else
-            local needWalk
-            for _, c in ipairs({ src, dst }) do
-                if not carried(player, c) and not inLootWindow(player, c) then needWalk = c end
-            end
-            if needWalk then
-                if TIF.sv("AllowAutoWalk") and TIF.get("autoWalk") and luautils and luautils.walkToContainer then
-                    local ok, walked = pcall(luautils.walkToContainer, needWalk, playerNum)
-                    if not (ok and walked) then Q.result.far = Q.result.far + 1; needWalk = "fail" end
-                    Q.walking = true
-                else
-                    Q.result.far = Q.result.far + 1
-                    needWalk = "fail"
-                end
-            end
-            if needWalk ~= "fail" then
-                local ok, err = pcall(function()
-                    ISTimedActionQueue.add(ISInventoryTransferAction:new(player, item, src, dst))
-                end)
-                if ok then
-                    Q.waitFor = { item = item, src = src, dst = dst, at = TIF.now() }
-                    Q.startX, Q.startY = call(player, "getX"), call(player, "getY")
-                    return
-                end
-                TIF.logOnce("queueadd", "Queue", "adding a transfer FAILED: %s", tostring(err))
-                Q.result.failed = Q.result.failed + 1
-            end
-        end
+        Q.result.steps = Q.result.steps + 1
+        local f = STEP[mv.kind or "move"] or STEP.move
+        if f(mv, player, playerNum) then return end
     end
     Q.stop("done")
 end
