@@ -96,17 +96,39 @@ function F.check(player)
     end
 end
 
+-- HARMONIE (server load, 2026-12-11): the refund is a one-time thing, but
+-- every online player was looked up every game minute. A player object is
+-- now checked once, and the list is forgotten every F.RECHECK_MINUTES (so a
+-- long session still catches an old copy a client sends again, and no
+-- player object is kept after it left).
+F.RECHECK_MINUTES = 60
+local checked, minutes = {}, 0
+local perfLogged = false
+local function checkOnce(p)
+    if checked[p] then return end
+    checked[p] = true
+    if not perfLogged then
+        perfLogged = true
+        log("old-dish refund: each player looked at once (again every %d game minutes), not every minute", F.RECHECK_MINUTES)
+    end
+    pcall(F.check, p)
+end
 local function everyMinute()
     if not authority() then return end
+    minutes = minutes + 1
+    if minutes >= F.RECHECK_MINUTES then
+        minutes = 0
+        checked = {}
+    end
     if isServerSide() then
         local online = getOnlinePlayers and getOnlinePlayers()
         for i = 0, (online and online:size() or 0) - 1 do
             local p = online:get(i)
-            if p then pcall(F.check, p) end
+            if p then checkOnce(p) end
         end
     else
         local p = getSpecificPlayer and getSpecificPlayer(0)
-        if p then pcall(F.check, p) end
+        if p then checkOnce(p) end
     end
 end
 

@@ -443,6 +443,80 @@
   CorpseSickness / Food / Environmental tick counters. Measure with
   HARMONIE_PerfProbe on the server (top handlers by ms every 10 s). Mock
   test: scratchpad test_perf1211.py.
+- Server load pass 2 (same day, owner: "do as much as you can"). Measured
+  with a MOCK SERVER PROFILER (scratchpad perf_harness.py + perf_mock.lua:
+  loads a mod's shared + server Lua -- MODE=client: shared + client -- with a
+  universal Java mock, runs N ticks at 10 a second with P players and prints
+  per handler: CPU, calls, mock Java calls; LINES=1 adds Java calls per
+  source line). A dedicated server runs at 10 ticks a second
+  (GameServer.FPS = 10, decompiled 42.20.2), so EHR's "60 ticks ~ 2 s" is
+  6 s there. Results (10 players): HomeMedic 918 Java calls a tick before,
+  290 after; GTP 18, LWS 3, TWA 1, MIL 5 -- HomeMedic is the load.
+  * `shared/ExtensiveHealth/000_EHR_Perf.lua` (loads before every EHR file;
+    EHR_Main requires it): EHR.Perf per-tick memo -- modData, stats,
+    bodyDamage, worldHours, alive / dead (dropped at OnPlayerDeath),
+    onlineId, username (kept per object), isServer / mpClient (per session),
+    isLocal(player) (getSpecificPlayer 0-3 once a tick), perTick(f) for
+    one-argument id helpers. Before the first OnTick every call asks the
+    game (loading). Tick stamps per player + prune every 3000 ticks (the
+    game's Lua may not honour weak tables). Every EHR shared / server file
+    (not AutoTests) uses it: `player:getModData()` -> `EHR.Perf.modData(player)`,
+    the same for getStats / getBodyDamage / getUsername / isAlive / isDead and
+    `getGameTime():getWorldAgeHours()` -> `EHR.Perf.worldHours()`; the six
+    getPlayerId / GetPlayerKey helpers are wrapped with perTick. New EHR
+    code: use EHR.Perf too. A mock test that loads one EHR file must load
+    000_EHR_Perf.lua first (test_asperg / examconsent137 / offline136 /
+    perf1211 do).
+  * Concussion: the body snapshot (every part, twice) only while a
+    concussion can start: in / just out of a car, z >= 1, a pending window,
+    or highestZ - z >= FALL_DROP_FLOORS (highestZ sticks at the top floor
+    until a fall is seen).
+  * MP client OnPlayerUpdate (fires for every player near you): EHR
+    Medication (server check first), Professions, Insomnia / Concussion /
+    Painkiller wrappers, LastChanceEpinephrine, TOC ExpActions use
+    EHR.Perf.isLocal -- no game call for someone else. TWA GemEdge (1.8.14)
+    has its own once-a-tick list of local players (it also used to touch
+    OTHER players' weapons on your client).
+  * EHR_WatchBattery (client OnPreUIDraw, every UI frame): the worn +
+    carried items walk for a watch every CLOCK_CHECK_MS 500; the clock is
+    still shown / hidden every frame.
+  * GTP CookRefund (1.12.5): each player object checked once, the list
+    forgotten every 60 game minutes (was every online player every minute).
+  HTS 1.3.15. Mock test: scratchpad test_perfmemo1211.py.
+- Amputation only on a bitten part (HTS 1.3.15, owner 2026-12-11: "the
+  cut-arm option shows only on the body part that was bitten"):
+  TOC CutLimbInteractionHandler `isLimbBitten(patient, limb)` = that limb's
+  own body part `bitten()`. The saw's inventory submenu lists only bitten,
+  uncut limbs (none: one greyed ContextMenu_Amputate_NoBite line, EN / TH
+  in Translate/*/ContextMenu.json); the health panel body-part menu (yours,
+  a patient's, the stump menu's cut-higher too -- all go through addToMenu)
+  and dropping a saw on a part need a bite there. Cutting ABOVE a bite
+  (forearm for a bitten hand) is not offered -- owner's word was "only".
+  Hidden options are logged once per player + limb. Mock test: scratchpad
+  test_ampbite1315.py.
+- Owner's server log with PerfProbe (2026-12-12, 18 windows of 10 s,
+  frames 10/s steady, mod Lua 11-16 ms a frame): RWZ_ColonyCore ~78 percent
+  (four RWZSkillTree / Lineage OnTick handlers, 0.8-3.6 ms a frame each),
+  rwz_npc_core 5, RWZAnimalOwnership 5, Dynamic Outposts, cheolsspecialinfected,
+  Blackout Predators; of ours only LWS DiscordGachaBridge reached the list
+  (0.4 ms per 10 s). Not our mods to change. The server also runs a
+  "com.pzoptimizer" Java patch (LuaEventPatches in the stack traces).
+  The one error of ours: B42 BodyDamage has NO getInfectionLevel /
+  getTemperature / setTemperature / setInfectionLevel (decompiled 42.20.2;
+  scratchpad untrusted_vsrv/BodyDamage.java). HM_HealthLog vanillaCauses
+  called them (stack trace at every health line) -> stats ZOMBIE_INFECTION
+  / TEMPERATURE; the spoiled-blood fever (EHR_ServerCommands
+  applyServerSpoiledBloodReaction, EHR_Transfusion ApplySpoiledBloodReaction)
+  never happened -> TEMPERATURE stat (old methods only if present);
+  setInfectionLevel guarded. Audit of every `bodyDamage:` / `bd:` call in
+  our mods against BodyDamage's public methods: the rest exist or are
+  guarded by a method test. HTS 1.3.15. Mock test: scratchpad
+  test_healthlog1315.py.
+- LWS 1.5.8 (owner 2026-12-11: "fashion pieces should say their ID in the
+  dress tab"): Win:tile `opts.idText` = the piece id, small and dim top
+  left (cut before the count badge); hover adds IGUI_LWS_PieceId ("ID: %1
+  (piece #%2)", the uid); the dress search matches the id and "#uid".
+  Text in tools/texts_lws.py. Mock test: scratchpad test_lwsid158.py.
 - New Dawn set: LWS 1.1.3 (owner): all four = +30 percent MORE -> 50 percent
   in all (SET_FULL_BONUS 0.30).
 

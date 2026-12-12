@@ -44,7 +44,7 @@ local function playerKey(player)
     if okId and onlineId then return "id:" .. tostring(onlineId) end
 
     local okUser, username = pcall(function()
-        if player.getUsername then return player:getUsername() end
+        if player.getUsername then return EHR.Perf.username(player) end
         return nil
     end)
     if okUser and username then return "u:" .. tostring(username) end
@@ -61,7 +61,7 @@ end
 local function isValidPlayer(player)
     if not player then return false end
     local okDead, dead = pcall(function()
-        if player.isDead then return player:isDead() end
+        if player.isDead then return EHR.Perf.dead(player) end
         return false
     end)
     return not (okDead and dead == true)
@@ -77,7 +77,7 @@ end
 
 local function getFatigue(player)
     local stats = nil
-    pcall(function() stats = player and player:getStats() or nil end)
+    pcall(function() stats = player and EHR.Perf.stats(player) or nil end)
     if not stats then return 0 end
 
     if CharacterStat and CharacterStat.FATIGUE and stats.get then
@@ -157,7 +157,7 @@ function EHR.Insomnia.ClearAfterCure(player)
     state.lastStage = nil
     state.nextCheckHour = nil
 
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     if modData then modData.EHR_Insomnia = nil end
 end
 
@@ -275,7 +275,7 @@ function EHR.Insomnia.OnPlayerUpdate(player)
     -- HARMONIE 0.24.0 (server lag): on a multiplayer client OnPlayerUpdate
     -- also fires for the OTHER players near you; their medical data lives on
     -- the server, so only this client's own player is worth the work.
-    if isClient and isClient() and player and player.isLocalPlayer and not player:isLocalPlayer() then return end
+    if player and EHR.Perf.mpClient() and not EHR.Perf.isLocal(player) then return end
     local ok, err = pcall(EHR.Insomnia.UpdateTracking, player)
     if not ok and EHR and EHR.Log then
         EHR.Log("Insomnia tracking error: " .. tostring(err))

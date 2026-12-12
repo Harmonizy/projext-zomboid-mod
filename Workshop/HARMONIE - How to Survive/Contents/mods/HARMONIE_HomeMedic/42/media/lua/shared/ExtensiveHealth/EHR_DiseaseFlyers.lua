@@ -194,7 +194,7 @@ EHR.DiseaseFlyers.IsKnoxDiseaseId = isKnoxDiseaseId
 function EHR.DiseaseFlyers.HasKnoxHeraldKnowledge(player)
     if not player then return false end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData or type(modData.EHR_KnownDiseases) ~= "table" then
         return false
     end
@@ -245,7 +245,7 @@ end
 
 function EHR.DiseaseFlyers.GetKnownDiseases(player)
     if not player then return {} end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return {} end
     modData.EHR_KnownDiseases = modData.EHR_KnownDiseases or {}
     return modData.EHR_KnownDiseases
@@ -317,7 +317,7 @@ function EHR.DiseaseFlyers.UnlockDiseaseKnowledge(player, diseaseId, options)
     options = options or {}
     diseaseId = normalizeDiseaseId(diseaseId)
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     if not modData then return false end
 
     local isKnox = isKnoxDiseaseId(diseaseId)
@@ -340,8 +340,8 @@ function EHR.DiseaseFlyers.UnlockDiseaseKnowledge(player, diseaseId, options)
 
     modData.EHR_MedicalJournal = modData.EHR_MedicalJournal or { entries = {}, discoveries = {} }
     modData.EHR_MedicalJournal.discoveries = modData.EHR_MedicalJournal.discoveries or {}
-    modData.EHR_MedicalJournal.discoveries[diseaseId] = getGameTime():getWorldAgeHours()
-    modData.EHR_MedicalJournal.lastUpdated = getGameTime():getWorldAgeHours()
+    modData.EHR_MedicalJournal.discoveries[diseaseId] = EHR.Perf.worldHours()
+    modData.EHR_MedicalJournal.lastUpdated = EHR.Perf.worldHours()
 
     if EHR and EHR.SafeTransmitModData then
         EHR.SafeTransmitModData(player)

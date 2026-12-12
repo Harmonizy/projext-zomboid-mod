@@ -364,6 +364,14 @@ function Win:tile(x, y, e, opts)
         text(self, l, x + math.floor((w - tw(font, l)) / 2), ty, opts.dim and c.textDim or c.text, 1, font)
         ty = ty + lineH(font)
     end
+    -- 1.5.8 (owner 2026-12-11: "fashion pieces should say their ID in the
+    -- dress tab"): the piece's id, small and dim at the top left (cut to the
+    -- room the count badge leaves); the full id is in the hover text
+    if opts.idText then
+        local room = w - 8 - (opts.badge and (tw(font, opts.badge) + 14) or 0)
+        local idl = fit(opts.idText, room, font)
+        text(self, idl, x + 4, y + 2, c.textDim, 0.85, font)
+    end
     if opts.badge then
         local bw = tw(font, opts.badge) + 10
         -- top right; top left when the tile has a remove X there (1.5.2)
@@ -868,7 +876,8 @@ function Win:wardrobe(x, y, w, h, size)
     local list = {}
     for _, e in ipairs(self.dressFilter == "slot" and mine or all) do
         local pc = LWS.PIECE[e.p]
-        local keep = pc and matches(q, LWS.pieceName(e.p), LWS.slotName(pc.slot))
+        -- 1.5.8: the id can be searched too
+        local keep = pc and (matches(q, LWS.pieceName(e.p), LWS.slotName(pc.slot)) or matches(q, tostring(e.p), "#" .. tostring(e.uid)))
         if keep and kind == "colours" then keep = LWS.texCount(e.p) > 1 end
         if keep and kind == "worn" then local w2 = C.wornIn(pc.slot); keep = w2 ~= nil and w2.uid == e.uid end
         if keep then list[#list + 1] = e end
@@ -887,8 +896,10 @@ function Win:wardrobe(x, y, w, h, size)
         local nTex = LWS.texCount(e.p)
         local tip = T(isWorn and "IGUI_LWS_DragTipWorn" or "IGUI_LWS_DragTip")
         if nTex > 1 then tip = tip .. "\n" .. T("IGUI_LWS_ColourTip", tostring((tonumber(e.tex) or 0) + 1), tostring(nTex)) end
+        tip = tip .. "\n" .. T("IGUI_LWS_PieceId", tostring(e.p), tostring(e.uid))
         return { worn = isWorn, label = isWorn and T("IGUI_LWS_Wearing") or (nTex > 1 and T("IGUI_LWS_NColours", tostring(nTex)) or LWS.slotName(slot)),
-                 labelCol = isWorn and c.accent or c.textDim, badge = (e.n or 1) > 1 and ("x" .. e.n) or nil, tip = tip }
+                 labelCol = isWorn and c.accent or c.textDim, badge = (e.n or 1) > 1 and ("x" .. e.n) or nil, tip = tip,
+                 idText = tostring(e.p) }
     end, size)
 end
 

@@ -126,7 +126,7 @@ end
 
 local function nowHours()
     local now = 0
-    pcall(function() now = getGameTime():getWorldAgeHours() end)
+    pcall(function() now = EHR.Perf.worldHours() end)
     return tonumber(now) or 0
 end
 
@@ -350,7 +350,7 @@ end
 
 local function getZombieStat(player, stat)
     if not player or not stat then return 0 end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not stats.get then return 0 end
     local ok, value = pcall(function() return stats:get(stat) end)
     if ok then return tonumber(value) or 0 end
@@ -359,7 +359,7 @@ end
 
 local function setZombieStat(player, stat, value)
     if not player or not stat then return false end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not stats.set then return false end
     local ok = pcall(function() stats:set(stat, value) end)
     return ok == true
@@ -389,14 +389,14 @@ local function hasBodyPartKnoxPayload(bodyDamage)
 end
 
 local function hasKnoxDiseaseEntry(player)
-    local modData = player and player.getModData and player:getModData() or nil
+    local modData = player and player.getModData and EHR.Perf.modData(player) or nil
     local diseaseData = modData and modData.EHR_Disease
     local active = diseaseData and diseaseData.active
     return type(active) == "table" and (active.Knox_Infection ~= nil or active.knox_infection ~= nil)
 end
 
 local function captureKnoxState(player)
-    local bodyDamage = player and player.getBodyDamage and player:getBodyDamage() or nil
+    local bodyDamage = player and player.getBodyDamage and EHR.Perf.bodyDamage(player) or nil
     if not bodyDamage then return { infected = false } end
     local infected = callBool(bodyDamage, { "IsInfected", "isInfected" })
     infected = infected or hasBodyPartKnoxPayload(bodyDamage)
@@ -412,7 +412,7 @@ end
 
 local function clearKnoxIfCreatedByHiveWeb(player, snapshot)
     if not player or (snapshot and snapshot.infected == true) then return end
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if bodyDamage then
         callSet(bodyDamage, "setInfected", false)
         callSet(bodyDamage, "setInfectionTime", -1.0)
@@ -428,7 +428,7 @@ local function clearKnoxIfCreatedByHiveWeb(player, snapshot)
         setZombieStat(player, CharacterStat.ZOMBIE_INFECTION, 0)
         setZombieStat(player, CharacterStat.ZOMBIE_FEVER, 0)
     end
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     local diseaseData = modData and modData.EHR_Disease
     local active = diseaseData and diseaseData.active
     if type(active) == "table" then
@@ -439,7 +439,7 @@ end
 
 local function randomHandOrArmPart(player)
     if not player or not BodyPartType then return nil end
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return nil end
     local names = { "Hand_L", "Hand_R", "ForeArm_L", "ForeArm_R", "UpperArm_L", "UpperArm_R" }
     for _ = 1, 12 do
@@ -478,7 +478,7 @@ local function applyScratch(player)
     end
     if changed then
         pcall(function() syncBodyPart(part, 0x00570188) end)
-        local bd = player:getBodyDamage()
+        local bd = EHR.Perf.bodyDamage(player)
         if bd and bd.DamageUpdate then pcall(function() bd:DamageUpdate() end) end
         clearKnoxIfCreatedByHiveWeb(player, knoxSnapshot)
     end

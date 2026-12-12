@@ -96,7 +96,7 @@ end
 
 
 function Client.UpdateSpeedBoost(player)
-    if not player or (player.isLocalPlayer and not player:isLocalPlayer()) then return end
+    if not player or not EHR.Perf.isLocal(player) then return end  -- HARMONIE: per-tick list, no game call
 
     local gameTime = getGameTime and getGameTime() or nil
     local currentHour = gameTime and tonumber(gameTime:getWorldAgeHours()) or 0

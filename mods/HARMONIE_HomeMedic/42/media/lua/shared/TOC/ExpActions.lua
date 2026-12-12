@@ -79,7 +79,8 @@ local function currentAction(pl)
 end
 
 local function onPlayerUpdate(pl)
-    if not pl or not pl.isLocalPlayer or not pl:isLocalPlayer() then return end
+    -- HARMONIE (server load, 2026-12-11): "mine?" from the per-tick list, no game call
+    if not pl or not EHR.Perf.isLocal(pl) then return end
     local key = pl:getUsername()
     local cur = currentAction(pl)
     local rec = recs[key]

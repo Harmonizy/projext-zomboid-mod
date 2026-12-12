@@ -375,7 +375,7 @@ function EHR.Blood.MigrateData(data, player)
     -- Check actual bleeding state from body parts (CRIT-001 fix)
     local isAnyBleeding = false
     if player then
-        local bodyDamage = player:getBodyDamage()
+        local bodyDamage = EHR.Perf.bodyDamage(player)
         if bodyDamage and BodyPartType and BodyPartType.ToIndex then
             for i = 0, BodyPartType.ToIndex(BodyPartType.MAX) - 1 do
                 local partType = BodyPartType.FromIndex(i)
@@ -572,7 +572,7 @@ end
 function EHR.Blood.UpdateBloodVolume(player, data)
     if not data.EHR_Blood then return end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then return end
 
     -- Migrate old saves to v2.7.0+ format (CRIT-001 fix: checks actual wound state)
@@ -788,7 +788,7 @@ end
 
 -- Check if player can blackout (cooldown check)
 function EHR.Blood.CanBlackout(player)
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
     EHR.Blood.blackoutData = EHR.Blood.blackoutData or {}
     local blackout = EHR.Blood.blackoutData[playerID] or {}
 
@@ -804,7 +804,7 @@ end
 
 -- Trigger a blackout - forces player to sleep for 1 hour
 function EHR.Blood.TriggerBlackout(player, data)
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
     EHR.Blood.blackoutData = EHR.Blood.blackoutData or {}
     EHR.Blood.blackoutData[playerID] = EHR.Blood.blackoutData[playerID] or {}
 
@@ -827,7 +827,7 @@ function EHR.Blood.TriggerBlackout(player, data)
     end
 
     -- Max out fatigue to ensure sleep happens
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.FATIGUE then
         pcall(function() stats:set(CharacterStat.FATIGUE, 1) end)
     end
@@ -860,7 +860,7 @@ local function EHR_BloodIsBetaBlockerActive(player)
         if ok then return active == true end
     end
 
-    local modData = player:getModData()
+    local modData = EHR.Perf.modData(player)
     return modData and modData.EHR_BetaBlockerActive == true
 end
 
@@ -869,7 +869,7 @@ function EHR.Blood.ApplyEffects(player, data)
     if not data or not data.EHR_Blood then return end
 
     -- Check if player just woke up from blackout sleep
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
     EHR.Blood.blackoutData = EHR.Blood.blackoutData or {}
     local blackout = EHR.Blood.blackoutData[playerID]
 
@@ -878,7 +878,7 @@ function EHR.Blood.ApplyEffects(player, data)
         blackout.inBlackoutSleep = false
         EHR.Blood.blackoutData[playerID] = blackout
 
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats and CharacterStat and CharacterStat.FATIGUE then
             local currentFatigue = stats:get(CharacterStat.FATIGUE) or 0
             local newFatigue = currentFatigue / 2
@@ -898,7 +898,7 @@ function EHR.Blood.ApplyEffects(player, data)
         -- produces weakness and blackout risk about five percentage points sooner.
         functionalBloodPercent = math.max(0, bloodPercent - 0.05)
     end
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
 
     if not stats then return end
 
@@ -1018,7 +1018,7 @@ function EHR.Blood.ApplyEffects(player, data)
 
     -- LETHAL blood loss checks (below 20%)
     if bloodPercent < 0.20 then
-        local bodyDamage = player:getBodyDamage()
+        local bodyDamage = EHR.Perf.bodyDamage(player)
         if bodyDamage then
             if bloodPercent <= 0.05 then
                 -- HARMONIE (2026-11-10): with deaths off this runs every second for as
@@ -1137,7 +1137,7 @@ function EHR.Blood.UseBloodBag(player, item)
         EHR.Log("TRANSFUSION REACTION: " .. donorType .. " into " .. recipientType)
 
         -- Apply negative effects (transfusion reaction)
-        local stats = player:getStats()
+        local stats = EHR.Perf.stats(player)
         if stats and CharacterStat then
             if CharacterStat.PAIN then
                 stats:set(CharacterStat.PAIN, math.min(100, (stats:get(CharacterStat.PAIN) or 0) + 30))
@@ -1221,7 +1221,7 @@ function EHR.Blood.UseSalineBag(player, item)
     EHR.Log(string.format("Saline infusion: +%dmL (total saline: %.0fmL)", EHR.Blood.SALINE_AMOUNT, newSaline))
 
     -- Also helps with thirst slightly
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if stats and CharacterStat and CharacterStat.THIRST then
         local current = stats:get(CharacterStat.THIRST) or 0
         stats:set(CharacterStat.THIRST, math.max(0, current - 0.1))
@@ -1243,7 +1243,7 @@ end
     Hemodilution warning - symptoms when saline is 40-60% of blood
 ]]--
 function EHR.Blood.ApplyHemodilutionWarning(player, salineRatio)
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat then return end
 
     -- Dizziness and weakness from reduced oxygen
@@ -1277,7 +1277,7 @@ end
     Hemodilution death - brain oxygen deprivation when saline > 60%
 ]]--
 function EHR.Blood.ApplyHemodilutionDeath(player, salineRatio)
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats or not CharacterStat then return end
 
     -- Severe symptoms
@@ -1291,7 +1291,7 @@ function EHR.Blood.ApplyHemodilutionDeath(player, salineRatio)
 
     -- HARMONIE (2026-10-12): illnesses do not kill unless sandbox HomeMedic.LethalConditions (HM_NonLethal.lua)
     if EHR.Lethal and not EHR.Lethal.allowed() then
-        local bd = player:getBodyDamage()
+        local bd = EHR.Perf.bodyDamage(player)
         local cur = bd and bd:getOverallBodyHealth() or 100
         -- HTS 1.2.1: never RAISE health (it may be under the floor from a vanilla wound)
         if bd and cur > EHR.Lethal.floor() then bd:setOverallBodyHealth(math.max(EHR.Lethal.floor(), cur - 2)) end
@@ -1302,7 +1302,7 @@ function EHR.Blood.ApplyHemodilutionDeath(player, salineRatio)
     EHR.RecordDeathCause(player, string.format("Hemodilution (%.1f%% saline ratio) - brain oxygen deprivation from excess IV saline", salineRatio * 100))
 
     -- Apply health damage - this will kill the player
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if bodyDamage then
         -- Damage to head (brain oxygen deprivation)
         local head = bodyDamage:getBodyPart(BodyPartType.Head)
@@ -1373,8 +1373,8 @@ function EHR.Blood.AcceptCurrentHealth(player)
     local bodyDamage = nil
     local playerID = nil
     local ok = pcall(function()
-        bodyDamage = player:getBodyDamage()
-        playerID = tostring(player:getUsername() or player:getPlayerNum())
+        bodyDamage = EHR.Perf.bodyDamage(player)
+        playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
     end)
     if not ok or not bodyDamage or not playerID then return false end
     if not BodyPartType or not BodyPartType.ToIndex or not BodyPartType.FromIndex then return false end
@@ -1418,7 +1418,7 @@ local function EHR_BloodGetOverallBodyHealth(player)
 
     local bodyDamage = nil
     local okBody = pcall(function()
-        bodyDamage = player:getBodyDamage()
+        bodyDamage = EHR.Perf.bodyDamage(player)
     end)
     if not okBody or not bodyDamage then return nil end
 
@@ -1448,7 +1448,7 @@ function EHR.Blood.CanHeal(player)
     local reqs = EHR.Blood.HealingRequirements
 
     -- Get stats object
-    local stats = player:getStats()
+    local stats = EHR.Perf.stats(player)
     if not stats then return true, "ok" end
 
     -- B42 uses stats:get(CharacterStat.X) instead of stats:getX()
@@ -1579,13 +1579,13 @@ function EHR.Blood.ControlHealing(player, data)
         EHR.Log("ControlHealing: First run! v2.1.0")
     end
 
-    local bodyDamage = player:getBodyDamage()
+    local bodyDamage = EHR.Perf.bodyDamage(player)
     if not bodyDamage then
         EHR.Log("ControlHealing: No bodyDamage!")
         return
     end
 
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
 
     -- Check if healing control should be skipped entirely (API for other mods)
     if EHR.Blood.AllowHealingOverride then
@@ -1712,7 +1712,7 @@ end
 local function OnBloodPlayerDeath(player)
     if not player then return end
 
-    local playerID = tostring(player:getUsername() or player:getPlayerNum())
+    local playerID = tostring(EHR.Perf.username(player) or player:getPlayerNum())
 
     -- Clear blackout data for this player
     if EHR.Blood.blackoutData then

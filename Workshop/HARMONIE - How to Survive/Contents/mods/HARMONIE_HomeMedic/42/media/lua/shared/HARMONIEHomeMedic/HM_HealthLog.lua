@@ -110,10 +110,17 @@ local function vanillaCauses(p)
             end
         end
         if #wounds > 0 then out[#out + 1] = "wounds: " .. table.concat(wounds, ", ") end
-        local okI, inf = pcall(function() return bd:getInfectionLevel() end)
-        if okI and tonumber(inf) and inf > 0 then out[#out + 1] = string.format("zombie infection %.0f", inf) end
-        local okT, temp = pcall(function() return bd:getTemperature() end)
-        if okT and tonumber(temp) and (temp < 35 or temp > 39) then out[#out + 1] = string.format("body temp %.1f C", temp) end
+        -- HTS 1.3.15 (owner's server log 2026-12-12): B42's BodyDamage has no
+        -- getInfectionLevel / getTemperature any more (decompiled 42.20.2) --
+        -- calling them logged a Lua stack trace at every health line even
+        -- inside pcall. Both are character stats now.
+        local st = p:getStats()
+        if st and CharacterStat then
+            local okI, inf = pcall(function() return CharacterStat.ZOMBIE_INFECTION and st:get(CharacterStat.ZOMBIE_INFECTION) end)
+            if okI and tonumber(inf) and inf > 0 then out[#out + 1] = string.format("zombie infection %.0f", inf) end
+            local okT, temp = pcall(function() return CharacterStat.TEMPERATURE and st:get(CharacterStat.TEMPERATURE) end)
+            if okT and tonumber(temp) and (temp < 35 or temp > 39) then out[#out + 1] = string.format("body temp %.1f C", temp) end
+        end
     end)
     pcall(function()
         local stats = p:getStats()
