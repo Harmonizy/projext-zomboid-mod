@@ -349,9 +349,20 @@ function EHR.Transfusion.ApplySpoiledBloodReaction(player, data, spoilageState)
 
     -- 3. Fever/temperature increase
     if bodyDamage then
+        -- HTS 1.3.15: B42's BodyDamage has no get/setTemperature (the call
+        -- logged an error and the fever never came); body temperature is the
+        -- TEMPERATURE character stat now -- the old methods only if present.
         pcall(function()
-            local currentTemp = bodyDamage:getTemperature() or 37
-            bodyDamage:setTemperature(math.min(41, currentTemp + 2 * severityMult))
+            if bodyDamage.getTemperature and bodyDamage.setTemperature then
+                local currentTemp = bodyDamage:getTemperature() or 37
+                bodyDamage:setTemperature(math.min(41, currentTemp + 2 * severityMult))
+                return
+            end
+            local st = player and player.getStats and player:getStats()
+            if st and CharacterStat and CharacterStat.TEMPERATURE then
+                local currentTemp = tonumber(st:get(CharacterStat.TEMPERATURE)) or 37
+                st:set(CharacterStat.TEMPERATURE, math.min(41, currentTemp + 2 * severityMult))
+            end
         end)
     end
 

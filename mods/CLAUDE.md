@@ -494,6 +494,24 @@
   (forearm for a bitten hand) is not offered -- owner's word was "only".
   Hidden options are logged once per player + limb. Mock test: scratchpad
   test_ampbite1315.py.
+- Owner's server log with PerfProbe (2026-12-12, 18 windows of 10 s,
+  frames 10/s steady, mod Lua 11-16 ms a frame): RWZ_ColonyCore ~78 percent
+  (four RWZSkillTree / Lineage OnTick handlers, 0.8-3.6 ms a frame each),
+  rwz_npc_core 5, RWZAnimalOwnership 5, Dynamic Outposts, cheolsspecialinfected,
+  Blackout Predators; of ours only LWS DiscordGachaBridge reached the list
+  (0.4 ms per 10 s). Not our mods to change. The server also runs a
+  "com.pzoptimizer" Java patch (LuaEventPatches in the stack traces).
+  The one error of ours: B42 BodyDamage has NO getInfectionLevel /
+  getTemperature / setTemperature / setInfectionLevel (decompiled 42.20.2;
+  scratchpad untrusted_vsrv/BodyDamage.java). HM_HealthLog vanillaCauses
+  called them (stack trace at every health line) -> stats ZOMBIE_INFECTION
+  / TEMPERATURE; the spoiled-blood fever (EHR_ServerCommands
+  applyServerSpoiledBloodReaction, EHR_Transfusion ApplySpoiledBloodReaction)
+  never happened -> TEMPERATURE stat (old methods only if present);
+  setInfectionLevel guarded. Audit of every `bodyDamage:` / `bd:` call in
+  our mods against BodyDamage's public methods: the rest exist or are
+  guarded by a method test. HTS 1.3.15. Mock test: scratchpad
+  test_healthlog1315.py.
 - LWS 1.5.8 (owner 2026-12-11: "fashion pieces should say their ID in the
   dress tab"): Win:tile `opts.idText` = the piece id, small and dim top
   left (cut before the count badge); hover adds IGUI_LWS_PieceId ("ID: %1
