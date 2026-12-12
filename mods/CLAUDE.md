@@ -1859,10 +1859,9 @@
   button, compact UI, proximity scanner, search, sorting, Move All, Move
   Matching, Fill Stack Only, protection, settings) + Mini / Expanded modes,
   Quick Stack Nearby (Phase 2), Locate and item / type locks. Phase 2's
-  rest is 1.1.0 (below). NOT yet: Container Labels, Smart Routing, Auto
-  Learn, Minimum Reserve, Stock Overview (Phase 3), Loadout Preset,
-  History / Undo (Phase 4). The sandbox already has Allow* switches for
-  Smart Routing / shared labels ("later version").
+  rest is 1.1.0, Phase 3 is 1.2.0 (below). NOT yet: Loadout Preset,
+  Transfer History / Undo, Shared Container Profiles (Phase 4); sandbox
+  EnableSharedContainerLabels is still "later version".
 - Files (42/media/lua): shared/HARMONIE_TIF/TIF_Core.lua (HARMONIE_TIF: log
   [HARMONIE_TIF][tag], T, call (method tested first), sandbox TIF.sv /
   svNum with TIF.SV_DEFAULTS = sandbox-options.txt, the player's settings
@@ -1986,6 +1985,53 @@
     finder, refill (drain, bag bring / back, fluids), window tools, texts.
     Previews tif_shots110.py (EN / TH) -> tif11shot_*.png. test_tif100
     still passes. Nothing run in the real game yet.
+- TIF 1.2.0 = Phase 3 "Warehouse Management" (owner 2026-12-12: "ทำ Phase 3
+  ของ TIF ต่อเลย"): Container Labels, Smart Routing, Auto Learn, Minimum
+  Reserve, Stock Overview. New files client/HARMONIE_TIF/TIF_Warehouse.lua
+  (TIF.Warehouse / Labels / Reserve / Routing / Stock) and
+  TIF_WindowStock.lua (views; TIF_Window calls them only when present).
+  * Container id WH.idOf(e) (the scanner sets e.lid through
+    TIF.Labels.apply): "inv", "i:<bag item id>", "v:<vehicle getSqlId (else
+    getKeyId)>:<part id>", "w:x,y,z:<object sprite name>:<container
+    type>:<index in the object>". Floor / corpses: nil (no label, no rule
+    target). A moved world object gets a new id (its label stays behind).
+  * Labels: { name (<= 24 letters, "|" / newlines cleaned), icon (LB.ICONS,
+    12: tif_lbl_*), colour (LB.COLORS, 8) } in Zomboid/Lua/HARMONIE_TIF_Labels.txt
+    (L|id|icon|colour|name). A label's name REPLACES e.name everywhere in
+    TIF (e.baseName keeps the game's); search key "in:<text>" matches either.
+    Pane head tag button -> editor (name via the game's ISTextBox).
+  * Reserve: K|fullType|n|name in HARMONIE_TIF_Reserve.txt. RS.counter():
+    may a carried copy leave = carried count (every carried container of the
+    last scan, favourites included) - n still > 0; booked only when the move
+    is planned. Applied in PL.make for all / matching / quick (src carried)
+    and in routing; NOT for "selected" (a hand pick). Row right click "Keep
+    on me" (0 1 2 3 5 10 20); list with - / + / delete in the Rules view.
+  * Routing: R|on|target id|target name|query in HARMONIE_TIF_Rules.txt
+    (max RT.MAX 40, the query is a TIF search). RT.plan(From entry): per
+    item protection > reserve > the first ON rule that matches whose target
+    is in the scan, searchable and has room (PL.book; a full one passes the
+    item on; the From container itself = "here", nothing moves; not around
+    = "targetAway") > setting routeFallback (default on, not for unique
+    items): the nearest reachable box already holding the type > "noRule".
+    Unique items may be routed by a rule. Action "Route" (W.ACTIONS) ->
+    the usual preview / queue. PL.newBudget / book / holds are exported.
+  * Auto Learn RT.learn(To entry): fresh:true (a fridge with food), mod:X
+    (>= 60 percent, not Vanilla), category:<longest word> (>= 50 percent),
+    tier:<lowest>+ (>= 60 percent tiered), type:<ft> for the 3 commonest
+    types; a query already ruled to that container is left out; the first
+    3 come ticked; Save adds the ticked ones.
+  * Stock ST.build(query, "name" | "count"): one row per type (unique
+    items by id), total, places carried first then by distance, the reserve.
+    Toolbar buttons view:stock / view:rules (W.view "stock" / "rules"; the
+    search box stays and filters the stock / feeds "+ from search").
+  * Settings routeFallback, stockSort. Sandbox AllowSmartRouting no longer
+    "later version". Icons tif_label / stock / rules / route / learn / up /
+    down / plus / trash / edit + 12 tif_lbl_*. Texts 390 keys.
+  * Mock test: scratchpad test_tif120.py (72 checks, on test_tif110's world:
+    ids, labels round trip, reserve with a favourite and a bag, routing
+    priority / full / away / fallback / queue, rules file round trip, Auto
+    Learn, stock, every view and click, texts). Previews tif_shots120.py ->
+    tif12shot_*.png. test_tif100 / 110 still pass. Not run in the game yet.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to

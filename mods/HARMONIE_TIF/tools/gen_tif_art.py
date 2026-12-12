@@ -164,6 +164,59 @@ d.rectangle([16, 72, 112, 112], outline=W, width=8)
 d.ellipse([42, 12, 86, 56], fill=W); L(d, [(64, 50), (64, 96)], W, 10)
 save(im, 'tif_pinpos')
 
+# ---------------------------------------------------------------- warehouse (white, 1.2.0)
+im, d = canvas()  # label: a tag with a hole
+d.polygon([(14, 64), (50, 22), (112, 22), (112, 106), (50, 106)], fill=W); d.ellipse([46, 54, 66, 74], fill=(0, 0, 0, 0)); save(im, 'tif_label')
+im, d = canvas()  # stock: three stacked crates + a number line
+for i, (x0, y0) in enumerate([(16, 70), (62, 70), (39, 26)]):
+    d.rounded_rectangle([x0, y0, x0 + 42, y0 + 40], radius=5, outline=W, width=9)
+save(im, 'tif_stock')
+im, d = canvas()  # rules: a list with arrows
+for i in range(3):
+    L(d, [(14, 30 + i * 34), (54, 30 + i * 34)], W, 10); arrow(d, 66, 30 + i * 34, 110, 30 + i * 34, W, 8, 14)
+save(im, 'tif_rules')
+im, d = canvas()  # route: one arrow splitting into three boxes
+L(d, [(16, 64), (54, 64)], W, 11)
+for ty in (24, 64, 104):
+    arrow(d, 54, 64, 94, ty, W, 9, 16)
+save(im, 'tif_route')
+im, d = canvas()  # learn: a light bulb
+d.ellipse([34, 12, 94, 72], fill=W); d.rectangle([48, 70, 80, 92], fill=W); L(d, [(50, 104), (78, 104)], W, 9); save(im, 'tif_learn')
+im, d = canvas(); arrow(d, 64, 108, 64, 24, W, 14, 30); save(im, 'tif_up')
+im, d = canvas(); arrow(d, 64, 20, 64, 104, W, 14, 30); save(im, 'tif_down')
+im, d = canvas(); L(d, [(64, 24), (64, 104)], W, 16); L(d, [(24, 64), (104, 64)], W, 16); save(im, 'tif_plus')
+im, d = canvas()  # trash can
+d.rectangle([36, 40, 92, 110], outline=W, width=10); L(d, [(26, 32), (102, 32)], W, 10); L(d, [(54, 20), (74, 20)], W, 10)
+L(d, [(54, 54), (54, 96)], W, 7); L(d, [(74, 54), (74, 96)], W, 7); save(im, 'tif_trash')
+im, d = canvas()  # edit: a pencil
+d.polygon([(30, 98), (36, 74), (88, 22), (106, 40), (54, 92)], fill=W); d.polygon([(22, 106), (30, 98), (36, 104)], fill=W); save(im, 'tif_edit')
+# label icons (tinted by the label colour)
+im, d = canvas(); d.rectangle([18, 40, 110, 108], outline=W, width=10); L(d, [(18, 56), (110, 56)], W, 9); save(im, 'tif_lbl_box')
+im, d = canvas(); d.rectangle([50, 18, 78, 110], fill=W); d.rectangle([18, 50, 110, 78], fill=W); save(im, 'tif_lbl_med')
+im, d = canvas(); d.ellipse([22, 34, 106, 112], fill=W); L(d, [(64, 34), (70, 14)], W, 8); d.ellipse([70, 12, 98, 30], fill=W); save(im, 'tif_lbl_food')
+im, d = canvas()  # cold: snowflake
+for k in range(3):
+    a_ = k * math.pi / 3
+    L(d, [(64 - 48 * math.cos(a_), 64 - 48 * math.sin(a_)), (64 + 48 * math.cos(a_), 64 + 48 * math.sin(a_))], W, 9)
+save(im, 'tif_lbl_cold')
+im, d = canvas(); L(d, [(30, 98), (100, 28)], W, 12); L(d, [(22, 78), (50, 106)], W, 10); L(d, [(18, 110), (32, 96)], W, 12); save(im, 'tif_lbl_weapon')
+im, d = canvas()  # wrench
+d.ellipse([70, 14, 112, 56], outline=W, width=14); L(d, [(78, 50), (24, 104)], W, 16); save(im, 'tif_lbl_tool')
+im, d = canvas(); d.polygon([(18, 96), (34, 50), (64, 34), (96, 44), (112, 88), (84, 110), (40, 112)], fill=W); save(im, 'tif_lbl_ore')
+im, d = canvas(); d.polygon([(64, 112), (14, 52), (36, 22), (92, 22), (114, 52)], fill=W); save(im, 'tif_lbl_gem')
+im, d = canvas()
+d.rounded_rectangle([10, 56, 118, 96], radius=12, fill=W); d.polygon([(30, 58), (44, 32), (88, 32), (102, 58)], fill=W)
+d.ellipse([22, 84, 50, 112], fill=(0, 0, 0, 0), outline=W, width=8); d.ellipse([78, 84, 106, 112], fill=(0, 0, 0, 0), outline=W, width=8); save(im, 'tif_lbl_car')
+im, d = canvas(); d.polygon([(40, 24), (88, 24), (112, 48), (96, 62), (90, 56), (90, 108), (38, 108), (38, 56), (32, 62), (16, 48)], fill=W); save(im, 'tif_lbl_cloth')
+im, d = canvas(); d.rounded_rectangle([26, 18, 102, 110], radius=6, fill=W); d.rectangle([38, 18, 46, 110], fill=(0, 0, 0, 0)); save(im, 'tif_lbl_book')
+im, d = canvas()
+pts = []
+for i in range(10):
+    r = 52 if i % 2 == 0 else 22
+    a_ = -math.pi / 2 + i * math.pi / 5
+    pts.append((64 + r * math.cos(a_), 66 + r * math.sin(a_)))
+d.polygon(pts, fill=W); save(im, 'tif_lbl_star')
+
 # ---------------------------------------------------------------- container kinds (colour)
 def kind_inv():
     im, d = canvas()  # a person

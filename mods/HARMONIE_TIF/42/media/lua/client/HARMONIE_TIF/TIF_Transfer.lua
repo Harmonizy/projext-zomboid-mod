@@ -133,6 +133,7 @@ local function holds(e, ft)
     for _, m in ipairs(e.items or {}) do if m.ft == ft then return true end end
     return false
 end
+PL.newBudget, PL.book, PL.holds = newBudget, book, holds
 
 -- args: { src = entry, dst = entry, items = {meta}, fillOnly = bool, player }
 function PL.make(op, args)
@@ -143,6 +144,12 @@ function PL.make(op, args)
         plan.why[why] = (plan.why[why] or 0) + 1
     end
     local fillOnly = args.fillOnly == true
+    -- Minimum Reserve (TIF_Warehouse): a carried copy below "keep N on me"
+    -- stays; a move picked by hand ("selected") is the player's own choice
+    local reserve = (op ~= "selected" and TIF.Reserve and TIF.Reserve.counter) and TIF.Reserve.counter() or nil
+    local function reserved(m, srcE)
+        return reserve ~= nil and srcE and srcE.carried and not reserve.can(m)
+    end
     if op == "quick" then
         -- every reachable world container that holds the type, nearest first
         local targets = {}
@@ -157,6 +164,7 @@ function PL.make(op, args)
             for _, m in ipairs(src.items or {}) do
                 local why = TIF.protectedWhy(player, m)
                 if why then note(plan.prot, m, why)
+                elseif reserved(m, src) then note(plan.prot, m, "reserve")
                 elseif m.unique then note(plan.skipped, m, "unique")
                 else
                     local placed, lastWhy = false, "noTarget"
@@ -165,6 +173,7 @@ function PL.make(op, args)
                             local ok, w2 = book(t.b, m, fillOnly)
                             if ok then
                                 plan.moves[#plan.moves + 1] = { m = m, src = src, dst = t.e }
+                                if reserve then reserve.take(m) end
                                 placed = true
                                 break
                             end
@@ -190,9 +199,12 @@ function PL.make(op, args)
         elseif why == "equipped" or why == "bagFull" then note(plan.prot, m, why)
         elseif op == "matching" and (m.unique or not holds(dst, m.ft)) then
             -- not the same type: simply not part of this move
+        elseif reserved(m, src) then note(plan.prot, m, "reserve")
         else
             local ok, w2 = book(b, m, fillOnly and op == "matching")
-            if ok then plan.moves[#plan.moves + 1] = { m = m, src = src, dst = dst }
+            if ok then
+                plan.moves[#plan.moves + 1] = { m = m, src = src, dst = dst }
+                if reserve then reserve.take(m) end
             else note(plan.nospace, m, w2) end
         end
     end

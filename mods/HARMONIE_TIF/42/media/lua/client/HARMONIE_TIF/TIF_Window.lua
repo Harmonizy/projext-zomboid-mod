@@ -25,6 +25,7 @@ require "HARMONIE_TIF/TIF_Search"
 require "HARMONIE_TIF/TIF_Transfer"
 require "HARMONIE_TIF/TIF_Pack"
 require "HARMONIE_TIF/TIF_Refill"
+require "HARMONIE_TIF/TIF_Warehouse"
 
 local TIF = HARMONIE_TIF
 local call = TIF.call
@@ -204,6 +205,11 @@ function W:reasonCant(op)
         if not TIF.sv("AllowQuickStackNearby") then return "IGUI_TIF_Why_AdminOff" end
         return nil
     end
+    if op == "route" then
+        if not TIF.Routing then return "IGUI_TIF_Why_Off" end
+        local w = TIF.Routing.whyNot(self:srcEntry())
+        return w and ("IGUI_TIF_Why_" .. w) or nil
+    end
     if op == "selected" then
         local _, n = self:selectedBySource()
         if n == 0 then return "IGUI_TIF_Why_NoSelection" end
@@ -220,6 +226,7 @@ end
 
 function W:makePlan(op)
     local fillOnly = TIF.get("fillStackOnly")
+    if op == "route" then return TIF.Routing.plan(self:srcEntry(), self.player) end
     if op == "quick" then
         local sources = {}
         for _, e in ipairs(self:entries()) do
@@ -349,6 +356,16 @@ function W:render()
     elseif self.view == "settings" then
         self.searchBox:setVisible(false)
         self:drawSettings(PAD, HEAD_H + 4, self.width - PAD * 2, self.height - HEAD_H - 10)
+    elseif (self.view == "stock" and self.drawStock) or (self.view == "rules" and self.drawRules) then
+        -- warehouse views (TIF_WindowStock): the search box filters the stock /
+        -- makes a rule
+        self.searchBox:setVisible(true)
+        self:drawToolbar()
+        local top = HEAD_H + TOOL_H + 4
+        local bodyH = self.height - top - 24
+        if self.view == "stock" then self:drawStock(PAD, top, self.width - PAD * 2, bodyH)
+        else self:drawRules(PAD, top, self.width - PAD * 2, bodyH) end
+        self:drawStatus(PAD, self.height - 20, self.width - PAD * 2)
     else
         self.searchBox:setVisible(true)
         self:drawToolbar()
@@ -409,6 +426,10 @@ function W:drawToolbar()
         bx = bx - 3
     end
     btn("mode", self.mode == "expanded" and "tif_compact" or "tif_expanded", self.mode == "expanded" and "IGUI_TIF_Tip_Compact" or "IGUI_TIF_Tip_Expanded")
+    if self.drawStock then
+        btn("view:rules", "tif_rules", "IGUI_TIF_Tip_Rules", nil, self.view == "rules")
+        btn("view:stock", "tif_stock", "IGUI_TIF_Tip_Stock", nil, self.view == "stock")
+    end
     btn("stop", "tif_stop", "IGUI_TIF_Tip_Stop", not Q.running and "IGUI_TIF_Why_NothingRunning" or nil)
     btn("swap", "tif_swap", "IGUI_TIF_Tip_Swap", (not self:srcEntry() or not self:dstEntry()) and "IGUI_TIF_Why_NoEnds" or nil)
     btn("refresh", "tif_refresh", "IGUI_TIF_Tip_Refresh", SC.busy and "IGUI_TIF_Why_Scanning" or nil)
@@ -433,6 +454,7 @@ end
 
 function W:entryTip(e)
     local lines = { e.name, T("IGUI_TIF_Kind_" .. e.kind) }
+    if e.label and e.baseName and e.baseName ~= e.name then lines[2] = lines[2] .. "  (" .. e.baseName .. ")" end
     if not e.carried then lines[#lines + 1] = T("IGUI_TIF_Distance", string.format("%.1f", e.dist or 0)) end
     lines[#lines + 1] = self:entryLine(e)
     if e.unsearched then lines[#lines + 1] = T("IGUI_TIF_UnsearchedTip")
@@ -447,8 +469,11 @@ function W:drawEntryHead(e, x, y, w, side)
     local sideWord = T(side == "src" and "IGUI_TIF_Source" or "IGUI_TIF_Target")
     local over = self:hit("pick:" .. side, x, y, w, h, sideWord .. (e and (": " .. self:entryTip(e)) or "") .. "\n" .. T("IGUI_TIF_ClickChoose"))
     if over then self:border(x, y, w, h, C.accent) end
-    local icon = tex(e and KIND_ICON[e.kind] or "tif_k_box")
-    if icon then self:drawTextureScaled(icon, x + 3, y + 3, h - 6, h - 6, 1, 1, 1, 1) end
+    if self.entryIcon then self:entryIcon(e, x + 3, y + 3, h - 6)
+    else
+        local icon = tex(e and KIND_ICON[e.kind] or "tif_k_box")
+        if icon then self:drawTextureScaled(icon, x + 3, y + 3, h - 6, h - 6, 1, 1, 1, 1) end
+    end
     local label = T(side == "src" and "IGUI_TIF_Source" or "IGUI_TIF_Target")
     local tx = x + h + 2
     if e then
@@ -610,8 +635,11 @@ function W:drawContainerList(x, y, w, h)
             local bg = (isSrc or isDst) and C.sel or (over and C.hover or C.row)
             if self.located == e.c then bg = { 0.55, 0.45, 0.15 } end
             self:rect(x + 2, ry, w - 8, rowH - 2, bg)
-            local icon = tex(KIND_ICON[e.kind] or "tif_k_box")
-            if icon then self:drawTextureScaled(icon, x + 4, ry + 2, rowH - 6, rowH - 6, e.reach and 1 or 0.5, 1, 1, 1) end
+            if self.entryIcon then self:entryIcon(e, x + 4, ry + 2, rowH - 6, e.reach and 1 or 0.5)
+            else
+                local icon = tex(KIND_ICON[e.kind] or "tif_k_box")
+                if icon then self:drawTextureScaled(icon, x + 4, ry + 2, rowH - 6, rowH - 6, e.reach and 1 or 0.5, 1, 1, 1) end
+            end
             local tag = isSrc and "A " or (isDst and "B " or "")
             local col = e.unsearched and C.warn or (e.reach and C.text or C.dim)
             local dtxt = e.carried and "" or string.format("%.0f", e.dist or 0)
@@ -629,6 +657,7 @@ W.ACTIONS = {
     { "matching", "tif_matching", "IGUI_TIF_Tip_Matching", "IGUI_TIF_Matching" },
     { "selected", "tif_selected", "IGUI_TIF_Tip_Selected", "IGUI_TIF_Selected" },
     { "quick", "tif_quick", "IGUI_TIF_Tip_Quick", "IGUI_TIF_Quick" },
+    { "route", "tif_route", "IGUI_TIF_Tip_Route", "IGUI_TIF_Route" },
 }
 function W:drawActions(x, y, w)
     -- with words when they fit, pictures only when the window is narrow
@@ -703,6 +732,8 @@ function W:drawPreview()
     if p.op == "pack" and self.drawPackPreview then return self:drawPackPreview() end
     if p.op == "refill" and self.drawRefillPreview then return self:drawRefillPreview() end
     if p.op == "space" and self.drawSpacePanel then return self:drawSpacePanel() end
+    if p.op == "label" and self.drawLabelEditor then return self:drawLabelEditor() end
+    if p.op == "learn" and self.drawLearn then return self:drawLearn() end
     local plan = p.plan
     local bw, bh = math.min(self.width - 40, 380), 170
     local x, y = math.floor((self.width - bw) / 2), math.floor((self.height - bh) / 2)
@@ -762,6 +793,8 @@ W.SETTINGS = {
     { head = "IGUI_TIF_Set_Tetris" },
     { key = "packMode", step = { "compact", "large", "small", "category", "heavy", "merge", "preserve" }, sv = "AllowAutoPacking" },
     { key = "rotateToFit" }, { key = "refillFluids", sv = "AllowDrainableRefill" },
+    { head = "IGUI_TIF_Set_Warehouse" },
+    { key = "routeFallback", sv = "AllowSmartRouting" },
 }
 
 function W:drawSettings(x, y, w, h)
@@ -897,6 +930,8 @@ function W:rowMenu(r)
             ctx:addOption(T(s.fixed and "IGUI_TIF_UnlockPos" or "IGUI_TIF_LockPos"), self, function() TIF.Pack.togglePos(s.ids, "row menu") end)
         end
     end
+    -- warehouse (TIF_WindowStock): keep N on me, a rule for this type
+    if self.warehouseRowMenu then self:warehouseRowMenu(ctx, r) end
 end
 
 function W:locate(e)
@@ -929,6 +964,7 @@ function W:onMouseDown(x, y)
     end
     if not r then return true end
     local id = r.id
+    if self.warehouseClick and self:warehouseClick(r) then return true end
     if id == "drag" then
         if not TIF.get("pinned") then self.dragging = { dx = x, dy = y } end
     elseif id == "resize" then
@@ -970,6 +1006,7 @@ function W:onMouseDown(x, y)
             TIF.log("Window", "%s pane: %s view", side, self.gridView[side] and "grid" or "list")
         elseif tool == "pack" then self:openPack(side)
         elseif tool == "refill" then self:openRefill(side)
+        elseif tool == "label" and self.openLabel then self:openLabel(side)
         end
     elseif id == "gstack" then
         if r.data.side == "src" then self:selectStack(r.data.e, r.data.s) end

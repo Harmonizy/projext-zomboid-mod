@@ -244,6 +244,10 @@ function W:drawPaneTools(side, e, x, y, w)
         packWhy and ("IGUI_TIF_Why_" .. packWhy) or nil)
     local on = self.gridView and self.gridView[side]
     btn("tool:grid:" .. side, on and "tif_list" or "tif_grid", T(on and "IGUI_TIF_Tip_ListView" or "IGUI_TIF_Tip_GridView"), nil, on)
+    -- 1.2.0: the container's label (TIF_WindowStock)
+    if self.openLabel then
+        btn("tool:label:" .. side, "tif_label", T("IGUI_TIF_Tip_Label"), (not e.lid) and "IGUI_TIF_Why_NoLabel" or nil, e.label ~= nil)
+    end
     return used
 end
 

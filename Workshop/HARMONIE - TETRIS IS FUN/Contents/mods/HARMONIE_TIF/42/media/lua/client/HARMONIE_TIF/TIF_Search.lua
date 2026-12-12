@@ -13,6 +13,7 @@
       fresh:true           food still fresh (false = stale / rotten)
       favorite:true        equipped:true      distance:<=2 (tiles)
       uses:<50             percent left in a drainable
+      in:fridge            the container it lies in (its name or TIF label)
     Unknown keys are matched against the name, so nothing is ever "an error".
     TIF.Search.parse(text) -> filter; TIF.Search.match(filter, meta) -> bool.
     TIF.Search.sort(list, by, desc) sorts meta records in place.
@@ -50,7 +51,7 @@ end
 local KEYS = {
     type = true, tier = true, mod = true, size = true, weight = true, condition = true, cond = true,
     category = true, cat = true, fresh = true, favorite = true, fav = true, equipped = true,
-    distance = true, dist = true, uses = true, name = true,
+    distance = true, dist = true, uses = true, name = true, ["in"] = true,
 }
 SE.KEYS = KEYS
 
@@ -101,6 +102,11 @@ local function condMatch(m, c)
     if k == "fresh" then local b = bool(v); return b ~= nil and m.fresh == b end
     if k == "favorite" or k == "fav" then local b = bool(v); return b ~= nil and m.fav == b end
     if k == "equipped" then local b = bool(v); return b ~= nil and m.equipped == b end
+    if k == "in" then
+        local e = m.entry
+        local want = TIF.lower(v)
+        return e ~= nil and (TIF.lower(e.name):find(want, 1, true) ~= nil or TIF.lower(e.baseName or ""):find(want, 1, true) ~= nil)
+    end
     return true
 end
 

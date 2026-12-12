@@ -198,6 +198,11 @@ function SC.collect(player)
         if e.dist == nil then e.dist = dist(player, e.sq) end
         e.name = SC.containerName(e.c, e.kind)
         e.key = tostring(e.c)
+        -- the player's own label and the container's lasting id (TIF_Warehouse)
+        if TIF.Labels and TIF.Labels.apply then
+            local ok, err = pcall(TIF.Labels.apply, e)
+            if not ok then TIF.logOnce("labelapply", "Scan", "reading a container label FAILED: %s", tostring(err)) end
+        end
     end
     return todo
 end
