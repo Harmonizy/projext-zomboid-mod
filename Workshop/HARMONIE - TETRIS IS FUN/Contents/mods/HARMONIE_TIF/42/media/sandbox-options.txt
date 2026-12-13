@@ -1,0 +1,127 @@
+VERSION = 1,
+
+option HARMONIE_TIF.EnableTIF
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_EnableTIF,
+}
+
+option HARMONIE_TIF.MaxScanRadius
+{
+    type = integer,
+    min = 1,
+    max = 8,
+    default = 8,
+    page = HARMONIE_TIF,
+    translation = TIF_MaxScanRadius,
+}
+
+option HARMONIE_TIF.MaxScannedContainers
+{
+    type = integer,
+    min = 5,
+    max = 1000,
+    default = 100,
+    page = HARMONIE_TIF,
+    translation = TIF_MaxScannedContainers,
+}
+
+option HARMONIE_TIF.AllowQuickStackNearby
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_AllowQuickStackNearby,
+}
+
+option HARMONIE_TIF.AllowAutoWalk
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_TIF,
+    translation = TIF_AllowAutoWalk,
+}
+
+option HARMONIE_TIF.AllowCorpseScanning
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_AllowCorpseScanning,
+}
+
+option HARMONIE_TIF.AllowVehicleScanning
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_AllowVehicleScanning,
+}
+
+option HARMONIE_TIF.AllowNestedContainerScanning
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_AllowNestedContainerScanning,
+}
+
+option HARMONIE_TIF.MaxNestedDepth
+{
+    type = integer,
+    min = 1,
+    max = 4,
+    default = 2,
+    page = HARMONIE_TIF,
+    translation = TIF_MaxNestedDepth,
+}
+
+option HARMONIE_TIF.AllowAutoPacking
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_AllowAutoPacking,
+}
+
+option HARMONIE_TIF.AllowSmartRouting
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_AllowSmartRouting,
+}
+
+option HARMONIE_TIF.AllowDrainableRefill
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_AllowDrainableRefill,
+}
+
+option HARMONIE_TIF.RespectSafehousePermissions
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TIF,
+    translation = TIF_RespectSafehousePermissions,
+}
+
+option HARMONIE_TIF.EnableSharedContainerLabels
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_TIF,
+    translation = TIF_EnableSharedContainerLabels,
+}
+
+option HARMONIE_TIF.EnableDebugLog
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_TIF,
+    translation = TIF_EnableDebugLog,
+}
