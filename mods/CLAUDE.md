@@ -275,6 +275,10 @@
   "Done" (green, reached >= 95 %) or "Stopped before the end" (orange) for
   2 s. Names IGUI_HUB_Act_<class> (hub translate), else the class name made
   readable. Mouse handlers return false. A new window: add it to anyOpen.
+- (GONE since 2026-12-12: the Inventory Helper below is now the mod
+  HARMONIE_TIF -- see "TETRIS IS FUN". HARMONIE_InvHelper.lua and the
+  HARMONIE_inv_tab_* pictures were removed from the hub and every mod; the
+  hub card "inv" shows only when HARMONIE_TIF is loaded and opens it.)
 - Inventory Helper (hub, 2026-11-28, owner: "buttons to manage my items and
   the boxes, a search, anything easier" -- chose search + quick stack + grid
   sort + favourite lock, a separate window, first as a new mod, then "put it
@@ -1847,6 +1851,187 @@
     hover tips now. Previews: scratchpad fit_harness.py + fit_shots.py /
     fit_shots2.py (python3, dumps draw calls) + fit_preview.py (python3.12,
     renders them with the Thai Loma font) -> shot_*.png.
+
+## TETRIS IS FUN (HARMONIE_TIF, 2026-12-12)
+- Owner's design document "HARMONIE - TETRIS IS FUN" ("Less sorting. More
+  surviving."): a mod of its own on top of Inventory Tetris (mod.info
+  require=INVENTORY_TETRIS), 4 phases. 1.0.0 = Phase 1 (separate mod, the
+  button, compact UI, proximity scanner, search, sorting, Move All, Move
+  Matching, Fill Stack Only, protection, settings) + Mini / Expanded modes,
+  Quick Stack Nearby (Phase 2), Locate and item / type locks. Phase 2's
+  rest is 1.1.0, Phase 3 is 1.2.0 (below). NOT yet: Loadout Preset,
+  Transfer History / Undo, Shared Container Profiles (Phase 4); sandbox
+  EnableSharedContainerLabels is still "later version".
+- Files (42/media/lua): shared/HARMONIE_TIF/TIF_Core.lua (HARMONIE_TIF: log
+  [HARMONIE_TIF][tag], T, call (method tested first), sandbox TIF.sv /
+  svNum with TIF.SV_DEFAULTS = sandbox-options.txt, the player's settings
+  Zomboid/Lua/HARMONIE_TIF_Settings.txt TIF.get / set, TIF.radius, chars /
+  clusters for Thai-safe cuts), TIF_Meta.lua (TIF.meta(item): ft, name, cat,
+  mod Vanilla / TWA / HTS / GTP / CFC / LWS by getModID + module, TWA tier
+  through TWATier / TWAGemSocket / TWARecipeData, Tetris size, weight,
+  cond, fresh, drain, fav, equipped, unique = modData TWA_* / HARMONIE_Dish
+  ...; TIF.protectedWhy), client/HARMONIE_TIF/TIF_Tetris.lua (read-only
+  layer), TIF_Scan.lua, TIF_Search.lua, TIF_Transfer.lua (locks, planner,
+  queue), TIF_Window.lua, TIF_Button.lua. No server file: every move is
+  vanilla ISInventoryTransferAction.
+- Tetris facts (owner's zip, scratchpad it_src, NOT in the repo):
+  ISInventoryTransferAction:isValid asks ItemContainerGrid.GetOrCreate(dest)
+  :canAddItem(item) for any destination but the player's inventory; stacks
+  are one FullType up to TetrisItemData.getMaxStackSize; ItemGrid
+  :isUnsearched(playerNum) hides what a container holds until searched.
+  TIF_Tetris NEVER builds a grid for a container nobody opened (CreateTemp /
+  a new grid lays out and saves its items): info only from FindInstance;
+  an unopened container's search state is read from its saved modData
+  (gridContainers[type][i].searchLog[player TetrisUUID]); canAdd uses
+  GetOrCreate only right before a move (the same call Tetris' check makes).
+- Scanner: only while the window is open and not hidden / mini; containers
+  read SCAN_BUDGET_MS 2 per frame; again on open / Refresh / another tile
+  (500 ms) / range / OnContainerUpdate of a container shown (250 ms) / a
+  finished move. Reachable = what the vanilla loot window lists
+  (getPlayerLoot(n).backpacks); other containers within the radius (square,
+  same floor, objects + corpses + car parts) are "far": shown, searched,
+  never moved without walking (sandbox AllowAutoWalk + setting autoWalk ->
+  luautils.walkToContainer). Order: carried, then nearest, reachable first.
+- Queue: ONE ISInventoryTransferAction at a time, the next only when the
+  player's action queue is empty (the game clears the whole queue when one
+  action turns invalid). Each item is checked again just before: still in
+  the source, not protected, Tetris canAdd. Stops on walking (> 1.5 tiles,
+  stopOnWalk), aiming / attacking / chased (stopOnCombat), Stop, window
+  close; 20 s per transfer at most.
+- Planner: "matching" / "quick" skip unique items (TWA grade / gems, bag
+  upgrades, dish data); fill-only uses the target's Tetris stack room;
+  cells are an estimate (a top-up costs 0, else w x h); weight against
+  getEffectiveCapacity. Preview when a move has more than previewOver
+  items (default 10; -1 never, 0 always).
+- UI: drawn by one ISPanel (hit rects + hover text; a hit outside the list's
+  clip never catches a click -- rows scrolled away were taking header
+  clicks). Hover text wraps on spaces or whole Thai letters. Buttons say
+  why they are off. Opened by: a button in Tetris' EquipmentPanel top bar
+  LEFT of LWS's Dress up (B.placeTetris, every frame), else on the vanilla
+  inventory window title bar; Ctrl + I (OnKeyPressed + isCtrlKeyDown); the
+  hub card "inv". Art: tools/gen_tif_art.py (python3.12, 33 icons + icon /
+  poster / Workshop preview). Texts + sandbox: tools/texts_tif.py (196
+  keys, 15 options, page HARMONIE_TIF). Workshop folder "HARMONIE - TETRIS
+  IS FUN" (new, no id yet).
+- Mock tests: scratchpad test_tif100.py (89 checks: scan, search, planner,
+  queue, window modes, button, hub card, texts); previews tif_shots.py
+  (python3) + tif_preview.py (python3.12) -> tifshot_*.png.
+- TIF 1.1.0 = Phase 2 "Tetris Intelligence" (owner 2026-12-12: "ทำ Phase 2
+  ของ TIF ต่อเลย"): Auto Packing, Position Lock, Grid Preview, Space Finder,
+  Smart Refill (Quick Stack Nearby was in 1.0.0). New files
+  client/HARMONIE_TIF/TIF_Pack.lua (TIF.Pack), TIF_Refill.lua (TIF.Refill),
+  TIF_WindowGrid.lua (adds methods to TIFWindow; TIF_Window calls them
+  only when they exist). No server file still.
+  * Tetris API used (42.20 source, owner's zip): ItemGrid:getStacks /
+    moveStack (= Tetris' own drag inside a grid: area check, tetrisLockTime
+    in MP, queueModDataSync) / containsStack / _removeStack /
+    _insertStack_premade / gatherSameItems; ItemContainerGrid:isItemAllowed.
+    PK.api(grid) tests each; a missing one turns packing off for that grid
+    (logged once). Tetris always lets an item turn (canAddItem tries both).
+  * Plan on plain tables (PK.layout reads FindInstance grids only, never
+    builds one): movable stacks placed again at the first free place
+    (rows top-down, bottom-up with SandboxVars.InventoryTetris.EnableGravity),
+    turned when it fits earlier (setting rotateToFit). Modes PK.MODES:
+    compact (orders area / tall / wide / now within PK.BUDGET_MS 12, best
+    kept), large, small, category, heavy, merge (gatherSameItems into the
+    fullest stack; a type with a locked stack is skipped), preserve (each
+    stack only slides to a free place BEFORE it, same turn). Score =
+    largest empty rectangle, then fewer separate free areas. Strict modes
+    never apply a worse plan ("Worse"); category / heavy may, the preview
+    says so. Same layout -> "AlreadyPacked".
+  * Apply: grid checked to be exactly as planned (else "Changed", nothing
+    moves); moveStack for every stack whose new place is free, repeated;
+    the rest (they block each other) _removeStack all, then
+    _insertStack_premade all (+ tetrisLockTime in MP); TetrisClient
+    .suppressSync on during it, ONE _sendModData after; every stack checked
+    where planned (logged "not where planned"). On an error lifted stacks go
+    back to their old places.
+  * Position lock: "pos=<item id>" lines in HARMONIE_TIF_Locks.txt (LK.pos);
+    a stack holding a locked id is fixed (its cells taken). Grid view right
+    click / row menu "Lock its position in the grid".
+  * Grid view: pane head buttons (right to left) refill / pack / grid-list
+    toggle (W:drawPaneTools). Cached by SC.gen + PK.gen (Refresh rule -- no
+    timer; a Tetris drag shows after Refresh). Left click a stack (From
+    side) selects its row, right click = lock position / find space / lock
+    item. Pack preview: grid NOW | AFTER, 7 mode chips (click = plan again,
+    remembered as setting packMode), biggest space / free areas before ->
+    after, stacks moved. Right click the pack button = mode menu.
+  * Space Finder (PK.spaceFor): every scanned container but the item's own
+    and the floor: weight, then (grid loaded) isItemAllowed, a stack with
+    room (ItemStack.canAddItem) > a free place (both turns) > "afterPack"
+    (a Compact pack with the item as a ghost) > "NoGridOpen" (with a cells
+    estimate). Panel: Show (= To side, grid view, place outlined 60 s,
+    W.spaceHl) / Move here (packs Compact first for afterPack, then one
+    "selected" move).
+  * Smart Refill (RF.plan): drainables = DrainableComboItem + canConsolidate()
+    + same FullType -> vanilla ISConsolidateDrainable (both items must be
+    in the MAIN inventory; the game uses an emptied one up); fluids = same
+    FullType + FluidContainer:isPureFluid(primary) with the same fluid type
+    string (tainted / mixed never join) -> vanilla ISFluidTransferAction
+    (ISFluidContainer:new(fc), amount worked out when the step runs,
+    FluidContainer.CanTransfer first; setting refillFluids). Not unique, not
+    protected, not full / empty. Two pointers: the emptiest pours into the
+    fullest. Items in a bag / box: "move" + bring first, "move" + optional
+    + noProtect back after. Queue steps now have kinds (Q.STEP move / pour /
+    fluid), result poured / emptied / used.
+  * Settings packMode, rotateToFit, refillFluids (head "Tetris tools");
+    sandbox AllowAutoPacking / AllowDrainableRefill no longer "later
+    version". Icons tif_grid / tif_list / tif_pack / tif_refill / tif_pinpos
+    (gen_tif_art.py). Texts +101 keys (texts_tif.py, 297 now).
+  * Mock test: scratchpad test_tif110.py (84 checks) runs Inventory
+    Tetris' REAL ItemGrid.lua + ItemStack.lua from it_src with mocked
+    TetrisItemData / Category / Validation / TetrisClient: pack, swap
+    (lift path), lock, merge, changed, preserve, gravity, worse, space
+    finder, refill (drain, bag bring / back, fluids), window tools, texts.
+    Previews tif_shots110.py (EN / TH) -> tif11shot_*.png. test_tif100
+    still passes. Nothing run in the real game yet.
+- TIF 1.2.0 = Phase 3 "Warehouse Management" (owner 2026-12-12: "ทำ Phase 3
+  ของ TIF ต่อเลย"): Container Labels, Smart Routing, Auto Learn, Minimum
+  Reserve, Stock Overview. New files client/HARMONIE_TIF/TIF_Warehouse.lua
+  (TIF.Warehouse / Labels / Reserve / Routing / Stock) and
+  TIF_WindowStock.lua (views; TIF_Window calls them only when present).
+  * Container id WH.idOf(e) (the scanner sets e.lid through
+    TIF.Labels.apply): "inv", "i:<bag item id>", "v:<vehicle getSqlId (else
+    getKeyId)>:<part id>", "w:x,y,z:<object sprite name>:<container
+    type>:<index in the object>". Floor / corpses: nil (no label, no rule
+    target). A moved world object gets a new id (its label stays behind).
+  * Labels: { name (<= 24 letters, "|" / newlines cleaned), icon (LB.ICONS,
+    12: tif_lbl_*), colour (LB.COLORS, 8) } in Zomboid/Lua/HARMONIE_TIF_Labels.txt
+    (L|id|icon|colour|name). A label's name REPLACES e.name everywhere in
+    TIF (e.baseName keeps the game's); search key "in:<text>" matches either.
+    Pane head tag button -> editor (name via the game's ISTextBox).
+  * Reserve: K|fullType|n|name in HARMONIE_TIF_Reserve.txt. RS.counter():
+    may a carried copy leave = carried count (every carried container of the
+    last scan, favourites included) - n still > 0; booked only when the move
+    is planned. Applied in PL.make for all / matching / quick (src carried)
+    and in routing; NOT for "selected" (a hand pick). Row right click "Keep
+    on me" (0 1 2 3 5 10 20); list with - / + / delete in the Rules view.
+  * Routing: R|on|target id|target name|query in HARMONIE_TIF_Rules.txt
+    (max RT.MAX 40, the query is a TIF search). RT.plan(From entry): per
+    item protection > reserve > the first ON rule that matches whose target
+    is in the scan, searchable and has room (PL.book; a full one passes the
+    item on; the From container itself = "here", nothing moves; not around
+    = "targetAway") > setting routeFallback (default on, not for unique
+    items): the nearest reachable box already holding the type > "noRule".
+    Unique items may be routed by a rule. Action "Route" (W.ACTIONS) ->
+    the usual preview / queue. PL.newBudget / book / holds are exported.
+  * Auto Learn RT.learn(To entry): fresh:true (a fridge with food), mod:X
+    (>= 60 percent, not Vanilla), category:<longest word> (>= 50 percent),
+    tier:<lowest>+ (>= 60 percent tiered), type:<ft> for the 3 commonest
+    types; a query already ruled to that container is left out; the first
+    3 come ticked; Save adds the ticked ones.
+  * Stock ST.build(query, "name" | "count"): one row per type (unique
+    items by id), total, places carried first then by distance, the reserve.
+    Toolbar buttons view:stock / view:rules (W.view "stock" / "rules"; the
+    search box stays and filters the stock / feeds "+ from search").
+  * Settings routeFallback, stockSort. Sandbox AllowSmartRouting no longer
+    "later version". Icons tif_label / stock / rules / route / learn / up /
+    down / plus / trash / edit + 12 tif_lbl_*. Texts 390 keys.
+  * Mock test: scratchpad test_tif120.py (72 checks, on test_tif110's world:
+    ids, labels round trip, reserve with a favourite and a bag, routing
+    priority / full / away / fallback / queue, rules file round trip, Auto
+    Learn, stock, every view and click, texts). Previews tif_shots120.py ->
+    tif12shot_*.png. test_tif100 / 110 still pass. Not run in the game yet.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to
