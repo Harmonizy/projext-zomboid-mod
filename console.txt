@@ -5902,7 +5902,7 @@ LOG  : Mod          f:0 st:0> mod "GarageWorks" overrides media/lua/shared/trans
 LOG  : Mod          f:0 st:0> mod "GarageWorks" overrides media/lua/shared/translate/ua/sandbox.json
 LOG  : Mod          f:0 st:0> mod "GarageWorks" overrides media/lua/shared/translate/ua/tooltip.json
 LOG  : Mod          f:0 st:0> mod "GarageWorks" overrides media/sandbox-options.txt
-LOG  : Mod          f:0 st:0> loading GarageWorksSafeRemoval
+LOG  : Mod          f:0 st:0> loading GarageWorksSafeRemoval 
 LOG  : Mod          f:0 st:0> mod "GarageWorksSafeRemoval" overrides  
 LOG  : Mod          f:0 st:0> mod "GarageWorksSafeRemoval" overrides icon.png
 LOG  : Mod          f:0 st:0> mod "GarageWorksSafeRemoval" overrides license.txt
