@@ -514,6 +514,13 @@ for _, f in ipairs({ "ISUI/InventoryWindow/ISInventoryWindowContainerControls", 
 end
 local okI, errI = pcall(BR.install)
 if not okI then TIF.log("Bar", "adding the bar buttons FAILED: %s", tostring(errI)) end
+-- the game's bar files not loaded yet at this point: once more when the game has booted
+if not BR.installed and Events and Events.OnGameBoot then
+    Events.OnGameBoot.Add(function()
+        local ok2, err2 = pcall(BR.install)
+        if not ok2 then TIF.log("Bar", "adding the bar buttons at game boot FAILED: %s", tostring(err2)) end
+    end)
+end
 
 -- the result of a move started from the bar: one halo line when it ends
 local function watchTick()

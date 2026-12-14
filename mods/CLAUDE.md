@@ -3871,6 +3871,15 @@
   clear button showing the words. Setting barButtons (Window head).
   Mock test: scratchpad test_tif130.py (29 checks, on test_tif120's world;
   the old TIF tests' version check now accepts any 1.x).
+  Clicks (owner: "the buttons must be pressable"): scratchpad test_tif131.py
+  loads the GAME's ISBaseObject, the three handler base classes and the
+  real ISInventoryWindowContainerControls (+ its 3 handlers), lays the bar
+  out and presses each of our buttons through ISButton's own mouse down / up
+  logic (onclick(target = handler, button)) -- all work, the same button
+  object comes back after every arrange(). getImageButtonControl needs a
+  texture (image:getWidth): BR.control falls back to a word button when
+  getTexture gives nil. Installed at load (after requiring the game's bar
+  files), else once more at OnGameBoot.
 - NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
   asked the owner which window they mean (vanilla Vehicle Mechanics or
   tsarslib's Modifications, which H.tick already swaps for ours).
