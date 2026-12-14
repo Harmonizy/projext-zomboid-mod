@@ -1868,6 +1868,36 @@ function EHR.Environmental.ClearVanillaCold(player)
     EHR_EnvironmentalSetVanillaCold(player, 0)
 end
 
+-- HTS 1.3.18 (owner 2026-12-14: "cough medicine does not stop the coughing").
+-- The common cold drives the GAME's cold (setColdStrength above); the game
+-- itself coughs / sneezes on its own timer (BodyDamage timeToSneezeOrCough,
+-- counted down every update while the cold moodle is 2 or more -- decompiled
+-- 42.20.2 BodyDamage.TriggerSneezeCough). A cough medicine's relief only
+-- reached the mod's OWN coughs (pneumonia, aspergillosis), never that timer.
+-- While a cough medicine works on the cold, the timer is held above
+-- COUGH_HOLD_TICKS (well past the next disease update, ENVIRONMENTAL_TICK_
+-- INTERVAL 90), so the cold makes no cough; when the dose wears off the
+-- timer counts down again. A tissue in hand still only muffles (the game's).
+EHR.Environmental.COUGH_HOLD_TICKS = 600
+local function EHR_EnvironmentalHoldVanillaCough(player, disease)
+    local okBody, bodyDamage = pcall(function() return EHR.Perf.bodyDamage(player) end)
+    if not okBody or not bodyDamage or not bodyDamage.getTimeToSneezeOrCough or not bodyDamage.setTimeToSneezeOrCough then
+        if HMLogOnce then HMLogOnce("coughhold:nomethod", "Cough", "cough medicine: BodyDamage has no sneeze/cough timer here -- the cold's coughs can not be held") end
+        return false
+    end
+    local okT, t = pcall(function() return bodyDamage:getTimeToSneezeOrCough() end)
+    t = okT and tonumber(t) or 0
+    if t < EHR.Environmental.COUGH_HOLD_TICKS then
+        pcall(function() bodyDamage:setTimeToSneezeOrCough(EHR.Environmental.COUGH_HOLD_TICKS) end)
+    end
+    if disease and not disease.coughHeld then
+        disease.coughHeld = true
+        if HMLog then HMLog("Cough", "%s: cough medicine works on the common cold -- the cold's coughing is held", HMLogName and HMLogName(player) or "?") end
+    end
+    return true
+end
+EHR.Environmental.HoldVanillaCough = EHR_EnvironmentalHoldVanillaCough
+
 function EHR.Environmental.CheckColdProgression(player, exposure)
     local diseaseData = EHR.Disease.GetDiseaseData(player)
 
@@ -3279,6 +3309,19 @@ function EHR.Environmental.ApplyDiseaseEffects(player, diseaseId, disease, def)
     -- COMMON COLD: Vanilla cold moodle, capped fatigue, and sneezing.
     if diseaseId == "common_cold" then
         EHR_EnvironmentalSetVanillaCold(player, effects.coldStrength or 0)
+
+        -- HTS 1.3.18: a cough medicine working on the cold holds the game's coughing
+        local coughRelief = 0
+        if EHR.Disease and EHR.Disease.GetActiveSymptomReduction then
+            local okR, r = pcall(EHR.Disease.GetActiveSymptomReduction, player, diseaseId, "coughing")
+            coughRelief = okR and tonumber(r) or 0
+        end
+        if coughRelief > 0 then
+            EHR_EnvironmentalHoldVanillaCough(player, disease)
+        elseif disease.coughHeld then
+            disease.coughHeld = nil
+            if HMLog then HMLog("Cough", "%s: the cough medicine wore off -- the cold may make them cough again", HMLogName and HMLogName(player) or "?") end
+        end
 
         if effects.sneezeIntervalHours and effects.sneezeIntervalHours > 0 then
             local currentHour = EHR_EnvironmentalGetCurrentHour()

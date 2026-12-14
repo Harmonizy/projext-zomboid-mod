@@ -3926,6 +3926,24 @@
   (started / unfinished). Sandbox 1 = exactly the old one-stone smash.
   Mock test: scratchpad test_twa1816.py (22, real CraftState + Start /
   Finish actions).
+- HTS 1.3.18 (owner 2026-12-14: "cough medicine does not stop the coughing;
+  does a tissue help?"): the mod's common cold drives the GAME's cold
+  (EHR_EnvironmentalSetVanillaCold -> setColdStrength 35 / 65 at stage 2 / 3),
+  and the game coughs / sneezes by itself: BodyDamage counts
+  timeToSneezeOrCough down every update while the HAS_A_COLD moodle is 2+
+  and calls TriggerSneezeCough (decompiled 42.20.2). Cough medicines
+  (symptomReduction.coughing: syrup 0.5, suppressant 0.45 ...) only scaled
+  the MOD's own coughs (pneumonia, aspergillosis via
+  EHR_EnvironmentalGetSymptomMultiplier) -- never that timer. Now the cold's
+  ApplyDiseaseEffects holds the game's timer at >= EHR.Environmental.
+  COUGH_HOLD_TICKS 600 (an update every ENVIRONMENTAL_TICK_INTERVAL 90 ticks)
+  while EHR.Disease.GetActiveSymptomReduction(player, "common_cold",
+  "coughing") > 0 (a dose active); logged when it starts / wears off. A
+  TISSUE (or ToiletPaper / an item tagged MUFFLE_SNEEZE) held in either hand
+  does NOT stop coughing: the game uses one up and the cough / sneeze makes
+  no world sound (zombies do not hear it); the mod's own TriggerCough does
+  the same (muffled sound, UseAndSync). Mock test: scratchpad
+  test_hts1318.py.
 - NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
   asked the owner which window they mean (vanilla Vehicle Mechanics or
   tsarslib's Modifications, which H.tick already swaps for ours).
