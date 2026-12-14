@@ -144,9 +144,11 @@ function Win:renderPets(x, y, w, h)
     else
         self:grid("petList", cx, cy, cw, ch, list, function(e)
             local isOut = worn and worn.uid == e.uid
-            return { worn = isOut, label = isOut and T("IGUI_LWS_PetsOutNow") or T("IGUI_LWS_PetsBringOut"),
+            -- 1.5.11: the pet in the slot but put away
+            local isAway = isOut and pet.away == true
+            return { worn = isOut, label = isAway and T("IGUI_LWS_PetsAwayNow") or (isOut and T("IGUI_LWS_PetsOutNow") or T("IGUI_LWS_PetsBringOut")),
                      labelCol = isOut and pc.pink or c.textDim, badge = (e.n or 1) > 1 and ("x" .. e.n) or nil,
-                     tip = T(isOut and "IGUI_LWS_PetsTipOut" or "IGUI_LWS_PetsTipIn") }
+                     tip = T(isAway and "IGUI_LWS_PetsTipAway" or (isOut and "IGUI_LWS_PetsTipOut" or "IGUI_LWS_PetsTipIn")) }
         end, { w = 104, h = 118, gap = 8 })
     end
 
@@ -189,7 +191,8 @@ function Win:renderPets(x, y, w, h)
     ty = ty + lineH(sf) + 2
     local ridden = animal and LWS.HorseClient and LWS.HorseClient.mountOf and LWS.HorseClient.mountOf(self.player) == animal
     local doing
-    if not out then doing = T("IGUI_LWS_PetComing")
+    if pet.away then doing = T("IGUI_LWS_PetAwayNow", LWS.pieceName(worn.p))
+    elseif not out then doing = T("IGUI_LWS_PetComing")
     elseif ridden then doing = T("IGUI_LWS_PetsRidden")
     elseif pet.mode == "stay" then doing = T("IGUI_LWS_PetStaying", LWS.pieceName(worn.p))
     else doing = T("IGUI_LWS_PetFollowing", LWS.pieceName(worn.p)) end
@@ -254,13 +257,19 @@ function Win:renderPets(x, y, w, h)
         acts[#acts + 1] = { "grow", "grow", T("IGUI_LWS_FoalGrow"), readyToGrow, false,
             (not readyToGrow) and T("IGUI_LWS_FoalGrowTip", needDays) or nil }
     end
-    acts[#acts + 1] = { "away", "away", T("IGUI_LWS_PetPutAway"), true }
+    -- 1.5.11: put away (stays in the slot) / call out; take off = out of the slot
+    if pet.away then
+        acts[#acts + 1] = { "callout", "away", T("IGUI_LWS_PetCallOut"), true, false, T("IGUI_LWS_PetCallOutTip") }
+    else
+        acts[#acts + 1] = { "away", "away", T("IGUI_LWS_PetPutAway"), out, false, T("IGUI_LWS_PetPutAwayTip") }
+    end
+    acts[#acts + 1] = { "takeoff", "away", T("IGUI_LWS_TakeOff"), true, false, T("IGUI_LWS_PetTakeOffTip") }
     local bw, bh, gap = 74, 66, 6
     local cols = math.max(1, math.floor((iw + gap) / (bw + gap)))
     for i, a in ipairs(acts) do
         local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
         local tip = a[6]
-        if not tip and not a[4] and not out then tip = T("IGUI_LWS_PetComing") end
+        if not tip and not a[4] and not out then tip = pet.away and T("IGUI_LWS_PetAwayNow", LWS.pieceName(worn.p)) or T("IGUI_LWS_PetComing") end
         self:petButton("pt:" .. a[1], a[2], a[3], ix + col * (bw + gap), sy + row * (bh + gap), bw, bh, a[4], a[5], tip)
     end
     sy = sy + math.ceil(#acts / cols) * (bh + gap) + 4
@@ -316,7 +325,9 @@ function Win:onPetButton(id)
         local done, err = pcall(fn, p, animal, pos)
         log("%s the horse%s", state == "off" and "get off" or "ride", done and "" or (" FAILED: " .. tostring(err)))
     elseif id == "grow" then C.petGrow()
-    elseif id == "away" then C.takeOff("pet")
+    elseif id == "away" then C.petAway()
+    elseif id == "callout" then C.petOut()
+    elseif id == "takeoff" then C.takeOff("pet")
     elseif id:sub(1, 5) == "food:" then
         local t = id:sub(6)
         nearThen(p, "feed " .. t, function() C.petFeed(t) end)
@@ -328,8 +339,14 @@ function Win:onPetTile(r)
     if not e then return end
     local worn = myPetEntry()
     if worn and worn.uid == e.uid then
-        log("pets tab: put away %s", tostring(e.p))
-        C.takeOff("pet")
+        -- 1.5.11: the tile puts it away (it stays in the slot) / calls it out
+        if (C.pet or {}).away then
+            log("pets tab: call out %s", tostring(e.p))
+            C.petOut()
+        else
+            log("pets tab: put away %s (stays in the Pet slot)", tostring(e.p))
+            C.petAway()
+        end
     else
         log("pets tab: bring out %s", tostring(e.p))
         self:wearPiece(e)

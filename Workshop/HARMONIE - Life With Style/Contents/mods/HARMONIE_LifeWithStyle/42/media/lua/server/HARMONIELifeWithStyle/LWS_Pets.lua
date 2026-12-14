@@ -21,7 +21,7 @@
     hourAt = last world hour counted, mode = "follow" | "stay", warnedAt }.
 
     Commands (LWS.Server.handle forwards "Pet*"):
-      PetMode { mode }   PetCome   PetSpeak   PetFeed { type? }
+      PetMode { mode }   PetCome   PetSpeak   PetFeed { type? }   PetAway   PetOut (1.5.11)
     Replies: PetState (owner), PetSound { id, s } and PetGone { id } (everyone).
 
     Sandbox (page HARMONIE_LifeWithStyle): LifeWithStyle.PetsEnabled,
@@ -38,6 +38,12 @@ local log = function(...) LWS.log("Pets", ...) end
 
 P.active = P.active or {}       -- [owner key] = { animal, id, uid, piece, pathAt, ox, oy, respawnAt }
 P.GEAR_TRIES = 20               -- 1.5.10: tries (one per step once Horse Mod knows the horse) before stuck gear goes to the owner
+-- 1.5.11 (owner 2026-12-14: "fell off on a tree, ran off, called the horse:
+-- the saddle is gone"): the remembered gear is kept up to date WHILE the
+-- horse is out, every GEAR_SNAP_MS. Before, it was written only when LWS
+-- itself sent the horse away; a horse left behind and unloaded with the
+-- area ("lost") came back with the gear of its LAST outing.
+P.GEAR_SNAP_MS = 2000
 P.TICK_MS = 500
 P.SWEEP_MS = 10000
 P.FOLLOW_NEAR = 2.5             -- (old; see P.REST_NEAR / P.FOLLOW_FROM)
@@ -94,7 +100,9 @@ function P.wanted(player)
     local e = uid and o.items[uid]
     local c = e and LWS.PIECE[e.p]
     if not c or not c.pet then return nil end
-    return { key = key, o = o, uid = uid, piece = e.p, pet = c.pet }
+    -- 1.5.11: "put away" (owner 2026-12-14: "putting a pet away and taking it
+    -- off are different"): the pet stays in the Pet slot but is not out
+    return { key = key, o = o, uid = uid, piece = e.p, pet = c.pet, away = (o.petAway ~= nil and o.petAway == uid) }
 end
 
 local function valid(animal)
@@ -342,6 +350,7 @@ function P.stateFor(player)
         st.kind = want.pet.kind
         if want.pet.kind == "foal" then st.growH, st.growNeed = tonumber(d.outH) or 0, P.growHours() end
         st.out = rec ~= nil and valid(rec.animal)
+        st.away = want.away == true
         st.id = rec and rec.id or nil
     end
     return st
@@ -361,10 +370,18 @@ function P.sync(player, why)
     local key = LWS.ownerKey(player)
     if not key then return end
     local want = P.wanted(player)
+    -- the "put away" mark belongs to the pet in the slot: taken off or
+    -- another pet worn -> it goes (that pet comes out the next time)
+    local oo = LWS.Server and LWS.Server.owner(key, false)
+    if oo and oo.petAway ~= nil and (not want or want.uid ~= oo.petAway) and P.sv("PetsEnabled") then
+        log("%s: the put-away mark of pet %s cleared (%s)", tostring(key), tostring(oo.petAway), want and "another pet worn" or "taken off")
+        oo.petAway = nil
+    end
     local rec = P.active[key]
     local changed = false
-    if rec and (not want or want.uid ~= rec.uid) then
-        if not P.despawn(key, want and "another pet" or (P.sv("PetsEnabled") and "taken off" or "pets are off in sandbox")) then
+    if rec and (not want or want.uid ~= rec.uid or want.away) then
+        local why2 = want and (want.away and "put away" or "another pet") or (P.sv("PetsEnabled") and "taken off" or "pets are off in sandbox")
+        if not P.despawn(key, why2) then
             -- 1.3.0: a horse someone is riding: it goes when they get off (P.step)
             LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_HorseDismountFirst", arg = LWS.pieceName(rec.piece), text = true })
             P.sendState(player)
@@ -374,7 +391,7 @@ function P.sync(player, why)
         -- the owner chose: the new pet comes now (the wait is only for a lost one)
         if P.respawnAt then P.respawnAt[key] = nil end
     end
-    if want and not rec then
+    if want and not rec and not want.away then
         local t = now()
         P.respawnAt = P.respawnAt or {}
         if not P.respawnAt[key] or t >= P.respawnAt[key] then
@@ -736,6 +753,19 @@ function P.horseTick(key, rec, owner, dd)
             end
         end
     end
+    -- 1.5.11: the remembered gear follows what the horse wears now
+    if not rec.gearPending and now() - (rec.gearSnapAt or 0) >= P.GEAR_SNAP_MS then
+        rec.gearSnapAt = now()
+        local gear, n = LWS.Horses.readGear(animal)
+        local o = gear and LWS.Server and LWS.Server.owner(key, false)
+        if o then
+            local d = P.data(o, rec.uid)
+            if not LWS.Horses.sameGear(d.gear, gear) then
+                d.gear = gear
+                log("%s: %s gear remembered as it is now (%d piece(s))", LWS.name(owner), tostring(rec.piece), n or 0)
+            end
+        end
+    end
     if rec.kind == "foal" then
         local ok, t = pcall(function() return animal:getAnimalType() end)
         if ok and t ~= nil and tostring(t) ~= "filly" then
@@ -1076,6 +1106,27 @@ function P.handle(player, command, args)
         if LWS.Server and LWS.Server.sendState then LWS.Server.sendState(player, want.o) end
         LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_FoalGrew", arg = LWS.pieceName(adult.id), text = true })
         return
+    elseif command == "PetAway" or command == "PetOut" then
+        -- 1.5.11: put away = in the Pet slot, not out (gear, food and orders
+        -- kept); out = it comes out again. Taking it OFF the slot is TakeOff.
+        local want = P.wanted(player)
+        if not want then
+            log("REJECTED %s from %s: no pet in the Pet slot", command, LWS.name(player))
+            P.sendState(player)
+            return
+        end
+        if command == "PetAway" then
+            want.o.petAway = want.uid
+            log("%s puts %s away (it stays in the Pet slot)", LWS.name(player), tostring(want.piece))
+            P.sync(player, "put away")
+        else
+            want.o.petAway = nil
+            P.respawnAt = P.respawnAt or {}
+            P.respawnAt[want.key] = nil
+            log("%s calls %s out", LWS.name(player), tostring(want.piece))
+            P.sync(player, "called out")
+        end
+        return
     elseif command == "PetMode" or command == "PetCome" or command == "PetSpeak" then
         if not P.sv("PetCommands") then log("REJECTED %s from %s: commands are off in sandbox", command, LWS.name(player)); return end
         local rec, d = petOf(player)
@@ -1144,8 +1195,27 @@ function P.sweep()
     for _, a in ipairs(stray) do
         local md
         pcall(function() md = a:getModData().LWS_pet end)
-        log("removed a stray pet copy (%s, animal id %s, owner %s)", tostring(a:getAnimalType()), tostring(idOf(a)), md and tostring(md.owner) or "?")
-        deleteAnimal(a)
+        -- 1.5.11: a horse left behind (lost) that shows up again: its
+        -- saddlebags go back to its owner first (its gear is on the new one);
+        -- with the owner away it waits, so nothing in the bags is lost
+        local keep = false
+        if LWS.isHorseAnimal and LWS.isHorseAnimal(a) and LWS.Horses and LWS.Horses.readGear then
+            local _, _, bags = LWS.Horses.readGear(a)
+            if bags and #bags > 0 then
+                local owner = md and md.owner and LWS.Server and LWS.Server.onlineByKey and LWS.Server.onlineByKey(md.owner) or nil
+                if owner then
+                    LWS.Horses.packGear(a, owner, "stray copy of " .. tostring(md.uid))
+                else
+                    keep = true
+                    LWS.logOnce("straybags:" .. tostring(idOf(a)), "Pets", "a stray horse copy with %d saddlebag(s) waits for its owner %s (not online)",
+                        #bags, md and tostring(md.owner) or "?")
+                end
+            end
+        end
+        if not keep then
+            log("removed a stray pet copy (%s, animal id %s, owner %s)", tostring(a:getAnimalType()), tostring(idOf(a)), md and tostring(md.owner) or "?")
+            deleteAnimal(a)
+        end
     end
 end
 
@@ -1194,7 +1264,12 @@ function P.onTick()
             P.sendState(owner)
         elseif not valid(rec.animal) then
             P.active[key] = nil
-            log("%s: %s was lost (unloaded or removed) -- it comes back", LWS.name(owner), tostring(rec.piece))
+            local o = rec.horse and LWS.Server and LWS.Server.owner(key, false)
+            local gd = o and P.data(o, rec.uid).gear
+            local gn = 0
+            if gd then for _ in pairs(gd) do gn = gn + 1 end end
+            log("%s: %s was lost (unloaded or removed) -- it comes back%s", LWS.name(owner), tostring(rec.piece),
+                rec.horse and string.format(" with its gear as last seen (%d piece(s))", gn) or "")
             P.sync(owner, "lost")
         else
             local ok, err = pcall(P.step, key, rec, owner)

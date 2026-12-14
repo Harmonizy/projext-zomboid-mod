@@ -312,6 +312,9 @@ function C.setShow(slot, on) log("%s: show real clothes %s", tostring(slot), tos
 -- the pet
 function C.petMode(mode) log("pet: %s", tostring(mode)); C.send("PetMode", { mode = mode }) end
 function C.petCome() log("pet: come"); C.send("PetCome", {}) end
+-- 1.5.11: put away = in the Pet slot but not out; call out = it comes out again
+function C.petAway() log("pet: put away (stays in the Pet slot)"); C.send("PetAway", {}) end
+function C.petOut() log("pet: call out"); C.send("PetOut", {}) end
 function C.petSpeak() log("pet: speak"); C.send("PetSpeak", {}) end
 function C.petFeed(t) log("pet: feed %s", tostring(t or "best food")); C.send("PetFeed", { type = t }) end
 function C.petGrow() log("pet: grow up"); C.send("PetGrow", {}) end

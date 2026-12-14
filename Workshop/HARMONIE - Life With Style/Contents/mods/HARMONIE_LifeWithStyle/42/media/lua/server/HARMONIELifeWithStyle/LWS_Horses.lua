@@ -98,6 +98,35 @@ local function defOf(fullType, slot)
     return ok and d or nil
 end
 
+-- 1.5.11: what the horse wears now, read only: gear { [slot] = fullType }
+-- (no container, no mane), number of pieces, saddlebags { {slot, type} };
+-- nil when Horse Mod has not made its gear table yet
+function H.readGear(animal)
+    local bySlot = slotsOf(animal)
+    if not bySlot then return nil end
+    local gear, n, bags = {}, 0, {}
+    for slot, fullType in pairs(bySlot) do
+        if fullType and not isMane(slot) then
+            local def = defOf(fullType, slot)
+            if def and def.containerBehavior then
+                bags[#bags + 1] = { slot = slot, type = fullType }
+            elseif def and not def.hidden then
+                gear[slot] = fullType
+                n = n + 1
+            end
+        end
+    end
+    return gear, n, bags
+end
+
+-- the same gear? (both { [slot] = fullType })
+function H.sameGear(a, b)
+    a, b = a or {}, b or {}
+    for k, v in pairs(a) do if b[k] ~= v then return false end end
+    for k, v in pairs(b) do if a[k] ~= v then return false end end
+    return true
+end
+
 -- Before the animal goes: remember its gear, give the saddlebags back.
 -- -> { [slot] = fullType } (never a container, never a mane)
 function H.packGear(animal, owner, piece)
