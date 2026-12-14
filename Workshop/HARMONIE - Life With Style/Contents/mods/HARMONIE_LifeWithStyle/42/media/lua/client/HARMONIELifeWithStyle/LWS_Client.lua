@@ -60,6 +60,18 @@ function C.handle(command, args)
         C.petBuff = { got = args.got == true, gains = type(args.gains) == "table" and args.gains or {}, untilH = h + (tonumber(args.left) or 0) }
         log("pet stroke: %s, next in %.2f game h", args.got and "the game's reward" or "no reward (1-hour limit)", tonumber(args.left) or 0)
         if LWS.PetMoodle and LWS.PetMoodle.update then pcall(LWS.PetMoodle.update) end
+    elseif command == "PetAbility" then
+        -- 1.5.10: what a dog / cat did for its owner (LWS_PetAbilities, server)
+        local name = args.piece and LWS.pieceName(args.piece) or ""
+        if args.a == "alert" then
+            C.say(LWS.T("IGUI_LWS_PetAlert", name, LWS.T("IGUI_LWS_Dir_" .. tostring(args.dir or "N")), tostring(args.dist or "?")))
+            log("pet ability: warning bark (%s zombie(s), %s, %s tiles)", tostring(args.n), tostring(args.dir), tostring(args.dist))
+        elseif args.a == "gift" then
+            local sc = getScriptManager and getScriptManager():FindItem(tostring(args.item or ""))
+            local iname = sc and sc:getDisplayName() or tostring(args.item)
+            C.say(LWS.T("IGUI_LWS_PetGift", name, iname))
+            log("pet ability: the cat brought %s", tostring(args.item))
+        end
     elseif command == "PetSound" then
         local a = getAnimal and getAnimal(tonumber(args.id) or -1)
         if a then pcall(function() a:getEmitter():playSoundImpl(tostring(args.s), nil) end) end

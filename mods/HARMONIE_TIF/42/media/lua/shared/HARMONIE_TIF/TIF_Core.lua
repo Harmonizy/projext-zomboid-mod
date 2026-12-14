@@ -20,7 +20,7 @@ HARMONIE_TIF = HARMONIE_TIF or {}
 local TIF = HARMONIE_TIF
 if TIF.coreLoaded then return TIF end
 TIF.coreLoaded = true
-TIF.VERSION = "1.2.0"
+TIF.VERSION = "1.2.1"
 TIF.NS = "HARMONIE_TIF"          -- sandbox namespace
 TIF.SETTINGS_FILE = "HARMONIE_TIF_Settings.txt"
 

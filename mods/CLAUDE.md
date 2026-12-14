@@ -3781,3 +3781,65 @@
   H.matType(player, m) = the first carried, else the first the game has
   (H.typeExists, logged once when missing), else the first; craftRows,
   doCraft's removeOne and the admin give list resolve through it.
+
+## Owner's list of 2026-12-14 (TIF 1.2.1, TWA 1.8.16, LWS 1.5.10, hub)
+- TIF open button did nothing (owner: "can't press the TIF button"):
+  ISButton calls `onclick(target, button, ...)` -- with target nil the
+  button is the SECOND argument. TIF_Button's onClick took the first (nil),
+  indexed it and raised an error on every click. `B.onClick(target, btn)`
+  now (btn or target). Any ISButton handler of ours: same order.
+- Hub "open a tab" right-click with RightClickOpenTab off still shows for
+  admins and -debug (owner): `Hub.openTabMenuOn(player)` -> true, "sandbox"
+  when on, else Hub.isAdmin(player) + why (debug / admin); logged once
+  "off in the sandbox but shown (why)". Hub copies: GTP 1.12.7, TWA,
+  HTS 1.3.17, SVU 2.1.6, MIL 2.1.2, LWS.
+- TWA worn upgraded bag ignored its capacity add-on (owner: "worn it does
+  not count, dragged in it does"; "bags unstable"): Inventory Tetris builds
+  a bag's grid ONCE from definition "<type>_<capacity>" and keeps reusing
+  that ItemGridContainerUI (`ISInventoryPane:refreshItemGrids(force)` reuses
+  it unless force). At login the worn bag's grid was built before TWA put
+  the upgraded capacity back (B42 does not save it), so it stayed small
+  until the bag was dragged (a new grid). Now: OnCreatePlayer runs
+  B.maintain at once (client), and `TWATetris.refreshStaleGrids(why)`
+  (TetrisCompat, run by the 2 s client check in BagUpgradeUI) compares each
+  shown grid of OUR upgraded bags (modData TWA_BagBase / Ups / Tier) with
+  TetrisContainerData.getContainerDefinition(inv) and calls
+  pane:refreshItemGrids(true) when they differ (logged). Other mods' bags
+  are never touched.
+- LWS horse gear lost (owner: "saddle gone when the horse appears, also
+  when saddled inside a building / when put away"): LWS put the remembered
+  gear back before Horse Mod had found the new horse (HorseManager checks
+  1 of 8 animals a tick; HorseModData.get is nil until then, so
+  setAttachedItem threw and failed silently), then the next put-away saved
+  the EMPTY gear. Now `LWS.Horses.ready(animal)` gates applyGear; applyGear
+  returns n, left (slots already holding the item skipped); rec.gearPending
+  is kept and P.despawn keeps the remembered gear while pending; after
+  P.GEAR_TRIES 20 failed tries `H.giveBackGear` gives the pieces to the
+  owner (Horse Mod's giveBackToPlayerOrDrop, else AddItem +
+  sendAddItemToContainer). Logged: waiting 30 s, gear back on, given back.
+- Horses flee and no riding with zombies near (owner): P.horseCalm always
+  false (sandbox HorseCalmNearOwner removed); client canMountHorse wrapper
+  refuses with IGUI_LWS_HorseZombiesNear while a living zombie on the same
+  floor is within sandbox HorseNoRideZombies tiles of the horse (8; 0 = off;
+  logged once per 30 s).
+- Dog and cat abilities (owner: "dogs and cats need abilities of their
+  own" -- choices ours): `server/HARMONIELifeWithStyle/LWS_PetAbilities.lua`
+  (LWS.PetAbilities, server / SP, every 5 s, out pets not afraid, owner
+  online, not riding, same floor, within 10 tiles). Dog: warning bark when
+  zombies come within DogAlertRange (12) of the owner (new ones, or 45 s
+  later, at least 8 s) -> "PetAbility" {a = alert, n, dir (8-way, no trig:
+  A.dirOf with tan 22.5), dist} -> owner reads IGUI_LWS_PetAlert; PANIC -5
+  while the dog is within 6 tiles. Cat: within 4 tiles and no zombie within
+  10: STRESS -0.01, UNHAPPINESS -1, BOREDOM -1; every CatHuntHours (3) game
+  hours a Base.DeadMouse (30 percent Base.DeadRat) into the owner's
+  inventory (IGUI_LWS_PetGift). Pet tab: a mint line
+  IGUI_LWS_PetAbility_<dog|cat>. Sandbox PetAbilities / DogAlertRange /
+  CatHuntHours. 10-minute summary in the log. NOTE: math.atan2 is missing
+  in Lua 5.4 / lupa -- don't use trig in code the mock tests run.
+- NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
+  asked the owner which window they mean (vanilla Vehicle Mechanics or
+  tsarslib's Modifications, which H.tick already swaps for ours).
+- Mock test: scratchpad test_fix1214.py (36 checks). Old tests that already
+  failed on main: test_horse154 (5), test_horse155 (1); test_tif100 / 110 /
+  120 only fail their version check (1.2.1 now); test_rightclick1123 looks
+  for the old `openTabMenuOn()` signature.
