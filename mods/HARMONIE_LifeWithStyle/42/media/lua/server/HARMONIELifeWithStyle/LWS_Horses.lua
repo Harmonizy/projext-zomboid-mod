@@ -131,22 +131,64 @@ function H.packGear(animal, owner, piece)
     return gear
 end
 
+-- 1.5.10 (owner 2026-12-14: "the saddle is gone when the horse comes out /
+-- when it is put away / when I saddle it indoors"). Horse Mod makes a horse's
+-- gear table (modData horsemod.attachments.bySlot) only when ITS scan has
+-- found the horse (HorseManager.retrieveNewHorses looks at one animal in 8 a
+-- tick, then HorseModData.initialize). 1.3.0 - 1.5.9 put the remembered gear
+-- back at the pet's first step -- often before that: setAttachedItem threw
+-- on the missing table (pcall'd: "could NOT go back on"), the gear was not on
+-- the horse, and the next put-away remembered an EMPTY gear list over the
+-- saved one. Horses indoors are brought to the owner again and again (stuck,
+-- another floor), so it happened there most.
+-- Now: H.ready(animal) = Horse Mod has made that table; the gear waits until
+-- then (P.horseTick keeps it pending), what does not go on stays pending, and
+-- a put-away before it went on keeps the remembered list (P.despawn).
+function H.ready(animal)
+    return slotsOf(animal) ~= nil
+end
+
 -- A new animal of the pet: its remembered gear back on.
+-- -> pieces put on, the pieces still to do ({ [slot] = fullType } or nil)
 function H.applyGear(animal, gear, piece)
     local AM = hm("HorseMod/attachments/AttachmentManager")
-    if not (AM and AM.setAttachedItem and gear) then return 0 end
-    local n = 0
+    if not (AM and AM.setAttachedItem and gear) then return 0, gear end
+    if not H.ready(animal) then return 0, gear end
+    local n, left = 0, nil
+    local bySlot = slotsOf(animal) or {}
     for slot, fullType in pairs(gear) do
-        local item = instanceItem and instanceItem(fullType)
-        if item then
-            local ok, err = pcall(AM.setAttachedItem, animal, slot, item)
-            if ok then n = n + 1 else log("%s: gear %s could NOT go back on: %s", tostring(piece), tostring(fullType), tostring(err)) end
+        if bySlot[slot] == fullType then
+            n = n + 1   -- already on (a retry after a partial run)
         else
-            log("%s: gear %s no longer exists -- dropped from the pet", tostring(piece), tostring(fullType))
+            local item = instanceItem and instanceItem(fullType)
+            if item then
+                local ok, err = pcall(AM.setAttachedItem, animal, slot, item)
+                if ok then n = n + 1
+                else
+                    left = left or {}
+                    left[slot] = fullType
+                    LWS.logOnce("gearfail:" .. tostring(piece) .. ":" .. tostring(slot), "Horses", "%s: gear %s could NOT go back on yet: %s", tostring(piece), tostring(fullType), tostring(err))
+                end
+            else
+                log("%s: gear %s no longer exists -- dropped from the pet", tostring(piece), tostring(fullType))
+            end
         end
     end
     if n > 0 then log("%s: gear back on (%d piece(s))", tostring(piece), n) end
-    return n
+    return n, left
+end
+
+-- gear that would not go on after many tries: given to the owner instead of lost
+function H.giveBackGear(gear, owner, animal, piece)
+    local AM = hm("HorseMod/attachments/AttachmentManager")
+    for slot, fullType in pairs(gear or {}) do
+        local item = instanceItem and instanceItem(fullType)
+        if item then
+            local ok = AM and AM.giveBackToPlayerOrDrop and pcall(AM.giveBackToPlayerOrDrop, owner, animal, item)
+            if not ok and owner then pcall(function() owner:getInventory():AddItem(item); if sendAddItemToContainer then sendAddItemToContainer(owner:getInventory(), item) end end) end
+            log("%s: gear %s (%s) did not go back on -- given to %s", tostring(piece), tostring(fullType), tostring(slot), owner and LWS.name(owner) or "the ground")
+        end
+    end
 end
 
 -- ------------------------------------------------------------- no wild horses

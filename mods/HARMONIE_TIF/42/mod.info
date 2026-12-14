@@ -5,5 +5,5 @@ poster=poster.png
 icon=icon.png
 require=INVENTORY_TETRIS
 loadModAfter=\INVENTORY_TETRIS
-modversion=1.2.0
+modversion=1.3.0
 versionMin=42.0.0

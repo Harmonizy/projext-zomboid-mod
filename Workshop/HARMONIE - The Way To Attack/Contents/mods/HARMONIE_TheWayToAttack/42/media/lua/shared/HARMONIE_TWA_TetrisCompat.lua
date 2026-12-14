@@ -122,3 +122,61 @@ function T.ensureBagGrid(item, baseCap, newCap)
         typ, capKey(baseCap), rows, w)
     return ok
 end
+
+-- ------------------------------------------------------------ stale bag grids
+-- TWA 1.8.16 (owner 2026-12-14: "a worn bag does not get its upgraded
+-- capacity, dragging items in it does; bags are unstable"). Facts from
+-- Tetris 42.20: ItemContainerGrid:new picks the container definition ONCE
+-- (key "<type>_<capacity>") and the inventory pane KEEPS each container's
+-- ItemGridContainerUI (and so its grid) across refreshes
+-- (ISInventoryPane:refreshItemGrids reuses the old UI unless forceFullRefresh).
+-- The game does not save a bag's capacity: after loading, TWA puts it back
+-- (TWABagUp.apply) -- but the worn bags' grids are built at login, before
+-- that, with the BASE capacity, and stay so for the session. A transfer
+-- into the bag judged the real capacity, so dragging "worked".
+-- T.refreshStaleGrids: for every grid UI in the player's inventory / loot
+-- windows whose container is one of OUR upgraded bags, if its definition is
+-- not the one its capacity now gives, that pane rebuilds its grids
+-- (refreshItemGrids(true): new UIs, new grids, the saved stacks kept by
+-- Tetris). Client only, logged.
+local function isOurBag(inv)
+    local ok, it = pcall(function() return inv:getContainingItem() end)
+    if not ok or not it or not it.hasModData or not it:hasModData() then return false end
+    local md = it:getModData()
+    return md.TWA_BagBase ~= nil or md.TWA_BagUps ~= nil or md.TWA_BagTier ~= nil
+end
+
+function T.refreshStaleGrids(why)
+    if isServer and isServer() then return 0 end
+    local CD = rawget(_G, "TetrisContainerData")
+    if type(CD) ~= "table" or type(CD.getContainerDefinition) ~= "function" then return 0 end
+    local fixed = 0
+    for pn = 0, 3 do
+        for _, getPage in ipairs({ getPlayerInventory, getPlayerLoot }) do
+            local page = getPage and getPage(pn)
+            local pane = page and page.inventoryPane
+            if pane and type(pane.gridContainerUis) == "table" and pane.refreshItemGrids then
+                local stale, name = false, nil
+                for _, ui in ipairs(pane.gridContainerUis) do
+                    local inv, cg = ui.inventory, ui.containerGrid
+                    if inv and cg and cg.containerDefinition and isOurBag(inv) then
+                        local okD, def = pcall(CD.getContainerDefinition, inv)
+                        if okD and def and def ~= cg.containerDefinition then
+                            stale = true
+                            local okN, n = pcall(function() return inv:getContainingItem():getName() end)
+                            name = okN and n or "?"
+                            break
+                        end
+                    end
+                end
+                if stale then
+                    local ok, err = pcall(pane.refreshItemGrids, pane, true)
+                    fixed = fixed + 1
+                    log("Inventory Tetris grid of %s was made for its old capacity -- grids rebuilt (%s, player %d): %s",
+                        tostring(name), tostring(why), pn, ok and "ok" or ("FAILED: " .. tostring(err)))
+                end
+            end
+        end
+    end
+    return fixed
+end

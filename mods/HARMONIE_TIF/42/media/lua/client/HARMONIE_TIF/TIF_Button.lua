@@ -23,10 +23,17 @@ local B = {}
 TIF.Button = B
 B.PAD = 4
 
-local function onClick(btn)
-    local p = getSpecificPlayer and getSpecificPlayer(btn.tifPlayerNum or 0)
+-- ISButton calls onclick(target, button, ...): the button is the SECOND
+-- argument (no target here). 1.0.0 - 1.2.0 took the first one (nil), so a
+-- click raised an error and did nothing (owner 2026-12-14: "can't press it").
+local function onClick(target, btn)
+    btn = btn or target
+    local pn = (type(btn) == "table" and btn.tifPlayerNum) or 0
+    local p = getSpecificPlayer and getSpecificPlayer(pn)
+    TIF.log("Button", "open button pressed (player %d)", pn)
     TIF.toggle(p, "button")
 end
+B.onClick = onClick
 
 local function makeButton(parent, playerNum)
     local btn = ISButton:new(0, 1, 18, 16, "", nil, onClick)

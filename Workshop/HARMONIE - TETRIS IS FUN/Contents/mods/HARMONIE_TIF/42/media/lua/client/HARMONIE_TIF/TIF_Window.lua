@@ -780,7 +780,7 @@ end
 W.SETTINGS = {
     { head = "IGUI_TIF_Set_Interface" },
     { key = "showNames" }, { key = "showCounts" }, { key = "tierColours" }, { key = "rememberPos" },
-    { key = "hotkey" }, { key = "vanillaButton" }, { key = "iconSize", step = { 16, 20, 24, 32 } },
+    { key = "hotkey" }, { key = "vanillaButton" }, { key = "barButtons" }, { key = "iconSize", step = { 16, 20, 24, 32 } },
     { head = "IGUI_TIF_Set_Sources" },
     { key = "scanInv" }, { key = "scanWorn" }, { key = "scanHeld" }, { key = "scanNested", sv = "AllowNestedContainerScanning" },
     { key = "scanBoxes" }, { key = "scanFridges" }, { key = "scanFloor" }, { key = "scanVehicles", sv = "AllowVehicleScanning" },

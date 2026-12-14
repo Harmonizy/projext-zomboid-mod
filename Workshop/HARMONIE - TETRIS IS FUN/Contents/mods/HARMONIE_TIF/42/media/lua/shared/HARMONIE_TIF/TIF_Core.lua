@@ -20,7 +20,7 @@ HARMONIE_TIF = HARMONIE_TIF or {}
 local TIF = HARMONIE_TIF
 if TIF.coreLoaded then return TIF end
 TIF.coreLoaded = true
-TIF.VERSION = "1.2.0"
+TIF.VERSION = "1.3.0"
 TIF.NS = "HARMONIE_TIF"          -- sandbox namespace
 TIF.SETTINGS_FILE = "HARMONIE_TIF_Settings.txt"
 
@@ -159,6 +159,7 @@ TIF.DEFAULTS = {
     iconSize = 24,
     hotkey = true,
     vanillaButton = true,
+    barButtons = true,         -- TIF buttons in the game's bar under the inventory / loot windows (1.3.0)
     -- what the scanner looks at
     scanInv = true, scanWorn = true, scanHeld = true, scanBoxes = true,
     scanFridges = true, scanFloor = true, scanVehicles = true,

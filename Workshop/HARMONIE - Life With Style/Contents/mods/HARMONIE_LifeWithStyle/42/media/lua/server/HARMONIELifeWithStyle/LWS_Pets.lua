@@ -37,6 +37,7 @@ local P = LWS.Pets
 local log = function(...) LWS.log("Pets", ...) end
 
 P.active = P.active or {}       -- [owner key] = { animal, id, uid, piece, pathAt, ox, oy, respawnAt }
+P.GEAR_TRIES = 20               -- 1.5.10: tries (one per step once Horse Mod knows the horse) before stuck gear goes to the owner
 P.TICK_MS = 500
 P.SWEEP_MS = 10000
 P.FOLLOW_NEAR = 2.5             -- (old; see P.REST_NEAR / P.FOLLOW_FROM)
@@ -55,7 +56,7 @@ local DEFAULTS = {
     PetZombieFear = true, PetFearRange = 7,
     RightClickPet = true, HorseRiddenPer10Min = 1.0, FoalHungerHours = 24,
     HorseFruitFood = 5, FoalFruitFood = 10, FoalGrowDays = 10,
-    HorseNeedSaddle = true, HorseCalmNearOwner = 10,
+    HorseNeedSaddle = true, HorseNoRideZombies = 8,
 }
 function P.sv(name)
     local sv = SandboxVars and SandboxVars.LifeWithStyle
@@ -209,9 +210,16 @@ function P.despawn(key, why)
             return false
         end
         local owner = LWS.Server and LWS.Server.onlineByKey and LWS.Server.onlineByKey(key) or nil
-        local gear = LWS.Horses.packGear(rec.animal, owner, rec.piece)
-        local o = LWS.Server and LWS.Server.owner(key, false)
-        if o and gear then P.data(o, rec.uid).gear = gear end
+        -- 1.5.10: gear that never went back on (Horse Mod had not found this
+        -- horse yet) is still the remembered list -- an empty pack must not
+        -- replace it
+        if rec.gearPending then
+            log("%s: %s goes before its gear went back on -- the remembered gear is kept", tostring(key), tostring(rec.piece))
+        else
+            local gear = LWS.Horses.packGear(rec.animal, owner, rec.piece)
+            local o = LWS.Server and LWS.Server.owner(key, false)
+            if o and gear then P.data(o, rec.uid).gear = gear end
+        end
     end
     P.active[key] = nil
     if valid(rec.animal) then deleteAnimal(rec.animal) end
@@ -605,10 +613,13 @@ end
 -- could never get on it to ride away. Now it stands its ground while its owner
 -- is within LifeWithStyle.HorseCalmNearOwner tiles (10; 0 = scared like the
 -- other pets); a horse that was running stops where it is. Foals are still scared.
+-- 1.5.10 (owner 2026-12-14: "a horse must run away, and no riding while
+-- zombies are near"): taken back -- a horse runs from zombies like every
+-- other pet (P.fearTick), and the CLIENT refuses to mount while a zombie is
+-- within LifeWithStyle.HorseNoRideZombies tiles of it (LWS_HorseClient).
+-- HorseCalmNearOwner is gone from the sandbox.
 function P.horseCalm(rec, dd)
-    if not rec.horse or rec.kind == "foal" then return false end
-    local r = tonumber(P.sv("HorseCalmNearOwner")) or 10
-    return r > 0 and dd <= r
+    return false
 end
 
 -- true = scared this tick (the normal follow / stay logic waits)
@@ -708,9 +719,22 @@ end
 function P.horseTick(key, rec, owner, dd)
     local animal = rec.animal
     if rec.gearPending then
-        local g = rec.gearPending
-        rec.gearPending = nil
-        LWS.Horses.applyGear(animal, g, rec.piece)
+        -- 1.5.10: only once Horse Mod has found the horse; what does not go on waits
+        if LWS.Horses.ready(animal) then
+            local _, left = LWS.Horses.applyGear(animal, rec.gearPending, rec.piece)
+            rec.gearTries = (rec.gearTries or 0) + 1
+            if left and rec.gearTries >= P.GEAR_TRIES then
+                LWS.Horses.giveBackGear(left, owner, animal, rec.piece)
+                left = nil
+            end
+            rec.gearPending = left
+        else
+            rec.gearWaitAt = rec.gearWaitAt or now()
+            if now() - rec.gearWaitAt > 30000 then
+                LWS.logOnce("gearwait:" .. tostring(key) .. ":" .. tostring(rec.id), "Horses", "%s: %s -- Horse Mod has not found this horse after 30 s; its gear still waits",
+                    LWS.name(owner), rec.piece)
+            end
+        end
     end
     if rec.kind == "foal" then
         local ok, t = pcall(function() return animal:getAnimalType() end)

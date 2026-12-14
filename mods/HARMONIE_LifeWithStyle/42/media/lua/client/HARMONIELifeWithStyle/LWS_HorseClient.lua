@@ -48,9 +48,18 @@ function HC.install()
             LWS.logOnce("hc:nosaddle", "Horses", "my horse has no saddle -- mounting refused until one is put on (logged once)")
             return false, "IGUI_LWS_HorseNoSaddle"
         end
+        -- 1.5.10 (owner 2026-12-14: "no riding while zombies are near")
+        if horse and LWS.isHorseAnimal(horse) then
+            local n, nearest = HC.zombiesNear(horse)
+            if n > 0 then
+                LWS.logOnce("hc:zombies:" .. tostring(math.floor(getTimestampMs() / 30000)), "Horses",
+                    "mounting refused: %d zombie(s) within %d tiles of the horse (nearest %.1f)", n, HC.noRideRange(), nearest or 0)
+                return false, "IGUI_LWS_HorseZombiesNear"
+            end
+        end
         return orig(player, horse, ...)
     end
-    log("horse pets: only their owner may ride them, never while starving (Horse Mod's mount check wrapped)")
+    log("horse pets: only their owner may ride them, never while starving or with zombies within %d tiles (Horse Mod's mount check wrapped)", HC.noRideRange())
 end
 
 -- ------------------------------------------------------------- 1.5.4 riding from our menu
@@ -85,6 +94,38 @@ function HC.hasSaddle(horse)
         return true
     end
     return s ~= nil
+end
+
+-- no riding with a zombie this close to the horse (tiles; 0 = no limit)
+function HC.noRideRange()
+    local sv = SandboxVars and SandboxVars.LifeWithStyle
+    local r = sv and tonumber(sv.HorseNoRideZombies)
+    if r == nil then r = 8 end
+    return math.max(0, r)
+end
+
+-- living zombies on the horse's floor within that range -> count, nearest
+function HC.zombiesNear(horse)
+    local range = HC.noRideRange()
+    if range <= 0 then return 0 end
+    local cell = getCell and getCell()
+    local list = cell and cell.getZombieList and cell:getZombieList()
+    if not list then return 0 end
+    local ok, hx, hy, hz = pcall(function() return horse:getX(), horse:getY(), math.floor(horse:getZ()) end)
+    if not ok then return 0 end
+    local n, best = 0, nil
+    for i = 0, list:size() - 1 do
+        local z = list:get(i)
+        if z and not z:isDead() and math.floor(z:getZ()) == hz then
+            local dx, dy = z:getX() - hx, z:getY() - hy
+            local d = math.sqrt(dx * dx + dy * dy)
+            if d <= range then
+                n = n + 1
+                if not best or d < best then best = d end
+            end
+        end
+    end
+    return n, best
 end
 
 -- my horse pet is starving (and hunger is on in the sandbox)

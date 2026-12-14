@@ -197,6 +197,16 @@ function Win:renderPets(x, y, w, h)
         if i > 2 then break end
         text(self, l, tx, ty, c.textDim, 1, sf); ty = ty + lineH(sf)
     end
+    -- 1.5.10: what this kind does for its owner (LWS_PetAbilities)
+    if kind == "dog" or kind == "cat" then
+        local sv = SandboxVars and SandboxVars.LifeWithStyle
+        if not (sv and sv.PetAbilities == false) then
+            for i, l in ipairs(wrap(T("IGUI_LWS_PetAbility_" .. kind), tW, sf)) do
+                if i > 3 then break end
+                text(self, l, tx, ty, pc.mint, 1, sf); ty = ty + lineH(sf)
+            end
+        end
+    end
 
     -- stats
     local sy = iy + P + 10
