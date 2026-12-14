@@ -133,6 +133,10 @@ OPTS = [
  ("GemBreakBad", I, 50, 0, 100, "HARMONIE_TWA_Quality", "Gem refining: break chance at Bad (percent)", "ขัดเกลาอัญมณี: โอกาสแตกเมื่อคุณภาพรวม แย่ (เปอร์เซ็นต์)",
   "Finishing a gem-refining recipe (Refined to Pure) at an overall Bad breaks the gem this often; it is lost.",
   "เมื่อกดเสร็จสิ้นสูตรขัดเกลาอัญมณี (ขัดเกลาถึงบริสุทธิ์) ที่คุณภาพรวม แย่ อัญมณีจะแตกและหายไปตามโอกาสนี้"),
+ # 1.8.17 (owner 2026-12-14): smash up to N gemstones in one craft
+ ("GemSmashBatch", I, 10, 1, 10, "HARMONIE_TWA_Quality", "Smash Gemstone: stones per smash (at most)", "ทุบหินมณี: จำนวนหินต่อการทุบ 1 ครั้ง (สูงสุด)",
+  "Smash Gemstone takes up to this many Gemstones at Start (all you have, at most this many): one set of steps, then every stone is rolled on its own with the same overall quality, and the reveal shows all of them at once.",
+  "สูตรทุบหินมณีหยิบหินมณีได้สูงสุดเท่านี้ตอนเริ่ม (เท่าที่มี ไม่เกินค่านี้) ทำขั้นตอนครั้งเดียว แล้วสุ่มผลของหินแต่ละก้อนแยกกันด้วยคุณภาพรวมเดียวกัน หน้าต่างเปิดผลจะแสดงทุกก้อนพร้อมกัน"),
  # 1.8.8 (owner 2026-12-05): the vanilla gems one Gemstone takes
  ("GemstoneGemCost", I, 3, 1, 20, "HARMONIE_TWA_Quality", "Make Gemstone: vanilla gems needed", "สร้างหินมณี: จำนวนอัญมณี vanilla ที่ใช้",
   "How many vanilla gems (diamond, ruby, emerald, sapphire, amethyst -- from taking jewellery apart; any mix) the Make Gemstone recipe takes for one Gemstone: one as its starting item, the rest in its Fuse Gemstone step.",

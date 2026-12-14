@@ -3907,6 +3907,25 @@
     back to its online owner (packGear) before it is removed; owner offline
     -> kept until they are. Mock test: scratchpad test_lws1511.py (21);
     test_pettab155 updated (Put away -> PetAway, Take off -> TakeOff).
+- TWA 1.8.17 (owner 2026-12-14: "smashing gemstones must work 10 at a
+  time; the smash animation once, showing all 10"): Make_Gemstone has
+  `batch = true`. TWACraftState.batchMax (sandbox GemSmashBatch, int 1..10,
+  default 10, tools/gen_sandbox.py) / baseCount / batchCount /
+  takeExtraBase (never a bookmarked stone). Start (fresh, not a resume)
+  takes the chosen stone + up to batchMax - 1 more -> act.base.n. Finish
+  rolls once per stone, the same overall quality, the same token on every
+  find, md.TWA_RollBatch = n + TWA_RollIndex, one console line with all of
+  them. Cancel gives all n back; Incomplete keeps n in TWA_OrigBase (resume
+  takes no more). TWAGemReveal: findByToken collects every find, waits for
+  TWA_RollBatch of them (multiplayer sends them one by one; at most
+  WAIT_ALL_MS 4 s after the first), the strip stops on the BEST (diamond >
+  gem > dud), then drawBatch shows every find in a row over the strip
+  (best first, popping in) + IGUI_TWA_GemReveal_Batch "N stones smashed: M
+  gems" (the odds line moves under the title). Craft page under the base
+  card: IGUI_TWA_SmashBatch (how many this smash takes) / SmashBatchHeld
+  (started / unfinished). Sandbox 1 = exactly the old one-stone smash.
+  Mock test: scratchpad test_twa1816.py (22, real CraftState + Start /
+  Finish actions).
 - NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
   asked the owner which window they mean (vanilla Vehicle Mechanics or
   tsarslib's Modifications, which H.tick already swaps for ours).
