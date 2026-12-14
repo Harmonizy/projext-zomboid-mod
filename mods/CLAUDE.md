@@ -3836,6 +3836,41 @@
   IGUI_LWS_PetAbility_<dog|cat>. Sandbox PetAbilities / DogAlertRange /
   CatHuntHours. 10-minute summary in the log. NOTE: math.atan2 is missing
   in Lua 5.4 / lupa -- don't use trig in code the mock tests run.
+- TIF 1.3.0 bar buttons (owner 2026-12-14: "buttons like vanilla's Transfer
+  all from our mod in the bar at the bottom too -- the functions, not a
+  window button; search would be good" + "whatever is possible, do it").
+  The button under vanilla's inventory / loot window is NOT Inventory
+  Tetris': B42 builds that bar from handler lists
+  (client/ISUI/InventoryWindow/ISInventoryWindowContainerControls.lua +
+  Handlers/TransferAll..., LootWindow/ISLootWindowContainerControls.lua +
+  TakeAll, FloorTakeAll...; the bar calls shouldBeVisible / getControl EVERY
+  update, perform on click). Tetris only wraps ISInventoryPane:
+  transferItemsByWeight (globalTetrisRules = grid room checked); its own
+  popup window's Transfer / Loot / Remove all buttons stay hidden.
+  `client/HARMONIE_TIF/TIF_Bar.lua` (TIF.Bar): one handler class per op
+  (BR.makeHandler(base, "TIF_BarInv_<id>" | "TIF_BarLoot_<id>" |
+  "TIF_BarFloor_<id>", id)), added with AddHandler / AddFloorHandler.
+  Inventory bar BR.INV: stop, invAll, invMatching, invFound, quick, route,
+  refill, pack, search, clear (src = the container shown, dst = the loot
+  window's). Loot bar BR.LOOT: stop, lootAll, lootMatching, lootFound,
+  route, pack, search, clear (dst = main inventory); floor: take all /
+  matching / found, search, clear, stop. Icon buttons in TIF teal with
+  hover text IGUI_TIF_BarTip_<Op> (+ _Short for gamepad menus / missing
+  picture). Visibility only cheap checks (setting barButtons, sandbox
+  EnableTIF, container empty, BR.tetris cached once); while TIF's queue
+  runs only Stop / Search / Clear. A click reads the containers within
+  reach ONCE (BR.scan: collect + read carried / reachable only, sets
+  TIF.Scan.list, an open window rescans) and uses the window's planner /
+  queue: protection, reserve, Tetris room, one transfer at a time. More
+  moves than previewOver -> ISModalDialog yes / no (IGUI_TIF_Bar_Ask).
+  Results as halo lines (started, then IGUI_TIF_Done / RefillDone from an
+  OnTick watch). Search = the game's ISTextBox with TIF search words ->
+  halo "Found N: box xA, ..." and the loot / inventory window jumps to the
+  container with most finds; then "found" buttons (inv: this container ->
+  the open one; loot: every reachable box -> me, op "selected") and a
+  clear button showing the words. Setting barButtons (Window head).
+  Mock test: scratchpad test_tif130.py (29 checks, on test_tif120's world;
+  the old TIF tests' version check now accepts any 1.x).
 - NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
   asked the owner which window they mean (vanilla Vehicle Mechanics or
   tsarslib's Modifications, which H.tick already swaps for ours).
