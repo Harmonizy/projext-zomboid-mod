@@ -3880,6 +3880,33 @@
   texture (image:getWidth): BR.control falls back to a word button when
   getTexture gives nil. Installed at load (after requiring the game's bar
   files), else once more at OnGameBoot.
+- LWS 1.5.11 (owner 2026-12-14):
+  * "Putting a pet away and taking it off are different": Put away (pet
+    menu, Pet box, Pets tab, clicking the pet's tile) used to be
+    C.takeOff("pet") = the same as Take off. Now server commands PetAway /
+    PetOut: owner data o.petAway = the uid of the pet in the Pet slot ->
+    P.wanted gives want.away, P.sync despawns it ("put away", gear packed as
+    always) and never spawns it while away; PetOut clears the mark and its
+    respawn wait. Taking it off, or another pet in the slot, clears the mark
+    (P.sync, logged). PetState carries away. Client C.petAway / C.petOut; the
+    Pet box and Pets tab have Put away | Call out (one at a time) AND Take
+    off; a put-away pet: right-click anywhere "Call <name> out"
+    (IGUI_LWS_PetCallOutMenu). Texts IGUI_LWS_PetPutAwayTip / PetCallOut(Tip,
+    Menu) / PetTakeOffTip / PetAwayNow / PetsAwayNow / PetsTipAway; guide
+    sentence added.
+  * Saddle lost again: "rode into a tree, ran off from the horse, called it".
+    Horse Mod's tree fall = UrgentDismountAction with shouldFlee (the horse
+    runs off). The owner ran away, the horse's area unloaded -> P.onTick
+    "lost" (animal not valid) -> a new horse came out with d.gear -- written
+    ONLY when LWS itself sent the horse away, so a saddle put on during this
+    outing was not in it. Now P.horseTick keeps d.gear current every
+    P.GEAR_SNAP_MS 2 s while the horse is out and its gear is not pending
+    (LWS.Horses.readGear: gear without bags / manes, LWS.Horses.sameGear;
+    logged on change). The lost line says how many pieces come back. P.sweep:
+    a stray horse copy (the lost one showing up again) gives its saddlebags
+    back to its online owner (packGear) before it is removed; owner offline
+    -> kept until they are. Mock test: scratchpad test_lws1511.py (21);
+    test_pettab155 updated (Put away -> PetAway, Take off -> TakeOff).
 - NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
   asked the owner which window they mean (vanilla Vehicle Mechanics or
   tsarslib's Modifications, which H.tick already swaps for ours).

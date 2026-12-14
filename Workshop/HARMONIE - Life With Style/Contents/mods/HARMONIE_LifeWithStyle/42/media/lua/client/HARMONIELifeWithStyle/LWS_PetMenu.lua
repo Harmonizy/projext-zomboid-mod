@@ -245,6 +245,15 @@ function PM.build(context, player, animal)
     local fromGround = animal == nil
     local mine = fromGround or PM.isMine(animal)
     local pet = C.pet or {}
+    -- 1.5.11: a pet put away: right-click anywhere calls it out
+    if fromGround and pet.away and pet.piece then
+        local o = context:addOption(T("IGUI_LWS_PetCallOutMenu", LWS.pieceName(pet.piece)), player, function()
+            log("menu: call the pet out")
+            C.petOut()
+        end)
+        if o then o.lwsPetMenu = true; o.toolTip = tip(T("IGUI_LWS_PetCallOutTip")) end
+        return
+    end
     if mine and not pet.out then
         LWS.logOnce("petmenu:none:" .. tostring(pet.piece), "PetMenu", "no pet menu: no pet out (piece %s, state %s)",
             tostring(pet.piece), pet.out == nil and "not received yet" or "out = false")
@@ -335,10 +344,12 @@ function PM.build(context, player, animal)
         csub:addOption(T("IGUI_LWS_PetSpeak"), player, function() C.petSpeak() end)
     end
     -- put away
-    sub:addOption(T("IGUI_LWS_PetPutAway"), player, function()
-        log("menu: put the pet away")
-        C.takeOff("pet")
+    -- 1.5.11: put away keeps it in the Pet slot; taking it off is in the window
+    local away = sub:addOption(T("IGUI_LWS_PetPutAway"), player, function()
+        log("menu: put the pet away (it stays in the Pet slot)")
+        C.petAway()
     end)
+    if away then away.toolTip = tip(T("IGUI_LWS_PetPutAwayTip")) end
     sub:addOption(T("IGUI_LWS_OpenPet"), player, function(p)
         if LWSWindow and LWSWindow.open then
             -- 1.5.5: the Pets tab
