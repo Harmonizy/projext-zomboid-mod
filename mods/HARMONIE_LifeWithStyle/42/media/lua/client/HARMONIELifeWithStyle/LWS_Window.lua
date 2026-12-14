@@ -829,10 +829,18 @@ function Win:wardrobe(x, y, w, h, size)
         btn("pet:come", T("IGUI_LWS_PetCome"), false, cmd)
         btn("pet:speak", T("IGUI_LWS_PetSpeak"), false, cmd)
         btn("pet:feed", T("IGUI_LWS_PetFeed"), false, out and pet.feeding ~= false)
-        btn("takeoff", T("IGUI_LWS_PetPutAway"), false, worn ~= nil)
+        -- 1.5.11 (owner: "putting a pet away and taking it off are different"):
+        -- Put away / Call out keep it in the slot; Take off empties the slot
+        if worn and pet.away then
+            btn("pet:out", T("IGUI_LWS_PetCallOut"), false, true)
+        else
+            btn("pet:away", T("IGUI_LWS_PetPutAway"), false, out)
+        end
+        btn("takeoff", T("IGUI_LWS_TakeOff"), false, worn ~= nil)
         local line
         if pet.enabled == false then line = T("IGUI_LWS_PetOff")
         elseif not worn then line = T("IGUI_LWS_PetNone")
+        elseif pet.away then line = T("IGUI_LWS_PetAwayNow", LWS.pieceName(worn.p))
         elseif not out then line = T("IGUI_LWS_PetComing")
         else
             line = T(pet.mode == "stay" and "IGUI_LWS_PetStaying" or "IGUI_LWS_PetFollowing", LWS.pieceName(worn.p))
@@ -1628,6 +1636,8 @@ function Win:onButton(id)
             C.send("AdminList", { owner = me })
             if self.adminCat == "gacha" then C.send("AdminGachaView", { owner = me }) end
         end
+    elseif id == "pet:away" then C.petAway()
+    elseif id == "pet:out" then C.petOut()
     elseif id == "pet:follow" then C.petMode("follow")
     elseif id == "pet:stay" then C.petMode("stay")
     elseif id == "pet:come" then C.petCome()

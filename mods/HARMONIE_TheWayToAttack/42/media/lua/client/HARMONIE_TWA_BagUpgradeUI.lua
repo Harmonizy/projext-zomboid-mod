@@ -658,6 +658,8 @@ if Events then
             if t < nextHb then return end
             nextHb = t + 2000
             pcall(U.refreshHotbars, false)
+            -- 1.8.16: a Tetris grid built before the bag got its upgraded capacity back
+            if TWATetris and TWATetris.refreshStaleGrids then pcall(TWATetris.refreshStaleGrids, "2 s check") end
         end)
     end
     -- a bag in the loot window gets its values (tooltip, what fits)

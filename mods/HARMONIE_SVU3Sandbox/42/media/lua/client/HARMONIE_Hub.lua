@@ -308,19 +308,27 @@ end
 -- Plate's sandbox page (HARMONIE_GardenToPlate.RightClickOpenTab -- a
 -- second copy in another mod would be listed and saved twice). A server
 -- without Garden to Plate has no switch: the menu stays off there.
-function Hub.openTabMenuOn()
+-- the sandbox switch, but an admin or a -debug game always has it (owner
+-- 2026-12-14: "the right-click open-a-tab that was switched off must still
+-- show for an admin or with debug on") -> on, why
+function Hub.openTabMenuOn(player)
     local t = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
     local v = t and t.RightClickOpenTab
-    return v == true
+    if v == true then return true, "sandbox" end
+    local ok, admin, why = pcall(Hub.isAdmin, player)
+    if ok and admin then return true, why or "admin" end
+    return false
 end
 
 function Hub.onOpenMenu(playerNum, context, worldobjects, test)
     if test then return end
-    if not Hub.openTabMenuOn() then
-        logOnce("opentaboff", "right-click \"open a tab\" is off (sandbox Garden to Plate > Right-click: HARMONIE open a tab)")
+    local player = getSpecificPlayer and getSpecificPlayer(playerNum)
+    local on, why = Hub.openTabMenuOn(player)
+    if not on then
+        logOnce("opentaboff", "right-click \"open a tab\" is off (sandbox Garden to Plate > Right-click: HARMONIE open a tab; admins and -debug still have it)")
         return
     end
-    local player = getSpecificPlayer and getSpecificPlayer(playerNum)
+    if why ~= "sandbox" then logOnce("opentabadmin", "right-click \"open a tab\" is off in the sandbox but shown (%s)", tostring(why)) end
     if not player or not context then return end
     local parent = context:addOption(T("IGUI_HUB_OpenMenu"), nil, nil)
     local sub = ISContextMenu:getNew(context)

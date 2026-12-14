@@ -3781,3 +3781,136 @@
   H.matType(player, m) = the first carried, else the first the game has
   (H.typeExists, logged once when missing), else the first; craftRows,
   doCraft's removeOne and the admin give list resolve through it.
+
+## Owner's list of 2026-12-14 (TIF 1.2.1, TWA 1.8.16, LWS 1.5.10, hub)
+- TIF open button did nothing (owner: "can't press the TIF button"):
+  ISButton calls `onclick(target, button, ...)` -- with target nil the
+  button is the SECOND argument. TIF_Button's onClick took the first (nil),
+  indexed it and raised an error on every click. `B.onClick(target, btn)`
+  now (btn or target). Any ISButton handler of ours: same order.
+- Hub "open a tab" right-click with RightClickOpenTab off still shows for
+  admins and -debug (owner): `Hub.openTabMenuOn(player)` -> true, "sandbox"
+  when on, else Hub.isAdmin(player) + why (debug / admin); logged once
+  "off in the sandbox but shown (why)". Hub copies: GTP 1.12.7, TWA,
+  HTS 1.3.17, SVU 2.1.6, MIL 2.1.2, LWS.
+- TWA worn upgraded bag ignored its capacity add-on (owner: "worn it does
+  not count, dragged in it does"; "bags unstable"): Inventory Tetris builds
+  a bag's grid ONCE from definition "<type>_<capacity>" and keeps reusing
+  that ItemGridContainerUI (`ISInventoryPane:refreshItemGrids(force)` reuses
+  it unless force). At login the worn bag's grid was built before TWA put
+  the upgraded capacity back (B42 does not save it), so it stayed small
+  until the bag was dragged (a new grid). Now: OnCreatePlayer runs
+  B.maintain at once (client), and `TWATetris.refreshStaleGrids(why)`
+  (TetrisCompat, run by the 2 s client check in BagUpgradeUI) compares each
+  shown grid of OUR upgraded bags (modData TWA_BagBase / Ups / Tier) with
+  TetrisContainerData.getContainerDefinition(inv) and calls
+  pane:refreshItemGrids(true) when they differ (logged). Other mods' bags
+  are never touched.
+- LWS horse gear lost (owner: "saddle gone when the horse appears, also
+  when saddled inside a building / when put away"): LWS put the remembered
+  gear back before Horse Mod had found the new horse (HorseManager checks
+  1 of 8 animals a tick; HorseModData.get is nil until then, so
+  setAttachedItem threw and failed silently), then the next put-away saved
+  the EMPTY gear. Now `LWS.Horses.ready(animal)` gates applyGear; applyGear
+  returns n, left (slots already holding the item skipped); rec.gearPending
+  is kept and P.despawn keeps the remembered gear while pending; after
+  P.GEAR_TRIES 20 failed tries `H.giveBackGear` gives the pieces to the
+  owner (Horse Mod's giveBackToPlayerOrDrop, else AddItem +
+  sendAddItemToContainer). Logged: waiting 30 s, gear back on, given back.
+- Horses flee and no riding with zombies near (owner): P.horseCalm always
+  false (sandbox HorseCalmNearOwner removed); client canMountHorse wrapper
+  refuses with IGUI_LWS_HorseZombiesNear while a living zombie on the same
+  floor is within sandbox HorseNoRideZombies tiles of the horse (8; 0 = off;
+  logged once per 30 s).
+- Dog and cat abilities (owner: "dogs and cats need abilities of their
+  own" -- choices ours): `server/HARMONIELifeWithStyle/LWS_PetAbilities.lua`
+  (LWS.PetAbilities, server / SP, every 5 s, out pets not afraid, owner
+  online, not riding, same floor, within 10 tiles). Dog: warning bark when
+  zombies come within DogAlertRange (12) of the owner (new ones, or 45 s
+  later, at least 8 s) -> "PetAbility" {a = alert, n, dir (8-way, no trig:
+  A.dirOf with tan 22.5), dist} -> owner reads IGUI_LWS_PetAlert; PANIC -5
+  while the dog is within 6 tiles. Cat: within 4 tiles and no zombie within
+  10: STRESS -0.01, UNHAPPINESS -1, BOREDOM -1; every CatHuntHours (3) game
+  hours a Base.DeadMouse (30 percent Base.DeadRat) into the owner's
+  inventory (IGUI_LWS_PetGift). Pet tab: a mint line
+  IGUI_LWS_PetAbility_<dog|cat>. Sandbox PetAbilities / DogAlertRange /
+  CatHuntHours. 10-minute summary in the log. NOTE: math.atan2 is missing
+  in Lua 5.4 / lupa -- don't use trig in code the mock tests run.
+- TIF 1.3.0 bar buttons (owner 2026-12-14: "buttons like vanilla's Transfer
+  all from our mod in the bar at the bottom too -- the functions, not a
+  window button; search would be good" + "whatever is possible, do it").
+  The button under vanilla's inventory / loot window is NOT Inventory
+  Tetris': B42 builds that bar from handler lists
+  (client/ISUI/InventoryWindow/ISInventoryWindowContainerControls.lua +
+  Handlers/TransferAll..., LootWindow/ISLootWindowContainerControls.lua +
+  TakeAll, FloorTakeAll...; the bar calls shouldBeVisible / getControl EVERY
+  update, perform on click). Tetris only wraps ISInventoryPane:
+  transferItemsByWeight (globalTetrisRules = grid room checked); its own
+  popup window's Transfer / Loot / Remove all buttons stay hidden.
+  `client/HARMONIE_TIF/TIF_Bar.lua` (TIF.Bar): one handler class per op
+  (BR.makeHandler(base, "TIF_BarInv_<id>" | "TIF_BarLoot_<id>" |
+  "TIF_BarFloor_<id>", id)), added with AddHandler / AddFloorHandler.
+  Inventory bar BR.INV: stop, invAll, invMatching, invFound, quick, route,
+  refill, pack, search, clear (src = the container shown, dst = the loot
+  window's). Loot bar BR.LOOT: stop, lootAll, lootMatching, lootFound,
+  route, pack, search, clear (dst = main inventory); floor: take all /
+  matching / found, search, clear, stop. Icon buttons in TIF teal with
+  hover text IGUI_TIF_BarTip_<Op> (+ _Short for gamepad menus / missing
+  picture). Visibility only cheap checks (setting barButtons, sandbox
+  EnableTIF, container empty, BR.tetris cached once); while TIF's queue
+  runs only Stop / Search / Clear. A click reads the containers within
+  reach ONCE (BR.scan: collect + read carried / reachable only, sets
+  TIF.Scan.list, an open window rescans) and uses the window's planner /
+  queue: protection, reserve, Tetris room, one transfer at a time. More
+  moves than previewOver -> ISModalDialog yes / no (IGUI_TIF_Bar_Ask).
+  Results as halo lines (started, then IGUI_TIF_Done / RefillDone from an
+  OnTick watch). Search = the game's ISTextBox with TIF search words ->
+  halo "Found N: box xA, ..." and the loot / inventory window jumps to the
+  container with most finds; then "found" buttons (inv: this container ->
+  the open one; loot: every reachable box -> me, op "selected") and a
+  clear button showing the words. Setting barButtons (Window head).
+  Mock test: scratchpad test_tif130.py (29 checks, on test_tif120's world;
+  the old TIF tests' version check now accepts any 1.x).
+  Clicks (owner: "the buttons must be pressable"): scratchpad test_tif131.py
+  loads the GAME's ISBaseObject, the three handler base classes and the
+  real ISInventoryWindowContainerControls (+ its 3 handlers), lays the bar
+  out and presses each of our buttons through ISButton's own mouse down / up
+  logic (onclick(target = handler, button)) -- all work, the same button
+  object comes back after every arrange(). getImageButtonControl needs a
+  texture (image:getWidth): BR.control falls back to a word button when
+  getTexture gives nil. Installed at load (after requiring the game's bar
+  files), else once more at OnGameBoot.
+- LWS 1.5.11 (owner 2026-12-14):
+  * "Putting a pet away and taking it off are different": Put away (pet
+    menu, Pet box, Pets tab, clicking the pet's tile) used to be
+    C.takeOff("pet") = the same as Take off. Now server commands PetAway /
+    PetOut: owner data o.petAway = the uid of the pet in the Pet slot ->
+    P.wanted gives want.away, P.sync despawns it ("put away", gear packed as
+    always) and never spawns it while away; PetOut clears the mark and its
+    respawn wait. Taking it off, or another pet in the slot, clears the mark
+    (P.sync, logged). PetState carries away. Client C.petAway / C.petOut; the
+    Pet box and Pets tab have Put away | Call out (one at a time) AND Take
+    off; a put-away pet: right-click anywhere "Call <name> out"
+    (IGUI_LWS_PetCallOutMenu). Texts IGUI_LWS_PetPutAwayTip / PetCallOut(Tip,
+    Menu) / PetTakeOffTip / PetAwayNow / PetsAwayNow / PetsTipAway; guide
+    sentence added.
+  * Saddle lost again: "rode into a tree, ran off from the horse, called it".
+    Horse Mod's tree fall = UrgentDismountAction with shouldFlee (the horse
+    runs off). The owner ran away, the horse's area unloaded -> P.onTick
+    "lost" (animal not valid) -> a new horse came out with d.gear -- written
+    ONLY when LWS itself sent the horse away, so a saddle put on during this
+    outing was not in it. Now P.horseTick keeps d.gear current every
+    P.GEAR_SNAP_MS 2 s while the horse is out and its gear is not pending
+    (LWS.Horses.readGear: gear without bags / manes, LWS.Horses.sameGear;
+    logged on change). The lost line says how many pieces come back. P.sweep:
+    a stray horse copy (the lost one showing up again) gives its saddlebags
+    back to its online owner (packGear) before it is removed; owner offline
+    -> kept until they are. Mock test: scratchpad test_lws1511.py (21);
+    test_pettab155 updated (Put away -> PetAway, Take off -> TakeOff).
+- NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
+  asked the owner which window they mean (vanilla Vehicle Mechanics or
+  tsarslib's Modifications, which H.tick already swaps for ours).
+- Mock test: scratchpad test_fix1214.py (36 checks). Old tests that already
+  failed on main: test_horse154 (5), test_horse155 (1); test_tif100 / 110 /
+  120 only fail their version check (1.2.1 now); test_rightclick1123 looks
+  for the old `openTabMenuOn()` signature.

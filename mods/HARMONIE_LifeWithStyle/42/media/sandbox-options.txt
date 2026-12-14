@@ -122,14 +122,42 @@ option LifeWithStyle.HorseNeedSaddle
     translation = LifeWithStyle_HorseNeedSaddle,
 }
 
-option LifeWithStyle.HorseCalmNearOwner
+option LifeWithStyle.PetAbilities
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_PetAbilities,
+}
+
+option LifeWithStyle.DogAlertRange
 {
     type = integer,
     min = 0,
     max = 30,
-    default = 10,
+    default = 12,
     page = HARMONIE_LifeWithStyle,
-    translation = LifeWithStyle_HorseCalmNearOwner,
+    translation = LifeWithStyle_DogAlertRange,
+}
+
+option LifeWithStyle.CatHuntHours
+{
+    type = integer,
+    min = 0,
+    max = 48,
+    default = 3,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_CatHuntHours,
+}
+
+option LifeWithStyle.HorseNoRideZombies
+{
+    type = integer,
+    min = 0,
+    max = 30,
+    default = 8,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseNoRideZombies,
 }
 
 option LifeWithStyle.HorseBagCapacity

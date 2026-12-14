@@ -752,6 +752,17 @@ if Events and Events.OnTick then
     end)
 end
 
+-- 1.8.16: the bags a character carries get their values back the moment the
+-- character exists on this machine -- before the inventory window and
+-- Inventory Tetris build their grids (the game does not save a bag's capacity)
+if Events and Events.OnCreatePlayer then
+    Events.OnCreatePlayer.Add(function(_, player)
+        if isServer and isServer() then return end
+        local ok, n = pcall(B.maintain, player)
+        log("bags of a new character on this machine: %s value(s) put back at once", ok and tostring(n) or ("FAILED: " .. tostring(n)))
+    end)
+end
+
 -- a bag in a box / on the floor gets its values back the moment a transfer
 -- touches it (both sides judge whether the item fits)
 local wrapped = false
