@@ -3962,6 +3962,43 @@
     CricketHorse plushie stays. Sandbox HorseGearInLoot (false) leaves them.
   * guide sentence EN / TH rewritten. Mock test: scratchpad
     test_lws1512.py (11).
+- LWS 1.5.13 (owner 2026-12-15, same day, replaces 1.5.12's "no hunger"):
+  "a horse's food only decides riding: 1 percent rides, over 50 it lets you
+  on with zombies near, over 80 it does not run from zombies; food goes down
+  with time, not riding" + "the original mod's dog helped fight -- bring it
+  back".
+  * Grown horse food: P.hungerTick empties it in sandbox HorseHungerHours
+    (72) game hours, ridden or not (time away counts too, hourAt);
+    under P.HORSE_EMPTY 1 percent snaps to 0. P.horseLines: crossing
+    HorseNoFleeFood (80) / HorseZombieRideFood (50) logs, sends PetState
+    (the client mounts by that value) and, going down, tells the owner
+    (IGUI_LWS_Msg_HorseNoFleeOff / HorseZombieRideOff). Feeding runs it too.
+    P.stateFor sends hungerOn for horses again (no 1.5.12 override).
+  * P.horseCalm(rec, dd, d): grown horse with food > HorseNoFleeFood -> no
+    fear at all (foals always run). Client canMountHorse wrapper: empty
+    food (HC.starving, hunger on) -> IGUI_LWS_HorseHungry; zombies within
+    HorseNoRideZombies only refuse when HC.food() <= HorseZombieRideFood.
+    The 2 s "starving -> get off" (HC.tick) is active again. Still no saddle.
+  * Dogs fight (LWS_PetAbilities A.fightTick, called from P.step before the
+    fear; sandbox DogFight on, DogFightRange 6, DogBiteDamage 0.25): the
+    nearest living zombie within range of the OWNER (of the dog in Stay
+    mode), same floor; chase (run, re-path every 1 s), bite every 1.5 s
+    within 1.4 tiles: setAttackedBy(owner), applyDamage, 25 percent
+    setStaggerBack; health - bite <= 0 -> Kill(owner). Let go past range + 4
+    from the owner / stay spot; give up after 12 s unreached (3 s rest);
+    ends with no zombie left -> follow again / back to the stay spot. Not
+    while starving (hunger on, food 0) or the owner rides. A fighting dog
+    has no fear (P.fearTick `fighter`); cats and DogFight off: fear as
+    before. MP: the server's bite goes to players within 60 tiles as
+    "PetBite" {id, d, kill, st, by}; LWS_Client C.petBite does the same to
+    its copy (TWA GemProcs pattern). Logs: start, first bite per owner,
+    each kill, fight summary, bites / kills in the 10-minute summary.
+    No attack animation: Companion Dogs' attack nodes were never brought in
+    (CREDITS_PETS.txt) -- the files would be needed (permission exists).
+  * Texts: PetAbility_dogFight / PetAbility_horse (%1 %2) in the pet tab,
+    guide sentences, 6 sandbox labels + tooltips. mod.info says dogs bite.
+    test_lws1512 / horse154-157 / fix1214 (2 checks) test the old rules.
+    Mock test: scratchpad test_lws1513.py (49).
 - GTP vitamins (owner 2026-12-15: "how much do vitamins drop a day, what
   did we set before; now too little to matter, the first drops too big"):
   default DecayPerDay 2.0 since the repo import (2026-11-12; nothing older

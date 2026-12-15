@@ -62,7 +62,8 @@ local DEFAULTS = {
     PetZombieFear = true, PetFearRange = 7,
     RightClickPet = true, FoalHungerHours = 24, HorseGearInLoot = false,
     HorseFruitFood = 5, FoalFruitFood = 10, FoalGrowDays = 10,
-    HorseNoRideZombies = 8,
+    HorseNoRideZombies = 8, HorseHungerHours = 72, HorseZombieRideFood = 50, HorseNoFleeFood = 80,
+    DogFight = true, DogFightRange = 6, DogBiteDamage = 0.25,
 }
 function P.sv(name)
     local sv = SandboxVars and SandboxVars.LifeWithStyle
@@ -348,8 +349,6 @@ function P.stateFor(player)
         local d = P.data(want.o, want.uid)
         st.piece, st.uid, st.mode, st.hunger = want.piece, want.uid, d.mode, d.hunger
         st.kind = want.pet.kind
-        -- 1.5.12: a grown horse has no hunger (Horse Mod's stamina only)
-        if want.pet.kind == "horse" then st.hungerOn = false end
         if want.pet.kind == "foal" then st.growH, st.growNeed = tonumber(d.outH) or 0, P.growHours() end
         st.out = rec ~= nil and valid(rec.animal)
         st.away = want.away == true
@@ -421,7 +420,37 @@ function P.growTick(player, rec, d, dt)
     end
 end
 
--- 1.5.5: percent of a full belly a ridden horse uses every 10 game minutes
+-- 1.5.13 (owner 2026-12-15: "a horse's food only decides riding: 1 percent
+-- is enough to ride, over 50 it lets you on with zombies near, over 80 it does
+-- not run from zombies; the food goes down with TIME, not with riding"):
+-- a grown horse empties in HorseHungerHours game hours (72) whatever it does;
+-- below 1 percent counts as empty (no riding). The owner's client is told
+-- again whenever the food crosses one of the lines (it decides the mount).
+P.HORSE_EMPTY = 0.01
+function P.horseHungerHours() return math.max(1, tonumber(P.sv("HorseHungerHours")) or 72) end
+-- percent lines (sandbox), as 0..1
+function P.zombieRideFood() return math.max(0, math.min(100, tonumber(P.sv("HorseZombieRideFood")) or 50)) / 100 end
+function P.noFleeFood() return math.max(0, math.min(100, tonumber(P.sv("HorseNoFleeFood")) or 80)) / 100 end
+
+-- the food went under / over a line of the horse's rules: log + the owner's
+-- client gets the new value (it checks the mount with it) + a word to the owner
+function P.horseLines(player, rec, before, after)
+    local lines = { { P.noFleeFood(), "IGUI_LWS_Msg_HorseNoFleeOff", "stands its ground", "runs from zombies again" },
+        { P.zombieRideFood(), "IGUI_LWS_Msg_HorseZombieRideOff", "lets its owner on with zombies near", "no longer lets its owner on with zombies near" } }
+    local changed = false
+    for _, L in ipairs(lines) do
+        local cut = L[1]
+        if before > cut and after <= cut then
+            changed = true
+            log("%s: %s food %.0f%% -> %.0f%%: under %.0f%% -- it %s", LWS.name(player), tostring(rec.piece), before * 100, after * 100, cut * 100, L[4])
+            LWS.toClient(player, "Msg", { key = L[2], arg = LWS.pieceName(rec.piece), text = true })
+        elseif before <= cut and after > cut then
+            changed = true
+            log("%s: %s food %.0f%% -> %.0f%%: over %.0f%% -- it %s", LWS.name(player), tostring(rec.piece), before * 100, after * 100, cut * 100, L[3])
+        end
+    end
+    if changed then P.sendState(player) end
+end
 
 function P.hungerTick(player, rec, o)
     local d = P.data(o, rec.uid)
@@ -429,17 +458,6 @@ function P.hungerTick(player, rec, o)
     local dt = h - (tonumber(d.hourAt) or h)
     d.hourAt = h
     P.growTick(player, rec, d, dt)
-    -- 1.5.12 (owner 2026-12-15: "horses back to the original mod's tiredness,
-    -- no saddle or items needed"): a grown horse has no hunger of ours -- Horse
-    -- Mod's own stamina is what tires it. Kept full (an old save's hungry
-    -- horse is full again); a foal keeps its hunger (it is never ridden).
-    if rec.horse and rec.kind ~= "foal" then
-        if (tonumber(d.hunger) or 1) < 1 then
-            log("%s: %s -- grown horses have no hunger any more (Horse Mod's stamina only): full again", LWS.name(player), tostring(rec.piece))
-            d.hunger = 1
-        end
-        return d
-    end
     if not P.sv("PetHunger") or dt <= 0 then return d end
     -- 0.7.11 (owner: "ความหิวสัตว์เลี้ยงให้ลดช้าลง 5เท่า"): the default went 72 -> 360;
     -- a server still on the old default (saved in its sandbox) gets the new one
@@ -454,9 +472,17 @@ function P.hungerTick(player, rec, o)
     -- with no rider like a dog or cat (PetHungerHours)
     if rec.kind == "foal" then
         hours = math.max(1, tonumber(P.sv("FoalHungerHours")) or 24)
+    elseif rec.horse then
+        hours = P.horseHungerHours()
+        LWS.logOnce("horsehunger:" .. tostring(rec.uid), "Pets", "%s: %s -- a grown horse empties in %.0f game hours, ridden or not (logged once per pet)",
+            LWS.name(player), tostring(rec.piece), hours)
     end
     local before = d.hunger
     d.hunger = math.max(0, d.hunger - dt / hours)
+    if rec.horse and rec.kind ~= "foal" then
+        if d.hunger > 0 and d.hunger < P.HORSE_EMPTY then d.hunger = 0 end
+        P.horseLines(player, rec, before, d.hunger)
+    end
     -- the owner hears about it at 25 % and when it reaches 0 (once each, until fed)
     if before >= 0.25 and d.hunger < 0.25 then
         log("%s: %s is hungry (%.0f%%)", LWS.name(player), rec.piece, d.hunger * 100)
@@ -636,24 +662,32 @@ end
 -- other pet (P.fearTick), and the CLIENT refuses to mount while a zombie is
 -- within LifeWithStyle.HorseNoRideZombies tiles of it (LWS_HorseClient).
 -- HorseCalmNearOwner is gone from the sandbox.
-function P.horseCalm(rec, dd)
-    return false
+-- 1.5.13 (owner 2026-12-15): a grown horse whose food is over HorseNoFleeFood
+-- percent (80) does not run from zombies, even close ones; a foal always runs.
+function P.horseCalm(rec, dd, d)
+    if not rec.horse or rec.kind == "foal" then return false end
+    return (tonumber(d and d.hunger) or 1) > P.noFleeFood()
 end
 
 -- true = scared this tick (the normal follow / stay logic waits)
 function P.fearTick(key, rec, owner, d, dd, far)
     local t = now()
-    if not P.sv("PetZombieFear") or (rec.braveUntil and t < rec.braveUntil) then
+    -- 1.5.13: a dog that fights is not scared (a starving one is: it does not fight)
+    local AB = LWS.PetAbilities
+    local fighter = (rec.kind or "dog") == "dog" and AB and AB.fightOn and AB.fightOn()
+        and not (P.sv("PetHunger") and (tonumber(d.hunger) or 1) <= 0)
+    if not P.sv("PetZombieFear") or (rec.braveUntil and t < rec.braveUntil) or fighter then
         if rec.afraid then rec.afraid = nil; P.unblock(rec) end
         return false
     end
-    if P.horseCalm(rec, dd) then
+    if P.horseCalm(rec, dd, d) then
         if rec.afraid then
             rec.afraid = nil
             rec.run = false
             P.stop(rec)
             P.animTick(rec, true)
-            log("%s: %s stops running from the zombies -- its owner is near (%.1f tiles), it waits to be ridden", LWS.name(owner), rec.piece, dd)
+            log("%s: %s stops running from the zombies -- well fed (food %.0f%% > %.0f%%), it stands its ground", LWS.name(owner), rec.piece,
+                (tonumber(d.hunger) or 1) * 100, P.noFleeFood() * 100)
         end
         return false
     end
@@ -837,6 +871,13 @@ function P.step(key, rec, owner)
     local dd = dist(animal, owner)
     local dz = math.abs(math.floor(animal:getZ()) - math.floor(owner:getZ()))
     if rec.horse and P.horseTick(key, rec, owner, dd) then return end
+    -- 1.5.13: a dog goes for zombies near its owner (LWS_PetAbilities A.fightTick)
+    local AB = LWS.PetAbilities
+    if not rec.horse and AB and AB.fightTick then
+        local okF, busy = pcall(AB.fightTick, key, rec, owner, d, dd)
+        if not okF then LWS.logOnce("fighterr:" .. key, "Pets", "%s: dog fight FAILED: %s", tostring(key), tostring(busy))
+        elseif busy then return end
+    end
     if P.fearTick(key, rec, owner, d, dd, far) then return end
     if d.mode == "stay" then
         -- back from a scare: walking to its spot (the drift stop waits)
@@ -1078,6 +1119,7 @@ function P.handle(player, command, args)
         d.hunger = math.min(1, d.hunger + v)
         d.hourAt = hour()
         log("%s fed %s with %s: %.0f%% -> %.0f%%", LWS.name(player), rec.piece, t, before * 100, d.hunger * 100)
+        if rec.horse and rec.kind ~= "foal" then P.horseLines(player, rec, before, d.hunger) end
         P.voice(rec, "eat")
         P.anim(rec, "lwsEat", true, 4000)
         LWS.toClient(player, "Msg", { key = "IGUI_LWS_Msg_PetFed", arg = LWS.pieceName(rec.piece), text = true })

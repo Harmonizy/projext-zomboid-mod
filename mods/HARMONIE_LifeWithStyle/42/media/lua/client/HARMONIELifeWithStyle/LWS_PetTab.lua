@@ -51,6 +51,8 @@ end
 local function hoursFull(pet, ridden)
     local sv = SandboxVars and SandboxVars.LifeWithStyle or {}
     if pet.kind == "foal" then return math.max(1, tonumber(sv.FoalHungerHours) or 24) end
+    -- 1.5.13: a grown horse empties with time, ridden or not
+    if pet.kind == "horse" then return math.max(1, tonumber(sv.HorseHungerHours) or 72) end
     local h = math.max(1, tonumber(sv.PetHungerHours) or 360)
     if h == 72 then h = 360 end   -- the server treats the old default as 5x slower
     return h
@@ -197,10 +199,22 @@ function Win:renderPets(x, y, w, h)
         text(self, l, tx, ty, c.textDim, 1, sf); ty = ty + lineH(sf)
     end
     -- 1.5.10: what this kind does for its owner (LWS_PetAbilities)
+    -- 1.5.13: a grown horse -- what its food decides (the lines from the sandbox)
+    local sv0 = SandboxVars and SandboxVars.LifeWithStyle or {}
+    if kind == "horse" then
+        local zr, nf = tonumber(sv0.HorseZombieRideFood) or 50, tonumber(sv0.HorseNoFleeFood) or 80
+        for i, l in ipairs(wrap(T("IGUI_LWS_PetAbility_horse", string.format("%.0f", zr), string.format("%.0f", nf)), tW, sf)) do
+            if i > 3 then break end
+            text(self, l, tx, ty, c.textDim, 1, sf); ty = ty + lineH(sf)
+        end
+    end
     if kind == "dog" or kind == "cat" then
         local sv = SandboxVars and SandboxVars.LifeWithStyle
         if not (sv and sv.PetAbilities == false) then
-            for i, l in ipairs(wrap(T("IGUI_LWS_PetAbility_" .. kind), tW, sf)) do
+            local key = "IGUI_LWS_PetAbility_" .. kind
+            -- 1.5.13: a dog that fights says so
+            if kind == "dog" and sv0.DogFight ~= false then key = "IGUI_LWS_PetAbility_dogFight" end
+            for i, l in ipairs(wrap(T(key), tW, sf)) do
                 if i > 3 then break end
                 text(self, l, tx, ty, pc.mint, 1, sf); ty = ty + lineH(sf)
             end

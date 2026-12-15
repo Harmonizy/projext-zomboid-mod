@@ -130,6 +130,34 @@ option LifeWithStyle.DogAlertRange
     translation = LifeWithStyle_DogAlertRange,
 }
 
+option LifeWithStyle.DogFight
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_DogFight,
+}
+
+option LifeWithStyle.DogFightRange
+{
+    type = integer,
+    min = 1,
+    max = 20,
+    default = 6,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_DogFightRange,
+}
+
+option LifeWithStyle.DogBiteDamage
+{
+    type = double,
+    min = 0.0,
+    max = 5.0,
+    default = 0.25,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_DogBiteDamage,
+}
+
 option LifeWithStyle.CatHuntHours
 {
     type = integer,
@@ -148,6 +176,36 @@ option LifeWithStyle.HorseNoRideZombies
     default = 8,
     page = HARMONIE_LifeWithStyle,
     translation = LifeWithStyle_HorseNoRideZombies,
+}
+
+option LifeWithStyle.HorseHungerHours
+{
+    type = integer,
+    min = 1,
+    max = 2000,
+    default = 72,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseHungerHours,
+}
+
+option LifeWithStyle.HorseZombieRideFood
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 50,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseZombieRideFood,
+}
+
+option LifeWithStyle.HorseNoFleeFood
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 80,
+    page = HARMONIE_LifeWithStyle,
+    translation = LifeWithStyle_HorseNoFleeFood,
 }
 
 option LifeWithStyle.HorseBagCapacity
