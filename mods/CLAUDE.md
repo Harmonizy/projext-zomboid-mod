@@ -3968,7 +3968,7 @@
   with time, not riding" + "the original mod's dog helped fight -- bring it
   back".
   * Grown horse food: P.hungerTick empties it in sandbox HorseHungerHours
-    (72) game hours, ridden or not (time away counts too, hourAt);
+    (72) game hours, ridden or not (only while out since 1.5.14);
     under P.HORSE_EMPTY 1 percent snaps to 0. P.horseLines: crossing
     HorseNoFleeFood (80) / HorseZombieRideFood (50) logs, sends PetState
     (the client mounts by that value) and, going down, tells the owner
@@ -4007,9 +4007,28 @@
   FoodVitaminMultiplier 5 (GTP 0.13.10) -- eating 10 percent of a
   vitamin's daily need holds it at 100 for good; the decay only shows with
   almost none of it (low at day 26, critical at day 41). Proposed middle
-  (not applied, asked the owner): food x1.5, decay 4 a day, pause bank
-  at most 3 days -> none: low day 13 / critical 21; 10 percent: low 25 /
-  critical 42; 20 percent and up: stays fine.
+  (asked the owner): food x1.5, decay 4 a day, pause bank at most 3 days
+  -> none: low day 13 / critical 21; 10 percent: low 25 / critical 42;
+  20 percent and up: stays fine.
+  APPLIED in GTP 1.12.8 (owner: "new sandbox settings, defaults = the
+  proposal, so we do not have to change it ourselves"): NEW keys
+  VitaminDecayPerDay (4.0), VitaminFoodMultiplier (1.5), VitaminPauseDaysMax
+  (integer 3, 0 = no limit) replace DecayPerDay / FoodVitaminMultiplier
+  (removed from sandbox-options.txt and Sandbox.json) -- a server's saved
+  2.0 / 5.0 are not read; RefreshFromSandbox logs once when it finds them.
+  VitData.Add caps the bank at pauseDaysMax (a pill-raised bank is never
+  cut; AddPauseDays from pills has no cap), logged once per vitamin. Admin
+  panel rows use the new keys + a pause-max row; the guide's "+N for a
+  day's need" now includes the food multiplier and IGUI_GTPG_PauseCap is
+  added after it. Mock test: scratchpad test_gtp1128.py (18; runs the real
+  Add + ApplyDailyTick day by day: 13 / 21 and 25 / 42).
+- LWS 1.5.14 (owner 2026-12-15: "the horse's food is gone when it is put
+  away -- at take-off or put-away, not sure"): pet data never cleared, but
+  d.hourAt stayed at the last step while the pet was not out, so the whole
+  gap came off at the first step out (1.5.13 even said "time away counts").
+  P.spawn now restarts d.hourAt (logs a gap over 0.25 game h): food and a
+  foal's growing count only while the pet is out -- put away, taken off,
+  owner offline all freeze them. Mock test: scratchpad test_lws1514.py (6).
 - "Holding V at a car still shows the mechanic tab" (CFC): asked which
   window; the owner dropped it (2026-12-15) -- nothing changed.
 - Mock test: scratchpad test_fix1214.py (36 checks). Old tests that already

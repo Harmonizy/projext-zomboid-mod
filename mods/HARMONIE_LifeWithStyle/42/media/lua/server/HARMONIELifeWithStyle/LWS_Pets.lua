@@ -195,6 +195,21 @@ function P.spawn(player, want, why)
         local d = want.o and P.data(want.o, want.uid)
         rec.gearPending = d and d.gear or nil
     end
+    -- 1.5.14 (owner 2026-12-15: "the horse's food is gone after it was put
+    -- away -- taken off or put away, not sure which"): the food clock kept
+    -- running while the pet was not out (put away, taken off, owner offline)
+    -- and the whole gap came off at once when it came out. Food (and a foal's
+    -- growing) now count only while the pet is out: the clock starts again here.
+    if want.o then
+        local d0 = P.data(want.o, want.uid)
+        local h0 = hour()
+        local gap = h0 - (tonumber(d0.hourAt) or h0)
+        if gap > 0.25 then
+            log("%s: %s was not out for %.1f game hours -- its food stays at %.0f%% (food and growing count only while it is out)",
+                LWS.name(player), want.piece, gap, (tonumber(d0.hunger) or 1) * 100)
+        end
+        d0.hourAt = h0
+    end
     P.active[want.key] = rec
     log("%s: %s came out (%s, animal id %s)", LWS.name(player), want.piece, tostring(why), tostring(rec.id))
     return rec
