@@ -145,13 +145,24 @@ HARMONIE_GTP.Config = {
     sufficientThreshold = 50,
 
     -- Reserve lost per in-game day once a vitamin's banked pause days run out
-    decayPerDay = 2,
+    -- 1.12.8 (owner 2026-12-15: "it drops too little to matter, and the first
+    -- drops were too big -- find a middle"; picked the proposal): 2 -> 4,
+    -- sandbox key VitaminDecayPerDay (a NEW key, so a server's saved 2.0 of
+    -- the old DecayPerDay is not read -- "so we do not have to change it")
+    decayPerDay = 4,
     -- Reserve gained = (percent of daily requirement eaten) / reserveGainDivisor
     reserveGainDivisor = 10,
     -- 0.13.10 (owner, 2026-10-11: "เพิ่ม sandbox setting ตัวคูณวิตามินที่ได้รับจาก
     -- อาหาร โดย default อยู่ที่ 5.0"): every vitamin gained by EATING is
     -- multiplied by this (sunlight and pills are not)
-    foodVitaminMultiplier = 5.0,
+    -- 1.12.8: 5.0 -> 1.5, sandbox key VitaminFoodMultiplier (new key, as above)
+    foodVitaminMultiplier = 1.5,
+    -- 1.12.8: food (and sunlight -- VitData.Add) banks pause days only up to
+    -- this many per vitamin (sandbox VitaminPauseDaysMax, 0 = no limit).
+    -- With x1.5 / -4 / 3: eating nothing -> Low on day 13, Critical day 21;
+    -- 10 percent of the need a day -> Low day 25, Critical day 42; 20 percent
+    -- or more stays fine (scratchpad vitsim.py)
+    pauseDaysMax = 3,
     -- Reserve points needed to bank 1 pause day (10 Reserve = 1 pause day)
     reservePerPauseDay = 10,
 
@@ -184,9 +195,17 @@ HARMONIE_GTP.Config = {
 ]]--
 function HARMONIE_GTP.RefreshFromSandbox()
     local c = HARMONIE_GTP.Config
-    c.decayPerDay = readSandbox("DecayPerDay", c.decayPerDay)
+    c.decayPerDay = readSandbox("VitaminDecayPerDay", c.decayPerDay)
     c.reserveGainDivisor = readSandbox("ReserveGainDivisor", c.reserveGainDivisor)
-    c.foodVitaminMultiplier = readSandbox("FoodVitaminMultiplier", c.foodVitaminMultiplier)
+    c.foodVitaminMultiplier = readSandbox("VitaminFoodMultiplier", c.foodVitaminMultiplier)
+    c.pauseDaysMax = readSandbox("VitaminPauseDaysMax", c.pauseDaysMax)
+    -- 1.12.8: a server's old saved values (DecayPerDay / FoodVitaminMultiplier)
+    -- are left alone on purpose -- said once so nobody wonders
+    local svOld = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
+    if svOld and (svOld.DecayPerDay ~= nil or svOld.FoodVitaminMultiplier ~= nil) and HARMONIE_GTP.LogOnce then
+        HARMONIE_GTP.LogOnce("vitoldkeys", "Vitamins", "old sandbox values DecayPerDay %s / FoodVitaminMultiplier %s are not read since 1.12.8 -- now decay %s a day, food x%s, pause days from food max %s",
+            tostring(svOld.DecayPerDay), tostring(svOld.FoodVitaminMultiplier), tostring(c.decayPerDay), tostring(c.foodVitaminMultiplier), tostring(c.pauseDaysMax))
+    end
     c.criticalThreshold = readSandbox("CriticalThreshold", c.criticalThreshold)
     c.sufficientThreshold = readSandbox("SufficientThreshold", c.sufficientThreshold)
     c.effectsEnabled = readSandbox("EnableCriticalEffects", c.effectsEnabled)

@@ -122,6 +122,11 @@ function TWA_StartCraftAction:complete()
         if not S.takeExtraBase2(self.character, recipe, base2) then return false end
         base2Snap.n = S.base2Qty(recipe)
     end
+    -- 1.8.17: a batch smash takes up to S.batchMax stones (a fresh start only;
+    -- resuming an unfinished one keeps the count it already holds)
+    if recipe.batch and base and baseSnap and base:getModData().TWA_RecipeId ~= recipe.id then
+        baseSnap.n = 1 + S.takeExtraBase(self.character, recipe, base, S.batchMax(recipe) - 1)
+    end
     if base then S.removeItem(self.character, base) end
     if base2 then S.removeItem(self.character, base2) end
     S.beginActive(self.character, recipe.id, map, baseSnap, base2Snap)

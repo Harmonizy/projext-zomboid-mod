@@ -1071,5 +1071,8 @@
     "IGUI_TWA_Weld_Skill": "ทักษะการเชื่อมโลหะไม่พอ",
     "IGUI_TWA_Weld_Mask": "ไม่มีหน้ากากเชื่อม",
     "IGUI_TWA_Weld_Torch": "ไฟเชื่อมไม่พอ",
-    "IGUI_TWA_Weld_Metal": "ชิ้นโลหะไม่พอ"
+    "IGUI_TWA_Weld_Metal": "ชิ้นโลหะไม่พอ",
+    "IGUI_TWA_GemReveal_Batch": "ทุบหิน %1 ก้อน: ได้อัญมณี %2 ชิ้น",
+    "IGUI_TWA_SmashBatch": "ทุบครั้งนี้ใช้หิน %1 ก้อนพร้อมกัน (สูงสุด %2)",
+    "IGUI_TWA_SmashBatchHeld": "กำลังทุบหิน %1 ก้อนพร้อมกัน"
 }

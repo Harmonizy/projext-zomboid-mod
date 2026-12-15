@@ -142,29 +142,53 @@ function TWAGemReveal:cell(i)
     return c
 end
 
--- The new item, found by its token anywhere in the inventory (any type).
-local function findByToken(cont, token, depth)
+-- The new items, found by their token anywhere in the inventory (any type).
+-- 1.8.17: a batch smash stamps the same token on every stone's find.
+local function findByToken(cont, token, depth, out)
     local items = cont and cont:getItems()
-    if not items then return nil end
+    if not items then return out end
     for i = 0, items:size() - 1 do
         local it = items:get(i)
-        if it:getModData().TWA_CraftToken == token then return it end
+        if it:getModData().TWA_CraftToken == token then out[#out + 1] = it end
         if depth < 3 and (not instanceof or instanceof(it, "InventoryContainer")) and it.getInventory then
-            local r = findByToken(it:getInventory(), token, depth + 1)
-            if r then return r end
+            findByToken(it:getInventory(), token, depth + 1, out)
         end
     end
-    return nil
+    return out
 end
+
+-- best first: the diamond, then gems, then duds
+local RANK = { diamond = 3, gem = 2, dud = 1, none = 0 }
+TWAGemReveal.WAIT_ALL_MS = 4000   -- a batch: how long to wait for the rest after the first arrived
 
 function TWAGemReveal:lookForItem()
     if self.found or self.elapsed < self.nextLook then return end
     self.nextLook = self.elapsed + 200
-    local it = findByToken(self.player:getInventory(), self.token, 0)
-    if it then
-        self.found = it
-        self.result = self:entry(it:getFullType())
-        TWALog("Reveal", "rolled gem found: %s", TWALogType(it))
+    local list = findByToken(self.player:getInventory(), self.token, 0, {})
+    if #list == 0 then return end
+    -- 1.8.17 (owner 2026-12-14: "one smash animation showing all 10"): wait
+    -- until every stone of the batch has arrived (multiplayer sends them one
+    -- by one), at most WAIT_ALL_MS after the first
+    local want = math.max(1, math.floor(tonumber(list[1]:getModData().TWA_RollBatch) or 1))
+    self.firstSeenAt = self.firstSeenAt or self.elapsed
+    if #list < want and self.elapsed - self.firstSeenAt < TWAGemReveal.WAIT_ALL_MS then return end
+    local all = {}
+    for _, it in ipairs(list) do all[#all + 1] = { item = it, e = self:entry(it:getFullType()) } end
+    table.sort(all, function(a, b)
+        local ra, rb = RANK[a.e.kind] or 0, RANK[b.e.kind] or 0
+        if ra ~= rb then return ra > rb end
+        return tostring(a.e.name) < tostring(b.e.name)
+    end)
+    self.all = all
+    self.found = all[1].item
+    self.result = all[1].e
+    if #all > 1 then
+        local gems = 0
+        for _, a in ipairs(all) do if a.e.kind == "gem" or a.e.kind == "diamond" then gems = gems + 1 end end
+        self.gemCount = gems
+        TWALog("Reveal", "batch of %d (of %d) found: best %s, %d gem(s)", #all, want, TWALogType(self.found), gems)
+    else
+        TWALog("Reveal", "rolled gem found: %s", TWALogType(self.found))
     end
 end
 
@@ -408,11 +432,49 @@ function TWAGemReveal:renderOverlay()
     if md and md.TWA_RollWord then
         local wk = TWACraftState.WORD_KEY[md.TWA_RollWord]
         self:textC(getText("IGUI_TWA_GemReveal_Odds", wk and getText(wk) or md.TWA_RollWord, tostring(md.TWA_RollChance or "?")),
-            cx, 334, C.faint, 1, UIFont.Small)
+            cx, (self.all and #self.all > 1) and 22 + getTextManager():getFontHeight(BIG) or 334, C.faint, 1, UIFont.Small)
     end
     if since > 900 then
         self:textC(getText("IGUI_TWA_Reveal_Close"), cx, 232, C.faint, 0.6 + 0.4 * math.sin(self.elapsed * 0.006), UIFont.Small)
     end
+    -- 1.8.17: a batch -- every stone's find in a row over the strip, popping
+    -- in one after another (best first), and how many were gems
+    if self.all and #self.all > 1 and since > 250 then self:drawBatch(since) end
+end
+
+function TWAGemReveal:drawBatch(since)
+    local n = #self.all
+    local y, h = STRIP_Y - 4, STRIP_H + 8
+    self:rect(0, y, PW, h, 0.92, { r = 0.06, g = 0.05, b = 0.08 })
+    local cw = math.min(CELL, math.floor((PW - 20) / n))
+    local x0 = math.floor((PW - cw * n) / 2)
+    for i, a in ipairs(self.all) do
+        local show = math.min(1, (since - 250 - (i - 1) * 90) / 220)
+        if show > 0 then
+            local e = a.e
+            local x = x0 + (i - 1) * cw + cw / 2
+            local kindCol = (e.kind == "diamond" and { r = 0.9, g = 0.95, b = 1 }) or (e.kind == "gem" and e.col) or { r = 0.35, g = 0.32, b = 0.3 }
+            self:rectRGB(x - cw / 2 + 3, y + 8, cw - 6, h - 16, 0.35 * show, kindCol.r * 0.5, kindCol.g * 0.5, kindCol.b * 0.5)
+            self:rectRGB(x - cw / 2 + 3, y + h - 12, cw - 6, 4, show, kindCol.r, kindCol.g, kindCol.b)
+            local sz = math.min(48, cw - 10) * (0.6 + 0.4 * show)
+            if (e.kind == "gem" or e.kind == "diamond") and e.tex then
+                self:disc(x, y + h / 2 - 2, sz * 0.45, 0.35 * show, e.col, 20)
+                self:tex(e.tex, x - sz / 2, y + h / 2 - 2 - sz / 2, sz, sz, show)
+                self:sparkle(x - sz * 0.2, y + h / 2 - sz * 0.3, 5, show * (0.4 + 0.6 * math.max(0, math.sin(self.elapsed * 0.006 + i))))
+            elseif e.kind == "gem" or e.kind == "diamond" then
+                self:gemBrilliant(x, y + h / 2 - 2, sz * 0.4, e.col, { glow = false, seed = i })
+            elseif e.tex then
+                self:tex(e.tex, x - sz / 2, y + h / 2 - 2 - sz / 2, sz, sz, show)
+            else
+                self:textC("?", x, y + h / 2 - 12, C.faint, show, UIFont.Medium)
+            end
+            if i == 1 then
+                local p = 0.6 + 0.4 * math.sin(self.elapsed * 0.01)
+                self:frame(x - cw / 2 + 2, y + 7, cw - 4, h - 14, p, e.col)
+            end
+        end
+    end
+    self:textC(getText("IGUI_TWA_GemReveal_Batch", tostring(n), tostring(self.gemCount or 0)), PW / 2, y + h + 2, C.line, 1, UIFont.Small)
 end
 
 -- Its own frame: nothing to play, no meter, no cancel button.

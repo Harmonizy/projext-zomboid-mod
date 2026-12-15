@@ -268,8 +268,76 @@ function H.noFlee(why)
     return n
 end
 
+-- ------------------------------------------------------------- no gear in the loot
+-- 1.5.12 (owner 2026-12-15: "no saddle or items needed; their drop rate 0"):
+-- Horse Mod puts its saddles, saddlebags, reins and the Saddle Up magazine
+-- into ProceduralDistributions when its server file loads
+-- (HorseItemsDistributions.lua). Every entry of those types (item + weight
+-- pair) is taken out again -- at load, after the game merged the loot tables
+-- (OnPostDistributionMerge), at boot and at world start. Sandbox
+-- LifeWithStyle.HorseGearInLoot = true leaves them in.
+H.GEAR_LOOT = {
+    ["HorseMod.HorseSaddle_Crude"] = true, ["HorseMod.HorseSaddle_Black"] = true, ["HorseMod.HorseSaddle_White"] = true,
+    ["HorseMod.HorseSaddle_Western"] = true,
+    ["HorseMod.HorseSaddlebags_Crude"] = true, ["HorseMod.HorseSaddlebags_Black"] = true, ["HorseMod.HorseSaddlebags_White"] = true,
+    ["HorseMod.HorseReins_Crude"] = true, ["HorseMod.HorseReins_Brown"] = true, ["HorseMod.HorseReins_Black"] = true,
+    ["HorseMod.HorseReins_White"] = true,
+    ["HorseMod.Magazine_SaddleUp"] = true,
+}
+function H.gearLootOn()
+    local sv = SandboxVars and SandboxVars.LifeWithStyle
+    return sv ~= nil and sv.HorseGearInLoot == true
+end
+-- take the gear out of one { item, weight, item, weight, ... } list -> how many
+local function stripList(items)
+    if type(items) ~= "table" then return 0 end
+    local out, n, i = {}, 0, 1
+    while i <= #items do
+        local it, w = items[i], items[i + 1]
+        if type(it) == "string" and H.GEAR_LOOT[it] then
+            n = n + 1
+        else
+            out[#out + 1] = it
+            if w ~= nil then out[#out + 1] = w end
+        end
+        i = i + 2
+    end
+    if n > 0 then
+        for k = #items, 1, -1 do items[k] = nil end
+        for k = 1, #out do items[k] = out[k] end
+    end
+    return n
+end
+H.stripLootList = stripList
+function H.noGearLoot(why)
+    if H.gearLootOn() then
+        LWS.logOnce("gearloot:on", "Horses", "Horse Mod's gear stays in the loot (sandbox HorseGearInLoot)")
+        return 0
+    end
+    local list = ProceduralDistributions and ProceduralDistributions.list
+    if type(list) ~= "table" then return 0 end
+    local n, lists = 0, 0
+    for _, d in pairs(list) do
+        if type(d) == "table" then
+            local a = stripList(d.items)
+            local b = d.junk and stripList(d.junk.items) or 0
+            if a + b > 0 then lists = lists + 1 end
+            n = n + a + b
+        end
+    end
+    if n > 0 or why == "boot" then
+        LWS.log("Horses", "horse gear taken out of the loot (%s): %d entr%s in %d list(s) -- saddles, saddlebags, reins and the Saddle Up magazine drop at 0",
+            tostring(why), n, n == 1 and "y" or "ies", lists)
+    end
+    return n
+end
+
 if not H.registered then
     H.registered = true
+    pcall(H.noGearLoot, "load")
+    if Events and Events.OnPostDistributionMerge then Events.OnPostDistributionMerge.Add(function() pcall(H.noGearLoot, "loot merge") end) end
+    if Events and Events.OnGameBoot then Events.OnGameBoot.Add(function() pcall(H.noGearLoot, "boot") end) end
+    if Events and Events.OnInitGlobalModData then Events.OnInitGlobalModData.Add(function() pcall(H.noGearLoot, "world") end) end
     -- now (before Horse Mod makes its zones at OnLoadMapZones) and again later
     pcall(H.noWildSpawns, "load")
     pcall(H.noFlee, "load")

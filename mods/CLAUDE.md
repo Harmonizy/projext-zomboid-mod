@@ -3907,9 +3907,130 @@
     back to its online owner (packGear) before it is removed; owner offline
     -> kept until they are. Mock test: scratchpad test_lws1511.py (21);
     test_pettab155 updated (Put away -> PetAway, Take off -> TakeOff).
-- NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
-  asked the owner which window they mean (vanilla Vehicle Mechanics or
-  tsarslib's Modifications, which H.tick already swaps for ours).
+- TWA 1.8.17 (owner 2026-12-14: "smashing gemstones must work 10 at a
+  time; the smash animation once, showing all 10"): Make_Gemstone has
+  `batch = true`. TWACraftState.batchMax (sandbox GemSmashBatch, int 1..10,
+  default 10, tools/gen_sandbox.py) / baseCount / batchCount /
+  takeExtraBase (never a bookmarked stone). Start (fresh, not a resume)
+  takes the chosen stone + up to batchMax - 1 more -> act.base.n. Finish
+  rolls once per stone, the same overall quality, the same token on every
+  find, md.TWA_RollBatch = n + TWA_RollIndex, one console line with all of
+  them. Cancel gives all n back; Incomplete keeps n in TWA_OrigBase (resume
+  takes no more). TWAGemReveal: findByToken collects every find, waits for
+  TWA_RollBatch of them (multiplayer sends them one by one; at most
+  WAIT_ALL_MS 4 s after the first), the strip stops on the BEST (diamond >
+  gem > dud), then drawBatch shows every find in a row over the strip
+  (best first, popping in) + IGUI_TWA_GemReveal_Batch "N stones smashed: M
+  gems" (the odds line moves under the title). Craft page under the base
+  card: IGUI_TWA_SmashBatch (how many this smash takes) / SmashBatchHeld
+  (started / unfinished). Sandbox 1 = exactly the old one-stone smash.
+  Mock test: scratchpad test_twa1816.py (22, real CraftState + Start /
+  Finish actions).
+- HTS 1.3.18 (owner 2026-12-14: "cough medicine does not stop the coughing;
+  does a tissue help?"): the mod's common cold drives the GAME's cold
+  (EHR_EnvironmentalSetVanillaCold -> setColdStrength 35 / 65 at stage 2 / 3),
+  and the game coughs / sneezes by itself: BodyDamage counts
+  timeToSneezeOrCough down every update while the HAS_A_COLD moodle is 2+
+  and calls TriggerSneezeCough (decompiled 42.20.2). Cough medicines
+  (symptomReduction.coughing: syrup 0.5, suppressant 0.45 ...) only scaled
+  the MOD's own coughs (pneumonia, aspergillosis via
+  EHR_EnvironmentalGetSymptomMultiplier) -- never that timer. Now the cold's
+  ApplyDiseaseEffects holds the game's timer at >= EHR.Environmental.
+  COUGH_HOLD_TICKS 600 (an update every ENVIRONMENTAL_TICK_INTERVAL 90 ticks)
+  while EHR.Disease.GetActiveSymptomReduction(player, "common_cold",
+  "coughing") > 0 (a dose active); logged when it starts / wears off. A
+  TISSUE (or ToiletPaper / an item tagged MUFFLE_SNEEZE) held in either hand
+  does NOT stop coughing: the game uses one up and the cough / sneeze makes
+  no world sound (zombies do not hear it); the mod's own TriggerCough does
+  the same (muffled sound, UseAndSync). Mock test: scratchpad
+  test_hts1318.py.
+- LWS 1.5.12 (owner 2026-12-15: "horses back to the original mod's tiredness,
+  no saddle or items needed, their drop rate 0"):
+  * a GROWN horse has no LWS hunger: P.hungerTick keeps it full (an old
+    hungry save is filled, logged) and P.stateFor sends hungerOn = false
+    for kind "horse" -> no food bar, HC.starving false (no "starving, get
+    off"). Horse Mod's own stamina is the only tiredness. A foal keeps its
+    hunger (FoalHungerHours). P.riddenPer10 / riddenHours and sandbox
+    HorseRiddenPer10Min are gone.
+  * no saddle needed: the canMountHorse wrapper lost its hunger and saddle
+    checks (owner / zombies checks stay); HC.needSaddle and sandbox
+    HorseNeedSaddle are gone. Gear can still be put on (pet menu).
+  * loot: LWS.Horses.noGearLoot takes Horse Mod's 4 saddles, 3 saddlebags,
+    4 reins and Magazine_SaddleUp (H.GEAR_LOOT) out of every
+    ProceduralDistributions list (items + junk, item/weight pairs kept in
+    order) at load, OnPostDistributionMerge, boot and world start; the
+    CricketHorse plushie stays. Sandbox HorseGearInLoot (false) leaves them.
+  * guide sentence EN / TH rewritten. Mock test: scratchpad
+    test_lws1512.py (11).
+- LWS 1.5.13 (owner 2026-12-15, same day, replaces 1.5.12's "no hunger"):
+  "a horse's food only decides riding: 1 percent rides, over 50 it lets you
+  on with zombies near, over 80 it does not run from zombies; food goes down
+  with time, not riding" + "the original mod's dog helped fight -- bring it
+  back".
+  * Grown horse food: P.hungerTick empties it in sandbox HorseHungerHours
+    (72) game hours, ridden or not (only while out since 1.5.14);
+    under P.HORSE_EMPTY 1 percent snaps to 0. P.horseLines: crossing
+    HorseNoFleeFood (80) / HorseZombieRideFood (50) logs, sends PetState
+    (the client mounts by that value) and, going down, tells the owner
+    (IGUI_LWS_Msg_HorseNoFleeOff / HorseZombieRideOff). Feeding runs it too.
+    P.stateFor sends hungerOn for horses again (no 1.5.12 override).
+  * P.horseCalm(rec, dd, d): grown horse with food > HorseNoFleeFood -> no
+    fear at all (foals always run). Client canMountHorse wrapper: empty
+    food (HC.starving, hunger on) -> IGUI_LWS_HorseHungry; zombies within
+    HorseNoRideZombies only refuse when HC.food() <= HorseZombieRideFood.
+    The 2 s "starving -> get off" (HC.tick) is active again. Still no saddle.
+  * Dogs fight (LWS_PetAbilities A.fightTick, called from P.step before the
+    fear; sandbox DogFight on, DogFightRange 6, DogBiteDamage 0.25): the
+    nearest living zombie within range of the OWNER (of the dog in Stay
+    mode), same floor; chase (run, re-path every 1 s), bite every 1.5 s
+    within 1.4 tiles: setAttackedBy(owner), applyDamage, 25 percent
+    setStaggerBack; health - bite <= 0 -> Kill(owner). Let go past range + 4
+    from the owner / stay spot; give up after 12 s unreached (3 s rest);
+    ends with no zombie left -> follow again / back to the stay spot. Not
+    while starving (hunger on, food 0) or the owner rides. A fighting dog
+    has no fear (P.fearTick `fighter`); cats and DogFight off: fear as
+    before. MP: the server's bite goes to players within 60 tiles as
+    "PetBite" {id, d, kill, st, by}; LWS_Client C.petBite does the same to
+    its copy (TWA GemProcs pattern). Logs: start, first bite per owner,
+    each kill, fight summary, bites / kills in the 10-minute summary.
+    No attack animation: Companion Dogs' attack nodes were never brought in
+    (CREDITS_PETS.txt) -- the files would be needed (permission exists).
+  * Texts: PetAbility_dogFight / PetAbility_horse (%1 %2) in the pet tab,
+    guide sentences, 6 sandbox labels + tooltips. mod.info says dogs bite.
+    test_lws1512 / horse154-157 / fix1214 (2 checks) test the old rules.
+    Mock test: scratchpad test_lws1513.py (49).
+- GTP vitamins (owner 2026-12-15: "how much do vitamins drop a day, what
+  did we set before; now too little to matter, the first drops too big"):
+  default DecayPerDay 2.0 since the repo import (2026-11-12; nothing older
+  in git). Real cause found by simulation (scratchpad vitsim.py): eating
+  adds Reserve directly AND banks pause days (gain / 10), times
+  FoodVitaminMultiplier 5 (GTP 0.13.10) -- eating 10 percent of a
+  vitamin's daily need holds it at 100 for good; the decay only shows with
+  almost none of it (low at day 26, critical at day 41). Proposed middle
+  (asked the owner): food x1.5, decay 4 a day, pause bank at most 3 days
+  -> none: low day 13 / critical 21; 10 percent: low 25 / critical 42;
+  20 percent and up: stays fine.
+  APPLIED in GTP 1.12.8 (owner: "new sandbox settings, defaults = the
+  proposal, so we do not have to change it ourselves"): NEW keys
+  VitaminDecayPerDay (4.0), VitaminFoodMultiplier (1.5), VitaminPauseDaysMax
+  (integer 3, 0 = no limit) replace DecayPerDay / FoodVitaminMultiplier
+  (removed from sandbox-options.txt and Sandbox.json) -- a server's saved
+  2.0 / 5.0 are not read; RefreshFromSandbox logs once when it finds them.
+  VitData.Add caps the bank at pauseDaysMax (a pill-raised bank is never
+  cut; AddPauseDays from pills has no cap), logged once per vitamin. Admin
+  panel rows use the new keys + a pause-max row; the guide's "+N for a
+  day's need" now includes the food multiplier and IGUI_GTPG_PauseCap is
+  added after it. Mock test: scratchpad test_gtp1128.py (18; runs the real
+  Add + ApplyDailyTick day by day: 13 / 21 and 25 / 42).
+- LWS 1.5.14 (owner 2026-12-15: "the horse's food is gone when it is put
+  away -- at take-off or put-away, not sure"): pet data never cleared, but
+  d.hourAt stayed at the last step while the pet was not out, so the whole
+  gap came off at the first step out (1.5.13 even said "time away counts").
+  P.spawn now restarts d.hourAt (logs a gap over 0.25 game h): food and a
+  foal's growing count only while the pet is out -- put away, taken off,
+  owner offline all freeze them. Mock test: scratchpad test_lws1514.py (6).
+- "Holding V at a car still shows the mechanic tab" (CFC): asked which
+  window; the owner dropped it (2026-12-15) -- nothing changed.
 - Mock test: scratchpad test_fix1214.py (36 checks). Old tests that already
   failed on main: test_horse154 (5), test_horse155 (1); test_tif100 / 110 /
   120 only fail their version check (1.2.1 now); test_rightclick1123 looks

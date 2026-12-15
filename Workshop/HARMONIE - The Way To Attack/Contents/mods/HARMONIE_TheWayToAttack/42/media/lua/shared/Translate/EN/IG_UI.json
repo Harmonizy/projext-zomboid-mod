@@ -1071,5 +1071,8 @@
     "IGUI_TWA_Weld_Skill": "Welding level too low.",
     "IGUI_TWA_Weld_Mask": "No welding mask.",
     "IGUI_TWA_Weld_Torch": "Not enough blowtorch fuel.",
-    "IGUI_TWA_Weld_Metal": "Not enough pieces of metal."
+    "IGUI_TWA_Weld_Metal": "Not enough pieces of metal.",
+    "IGUI_TWA_GemReveal_Batch": "%1 stones smashed: %2 gem(s)",
+    "IGUI_TWA_SmashBatch": "This smash takes %1 stone(s) at once (at most %2)",
+    "IGUI_TWA_SmashBatchHeld": "Smashing %1 stone(s) at once"
 }

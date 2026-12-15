@@ -3129,6 +3129,25 @@ function TWACraftWindow:renderBody()
         self.baseStateText = recipe.gemFrom and getText("IGUI_TWA_GemState_" .. recipe.gemFrom) or nil
         self.craftLinks = {}
         baseY = self:drawBaseCard(centerX, baseY, CENTER_W - 16, card1Type, card1Alt, owned1, note1, count1)
+        -- 1.8.17 (owner 2026-12-14): a batch smash -- how many stones it takes
+        if recipe.batch then
+            local line
+            if self:isActiveRecipe() then
+                local act = S.getActive(self.player)
+                local n = act and act.base and tonumber(act.base.n) or 1
+                if n > 1 then line = getText("IGUI_TWA_SmashBatchHeld", tostring(n)) end
+            elseif self.resumeItem then
+                local ob = self.resumeItem:getModData().TWA_OrigBase
+                local n = type(ob) == "table" and tonumber(ob.n) or 1
+                if n > 1 then line = getText("IGUI_TWA_SmashBatchHeld", tostring(n)) end
+            else
+                line = getText("IGUI_TWA_SmashBatch", tostring(S.batchCount(self.player, recipe)), tostring(S.batchMax(recipe)))
+            end
+            if line then
+                drawTextShadowed(self, line, centerX + 4, baseY + 2, 0.75, 0.9, 1, 1, TWAFont.small())
+                baseY = baseY + getTextManager():getFontHeight(TWAFont.small()) + 6
+            end
+        end
         if recipe.base2 then
             baseY = self:drawBaseCard(centerX, baseY, CENTER_W - 16, recipe.base2, nil, owned2, note2, count2, S.base2Qty(recipe))
         end

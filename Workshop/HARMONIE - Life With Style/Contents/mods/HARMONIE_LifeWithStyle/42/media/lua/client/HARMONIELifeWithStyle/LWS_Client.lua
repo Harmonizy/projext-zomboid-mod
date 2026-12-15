@@ -72,6 +72,9 @@ function C.handle(command, args)
             C.say(LWS.T("IGUI_LWS_PetGift", name, iname))
             log("pet ability: the cat brought %s", tostring(args.item))
         end
+    elseif command == "PetBite" then
+        -- 1.5.13: a dog's bite the server decided (LWS_PetAbilities): the same to this copy
+        C.petBite(args)
     elseif command == "PetSound" then
         local a = getAnimal and getAnimal(tonumber(args.id) or -1)
         if a then pcall(function() a:getEmitter():playSoundImpl(tostring(args.s), nil) end) end
@@ -194,6 +197,37 @@ function C.onDeath(player)
     end
     for _, it in ipairs(list) do pcall(function() player:removeWornItem(it) end) end
     if #list > 0 then log("died: %d fashion item(s) taken off the body", #list) end
+end
+
+-- 1.5.13: a dog's bite from the server, done to this machine's copy of the zombie
+-- (found by its online id; out of view = skipped). Never on the server / SP.
+function C.petBite(args)
+    if not (isClient and isClient()) or type(args) ~= "table" then return end
+    local id = tonumber(args.id)
+    local cell = getCell and getCell()
+    local list = cell and cell.getZombieList and cell:getZombieList()
+    if not id or id < 0 or not list then return end
+    local zed
+    for i = 0, list:size() - 1 do
+        local z = list:get(i)
+        local ok, zid = pcall(function() return z:getOnlineID() end)
+        if ok and zid == id then zed = z; break end
+    end
+    if not zed then LWS.logOnce("petbite:nozed", "Pets", "a dog's bite from the server: zombie %s not on this client (out of view) -- skipped (logged once)", tostring(id)); return end
+    local d = tonumber(args.d) or 0
+    if d ~= d or d < 0 or d > 5 then d = 0 end
+    local by = args.by and getPlayerByOnlineID and getPlayerByOnlineID(args.by) or nil
+    local okD, dead = pcall(function() return zed:isDead() end)
+    if not okD or dead then return end
+    if by then pcall(function() zed:setAttackedBy(by) end) end
+    if args.kill == true then
+        local ok = pcall(function() zed:Kill(by) end)
+        if not ok then pcall(function() zed:setHealth(0) end) end
+    else
+        if d > 0 then pcall(function() zed:applyDamage(d) end) end
+        if args.st == true then pcall(function() zed:setStaggerBack(true) end) end
+    end
+    LWS.logOnce("petbite:ok", "Pets", "a dog's bite from the server done to this client's zombie (%s) -- later ones not logged", args.kill and "killed" or string.format("%.2f", d))
 end
 
 local function onServerCommand(module, command, args)
