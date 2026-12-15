@@ -987,7 +987,7 @@ LOG  : Network      f:0 st:0> Initialising RakNet...
 LOG  : Lua          f:0 st:0> GettingServerInfo,
 LOG  : Lua          f:0 st:0> UDPConnecting,
 LOG  : Lua          f:0 st:0> AuthPending,
-LOG  : Lua          f:0 st:0> Connected,
+LOG  : Lua          f:0 st:0> Connected, 
 LOG  : General      f:0 st:0> 1797267844100 fmod: globalSystem = 0x58F630A8
 LOG  : General      f:0 st:0> 1797267844100 fmod: FMOD_System_GetRecordDriverInfo: nativeRate = 48000, nativeChannels = 1
 LOG  : General      f:0 st:0> 1797267844100 fmod: System create record sound: OK
