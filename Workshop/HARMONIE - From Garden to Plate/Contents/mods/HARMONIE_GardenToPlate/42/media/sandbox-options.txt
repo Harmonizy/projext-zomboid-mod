@@ -1,13 +1,13 @@
 VERSION = 1,
 
-option HARMONIE_GardenToPlate.DecayPerDay
+option HARMONIE_GardenToPlate.VitaminDecayPerDay
 {
     type = double,
-    default = 2.0,
+    default = 4.0,
     min = 0.0,
     max = 20.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_DecayPerDay,
+    translation = HARMONIE_VitaminDecayPerDay,
 }
 
 option HARMONIE_GardenToPlate.ReserveGainDivisor
@@ -20,14 +20,24 @@ option HARMONIE_GardenToPlate.ReserveGainDivisor
     translation = HARMONIE_ReserveGainDivisor,
 }
 
-option HARMONIE_GardenToPlate.FoodVitaminMultiplier
+option HARMONIE_GardenToPlate.VitaminFoodMultiplier
 {
     type = double,
-    default = 5.0,
+    default = 1.5,
     min = 0.0,
     max = 20.0,
     page = HARMONIE_GardenToPlate,
-    translation = HARMONIE_FoodVitaminMultiplier,
+    translation = HARMONIE_VitaminFoodMultiplier,
+}
+
+option HARMONIE_GardenToPlate.VitaminPauseDaysMax
+{
+    type = integer,
+    default = 3,
+    min = 0,
+    max = 60,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_VitaminPauseDaysMax,
 }
 
 option HARMONIE_GardenToPlate.CriticalThreshold

@@ -635,6 +635,43 @@ function S.takeExtraBase2(character, recipe, first)
     return true
 end
 
+-- 1.8.17 (owner 2026-12-14: "smashing gemstones must work 10 at a time; the
+-- smash animation once, showing all 10"): a `batch` recipe (Make_Gemstone)
+-- takes up to S.batchMax stones at Start -- the chosen one + more of the same
+-- type, never a bookmarked one -- the snapshot keeps how many (act.base.n),
+-- Cancel gives them all back, Incomplete keeps them in the unfinished item
+-- (TWA_OrigBase.n) and Finish rolls each (TWA_FinishCraftAction).
+S.BATCH_MAX = 10
+function S.batchMax(recipe)
+    if not recipe or not recipe.batch then return 1 end
+    local n = math.floor(tonumber(TWAConfig.num("GemSmashBatch", S.BATCH_MAX)) or S.BATCH_MAX)
+    return math.max(1, math.min(S.BATCH_MAX, n))
+end
+local function freeBase(it) return not S.isBookmarked(it) end
+-- free stones of the recipe's base type within reach (the chosen one included)
+function S.baseCount(character, recipe)
+    if not character or not recipe or not recipe.base then return 0 end
+    return TWASources.get(character):countEval(recipe.base, freeBase) or 0
+end
+-- how many one Start would take now
+function S.batchCount(character, recipe)
+    if not recipe or not recipe.batch then return 1 end
+    return math.max(1, math.min(S.batchMax(recipe), S.baseCount(character, recipe)))
+end
+-- authority side: take up to `more` stones besides `first`; -> how many were taken
+function S.takeExtraBase(character, recipe, first, more)
+    local taken = 0
+    for _ = 1, math.max(0, more or 0) do
+        local it = TWASources.get(character):getFirstTypeEvalRecurse(recipe.base, function(x)
+            return x ~= first and freeBase(x)
+        end)
+        if not it or not TWASources.remove(it, character:getInventory()) then break end
+        taken = taken + 1
+    end
+    if taken > 0 then log("%s: %d more %s taken for %s (%d in all)", TWALogName(character), taken, tostring(recipe.base), tostring(recipe.id), taken + 1) end
+    return taken
+end
+
 -- Active craft (request 2026-09-28: "ทำให้ไม่สามารถทำได้หลายสูตรพร้อมกัน
 -- เมื่อเลือกสูตรใดไปแล้ว ให้หักวัตถุดิบตั้งต้นและชิ้นงานเสริมไปทันที และไม่
 -- สามารถเปลี่ยนไปทำสูตรอื่นได้จนกว่าจะกดยกเลิก การปิดหน้าต่างก่อนจะเสร็จจะถือ
@@ -858,6 +895,13 @@ function S.giveBack(character, kind, recipeId)
     elseif act.base then
         local it, inv = addToInventory(character, act.base, recipe.base)
         send(inv, it)
+        -- 1.8.17: the rest of the stones a batch smash took at Start
+        local n = math.max(1, math.floor(tonumber(act.base.n) or 1))
+        for _ = 2, n do
+            local extra = inv:AddItem(act.base.type or recipe.base)
+            send(inv, extra)
+        end
+        if n > 1 then log("cancel: %d x %s given back", n, tostring(act.base.type or recipe.base)) end
     end
     if recipe.base2 and kind == "cancel" then
         local it, inv = addToInventory(character, act.base2, recipe.base2)

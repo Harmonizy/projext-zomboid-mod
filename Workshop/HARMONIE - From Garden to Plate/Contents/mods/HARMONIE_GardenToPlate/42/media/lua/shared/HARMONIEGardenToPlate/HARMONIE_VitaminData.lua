@@ -404,7 +404,18 @@ function VitData.Add(character, vit, amount)
     if not isFiniteNumber(gain) then return end
 
     VitData.Set(character, vit, store[vit].value + gain)
-    store[vit].pauseDays = math.max(0, store[vit].pauseDays + (gain / HARMONIE_GTP.Config.reservePerPauseDay))
+    local before = store[vit].pauseDays
+    local banked = math.max(0, before + (gain / HARMONIE_GTP.Config.reservePerPauseDay))
+    -- 1.12.8: food / sunlight bank at most Config.pauseDaysMax days (0 = no
+    -- limit); a bank already above it (vitamin pills) is never cut down
+    local cap = tonumber(HARMONIE_GTP.Config.pauseDaysMax) or 0
+    if cap > 0 and banked > cap then
+        banked = math.max(before, cap)
+        if HARMONIE_GTP.LogOnce then
+            HARMONIE_GTP.LogOnce("pausecap:" .. tostring(vit), "Vitamins", "vitamin %s: pause days from food reached the limit %s (sandbox VitaminPauseDaysMax) -- logged once per vitamin", tostring(vit), tostring(cap))
+        end
+    end
+    store[vit].pauseDays = banked
     sync(character)
 end
 

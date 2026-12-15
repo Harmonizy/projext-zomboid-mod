@@ -148,37 +148,52 @@ function TWA_FinishCraftAction:complete()
     local rolled = S.isRollRecipe(recipe)
     -- Round 17: the better the overall quality, the likelier a gem.
     local rollWord = rolled and (S.overall(recipe, map, self.character) or "Bad") or nil
-    local newItem = inv:AddItem(rolled and S.rollGemstone(recipe, nil, rollWord) or recipe.result)
-    if newItem then
-        -- Stamped BEFORE the item is sent to the client, so it arrives with
-        -- its ModData already on it.
-        local md = newItem:getModData()
-        md.TWA_CraftedBy = crafterName(self.character)
-        -- Round 12: lets the client's grade-reveal window find THIS item
-        -- once it arrives (multiplayer adds it a moment later).
-        if self.token and self.token ~= "" then md.TWA_CraftToken = self.token end
-        -- Round 17 ("อัญมณีทีได้มาจากสูตรหินมณีให้ขึ้นคำในtooltip ... สถานะ:
-        -- ดิบ"): a gem from the stone is RAW -- kept for later gem cutting.
-        if rolled and S.isRolledGem(newItem:getFullType()) then md.TWA_GemState = "Raw" end
-        -- Round 24 ("ทำได้คุณภาพรวมเยี่ยมแต่ออก pool แย่ตลอด"): the quality
-        -- and gem chance the roll really used, shown by the reveal window and
-        -- written to console.txt, so a wrong sandbox value is easy to spot.
-        if rolled then
-            md.TWA_RollWord = rollWord
-            md.TWA_RollChance = S.gemChance(rollWord)
-            TWALog("Craft", "gemstone roll: quality=%s gemChance=%s -> %s", tostring(rollWord), tostring(md.TWA_RollChance), TWALogType(newItem))
+    -- 1.8.17 (owner 2026-12-14): a batch smash rolls once per stone taken at
+    -- Start (act.base.n), all with the same overall quality and token
+    local count = 1
+    if rolled and recipe.batch then
+        count = math.max(1, math.min(S.BATCH_MAX or 10, math.floor(tonumber(act.base and act.base.n) or 1)))
+    end
+    local got = {}
+    for idx = 1, count do
+        local newItem = inv:AddItem(rolled and S.rollGemstone(recipe, nil, rollWord) or recipe.result)
+        if newItem then
+            -- Stamped BEFORE the item is sent to the client, so it arrives with
+            -- its ModData already on it.
+            local md = newItem:getModData()
+            md.TWA_CraftedBy = crafterName(self.character)
+            -- Round 12: lets the client's grade-reveal window find THIS item
+            -- once it arrives (multiplayer adds it a moment later).
+            if self.token and self.token ~= "" then md.TWA_CraftToken = self.token end
+            -- Round 17 ("อัญมณีทีได้มาจากสูตรหินมณีให้ขึ้นคำในtooltip ... สถานะ:
+            -- ดิบ"): a gem from the stone is RAW -- kept for later gem cutting.
+            if rolled and S.isRolledGem(newItem:getFullType()) then md.TWA_GemState = "Raw" end
+            -- Round 24 ("ทำได้คุณภาพรวมเยี่ยมแต่ออก pool แย่ตลอด"): the quality
+            -- and gem chance the roll really used, shown by the reveal window and
+            -- written to console.txt, so a wrong sandbox value is easy to spot.
+            if rolled then
+                md.TWA_RollWord = rollWord
+                md.TWA_RollChance = S.gemChance(rollWord)
+                TWALog("Craft", "gemstone roll: quality=%s gemChance=%s -> %s", tostring(rollWord), tostring(md.TWA_RollChance), TWALogType(newItem))
+                -- 1.8.17: one of a batch (the reveal waits for all of them)
+                if count > 1 then md.TWA_RollBatch = count; md.TWA_RollIndex = idx end
+                got[#got + 1] = newItem:getFullType()
+            end
+            if recipe.bagUp then
+                -- 1.2.0: a bag upgrade item -- its quality is noted, no grade
+                md.TWA_Quality = S.overall(recipe, map, self.character) or S.LEGACY_WORD
+            elseif not S.isMaterialRecipe(recipe) and not rolled then
+                local word = S.overall(recipe, map, self.character) or S.LEGACY_WORD
+                md.TWA_Quality = word
+                md.TWA_Grade = S.rollGrade(word)
+            end
+            if isServer() and sendAddItemToContainer then
+                sendAddItemToContainer(inv, newItem)
+            end
         end
-        if recipe.bagUp then
-            -- 1.2.0: a bag upgrade item -- its quality is noted, no grade
-            md.TWA_Quality = S.overall(recipe, map, self.character) or S.LEGACY_WORD
-        elseif not S.isMaterialRecipe(recipe) and not rolled then
-            local word = S.overall(recipe, map, self.character) or S.LEGACY_WORD
-            md.TWA_Quality = word
-            md.TWA_Grade = S.rollGrade(word)
-        end
-        if isServer() and sendAddItemToContainer then
-            sendAddItemToContainer(inv, newItem)
-        end
+    end
+    if count > 1 then
+        TWALog("Craft", "%s smashed %d gemstones at once (quality %s): %s", TWALogName(self.character), count, tostring(rollWord), table.concat(got, ", "))
     end
     return true
 end

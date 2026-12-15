@@ -34,24 +34,23 @@ function HC.install()
         if horse and LWS.isHorseAnimal(horse) and not (LWS.PetMenu and LWS.PetMenu.isMine(horse)) then
             return false, "IGUI_LWS_HorseNotYours"
         end
-        -- 1.5.4 (owner 2026-12-09: "a horse with no food can not be ridden"):
-        -- my starving horse (pet hunger on) refuses -- every mount path goes
-        -- through this check (menus, radial, interact key)
+        -- 1.5.12 (owner 2026-12-15: "back to the original mod's tiredness, no
+        -- saddle or items needed"): no saddle check -- Horse Mod's own stamina
+        -- tires it. 1.5.13 (same day): the horse's FOOD decides the riding --
+        -- under 1 percent (empty) it will not carry anyone; over
+        -- HorseZombieRideFood percent (50) it lets you on with zombies near.
         if horse and LWS.isHorseAnimal(horse) and HC.starving() then
-            LWS.logOnce("hc:hungry", "Horses", "my horse is starving -- mounting refused until it is fed (logged once)")
+            LWS.logOnce("hc:hungry", "Horses", "my horse's food is empty -- mounting refused until it is fed (logged once)")
             return false, "IGUI_LWS_HorseHungry"
-        end
-        -- 1.5.6 (owner 2026-12-10: "a horse needs a saddle first"): Horse Mod
-        -- lets you ride bareback; our horse pets need a saddle on
-        -- (sandbox LifeWithStyle.HorseNeedSaddle, on by default)
-        if horse and LWS.isHorseAnimal(horse) and HC.needSaddle() and not HC.hasSaddle(horse) then
-            LWS.logOnce("hc:nosaddle", "Horses", "my horse has no saddle -- mounting refused until one is put on (logged once)")
-            return false, "IGUI_LWS_HorseNoSaddle"
         end
         -- 1.5.10 (owner 2026-12-14: "no riding while zombies are near")
         if horse and LWS.isHorseAnimal(horse) then
             local n, nearest = HC.zombiesNear(horse)
-            if n > 0 then
+            local food = HC.food()
+            if n > 0 and food > HC.zombieRideFood() then
+                LWS.logOnce("hc:zfed:" .. tostring(math.floor(getTimestampMs() / 30000)), "Horses",
+                    "%d zombie(s) within %d tiles, but the horse is well fed (%.0f%% > %.0f%%) -- it lets its owner on", n, HC.noRideRange(), food, HC.zombieRideFood())
+            elseif n > 0 then
                 LWS.logOnce("hc:zombies:" .. tostring(math.floor(getTimestampMs() / 30000)), "Horses",
                     "mounting refused: %d zombie(s) within %d tiles of the horse (nearest %.1f)", n, HC.noRideRange(), nearest or 0)
                 return false, "IGUI_LWS_HorseZombiesNear"
@@ -59,7 +58,8 @@ function HC.install()
         end
         return orig(player, horse, ...)
     end
-    log("horse pets: only their owner may ride them, never while starving or with zombies within %d tiles (Horse Mod's mount check wrapped)", HC.noRideRange())
+    log("horse pets: only their owner may ride them; not with empty food; with zombies within %d tiles only when the food is over %.0f%%; no saddle needed (Horse Mod's mount check wrapped)",
+        HC.noRideRange(), HC.zombieRideFood())
 end
 
 -- ------------------------------------------------------------- 1.5.4 riding from our menu
@@ -74,12 +74,6 @@ local function hm(name)
     return nil
 end
 HC.module = hm
-
--- the sandbox wants a saddle before riding (nil = on)
-function HC.needSaddle()
-    local sv = SandboxVars and SandboxVars.LifeWithStyle
-    return not (sv and sv.HorseNeedSaddle == false)
-end
 
 -- a saddle is on this horse (Horse Mod's own lookup). Unknown -> true (never block on a missing API)
 function HC.hasSaddle(horse)
@@ -126,6 +120,19 @@ function HC.zombiesNear(horse)
         end
     end
     return n, best
+end
+
+-- my pet's food in percent (0..100; the server's value, sent when it crosses a line)
+function HC.food()
+    local pet = LWS.Client and LWS.Client.pet or {}
+    return math.max(0, math.min(1, tonumber(pet.hunger) or 1)) * 100
+end
+-- 1.5.13: over this food percent the horse lets its owner on with zombies near
+function HC.zombieRideFood()
+    local sv = SandboxVars and SandboxVars.LifeWithStyle
+    local v = sv and tonumber(sv.HorseZombieRideFood)
+    if v == nil then v = 50 end
+    return math.max(0, math.min(100, v))
 end
 
 -- my horse pet is starving (and hunger is on in the sandbox)
@@ -196,7 +203,7 @@ end
 -- words. They run Horse Mod's OWN actions (AttachmentsClient.equipAccessory /
 -- unequipAccessory: item to hand, walk to the horse, its timed action, the
 -- server's attachment + saddlebag container), so the gear is real: the saddle
--- lets you ride (HorseNeedSaddle), the reins steer, the saddlebags hold things.
+-- (1.5.12: not needed to ride any more), the reins steer, the saddlebags hold things.
 -- Before that the horse is asked to stand still (server PetHold, HC.GEAR_HOLD_MS):
 -- Horse Mod's equip refuses (silently) when the horse is more than ~1.2 tiles
 -- away when it ends, and a following pet walked off. Greyed with the reason

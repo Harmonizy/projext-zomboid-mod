@@ -181,6 +181,219 @@ function A.cat(key, rec, owner, S, dist)
     end
 end
 
+-- ------------------------------------------------------------- 1.5.13 dogs fight
+-- Owner 2026-12-15: "I saw the original mod's dog (Companion Dogs) help fight
+-- zombies -- can it do that again?" Our choices (told to the owner):
+--   * a DOG (not a cat, not a horse) runs at a living zombie within
+--     LifeWithStyle.DogFightRange tiles (6) of its owner -- of itself while it
+--     was told to Stay -- on the same floor, and bites it every A.BITE_MS 1.5 s
+--     when within A.BITE_REACH tiles: LifeWithStyle.DogBiteDamage (0.25) of
+--     the zombie's health, A.STAGGER_CHANCE percent of bites make it stagger
+--     back. A bite that empties the health kills it (the kill is the owner's).
+--   * while it fights it does not run away from zombies (the fear is for
+--     cats, foals and a dog with fighting off); nothing hurts it, as always.
+--   * it stops when no zombie is left in range, when the target gets more
+--     than A.LEASH tiles past the range from its owner, after A.GIVE_UP_MS
+--     12 s without reaching it, when the owner rides, or when it is starving
+--     (food 0 with hunger on); then it follows / walks back to its stay spot.
+--   * the decision and the damage happen here (server / SP); in MP the
+--     players near the zombie get "PetBite" and do the same to their copy
+--     (LWS_Client), the same way TWA's gem hits are shared.
+--   Switch: LifeWithStyle.DogFight (on). No attack animation: Companion Dogs'
+--   attack nodes were not brought in (CREDITS_PETS.txt) -- the dog runs up,
+--   barks and bites standing.
+A.FIGHT_SCAN_MS = 500
+A.CHASE_PATH_MS = 1000
+A.BITE_MS = 1500
+A.BITE_REACH = 1.4
+A.LEASH = 4
+A.GIVE_UP_MS = 12000
+A.STAGGER_CHANCE = 25
+A.BARK_EVERY = 3
+A.SEND_RADIUS = 60
+
+function A.fightOn() return A.on() and sv("DogFight", true) ~= false end
+function A.fightRange() return math.max(1, tonumber(sv("DogFightRange", 6)) or 6) end
+function A.biteDamage()
+    local v = tonumber(sv("DogBiteDamage", 0.25)) or 0.25
+    if v ~= v or v < 0 then v = 0 end
+    return math.min(v, 5)
+end
+
+-- the nearest living zombie within `range` of (x, y) on floor z
+local function nearestZombie(x, y, z, range)
+    local cell = getCell and getCell()
+    local list = cell and cell.getZombieList and cell:getZombieList()
+    if not list then return nil end
+    local best, bd = nil, range * range
+    for i = 0, list:size() - 1 do
+        local zed = list:get(i)
+        if zed and not zed:isDead() and math.floor(zed:getZ()) == z then
+            local dx, dy = zed:getX() - x, zed:getY() - y
+            local d2 = dx * dx + dy * dy
+            if d2 <= bd then best, bd = zed, d2 end
+        end
+    end
+    return best
+end
+
+local function sendNear(zed, args)
+    if not (isServer and isServer()) or not sendServerCommand then return 0 end
+    local list = getOnlinePlayers and getOnlinePlayers()
+    if not list then return 0 end
+    local zx, zy = zed:getX(), zed:getY()
+    local n = 0
+    for i = 0, list:size() - 1 do
+        local p = list:get(i)
+        local ok, near = pcall(function()
+            local dx, dy = p:getX() - zx, p:getY() - zy
+            return dx * dx + dy * dy <= A.SEND_RADIUS * A.SEND_RADIUS
+        end)
+        if ok and near then
+            pcall(sendServerCommand, p, LWS.NET, "PetBite", args)
+            n = n + 1
+        end
+    end
+    return n
+end
+
+-- one bite on this machine's copy of the zombie -> killed?
+function A.biteApply(zed, dmg, kill, stagger, by)
+    if not zed or zed:isDead() then return false end
+    if by then pcall(function() zed:setAttackedBy(by) end) end
+    if kill then
+        local ok = pcall(function() if by then zed:Kill(by) else zed:Kill(nil) end end)
+        if not ok then pcall(function() zed:setHealth(0) end) end
+        return true
+    end
+    if dmg > 0 then pcall(function() zed:applyDamage(dmg) end) end
+    if stagger then pcall(function() zed:setStaggerBack(true) end) end
+    return false
+end
+
+-- end the fight: the dog goes back to what it was doing
+function A.fightEnd(rec, owner, d, why)
+    local F = rec.fight
+    if not F then return end
+    rec.fight = nil
+    local P = LWS.Pets
+    log("%s: %s stops fighting (%s) -- %d s, %d bite(s), %d kill(s)", LWS.name(owner), tostring(rec.piece), why,
+        math.floor((now() - F.since) / 1000), F.bites, F.kills)
+    if P then
+        if d and d.mode == "stay" and rec.stayX then
+            rec.returning = now()
+            pcall(P.pathToXY, rec, math.floor(rec.stayX), math.floor(rec.stayY), math.floor(rec.animal:getZ()))
+        else
+            pcall(P.startFollow, rec)
+        end
+    end
+end
+
+-- called from LWS_Pets P.step before the fear: true = this tick is the fight's
+function A.fightTick(key, rec, owner, d, dd)
+    if (rec.kind or "dog") ~= "dog" then return false end
+    local P = LWS.Pets
+    if not P or not A.fightOn() then
+        if rec.fight then A.fightEnd(rec, owner, d, "fighting is off") end
+        return false
+    end
+    local t = now()
+    local animal = rec.animal
+    local starving = P.sv and P.sv("PetHunger") and (tonumber(d.hunger) or 1) <= 0
+    if starving or riding(owner) then
+        if rec.fight then A.fightEnd(rec, owner, d, starving and "starving" or "its owner rides") end
+        if starving then LWS.logOnce("dogstarvefight:" .. tostring(rec.uid), "PetAbility", "%s: %s is starving -- it does not fight until fed", LWS.name(owner), tostring(rec.piece)) end
+        return false
+    end
+    local F = rec.fight
+    local range = A.fightRange()
+    -- look for a zombie (twice a second)
+    if not F or not F.zed or F.zed:isDead() then
+        if F and F.zed and F.zed:isDead() then F.zed = nil end
+        if rec.fightScanAt and t - rec.fightScanAt < A.FIGHT_SCAN_MS then return F ~= nil end
+        rec.fightScanAt = t
+        local cx, cy = owner:getX(), owner:getY()
+        if d.mode == "stay" then cx, cy = animal:getX(), animal:getY() end
+        local zed = nearestZombie(cx, cy, math.floor(animal:getZ()), range)
+        if not zed or math.floor(owner:getZ()) ~= math.floor(animal:getZ()) then
+            if F then A.fightEnd(rec, owner, d, "no zombie left near") end
+            return false
+        end
+        if not F then
+            F = { since = t, bites = 0, kills = 0 }
+            rec.fight = F
+            rec.afraid = nil
+            rec.following = false
+            log("%s: %s goes for a zombie %.1f tiles away (range %d from %s)", LWS.name(owner), tostring(rec.piece),
+                math.sqrt((zed:getX() - animal:getX()) ^ 2 + (zed:getY() - animal:getY()) ^ 2), range, d.mode == "stay" and "itself" or "its owner")
+            pcall(P.voice, rec, "speak")
+        end
+        F.zed, F.zedAt, F.pathAt, F.biteAt = zed, t, 0, F.biteAt or 0
+    end
+    local zed = F.zed
+    -- the target got away from the owner, or it can not be reached
+    local ox, oy = owner:getX(), owner:getY()
+    if d.mode == "stay" and rec.stayX then ox, oy = rec.stayX, rec.stayY end
+    local fx, fy = zed:getX() - ox, zed:getY() - oy
+    if fx * fx + fy * fy > (range + A.LEASH) ^ 2 then
+        log("%s: %s lets the zombie go -- it is more than %d tiles away", LWS.name(owner), tostring(rec.piece), range + A.LEASH)
+        F.zed = nil
+        return true
+    end
+    local dx, dy = zed:getX() - animal:getX(), zed:getY() - animal:getY()
+    local dz = math.sqrt(dx * dx + dy * dy)
+    if dz > A.BITE_REACH then
+        if t - F.zedAt > A.GIVE_UP_MS then
+            log("%s: %s could not reach the zombie in %d s -- gives up on it", LWS.name(owner), tostring(rec.piece), math.floor(A.GIVE_UP_MS / 1000))
+            F.zed = nil
+            A.fightEnd(rec, owner, d, "could not reach")
+            rec.fightScanAt = t + 3000   -- a short rest before it looks again
+            return false
+        end
+        if t - F.pathAt >= A.CHASE_PATH_MS then
+            F.pathAt = t
+            pcall(function()
+                animal:setVariable("animalRunning", true)
+                animal:setVariable("animalSpeed", LWS.PET_RUN_SPEED)
+            end)
+            rec.run = true
+            pcall(P.animTick, rec, true)
+            pcall(P.pathToXY, rec, math.floor(zed:getX()), math.floor(zed:getY()), math.floor(zed:getZ()))
+        end
+        return true
+    end
+    -- in reach: bite
+    F.zedAt = t
+    if t - F.biteAt < A.BITE_MS then return true end
+    F.biteAt = t
+    pcall(P.stop, rec)
+    pcall(function() animal:faceThisObject(zed) end)
+    local dmg = A.biteDamage()
+    local h = tonumber(zed:getHealth()) or 1
+    local kill = h - dmg <= 0
+    local stagger = not kill and ZombRand and ZombRand(100) < A.STAGGER_CHANCE
+    A.biteApply(zed, dmg, kill, stagger, owner)
+    F.bites = F.bites + 1
+    local S = A.state[key] or {}
+    A.state[key] = S
+    S.bites = (S.bites or 0) + 1
+    if F.bites % A.BARK_EVERY == 1 or kill then pcall(P.voice, rec, "speak") end
+    local idOk, zid = pcall(function() return zed:getOnlineID() end)
+    local oid = owner.getOnlineID and owner:getOnlineID() or nil
+    local sent = sendNear(zed, { id = idOk and zid or -1, x = zed:getX(), y = zed:getY(), d = dmg, kill = kill, st = stagger == true, by = oid })
+    if kill then
+        F.kills = F.kills + 1
+        S.kills = (S.kills or 0) + 1
+        F.zed = nil
+        log("%s: %s killed a zombie (bite %d of this fight, health %.2f)%s", LWS.name(owner), tostring(rec.piece), F.bites, h,
+            (isServer and isServer()) and string.format(", sent to %d player(s)", sent) or "")
+    else
+        LWS.logOnce("dogbite:" .. key, "PetAbility", "%s: %s bites a zombie: %.2f of %.2f health%s%s (later bites only in the summary)", LWS.name(owner),
+            tostring(rec.piece), dmg, h, stagger and ", it staggers" or "", (isServer and isServer()) and string.format(", sent to %d player(s)", sent) or "")
+    end
+    return true
+end
+
 local nextAt, nextSummary = 0, 0
 function A.tick()
     if isClient and isClient() then return end
@@ -207,10 +420,10 @@ function A.tick()
     if t >= nextSummary then
         nextSummary = t + 600000
         for key, S in pairs(A.state) do
-            if (S.panic or 0) + (S.stress or 0) + (S.mood or 0) + (S.gifts or 0) > 0 then
-                log("%s: last 10 min -- panic -%.0f, stress -%.2f, mood / boredom -%.0f, catches %d", tostring(key),
-                    S.panic or 0, S.stress or 0, S.mood or 0, S.gifts or 0)
-                S.panic, S.stress, S.mood, S.gifts = 0, 0, 0, 0
+            if (S.panic or 0) + (S.stress or 0) + (S.mood or 0) + (S.gifts or 0) + (S.bites or 0) > 0 then
+                log("%s: last 10 min -- panic -%.0f, stress -%.2f, mood / boredom -%.0f, catches %d, bites %d, kills %d", tostring(key),
+                    S.panic or 0, S.stress or 0, S.mood or 0, S.gifts or 0, S.bites or 0, S.kills or 0)
+                S.panic, S.stress, S.mood, S.gifts, S.bites, S.kills = 0, 0, 0, 0, 0, 0
             end
         end
     end
@@ -222,7 +435,8 @@ if not A.registered and Events and Events.OnTick then
         local ok, err = pcall(A.tick)
         if not ok then LWS.logOnce("abiltick", "PetAbility", "pet abilities FAILED: %s", tostring(err)) end
     end)
-    log("dog and cat abilities ready (warning bark %d tiles, cat catch every %d game h)", A.alertRange(), A.huntHours())
+    log("dog and cat abilities ready (warning bark %d tiles, cat catch every %d game h, dogs fight: %s, %d tiles, bite %.2f)", A.alertRange(), A.huntHours(),
+        tostring(A.fightOn()), A.fightRange(), A.biteDamage())
 end
 
 return A

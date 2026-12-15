@@ -1142,5 +1142,7 @@
     "IGUI_GTPW_NoteEdit": "Change the note",
     "IGUI_GTPW_NoteCannot": "Only the dish's cook can write on it.",
     "IGUI_GTPW_Finish": "Finish",
-    "IGUI_GTPW_FinishTip": "Done. The dish stays in your inventory; the wizard goes back to the recipes."
+    "IGUI_GTPW_FinishTip": "Done. The dish stays in your inventory; the wizard goes back to the recipes.",
+    "IGUI_GTPG_PauseCap": "Food banks at most %1 pause days for each vitamin (vitamin pills add their own).",
+    "IGUI_HARMONIE_AdminPauseDaysMax": "Most pause days from food"
 }

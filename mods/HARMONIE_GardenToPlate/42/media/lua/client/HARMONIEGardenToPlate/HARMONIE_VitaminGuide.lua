@@ -1206,8 +1206,11 @@ function Win:renderOverview(x, y, w, h)
     local hy0 = y + resH + 8
     local hx, hy, hw, hh2 = self:drawCard(rx, hy0, rw, h - resH - 8, T("IGUI_GTPG_Card_HowItWorks"))
     local c = cfg()
+    -- 1.12.8: a whole day's need gives 100 / divisor x the food multiplier (the
+    -- multiplier was left out before); the pause-day limit is said after it
     local body = T("IGUI_GTPG_HowItWorks", tostring(c.maxValue), tostring(c.criticalThreshold), tostring(c.sufficientThreshold),
-        tostring(c.decayPerDay), H.fmt1(100 / (tonumber(c.reserveGainDivisor) or 10)), tostring(c.reservePerPauseDay))
+        tostring(c.decayPerDay), H.fmt1(100 / (tonumber(c.reserveGainDivisor) or 10) * (tonumber(c.foodVitaminMultiplier) or 1)), tostring(c.reservePerPauseDay))
+    if (tonumber(c.pauseDaysMax) or 0) > 0 then body = body .. "\n" .. T("IGUI_GTPG_PauseCap", tostring(c.pauseDaysMax)) end
     local afflictedNote = c.effectsEnabled and T("IGUI_GTPG_EffectsOn") or T("IGUI_GTPG_EffectsOff")
     self:scrolled("how", hx, hy, hw, hh2, function(yy)
         local used = self:paragraphs(body, hx, yy, hw - 8, C.text, sf)

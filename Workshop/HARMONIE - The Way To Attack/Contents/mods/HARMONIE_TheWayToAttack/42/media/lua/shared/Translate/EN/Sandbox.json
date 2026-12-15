@@ -97,6 +97,8 @@
     "Sandbox_HARMONIE_TWA_GemShare_Jade_tooltip": "Jade's share of the gem chance (see the Diamond share above for how shares work). Default 6.5. 0 = Jade never comes out of a Gemstone.",
     "Sandbox_HARMONIE_TWA_GemBreakBad": "Gem refining: break chance at Bad (percent)",
     "Sandbox_HARMONIE_TWA_GemBreakBad_tooltip": "Finishing a gem-refining recipe (Refined to Pure) at an overall Bad breaks the gem this often; it is lost.",
+    "Sandbox_HARMONIE_TWA_GemSmashBatch": "Smash Gemstone: stones per smash (at most)",
+    "Sandbox_HARMONIE_TWA_GemSmashBatch_tooltip": "Smash Gemstone takes up to this many Gemstones at Start (all you have, at most this many): one set of steps, then every stone is rolled on its own with the same overall quality, and the reveal shows all of them at once.",
     "Sandbox_HARMONIE_TWA_GemstoneGemCost": "Make Gemstone: vanilla gems needed",
     "Sandbox_HARMONIE_TWA_GemstoneGemCost_tooltip": "How many vanilla gems (diamond, ruby, emerald, sapphire, amethyst -- from taking jewellery apart; any mix) the Make Gemstone recipe takes for one Gemstone: one as its starting item, the rest in its Fuse Gemstone step.",
     "Sandbox_HARMONIE_TWA_ZombieDropLump": "Zombie drop: Material Lump (percent per zombie)",

@@ -436,6 +436,16 @@ option HARMONIE_TheWayToAttack.GemBreakBad
     translation = HARMONIE_TWA_GemBreakBad,
 }
 
+option HARMONIE_TheWayToAttack.GemSmashBatch
+{
+    type = integer,
+    min = 1,
+    max = 10,
+    default = 10,
+    page = HARMONIE_TWA_Quality,
+    translation = HARMONIE_TWA_GemSmashBatch,
+}
+
 option HARMONIE_TheWayToAttack.GemstoneGemCost
 {
     type = integer,
