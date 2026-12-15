@@ -60,9 +60,9 @@ local DEFAULTS = {
     PetsEnabled = true, PetCommands = true, PetFeeding = true, PetHunger = true,
     PetHungerHours = 360, PetSounds = true, PetTeleportDistance = 25,
     PetZombieFear = true, PetFearRange = 7,
-    RightClickPet = true, HorseRiddenPer10Min = 1.0, FoalHungerHours = 24,
+    RightClickPet = true, FoalHungerHours = 24, HorseGearInLoot = false,
     HorseFruitFood = 5, FoalFruitFood = 10, FoalGrowDays = 10,
-    HorseNeedSaddle = true, HorseNoRideZombies = 8,
+    HorseNoRideZombies = 8,
 }
 function P.sv(name)
     local sv = SandboxVars and SandboxVars.LifeWithStyle
@@ -348,6 +348,8 @@ function P.stateFor(player)
         local d = P.data(want.o, want.uid)
         st.piece, st.uid, st.mode, st.hunger = want.piece, want.uid, d.mode, d.hunger
         st.kind = want.pet.kind
+        -- 1.5.12: a grown horse has no hunger (Horse Mod's stamina only)
+        if want.pet.kind == "horse" then st.hungerOn = false end
         if want.pet.kind == "foal" then st.growH, st.growNeed = tonumber(d.outH) or 0, P.growHours() end
         st.out = rec ~= nil and valid(rec.animal)
         st.away = want.away == true
@@ -420,12 +422,6 @@ function P.growTick(player, rec, d, dt)
 end
 
 -- 1.5.5: percent of a full belly a ridden horse uses every 10 game minutes
-function P.riddenPer10()
-    local pct = tonumber(P.sv("HorseRiddenPer10Min")) or 1
-    if pct < 0.1 then pct = 0.1 end
-    return pct
-end
-function P.riddenHours() return (100 / P.riddenPer10()) * 10 / 60 end
 
 function P.hungerTick(player, rec, o)
     local d = P.data(o, rec.uid)
@@ -433,6 +429,17 @@ function P.hungerTick(player, rec, o)
     local dt = h - (tonumber(d.hourAt) or h)
     d.hourAt = h
     P.growTick(player, rec, d, dt)
+    -- 1.5.12 (owner 2026-12-15: "horses back to the original mod's tiredness,
+    -- no saddle or items needed"): a grown horse has no hunger of ours -- Horse
+    -- Mod's own stamina is what tires it. Kept full (an old save's hungry
+    -- horse is full again); a foal keeps its hunger (it is never ridden).
+    if rec.horse and rec.kind ~= "foal" then
+        if (tonumber(d.hunger) or 1) < 1 then
+            log("%s: %s -- grown horses have no hunger any more (Horse Mod's stamina only): full again", LWS.name(player), tostring(rec.piece))
+            d.hunger = 1
+        end
+        return d
+    end
     if not P.sv("PetHunger") or dt <= 0 then return d end
     -- 0.7.11 (owner: "ความหิวสัตว์เลี้ยงให้ลดช้าลง 5เท่า"): the default went 72 -> 360;
     -- a server still on the old default (saved in its sandbox) gets the new one
@@ -447,12 +454,6 @@ function P.hungerTick(player, rec, o)
     -- with no rider like a dog or cat (PetHungerHours)
     if rec.kind == "foal" then
         hours = math.max(1, tonumber(P.sv("FoalHungerHours")) or 24)
-    elseif rec.horse and LWS.Horses and LWS.Horses.ridden and LWS.Horses.ridden(rec.animal) then
-        -- 1.5.5 (owner 2026-12-09: "riding takes 1 percent per 10 game
-        -- minutes, with a sandbox setting"): HorseRiddenPer10Min percent
-        -- every 10 game minutes -> 100 / pct x 10 min from full to empty
-        hours = P.riddenHours()
-        LWS.logOnce("riddenhunger:" .. tostring(rec.uid), "Pets", "%s: %s is ridden -- %.1f percent per 10 game minutes, full to empty in %.1f game hours (logged once per pet)", LWS.name(player), tostring(rec.piece), P.riddenPer10(), hours)
     end
     local before = d.hunger
     d.hunger = math.max(0, d.hunger - dt / hours)

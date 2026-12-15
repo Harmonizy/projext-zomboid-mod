@@ -104,22 +104,12 @@ option LifeWithStyle.RightClickPet
     translation = LifeWithStyle_RightClickPet,
 }
 
-option LifeWithStyle.HorseRiddenPer10Min
-{
-    type = double,
-    min = 0.1,
-    max = 100.0,
-    default = 1.0,
-    page = HARMONIE_LifeWithStyle,
-    translation = LifeWithStyle_HorseRiddenPer10Min,
-}
-
-option LifeWithStyle.HorseNeedSaddle
+option LifeWithStyle.HorseGearInLoot
 {
     type = boolean,
-    default = true,
+    default = false,
     page = HARMONIE_LifeWithStyle,
-    translation = LifeWithStyle_HorseNeedSaddle,
+    translation = LifeWithStyle_HorseGearInLoot,
 }
 
 option LifeWithStyle.PetAbilities

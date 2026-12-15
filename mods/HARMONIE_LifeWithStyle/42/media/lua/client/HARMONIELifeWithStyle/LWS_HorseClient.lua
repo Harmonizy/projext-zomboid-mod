@@ -34,20 +34,9 @@ function HC.install()
         if horse and LWS.isHorseAnimal(horse) and not (LWS.PetMenu and LWS.PetMenu.isMine(horse)) then
             return false, "IGUI_LWS_HorseNotYours"
         end
-        -- 1.5.4 (owner 2026-12-09: "a horse with no food can not be ridden"):
-        -- my starving horse (pet hunger on) refuses -- every mount path goes
-        -- through this check (menus, radial, interact key)
-        if horse and LWS.isHorseAnimal(horse) and HC.starving() then
-            LWS.logOnce("hc:hungry", "Horses", "my horse is starving -- mounting refused until it is fed (logged once)")
-            return false, "IGUI_LWS_HorseHungry"
-        end
-        -- 1.5.6 (owner 2026-12-10: "a horse needs a saddle first"): Horse Mod
-        -- lets you ride bareback; our horse pets need a saddle on
-        -- (sandbox LifeWithStyle.HorseNeedSaddle, on by default)
-        if horse and LWS.isHorseAnimal(horse) and HC.needSaddle() and not HC.hasSaddle(horse) then
-            LWS.logOnce("hc:nosaddle", "Horses", "my horse has no saddle -- mounting refused until one is put on (logged once)")
-            return false, "IGUI_LWS_HorseNoSaddle"
-        end
+        -- 1.5.12 (owner 2026-12-15: "back to the original mod's tiredness, no
+        -- saddle or items needed"): no hunger and no saddle check any more --
+        -- Horse Mod's own rules (and its stamina) decide
         -- 1.5.10 (owner 2026-12-14: "no riding while zombies are near")
         if horse and LWS.isHorseAnimal(horse) then
             local n, nearest = HC.zombiesNear(horse)
@@ -59,7 +48,7 @@ function HC.install()
         end
         return orig(player, horse, ...)
     end
-    log("horse pets: only their owner may ride them, never while starving or with zombies within %d tiles (Horse Mod's mount check wrapped)", HC.noRideRange())
+    log("horse pets: only their owner may ride them, never with zombies within %d tiles; no saddle or food needed (Horse Mod's mount check wrapped)", HC.noRideRange())
 end
 
 -- ------------------------------------------------------------- 1.5.4 riding from our menu
@@ -74,12 +63,6 @@ local function hm(name)
     return nil
 end
 HC.module = hm
-
--- the sandbox wants a saddle before riding (nil = on)
-function HC.needSaddle()
-    local sv = SandboxVars and SandboxVars.LifeWithStyle
-    return not (sv and sv.HorseNeedSaddle == false)
-end
 
 -- a saddle is on this horse (Horse Mod's own lookup). Unknown -> true (never block on a missing API)
 function HC.hasSaddle(horse)
@@ -196,7 +179,7 @@ end
 -- words. They run Horse Mod's OWN actions (AttachmentsClient.equipAccessory /
 -- unequipAccessory: item to hand, walk to the horse, its timed action, the
 -- server's attachment + saddlebag container), so the gear is real: the saddle
--- lets you ride (HorseNeedSaddle), the reins steer, the saddlebags hold things.
+-- (1.5.12: not needed to ride any more), the reins steer, the saddlebags hold things.
 -- Before that the horse is asked to stand still (server PetHold, HC.GEAR_HOLD_MS):
 -- Horse Mod's equip refuses (silently) when the horse is more than ~1.2 tiles
 -- away when it ends, and a following pet walked off. Greyed with the reason

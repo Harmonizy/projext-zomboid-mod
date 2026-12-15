@@ -3944,9 +3944,37 @@
   no world sound (zombies do not hear it); the mod's own TriggerCough does
   the same (muffled sound, UseAndSync). Mock test: scratchpad
   test_hts1318.py.
-- NOT done: "holding V at a car still shows the mechanic tab" (CFC) --
-  asked the owner which window they mean (vanilla Vehicle Mechanics or
-  tsarslib's Modifications, which H.tick already swaps for ours).
+- LWS 1.5.12 (owner 2026-12-15: "horses back to the original mod's tiredness,
+  no saddle or items needed, their drop rate 0"):
+  * a GROWN horse has no LWS hunger: P.hungerTick keeps it full (an old
+    hungry save is filled, logged) and P.stateFor sends hungerOn = false
+    for kind "horse" -> no food bar, HC.starving false (no "starving, get
+    off"). Horse Mod's own stamina is the only tiredness. A foal keeps its
+    hunger (FoalHungerHours). P.riddenPer10 / riddenHours and sandbox
+    HorseRiddenPer10Min are gone.
+  * no saddle needed: the canMountHorse wrapper lost its hunger and saddle
+    checks (owner / zombies checks stay); HC.needSaddle and sandbox
+    HorseNeedSaddle are gone. Gear can still be put on (pet menu).
+  * loot: LWS.Horses.noGearLoot takes Horse Mod's 4 saddles, 3 saddlebags,
+    4 reins and Magazine_SaddleUp (H.GEAR_LOOT) out of every
+    ProceduralDistributions list (items + junk, item/weight pairs kept in
+    order) at load, OnPostDistributionMerge, boot and world start; the
+    CricketHorse plushie stays. Sandbox HorseGearInLoot (false) leaves them.
+  * guide sentence EN / TH rewritten. Mock test: scratchpad
+    test_lws1512.py (11).
+- GTP vitamins (owner 2026-12-15: "how much do vitamins drop a day, what
+  did we set before; now too little to matter, the first drops too big"):
+  default DecayPerDay 2.0 since the repo import (2026-11-12; nothing older
+  in git). Real cause found by simulation (scratchpad vitsim.py): eating
+  adds Reserve directly AND banks pause days (gain / 10), times
+  FoodVitaminMultiplier 5 (GTP 0.13.10) -- eating 10 percent of a
+  vitamin's daily need holds it at 100 for good; the decay only shows with
+  almost none of it (low at day 26, critical at day 41). Proposed middle
+  (not applied, asked the owner): food x1.5, decay 4 a day, pause bank
+  at most 3 days -> none: low day 13 / critical 21; 10 percent: low 25 /
+  critical 42; 20 percent and up: stays fine.
+- "Holding V at a car still shows the mechanic tab" (CFC): asked which
+  window; the owner dropped it (2026-12-15) -- nothing changed.
 - Mock test: scratchpad test_fix1214.py (36 checks). Old tests that already
   failed on main: test_horse154 (5), test_horse155 (1); test_tif100 / 110 /
   120 only fail their version check (1.2.1 now); test_rightclick1123 looks

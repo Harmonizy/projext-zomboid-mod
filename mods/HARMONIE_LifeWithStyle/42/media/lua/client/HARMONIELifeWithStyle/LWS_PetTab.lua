@@ -51,10 +51,6 @@ end
 local function hoursFull(pet, ridden)
     local sv = SandboxVars and SandboxVars.LifeWithStyle or {}
     if pet.kind == "foal" then return math.max(1, tonumber(sv.FoalHungerHours) or 24) end
-    if ridden then
-        local pct = math.max(0.1, tonumber(sv.HorseRiddenPer10Min) or 1)
-        return (100 / pct) * 10 / 60
-    end
     local h = math.max(1, tonumber(sv.PetHungerHours) or 360)
     if h == 72 then h = 360 end   -- the server treats the old default as 5x slower
     return h
