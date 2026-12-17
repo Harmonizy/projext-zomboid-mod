@@ -1,0 +1,7 @@
+{
+    "Sandbox_HARMONIE_AutoAllPatch": "HARMONIE Auto All Patch",
+    "Sandbox_HARMONIE_AAP_IgnoreZombies": "Auto All ทำงานต่อแม้มีซอมบี้อยู่ใกล้",
+    "Sandbox_HARMONIE_AAP_IgnoreZombies_tooltip": "เปิด (ค่าเริ่มต้น): งานของ Auto All ไม่หยุดเมื่อเห็นซอมบี้ ถูกไล่ หรือซอมบี้อยู่ใกล้ ปิด: ใช้การตั้งค่า Auto All ของผู้เล่นเอง",
+    "Sandbox_HARMONIE_AAP_IgnoreDamage": "Auto All ทำงานต่อแม้โดนดาเมจ",
+    "Sandbox_HARMONIE_AAP_IgnoreDamage_tooltip": "เปิด (ค่าเริ่มต้น): งานของ Auto All ไม่หยุดเมื่อตัวละครเสียพลังชีวิต ปิด: ใช้การตั้งค่า Auto All ของผู้เล่นเอง"
+}

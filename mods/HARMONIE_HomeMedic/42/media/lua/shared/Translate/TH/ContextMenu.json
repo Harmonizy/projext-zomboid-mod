@@ -20,5 +20,6 @@
     "ContextMenu_Admin_TOC": "How to Survive: การตัดแขน",
     "ContextMenu_Admin_ResetTOC": "รีเซ็ตการตัดอวัยวะ",
     "ContextMenu_Admin_ForceAmputation": "บังคับตัดอวัยวะ",
-    "ContextMenu_Amputate_NoBite": "ไม่มีส่วนแขนที่ถูกกัด -- ตัดได้เฉพาะมือ แขนท่อนล่าง หรือแขนท่อนบนที่ถูกกัดเท่านั้น"
+    "ContextMenu_Amputate_NoBite": "ไม่มีส่วนแขนที่ถูกกัด -- ตัดได้เฉพาะมือ แขนท่อนล่าง หรือแขนท่อนบนที่ถูกกัดเท่านั้น",
+    "ContextMenu_HM_DebugWindow": "หน้าต่างดีบั๊ก HTS"
 }

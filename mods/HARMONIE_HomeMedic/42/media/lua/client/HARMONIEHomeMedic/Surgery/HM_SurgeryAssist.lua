@@ -77,11 +77,20 @@ function A:act(kind, extra)
 end
 function A:onHold() self.holdUntil = nowMs() + 5000; self:act("hold") end
 function A:onSuction() self:act("suction") end
+-- 1.3.19: the button handles the most urgent complication -- bleeding as
+-- before, or the patient crashing, waking up, the drip bag empty, a field
+-- full of blood -- with its own minigame, while the surgeon goes on
 function A:onBleed()
     if self.game or self.ended or not self.emergencyOn then return end
-    if S.Live.alert(self.scene) ~= "bleeding" then return end
-    self.game = G.new("pulse", { skill = 0.5, shake = 0.1, tool = 1, k = 1, under = 0, emergency = true, scene = self.scene })
-    if self.game then self:act("emStart"); log("assistant: stopping the bleeding") end
+    local kind = S.Live.alert(self.scene)
+    if not kind then return end
+    local def = S.Live.COMPLICATIONS and S.Live.COMPLICATIONS[kind] or { game = "pulse" }
+    self.game = G.new(def.game, { skill = 0.5, shake = 0.1, tool = 1, k = 1, under = 0, emergency = true, scene = self.scene })
+    if self.game then
+        self.gameKind = kind
+        self:act("emStart", { ek = HM_SurgeryOpUI.emCode and HM_SurgeryOpUI.emCode(kind) or nil })
+        log("assistant: handling %s (game %s)", kind, tostring(def.game))
+    end
 end
 function A:onLeave()
     if not self.ended then send("LeaveAssist", { doctor = self.doctor }) end
@@ -113,8 +122,10 @@ function A:update()
             self:act("emEnd", { score = sc })
         end
     end
-    local bleeding = self.scene and S.Live.alert(self.scene) == "bleeding"
-    self.bleedBtn:setEnable(self.emergencyOn and bleeding and not self.game and not self.ended)
+    local kind = self.scene and S.Live.alert(self.scene)
+    self.bleedBtn:setEnable(self.emergencyOn and kind ~= nil and not self.game and not self.ended)
+    local label = kind and (kind == "bleeding" and S.T("Assist_Bleed", "Stop the bleeding") or S.T("Assist_Fix_" .. kind, kind)) or S.T("Assist_Bleed", "Stop the bleeding")
+    if self.bleedBtn.title ~= label then self.bleedBtn:setTitle(label); if self.bleedBtn.setWidth then self.bleedBtn:setWidth(tw(label) + 24) end end
     self.holdBtn:setEnable(not self.ended)
     self.suctionBtn:setEnable(not self.ended)
 end
@@ -137,7 +148,9 @@ function A:prerender()
         local held = self.holdUntil and nowMs() < self.holdUntil
         local lines = { S.T("Assist_Help", "Help the surgeon: hold the patient, clear the field, stop bleeding when it runs.") }
         if held then lines[#lines + 1] = S.T("Assist_Holding", "Holding the patient (%1 s)", math.ceil((self.holdUntil - nowMs()) / 1000)) end
-        if self.scene and S.Live.alert(self.scene) == "bleeding" then lines[#lines + 1] = S.T("Assist_BleedNow", "BLEEDING -- you can stop it now.") end
+        local now = self.scene and S.Live.alert(self.scene)
+        if now == "bleeding" then lines[#lines + 1] = S.T("Assist_BleedNow", "BLEEDING -- you can stop it now.")
+        elseif now then lines[#lines + 1] = S.T("Assist_Now_" .. now, now) end
         for i, l in ipairs(lines) do self:drawText(l, b.x + 4, b.y + 6 + (i - 1) * (fh() + 4), 0.85, 0.88, 0.92, 1, FONT) end
     end
 end

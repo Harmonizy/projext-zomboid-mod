@@ -4035,3 +4035,128 @@
   failed on main: test_horse154 (5), test_horse155 (1); test_tif100 / 110 /
   120 only fail their version check (1.2.1 now); test_rightclick1123 looks
   for the old `openTabMenuOn()` signature.
+
+## License (owner 2026-12-17: "ใส่ license" -- chose all rights reserved, repo + every mod)
+- Root `LICENSE` = the text; a copy is `mods/<mod>/42/LICENSE.txt` in every
+  HARMONIE mod (ships to the Workshop through sync_to_workshop.sh). Others'
+  work inside our mods (pets' art, bundled EHR / TOC, translated mods) stays
+  theirs -- the text says so. A NEW mod: copy LICENSE into its 42/ folder.
+
+## 2026-12-17 round (owner's 27-point list, "do it all, decide yourself")
+Versions after the second round the same day: HTS 1.3.20, LWS 1.6.0, GTP 1.14.0,
+TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
+- Auto All Patch (new mod, require=\AutoAll): wraps AutoAll.opt / MuscleManager.opt
+  so stopZombie / stopDamage read false while sandbox
+  HARMONIE_AutoAllPatch.IgnoreZombies / IgnoreDamage (both default true).
+  Autoall's source = owner's zip (scratchpad autoall_src, NOT in the repo).
+  Mock test: scratchpad test_aap.py.
+- Pets (LWS): the CAT warns of zombies (hiss), no ability at food 0, dog bite
+  share / gap by food (A.FOOD_TIERS 80 / 50 / 1 percent). test_lws1515.py.
+- Right-click "open a tab" off for everyone incl. admins: NEW keys
+  HARMONIE_GardenToPlate.RightClickOpenTabMenu / RightClickOpenTabAdmin (false)
+  -- new names so a server's saved true is not read. Hub 5.8.
+- HTS: 104 EHR spoken lines in Thai (UI_EHR_Line_<djb2>, scratchpad ehr_th.py);
+  gene therapy chance sandbox ExtensiveHealthRework.GeneTherapyChance (1
+  percent, RollSpawn out of 10000, secret lab basement -2 only); carried
+  tissue (HM_Tissue: 1 a HomeMedic.TissueMinutes real minutes, moodle
+  HM_Tissue) muffles coughs / sneezes; HM_MealClock: pills, alcohol and
+  medicine never count as the meal before surgery (aspiration from being
+  drunk removed). test_batchA.py.
+- HTS: tetanus surgery offered on any part when there is no wound anywhere
+  (anyPart); experimental (zombie) surgery hidden until known
+  (SurgeryHideUnknownKnox); HM_CoughGuard -- one cough / sneeze per
+  CoughMinGapSeconds (45 real s) + 10-minute report (the "always coughing"
+  player: cause not proven, look for [HM_CoughGuard] lines); nausea moodle no
+  longer blinks (SuppressVanillaCold lifts sickness at once); EHR debug window
+  for role admins and for another player (hmTarget). test_batchB.py.
+- HTS moodle HM_IllnessFx: every active illness with its stage effects and
+  signs. Guides say only what really works. test_fxmoodle.py.
+- Surgery complications (HM_SurgicalState L.COMPLICATIONS): bleeding /
+  unstable / waking (anaesthetic wears off, anaLeft) / iv (drip bag empty,
+  SalineBag or BloodBag) / suction; an assistant handles them, alone they
+  force a switch after 3 s (SurgeryForceComplications); every operation keeps
+  10 percent blood -- never death. test_surgcomp.py.
+- TWA 1.8.18: Legendary (Stats tier 7) melee weapons: LegendaryMultiHitChance
+  (50) per swing to hit 2 zombies with no gem, combined with Peridot
+  (GemProcs P.legendary / legendaryChance / multiHitChance; server copy +
+  "mh" kept in step for the anti-cheat); tooltip line + guide. Gem smash batch:
+  a PICTURE summary (GemReveal drawSummary) in roll order (TWA_RollIndex),
+  aura by TWAGemReveal.auraLevel (0 dung .. 4 diamond, rare gem one more
+  ring), first click or 1.8 s shows it. MASTERY: each level above 5 in the
+  recipe's skill (no step needs more than 5) gives MasterySavePerLevel (5)
+  percent a step uses no materials and MasteryGradePerLevel (6) percent a
+  second grade roll (Finish and re-grade, Blacksmith), line on the craft
+  page. Skill caps answer for the owner: TWA steps need at most 5; CFC/SVU
+  tier ceilings are 4+2 / 6+4 / 8+6 (sandbox). Tests test_legend1818.py,
+  test_gemsummary1818.py, test_mastery1818.py.
+- GTP 1.13.0: the minigame time cut was multiplied in only at the END and
+  started from second 0 (stir at half time = 0.775 = Good with a full bar).
+  Now P:scoreNow: no cut under G.FREE_TIME 0.6 of the limit, at most 0.2
+  (chop 0.25) at the limit; the bar shows the final score live; slips in the
+  last G.LAST_SLIP_MS 450 ms are given back; nothing changes after the
+  finish. Wizard: recipes cookable now first; "<method> and put it in" does
+  minigame -> put in -> next step (wiz.auto); "Put in without preparing"
+  (Poor). test_cookend1130.py; test_wizard1122 still passes.
+- (HARMONIE_Collection 1.0.0 existed for one afternoon and was split the same
+  day -- owner: "Survivor Collection into GTP's window as a new tab; the
+  vending machine into LWS". Its Workshop folder was never uploaded.)
+- TWA 1.8.19 (owner, same day: "the Blacksmith steps of TWA: 4 / 6 / 8 --
+  I forgot what they were"): they were Blacksmith 1..5 (14 steps). Now three
+  sandbox levels BlacksmithLevelLow / Mid / High (4 / 6 / 8): written 1-2 ->
+  Low, 3 -> Mid, 4-5 -> High. Procedures keep the written level in
+  proc.skillBase; TWAProcedures.syncSkillLevels() rewrites proc.skill when
+  the three values change (called from CheckEligibility, DescribeAll,
+  CraftState.recipeSkills, AdminGrant.missingSkills; clears the ForRecipe
+  cache). Other skills (bags' Tailoring 1..5, Carving, Glassmaking) stay.
+  MASTERY now = levels above what the recipe itself needs (at most 5), not
+  "above 5" (re-grade: the weapon's recipe via RG.recipeFor, else Blacksmith).
+  Admin debug right-click (client/HARMONIE_TWA_DebugMenu.lua, ops in
+  shared/HARMONIE_TWA_DebugOps.lua, command "debugTWA", allowed by
+  TWAWeaponDebug.isAllowed = staff role / -debug + sandbox AllowWeaponDebug):
+  on any weapon of the mod (module, a grade, or RecipeData Stats) -> edit
+  every stat (the old window), make it crafted (S, Excellent), grade, quality,
+  a test gem into any socket at any state (no item, the one-of-a-type rule
+  not checked), fill every socket with Pure gems, empty the sockets, repair,
+  reset. GemSocket exports G.applyKeepingCondition. Tests: scratchpad
+  test_twa1819.py, test_twamenu1819.py; test_mastery1818 updated.
+- GTP 1.14.0 Survivor Collection = main tab "gCollect" (pages collection /
+  exchange, pictures tools/gen_collection_art.py -> tab_collection /
+  tab_exchange). Files shared/HARMONIEGardenToPlate/Collection/COL_Core.lua
+  (HARMONIE_COL: sandbox namespace HARMONIE_Collection, index, buffs,
+  exchange list, records in global ModData HARMONIE_COL by username, points
+  API HARMONIE_COL.API points / add / spend / onChange / myPoints), COL_Data
+  (tools/gen_collection.py), COL_Server (submit / submitAll / exchange /
+  useBuff, buffs every game minute by real minutes); client
+  Collection/COL_Client.lua (state, halo, item right-click "Hand in") and
+  COL_Panel.lua: a CHILD ISPanel of the GTP window -- Win:render calls
+  HARMONIE_COL.Window.attach(win, tab, x, y, w, h) every frame, which shows it
+  on a collection page and hides it elsewhere (one panel, win.colPanel).
+  Sandbox options (no vending) at the end of GTP's sandbox-options.txt, page
+  "GTP 6. Survivor Collection". Tests: test_gtpcol114.py (24),
+  test_guidetabs120 expects 4 main tabs now.
+- LWS 1.6.0 player vending machines: shared/HARMONIELifeWithStyle/LWS_Vending.lua
+  (LWSV) + client/.../LWS_VendingUI.lua. Right-click the ground "Place my
+  vending machine here" -> vPlace: the server makes the GAME's machine
+  (IsoObject.new(cell, sq, sprite) + createContainersFromSpriteProperties,
+  else an ItemContainer "vendingsnack"; AddTileObject +
+  transmitCompleteItemToClients), sprite = the admin's choice (right-click
+  any vending machine > "Placed machines look like this one" -> global ModData
+  LWS_Vending.sprite) else the first sprite of LWSV.SHEETS whose property
+  "container" says vending (UNVERIFIED which sheet in game: the console says
+  which one, or that none was found). One per player (VendingPerPlayer,
+  admins no limit; LWS_Vending.players[u] = "x,y,z"). The machine's modData
+  LWSV_Shop = { owner, offers }. vRemove: owner / admin, machine empty only.
+  vOffers / vBuy as before (survival points only when GTP's HARMONIE_COL.API
+  is there; money through LWSV.setCurrency{name, balance, take, give}); the
+  guard wraps ISInventoryTransferAction.isValid (owner / admin only). LWS_Server
+  S.handle forwards "v*" commands to LWSV.handle; LWS_Client forwards vMsg /
+  vShop to LWSV.onClient. Texts tools/texts_vending.py (exec'd by
+  texts_lws.py), guide page "Vending", sandbox VendingEnabled /
+  VendingPerPlayer / VendingPoints / VendingMaxOffers. Test: test_lwsv160.py (18).
+- Hub: the "col" card, COL tag and HARMONIE_H_col.png are gone again; the GTP
+  card text mentions the collection.
+- TWA 1.8.20 (owner, same day: "TWA: put the levels back"): the 1.8.19
+  Blacksmith 4 / 6 / 8 bands are REMOVED (no BlacksmithLevel* sandbox options;
+  TWAProcedures.syncSkillLevels is a no-op kept for callers) -- steps ask for
+  their written Blacksmith 1..5 again, and mastery is "levels above 5" again
+  (re-grade: Blacksmith above 5). The admin debug right-click stays.

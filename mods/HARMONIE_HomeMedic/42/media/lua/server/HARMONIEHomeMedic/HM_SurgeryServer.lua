@@ -341,7 +341,9 @@ function SV.applyBlood(permit, force)
         local max = type(bd) == "table" and tonumber(bd.maxVolume) or nil
         local take = ml
         -- 0.33.4: an amputation never leaves less than 10% of full blood
-        if permit.sid == "amputation" and cur and max then
+        -- HTS 1.3.19 (owner: "the patient may end worse off but must never
+        -- die"): EVERY operation stops taking blood at 10% of full
+        if cur and max then
             local minLeft = (HM_AmputationBlood and tonumber(HM_AmputationBlood.MIN_LEFT)) or 0.10
             take = math.max(0, math.min(take, math.floor(cur - minLeft * max)))
         end
@@ -446,7 +448,9 @@ function SV.event(permit, e, t)
             return
         end
         permit.em = t
-        permit.emKind = e.kind == "stab" and "stab" or "bleed"
+        -- 1.3.19: also the new complications (waking / iv / suction)
+        local ek = e.kind
+        permit.emKind = (ek == "stab" or ek == "waking" or ek == "iv" or ek == "suction") and ek or "bleed"
         sc.alerts = sc.alerts + 1
         HMLog("Surgery", "%s: switched to hemostasis during step %s (%.1f mL/s uncontrolled)", who, tostring(permit.running), L.uncontrolled(sc))
     elseif kind == "emEnd" then
@@ -457,6 +461,11 @@ function SV.event(permit, e, t)
         if permit.emKind == "stab" then
             L.onStabilize(sc, q, t)
             HMLog("Surgery", "%s: emergency stabilisation %.2f -- support for 60 s, pain now %.0f", who, q, sc.pain)
+        elseif permit.emKind == "waking" or permit.emKind == "iv" or permit.emKind == "suction" then
+            local fluid = permit.emKind == "iv" and SV.takeFluid(permit) or nil
+            local word = L.onComplication(sc, permit.emKind, q, fluid ~= nil)
+            HMLog("Surgery", "%s: the surgeon handled %s alone (%.2f): %s%s", who, permit.emKind, q, word, fluid and (" -- hung " .. fluid) or "")
+            permit.soloHandled = (permit.soloHandled or 0) + 1
         else
             local stopped = L.onEmergency(sc, q)
             HMLog("Surgery", "%s: emergency hemostasis %.2f -- %d bleeder(s) stopped, %.1f mL/s still open", who, q, stopped, L.uncontrolled(sc))
@@ -464,6 +473,27 @@ function SV.event(permit, e, t)
     elseif kind ~= "tick" then
         HMLog("Surgery", "%s: unknown surgery event %s -- ignored", who, kind)
     end
+end
+
+-- 1.3.19: a fluid bag for the drip -- saline, or a blood bag of any type,
+-- from the surgeon's inventory, bags and the room (HARMONIE_Reach) -> its
+-- type when one was used, nil when none was there (an improvised flush)
+SV.FLUIDS = { ["ExtensiveHealth.SalineBag"] = 1 }
+function SV.takeFluid(permit)
+    local R = HARMONIE_Reach or HM_Reach
+    if not R or not R.each then return nil end
+    local found
+    pcall(R.each, permit.doctor, function(it)
+        local ft = call(it, "getFullType")
+        if ft and (SV.FLUIDS[ft] or (ft:find("^ExtensiveHealth%.BloodBag") and ft ~= "ExtensiveHealth.EmptyBloodBag")) then
+            found = it
+            return true
+        end
+    end)
+    if not found then return nil end
+    local ft = call(found, "getFullType")
+    if R.remove and R.remove(found) then return ft end
+    return nil
 end
 
 -- "Act" {permit, seq, events}: a batch from the operating window (step
@@ -1120,14 +1150,31 @@ function SV.AssistAct(player, args)
     elseif kind == "emStart" then
         if not S.Live.emergencySwitch() or a.em then return end
         a.em = t
+        -- 1.3.19: which complication (nil = bleeding)
+        local ek = args.ek
+        a.emKind = (ek == "stab" or ek == "waking" or ek == "iv" or ek == "suction") and ek or "bleed"
     elseif kind == "emEnd" then
         if not a.em then return end
         local q = clamp01(args.score)
         if t - a.em < SV.MIN_STEP_MS then q = 0 end
         a.em = nil
-        local stopped = S.Live.onEmergency(sc, q)
-        a.work = a.work + 3
-        HMLog("Surgery", "%s (assistant) stopped bleeding %.2f -- %d bleeder(s) stopped", HMLogName(player), q, stopped)
+        local ek = a.emKind or "bleed"
+        a.emKind = nil
+        if ek == "stab" then
+            S.Live.onStabilize(sc, q, t)
+            a.work = a.work + 3
+            HMLog("Surgery", "%s (assistant) stabilised the patient %.2f", HMLogName(player), q)
+        elseif ek == "waking" or ek == "iv" or ek == "suction" then
+            local fluid = ek == "iv" and SV.takeFluid({ doctor = player }) or nil
+            if ek == "iv" and not fluid then fluid = SV.takeFluid(permit) end
+            local word = S.Live.onComplication(sc, ek, q, fluid ~= nil)
+            a.work = a.work + 3
+            HMLog("Surgery", "%s (assistant) handled %s %.2f: %s%s", HMLogName(player), ek, q, word, fluid and (" -- hung " .. fluid) or "")
+        else
+            local stopped = S.Live.onEmergency(sc, q)
+            a.work = a.work + 3
+            HMLog("Surgery", "%s (assistant) stopped bleeding %.2f -- %d bleeder(s) stopped", HMLogName(player), q, stopped)
+        end
     else
         return
     end

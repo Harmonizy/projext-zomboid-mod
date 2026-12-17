@@ -1,0 +1,7 @@
+{
+    "Sandbox_HARMONIE_AutoAllPatch": "HARMONIE Auto All Patch",
+    "Sandbox_HARMONIE_AAP_IgnoreZombies": "Auto All keeps going with zombies near",
+    "Sandbox_HARMONIE_AAP_IgnoreZombies_tooltip": "On (default): Auto All's jobs do not stop when zombies are seen, chasing or close. Off: the player's own Auto All setting decides.",
+    "Sandbox_HARMONIE_AAP_IgnoreDamage": "Auto All keeps going while taking damage",
+    "Sandbox_HARMONIE_AAP_IgnoreDamage_tooltip": "On (default): Auto All's jobs do not stop when the character loses health. Off: the player's own Auto All setting decides."
+}

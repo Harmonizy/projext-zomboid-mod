@@ -4842,12 +4842,29 @@ local function OnClientCommand(module, command, player, args)
     end
 
     -- Verify player has admin access for debug/cheat commands
-    local accessLevel = player:getAccessLevel() or ""
+    -- HTS 1.3.19: any letter case, and a B42 role (HARMONIE_AdminTest.serverAllows)
+    local accessLevel = string.lower(tostring(player:getAccessLevel() or ""))
     local isAdmin = accessLevel == "admin" or accessLevel == "moderator" or accessLevel == "gm" or accessLevel == "observer"
+    if not isAdmin and HARMONIE_AdminTest and HARMONIE_AdminTest.serverAllows then
+        local okA, a = pcall(HARMONIE_AdminTest.serverAllows, player)
+        isAdmin = okA and a == true
+    end
 
     if not isAdmin then
         log("[EHR Server] Command rejected - player " .. tostring(EHR.Perf.username(player)) .. " is not admin (level: " .. accessLevel .. ")")
         return
+    end
+
+    -- HTS 1.3.19: the window was open on another player -> act on them
+    if type(args) == "table" and args.hmTarget and args.hmTarget ~= EHR.Perf.username(player) then
+        local target = findOnlinePlayerByName(args.hmTarget)
+        if not target then
+            log("[EHR Server] debug command " .. tostring(command) .. " for " .. tostring(args.hmTarget) .. ": player not online -- dropped")
+            sendAdminCommandFeedback(player, "EHR: player not found: " .. tostring(args.hmTarget))
+            return
+        end
+        print("[HARMONIE_HM][Debug] " .. tostring(EHR.Perf.username(player)) .. " runs " .. tostring(command) .. " on " .. tostring(args.hmTarget))
+        player = target
     end
 
     -- General commands (admin only)

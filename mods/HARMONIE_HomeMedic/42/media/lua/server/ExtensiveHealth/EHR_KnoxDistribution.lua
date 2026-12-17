@@ -103,8 +103,16 @@ end
     Roll for item spawn based on chance (out of 100)
 ]]--
 function EHR.KnoxDistribution.RollSpawn(chance)
-    local roll = ZombRand(100) + 1
-    return roll <= chance
+    -- 1.3.19: hundredths, so a chance like 0.5 percent works
+    local roll = ZombRand(10000) + 1
+    return roll <= math.floor((tonumber(chance) or 0) * 100 + 0.5)
+end
+
+function EHR.KnoxDistribution.GeneChance()
+    local t = SandboxVars and SandboxVars.ExtensiveHealthRework
+    local v = t and tonumber(t.GeneTherapyChance)
+    if not v or v ~= v then v = 1 end
+    return math.max(0, math.min(100, v))
 end
 
 -- ============================================
@@ -172,11 +180,19 @@ function EHR.KnoxDistribution.OnFillContainer(roomName, containerType, container
     end
 
     -- Roll for each item
+    -- HTS 1.3.19 (owner 2026-12-17: "does gene therapy drop, is it bugged?"):
+    -- it does (facility basement 2 only, rare); its chance is sandbox
+    -- GeneTherapyChance (percent, default 1, decimals allowed) and every
+    -- Knox item that spawns is logged with where it went.
     for _, itemData in ipairs(itemList) do
-        if EHR.KnoxDistribution.RollSpawn(itemData.chance) then
-            pcall(function()
+        local chance = itemData.chance
+        if itemData.item == "ExtensiveHealth.GeneTherapyKit" then chance = EHR.KnoxDistribution.GeneChance() end
+        if EHR.KnoxDistribution.RollSpawn(chance) then
+            local ok = pcall(function()
                 container:AddItem(itemData.item)
             end)
+            print(string.format("[EHR][KnoxLoot] %s spawned in %s at %d,%d,%d (chance %.2f%%)%s", tostring(itemData.item), tostring(containerType),
+                x, y, z, chance, ok and "" or " -- AddItem FAILED"))
         end
     end
 end

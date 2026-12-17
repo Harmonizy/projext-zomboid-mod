@@ -129,20 +129,6 @@ local function riding(owner)
 end
 
 function A.dog(key, rec, owner, S, dist)
-    -- warning bark
-    local range = A.alertRange()
-    if range > 0 then
-        local n, dx, dy, d = A.zombiesAround(owner, range)
-        local t = now()
-        if n > 0 and ((S.zombies or 0) == 0 or t - (S.alertAt or 0) >= A.DOG_ALERT_COOLDOWN_MS) and t - (S.alertAt or 0) >= 8000 then
-            S.alertAt = t
-            if LWS.Pets and LWS.Pets.voice then pcall(LWS.Pets.voice, rec, "speak") end
-            local dir = A.dirOf(dx, dy)
-            LWS.toClient(owner, "PetAbility", { a = "alert", n = n, dir = dir, dist = math.floor(d + 0.5), piece = rec.piece })
-            log("%s: %s barks -- %d zombie(s), nearest %.1f tiles %s of its owner", LWS.name(owner), tostring(rec.piece), n, d, dir)
-        end
-        S.zombies = n
-    end
     -- brave company
     if dist <= A.DOG_NEAR then
         local got = lower(owner, "PANIC", A.DOG_PANIC)
@@ -150,7 +136,25 @@ function A.dog(key, rec, owner, S, dist)
     end
 end
 
+-- 1.5.15 (owner 2026-12-17: "the detection goes to the cat instead of the
+-- dog"): the warning (direction + distance) is the CAT's now; it hisses
+function A.alert(key, rec, owner, S)
+    local range = A.alertRange()
+    if range <= 0 then return end
+    local n, dx, dy, d = A.zombiesAround(owner, range)
+    local t = now()
+    if n > 0 and ((S.zombies or 0) == 0 or t - (S.alertAt or 0) >= A.DOG_ALERT_COOLDOWN_MS) and t - (S.alertAt or 0) >= 8000 then
+        S.alertAt = t
+        if LWS.Pets and LWS.Pets.voice then pcall(LWS.Pets.voice, rec, "scared") end
+        local dir = A.dirOf(dx, dy)
+        LWS.toClient(owner, "PetAbility", { a = "alert", n = n, dir = dir, dist = math.floor(d + 0.5), piece = rec.piece })
+        log("%s: %s warns -- %d zombie(s), nearest %.1f tiles %s of its owner", LWS.name(owner), tostring(rec.piece), n, d, dir)
+    end
+    S.zombies = n
+end
+
 function A.cat(key, rec, owner, S, dist)
+    A.alert(key, rec, owner, S)
     -- purring
     if dist <= A.CAT_NEAR and A.zombiesAround(owner, A.CAT_CALM_RANGE) == 0 then
         S.stress = (S.stress or 0) + lower(owner, "STRESS", A.CAT_STRESS)
@@ -213,6 +217,23 @@ A.BARK_EVERY = 3
 A.SEND_RADIUS = 60
 
 function A.fightOn() return A.on() and sv("DogFight", true) ~= false end
+
+-- the pet's food 0..1 (1 when hunger is off in the sandbox)
+function A.foodOf(key, rec)
+    if sv("PetHunger", true) == false then return 1 end
+    local o = LWS.Server and LWS.Server.owner and LWS.Server.owner(key, false)
+    local d = o and o.pets and o.pets[rec.uid]
+    return math.max(0, math.min(1, tonumber(d and d.hunger) or 1))
+end
+-- 1.5.15 (owner 2026-12-17: "dog damage and speed by food: 1, 50, 80
+-- percent"): bite strength share and seconds between bites by food
+A.FOOD_TIERS = { { 0.8, 1.0, 1500 }, { 0.5, 0.75, 2000 }, { 0.0, 0.5, 3000 } }
+function A.biteTier(food)
+    for _, t in ipairs(A.FOOD_TIERS) do
+        if food >= t[1] then return t[2], t[3] end
+    end
+    return 0.5, 3000
+end
 function A.fightRange() return math.max(1, tonumber(sv("DogFightRange", 6)) or 6) end
 function A.biteDamage()
     local v = tonumber(sv("DogBiteDamage", 0.25)) or 0.25
@@ -364,11 +385,17 @@ function A.fightTick(key, rec, owner, d, dd)
     end
     -- in reach: bite
     F.zedAt = t
-    if t - F.biteAt < A.BITE_MS then return true end
+    local food = (P.sv and P.sv("PetHunger")) and math.max(0, math.min(1, tonumber(d.hunger) or 1)) or 1
+    local share, gap = A.biteTier(food)
+    if F.tierLogged ~= share then
+        F.tierLogged = share
+        log("%s: %s fights at food %.0f%% -- bite x%.2f every %.1f s", LWS.name(owner), tostring(rec.piece), food * 100, share, gap / 1000)
+    end
+    if t - F.biteAt < gap then return true end
     F.biteAt = t
     pcall(P.stop, rec)
     pcall(function() animal:faceThisObject(zed) end)
-    local dmg = A.biteDamage()
+    local dmg = A.biteDamage() * share
     local h = tonumber(zed:getHealth()) or 1
     local kill = h - dmg <= 0
     local stagger = not kill and ZombRand and ZombRand(100) < A.STAGGER_CHANCE
@@ -405,7 +432,11 @@ function A.tick()
         local kind = rec.kind or "dog"
         if (kind == "dog" or kind == "cat") and not rec.afraid then
             local owner = LWS.Server and LWS.Server.onlineByKey and LWS.Server.onlineByKey(key) or nil
-            if owner and not (owner.isDead and owner:isDead()) and not riding(owner) then
+            -- 1.5.15 (owner 2026-12-17: "dogs and cats do nothing at food 0")
+            local food = A.foodOf(key, rec)
+            if owner and food <= 0 then
+                LWS.logOnce("abilstarve:" .. tostring(key) .. ":" .. tostring(rec.uid), "PetAbility", "%s: %s has no food -- its abilities are off until it is fed (logged once)", tostring(key), tostring(rec.piece))
+            elseif owner and not (owner.isDead and owner:isDead()) and not riding(owner) then
                 local dist, dz = petDist(rec, owner)
                 if dz == 0 and dist <= A.HUNT_NEAR then
                     local S = A.state[key] or {}

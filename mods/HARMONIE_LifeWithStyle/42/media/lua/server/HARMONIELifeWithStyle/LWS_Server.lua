@@ -29,6 +29,7 @@
 ]]--
 
 require "HARMONIELifeWithStyle/LWS_Core"
+require "HARMONIELifeWithStyle/LWS_Vending"
 
 LWS.Server = LWS.Server or {}
 local S = LWS.Server
@@ -316,6 +317,11 @@ onlineByKey = S.onlineByKey
 function S.handle(player, command, args)
     if not player then return end
     args = type(args) == "table" and args or {}
+    -- 1.6.0: player vending machines (shared/HARMONIELifeWithStyle/LWS_Vending.lua)
+    if LWSV and LWSV.handle and tostring(command):sub(1, 1) == "v" and LWSV.HANDLERS[command] then
+        LWSV.handle(player, command, args)
+        return
+    end
     local key = LWS.ownerKey(player)
     if not key then log("REJECTED %s: no owner key for %s", tostring(command), LWS.name(player)); return end
 

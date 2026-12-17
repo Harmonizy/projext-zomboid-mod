@@ -634,6 +634,16 @@ option ExtensiveHealthRework.KnoxCureItemsEnabled
     translation = EHR_KnoxCureItemsEnabled,
 }
 
+option ExtensiveHealthRework.GeneTherapyChance
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = EHR_GeneTherapyChance,
+}
+
 option ExtensiveHealthRework.MedicationLootMultiplier
 {
     type = double,
@@ -969,6 +979,26 @@ option TOC.ZombieAmputationDamageChance
     translation = TOC_ZombieAmputationDamageChance,
 }
 
+option HomeMedic.TissueMinutes
+{
+    type = integer,
+    min = 0,
+    max = 600,
+    default = 60,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_TissueMinutes,
+}
+
+option HomeMedic.CoughMinGapSeconds
+{
+    type = integer,
+    min = 0,
+    max = 600,
+    default = 45,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_CoughMinGapSeconds,
+}
+
 option HomeMedic.RightClickExamine
 {
     type = boolean,
@@ -1025,6 +1055,22 @@ option HomeMedic.SurgeryEmergencySwitch
     default = true,
     page = HARMONIE_HomeMedic,
     translation = HomeMedic_SurgeryEmergencySwitch,
+}
+
+option HomeMedic.SurgeryForceComplications
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryForceComplications,
+}
+
+option HomeMedic.SurgeryHideUnknownKnox
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryHideUnknownKnox,
 }
 
 option HomeMedic.SurgeryDrunkIsRisk

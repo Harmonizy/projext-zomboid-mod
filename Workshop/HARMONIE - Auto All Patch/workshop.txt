@@ -1,0 +1,9 @@
+version=1
+title=HARMONIE - Auto All Patch
+description=A small patch for Auto All (Workshop 3777237134 -- subscribe to it too). Auto All's jobs keep going while zombies are near and while you take damage. Movement keys, aiming and ESC still stop a job.
+description=
+description=Sandbox options (page HARMONIE Auto All Patch): keep going with zombies near (on), keep going while taking damage (on). Off = the player's own Auto All setting decides.
+description=
+description=Contains none of Auto All's files. Mod ID: HARMONIE_AutoAllPatch
+tags=Build 42;Misc
+visibility=public

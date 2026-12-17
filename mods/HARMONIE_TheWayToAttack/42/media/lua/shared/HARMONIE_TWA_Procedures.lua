@@ -1213,6 +1213,10 @@ function TWAProcedures.recipeForgeTier(recipe)
     return TWAProcedures.FORGE_BY_TIER[t] or false
 end
 local forRecipeCache = {}
+-- 1.8.20 (owner 2026-12-17: "TWA: put the levels back"): the 1.8.19 Blacksmith
+-- 4 / 6 / 8 bands are gone; every step asks for its written level (1..5) again.
+-- syncSkillLevels stays as a no-op so older callers keep working.
+function TWAProcedures.syncSkillLevels() end
 function TWAProcedures.ForRecipe(proc, recipe)
     if type(proc) ~= "table" or not proc.forgeTier or type(recipe) ~= "table" then return proc end
     local want = TWAProcedures.recipeForgeTier(recipe)
@@ -1234,6 +1238,7 @@ function TWAProcedures.ForRecipe(proc, recipe)
 end
 
 function TWAProcedures.CheckEligibility(proc, player, serverSide)
+    TWAProcedures.syncSkillLevels()
     local missing = {}
 
     if not serverSide and TWAConfig.on("RequireLight") and player:tooDarkToRead() then
@@ -1286,6 +1291,7 @@ function TWAProcedures.CheckEligibility(proc, player, serverSide)
 end
 
 function TWAProcedures.DescribeAll(proc, player)
+    TWAProcedures.syncSkillLevels()
     local reqs = {}
     if TWAConfig.on("RequireLight") then
         reqs[#reqs + 1] = { kind = "light", met = not player:tooDarkToRead() }

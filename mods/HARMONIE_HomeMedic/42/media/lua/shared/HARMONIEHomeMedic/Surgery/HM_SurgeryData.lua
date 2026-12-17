@@ -210,7 +210,7 @@ S.Surgeries = {
         bloodLoss = 250, pain = 55,
         -- one operation per disease (owner, 2026-10-09): cellulitis is drained,
         -- sepsis goes to organ salvage
-        targets = { wound_infection = {}, tetanus = { treat = 48 },
+        targets = { wound_infection = {}, tetanus = { treat = 48, anyPart = true },
                     hyperkeratotic_scabies = { treat = 24, anyPart = true } } },
     abscess_drainage = { tier = "clinical",
         steps = { "P01", "P05", "P03", "P08" },
@@ -254,7 +254,11 @@ S.Surgeries = {
         supplies = { "blade", "saw", "suture", "dressing", "antiseptic" },
         bloodLoss = 700, pain = 90,
         targets = { knox_bite = {}, necrosis = {} } },
-    experimental = { tier = "master", parts = ARMS, knowledge = { "knox_infection" },
+    -- HTS 1.3.19 (owner 2026-12-17: "the zombie-infection operation shows only
+    -- once you have the knowledge"): hidden from every list, and locked,
+    -- until the surgeon knows knox_infection (S.knows: its flyer, or First
+    -- Aid 8 when EHR has no flyer system); sandbox SurgeryHideUnknownKnox
+    experimental = { tier = "master", parts = ARMS, knowledge = { "knox_infection" }, hideUntilKnown = true,
         steps = { "P10", "P12", "P11" },
         supplies = { "ivkit", "genekit", "fluids", "antiseptic" },
         bloodLoss = 80, pain = 30,

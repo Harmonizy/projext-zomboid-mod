@@ -1,0 +1,9 @@
+name=HARMONIE - Auto All Patch
+id=HARMONIE_AutoAllPatch
+description=A small patch for the mod "Auto All" (Workshop 3777237134, needed): its jobs keep going while zombies are near and while you take damage. Movement keys, aiming and ESC still stop a job. Switches in the sandbox options (page HARMONIE Auto All Patch). Contains none of Auto All's files.
+poster=poster.png
+icon=icon.png
+require=\AutoAll
+loadModAfter=\AutoAll
+modversion=1.0.0
+versionMin=42.0.0

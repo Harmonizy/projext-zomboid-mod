@@ -102,7 +102,7 @@ local Prep = HM_SurgeryPrepUI
 function C.surgeriesFor(doctor, patient, bodyPart, exam)
     local list = {}
     local remote = not exam and S.isRemote(doctor, patient)
-    for _, sid in ipairs(S.SURGERY_ORDER) do
+    for _, sid in ipairs(S.visibleOrder(doctor)) do
         local sd = S.Surgeries[sid]
         local partOk = not sd.parts
         if sd.parts then
@@ -591,7 +591,9 @@ function Op:practiceApply()
         if e.k == "start" and pid then Lv.onStepStart(sc, e.n, pid)
         elseif e.k == "end" and pid then Lv.onStepEnd(sc, e.n, pid, e.score, e.fx)
         elseif e.k == "emEnd" then
-            if e.kind == "stab" then Lv.onStabilize(sc, e.score, nowMs()) else Lv.onEmergency(sc, e.score) end
+            if e.kind == "stab" then Lv.onStabilize(sc, e.score, nowMs())
+            elseif e.kind == "waking" or e.kind == "iv" or e.kind == "suction" then Lv.onComplication(sc, e.kind, e.score, true)
+            else Lv.onEmergency(sc, e.score) end
         end
     end
     self.outbox = {}
@@ -623,30 +625,53 @@ function Op:onState(snap)
 end
 -- the alert band: bleeding nobody controls (or, phase 6, an unstable
 -- patient), not already switched, not snoozed -> "bleeding" / "unstable"
+-- 1.3.19: also "waking", "iv", "suction"; the step that does the job itself
+-- is never interrupted for it
+Op.HANDLED_BY = { bleeding = "P02", unstable = "P23", waking = "P18", suction = "P19" }
+Op.FORCE_MS = 3000
 function Op:alertShown()
     if not (self.live and self.emergencyOn and self.scene and self.game) or self.em or self.pause > 0 then return false end
-    if self.snoozeUntil and nowMs() < self.snoozeUntil then return false end
-    local a = S.Live.alert(self.scene)
     local pid = self.steps[self.stepIndex]
-    if a == "bleeding" and pid == "P02" then return false end
-    if a == "unstable" and pid == "P23" then return false end
+    local a
+    for _, k in ipairs(S.Live.complications(self.scene)) do
+        if Op.HANDLED_BY[k] ~= pid then a = k; break end
+    end
+    if not a then self.alertSeen = nil; return false end
+    if self:forced() then return a end
+    if self.snoozeUntil and nowMs() < self.snoozeUntil then return false end
     return a
+end
+-- 1.3.19 (owner: "with no assistant the surgeon must deal with it first"):
+-- no assistant and sandbox SurgeryForceComplications (on) -> no "keep going"
+function Op:forced()
+    if (self.assistCount or 0) > 0 then return false end
+    return S.Live.opt("SurgeryForceComplications", true) ~= false
 end
 -- switch the current step aside and deal with the emergency; its game keeps
 -- its progress (hemostasis for bleeding, stabilisation P23 when unstable)
+-- the event code of a complication kind (nil = bleeding, as before 1.3.19)
+local function emCode(kind)
+    if kind == "unstable" then return "stab" end
+    if kind == "waking" or kind == "iv" or kind == "suction" then return kind end
+    return nil
+end
+Op.emCode = emCode
 function Op:switchToHemostasis(kind)
     if self.em or not self.game then return end
+    kind = kind or "bleeding"
     local stab = kind == "unstable"
     local p = {}
     for k, v in pairs(self.game.p or {}) do p[k] = v end
     p.variant, p.emergency = nil, true
-    p.tool = stab and 1 or (tonumber(self.tools.forceps) or 1)
-    local g = G.new(stab and "stabilize" or "pulse", p)
-    if not g then HMLog("SurgeryUI", "emergency game missing (%s)", stab and "stabilize" or "pulse"); return end
-    self.em = { game = self.game, step = self.stepIndex, stab = stab }
+    p.tool = (kind == "bleeding") and (tonumber(self.tools.forceps) or 1) or 1
+    local def = S.Live.COMPLICATIONS and S.Live.COMPLICATIONS[kind] or { game = "pulse" }
+    local g = G.new(def.game, p)
+    if not g then HMLog("SurgeryUI", "emergency game missing (%s)", tostring(def.game)); return end
+    self.em = { game = self.game, step = self.stepIndex, stab = stab, kind = kind }
     self.game = g
-    HMLog("SurgeryUI", "switched to %s during step %d", stab and "stabilisation" or "hemostasis", self.stepIndex)
-    self:queue({ k = "emStart", kind = stab and "stab" or nil }, true)
+    self.alertSeen = nil
+    HMLog("SurgeryUI", "switched to %s (game %s) during step %d%s", kind, tostring(def.game), self.stepIndex, self:forced() and " -- no assistant, the surgeon must" or "")
+    self:queue({ k = "emStart", kind = emCode(kind) }, true)
 end
 function Op:backFromHemostasis(score)
     local e = self.em
@@ -654,8 +679,8 @@ function Op:backFromHemostasis(score)
     self.em = nil
     self.game = e.game
     self.backUntil = nowMs() + 1800
-    HMLog("SurgeryUI", "hemostasis done (%.2f) -- back to step %d", tonumber(score) or 0, e.step)
-    self:queue({ k = "emEnd", score = score, kind = e.stab and "stab" or nil }, true)
+    HMLog("SurgeryUI", "%s done (%.2f) -- back to step %d", tostring(e.kind or "hemostasis"), tonumber(score) or 0, e.step)
+    self:queue({ k = "emEnd", score = score, kind = emCode(e.kind or (e.stab and "unstable" or "bleeding")) }, true)
 end
 
 -- chip labels: full names if they fit, else English names only, else numbers
@@ -732,6 +757,14 @@ function Op:update()
         if self.game and self.game.p then
             self.game.p.shake = (self.baseShake or 0) + 0.5 * S.Live.motion(self.scene)
         end
+        -- 1.3.19: alone, a complication takes over after FORCE_MS
+        if not self.em and self.game and self.pause <= 0 then
+            local a = self:alertShown()
+            if a and self:forced() then
+                self.alertSeen = self.alertSeen or t
+                if t - self.alertSeen >= Op.FORCE_MS then self:switchToHemostasis(a) end
+            end
+        end
     end
     if self.game and self.em then
         self.game:update(dt)
@@ -798,6 +831,9 @@ function Op:prerender()
         local icol = COL.warn
         if self.em and self.em.stab then
             instr = S.T("Em_InstrStab", "EMERGENCY: the patient is unstable -- answer the alarms. The step you left keeps its progress.")
+            icol = COL.fail
+        elseif self.em and self.em.kind and self.em.kind ~= "bleeding" then
+            instr = S.T("Em_Instr_" .. self.em.kind, "COMPLICATION: deal with it -- the step you left keeps its progress.")
             icol = COL.fail
         elseif self.em then
             instr = S.T("Em_Instr", "EMERGENCY: stop the bleeding. The step you left keeps its progress.") .. " " .. S.T("Game_pulse", "")
@@ -876,6 +912,10 @@ function Op:drawMonitor()
         { S.T("Mon_Bleed", "Bleeding"), string.format("%.1f", v.rate) .. " mL/s", col(v.uncontrolled < 1, v.uncontrolled >= S.Live.CFG.ALERT_RATE) },
         { S.T("Mon_Sterile", "Sterile"), math.floor(v.sterile * 100 + 0.5) .. "%", col(v.sterile >= 0.6, v.sterile < 0.3) },
         { S.T("Mon_Vision", "Vision"), math.floor(v.visibility * 100 + 0.5) .. "%", col(v.visibility >= 0.7, v.visibility < 0.45) },
+        -- 1.3.19: the drip bag and the anaesthetic's time left
+        { S.T("Mon_IV", "Drip"), math.floor((tonumber(self.scene.iv) or 1) * 100 + 0.5) .. "%", col((tonumber(self.scene.iv) or 1) >= 0.3, (tonumber(self.scene.iv) or 1) <= 0) },
+        { S.T("Mon_Anes", "Anaesthetic"), self.scene.anaLeft and (self.scene.waking and S.T("Mon_Waking", "waking!") or (math.floor(self.scene.anaLeft + 0.5) .. " s")) or "-",
+          col(not self.scene.waking and (self.scene.anaLeft or 99) >= 30, self.scene.waking) },
     }
     local cw = w / #cells
     local mx, my = self:getMouseX(), self:getMouseY()
@@ -916,10 +956,17 @@ function Op:drawAlert(b, kind)
     self:drawRectBorder(b.x + 8, y, b.w - 16, h, 1, COL.fail[1], COL.fail[2], COL.fail[3])
     local unc = S.Live.uncontrolled(self.scene)
     local title = kind == "unstable" and S.T("Em_AlertStab", "UNSTABLE: the patient is crashing")
-        or S.T("Em_Alert", "BLEEDING: %1 mL/s nobody controls", string.format("%.1f", unc))
+        or (kind == "bleeding" and S.T("Em_Alert", "BLEEDING: %1 mL/s nobody controls", string.format("%.1f", unc)))
+        or S.T("Em_Alert_" .. kind, kind)
+    local forced = self:forced()
+    if forced and self.alertSeen then
+        title = title .. "  " .. S.T("Em_Forced", "(no assistant: in %1 s)", math.max(0, math.ceil((Op.FORCE_MS - (nowMs() - self.alertSeen)) / 1000)))
+    end
     self:drawText(fit(title, b.w - 40, FONT_M), b.x + 18, y + 6, 1, 0.85, 0.85, 1, FONT_M)
-    local labels = { { id = "switch", text = kind == "unstable" and S.T("Em_SwitchStab", "Stabilise now") or S.T("Em_Switch", "Stop the bleeding now") },
-        { id = "keep", text = S.T("Em_Keep", "Keep going") } }
+    local swText = kind == "unstable" and S.T("Em_SwitchStab", "Stabilise now")
+        or (kind == "bleeding" and S.T("Em_Switch", "Stop the bleeding now")) or S.T("Em_Switch_" .. kind, "Deal with it now")
+    local labels = { { id = "switch", text = swText } }
+    if not forced then labels[#labels + 1] = { id = "keep", text = S.T("Em_Keep", "Keep going") } end
     local bx = b.x + 18
     local by = y + fh(FONT_M) + 12
     local mx, my = self:getMouseX(), self:getMouseY()
