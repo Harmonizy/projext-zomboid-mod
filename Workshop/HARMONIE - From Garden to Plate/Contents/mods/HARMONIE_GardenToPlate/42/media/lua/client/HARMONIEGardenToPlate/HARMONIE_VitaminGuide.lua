@@ -74,7 +74,7 @@ H.FOLD_DELAY_MS = 350
 -- closed (Win:renderCalendar stays, unused); Overview and Check are one tab
 -- GTP 1.11.0 (owner 2026-11-29): cooking, preparing and our recipes are
 -- three tabs of their own (HARMONIE_CookTab.lua)
-H.TABS = { "cook", "prep", "recipes", "overview", "vitamins", "foods", "other" }
+H.TABS = { "cook", "prep", "recipes", "overview", "vitamins", "foods", "collection", "exchange", "other" }
 -- GTP 1.12.0 (owner 2026-11-29: "too many tabs -- do it like TWA"; picked
 -- cooking / vitamins / guide, open on the last page used): the tab bar shows
 -- three MAIN tabs. Cooking and Vitamins open a CHOOSER page (big cards, one
@@ -84,6 +84,8 @@ H.TABS = { "cook", "prep", "recipes", "overview", "vitamins", "foods", "other" }
 H.MAIN_TABS = {
     { id = "gCook", icon = "cook", pages = { "cook", "prep", "recipes" } },
     { id = "gVit", icon = "vitamins", pages = { "overview", "vitamins", "foods" } },
+    -- GTP 1.14.0 (owner 2026-12-17): the Survivor Collection (Collection/COL_Panel.lua)
+    { id = "gCollect", icon = "collection", pages = { "collection", "exchange" } },
     { id = "gGuide", icon = "other", pages = { "other" } },
 }
 H.GROUP_OF = {}
@@ -656,7 +658,13 @@ function Win:render()
         self.scrollBox = {}
         local x, y = 8, self:contentTop()
         local w, h = self.width - 16, self.height - y - 8
+        -- GTP 1.14.0: the collection pages are a child panel (shown / hidden here)
+        if HARMONIE_COL and HARMONIE_COL.Window and HARMONIE_COL.Window.attach then
+            local okA, errA = pcall(HARMONIE_COL.Window.attach, self, (not self.settingsOpen) and self.tab or nil, x, y, w, h)
+            if not okA then HARMONIE_GTP.LogOnce("colattach", "Guide", "collection panel FAILED: %s", tostring(errA)) end
+        end
         if self.settingsOpen then self:renderSettings(x, y, w, h)
+        elseif self.tab == "collection" or self.tab == "exchange" then -- drawn by the child panel
         elseif H.isChooser(self.tab) then self:renderChooser(x, y, w, h)
         elseif self.tab == "cook" and self.renderCook then self:renderCook(x, y, w, h)
         elseif self.tab == "prep" and self.renderPrep then self:renderPrep(x, y, w, h)
@@ -678,6 +686,7 @@ function Win:render()
         end
     end
     if self.collapsed and self.search and self.search:getIsVisible() then self.search:setVisible(false) end
+    if self.collapsed and self.colPanel and self.colPanel:getIsVisible() then self.colPanel:setVisible(false) end
     self:drawHoverTip()
     self:updatePin()
 end

@@ -77,5 +77,20 @@
     "Sandbox_HARMONIE_CharacterTab": "Character window: HARMONIE tab",
     "Sandbox_HARMONIE_CharacterTab_tooltip": "Adds the HARMONIE tab (buttons that open every HARMONIE window) to the character window. Works for every HARMONIE mod (this one setting). Takes effect the next time the character window is made (reconnect).",
     "Sandbox_HARMONIE_HotkeysOpenWindows": "Hotkeys open Garden to Plate windows",
-    "Sandbox_HARMONIE_HotkeysOpenWindows_tooltip": "The keyboard keys for the guide window and Check Nutrition (Options > Mods) work. Off: they do nothing; the admin key still works."
+    "Sandbox_HARMONIE_HotkeysOpenWindows_tooltip": "The keyboard keys for the guide window and Check Nutrition (Options > Mods) work. Off: they do nothing; the admin key still works.",
+    "Sandbox_HARMONIE_Collection_Enabled": "On",
+    "Sandbox_HARMONIE_Collection_Enabled_tooltip": "Switch the collection, the exchange and the vending machines on.",
+    "Sandbox_HARMONIE_Collection_PointsPerItem": "Survival points per item handed in",
+    "Sandbox_HARMONIE_Collection_PointsPerItem_tooltip": "Each new slot filled gives this many survival points.",
+    "Sandbox_HARMONIE_Collection_BuffMode": "Category buff: 1 = for good, 2 = start it yourself",
+    "Sandbox_HARMONIE_Collection_BuffMode_tooltip": "1: a complete category's buff stays on for good. 2: the player starts it (Use buff), it lasts Buff minutes, then rests Cooldown minutes.",
+    "Sandbox_HARMONIE_Collection_BuffStrength": "Category buff strength",
+    "Sandbox_HARMONIE_Collection_BuffStrength_tooltip": "Multiplies every category buff. 0 = no buffs.",
+    "Sandbox_HARMONIE_Collection_BuffMinutes": "Buff length (mode 2, real minutes)",
+    "Sandbox_HARMONIE_Collection_BuffMinutes_tooltip": "How long a started buff lasts in mode 2.",
+    "Sandbox_HARMONIE_Collection_BuffCooldownMinutes": "Buff rest (mode 2, real minutes)",
+    "Sandbox_HARMONIE_Collection_BuffCooldownMinutes_tooltip": "After a buff ends it rests this long before it can be started again.",
+    "Sandbox_HARMONIE_Collection_ExchangeList": "Exchange list",
+    "Sandbox_HARMONIE_Collection_ExchangeList_tooltip": "What survival points buy: the item type, a space, the cost; \"/\" between items. Example: Base.Bandage 3/Base.Axe 25",
+    "Sandbox_HARMONIE_Collection": "GTP 6. Survivor Collection"
 }

@@ -6,7 +6,7 @@
     "IGUI_HUB_None": "No HARMONIE window is installed.",
     "IGUI_HUB_NeedVehicle": "No vehicle next to you: the tabs about a vehicle are locked until you stand next to one (or sit in it).",
     "IGUI_HUB_GTP_Name": "Garden to Plate",
-    "IGUI_HUB_GTP_Desc": "Prepare ingredients with minigames, the game's own dishes and cooking recipes with their scores, vitamins, planting calendar and guide.",
+    "IGUI_HUB_GTP_Desc": "Prepare ingredients with minigames, the game's own dishes and cooking recipes with their scores, the Survivor Collection (hand in finds for survival points), vitamins, planting calendar and guide.",
     "IGUI_HUB_TWA_Name": "The Way To Attack",
     "IGUI_HUB_TWA_Desc": "Weapon crafting, materials, modifications and gem sockets.",
     "IGUI_HUB_HM_Name": "How to Survive",
@@ -138,8 +138,5 @@
     "IGUI_HUB_Inv_Sort_unsearched": "%1: search this box first (Inventory Tetris search)",
     "IGUI_HUB_Inv_Sort_nogrid": "%1: open it in the inventory window first",
     "IGUI_HUB_Inv_Sort_notetris": "%1: Inventory Tetris is not on",
-    "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)",
-    "IGUI_HUB_COL_Name": "Survivor Collection",
-    "IGUI_HUB_COL_Desc": "Needs HARMONIE - Survivor Collection: hand in insects, fish, skulls, toys, plushies, watches, jewellery... for survival points and category buffs; trade points for items; run your own vending machine.",
-    "IGUI_HUB_COL_Want": "I want to collect things / trade / run a shop"
+    "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)"
 }

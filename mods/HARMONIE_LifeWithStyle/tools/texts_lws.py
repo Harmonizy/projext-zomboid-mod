@@ -431,6 +431,7 @@ SANDBOX = {
  "Sandbox_LifeWithStyle_HotkeyOpenWindow_tooltip": ("The keyboard key you set (Options > Mods) opens the Life With Style window. Off: open it from its other buttons.", "ปุ่มบนคีย์บอร์ดที่ตั้งไว้ (ตั้งค่า > ม็อด) เปิดหน้าต่าง Life With Style ปิด: เปิดจากปุ่มอื่นของมัน"),
  "Sandbox_LifeWithStyle_TradeMaxDistance_tooltip": ("How close two players must be to trade. 0 = anywhere on the server.", "ผู้เล่นสองคนต้องอยู่ใกล้กันแค่ไหนจึงจะแลกได้ 0 = ที่ไหนก็ได้ในเซิร์ฟเวอร์"),
 }
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "texts_vending.py"), encoding="utf-8").read())  # 1.6.0 vending
 for i, lang in enumerate(("EN", "TH")):
     sp = (DST % lang).replace("IG_UI.json", "Sandbox.json")
     open(sp, "w", encoding="utf-8").write(json.dumps({k: v[i] for k, v in SANDBOX.items()}, indent=4, ensure_ascii=False) + "\n")

@@ -62,7 +62,7 @@ H.COMPACT_MIN_W, H.COMPACT_MIN_H = 340, 480
 H.LEFT = { "hat", "ears", "neck", "outer", "top", "waist", "wrist", "bottom", "legs", "shoes" }
 H.RIGHT = { "extra", "eyes", "mask", "makeup", "back", "full", "hands", "rings", "tail", "pet" }
 H.TILE_W, H.TILE_H = 116, 128
-H.GUIDE = { "What", "Dress", "Show", "Pet", "Gacha", "Death", "Trade", "Admin", "Soon" }
+H.GUIDE = { "What", "Dress", "Show", "Pet", "Gacha", "Death", "Trade", "Vending", "Admin", "Soon" }
 
 -- white, ink and champagne gold
 H.C = {

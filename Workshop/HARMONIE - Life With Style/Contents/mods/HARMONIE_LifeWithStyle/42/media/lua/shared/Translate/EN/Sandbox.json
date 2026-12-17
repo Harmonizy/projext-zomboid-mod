@@ -57,5 +57,13 @@
     "Sandbox_LifeWithStyle_FoalGrowDays_tooltip": "In-game days a foal must be out walking with its owner before it can grow up (default 10). It grows into the grown horse of the same breed.",
     "Sandbox_LifeWithStyle_HotkeyOpenWindow": "Hotkey opens the wardrobe",
     "Sandbox_LifeWithStyle_HotkeyOpenWindow_tooltip": "The keyboard key you set (Options > Mods) opens the Life With Style window. Off: open it from its other buttons.",
-    "Sandbox_LifeWithStyle_TradeMaxDistance_tooltip": "How close two players must be to trade. 0 = anywhere on the server."
+    "Sandbox_LifeWithStyle_TradeMaxDistance_tooltip": "How close two players must be to trade. 0 = anywhere on the server.",
+    "Sandbox_LifeWithStyle_VendingEnabled": "Player vending machines",
+    "Sandbox_LifeWithStyle_VendingEnabled_tooltip": "Players may place a vending machine (right-click the ground) and sell from it.",
+    "Sandbox_LifeWithStyle_VendingPerPlayer": "Vending machines per player",
+    "Sandbox_LifeWithStyle_VendingPerPlayer_tooltip": "How many machines one player may place. 0 = no limit. Admins have no limit.",
+    "Sandbox_LifeWithStyle_VendingPoints": "Vending: survival points as a price",
+    "Sandbox_LifeWithStyle_VendingPoints_tooltip": "Owners may ask for survival points (needs Garden to Plate's Survivor Collection).",
+    "Sandbox_LifeWithStyle_VendingMaxOffers": "Vending: offers per machine",
+    "Sandbox_LifeWithStyle_VendingMaxOffers_tooltip": "How many items one machine may sell."
 }

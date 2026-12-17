@@ -57,5 +57,13 @@
     "Sandbox_LifeWithStyle_FoalGrowDays_tooltip": "จำนวนวันในเกมที่ลูกม้าต้องออกมาเดินกับเจ้าของก่อนจะโตได้ (ค่าเริ่มต้น 10) โตเป็นม้าโตสายพันธุ์เดียวกัน",
     "Sandbox_LifeWithStyle_HotkeyOpenWindow": "ปุ่มลัดเปิดตู้เสื้อผ้า",
     "Sandbox_LifeWithStyle_HotkeyOpenWindow_tooltip": "ปุ่มบนคีย์บอร์ดที่ตั้งไว้ (ตั้งค่า > ม็อด) เปิดหน้าต่าง Life With Style ปิด: เปิดจากปุ่มอื่นของมัน",
-    "Sandbox_LifeWithStyle_TradeMaxDistance_tooltip": "ผู้เล่นสองคนต้องอยู่ใกล้กันแค่ไหนจึงจะแลกได้ 0 = ที่ไหนก็ได้ในเซิร์ฟเวอร์"
+    "Sandbox_LifeWithStyle_TradeMaxDistance_tooltip": "ผู้เล่นสองคนต้องอยู่ใกล้กันแค่ไหนจึงจะแลกได้ 0 = ที่ไหนก็ได้ในเซิร์ฟเวอร์",
+    "Sandbox_LifeWithStyle_VendingEnabled": "ตู้ขายของของผู้เล่น",
+    "Sandbox_LifeWithStyle_VendingEnabled_tooltip": "ผู้เล่นวางตู้ขายของ (คลิกขวาที่พื้น) และขายของจากตู้ได้",
+    "Sandbox_LifeWithStyle_VendingPerPlayer": "จำนวนตู้ขายของต่อผู้เล่น",
+    "Sandbox_LifeWithStyle_VendingPerPlayer_tooltip": "ผู้เล่นหนึ่งคนวางตู้ได้กี่ตู้ 0 = ไม่จำกัด แอดมินไม่จำกัด",
+    "Sandbox_LifeWithStyle_VendingPoints": "ตู้ขายของ: ใช้แต้มเอาชีวิตรอดเป็นราคาได้",
+    "Sandbox_LifeWithStyle_VendingPoints_tooltip": "เจ้าของตู้ขอแต้มเอาชีวิตรอดเป็นราคาได้ (ต้องมีคอลเลกชันผู้รอดชีวิตของ Garden to Plate)",
+    "Sandbox_LifeWithStyle_VendingMaxOffers": "ตู้ขายของ: จำนวนรายการต่อตู้",
+    "Sandbox_LifeWithStyle_VendingMaxOffers_tooltip": "ตู้หนึ่งตู้ขายของได้กี่รายการ"
 }

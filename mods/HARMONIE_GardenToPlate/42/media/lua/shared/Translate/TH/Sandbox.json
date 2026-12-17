@@ -77,5 +77,20 @@
     "Sandbox_HARMONIE_CharacterTab": "หน้าต่างตัวละคร: แท็บ HARMONIE",
     "Sandbox_HARMONIE_CharacterTab_tooltip": "เพิ่มแท็บ HARMONIE (ปุ่มเปิดหน้าต่างของทุกม็อด HARMONIE) ในหน้าต่างค่าสถานะตัวละคร มีผลกับทุกม็อด HARMONIE (ตั้งค่าที่นี่ที่เดียว) มีผลเมื่อหน้าต่างตัวละครถูกสร้างใหม่ (เข้าเกมใหม่)",
     "Sandbox_HARMONIE_HotkeysOpenWindows": "ปุ่มลัดเปิดหน้าต่าง Garden to Plate",
-    "Sandbox_HARMONIE_HotkeysOpenWindows_tooltip": "ปุ่มบนคีย์บอร์ดสำหรับหน้าต่างคู่มือและตรวจโภชนาการ (ตั้งค่า > ม็อด) ใช้ได้ ปิด: กดแล้วไม่มีอะไรเกิดขึ้น ปุ่มของแอดมินยังใช้ได้"
+    "Sandbox_HARMONIE_HotkeysOpenWindows_tooltip": "ปุ่มบนคีย์บอร์ดสำหรับหน้าต่างคู่มือและตรวจโภชนาการ (ตั้งค่า > ม็อด) ใช้ได้ ปิด: กดแล้วไม่มีอะไรเกิดขึ้น ปุ่มของแอดมินยังใช้ได้",
+    "Sandbox_HARMONIE_Collection_Enabled": "เปิดใช้",
+    "Sandbox_HARMONIE_Collection_Enabled_tooltip": "เปิดคอลเลกชัน การแลกของ และตู้ขายของ",
+    "Sandbox_HARMONIE_Collection_PointsPerItem": "แต้มต่อของที่ส่ง 1 ชิ้น",
+    "Sandbox_HARMONIE_Collection_PointsPerItem_tooltip": "ช่องใหม่ที่ส่งของเข้าแต่ละช่องได้แต้มเท่านี้",
+    "Sandbox_HARMONIE_Collection_BuffMode": "บัฟหมวด: 1 = ติดตัวตลอด, 2 = กดใช้เอง",
+    "Sandbox_HARMONIE_Collection_BuffMode_tooltip": "1: หมวดที่ครบให้บัฟติดตัวตลอด 2: ผู้เล่นกดใช้เอง ทำงานตามนาทีบัฟ แล้วพักตามนาทีคูลดาวน์",
+    "Sandbox_HARMONIE_Collection_BuffStrength": "ความแรงของบัฟหมวด",
+    "Sandbox_HARMONIE_Collection_BuffStrength_tooltip": "คูณบัฟทุกหมวด 0 = ไม่มีบัฟ",
+    "Sandbox_HARMONIE_Collection_BuffMinutes": "ระยะเวลาบัฟ (แบบ 2, นาทีจริง)",
+    "Sandbox_HARMONIE_Collection_BuffMinutes_tooltip": "บัฟที่กดใช้ในแบบ 2 อยู่ได้นานเท่านี้",
+    "Sandbox_HARMONIE_Collection_BuffCooldownMinutes": "เวลาพักบัฟ (แบบ 2, นาทีจริง)",
+    "Sandbox_HARMONIE_Collection_BuffCooldownMinutes_tooltip": "หลังบัฟหมด ต้องพักเท่านี้ก่อนจะกดใช้ได้อีก",
+    "Sandbox_HARMONIE_Collection_ExchangeList": "รายการแลกของ",
+    "Sandbox_HARMONIE_Collection_ExchangeList_tooltip": "ของที่แลกด้วยแต้มได้: ชนิดไอเท็ม เว้นวรรค ราคา คั่นแต่ละรายการด้วย \"/\" เช่น Base.Bandage 3/Base.Axe 25",
+    "Sandbox_HARMONIE_Collection": "GTP 6. คอลเลกชันผู้รอดชีวิต"
 }

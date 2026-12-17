@@ -7,7 +7,7 @@
     "IGUI_HUB_NeedVehicle": "No vehicle next to you: the tabs about a vehicle are locked until you stand next to one (or sit in it).",
     "IGUI_HUB_NeedGun": "No gun in your hand: the gun tabs are locked until you hold one (or right-click a gun > Upgrade gun).",
     "IGUI_HUB_GTP_Name": "Garden to Plate",
-    "IGUI_HUB_GTP_Desc": "Prepare ingredients with minigames, the game's own dishes and cooking recipes with their scores, vitamins, planting calendar and guide.",
+    "IGUI_HUB_GTP_Desc": "Prepare ingredients with minigames, the game's own dishes and cooking recipes with their scores, the Survivor Collection (hand in finds for survival points), vitamins, planting calendar and guide.",
     "IGUI_HUB_TWA_Name": "The Way To Attack",
     "IGUI_HUB_TWA_Desc": "Weapon crafting, materials, modifications and gem sockets.",
     "IGUI_HUB_HM_Name": "How to Survive",
@@ -436,8 +436,5 @@
     "IGUI_MIL_Guide_7_Title": "Levels, skills, bonuses",
     "IGUI_MIL_Guide_7_Body": "Every muscle has its own level 0 to 10 from all the XP it ever got. Strength and Fitness XP: a set spends endurance as fast as the game's push-ups and stops at the same tiredness, so it lasts as long; done perfectly it gives 1.7 times (by default) the push-ups' XP for that time, split between the two skills by the exercise. Bad form, a missed tempo or full muscles give less. The workout panel shows both numbers. As with the game's own exercise, the worked parts get stiff about 12 game hours later -- as much as a vanilla set that tired you as much, less once you train regularly. Muscle levels give small bonuses: the Muscles tab lists them.",
     "IGUI_MIL_Guide_8_Title": "When you can not",
-    "IGUI_MIL_Guide_8_Body": "The game does not let you exercise while too tired, carrying too much, in too much pain, in a car or climbing; a grey Start button says why. Walking off ends the exercise. Your hand items and worn bags come off for it and go back on afterwards.",
-    "IGUI_HUB_COL_Name": "Survivor Collection",
-    "IGUI_HUB_COL_Desc": "Needs HARMONIE - Survivor Collection: hand in insects, fish, skulls, toys, plushies, watches, jewellery... for survival points and category buffs; trade points for items; run your own vending machine.",
-    "IGUI_HUB_COL_Want": "I want to collect things / trade / run a shop"
+    "IGUI_MIL_Guide_8_Body": "The game does not let you exercise while too tired, carrying too much, in too much pain, in a car or climbing; a grey Start button says why. Walking off ends the exercise. Your hand items and worn bags come off for it and go back on afterwards."
 }
