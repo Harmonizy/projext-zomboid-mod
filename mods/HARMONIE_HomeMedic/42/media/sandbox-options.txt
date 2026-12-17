@@ -634,6 +634,16 @@ option ExtensiveHealthRework.KnoxCureItemsEnabled
     translation = EHR_KnoxCureItemsEnabled,
 }
 
+option ExtensiveHealthRework.GeneTherapyChance
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 1.0,
+    page = HARMONIE_HomeMedic,
+    translation = EHR_GeneTherapyChance,
+}
+
 option ExtensiveHealthRework.MedicationLootMultiplier
 {
     type = double,
@@ -967,6 +977,16 @@ option TOC.ZombieAmputationDamageChance
     default = 25,
     page = HARMONIE_HomeMedic,
     translation = TOC_ZombieAmputationDamageChance,
+}
+
+option HomeMedic.TissueMinutes
+{
+    type = integer,
+    min = 0,
+    max = 600,
+    default = 60,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_TissueMinutes,
 }
 
 option HomeMedic.RightClickExamine

@@ -717,18 +717,24 @@ function S.privileged(player)
 end
 
 -- has the patient eaten recently (full stomach)? -> full, hunger, risk %
-S.ASPIRATION_DRUNK = 10   -- Surgery 2.0: added when the patient is drunk (drunk = risk)
-S.ASPIRATION_DRUNK_EMPTY = 5
+-- HTS 1.3.19 (owner 2026-12-17: "medicine and alcohol must not count as
+-- eating -- choking in surgery"): alcohol no longer adds aspiration risk
+-- (was 10 / 5), and "ate recently" needs a REAL meal within
+-- HM_MealClock.FULL_HOURS (pills, medicine, alcohol never count) AND a full
+-- hunger stat -- not the hunger stat alone.
+S.ASPIRATION_DRUNK = 0
+S.ASPIRATION_DRUNK_EMPTY = 0
 function S.fasting(patient, anesthesia, drunk)
     local hunger
     local stats = call(patient, "getStats")
     if stats and CharacterStat and CharacterStat.HUNGER then
         hunger = tonumber(call(stats, "get", CharacterStat.HUNGER))
     end
-    local drunkRisk = drunk == true and S.Live and S.Live.drunkIsRisk and S.Live.drunkIsRisk()
-    if not hunger then return false, nil, drunkRisk and S.ASPIRATION_DRUNK_EMPTY or 0 end
-    local full = hunger < S.FULL_STOMACH_HUNGER
-    if not full then return false, hunger, drunkRisk and S.ASPIRATION_DRUNK_EMPTY or 0 end
+    local drunkRisk = false
+    if not hunger then return false, nil, 0 end
+    local ate = HM_MealClock and HM_MealClock.ateWithin and HM_MealClock.ateWithin(patient) or false
+    local full = ate and hunger < S.FULL_STOMACH_HUNGER
+    if not full then return false, hunger, 0 end
     local sedated = (anesthesia or 0) >= 0.6
     return true, hunger, (sedated and S.ASPIRATION_CHANCE_SEDATED or S.ASPIRATION_CHANCE) + (drunkRisk and S.ASPIRATION_DRUNK or 0)
 end

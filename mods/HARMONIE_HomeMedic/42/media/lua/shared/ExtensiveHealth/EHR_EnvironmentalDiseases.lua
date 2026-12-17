@@ -1892,7 +1892,7 @@ local function EHR_EnvironmentalHoldVanillaCough(player, disease)
     end
     if disease and not disease.coughHeld then
         disease.coughHeld = true
-        if HMLog then HMLog("Cough", "%s: cough medicine works on the common cold -- the cold's coughing is held", HMLogName and HMLogName(player) or "?") end
+        if HMLog then HMLog("Cough", "%s: the common cold's coughing is held (cough medicine or a carried tissue)", HMLogName and HMLogName(player) or "?") end
     end
     return true
 end
@@ -3316,7 +3316,13 @@ function EHR.Environmental.ApplyDiseaseEffects(player, diseaseId, disease, def)
             local okR, r = pcall(EHR.Disease.GetActiveSymptomReduction, player, diseaseId, "coughing")
             coughRelief = okR and tonumber(r) or 0
         end
-        if coughRelief > 0 then
+        -- HTS 1.3.19: a carried tissue holds the game's cold cough too (HM_Tissue)
+        local tissue = false
+        if coughRelief <= 0 and HM_Tissue and HM_Tissue.cover and (tonumber(effects.coldStrength) or 0) > 0 then
+            local okT, c = pcall(HM_Tissue.cover, player, "common cold")
+            tissue = okT and c == true
+        end
+        if coughRelief > 0 or tissue then
             EHR_EnvironmentalHoldVanillaCough(player, disease)
         elseif disease.coughHeld then
             disease.coughHeld = nil
@@ -3598,6 +3604,18 @@ function EHR.Environmental.TriggerSneeze(player)
         EHR.Locale.Say(player, sneezes[ZombRand(#sneezes) + 1])
     end
 
+    -- HTS 1.3.19: a tissue carried anywhere covers it (HM_Tissue): muffled, no noise
+    local covered = false
+    if HM_Tissue and HM_Tissue.cover then
+        local okT, c = pcall(HM_Tissue.cover, player, "sneeze")
+        covered = okT and c == true
+    end
+    if covered then
+        EHR_EnvironmentalPlayRespiratorySound(player, EHR_EnvironmentalIsFemale(player) and "VoiceFemaleMuffledCough" or "VoiceMaleMuffledCough")
+        EHR.Log("Player sneezed into a tissue (no zombie noise)")
+        return
+    end
+
     -- Play the audible sneeze SFX at the same moment as the dialogue bark.
     local sfx = EHR_EnvironmentalGetSneezeSfx(player, cfg)
     EHR_EnvironmentalPlayRespiratorySound(player, sfx)
@@ -3716,6 +3734,13 @@ function EHR.Environmental.TriggerCough(player, severe)
     local cfg = EHR.Environmental.Config.sound
     local mufflingItem = EHR_EnvironmentalGetCoughMufflingItem(player)
     local isMuffled = mufflingItem ~= nil
+    -- HTS 1.3.19: a tissue carried anywhere covers it (1 tissue a period, HM_Tissue)
+    local tissueCovered = false
+    if not isMuffled and HM_Tissue and HM_Tissue.cover then
+        local okT, c = pcall(HM_Tissue.cover, player, severe and "severe cough" or "cough")
+        tissueCovered = okT and c == true
+        isMuffled = tissueCovered
+    end
 
     -- Say cough dialogue
     if player.Say then
@@ -3748,7 +3773,9 @@ function EHR.Environmental.TriggerCough(player, severe)
         volume = math.max(1, math.floor((volume * (cfg.coughMuffledVolumeMultiplier or 0.20)) + 0.5))
     end
 
-    if player.addWorldSoundUnlessInvisible then
+    if tissueCovered then
+        -- no noise for zombies at all
+    elseif player.addWorldSoundUnlessInvisible then
         pcall(function()
             player:addWorldSoundUnlessInvisible(radius, volume, true)
         end)

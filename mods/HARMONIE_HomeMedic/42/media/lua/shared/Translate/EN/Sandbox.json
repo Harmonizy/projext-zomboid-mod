@@ -282,5 +282,9 @@
     "Sandbox_HomeMedic_SurgeryKnoxObservation": "Surgery: Knox cure result is delayed",
     "Sandbox_HomeMedic_SurgeryKnoxObservation_tooltip": "On: the experimental Knox cure's result (cured, no effect or a rejection) shows about 6 game hours after the operation, not at once.",
     "Sandbox_HomeMedic_SurgeryClinicalMode": "Surgery: clinical simulation",
-    "Sandbox_HomeMedic_SurgeryClinicalMode_tooltip": "Off (classic HARMONIE): for illnesses with an operation, medicine only holds them until surgery. On: medicine cures them as in EHR; an operation still starts the treatment sooner."
+    "Sandbox_HomeMedic_SurgeryClinicalMode_tooltip": "Off (classic HARMONIE): for illnesses with an operation, medicine only holds them until surgery. On: medicine cures them as in EHR; an operation still starts the treatment sooner.",
+    "Sandbox_EHR_GeneTherapyChance": "Gene Therapy Kit drop chance (percent)",
+    "Sandbox_EHR_GeneTherapyChance_tooltip": "Chance that one container in the deep basement (level -2) of the secret military research facility (X 5480-5660, Y 12390-12560) gets a Gene Therapy Kit when it is first filled. It drops nowhere else. Default 1. Each Knox item that spawns is written to console.txt ([EHR][KnoxLoot]).",
+    "Sandbox_HomeMedic_TissueMinutes": "Tissue carried: minutes one tissue covers",
+    "Sandbox_HomeMedic_TissueMinutes_tooltip": "A tissue (or toilet paper) anywhere in the inventory, bags included, covers coughs and sneezes: one is used, then for this many REAL minutes they make no noise for zombies (a muffled sound for the player); then the next one is used. 0 = off (only a tissue held in a hand muffles, as in the game). Default 60."
 }

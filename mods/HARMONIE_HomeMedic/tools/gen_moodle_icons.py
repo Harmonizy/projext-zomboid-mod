@@ -85,6 +85,15 @@ def postop(S, d):
     d.line([S*0.76, S*0.70, S*0.76, S*0.60], fill=(40, 60, 90, 255), width=w)
     d.line([S*0.76, S*0.70, S*0.84, S*0.70], fill=(40, 60, 90, 255), width=w)
 
+def tissue(S, d):
+    # HTS 1.3.19: a tissue box with a white tissue sticking out + a blue tick
+    d.rounded_rectangle([S*0.14, S*0.42, S*0.86, S*0.86], radius=S*0.06, fill=(90, 150, 210, 255))
+    d.rounded_rectangle([S*0.20, S*0.48, S*0.80, S*0.80], radius=S*0.04, fill=(130, 185, 235, 255))
+    d.ellipse([S*0.36, S*0.40, S*0.64, S*0.50], fill=(40, 80, 130, 255))
+    d.polygon([(S*0.40, S*0.46), (S*0.30, S*0.14), (S*0.50, S*0.24), (S*0.70, S*0.12), (S*0.60, S*0.46)], fill=(250, 250, 250, 255))
+    w = max(2, int(S*0.06))
+    d.line([S*0.34, S*0.64, S*0.46, S*0.74, S*0.68, S*0.56], fill=(250, 250, 250, 255), width=w)
+
 def make(fn, size):
     S = size * 4
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -93,7 +102,7 @@ def make(fn, size):
 
 base = os.path.join("42", "media", "ui")
 os.makedirs(os.path.join(base, "Moodles", "128"), exist_ok=True)
-for name, fn in (("HM_BloodLoss", blood), ("HM_Saline", saline), ("HM_Stump", stump), ("HM_Decline", decline), ("HM_FungalImmune", fungal), ("HM_PostOp", postop)):
+for name, fn in (("HM_BloodLoss", blood), ("HM_Saline", saline), ("HM_Stump", stump), ("HM_Decline", decline), ("HM_FungalImmune", fungal), ("HM_PostOp", postop), ("HM_Tissue", tissue)):
     make(fn, 30).save(os.path.join(base, name + ".png"))
     make(fn, 128).save(os.path.join(base, "Moodles", "128", name + ".png"))
 print("written")

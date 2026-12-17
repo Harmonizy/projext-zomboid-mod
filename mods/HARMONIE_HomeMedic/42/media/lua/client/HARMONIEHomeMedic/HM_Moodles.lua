@@ -387,6 +387,16 @@ function M.postOp(player)
     return level, T("PostOp_Title" .. st), table.concat(L, "\n"), st .. ":" .. math.floor(left) .. tostring(rec.dehisced) .. tostring(rec.infected)
 end
 
+-- ------------------------------------------------------------ tissue (HTS 1.3.19, GOOD side)
+-- a carried tissue covers coughs and sneezes for a while (HM_Tissue)
+function M.tissue(player)
+    if not HM_Tissue or not HM_Tissue.leftMs then return 0 end
+    local left = HM_Tissue.leftMs(player:getPlayerNum())
+    if left <= 0 then return 0 end
+    local mins = math.ceil(left / 60000)
+    return 1, T("Tissue_Title"), table.concat({ T("Tissue_Now", tostring(mins)), "", T("Tissue_What") }, "\n"), mins
+end
+
 -- ------------------------------------------------------------ framework
 M.DEFS = {
     { name = "HM_BloodLoss", fn = M.blood },
@@ -395,6 +405,7 @@ M.DEFS = {
     { name = "HM_Decline", fn = M.decline },
     { name = "HM_FungalImmune", fn = M.fungalImmune, good = true },
     { name = "HM_PostOp", fn = M.postOp },
+    { name = "HM_Tissue", fn = M.tissue, good = true },
 }
 local GOOD = 1
 local GOOD_VALUE = 0.65   -- good level 1 (threshold 0.6); 0.5 = hidden
