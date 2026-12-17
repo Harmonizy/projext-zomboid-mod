@@ -290,5 +290,7 @@
     "Sandbox_HomeMedic_CoughMinGapSeconds": "Coughs and sneezes: at least this many real seconds apart",
     "Sandbox_HomeMedic_CoughMinGapSeconds_tooltip": "One player coughs or sneezes at most once per this many REAL seconds, whatever the illnesses say (they count in game hours, which pass very fast on a short day). 0 = off. Default 45. Every 10 minutes the console lists how often each player coughed and why.",
     "Sandbox_HomeMedic_SurgeryHideUnknownKnox": "Surgery: hide the zombie-infection operation until known",
-    "Sandbox_HomeMedic_SurgeryHideUnknownKnox_tooltip": "On (default): the experimental Knox-infection operation is hidden from the surgery lists and can not be started until the surgeon knows the Knox infection (its flyer)."
+    "Sandbox_HomeMedic_SurgeryHideUnknownKnox_tooltip": "On (default): the experimental Knox-infection operation is hidden from the surgery lists and can not be started until the surgeon knows the Knox infection (its flyer).",
+    "Sandbox_HomeMedic_SurgeryForceComplications": "Surgery: complications interrupt a surgeon working alone",
+    "Sandbox_HomeMedic_SurgeryForceComplications_tooltip": "On (default): with no assistant, a complication (bleeding, a crashing or waking patient, an empty drip bag, a field full of blood) takes over the surgeon's screen after 3 seconds and must be dealt with first; the step keeps its progress, but the blood keeps going meanwhile. With an assistant it goes to them. Off: the surgeon may keep going (the old alert)."
 }

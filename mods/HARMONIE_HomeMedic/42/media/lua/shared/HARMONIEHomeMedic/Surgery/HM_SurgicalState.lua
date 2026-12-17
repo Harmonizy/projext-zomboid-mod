@@ -34,7 +34,28 @@ L.CFG = {
     DRUNK_BLEED = 1.25,     -- alcohol thins the blood (owner's doc: drunk is a RISK)
     CLOSED_OOZE = 0.15,     -- ooze left after a good closure
     CONTROL_FULL = 0.7,     -- a hemostasis score that stops a bleeder outright
+    -- HTS 1.3.19 complications (owner 2026-12-17: "interruptions the assistant
+    -- should handle, layered over the surgeon's work; values that keep
+    -- falling; change the saline / blood bag; anaesthetic time -- too little
+    -- and the patient wakes up and makes more minigames; all doable alone,
+    -- the patient may end worse off but never dies")
+    IV_SECONDS = 150,       -- the drip bag empties this long after the body is opened
+    IV_BLEED = 1.25,        -- blood goes this much faster with the bag empty
+    IV_STAB = 0.12,         -- and the patient is this much less stable
+    IV_IMPROVISED = 0.4,    -- a change with no fluid bag to hand (the last of it, a flush)
+    ANES_BASE = 80,         -- seconds an anaesthetic holds at analgesia 0 ...
+    ANES_PER = 140,         -- ... plus this much at analgesia 1 (P18 adds more)
+    WAKE_RATE = 0.06,       -- consciousness rising per second once it wears off
+    WAKE_SHOWN = 0.35,      -- "waking" complication from this consciousness on
+    SUCTION_VIS = 0.45,     -- "suction" complication when visibility falls under this
 }
+-- complication -> the minigame that handles it (HM_SurgeryGames kinds) and
+-- what is said in the event / the assistant's command
+L.COMPLICATIONS = {
+    bleeding = { game = "pulse" }, unstable = { game = "stabilize" },
+    waking = { game = "anesthesia" }, iv = { game = "valve" }, suction = { game = "exposure" },
+}
+L.COMPLICATION_ORDER = { "bleeding", "unstable", "waking", "iv", "suction" }
 -- steps that open the body (the wound oozes from here on)
 L.OPENS = { P01 = true, P10 = true, P13 = true }
 -- steps that control bleeding (every uncontrolled bleeder)
@@ -80,7 +101,19 @@ function L.newScene(a)
         drunk = a.drunk == true,
         started = {}, ended = {}, scores = {}, effects = {}, history = {},
         emergencies = 0, alerts = 0,
+        -- 1.3.19: the drip bag (0..1, drains once the body is open) and the
+        -- anaesthetic's time left (seconds; nil = the patient was never put under)
+        iv = 1, t = 0, handled = {},
+        anaLeft = L.anaesthesiaFor(a.analgesia, a.consciousness),
     }
+end
+
+-- seconds an anaesthetic holds for this analgesia / consciousness (nil = none given)
+function L.anaesthesiaFor(analgesia, consciousness)
+    analgesia = clamp(analgesia, 0, 1)
+    consciousness = clamp(consciousness == nil and 1 or consciousness, 0, 1)
+    if analgesia < 0.3 and consciousness > 0.6 then return nil end
+    return L.CFG.ANES_BASE + L.CFG.ANES_PER * analgesia
 end
 
 -- base ooze of an open wound, mL/s
@@ -97,9 +130,12 @@ function L.uncontrolled(sc)
     return t
 end
 
+function L.ivEmpty(sc) return sc.open and not sc.closed and (tonumber(sc.iv) or 1) <= 0 end
+
 function L.totalRate(sc, mult)
     local r = (L.oozeRate(sc) + L.uncontrolled(sc)) * (mult or L.bleedMult())
     if sc.drunk then r = r * L.CFG.DRUNK_BLEED end
+    if L.ivEmpty(sc) then r = r * L.CFG.IV_BLEED end
     return r
 end
 
@@ -120,6 +156,20 @@ function L.advance(sc, dt, mult)
     local want = 1 - math.min(0.7, L.uncontrolled(sc) / 20 + (sc.open and not sc.closed and 0.05 or 0))
     local k = math.min(1, dt / 4)
     sc.visibility = clamp(sc.visibility + (want - sc.visibility) * k, 0, 1)
+    -- 1.3.19: the drip bag and the anaesthetic run down with time
+    sc.t = (tonumber(sc.t) or 0) + dt
+    if sc.open and not sc.closed then sc.iv = clamp((tonumber(sc.iv) or 1) - dt / L.CFG.IV_SECONDS, 0, 1) end
+    if sc.anaLeft then
+        sc.anaLeft = sc.anaLeft - dt
+        if sc.anaLeft <= 0 then
+            sc.anaLeft = 0
+            if not sc.waking then sc.waking = true end
+        end
+    end
+    if sc.waking then
+        sc.consciousness = clamp(sc.consciousness + L.CFG.WAKE_RATE * dt, 0, 1)
+        sc.analgesia = clamp(sc.analgesia - 0.02 * dt, 0.1, 1)
+    end
     -- phase 7: the worst moment counts for "patient stability"
     sc.minStab = math.min(tonumber(sc.minStab) or 1, L.vitals(sc).stability)
     return ml
@@ -195,6 +245,10 @@ function L.onStepEnd(sc, n, pid, score, fx)
     elseif pid == "P18" then
         sc.analgesia = clamp(sc.analgesia + 0.3 * score, 0, 1)
         sc.consciousness = clamp(math.min(sc.consciousness, 1 - 0.5 * score), 0, 1)
+        -- 1.3.19: the dose sets how long it holds (a poor dose wears off early)
+        local base = L.anaesthesiaFor(sc.analgesia, sc.consciousness)
+        sc.anaLeft = base and base * (0.5 + 0.8 * score) or nil
+        sc.waking = false
     elseif pid == "P19" then sc.visibility = clamp(sc.visibility + 0.4 * score, 0, 1)
     elseif pid == "P20" then
         -- what the inspection found is dealt with: earlier leftovers shrink
@@ -214,12 +268,44 @@ function L.onEmergency(sc, q)
     return L.control(sc, q)
 end
 
--- "bleeding" when the uncontrolled bleeders pass the alert rate,
--- "unstable" when the patient's stability falls under 0.4, else nil
+-- every complication running now, most urgent first:
+-- "bleeding" (uncontrolled bleeders past the alert rate), "unstable"
+-- (stability under 0.4), and 1.3.19's "waking", "iv" (bag empty), "suction"
+function L.complications(sc)
+    local out = {}
+    if L.uncontrolled(sc) >= L.CFG.ALERT_RATE then out[#out + 1] = "bleeding" end
+    if L.vitals(sc).stability < 0.4 then out[#out + 1] = "unstable" end
+    if sc.waking and sc.consciousness >= L.CFG.WAKE_SHOWN then out[#out + 1] = "waking" end
+    if L.ivEmpty(sc) then out[#out + 1] = "iv" end
+    if sc.open and not sc.closed and sc.visibility < L.CFG.SUCTION_VIS then out[#out + 1] = "suction" end
+    return out
+end
+
+-- the most urgent complication, or nil
 function L.alert(sc)
-    if L.uncontrolled(sc) >= L.CFG.ALERT_RATE then return "bleeding" end
-    if L.vitals(sc).stability < 0.4 then return "unstable" end
-    return nil
+    return L.complications(sc)[1]
+end
+
+-- a complication handled with quality q (0..1). iv: hasFluid = a real bag
+-- was hung (else an improvised flush). -> a short word for the log
+function L.onComplication(sc, kind, q, hasFluid)
+    q = clamp(q, 0, 1)
+    sc.handled = sc.handled or {}
+    sc.handled[kind] = (sc.handled[kind] or 0) + 1
+    if kind == "iv" then
+        sc.iv = hasFluid and 1 or L.CFG.IV_IMPROVISED * (0.5 + 0.5 * q)
+        return hasFluid and "new bag" or "improvised"
+    elseif kind == "waking" then
+        sc.waking = false
+        sc.consciousness = clamp(math.min(sc.consciousness, 0.6 - 0.45 * q), 0.1, 1)
+        sc.analgesia = clamp(math.max(sc.analgesia, 0.45 + 0.45 * q), 0, 1)
+        sc.anaLeft = 50 + 110 * q
+        return "under again"
+    elseif kind == "suction" then
+        sc.visibility = clamp(sc.visibility + 0.25 + 0.5 * q, 0, 1)
+        return "field clear"
+    end
+    return "?"
 end
 
 -- phase 6: emergency stabilisation (P23) -- calms the patient and holds the
@@ -249,7 +335,8 @@ function L.vitals(sc)
     local sys = 118 - 120 * deficit - 6 * math.min(1, unc / 15)
     local dia = 76 - 70 * deficit
     local spo2 = 98 - 30 * math.max(0, 0.7 - f) - (sc.drunk and 1 or 0)
-    local stability = clamp(1 - deficit * 2.2 - pain / 250 - math.min(0.3, unc / 40) + (tonumber(sc.support) or 0), 0, 1)
+    local stability = clamp(1 - deficit * 2.2 - pain / 250 - math.min(0.3, unc / 40) + (tonumber(sc.support) or 0)
+        - (L.ivEmpty(sc) and L.CFG.IV_STAB or 0) - (sc.waking and 0.1 * sc.consciousness or 0), 0, 1)
     return {
         hr = math.floor(clamp(hr, 30, 190) + 0.5),
         sys = math.floor(clamp(sys, 40, 160) + 0.5),
@@ -276,6 +363,7 @@ function L.snapshot(sc)
         tissue = sc.tissue, contamination = sc.contamination, visibility = sc.visibility, pain = sc.pain,
         asepsis = sc.asepsis, analgesia = sc.analgesia, consciousness = sc.consciousness, drunk = sc.drunk,
         alert = L.alert(sc), expectMl = sc.expectMl, steps = sc.steps, support = sc.support, held = sc.held == true, foreign = sc.foreign,
+        iv = sc.iv, anaLeft = sc.anaLeft, waking = sc.waking == true, t = sc.t, comp = L.complications(sc),
     }
 end
 
@@ -293,6 +381,10 @@ function L.fromSnapshot(sid, snap)
     sc.support = tonumber(snap.support) or 0
     sc.held = snap.held == true
     sc.foreign = tonumber(snap.foreign)
+    sc.iv = tonumber(snap.iv) or 1
+    sc.anaLeft = tonumber(snap.anaLeft)
+    sc.waking = snap.waking == true
+    sc.t = tonumber(snap.t) or 0
     for _, b in ipairs(type(snap.bleeders) == "table" and snap.bleeders or {}) do
         sc.bleeders[#sc.bleeders + 1] = { id = b.id, rate = tonumber(b.rate) or 0, controlled = b.controlled == true }
     end

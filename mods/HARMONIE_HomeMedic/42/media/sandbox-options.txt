@@ -1057,6 +1057,14 @@ option HomeMedic.SurgeryEmergencySwitch
     translation = HomeMedic_SurgeryEmergencySwitch,
 }
 
+option HomeMedic.SurgeryForceComplications
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryForceComplications,
+}
+
 option HomeMedic.SurgeryHideUnknownKnox
 {
     type = boolean,
