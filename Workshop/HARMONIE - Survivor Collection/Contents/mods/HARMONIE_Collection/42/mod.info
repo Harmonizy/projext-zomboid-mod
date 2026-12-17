@@ -1,0 +1,7 @@
+name=HARMONIE - Survivor Collection
+id=HARMONIE_Collection
+description=Collect the little things of the apocalypse. 14 categories of vanilla items -- insects, fish, animal products, skulls, herbs, wild food, ground resources, kids' toys, plushies, key rings, useless things, watches, jewellery and underwear -- shown as slots with their pictures, with category, group and have / missing / can-hand-in filters. Hand an item in (from the window, "hand in all new" or its right-click) and it fills its slot for good and gives survival points; a complete category gives a small buff (for good, or one you start with a cooldown -- server setting). Spend survival points in the Exchange tab, as a price in players' vending machines, or in other mods (a points API, see README). Player vending machines: right-click any vending machine to make it your shop, fill it, and set what each item trades for -- any items, how many, several ways to pay, bundles or survival points; only the owner can take items out, buyers pay through the window and the server moves everything. A hook lets a server plug its own currency in. Multiplayer: everything is decided on the server. English and Thai.
+poster=poster.png
+icon=icon.png
+modversion=1.0.0
+versionMin=42.0.0

@@ -138,5 +138,8 @@
     "IGUI_HUB_Inv_Sort_unsearched": "%1: search this box first (Inventory Tetris search)",
     "IGUI_HUB_Inv_Sort_nogrid": "%1: open it in the inventory window first",
     "IGUI_HUB_Inv_Sort_notetris": "%1: Inventory Tetris is not on",
-    "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)"
+    "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)",
+    "IGUI_HUB_COL_Name": "Survivor Collection",
+    "IGUI_HUB_COL_Desc": "Needs HARMONIE - Survivor Collection: hand in insects, fish, skulls, toys, plushies, watches, jewellery... for survival points and category buffs; trade points for items; run your own vending machine.",
+    "IGUI_HUB_COL_Want": "I want to collect things / trade / run a shop"
 }

@@ -33,7 +33,7 @@ end
 -- the "HARMONIE: open a tab" rows (media/ui/HARMONIE_H_<card id>.png, from
 -- tools/gen_h_icons.py, the Hub.CARDS accents). The hub's own options (HUB)
 -- and the debug menu keep the gold H; a missing picture falls back to it.
-B.TAG_CARD = { GTP = "gtp", TWA = "twa", HM = "hm", SVU = "svu", MFS = "mfs", MIL = "mfs", LWS = "lws" }
+B.TAG_CARD = { GTP = "gtp", TWA = "twa", HM = "hm", SVU = "svu", MFS = "mfs", MIL = "mfs", LWS = "lws", COL = "col" }
 B.tagTex = B.tagTex or {}
 function B.iconFor(tag)
     local card = tag and B.TAG_CARD[tag]

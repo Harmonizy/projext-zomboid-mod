@@ -221,6 +221,11 @@ Hub.CARDS = {
       name = "IGUI_HUB_Inv_Name", desc = "IGUI_HUB_Inv_Desc",
       present = function() return HARMONIE_TIF ~= nil and HARMONIE_TIF.open ~= nil end,
       open = function(p) HARMONIE_TIF.open(p, "hub card") end },
+    -- 2026-12-17 HARMONIE - Survivor Collection: shown only when it is loaded
+    { id = "col", want = "IGUI_HUB_COL_Want", accent = { 0.96, 0.75, 0.31 }, -- amber
+      name = "IGUI_HUB_COL_Name", desc = "IGUI_HUB_COL_Desc",
+      present = function() return HARMONIE_COL ~= nil and HARMONIE_COL.Window ~= nil and HARMONIE_COL.Window.open ~= nil end,
+      open = function(p) HARMONIE_COL.Window.open(p, "collection") end },
 }
 
 -- ------------------------------------------------------------------ 4. open a tab
@@ -259,6 +264,11 @@ Hub.TABS = {
     mfs = function() return fromTabs(HMLWorkbench and HMLWorkbench.TABS, "media/textures/MIL_UI/") end,
     lws = function() return tabList({ "dress", "collection", "gacha", "trade", "guide" }, "IGUI_LWS_Tab_", "media/textures/HARMONIE_LWS/") end,
     inv = function() return {} end,   -- TETRIS IS FUN has one window: "Open"
+    col = function()
+        local out = {}
+        for _, id in ipairs({ "collection", "exchange", "guide" }) do out[#out + 1] = { id = id, key = "IGUI_COL_Tab_" .. id, icon = "media/ui/HARMONIE_H_col.png" } end
+        return out
+    end,
 }
 Hub.OPEN_TAB = {
     gtp = function(p, id) GTPGuide.open(p, nil, id) end,
@@ -284,6 +294,7 @@ Hub.OPEN_TAB = {
     end,
     lws = function(p, id) LWSWindow.open(p, id) end,
     inv = function(p, id) if HARMONIE_TIF and HARMONIE_TIF.open then HARMONIE_TIF.open(p, "hub tab") end end,
+    col = function(p, id) if HARMONIE_COL and HARMONIE_COL.Window then HARMONIE_COL.Window.open(p, id) end end,
 }
 
 local texCache = {}
