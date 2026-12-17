@@ -4035,3 +4035,9 @@
   failed on main: test_horse154 (5), test_horse155 (1); test_tif100 / 110 /
   120 only fail their version check (1.2.1 now); test_rightclick1123 looks
   for the old `openTabMenuOn()` signature.
+
+## License (owner 2026-12-17: "ใส่ license" -- chose all rights reserved, repo + every mod)
+- Root `LICENSE` = the text; a copy is `mods/<mod>/42/LICENSE.txt` in every
+  HARMONIE mod (ships to the Workshop through sync_to_workshop.sh). Others'
+  work inside our mods (pets' art, bundled EHR / TOC, translated mods) stays
+  theirs -- the text says so. A NEW mod: copy LICENSE into its 42/ folder.
