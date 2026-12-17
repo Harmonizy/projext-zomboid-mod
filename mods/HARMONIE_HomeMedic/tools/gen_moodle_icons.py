@@ -94,6 +94,14 @@ def tissue(S, d):
     w = max(2, int(S*0.06))
     d.line([S*0.34, S*0.64, S*0.46, S*0.74, S*0.68, S*0.56], fill=(250, 250, 250, 255), width=w)
 
+def illness(S, d):
+    # HTS 1.3.19: a thermometer in a green-grey drop of sweat with a red bulb
+    d.ellipse([S*0.10, S*0.10, S*0.90, S*0.90], fill=(120, 150, 110, 255))
+    d.ellipse([S*0.16, S*0.16, S*0.84, S*0.84], fill=(170, 200, 150, 255))
+    d.rounded_rectangle([S*0.44, S*0.20, S*0.56, S*0.66], radius=S*0.06, fill=(245, 245, 245, 255))
+    d.rounded_rectangle([S*0.47, S*0.36, S*0.53, S*0.66], radius=S*0.03, fill=(200, 40, 40, 255))
+    d.ellipse([S*0.38, S*0.60, S*0.62, S*0.84], fill=(200, 40, 40, 255))
+
 def make(fn, size):
     S = size * 4
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -102,7 +110,7 @@ def make(fn, size):
 
 base = os.path.join("42", "media", "ui")
 os.makedirs(os.path.join(base, "Moodles", "128"), exist_ok=True)
-for name, fn in (("HM_BloodLoss", blood), ("HM_Saline", saline), ("HM_Stump", stump), ("HM_Decline", decline), ("HM_FungalImmune", fungal), ("HM_PostOp", postop), ("HM_Tissue", tissue)):
+for name, fn in (("HM_BloodLoss", blood), ("HM_Saline", saline), ("HM_Stump", stump), ("HM_Decline", decline), ("HM_FungalImmune", fungal), ("HM_PostOp", postop), ("HM_Tissue", tissue), ("HM_IllnessFx", illness)):
     make(fn, 30).save(os.path.join(base, name + ".png"))
     make(fn, 128).save(os.path.join(base, "Moodles", "128", name + ".png"))
 print("written")

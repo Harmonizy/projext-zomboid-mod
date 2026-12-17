@@ -1,7 +1,7 @@
 {
     "IGUI_HUB_Tab": "HARMONIE",
     "IGUI_HUB_Title": "HARMONIE windows",
-    "IGUI_HUB_Intro": "Pick what you want to do below. You can also right-click anywhere > \"HARMONIE: open a tab\" to go straight to a tab. A window that needs something first says what to do.",
+    "IGUI_HUB_Intro": "Pick what you want to do below. A window that needs something first says what to do. (The right-click \"HARMONIE: open a tab\" goes straight to a tab when the server switches it on.)",
     "IGUI_HUB_Open": "Open",
     "IGUI_HUB_None": "No HARMONIE window is installed.",
     "IGUI_HUB_NeedVehicle": "No vehicle next to you: the tabs about a vehicle are locked until you stand next to one (or sit in it).",
@@ -258,7 +258,7 @@
     "UI_options_HARMONIE_LWS_key": "Open fashion and gacha items",
     "UI_options_HARMONIE_LWS_key_tooltip": "A key that opens or closes the Life With Style window.",
     "IGUI_LWS_Guide_What_Title": "What is it",
-    "IGUI_LWS_Guide_What_Body": "Fashion pieces are clothes for the look only. They never spawn in the world: the server's admins give them, or you trade them with other players. They belong to you - your account - not to your character: they never drop, can not be stolen, and stay when you die. Only Life With Style's own pieces go in the wardrobe - never items of other mods. Open this window: right-click anywhere > Fashion and gacha items (or HARMONIE: open a tab > Life With Style > any tab), its key (Options > Keybinds), or the HARMONIE tab of the character window.",
+    "IGUI_LWS_Guide_What_Body": "Fashion pieces are clothes for the look only. They never spawn in the world: the server's admins give them, or you trade them with other players. They belong to you - your account - not to your character: they never drop, can not be stolen, and stay when you die. Only Life With Style's own pieces go in the wardrobe - never items of other mods. Open this window: the Dress up button (inventory, next to Inventory Tetris' panel, or the character window's clothing tab); when the server switches them on, also HARMONIE: open a tab > Life With Style, its key (Options > Keybinds) or the HARMONIE tab of the character window.",
     "IGUI_LWS_Guide_Dress_Title": "Dressing up",
     "IGUI_LWS_Guide_Dress_Body": "The Dress up tab shows the 20 slot boxes, head to toe, each with its slot's name and the piece you wear there, and your pieces beside them. Drag a piece onto its box to wear it (it only fits its own box), or just click it. Drag a worn piece off its box, right-click the box, or press Take off to take it off. Click a box to see only its pieces. The small-window button in the header shrinks the window to the boxes and your pieces, so you can move it aside and watch your character while you dress. Pieces weigh nothing and protect nothing - your real clothes do that.",
     "IGUI_LWS_Guide_Show_Title": "Real clothes",
