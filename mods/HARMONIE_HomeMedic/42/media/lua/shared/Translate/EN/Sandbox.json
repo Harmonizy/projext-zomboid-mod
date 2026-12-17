@@ -286,5 +286,9 @@
     "Sandbox_EHR_GeneTherapyChance": "Gene Therapy Kit drop chance (percent)",
     "Sandbox_EHR_GeneTherapyChance_tooltip": "Chance that one container in the deep basement (level -2) of the secret military research facility (X 5480-5660, Y 12390-12560) gets a Gene Therapy Kit when it is first filled. It drops nowhere else. Default 1. Each Knox item that spawns is written to console.txt ([EHR][KnoxLoot]).",
     "Sandbox_HomeMedic_TissueMinutes": "Tissue carried: minutes one tissue covers",
-    "Sandbox_HomeMedic_TissueMinutes_tooltip": "A tissue (or toilet paper) anywhere in the inventory, bags included, covers coughs and sneezes: one is used, then for this many REAL minutes they make no noise for zombies (a muffled sound for the player); then the next one is used. 0 = off (only a tissue held in a hand muffles, as in the game). Default 60."
+    "Sandbox_HomeMedic_TissueMinutes_tooltip": "A tissue (or toilet paper) anywhere in the inventory, bags included, covers coughs and sneezes: one is used, then for this many REAL minutes they make no noise for zombies (a muffled sound for the player); then the next one is used. 0 = off (only a tissue held in a hand muffles, as in the game). Default 60.",
+    "Sandbox_HomeMedic_CoughMinGapSeconds": "Coughs and sneezes: at least this many real seconds apart",
+    "Sandbox_HomeMedic_CoughMinGapSeconds_tooltip": "One player coughs or sneezes at most once per this many REAL seconds, whatever the illnesses say (they count in game hours, which pass very fast on a short day). 0 = off. Default 45. Every 10 minutes the console lists how often each player coughed and why.",
+    "Sandbox_HomeMedic_SurgeryHideUnknownKnox": "Surgery: hide the zombie-infection operation until known",
+    "Sandbox_HomeMedic_SurgeryHideUnknownKnox_tooltip": "On (default): the experimental Knox-infection operation is hidden from the surgery lists and can not be started until the surgeon knows the Knox infection (its flyer)."
 }

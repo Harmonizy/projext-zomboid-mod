@@ -718,7 +718,14 @@ function EHR.Environmental.SuppressVanillaCold(player)
         local difference = math.abs(effectiveCurrentSickness - targetB42)
 
         -- Only update if significantly different (dead zone to prevent flicker)
-        if difference > 0.10 or (corpseReliefCapped and effectiveCurrentSickness > targetB42 + 0.015) then
+        -- HTS 1.3.19 (owner 2026-12-17: "the nausea moodle comes and goes all
+        -- the time with Corpse Exposure Illness"): the 0.10 dead zone let the
+        -- game's own decay pull SICKNESS from the stage value (0.35) down past
+        -- the moodle line (0.25) before it was set back -> the moodle blinked
+        -- every few seconds. Now a value BELOW the target is lifted at once
+        -- (0.01); only a value above it keeps the dead zone.
+        local below = targetB42 > 0 and effectiveCurrentSickness < targetB42 - 0.01
+        if below or difference > 0.10 or (corpseReliefCapped and effectiveCurrentSickness > targetB42 + 0.015) then
             pcall(function() stats:set(CharacterStat.SICKNESS, targetB42) end)
             if stats.setSickness then
                 pcall(function() stats:setSickness(targetB42) end)
@@ -3597,6 +3604,8 @@ end
 ]]--
 function EHR.Environmental.TriggerSneeze(player)
     local cfg = EHR.Environmental.Config.sound
+    -- HTS 1.3.19: a real-time floor between coughs / sneezes (HM_CoughGuard)
+    if HM_CoughGuard and HM_CoughGuard.allow and not HM_CoughGuard.allow(player, "sneeze") then return end
 
     -- Say sneeze dialogue
     if player.Say then
@@ -3725,6 +3734,10 @@ function EHR.Environmental.TriggerCough(player, severe)
     local currentHour = EHR_EnvironmentalGetCurrentHour()
     local lastSoundHour = tonumber(modData and modData.EHR_LastCoughSoundHour) or -999999
     if currentHour - lastSoundHour < 0.02 then
+        return false
+    end
+    -- HTS 1.3.19: a real-time floor between coughs / sneezes (HM_CoughGuard)
+    if HM_CoughGuard and HM_CoughGuard.allow and not HM_CoughGuard.allow(player, "cough") then
         return false
     end
     if modData then

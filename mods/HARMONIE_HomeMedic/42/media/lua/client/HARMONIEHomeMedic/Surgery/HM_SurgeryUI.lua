@@ -102,7 +102,7 @@ local Prep = HM_SurgeryPrepUI
 function C.surgeriesFor(doctor, patient, bodyPart, exam)
     local list = {}
     local remote = not exam and S.isRemote(doctor, patient)
-    for _, sid in ipairs(S.SURGERY_ORDER) do
+    for _, sid in ipairs(S.visibleOrder(doctor)) do
         local sd = S.Surgeries[sid]
         local partOk = not sd.parts
         if sd.parts then
