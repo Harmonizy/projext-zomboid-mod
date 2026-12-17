@@ -1,7 +1,7 @@
 {
     "IGUI_HUB_Tab": "HARMONIE",
     "IGUI_HUB_Title": "HARMONIE windows",
-    "IGUI_HUB_Intro": "Pick what you want to do below. You can also right-click anywhere > \"HARMONIE: open a tab\" to go straight to a tab. A window that needs something first says what to do.",
+    "IGUI_HUB_Intro": "Pick what you want to do below. A window that needs something first says what to do. (The right-click \"HARMONIE: open a tab\" goes straight to a tab when the server switches it on.)",
     "IGUI_HUB_Open": "Open",
     "IGUI_HUB_None": "No HARMONIE window is installed.",
     "IGUI_HUB_NeedVehicle": "No vehicle next to you: the tabs about a vehicle are locked until you stand next to one (or sit in it).",
@@ -436,5 +436,8 @@
     "IGUI_MIL_Guide_7_Title": "Levels, skills, bonuses",
     "IGUI_MIL_Guide_7_Body": "Every muscle has its own level 0 to 10 from all the XP it ever got. Strength and Fitness XP: a set spends endurance as fast as the game's push-ups and stops at the same tiredness, so it lasts as long; done perfectly it gives 1.7 times (by default) the push-ups' XP for that time, split between the two skills by the exercise. Bad form, a missed tempo or full muscles give less. The workout panel shows both numbers. As with the game's own exercise, the worked parts get stiff about 12 game hours later -- as much as a vanilla set that tired you as much, less once you train regularly. Muscle levels give small bonuses: the Muscles tab lists them.",
     "IGUI_MIL_Guide_8_Title": "When you can not",
-    "IGUI_MIL_Guide_8_Body": "The game does not let you exercise while too tired, carrying too much, in too much pain, in a car or climbing; a grey Start button says why. Walking off ends the exercise. Your hand items and worn bags come off for it and go back on afterwards."
+    "IGUI_MIL_Guide_8_Body": "The game does not let you exercise while too tired, carrying too much, in too much pain, in a car or climbing; a grey Start button says why. Walking off ends the exercise. Your hand items and worn bags come off for it and go back on afterwards.",
+    "IGUI_HUB_COL_Name": "Survivor Collection",
+    "IGUI_HUB_COL_Desc": "Needs HARMONIE - Survivor Collection: hand in insects, fish, skulls, toys, plushies, watches, jewellery... for survival points and category buffs; trade points for items; run your own vending machine.",
+    "IGUI_HUB_COL_Want": "I want to collect things / trade / run a shop"
 }

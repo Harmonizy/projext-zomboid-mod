@@ -493,7 +493,7 @@
     "IGUI_HARMONIE_AdminWaiting": "Waiting for %1's vitamins from the server...",
     "IGUI_HUB_Tab": "HARMONIE",
     "IGUI_HUB_Title": "HARMONIE windows",
-    "IGUI_HUB_Intro": "Pick what you want to do below. You can also right-click anywhere > \"HARMONIE: open a tab\" to go straight to a tab. A window that needs something first says what to do.",
+    "IGUI_HUB_Intro": "Pick what you want to do below. A window that needs something first says what to do. (The right-click \"HARMONIE: open a tab\" goes straight to a tab when the server switches it on.)",
     "IGUI_HUB_Open": "Open",
     "IGUI_HUB_None": "No HARMONIE window is installed.",
     "IGUI_HUB_NeedVehicle": "No vehicle next to you: the tabs about a vehicle are locked until you stand next to one (or sit in it).",
@@ -1148,5 +1148,8 @@
     "IGUI_GTPW_PrepareAll": "%1 and put it in",
     "IGUI_GTPW_PrepareAllTip": "One press: the minigame, then the ingredient goes into the dish and the wizard moves on to the next step by itself.",
     "IGUI_GTPW_SkipPrep": "Put in without preparing",
-    "IGUI_GTPW_SkipPrepTip": "No minigame: the ingredient goes in as it is and counts as Poor (0). Quicker, but the dish scores lower."
+    "IGUI_GTPW_SkipPrepTip": "No minigame: the ingredient goes in as it is and counts as Poor (0). Quicker, but the dish scores lower.",
+    "IGUI_HUB_COL_Name": "Survivor Collection",
+    "IGUI_HUB_COL_Desc": "Needs HARMONIE - Survivor Collection: hand in insects, fish, skulls, toys, plushies, watches, jewellery... for survival points and category buffs; trade points for items; run your own vending machine.",
+    "IGUI_HUB_COL_Want": "I want to collect things / trade / run a shop"
 }

@@ -21,7 +21,7 @@
     "IGUI_CraftCategory_EHRMedicine": "ยา How to Survive",
     "IGUI_HUB_Tab": "HARMONIE",
     "IGUI_HUB_Title": "หน้าต่าง HARMONIE",
-    "IGUI_HUB_Intro": "เลือกจากสิ่งที่อยากทำด้านล่าง หรือคลิกขวาที่ไหนก็ได้ > \"HARMONIE: เปิดแท็บ\" เพื่อไปที่แท็บนั้นทันที หน้าต่างไหนที่ต้องทำอะไรก่อนจะบอกไว้",
+    "IGUI_HUB_Intro": "เลือกจากสิ่งที่อยากทำด้านล่าง หน้าต่างไหนที่ต้องทำอะไรก่อนจะบอกไว้ (คลิกขวา \"HARMONIE: เปิดแท็บ\" ไปที่แท็บนั้นได้ทันทีเมื่อเซิร์ฟเวอร์เปิดใช้)",
     "IGUI_HUB_Open": "เปิด",
     "IGUI_HUB_None": "ไม่มีหน้าต่าง HARMONIE ติดตั้งอยู่",
     "IGUI_HUB_NeedVehicle": "ไม่มีรถอยู่ข้างๆ: แท็บที่เกี่ยวกับรถจะล็อกไว้จนกว่าจะยืนข้างรถ (หรือนั่งในรถ)",
@@ -163,5 +163,8 @@
     "IGUI_HUB_Inv_Sort_unsearched": "%1: ค้นกล่องนี้ก่อน (ระบบค้นของ Inventory Tetris)",
     "IGUI_HUB_Inv_Sort_nogrid": "%1: เปิดดูในหน้าต่างของก่อน",
     "IGUI_HUB_Inv_Sort_notetris": "%1: ไม่ได้เปิด Inventory Tetris",
-    "IGUI_HUB_Inv_Sort_error": "%1: จัดเรียงไม่สำเร็จ (ดู console.txt)"
+    "IGUI_HUB_Inv_Sort_error": "%1: จัดเรียงไม่สำเร็จ (ดู console.txt)",
+    "IGUI_HUB_COL_Name": "คอลเลกชันผู้รอดชีวิต",
+    "IGUI_HUB_COL_Desc": "ต้องมี HARMONIE - Survivor Collection: ส่งแมลง ปลา หัวกะโหลก ของเล่น ตุ๊กตา นาฬิกา เครื่องประดับ... เพื่อรับแต้มเอาชีวิตรอดและบัฟหมวด แลกแต้มเป็นของ และเปิดตู้ขายของของตัวเอง",
+    "IGUI_HUB_COL_Want": "ฉันอยากสะสมของ / แลกของ / เปิดร้าน"
 }

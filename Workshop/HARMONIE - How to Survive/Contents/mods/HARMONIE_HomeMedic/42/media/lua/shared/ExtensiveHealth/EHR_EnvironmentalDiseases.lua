@@ -718,7 +718,14 @@ function EHR.Environmental.SuppressVanillaCold(player)
         local difference = math.abs(effectiveCurrentSickness - targetB42)
 
         -- Only update if significantly different (dead zone to prevent flicker)
-        if difference > 0.10 or (corpseReliefCapped and effectiveCurrentSickness > targetB42 + 0.015) then
+        -- HTS 1.3.19 (owner 2026-12-17: "the nausea moodle comes and goes all
+        -- the time with Corpse Exposure Illness"): the 0.10 dead zone let the
+        -- game's own decay pull SICKNESS from the stage value (0.35) down past
+        -- the moodle line (0.25) before it was set back -> the moodle blinked
+        -- every few seconds. Now a value BELOW the target is lifted at once
+        -- (0.01); only a value above it keeps the dead zone.
+        local below = targetB42 > 0 and effectiveCurrentSickness < targetB42 - 0.01
+        if below or difference > 0.10 or (corpseReliefCapped and effectiveCurrentSickness > targetB42 + 0.015) then
             pcall(function() stats:set(CharacterStat.SICKNESS, targetB42) end)
             if stats.setSickness then
                 pcall(function() stats:setSickness(targetB42) end)
@@ -1892,7 +1899,7 @@ local function EHR_EnvironmentalHoldVanillaCough(player, disease)
     end
     if disease and not disease.coughHeld then
         disease.coughHeld = true
-        if HMLog then HMLog("Cough", "%s: cough medicine works on the common cold -- the cold's coughing is held", HMLogName and HMLogName(player) or "?") end
+        if HMLog then HMLog("Cough", "%s: the common cold's coughing is held (cough medicine or a carried tissue)", HMLogName and HMLogName(player) or "?") end
     end
     return true
 end
@@ -3316,7 +3323,13 @@ function EHR.Environmental.ApplyDiseaseEffects(player, diseaseId, disease, def)
             local okR, r = pcall(EHR.Disease.GetActiveSymptomReduction, player, diseaseId, "coughing")
             coughRelief = okR and tonumber(r) or 0
         end
-        if coughRelief > 0 then
+        -- HTS 1.3.19: a carried tissue holds the game's cold cough too (HM_Tissue)
+        local tissue = false
+        if coughRelief <= 0 and HM_Tissue and HM_Tissue.cover and (tonumber(effects.coldStrength) or 0) > 0 then
+            local okT, c = pcall(HM_Tissue.cover, player, "common cold")
+            tissue = okT and c == true
+        end
+        if coughRelief > 0 or tissue then
             EHR_EnvironmentalHoldVanillaCough(player, disease)
         elseif disease.coughHeld then
             disease.coughHeld = nil
@@ -3591,11 +3604,25 @@ end
 ]]--
 function EHR.Environmental.TriggerSneeze(player)
     local cfg = EHR.Environmental.Config.sound
+    -- HTS 1.3.19: a real-time floor between coughs / sneezes (HM_CoughGuard)
+    if HM_CoughGuard and HM_CoughGuard.allow and not HM_CoughGuard.allow(player, "sneeze") then return end
 
     -- Say sneeze dialogue
     if player.Say then
         local sneezes = {"*ACHOO!*", "*sneezes*", "*achoo!*"}
         EHR.Locale.Say(player, sneezes[ZombRand(#sneezes) + 1])
+    end
+
+    -- HTS 1.3.19: a tissue carried anywhere covers it (HM_Tissue): muffled, no noise
+    local covered = false
+    if HM_Tissue and HM_Tissue.cover then
+        local okT, c = pcall(HM_Tissue.cover, player, "sneeze")
+        covered = okT and c == true
+    end
+    if covered then
+        EHR_EnvironmentalPlayRespiratorySound(player, EHR_EnvironmentalIsFemale(player) and "VoiceFemaleMuffledCough" or "VoiceMaleMuffledCough")
+        EHR.Log("Player sneezed into a tissue (no zombie noise)")
+        return
     end
 
     -- Play the audible sneeze SFX at the same moment as the dialogue bark.
@@ -3709,6 +3736,10 @@ function EHR.Environmental.TriggerCough(player, severe)
     if currentHour - lastSoundHour < 0.02 then
         return false
     end
+    -- HTS 1.3.19: a real-time floor between coughs / sneezes (HM_CoughGuard)
+    if HM_CoughGuard and HM_CoughGuard.allow and not HM_CoughGuard.allow(player, "cough") then
+        return false
+    end
     if modData then
         modData.EHR_LastCoughSoundHour = currentHour
     end
@@ -3716,6 +3747,13 @@ function EHR.Environmental.TriggerCough(player, severe)
     local cfg = EHR.Environmental.Config.sound
     local mufflingItem = EHR_EnvironmentalGetCoughMufflingItem(player)
     local isMuffled = mufflingItem ~= nil
+    -- HTS 1.3.19: a tissue carried anywhere covers it (1 tissue a period, HM_Tissue)
+    local tissueCovered = false
+    if not isMuffled and HM_Tissue and HM_Tissue.cover then
+        local okT, c = pcall(HM_Tissue.cover, player, severe and "severe cough" or "cough")
+        tissueCovered = okT and c == true
+        isMuffled = tissueCovered
+    end
 
     -- Say cough dialogue
     if player.Say then
@@ -3748,7 +3786,9 @@ function EHR.Environmental.TriggerCough(player, severe)
         volume = math.max(1, math.floor((volume * (cfg.coughMuffledVolumeMultiplier or 0.20)) + 0.5))
     end
 
-    if player.addWorldSoundUnlessInvisible then
+    if tissueCovered then
+        -- no noise for zombies at all
+    elseif player.addWorldSoundUnlessInvisible then
         pcall(function()
             player:addWorldSoundUnlessInvisible(radius, volume, true)
         end)

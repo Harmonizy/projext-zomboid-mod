@@ -4041,3 +4041,77 @@
   HARMONIE mod (ships to the Workshop through sync_to_workshop.sh). Others'
   work inside our mods (pets' art, bundled EHR / TOC, translated mods) stays
   theirs -- the text says so. A NEW mod: copy LICENSE into its 42/ folder.
+
+## 2026-12-17 round (owner's 27-point list, "do it all, decide yourself")
+Versions: HTS 1.3.19, LWS 1.5.15, GTP 1.13.0, TWA 1.8.18, SVU 2.1.7, MIL 2.1.3,
+Hub (card "col"), new mods HARMONIE_AutoAllPatch 1.0.0 and HARMONIE_Collection 1.0.0.
+- Auto All Patch (new mod, require=\AutoAll): wraps AutoAll.opt / MuscleManager.opt
+  so stopZombie / stopDamage read false while sandbox
+  HARMONIE_AutoAllPatch.IgnoreZombies / IgnoreDamage (both default true).
+  Autoall's source = owner's zip (scratchpad autoall_src, NOT in the repo).
+  Mock test: scratchpad test_aap.py.
+- Pets (LWS): the CAT warns of zombies (hiss), no ability at food 0, dog bite
+  share / gap by food (A.FOOD_TIERS 80 / 50 / 1 percent). test_lws1515.py.
+- Right-click "open a tab" off for everyone incl. admins: NEW keys
+  HARMONIE_GardenToPlate.RightClickOpenTabMenu / RightClickOpenTabAdmin (false)
+  -- new names so a server's saved true is not read. Hub 5.8.
+- HTS: 104 EHR spoken lines in Thai (UI_EHR_Line_<djb2>, scratchpad ehr_th.py);
+  gene therapy chance sandbox ExtensiveHealthRework.GeneTherapyChance (1
+  percent, RollSpawn out of 10000, secret lab basement -2 only); carried
+  tissue (HM_Tissue: 1 a HomeMedic.TissueMinutes real minutes, moodle
+  HM_Tissue) muffles coughs / sneezes; HM_MealClock: pills, alcohol and
+  medicine never count as the meal before surgery (aspiration from being
+  drunk removed). test_batchA.py.
+- HTS: tetanus surgery offered on any part when there is no wound anywhere
+  (anyPart); experimental (zombie) surgery hidden until known
+  (SurgeryHideUnknownKnox); HM_CoughGuard -- one cough / sneeze per
+  CoughMinGapSeconds (45 real s) + 10-minute report (the "always coughing"
+  player: cause not proven, look for [HM_CoughGuard] lines); nausea moodle no
+  longer blinks (SuppressVanillaCold lifts sickness at once); EHR debug window
+  for role admins and for another player (hmTarget). test_batchB.py.
+- HTS moodle HM_IllnessFx: every active illness with its stage effects and
+  signs. Guides say only what really works. test_fxmoodle.py.
+- Surgery complications (HM_SurgicalState L.COMPLICATIONS): bleeding /
+  unstable / waking (anaesthetic wears off, anaLeft) / iv (drip bag empty,
+  SalineBag or BloodBag) / suction; an assistant handles them, alone they
+  force a switch after 3 s (SurgeryForceComplications); every operation keeps
+  10 percent blood -- never death. test_surgcomp.py.
+- TWA 1.8.18: Legendary (Stats tier 7) melee weapons: LegendaryMultiHitChance
+  (50) per swing to hit 2 zombies with no gem, combined with Peridot
+  (GemProcs P.legendary / legendaryChance / multiHitChance; server copy +
+  "mh" kept in step for the anti-cheat); tooltip line + guide. Gem smash batch:
+  a PICTURE summary (GemReveal drawSummary) in roll order (TWA_RollIndex),
+  aura by TWAGemReveal.auraLevel (0 dung .. 4 diamond, rare gem one more
+  ring), first click or 1.8 s shows it. MASTERY: each level above 5 in the
+  recipe's skill (no step needs more than 5) gives MasterySavePerLevel (5)
+  percent a step uses no materials and MasteryGradePerLevel (6) percent a
+  second grade roll (Finish and re-grade, Blacksmith), line on the craft
+  page. Skill caps answer for the owner: TWA steps need at most 5; CFC/SVU
+  tier ceilings are 4+2 / 6+4 / 8+6 (sandbox). Tests test_legend1818.py,
+  test_gemsummary1818.py, test_mastery1818.py.
+- GTP 1.13.0: the minigame time cut was multiplied in only at the END and
+  started from second 0 (stir at half time = 0.775 = Good with a full bar).
+  Now P:scoreNow: no cut under G.FREE_TIME 0.6 of the limit, at most 0.2
+  (chop 0.25) at the limit; the bar shows the final score live; slips in the
+  last G.LAST_SLIP_MS 450 ms are given back; nothing changes after the
+  finish. Wizard: recipes cookable now first; "<method> and put it in" does
+  minigame -> put in -> next step (wiz.auto); "Put in without preparing"
+  (Poor). test_cookend1130.py; test_wizard1122 still passes.
+- NEW MOD HARMONIE_Collection ("HARMONIE - Survivor Collection") -- see its
+  README.txt: 14 categories / 357 slots from tools/gen_collection.py (vanilla
+  reference; Left / Right watches and jewellery share a slot, same-named
+  items share one), records in global ModData HARMONIE_COL by username,
+  everything decided on the authority (shared COL_Server.lua; SP calls it
+  directly). Points API HARMONIE_COL.API (points / add / spend / onChange /
+  myPoints), currency hook HARMONIE_COL.setCurrency{name, balance, take,
+  give}. Category buffs COL.BUFFS (small stat drifts per REAL minute; BuffMode
+  1 = for good, 2 = started + cooldown). Exchange tab (sandbox ExchangeList
+  "Base.Type cost/..."). Vending: any object whose container type contains
+  "vending"; claim / offers / buy (server checks distance 6, stock, payment;
+  payment items go INTO the machine; points go to the owner), COL_Guard wraps
+  ISInventoryTransferAction.isValid so only the owner / admins move items in
+  or out by hand. No hub files in it (like TIF); hub card "col" + coloured H.
+  Texts / sandbox: tools/texts_col.py; art tools/gen_col_art.py. Tests:
+  scratchpad test_col100.py (37), previews col_shots.py + col_preview.py.
+  PZ furniture is 2D tiles: a custom vending machine needs TileZed /
+  WorldEd (not Blender); vanilla machines are used.

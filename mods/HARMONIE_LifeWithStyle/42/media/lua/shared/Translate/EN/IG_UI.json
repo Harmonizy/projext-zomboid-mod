@@ -763,5 +763,8 @@
     "IGUI_LWS_Slot_tail": "Tail",
     "IGUI_LWS_Slot_legs": "Legwear",
     "IGUI_LWS_Slot_extra": "Special",
-    "IGUI_LWS_Slot_pet": "Pet"
+    "IGUI_LWS_Slot_pet": "Pet",
+    "IGUI_HUB_COL_Name": "Survivor Collection",
+    "IGUI_HUB_COL_Desc": "Needs HARMONIE - Survivor Collection: hand in insects, fish, skulls, toys, plushies, watches, jewellery... for survival points and category buffs; trade points for items; run your own vending machine.",
+    "IGUI_HUB_COL_Want": "I want to collect things / trade / run a shop"
 }

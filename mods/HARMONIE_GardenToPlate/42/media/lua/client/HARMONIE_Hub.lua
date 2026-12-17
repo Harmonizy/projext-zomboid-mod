@@ -221,6 +221,11 @@ Hub.CARDS = {
       name = "IGUI_HUB_Inv_Name", desc = "IGUI_HUB_Inv_Desc",
       present = function() return HARMONIE_TIF ~= nil and HARMONIE_TIF.open ~= nil end,
       open = function(p) HARMONIE_TIF.open(p, "hub card") end },
+    -- 2026-12-17 HARMONIE - Survivor Collection: shown only when it is loaded
+    { id = "col", want = "IGUI_HUB_COL_Want", accent = { 0.96, 0.75, 0.31 }, -- amber
+      name = "IGUI_HUB_COL_Name", desc = "IGUI_HUB_COL_Desc",
+      present = function() return HARMONIE_COL ~= nil and HARMONIE_COL.Window ~= nil and HARMONIE_COL.Window.open ~= nil end,
+      open = function(p) HARMONIE_COL.Window.open(p, "collection") end },
 }
 
 -- ------------------------------------------------------------------ 4. open a tab
@@ -259,6 +264,11 @@ Hub.TABS = {
     mfs = function() return fromTabs(HMLWorkbench and HMLWorkbench.TABS, "media/textures/MIL_UI/") end,
     lws = function() return tabList({ "dress", "collection", "gacha", "trade", "guide" }, "IGUI_LWS_Tab_", "media/textures/HARMONIE_LWS/") end,
     inv = function() return {} end,   -- TETRIS IS FUN has one window: "Open"
+    col = function()
+        local out = {}
+        for _, id in ipairs({ "collection", "exchange", "guide" }) do out[#out + 1] = { id = id, key = "IGUI_COL_Tab_" .. id, icon = "media/ui/HARMONIE_H_col.png" } end
+        return out
+    end,
 }
 Hub.OPEN_TAB = {
     gtp = function(p, id) GTPGuide.open(p, nil, id) end,
@@ -284,6 +294,7 @@ Hub.OPEN_TAB = {
     end,
     lws = function(p, id) LWSWindow.open(p, id) end,
     inv = function(p, id) if HARMONIE_TIF and HARMONIE_TIF.open then HARMONIE_TIF.open(p, "hub tab") end end,
+    col = function(p, id) if HARMONIE_COL and HARMONIE_COL.Window then HARMONIE_COL.Window.open(p, id) end end,
 }
 
 local texCache = {}
@@ -311,12 +322,17 @@ end
 -- the sandbox switch, but an admin or a -debug game always has it (owner
 -- 2026-12-14: "the right-click open-a-tab that was switched off must still
 -- show for an admin or with debug on") -> on, why
+-- Hub 5.8 (owner 2026-12-17: "by default no right-click HARMONIE open a
+-- tab"): NEW keys so a server's saved value of the old RightClickOpenTab is
+-- not read: RightClickOpenTabMenu (off) for everyone and
+-- RightClickOpenTabAdmin (off) for admins / -debug -- both off = nobody.
 function Hub.openTabMenuOn(player)
     local t = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
-    local v = t and t.RightClickOpenTab
-    if v == true then return true, "sandbox" end
-    local ok, admin, why = pcall(Hub.isAdmin, player)
-    if ok and admin then return true, why or "admin" end
+    if t and t.RightClickOpenTabMenu == true then return true, "sandbox" end
+    if t and t.RightClickOpenTabAdmin == true then
+        local ok, admin, why = pcall(Hub.isAdmin, player)
+        if ok and admin then return true, why or "admin" end
+    end
     return false
 end
 
@@ -325,7 +341,7 @@ function Hub.onOpenMenu(playerNum, context, worldobjects, test)
     local player = getSpecificPlayer and getSpecificPlayer(playerNum)
     local on, why = Hub.openTabMenuOn(player)
     if not on then
-        logOnce("opentaboff", "right-click \"open a tab\" is off (sandbox Garden to Plate > Right-click: HARMONIE open a tab; admins and -debug still have it)")
+        logOnce("opentaboff", "right-click \"open a tab\" is off (sandbox Garden to Plate > RightClickOpenTabMenu / RightClickOpenTabAdmin, both off by default)")
         return
     end
     if why ~= "sandbox" then logOnce("opentabadmin", "right-click \"open a tab\" is off in the sandbox but shown (%s)", tostring(why)) end

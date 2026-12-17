@@ -610,7 +610,7 @@
     "IGUI_TWA_Guide_StatsWear_Body": "How long the weapon lasts, and its grade.\n- Max Condition: how sturdy the weapon is when new. Using it wears it down; at 0 it breaks.\n- Durability 1:N: each time you hit something there is a 1 in N chance to lose 1 condition. A bigger N lasts longer: 1:20 loses about 1 point every 20 hits.\n- Grade (S, A, B, C, D, E, F): given when you finish crafting, from your minigame results. A better grade means better numbers and more gem sockets (F none, up to 5 for A and S; S also gets a special socket).\n- In tab 4, a green \"> number\" next to a value is what it would become with the gem you picked.",
     "IGUI_HUB_Tab": "HARMONIE",
     "IGUI_HUB_Title": "HARMONIE windows",
-    "IGUI_HUB_Intro": "Pick what you want to do below. You can also right-click anywhere > \"HARMONIE: open a tab\" to go straight to a tab. A window that needs something first says what to do.",
+    "IGUI_HUB_Intro": "Pick what you want to do below. A window that needs something first says what to do. (The right-click \"HARMONIE: open a tab\" goes straight to a tab when the server switches it on.)",
     "IGUI_HUB_Open": "Open",
     "IGUI_HUB_None": "No HARMONIE window is installed.",
     "IGUI_HUB_NeedVehicle": "No vehicle next to you: the tabs about a vehicle are locked until you stand next to one (or sit in it).",
@@ -1078,5 +1078,8 @@
     "IGUI_TWA_TooltipLegendaryHit": "Legendary: %1 chance that a swing hits 2 zombies",
     "IGUI_TWA_MasteryOn": "Mastery: %1 level %2 = %3 above 5 -- %4 chance a step uses no materials, %5 chance of a second grade roll (the better one kept)",
     "IGUI_TWA_MasteryOff": "Mastery: %1 level %2 -- levels 6 to 10 give a chance to save a step's materials and a second grade roll",
-    "IGUI_TWA_MasterySaved": "Mastery: no materials used"
+    "IGUI_TWA_MasterySaved": "Mastery: no materials used",
+    "IGUI_HUB_COL_Name": "Survivor Collection",
+    "IGUI_HUB_COL_Desc": "Needs HARMONIE - Survivor Collection: hand in insects, fish, skulls, toys, plushies, watches, jewellery... for survival points and category buffs; trade points for items; run your own vending machine.",
+    "IGUI_HUB_COL_Want": "I want to collect things / trade / run a shop"
 }

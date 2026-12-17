@@ -763,5 +763,8 @@
     "IGUI_LWS_Slot_tail": "หาง",
     "IGUI_LWS_Slot_legs": "ถุงเท้ายาว / ถุงน่อง",
     "IGUI_LWS_Slot_extra": "ของพิเศษ",
-    "IGUI_LWS_Slot_pet": "สัตว์เลี้ยง"
+    "IGUI_LWS_Slot_pet": "สัตว์เลี้ยง",
+    "IGUI_HUB_COL_Name": "คอลเลกชันผู้รอดชีวิต",
+    "IGUI_HUB_COL_Desc": "ต้องมี HARMONIE - Survivor Collection: ส่งแมลง ปลา หัวกะโหลก ของเล่น ตุ๊กตา นาฬิกา เครื่องประดับ... เพื่อรับแต้มเอาชีวิตรอดและบัฟหมวด แลกแต้มเป็นของ และเปิดตู้ขายของของตัวเอง",
+    "IGUI_HUB_COL_Want": "ฉันอยากสะสมของ / แลกของ / เปิดร้าน"
 }
