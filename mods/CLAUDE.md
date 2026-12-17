@@ -4044,7 +4044,7 @@
 
 ## 2026-12-17 round (owner's 27-point list, "do it all, decide yourself")
 Versions after the second round the same day: HTS 1.3.20, LWS 1.6.0, GTP 1.14.0,
-TWA 1.8.19, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
+TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
 - Auto All Patch (new mod, require=\AutoAll): wraps AutoAll.opt / MuscleManager.opt
   so stopZombie / stopDamage read false while sandbox
   HARMONIE_AutoAllPatch.IgnoreZombies / IgnoreDamage (both default true).
@@ -4155,3 +4155,8 @@ TWA 1.8.19, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   VendingPerPlayer / VendingPoints / VendingMaxOffers. Test: test_lwsv160.py (18).
 - Hub: the "col" card, COL tag and HARMONIE_H_col.png are gone again; the GTP
   card text mentions the collection.
+- TWA 1.8.20 (owner, same day: "TWA: put the levels back"): the 1.8.19
+  Blacksmith 4 / 6 / 8 bands are REMOVED (no BlacksmithLevel* sandbox options;
+  TWAProcedures.syncSkillLevels is a no-op kept for callers) -- steps ask for
+  their written Blacksmith 1..5 again, and mastery is "levels above 5" again
+  (re-grade: Blacksmith above 5). The admin debug right-click stays.

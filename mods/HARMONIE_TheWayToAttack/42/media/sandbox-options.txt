@@ -476,36 +476,6 @@ option HARMONIE_TheWayToAttack.ZombieDropGemstone
     translation = HARMONIE_TWA_ZombieDropGemstone,
 }
 
-option HARMONIE_TheWayToAttack.BlacksmithLevelLow
-{
-    type = integer,
-    min = 0,
-    max = 10,
-    default = 4,
-    page = HARMONIE_TheWayToAttack,
-    translation = HARMONIE_TWA_BlacksmithLevelLow,
-}
-
-option HARMONIE_TheWayToAttack.BlacksmithLevelMid
-{
-    type = integer,
-    min = 0,
-    max = 10,
-    default = 6,
-    page = HARMONIE_TheWayToAttack,
-    translation = HARMONIE_TWA_BlacksmithLevelMid,
-}
-
-option HARMONIE_TheWayToAttack.BlacksmithLevelHigh
-{
-    type = integer,
-    min = 0,
-    max = 10,
-    default = 8,
-    page = HARMONIE_TheWayToAttack,
-    translation = HARMONIE_TWA_BlacksmithLevelHigh,
-}
-
 option HARMONIE_TheWayToAttack.MasterySavePerLevel
 {
     type = double,

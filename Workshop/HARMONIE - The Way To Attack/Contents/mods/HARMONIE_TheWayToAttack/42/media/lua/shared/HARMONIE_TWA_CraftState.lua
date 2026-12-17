@@ -426,22 +426,9 @@ function S.masteryLevel(player, skills)
     end
     return best, bestName, bestHave
 end
--- 1.8.19: the Blacksmith steps ask for up to 8 now (owner: 4 / 6 / 8), so a
--- mastery level is a level ABOVE what the recipe itself needs (best of its
--- skills, at most 5) -- no longer "above 5"
+-- 1.8.20: back to 1.8.18 -- levels above 5 (the steps ask for 1..5 again)
 function S.recipeMastery(recipe, player)
-    if not player or not player.getPerkLevel or not Perks then return 0, nil, 0 end
-    local best, bestName, bestHave = 0, nil, 0
-    for name, req in pairs(S.recipeSkills(recipe)) do
-        local perk = Perks[name]
-        if perk then
-            local ok, have = pcall(player.getPerkLevel, player, perk)
-            have = ok and tonumber(have) or 0
-            local m = math.max(0, math.min(S.MASTERY_MAX, have - req))
-            if m > best or bestName == nil then best, bestName, bestHave = m, name, have end
-        end
-    end
-    return best, bestName, bestHave
+    return S.masteryLevel(player, S.recipeSkills(recipe))
 end
 local function perLevel(key, default)
     local v = TWAConfig and TWAConfig.num and tonumber(TWAConfig.num(key, default)) or default
