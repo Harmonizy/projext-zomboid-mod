@@ -1144,5 +1144,9 @@
     "IGUI_GTPW_Finish": "Finish",
     "IGUI_GTPW_FinishTip": "Done. The dish stays in your inventory; the wizard goes back to the recipes.",
     "IGUI_GTPG_PauseCap": "Food banks at most %1 pause days for each vitamin (vitamin pills add their own).",
-    "IGUI_HARMONIE_AdminPauseDaysMax": "Most pause days from food"
+    "IGUI_HARMONIE_AdminPauseDaysMax": "Most pause days from food",
+    "IGUI_GTPW_PrepareAll": "%1 and put it in",
+    "IGUI_GTPW_PrepareAllTip": "One press: the minigame, then the ingredient goes into the dish and the wizard moves on to the next step by itself.",
+    "IGUI_GTPW_SkipPrep": "Put in without preparing",
+    "IGUI_GTPW_SkipPrepTip": "No minigame: the ingredient goes in as it is and counts as Poor (0). Quicker, but the dish scores lower."
 }
