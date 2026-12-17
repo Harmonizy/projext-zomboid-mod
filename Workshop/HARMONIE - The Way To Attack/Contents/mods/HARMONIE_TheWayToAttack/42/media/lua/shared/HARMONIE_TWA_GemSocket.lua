@@ -573,6 +573,7 @@ local function applyKeepingCondition(weapon)
     end
     G.snapshot(weapon) -- 1.8.9: what a relog puts back
 end
+G.applyKeepingCondition = applyKeepingCondition -- 1.8.19: the admin debug menu uses it
 
 -- Server-side (or single player) work -------------------------------------
 

@@ -1213,6 +1213,39 @@ function TWAProcedures.recipeForgeTier(recipe)
     return TWAProcedures.FORGE_BY_TIER[t] or false
 end
 local forRecipeCache = {}
+-- 1.8.19 (owner 2026-12-17: "the Blacksmith steps of TWA: 4 / 6 / 8 instead"):
+-- the steps were written with Blacksmith 1..5; they now ask for three
+-- levels from the sandbox -- 1 and 2 -> BlacksmithLevelLow (4), 3 ->
+-- BlacksmithLevelMid (6), 4 and 5 -> BlacksmithLevelHigh (8). The written
+-- level stays in proc.skillBase; TWAProcedures.syncSkillLevels() rewrites
+-- proc.skill whenever the three values change (checked on every use, cheap).
+-- Other skills (Tailoring for bags, Carving, Glassmaking ...) are unchanged.
+TWAProcedures.BS_BAND = { [1] = "Low", [2] = "Low", [3] = "Mid", [4] = "High", [5] = "High" }
+TWAProcedures.BS_DEFAULT = { Low = 4, Mid = 6, High = 8 }
+function TWAProcedures.blacksmithLevel(band)
+    local v = TWAConfig and TWAConfig.num and tonumber(TWAConfig.num("BlacksmithLevel" .. band, TWAProcedures.BS_DEFAULT[band]))
+    if v == nil or v ~= v then v = TWAProcedures.BS_DEFAULT[band] end
+    return math.max(0, math.min(10, math.floor(v + 0.5)))
+end
+local skillSig = nil
+function TWAProcedures.syncSkillLevels()
+    local lo, mid, hi = TWAProcedures.blacksmithLevel("Low"), TWAProcedures.blacksmithLevel("Mid"), TWAProcedures.blacksmithLevel("High")
+    local sig = lo .. "/" .. mid .. "/" .. hi
+    if sig == skillSig then return end
+    skillSig = sig
+    local by = { Low = lo, Mid = mid, High = hi }
+    local n = 0
+    for _, p in pairs(TWAProcedures.List or {}) do
+        if type(p) == "table" and p.skill then
+            p.skillBase = p.skillBase or p.skill
+            local name, lvl = tostring(p.skillBase):match("^(%a+):(%d+)$")
+            local band = name == "Blacksmith" and TWAProcedures.BS_BAND[tonumber(lvl)] or nil
+            if band then p.skill = "Blacksmith:" .. by[band]; n = n + 1 end
+        end
+    end
+    for k in pairs(forRecipeCache) do forRecipeCache[k] = nil end
+    if TWALog then TWALog("Data", "Blacksmith steps ask for %s (written 1-2 / 3 / 4-5): %d step(s)", sig, n) end
+end
 function TWAProcedures.ForRecipe(proc, recipe)
     if type(proc) ~= "table" or not proc.forgeTier or type(recipe) ~= "table" then return proc end
     local want = TWAProcedures.recipeForgeTier(recipe)
@@ -1234,6 +1267,7 @@ function TWAProcedures.ForRecipe(proc, recipe)
 end
 
 function TWAProcedures.CheckEligibility(proc, player, serverSide)
+    TWAProcedures.syncSkillLevels()
     local missing = {}
 
     if not serverSide and TWAConfig.on("RequireLight") and player:tooDarkToRead() then
@@ -1286,6 +1320,7 @@ function TWAProcedures.CheckEligibility(proc, player, serverSide)
 end
 
 function TWAProcedures.DescribeAll(proc, player)
+    TWAProcedures.syncSkillLevels()
     local reqs = {}
     if TWAConfig.on("RequireLight") then
         reqs[#reqs + 1] = { kind = "light", met = not player:tooDarkToRead() }
