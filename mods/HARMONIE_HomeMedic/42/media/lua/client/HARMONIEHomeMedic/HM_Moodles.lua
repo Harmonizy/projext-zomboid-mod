@@ -387,6 +387,100 @@ function M.postOp(player)
     return level, T("PostOp_Title" .. st), table.concat(L, "\n"), st .. ":" .. math.floor(left) .. tostring(rec.dehisced) .. tostring(rec.infected)
 end
 
+-- ------------------------------------------------------------ tissue (HTS 1.3.19, GOOD side)
+-- a carried tissue covers coughs and sneezes for a while (HM_Tissue)
+function M.tissue(player)
+    if not HM_Tissue or not HM_Tissue.leftMs then return 0 end
+    local left = HM_Tissue.leftMs(player:getPlayerNum())
+    if left <= 0 then return 0 end
+    local mins = math.ceil(left / 60000)
+    return 1, T("Tissue_Title"), table.concat({ T("Tissue_Now", tostring(mins)), "", T("Tissue_What") }, "\n"), mins
+end
+
+-- ------------------------------------------------------------ illness effects (HTS 1.3.19)
+-- Owner 2026-12-17: "stat drops and bad effects from illnesses show no
+-- moodle -- every HTS illness: whatever lowers, limits or causes anything".
+-- One moodle: each active illness (its name once diagnosed, else
+-- "unknown illness") + stage, the numbers of that stage's effects from EHR's
+-- own definition (EHR.Disease.Diseases[id].effects[stage]) and every sign it
+-- shows now (HM_SignEffects.currentSigns, the same list as tab 3).
+-- Level by the worst stage (1..3; recovery stage 4 = 1).
+M.FX_ORDER = { "healthDrainPerHour", "healthCap", "healthDamageCap", "enduranceCap", "staminaPenalty", "canSprint",
+    "movementPenalty", "meleePenalty", "fatigueDrain", "fatigueCap", "hungerDrain", "hungerCap", "thirstDrain", "thirstCap",
+    "painLevel", "chestPain", "abdominalPain", "jawStiffness", "feverLevel", "feverTemp", "bloodLoss", "bloodLossFloor",
+    "breathingDifficulty", "coughIntervalHours", "coughingChance", "severeCough", "coughBlood", "sneezeIntervalHours",
+    "coldStrength", "vomitChance", "dizzinessChance", "confusionChance", "collapseChance", "blackoutChance", "spasmChance" }
+local function fxLine(key, v)
+    if v == nil or v == false or v == 0 then
+        if key == "canSprint" and v == false then return T("Fx_canSprint") end
+        return nil
+    end
+    if key == "canSprint" then return nil end
+    local n = tonumber(v)
+    if key == "staminaPenalty" or key == "movementPenalty" or key == "meleePenalty" then return T("Fx_" .. key, tostring(math.floor((n or 0) * 100 + 0.5))) end
+    if key == "enduranceCap" or key == "fatigueCap" or key == "hungerCap" or key == "thirstCap" then return T("Fx_" .. key, tostring(math.floor((n or 0) * 100 + 0.5))) end
+    if key == "healthDrainPerHour" or key == "healthCap" or key == "healthDamageCap" or key == "painLevel" or key == "chestPain"
+        or key == "abdominalPain" or key == "jawStiffness" or key == "bloodLoss" or key == "bloodLossFloor" then
+        return T("Fx_" .. key, tostring(math.floor((n or 0) * 10 + 0.5) / 10))
+    end
+    if key == "coughIntervalHours" or key == "sneezeIntervalHours" then return T("Fx_" .. key, tostring(n or "?")) end
+    if key == "feverTemp" then return T("Fx_feverTemp", tostring(n or "?")) end
+    return T("Fx_" .. key)
+end
+
+function M.illnessFx(player)
+    local md = player:getModData()
+    local act = md and md.EHR_Disease and md.EHR_Disease.active
+    local rows, worst, sig = {}, 0, ""
+    local signs = {}
+    if HM_SignEffects and HM_SignEffects.currentSigns then
+        local okS, s = pcall(HM_SignEffects.currentSigns, player)
+        if okS and type(s) == "table" then signs = s end
+    end
+    local function add(id, stage, effects)
+        local lvl = (stage >= 4) and 1 or math.max(1, math.min(3, stage))
+        if lvl > worst then worst = lvl end
+        rows[#rows + 1] = T("Fx_Row", diseaseName(player, id), tostring(stage))
+        local any = false
+        if type(effects) == "table" then
+            for _, k in ipairs(M.FX_ORDER) do
+                local line = fxLine(k, effects[k])
+                if line then rows[#rows + 1] = "  - " .. line; any = true end
+            end
+        end
+        local list = {}
+        for tag, from in pairs(signs) do
+            if from == id then
+                local key = "UI_HomeMedic_Diag_Tag_" .. tostring(tag)
+                local okT, txt = pcall(getText, key)
+                list[#list + 1] = (okT and txt and txt ~= key) and txt or tostring(tag)
+            end
+        end
+        table.sort(list)
+        if #list > 0 then rows[#rows + 1] = "  - " .. T("Fx_Signs", table.concat(list, ", ")); any = true end
+        if not any then rows[#rows + 1] = "  - " .. T("Fx_None") end
+        sig = sig .. tostring(id) .. stage .. ";"
+    end
+    if type(act) == "table" then
+        local ids = {}
+        for id in pairs(act) do ids[#ids + 1] = id end
+        table.sort(ids)
+        for _, id in ipairs(ids) do
+            local d = act[id]
+            local stage = type(d) == "table" and tonumber(d.stage) or 1
+            local def = EHR and EHR.Disease and EHR.Disease.Diseases and EHR.Disease.Diseases[id]
+            local fx = def and type(def.effects) == "table" and def.effects[stage] or nil
+            add(id, stage or 1, fx)
+        end
+    end
+    local sep = md and md.EHR_Sepsis
+    if type(sep) == "table" and (tonumber(sep.stage) or 0) > 0 then add("sepsis", tonumber(sep.stage), nil) end
+    if #rows == 0 then return 0 end
+    rows[#rows + 1] = ""
+    rows[#rows + 1] = T("Fx_Fix")
+    return worst, T("Fx_Title" .. worst), table.concat(rows, "\n"), sig
+end
+
 -- ------------------------------------------------------------ framework
 M.DEFS = {
     { name = "HM_BloodLoss", fn = M.blood },
@@ -395,6 +489,8 @@ M.DEFS = {
     { name = "HM_Decline", fn = M.decline },
     { name = "HM_FungalImmune", fn = M.fungalImmune, good = true },
     { name = "HM_PostOp", fn = M.postOp },
+    { name = "HM_Tissue", fn = M.tissue, good = true },
+    { name = "HM_IllnessFx", fn = M.illnessFx },
 }
 local GOOD = 1
 local GOOD_VALUE = 0.65   -- good level 1 (threshold 0.6); 0.5 = hidden

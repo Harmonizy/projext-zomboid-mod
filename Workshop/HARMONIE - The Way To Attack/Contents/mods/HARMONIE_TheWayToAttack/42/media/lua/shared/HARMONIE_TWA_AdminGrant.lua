@@ -166,6 +166,7 @@ end
 
 -- -> { [PerkName] = level } the recipe asks for that the player is below
 function A.missingSkills(player, recipe)
+    if TWAProcedures and TWAProcedures.syncSkillLevels then TWAProcedures.syncSkillLevels() end
     local out = {}
     for _, proc in ipairs(procsOf(recipe)) do
         local name, lvl = tostring(proc.skill or ""):match("^(%a+):(%d+)$")

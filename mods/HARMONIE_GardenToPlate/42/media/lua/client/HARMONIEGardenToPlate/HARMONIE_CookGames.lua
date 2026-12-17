@@ -281,11 +281,16 @@ end
 -- every = false: each slip costs (a click); else at most once per 0.6 s
 -- (something held or dragged that keeps happening every frame)
 function P:spend(amount, key, every)
+    if self.done then return end
     local t = now()
     self.lastSpend = self.lastSpend or {}
     if every ~= false and self.lastSpend[key] and t - self.lastSpend[key] < 600 then return end
     self.lastSpend[key] = t
+    local before = self.q
     self.q = clamp(self.q - amount * (self.slipMul or 1), 0, 1)
+    -- 1.13.0: remembered so a slip in the last moment can be given back
+    self.spends = self.spends or {}
+    self.spends[#self.spends + 1] = { t = t, amt = before - self.q }
     self:flash(key, C.bad)
     FX.play("Slip")
 end
@@ -434,30 +439,61 @@ function P:timeout()
     self:finish("Miss")
 end
 
-function P:complete()
+-- 1.13.0 (owner 2026-12-17: "many cooking minigames, even done to the end,
+-- get cut at the finish and become Good -- judged too early, or the mouse
+-- slips as it ends"). The old complete() multiplied a TIME penalty in only
+-- at the end (scrub / stir / lane / press lost up to 45 percent from the
+-- first second on), while the bar showed the score without it. Now:
+--   * G.FREE_TIME (0.6): no time cut while under 60 percent of the limit,
+--     then at most G.TIME_CUT (0.2) at the limit (chopping: 0.25, spot
+--     games: 0.2 after half the time);
+--   * the quality bar shows P:scoreNow() -- exactly what Finish would give
+--     now -- so nothing drops at the end;
+--   * slips in the last G.LAST_SLIP_MS (450) before the finish are given
+--     back (the mouse moving off as the last stroke lands);
+--   * once finished, nothing changes it (spend / input ignore done).
+G.FREE_TIME = 0.6
+G.TIME_CUT = 0.2
+G.LAST_SLIP_MS = 450
+local function timeFactor(used, free, cut)
+    return 1 - cut * clamp((used - free) / (1 - free), 0, 1)
+end
+function P:scoreNow(atEnd)
     local q = self.q
-    local k = self.kind
-    if k == "timing" then
-        -- done within 40% of the time: full marks, then down to half at the limit
-        local used = clamp((now() - self.started) / self.limit, 0, 1)
-        q = q * (1 - 0.5 * clamp((used - 0.4) / 0.6, 0, 1))
-        log("minigame %s: %d cuts in %.1f s (%.0f%% of the time)", self.pid, self.need, (now() - self.started) / 1000, used * 100)
-    elseif k == "spot" then
-        -- how close to the middle the hits were, a little less when slow
-        local sum, n = 0, 0
-        for _, sc in ipairs(self.scores) do sum = sum + sc; n = n + 1 end
-        local used = clamp((now() - self.started) / self.limit, 0, 1)
-        q = q * (n > 0 and sum / n or 0) * (1 - 0.3 * clamp((used - 0.5) / 0.5, 0, 1))
-        log("minigame %s: %d hits, accuracy %.2f, %.0f%% of the time", self.pid, n, n > 0 and sum / n or 0, used * 100)
-    elseif k == "scrub" or k == "circle" or k == "lane" or k == "press" then
-        local used = (now() - self.started) / self.limit
-        q = q * (1 - 0.45 * clamp(used, 0, 1))
-    elseif k == "fill" or k == "watch" then
-        local sum = 0
-        for _, s in ipairs(self.scores) do sum = sum + s end
-        q = q * (#self.scores > 0 and sum / #self.scores or 0)
+    if atEnd and self.spends then
+        local t, back = now(), 0
+        for _, sp in ipairs(self.spends) do
+            if t - sp.t <= G.LAST_SLIP_MS then back = back + sp.amt end
+        end
+        if back > 0 then
+            q = clamp(q + back, 0, 1)
+            log("minigame %s: slips in the last %d ms given back (+%.2f)", tostring(self.pid), G.LAST_SLIP_MS, back)
+        end
     end
-    self.q = clamp(q, 0, 1)
+    local k = self.kind
+    local used = clamp((now() - self.started) / self.limit, 0, 1)
+    if k == "timing" then
+        q = q * timeFactor(used, G.FREE_TIME, 0.25)
+    elseif k == "spot" then
+        local sum, n = 0, 0
+        for _, sc in ipairs(self.scores or {}) do sum = sum + sc; n = n + 1 end
+        q = q * (n > 0 and sum / n or 1) * timeFactor(used, 0.5, G.TIME_CUT)
+    elseif k == "scrub" or k == "circle" or k == "lane" or k == "press" then
+        q = q * timeFactor(used, G.FREE_TIME, G.TIME_CUT)
+    elseif k == "fill" or k == "watch" then
+        local sum, n = 0, 0
+        for _, sc in ipairs(self.scores or {}) do sum = sum + sc; n = n + 1 end
+        q = q * (n > 0 and sum / n or 1)
+    end
+    return clamp(q, 0, 1), used
+end
+
+function P:complete()
+    if self.done then return end
+    local q, used = self:scoreNow(true)
+    log("minigame %s complete: quality %.2f (raw %.2f, %.0f%% of the time)", tostring(self.pid), q, self.q, used * 100)
+    self.q = q
+    self.locked = true
     local word = self:wordFor(self.q)
     self:finish(word)
 end
@@ -752,8 +788,17 @@ function P:render()
     self:text(T("IGUI_GTPC_Game_Quality"), PX, by, C.dim)
     local bx, bw = PX + 110, 300
     self:drawRect(bx, by + 3, bw, 10, 0.9, 0.04, 0.12, 0.05)
-    local qc = self.q > 0.85 and C.good or (self.q > 0.6 and C.accent or (self.q > 0.3 and C.warn or C.bad))
-    self:drawRect(bx, by + 3, bw * self.q, 10, 1, qc[1], qc[2], qc[3])
+    -- 1.13.0: the bar is what Finish would give now (time and accuracy in)
+    local qs = self.q
+    if not self.done then
+        local okS, v = pcall(function() return self:scoreNow(false) end)
+        if okS and type(v) == "number" then qs = v end
+    end
+    local qc = qs >= 0.85 and C.good or (qs >= 0.6 and C.accent or (qs >= 0.3 and C.warn or C.bad))
+    self:drawRect(bx, by + 3, bw * qs, 10, 1, qc[1], qc[2], qc[3])
+    -- the Good / Excellent marks on the bar
+    self:drawRect(bx + bw * 0.6, by + 1, 1, 14, 0.7, C.accent[1], C.accent[2], C.accent[3])
+    self:drawRect(bx + bw * 0.85, by + 1, 1, 14, 0.7, C.good[1], C.good[2], C.good[3])
     local t = math.max(0, 1 - (now() - self.started) / self.limit)
     if self.done then t = 0 end
     self:text(T("IGUI_GTPC_Game_Time"), PX, by + 22, C.dim)

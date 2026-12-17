@@ -52,7 +52,7 @@ local function scan(panel)
     if st.scanAt and nowMs() - st.scanAt < 1000 then return st.scan end
     local doctor, patient, exam = parties(panel)
     local out = {}
-    for _, sid in ipairs(S.SURGERY_ORDER) do
+    for _, sid in ipairs(S.visibleOrder(doctor)) do
         local sd = S.Surgeries[sid]
         local e = { parts = {}, allParts = {} }
         e.unlocked, e.why = S.surgeryUnlocked(doctor, sid)
@@ -133,18 +133,19 @@ local function draw(panel)
     -- scrolls (wheel or the bar) and is clipped to the frame -- 10 rows do not
     -- fit a short window, Thai lines are taller
     local listH = math.max(rowH, b.y + b.h - 8 - top)
-    local maxScroll = math.max(0, #S.SURGERY_ORDER * rowH - 4 - listH)
+    local order = S.visibleOrder((parties(panel)))
+    local maxScroll = math.max(0, #order * rowH - 4 - listH)
     if maxScroll > 0 then w = w - 8 end
     st.scroll = math.max(0, math.min(maxScroll, st.scroll or 0))
     st.list = { x = x, y = top, w = listW, h = listH, maxScroll = maxScroll, step = rowH }
     if maxScroll > 0 and st.loggedFit ~= listH then
         st.loggedFit = listH
-        HMLog("SurgeryTab", "the list scrolls: %d rows of %d px, %d px shown", #S.SURGERY_ORDER, rowH, listH)
+        HMLog("SurgeryTab", "the list scrolls: %d rows of %d px, %d px shown", #order, rowH, listH)
     end
     local overList = inside(mx, my, x, top, w, listH)
     panel:setStencilRect(x, top, w + 1, listH)
     local y = top - st.scroll
-    for _, sid in ipairs(S.SURGERY_ORDER) do
+    for _, sid in ipairs(order) do
         local e = info[sid] or { parts = {} }
         local needed = #e.parts > 0
         local active = st.sid == sid

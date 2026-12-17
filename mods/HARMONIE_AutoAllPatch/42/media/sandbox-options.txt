@@ -1,0 +1,17 @@
+VERSION = 1,
+
+option HARMONIE_AutoAllPatch.IgnoreZombies
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_AutoAllPatch,
+    translation = HARMONIE_AAP_IgnoreZombies,
+}
+
+option HARMONIE_AutoAllPatch.IgnoreDamage
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_AutoAllPatch,
+    translation = HARMONIE_AAP_IgnoreDamage,
+}

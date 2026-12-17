@@ -591,17 +591,44 @@ end
     MP: Requires sandbox DebugMode = true AND admin/moderator/gm access level
     No Steam -debug flag required!
 ]]--
+-- HTS 1.3.19: every command of the window goes through here. The window may
+-- be open on ANOTHER player (EHR.DebugV2.OpenFor): the command is sent by
+-- this game's own player with args.hmTarget = that player's username, and
+-- the server acts on them (EHR_ServerCommands).
+function EHR.DebugV2.send(win, command, args)
+    args = args or {}
+    local me = getSpecificPlayer(0)
+    local target = win and win.player
+    if target and me and target ~= me then
+        local okN, n = pcall(function() return target:getUsername() end)
+        if okN and n then args.hmTarget = n end
+    end
+    sendClientCommand(me or target, "EHR_Debug", command, args)
+end
+
 function EHR.DebugV2.IsDebugAllowed()
     -- BUG-020 FIX: No getDebug() check - Steam -debug flag is NOT required
 
     -- HARMONIE: always allowed in a game started with -debug, and for a
     -- server admin, whatever the sandbox DebugMode says
     if isDebugEnabled and isDebugEnabled() then return true end
-    if isClient and isClient() then
-        local admin = getSpecificPlayer(0)
+    -- HTS 1.3.19 (owner 2026-12-17: "the HTS debug window must open for the
+    -- other players too"): B42 gives staff a ROLE and an access level in any
+    -- letter case -- the old "admin" (lower case) check only let the host in.
+    -- Same rule as the HARMONIE hub: admin by isAdmin(), access level or role.
+    local me = getSpecificPlayer(0)
+    if HARMONIE_Hub and HARMONIE_Hub.isAdmin then
+        local okA, a = pcall(HARMONIE_Hub.isAdmin, me)
+        if okA and a then return true end
+    end
+    if HARMONIE_AdminTest and HARMONIE_AdminTest.isAdmin then
+        local okA, a = pcall(HARMONIE_AdminTest.isAdmin, me)
+        if okA and a then return true end
+    end
+    if isClient and isClient() and me then
         local level = ""
-        if admin then pcall(function() level = admin:getAccessLevel() or "" end) end
-        if level == "admin" then return true end
+        pcall(function() level = string.lower(tostring(me:getAccessLevel() or "")) end)
+        if level == "admin" or level == "moderator" or level == "gm" then return true end
     end
 
     -- Check sandbox setting first
@@ -632,6 +659,7 @@ function EHR.DebugV2.IsDebugAllowed()
     end)
 
     -- Allow admin, moderator, or GM access levels
+    accessLevel = string.lower(tostring(accessLevel))
     local hasAccess = accessLevel == "admin" or accessLevel == "moderator" or accessLevel == "gm"
 
     return hasAccess
@@ -1009,7 +1037,7 @@ function EHR_DebugMenuV2:onFullHeal()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "FullHeal", {})
+        EHR.DebugV2.send(self, "FullHeal", {})
         EHR.DebugV2.Log("Full Heal sent to server", "ACTIONS", "INFO")
         return
     end
@@ -1086,7 +1114,7 @@ function EHR_DebugMenuV2:onKillPlayer()
 
     if isMP then
         print("[EHR DEBUG] Sending KillPlayer command to server...")
-        sendClientCommand(self.player, "EHR_Debug", "KillPlayer", {})
+        EHR.DebugV2.send(self, "KillPlayer", {})
         print("[EHR DEBUG] sendClientCommand called!")
         EHR.DebugV2.Log("Kill Player sent to server", "ACTIONS", "WARN")
         return
@@ -1105,7 +1133,7 @@ function EHR_DebugMenuV2:onResetAll()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ResetAll", {})
+        EHR.DebugV2.send(self, "ResetAll", {})
         EHR.DebugV2.Log("Reset All sent to server", "ACTIONS", "INFO")
         return
     end
@@ -1172,7 +1200,7 @@ function EHR_DebugMenuV2:onTestServer()
 
     if isMP then
         print("[EHR DEBUG] Sending Ping command to server...")
-        sendClientCommand(self.player, "EHR_Debug", "Ping", { message = "Test from client at " .. tostring(getTimestamp()) })
+        EHR.DebugV2.send(self, "Ping", { message = "Test from client at " .. tostring(getTimestamp()) })
         print("[EHR DEBUG] sendClientCommand('Ping') called!")
         EHR.DebugV2.Log("Ping sent to server - check server console for response", "DEBUG", "INFO")
     else
@@ -1406,7 +1434,7 @@ function EHR_DebugMenuV2:onCureAllDiseases()
 
     -- MP: Send to server AND update locally for immediate feedback
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "CureAllDiseases", {})
+        EHR.DebugV2.send(self, "CureAllDiseases", {})
         EHR.DebugV2.Log("Cure All Diseases sent to server", "DISEASES", "INFO")
     end
 
@@ -1465,7 +1493,7 @@ function EHR_DebugMenuV2:onSetSelectedDiseaseStage(button)
     end
 
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "SetDiseaseStage", {
+        EHR.DebugV2.send(self, "SetDiseaseStage", {
             diseaseId = diseaseId,
             stage = stage,
         })
@@ -1493,7 +1521,7 @@ function EHR_DebugMenuV2:onInflictDisease(button)
 
     -- MP: Send to server AND update locally for immediate feedback
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "InflictDisease", { diseaseId = diseaseId })
+        EHR.DebugV2.send(self, "InflictDisease", { diseaseId = diseaseId })
         EHR.DebugV2.Log("Inflict Disease sent to server: " .. diseaseId, "DISEASES", "INFO")
     end
 
@@ -1737,7 +1765,7 @@ function EHR_DebugMenuV2:onSetBloodPercent(button)
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "SetBloodPercent", { percent = pct })
+        EHR.DebugV2.send(self, "SetBloodPercent", { percent = pct })
         EHR.DebugV2.Log(string.format("Set Blood %d%% sent to server", pct), "BLOOD", "INFO")
         return
     end
@@ -1777,7 +1805,7 @@ function EHR_DebugMenuV2:onAdjustBlood(button)
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "AdjustBlood", { amount = amount })
+        EHR.DebugV2.send(self, "AdjustBlood", { amount = amount })
         EHR.DebugV2.Log(string.format("Adjust Blood %+d mL sent to server", amount), "BLOOD", "INFO")
         return
     end
@@ -1814,7 +1842,7 @@ function EHR_DebugMenuV2:onAddSaline()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "AddSaline", { amount = 500 })
+        EHR.DebugV2.send(self, "AddSaline", { amount = 500 })
         EHR.DebugV2.Log("Add Saline sent to server", "BLOOD", "INFO")
         return
     end
@@ -1838,7 +1866,7 @@ function EHR_DebugMenuV2:onClearSaline()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ClearSaline", {})
+        EHR.DebugV2.send(self, "ClearSaline", {})
         EHR.DebugV2.Log("Clear Saline sent to server", "BLOOD", "INFO")
         return
     end
@@ -1858,7 +1886,7 @@ function EHR_DebugMenuV2:onTriggerBlackout()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "TriggerBlackout", {})
+        EHR.DebugV2.send(self, "TriggerBlackout", {})
         EHR.DebugV2.Log("Trigger Blackout sent to server", "BLOOD", "WARN")
         return
     end
@@ -2139,7 +2167,7 @@ function EHR_DebugMenuV2:onSetSelectedWoundStage(button)
     local stage = button and tonumber(button.internal) or 0
 
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "SetWoundStage", {
+        EHR.DebugV2.send(self, "SetWoundStage", {
             partId = partId,
             stage = stage,
         })
@@ -2156,7 +2184,7 @@ function EHR_DebugMenuV2:onInfectRandom()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "InfectRandom", { severity = 2 })
+        EHR.DebugV2.send(self, "InfectRandom", { severity = 2 })
         EHR.DebugV2.Log("Infect Random sent to server", "WOUNDS", "INFO")
         return
     end
@@ -2174,7 +2202,7 @@ function EHR_DebugMenuV2:onClearAllInfections()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ClearAllInfections", {})
+        EHR.DebugV2.send(self, "ClearAllInfections", {})
         EHR.DebugV2.Log("Clear All Infections sent to server", "WOUNDS", "INFO")
         return
     end
@@ -2205,7 +2233,7 @@ function EHR_DebugMenuV2:onTriggerSepsis()
 
     -- MP: Send to server AND update locally for immediate feedback
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "TriggerSepsis", {})
+        EHR.DebugV2.send(self, "TriggerSepsis", {})
         EHR.DebugV2.Log("Trigger Sepsis sent to server", "WOUNDS", "WARN")
     end
 
@@ -2238,7 +2266,7 @@ function EHR_DebugMenuV2:onClearSepsis()
 
     -- MP: Send to server AND update locally for immediate feedback
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ClearSepsis", {})
+        EHR.DebugV2.send(self, "ClearSepsis", {})
         EHR.DebugV2.Log("Clear Sepsis sent to server", "WOUNDS", "INFO")
     end
 
@@ -2448,7 +2476,7 @@ function EHR_DebugMenuV2:onApplyVanillaInjury(button)
 
     local partId = getSelectedInjuryPartId()
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ApplyVanillaInjury", {
+        EHR.DebugV2.send(self, "ApplyVanillaInjury", {
             partId = partId,
             injuryId = injuryId,
         })
@@ -2471,7 +2499,7 @@ function EHR_DebugMenuV2:onRandomVanillaInjury()
     local injuryId = injuryPool[ZombRand(#injuryPool) + 1]
 
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ApplyVanillaInjury", {
+        EHR.DebugV2.send(self, "ApplyVanillaInjury", {
             partId = partId,
             injuryId = injuryId,
         })
@@ -2488,7 +2516,7 @@ function EHR_DebugMenuV2:onClearSelectedVanillaInjury()
     local partId = getSelectedInjuryPartId()
 
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ApplyVanillaInjury", {
+        EHR.DebugV2.send(self, "ApplyVanillaInjury", {
             partId = partId,
             injuryId = "clear_part",
         })
@@ -2504,7 +2532,7 @@ function EHR_DebugMenuV2:onClearAllVanillaInjuries()
     if not self.player then return end
 
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ClearVanillaInjuries", {})
+        EHR.DebugV2.send(self, "ClearVanillaInjuries", {})
         EHR.DebugV2.Log("Clear all vanilla injuries sent to server", "INJURIES", "INFO")
         return
     end
@@ -2520,7 +2548,7 @@ function EHR_DebugMenuV2:onApplyVanillaVisual(button)
 
     local partId = getSelectedInjuryPartId()
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ApplyVanillaVisual", {
+        EHR.DebugV2.send(self, "ApplyVanillaVisual", {
             partId = partId,
             visualId = visualId,
         })
@@ -2536,7 +2564,7 @@ function EHR_DebugMenuV2:onClearAllVanillaVisuals()
     if not self.player then return end
 
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ClearVanillaVisuals", {})
+        EHR.DebugV2.send(self, "ClearVanillaVisuals", {})
         EHR.DebugV2.Log("Clear all vanilla visuals sent to server", "INJURIES", "INFO")
         return
     end
@@ -2721,7 +2749,7 @@ function EHR_DebugMenuV2:onClearAllMedications()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ClearAllMedications", {})
+        EHR.DebugV2.send(self, "ClearAllMedications", {})
         EHR.DebugV2.Log("Clear All Medications sent to server", "MEDICATIONS", "INFO")
         return
     end
@@ -2756,7 +2784,7 @@ function EHR_DebugMenuV2:onClearSideEffects()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ClearSideEffects", {})
+        EHR.DebugV2.send(self, "ClearSideEffects", {})
         EHR.DebugV2.Log("Clear Side Effects sent to server", "MEDICATIONS", "INFO")
         return
     end
@@ -2798,7 +2826,7 @@ function EHR_DebugMenuV2:onApplyMedicationTier(button)
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ApplyMedicationTier", { tier = tier })
+        EHR.DebugV2.send(self, "ApplyMedicationTier", { tier = tier })
         EHR.DebugV2.Log(string.format("Apply Tier %d Medication sent to server", tier), "MEDICATIONS", "INFO")
         return
     end
@@ -2830,7 +2858,7 @@ function EHR_DebugMenuV2:onAddSideEffect(button)
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "AddSideEffect", { effectId = effectId })
+        EHR.DebugV2.send(self, "AddSideEffect", { effectId = effectId })
         EHR.DebugV2.Log(string.format("Add Side Effect %s sent to server", effectId), "MEDICATIONS", "INFO")
         return
     end
@@ -3037,7 +3065,7 @@ function EHR_DebugMenuV2:onStatAdjust(button)
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "AdjustStat", { stat = data.stat, amount = data.delta })
+        EHR.DebugV2.send(self, "AdjustStat", { stat = data.stat, amount = data.delta })
         EHR.DebugV2.Log(string.format("Adjust %s sent to server", data.stat), "STATS", "INFO")
         return
     end
@@ -3063,7 +3091,7 @@ function EHR_DebugMenuV2:onStatSet(button)
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "SetStat", { stat = data.stat, value = data.value })
+        EHR.DebugV2.send(self, "SetStat", { stat = data.stat, value = data.value })
         EHR.DebugV2.Log(string.format("Set %s sent to server", data.stat), "STATS", "INFO")
         return
     end
@@ -3084,7 +3112,7 @@ function EHR_DebugMenuV2:onStatPresetPerfect()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "StatPresetPerfect", {})
+        EHR.DebugV2.send(self, "StatPresetPerfect", {})
         EHR.DebugV2.Log("Perfect Health preset sent to server", "STATS", "INFO")
         return
     end
@@ -3117,7 +3145,7 @@ function EHR_DebugMenuV2:onStatPresetNearDeath()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "StatPresetNearDeath", {})
+        EHR.DebugV2.send(self, "StatPresetNearDeath", {})
         EHR.DebugV2.Log("Near Death preset sent to server", "STATS", "WARN")
         return
     end
@@ -3146,7 +3174,7 @@ function EHR_DebugMenuV2:onStatPresetMaxBad()
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "StatPresetMaxBad", {})
+        EHR.DebugV2.send(self, "StatPresetMaxBad", {})
         EHR.DebugV2.Log("Max Bad Stats preset sent to server", "STATS", "WARN")
         return
     end
@@ -3699,7 +3727,7 @@ function EHR_DebugMenuV2:onApplyScenario(button)
 
     -- MP: Send to server
     if isClient() then
-        sendClientCommand(self.player, "EHR_Debug", "ApplyScenario", { scenarioId = scenarioId })
+        EHR.DebugV2.send(self, "ApplyScenario", { scenarioId = scenarioId })
         EHR.DebugV2.Log("Apply Scenario " .. scenarioId .. " sent to server", "SCENARIOS", "INFO")
         return
     end
@@ -4438,6 +4466,34 @@ function EHR.DebugV2.Toggle()
         EHR.DebugV2.instance = menu
         EHR.DebugV2.Log("Debug Menu opened", "UI", "INFO")
     end
+end
+
+-- HTS 1.3.19: open the window on another player (HARMONIE debug right-click)
+function EHR.DebugV2.OpenFor(target)
+    if not EHR.DebugV2.IsDebugAllowed() then
+        print("[EHR] Debug Menu: access denied")
+        return
+    end
+    if not target then return end
+    if EHR.DebugV2.instance then EHR.DebugV2.instance:onClose() end
+    local screenW, screenH = getCore():getScreenWidth(), getCore():getScreenHeight()
+    local menu = EHR_DebugMenuV2:new((screenW - WINDOW_WIDTH) / 2, (screenH - WINDOW_HEIGHT) / 2, WINDOW_WIDTH, WINDOW_HEIGHT, target)
+    menu:initialise()
+    menu:addToUIManager()
+    menu:setVisible(true)
+    EHR.DebugV2.instance = menu
+    local okN, n = pcall(function() return target:getUsername() end)
+    print("[HARMONIE_HM][Debug] HTS debug window opened on " .. tostring(okN and n or "?") .. " (commands act on that player; what it shows of another player is what this game knows)")
+end
+
+if HARMONIE_RegisterDebug then
+    HARMONIE_RegisterDebug("HTSDebug", function(add, player, target)
+        local pl = target or player
+        if not pl then return end
+        local label = (getText and getText("ContextMenu_HM_DebugWindow")) or "HTS debug window"
+        if label == "ContextMenu_HM_DebugWindow" then label = "HTS debug window" end
+        add(label .. (target and "" or (" (" .. ((getText and getText("IGUI_HUB_DebugSelf")) or "you") .. ")")), function() EHR.DebugV2.OpenFor(pl) end)
+    end)
 end
 
 -- Compatibility alias for old keybind system

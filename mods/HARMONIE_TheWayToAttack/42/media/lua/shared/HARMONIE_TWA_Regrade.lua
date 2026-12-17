@@ -213,7 +213,9 @@ function RG.doRegrade(player, weapon, token)
     local md = weapon:getModData()
     local old = md.TWA_Grade
     local word = md.TWA_Quality or (TWACraftState and TWACraftState.LEGACY_WORD) or "Good"
-    md.TWA_Grade = TWACraftState.rollGrade(word)
+    -- 1.8.18 mastery (Blacksmith above 5): maybe a second roll, the better kept
+    local lvl = TWACraftState.masteryLevel and TWACraftState.masteryLevel(player, { Blacksmith = true }) or 0
+    md.TWA_Grade = TWACraftState.rollGradeMastery and TWACraftState.rollGradeMastery(word, lvl, TWALogName(player)) or TWACraftState.rollGrade(word)
     md.TWA_Regrades = (tonumber(md.TWA_Regrades) or 0) + 1
     if token and token ~= "" then md.TWA_CraftToken = token end
     local back = ejectGems(player, weapon)

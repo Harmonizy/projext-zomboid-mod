@@ -108,7 +108,23 @@ function TWA_PerformProcedureAction:complete()
     -- are still there at the moment they are used.
     if not self:checkValid() then return false end
     if self.quality ~= "Miss" or TWAConfig.on("MissUsesMaterials") then
-        TWAProcedures.Consume(self.proc, self.character)
+        -- 1.8.18 mastery: a level above 5 may save the step's materials
+        local saved = false
+        if self.quality ~= "Miss" and self.recipeId and TWACraftState.recipeMastery then
+            local recipe = TWACraftState.getRecipeById(self.recipeId)
+            local lvl = recipe and TWACraftState.recipeMastery(recipe, self.character) or 0
+            local c = TWACraftState.masterySaveChance(lvl)
+            if c > 0 and ZombRand(10000) < math.floor(c * 10000 + 0.5) then
+                saved = true
+                TWALog("Craft", "mastery %d: %s's step %s used no materials (chance %.0f in 100)", lvl, TWALogName(self.character), tostring(self.procId), c * 100)
+                if isServer() and sendServerCommand then
+                    pcall(sendServerCommand, self.character, "HARMONIE_TWA", "masterySaved", { proc = self.procId })
+                elseif HaloTextHelper and HaloTextHelper.addText and getText then
+                    pcall(HaloTextHelper.addGoodText or HaloTextHelper.addText, self.character, getText("IGUI_TWA_MasterySaved"))
+                end
+            end
+        end
+        if not saved then TWAProcedures.Consume(self.proc, self.character) end
     end
     if self.quality ~= "Miss" then
         TWAProcedures.AwardXP(self.proc, self.character)

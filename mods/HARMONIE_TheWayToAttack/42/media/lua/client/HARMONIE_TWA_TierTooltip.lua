@@ -405,8 +405,18 @@ function ISToolTipInv:render()
     -- round 17: "Raw" from the Gemstone recipe; round 19: every gem has a
     -- state (none stored = Raw) and shows what it gives in a weapon socket.
     local gemState = TWACraftState.gemState and TWACraftState.gemState(item) or item:getModData().TWA_GemState
-    if craftedBy or grade or quality or gemState then
+    -- 1.8.18 (owner 2026-12-17): a Legendary weapon's built-in multi-hit chance
+    local legPct = 0
+    if TWAGemProcs and TWAGemProcs.legendaryChance then
+        local okL, v = pcall(TWAGemProcs.legendaryChance, item)
+        if okL and type(v) == "number" then legPct = math.floor(v * 100 + 0.5) end
+    end
+    if craftedBy or grade or quality or gemState or legPct > 0 then
         local lines = {}
+        if legPct > 0 then
+            -- the percent sign is added here, never inside a translation (Known traps)
+            lines[#lines + 1] = { text = getText("IGUI_TWA_TooltipLegendaryHit", tostring(legPct) .. "%"), color = { r = 1, g = 0.78, b = 0.25 } }
+        end
         if craftedBy and craftedBy ~= "" then
             lines[#lines + 1] = { text = getText("IGUI_TWA_TooltipCraftedBy", craftedBy), color = { r = 0.85, g = 0.85, b = 0.85 } }
         end

@@ -311,12 +311,17 @@ end
 -- the sandbox switch, but an admin or a -debug game always has it (owner
 -- 2026-12-14: "the right-click open-a-tab that was switched off must still
 -- show for an admin or with debug on") -> on, why
+-- Hub 5.8 (owner 2026-12-17: "by default no right-click HARMONIE open a
+-- tab"): NEW keys so a server's saved value of the old RightClickOpenTab is
+-- not read: RightClickOpenTabMenu (off) for everyone and
+-- RightClickOpenTabAdmin (off) for admins / -debug -- both off = nobody.
 function Hub.openTabMenuOn(player)
     local t = SandboxVars and SandboxVars.HARMONIE_GardenToPlate
-    local v = t and t.RightClickOpenTab
-    if v == true then return true, "sandbox" end
-    local ok, admin, why = pcall(Hub.isAdmin, player)
-    if ok and admin then return true, why or "admin" end
+    if t and t.RightClickOpenTabMenu == true then return true, "sandbox" end
+    if t and t.RightClickOpenTabAdmin == true then
+        local ok, admin, why = pcall(Hub.isAdmin, player)
+        if ok and admin then return true, why or "admin" end
+    end
     return false
 end
 
@@ -325,7 +330,7 @@ function Hub.onOpenMenu(playerNum, context, worldobjects, test)
     local player = getSpecificPlayer and getSpecificPlayer(playerNum)
     local on, why = Hub.openTabMenuOn(player)
     if not on then
-        logOnce("opentaboff", "right-click \"open a tab\" is off (sandbox Garden to Plate > Right-click: HARMONIE open a tab; admins and -debug still have it)")
+        logOnce("opentaboff", "right-click \"open a tab\" is off (sandbox Garden to Plate > RightClickOpenTabMenu / RightClickOpenTabAdmin, both off by default)")
         return
     end
     if why ~= "sandbox" then logOnce("opentabadmin", "right-click \"open a tab\" is off in the sandbox but shown (%s)", tostring(why)) end

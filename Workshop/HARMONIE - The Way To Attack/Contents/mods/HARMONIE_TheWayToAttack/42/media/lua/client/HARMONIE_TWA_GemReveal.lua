@@ -173,7 +173,15 @@ function TWAGemReveal:lookForItem()
     self.firstSeenAt = self.firstSeenAt or self.elapsed
     if #list < want and self.elapsed - self.firstSeenAt < TWAGemReveal.WAIT_ALL_MS then return end
     local all = {}
-    for _, it in ipairs(list) do all[#all + 1] = { item = it, e = self:entry(it:getFullType()) } end
+    for k, it in ipairs(list) do
+        all[#all + 1] = { item = it, e = self:entry(it:getFullType()), idx = tonumber(it:getModData().TWA_RollIndex) or k }
+    end
+    -- 1.8.18 (owner 2026-12-17: "the pictures in the order they came out"):
+    -- the summary keeps the roll order; the strip still stops on the best
+    local order = {}
+    for i, a in ipairs(all) do order[i] = a end
+    table.sort(order, function(a, b) return a.idx < b.idx end)
+    self.order = order
     table.sort(all, function(a, b)
         local ra, rb = RANK[a.e.kind] or 0, RANK[b.e.kind] or 0
         if ra ~= rb then return ra > rb end
@@ -439,42 +447,169 @@ function TWAGemReveal:renderOverlay()
     end
     -- 1.8.17: a batch -- every stone's find in a row over the strip, popping
     -- in one after another (best first), and how many were gems
-    if self.all and #self.all > 1 and since > 250 then self:drawBatch(since) end
+    if self:summaryOn() then
+        if not self.summaryAt then
+            self.summaryAt = self.elapsed
+            TWAGemReveal.rareCache = nil
+            TWALog("Reveal", "summary of %d finds shown (roll order)", #self.order)
+        end
+        self:drawSummary()
+    end
 end
 
-function TWAGemReveal:drawBatch(since)
-    local n = #self.all
-    local y, h = STRIP_Y - 4, STRIP_H + 8
-    self:rect(0, y, PW, h, 0.92, { r = 0.06, g = 0.05, b = 0.08 })
-    local cw = math.min(CELL, math.floor((PW - 20) / n))
-    local x0 = math.floor((PW - cw * n) / 2)
-    for i, a in ipairs(self.all) do
-        local show = math.min(1, (since - 250 - (i - 1) * 90) / 220)
-        if show > 0 then
-            local e = a.e
-            local x = x0 + (i - 1) * cw + cw / 2
-            local kindCol = (e.kind == "diamond" and { r = 0.9, g = 0.95, b = 1 }) or (e.kind == "gem" and e.col) or { r = 0.35, g = 0.32, b = 0.3 }
-            self:rectRGB(x - cw / 2 + 3, y + 8, cw - 6, h - 16, 0.35 * show, kindCol.r * 0.5, kindCol.g * 0.5, kindCol.b * 0.5)
-            self:rectRGB(x - cw / 2 + 3, y + h - 12, cw - 6, 4, show, kindCol.r, kindCol.g, kindCol.b)
-            local sz = math.min(48, cw - 10) * (0.6 + 0.4 * show)
-            if (e.kind == "gem" or e.kind == "diamond") and e.tex then
-                self:disc(x, y + h / 2 - 2, sz * 0.45, 0.35 * show, e.col, 20)
-                self:tex(e.tex, x - sz / 2, y + h / 2 - 2 - sz / 2, sz, sz, show)
-                self:sparkle(x - sz * 0.2, y + h / 2 - sz * 0.3, 5, show * (0.4 + 0.6 * math.max(0, math.sin(self.elapsed * 0.006 + i))))
-            elseif e.kind == "gem" or e.kind == "diamond" then
-                self:gemBrilliant(x, y + h / 2 - 2, sz * 0.4, e.col, { glow = false, seed = i })
-            elseif e.tex then
-                self:tex(e.tex, x - sz / 2, y + h / 2 - 2 - sz / 2, sz, sz, show)
-            else
-                self:textC("?", x, y + h / 2 - 12, C.faint, show, UIFont.Medium)
-            end
-            if i == 1 then
-                local p = 0.6 + 0.4 * math.sin(self.elapsed * 0.01)
-                self:frame(x - cw / 2 + 2, y + 7, cw - 4, h - 14, p, e.col)
+-- 1.8.18 (owner 2026-12-17: "the smash summary as a picture window, in the
+-- order they came out; better items a prettier aura -- the better, the
+-- prettier"): after the best find's own reveal (SUMMARY_AFTER_MS, or the
+-- first click), a picture card per stone, in roll order (TWA_RollIndex),
+-- each with an aura by TWAGemReveal.auraLevel:
+--   0 dung (no aura), 1 plain dud (a faint glow), 2 precious scrap (gold /
+--   silver / copper: a coloured pulse), 3 gem (glow + turning rays +
+--   sparkles), 4 diamond (rainbow rays, a double ring, many sparkles,
+--   a gold frame). A rarer gem (its sandbox share under the average of
+--   the gem shares) gets one more ring.
+TWAGemReveal.SUMMARY_AFTER_MS = 1800
+local PRECIOUS = { ["Base.GoldScrap"] = true, ["Base.SilverScrap"] = true, ["Base.CopperScrap"] = true }
+function TWAGemReveal.auraLevel(e)
+    if not e then return 0 end
+    if e.kind == "diamond" then return 4 end
+    if e.kind == "gem" then return 3 end
+    if e.type and e.type:find("^Base%.Dung") then return 0 end
+    if e.type and PRECIOUS[e.type] then return 2 end
+    if e.kind == "none" then return 0 end
+    return 1
+end
+
+-- a gem whose drop share is under 0.8 x the average gem share is "rare"
+-- (the diamond is not counted: it has its own level). Worked out once per
+-- summary (TWAGemReveal.rareCache, cleared when a summary starts).
+TWAGemReveal.rareCache = nil
+function TWAGemReveal.isRareGem(e)
+    if not e or e.kind ~= "gem" then return false end
+    local cache = TWAGemReveal.rareCache
+    if not cache then
+        cache = {}
+        TWAGemReveal.rareCache = cache
+        if TWACraftState and TWACraftState.gemShares then
+            local ok, shares = pcall(TWACraftState.gemShares)
+            local dia = TWARecipeData and TWARecipeData.GemRoll and TWARecipeData.GemRoll.diamond
+            if ok and type(shares) == "table" then
+                local sum, n = 0, 0
+                for _, row in ipairs(shares) do
+                    if row[1] ~= dia then sum, n = sum + (tonumber(row[2]) or 0), n + 1 end
+                end
+                if n > 1 then
+                    for _, row in ipairs(shares) do
+                        if row[1] ~= dia and (tonumber(row[2]) or 0) < (sum / n) * 0.8 then cache[row[1]] = true end
+                    end
+                end
             end
         end
     end
-    self:textC(getText("IGUI_TWA_GemReveal_Batch", tostring(n), tostring(self.gemCount or 0)), PW / 2, y + h + 2, C.line, 1, UIFont.Small)
+    return cache[e.type] == true
+end
+
+function TWAGemReveal:summaryOn()
+    if not (self.order and #self.order > 1 and self.revealAt) then return false end
+    return self.summaryForced or (self.elapsed - self.revealAt) >= TWAGemReveal.SUMMARY_AFTER_MS
+end
+
+function TWAGemReveal:drawAura(e, cx, cy, r, show, i)
+    local lv = TWAGemReveal.auraLevel(e)
+    local t = self.elapsed
+    local col = e.col or C.faint
+    if lv == 1 then
+        self:glow(cx, cy, r * 0.9, col, 0.18 * show)
+    elseif lv == 2 then
+        self:glow(cx, cy, r, col, (0.35 + 0.15 * math.sin(t * 0.004 + i)) * show)
+        self:ring(cx, cy, r * 0.85, 2, 0.35 * show, col, 24)
+    elseif lv >= 3 then
+        local n = lv == 4 and 14 or 8
+        local rot = t * (lv == 4 and 0.0008 or 0.0005) + i
+        for k = 0, n - 1 do
+            local a = rot + k * 6.2832 / n
+            local a2 = a + 0.16
+            local rc = col
+            if lv == 4 then
+                local h = k / n * 6.2832 + t * 0.002
+                rc = { r = 0.6 + 0.4 * math.sin(h), g = 0.6 + 0.4 * math.sin(h + 2.1), b = 0.6 + 0.4 * math.sin(h + 4.2) }
+            end
+            local L = r * (lv == 4 and 1.6 or 1.3)
+            self:quad(cx, cy, cx + math.cos(a) * L, cy + math.sin(a) * L, cx + math.cos(a2) * L, cy + math.sin(a2) * L, cx, cy,
+                (lv == 4 and 0.22 or 0.14) * show, rc.r, rc.g, rc.b)
+        end
+        self:glow(cx, cy, r * 1.1, col, (lv == 4 and 0.9 or 0.6) * show)
+        self:ring(cx, cy, r * (0.95 + 0.05 * math.sin(t * 0.005 + i)), 2, 0.6 * show, col, 28)
+        if lv == 4 or TWAGemReveal.isRareGem(e) then
+            self:ring(cx, cy, r * 1.15 + 3 * math.sin(t * 0.006 + i), 2, 0.45 * show, lv == 4 and { r = 1, g = 0.85, b = 0.4 } or col, 32)
+        end
+        local sp = lv == 4 and 6 or 3
+        for k = 1, sp do
+            local tw = math.sin(t * 0.005 + k * 1.7 + i)
+            local a = k * 6.2832 / sp + t * 0.0006
+            self:sparkle(cx + math.cos(a) * r * 0.8, cy + math.sin(a) * r * 0.75, lv == 4 and 9 or 7, math.max(0, tw) ^ 2 * show)
+        end
+    end
+end
+
+function TWAGemReveal:drawSummary()
+    local list = self.order
+    local n = #list
+    local since = self.elapsed - (self.summaryAt or self.elapsed)
+    local fade = math.min(1, since / 250)
+    self:rect(0, 0, PW, PH, 0.94 * fade, { r = 0.04, g = 0.035, b = 0.06 })
+    self:textC(getText("IGUI_TWA_GemReveal_Batch", tostring(n), tostring(self.gemCount or 0)), PW / 2, 8, C.line, fade, UIFont.Medium)
+    local cols = n <= 5 and n or 5
+    local rows = math.ceil(n / cols)
+    local gap = 8
+    local cw = math.min(116, math.floor((PW - 20 - gap * (cols - 1)) / cols))
+    local ch = math.min(140, math.floor((PH - 64 - gap * (rows - 1)) / rows))
+    local x0 = math.floor((PW - (cw * cols + gap * (cols - 1))) / 2)
+    local y0 = 36
+    local fh = getTextManager():getFontHeight(UIFont.Small)
+    for i, a in ipairs(list) do
+        local show = math.min(1, (since - 150 - (i - 1) * 120) / 260)
+        if show > 0 then
+            local e = a.e
+            local col = math.floor((i - 1) % cols)
+            local row = math.floor((i - 1) / cols)
+            local x, y = x0 + col * (cw + gap), y0 + row * (ch + gap)
+            local lv = TWAGemReveal.auraLevel(e)
+            local kc = (lv == 4 and { r = 0.9, g = 0.95, b = 1 }) or (lv >= 2 and e.col) or { r = 0.35, g = 0.32, b = 0.3 }
+            self:rectRGB(x, y, cw, ch, 0.5 * show, kc.r * 0.25, kc.g * 0.25, kc.b * 0.25)
+            local cx, cy = x + cw / 2, y + (ch - fh - 8) / 2 + 2
+            local r = math.min(cw, ch - fh - 10) * 0.42
+            self:drawAura(e, cx, cy, r, show, i)
+            local sz = r * 1.5 * (0.7 + 0.3 * show)
+            if lv >= 3 and e.tex then
+                self:tex(e.tex, cx - sz / 2, cy - sz / 2, sz, sz, show)
+            elseif lv >= 3 then
+                self:gemBrilliant(cx, cy, sz * 0.45, e.col, { glow = false, seed = i })
+            elseif e.tex then
+                self:tex(e.tex, cx - sz / 2, cy - sz / 2, sz, sz, show)
+            else
+                self:textC("?", cx, cy - 10, C.faint, show, UIFont.Medium)
+            end
+            -- the order it came out, top left
+            self:textC(tostring(i), x + 10, y + 3, C.faint, 0.8 * show, UIFont.Small)
+            local name = tostring(e.name or "?")
+            local maxW = cw - 6
+            while #name > 3 and getTextManager():MeasureStringX(UIFont.Small, name) > maxW do
+                name = name:sub(1, #name - 2) .. "~"
+                if #name <= 4 then break end
+            end
+            self:textC(name, cx, y + ch - fh - 4, lv >= 3 and e.col or C.line, show, UIFont.Small)
+            if lv == 4 then
+                local p = 0.6 + 0.4 * math.sin(self.elapsed * 0.01)
+                self:frame(x, y, cw, ch, p * show, { r = 1, g = 0.82, b = 0.35 })
+                self:frame(x + 1, y + 1, cw - 2, ch - 2, p * show, { r = 1, g = 0.82, b = 0.35 })
+            elseif lv >= 2 then
+                self:frame(x, y, cw, ch, 0.6 * show, e.col)
+            end
+        end
+    end
+    if since > 150 + n * 120 then
+        self:textC(getText("IGUI_TWA_Reveal_Close"), PW / 2, PH - fh - 6, C.faint, 0.6 + 0.4 * math.sin(self.elapsed * 0.006), UIFont.Small)
+    end
 end
 
 -- Its own frame: nothing to play, no meter, no cancel button.
@@ -505,6 +640,11 @@ function TWAGemReveal:canClose()
 end
 
 function TWAGemReveal:onMouseDown()
+    -- a batch: the first click shows the summary, the next one closes
+    if self.order and #self.order > 1 and self.revealAt and not self.summaryAt then
+        self.summaryForced = true
+        return true
+    end
     if self:canClose() then self:finish() end
     return true
 end

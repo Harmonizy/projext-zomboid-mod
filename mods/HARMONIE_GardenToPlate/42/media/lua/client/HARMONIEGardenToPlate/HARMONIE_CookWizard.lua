@@ -332,9 +332,26 @@ function Win:wizRecipePage(x, y, w, h, fy)
     cy, ch = cy + used + 6, ch - used - 6
     local rowH = math.max(40, lh * 2 + 10)
     local box = { x = cx, y = cy, w = cw, h = ch }
+    -- 1.13.0 (owner: "cooking is far too hard to use"): recipes whose every
+    -- slot has something at hand come first, then by how many slots do
+    local sorted = {}
+    for k, rr in ipairs(Q.LIST) do
+        local have = 0
+        for i in ipairs(rr.slots) do
+            local s = stock.byRec[rr.id] and stock.byRec[rr.id][i]
+            if s and (#s.ready > 0 or #s.raw > 0) then have = have + 1 end
+        end
+        sorted[#sorted + 1] = { r = rr, k = k, full = have == #rr.slots and 1 or 0, share = have / math.max(1, #rr.slots) }
+    end
+    table.sort(sorted, function(a, b)
+        if a.full ~= b.full then return a.full > b.full end
+        if a.share ~= b.share then return a.share > b.share end
+        return a.k < b.k
+    end)
     self:scrolled("wizRecipes", cx, cy, cw, ch, function(yy)
         local start = yy
-        for _, rr in ipairs(Q.LIST) do
+        for _, sr in ipairs(sorted) do
+            local rr = sr.r
             local name = recipeName(rr)
             if q == "" or name:lower():find(q, 1, true) or famName(rr.fams[1]):lower():find(q, 1, true) then
                 local ready = 0
@@ -534,6 +551,12 @@ function Win:wizSlotPage(x, y, w, h, fy, r, g, i)
         state = "done"
         ty = ty + self:paragraphs(T("IGUI_GTPW_SlotInDish", slotName(sl)), tx, ty, cw - (tx - cx) - 8, C.good, sf)
         main = { label = T("IGUI_GTPW_Next"), enabled = true, action = function(win) win.wiz.step = win.wiz.step + 1 end }
+        -- 1.13.0: the one-press chain goes on to the next step by itself
+        if wz.auto == i then
+            wz.auto = nil
+            wz.step = wz.step + 1
+            log("cooking wizard: %s slot %d in the dish -- next step by itself", r.id, i)
+        end
     elseif not it then
         state = "none"
         ty = ty + self:paragraphs(T("IGUI_GTPW_SlotNothing", slotName(sl)), tx, ty, cw - (tx - cx) - 8, C.bad, sf)
@@ -549,6 +572,11 @@ function Win:wizSlotPage(x, y, w, h, fy, r, g, i)
         end
         ty = ty + self:paragraphs(T("IGUI_GTPW_PutHint", itemName(g.opt and g.opt.base or it)), tx, ty, cw - (tx - cx) - 8, C.textDim, sf)
         if wz.adding then
+            main = { label = T("IGUI_GTPW_Adding"), enabled = false, why = T("IGUI_GTPW_WhyAdding"), whyCol = C.accent }
+        elseif wz.auto == i and g.e then
+            -- 1.13.0: prepared through "Prepare and put in" -> put in at once
+            log("cooking wizard: %s slot %d prepared -- putting it in by itself", r.id, i)
+            self:wizPutIn(i, s, g)
             main = { label = T("IGUI_GTPW_Adding"), enabled = false, why = T("IGUI_GTPW_WhyAdding"), whyCol = C.accent }
         else
             main = { label = T("IGUI_GTPW_PutIn"), enabled = g.e ~= nil, why = (not g.e) and T("IGUI_GTPW_WhyNoBase") or nil,
@@ -572,14 +600,28 @@ function Win:wizSlotPage(x, y, w, h, fy, r, g, i)
         local last = self.prepLast
         if last and last.why and last.name == itemName(it) then
             ty = ty + self:paragraphs(T("IGUI_GTPW_PrepStopped"), tx, ty, cw - (tx - cx) - 8, C.warn, sf)
+            -- the minigame stopped: the one-press chain stops too
+            if wz.auto == i and not self.prepRun then wz.auto = nil end
         end
         local blocked = (s.group and not s.tool and s.grade ~= "bare") or (s.heatNeed and not g.heat)
         if self.prepRun then
             main = { label = T("IGUI_GTPW_Preparing"), enabled = false, why = T("IGUI_GTPW_WhyPreparing"), whyCol = C.accent }
         else
-            main = { label = T("IGUI_GTPW_Prepare", procName(s.pick.proc)), enabled = not blocked,
-                why = blocked and T("IGUI_GTPW_WhyTool") or nil, tip = T("IGUI_GTPW_PrepareTip"),
-                action = function(win) win:wizPrepare(i, s) end }
+            -- 1.13.0: one press = the minigame, then put in, then the next step
+            main = { label = T("IGUI_GTPW_PrepareAll", procName(s.pick.proc)), enabled = not blocked,
+                why = blocked and T("IGUI_GTPW_WhyTool") or nil, tip = T("IGUI_GTPW_PrepareAllTip"),
+                action = function(win) win.wiz.auto = i; win:wizPrepare(i, s) end }
+            -- or put it in as it is (no minigame: scores as Poor, 0)
+            if g.e and not wz.adding then
+                local lab = T("IGUI_GTPW_SkipPrep")
+                local bw = tw(sf, lab) + 30
+                self:cookButton(tx, ty + 4, lab, true, function(win)
+                    log("cooking wizard: %s slot %d -- put in without preparing", r.id, i)
+                    win.wiz.auto = i
+                    win:wizPutIn(i, s, g)
+                end, bw, T("IGUI_GTPW_SkipPrepTip"))
+                ty = ty + lineH(sf) + 18
+            end
         end
         if p.heat and not g.heat then main.why = T("IGUI_GTPW_HeatMissing") end
     end
@@ -595,7 +637,7 @@ function Win:wizSlotPage(x, y, w, h, fy, r, g, i)
         shadowText(self, fit(line, cw - 8, sf), cx, sy, done and C.good or (j == i and C.text or C.textDim), 1, sf)
         sy = sy + lh
     end
-    self:wizFooter(x, fy, w, function(win) win.wiz.step = math.max(1, win.wiz.step - 1); win.wiz.adding = nil end, main)
+    self:wizFooter(x, fy, w, function(win) win.wiz.step = math.max(1, win.wiz.step - 1); win.wiz.adding = nil; win.wiz.auto = nil end, main)
 end
 
 -- the result: quality, buffs, how long

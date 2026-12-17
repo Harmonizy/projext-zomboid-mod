@@ -185,7 +185,9 @@ function TWA_FinishCraftAction:complete()
             elseif not S.isMaterialRecipe(recipe) and not rolled then
                 local word = S.overall(recipe, map, self.character) or S.LEGACY_WORD
                 md.TWA_Quality = word
-                md.TWA_Grade = S.rollGrade(word)
+                -- 1.8.18 mastery: maybe a second grade roll, the better kept
+                local lvl = S.recipeMastery and S.recipeMastery(recipe, self.character) or 0
+                md.TWA_Grade = S.rollGradeMastery and S.rollGradeMastery(word, lvl, TWALogName(self.character)) or S.rollGrade(word)
             end
             if isServer() and sendAddItemToContainer then
                 sendAddItemToContainer(inv, newItem)

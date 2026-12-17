@@ -32,6 +32,8 @@ function C.handle(command, args)
     args = type(args) == "table" and args or {}
     -- the gacha items (LWS_GachaClient.lua)
     if LWS.GachaClient and LWS.GachaClient.handle(command, args) then return end
+    -- 1.6.0: player vending machines (LWS_VendingUI.lua)
+    if LWSV and LWSV.onClient and LWSV.onClient(command, args) then return end
     if command == "State" then
         C.state = { items = args.items or {}, worn = args.worn or {}, show = args.show or {}, try = args.try or {} }
         C.stateAt = getTimestampMs and getTimestampMs() or 0

@@ -148,6 +148,17 @@ OPTS = [
  ("ZombieDropGemstone", D, 2.5, 0, 100, "HARMONIE_TheWayToAttack", "Zombie drop: Gemstone (percent per zombie)", "ซอมบี้ดรอป: หินมณี (เปอร์เซ็นต์ต่อตัว)",
   "The chance that a killed zombie carries one Gemstone (half the Material Lump's by default).",
   "โอกาสที่ซอมบี้ที่ตายมีหินมณี 1 ก้อน (ค่าเริ่มต้นครึ่งหนึ่งของก้อนวัตถุดิบ)"),
+ # ---- 1.8.18 (owner 2026-12-17): mastery -- what skill levels above 5 give
+ ("MasterySavePerLevel", D, 5.0, 0, 20, "HARMONIE_TheWayToAttack", "Mastery: material save per level above 5 (percent)", "ความชำนาญ: โอกาสไม่เสียวัตถุดิบต่อเลเวลที่เกิน 5 (เปอร์เซ็นต์)",
+  "No step asks for more than level 5. Each level of the recipe's skill above 5 (6..10) gives this chance that a finished step uses no materials. Level 10 with the default = 25 percent. 0 = off.",
+  "ไม่มีขั้นตอนไหนต้องใช้เลเวลเกิน 5 เลเวลของสกิลสูตรที่เกิน 5 (6 ถึง 10) แต่ละเลเวลให้โอกาสเท่านี้ที่ขั้นตอนที่ทำเสร็จจะไม่ใช้วัตถุดิบ เลเวล 10 ค่าเริ่มต้น = 25 เปอร์เซ็นต์ 0 = ปิด"),
+ ("MasteryGradePerLevel", D, 6.0, 0, 20, "HARMONIE_TheWayToAttack", "Mastery: second grade roll per level above 5 (percent)", "ความชำนาญ: โอกาสสุ่มเกรดซ้ำต่อเลเวลที่เกิน 5 (เปอร์เซ็นต์)",
+  "Each level of the recipe's skill above 5 gives this chance that the weapon's grade is rolled twice and the better one kept (Finish and re-grade; re-grade uses Blacksmith). Level 10 with the default = 30 percent. 0 = off.",
+  "เลเวลของสกิลสูตรที่เกิน 5 แต่ละเลเวลให้โอกาสเท่านี้ที่เกรดอาวุธจะถูกสุ่ม 2 ครั้งแล้วเก็บอันที่ดีกว่า (ตอนทำเสร็จและตอนสุ่มเกรดใหม่ ซึ่งใช้สกิลตีเหล็ก) เลเวล 10 ค่าเริ่มต้น = 30 เปอร์เซ็นต์ 0 = ปิด"),
+ # ---- 1.8.18 (owner 2026-12-17): Legendary weapons may hit 2 zombies a swing
+ ("LegendaryMultiHitChance", D, 50.0, 0, 100, "HARMONIE_TheWayToAttack", "Legendary weapons: chance to hit 2 zombies (percent)", "อาวุธ Legendary: โอกาสฟันโดนซอมบี้ 2 ตัว (เปอร์เซ็นต์)",
+  "Every Legendary melee weapon (the Ragnarok weapons) has this chance per swing to hit one more zombie, with or without gems. A Peridot on it adds its own chance (both are rolled together). 0 = off. Works even when the server's Multi Hit Zombies option is off.",
+  "อาวุธระยะประชิดระดับ Legendary ทุกเล่ม (อาวุธ Ragnarok) มีโอกาสเท่านี้ต่อการเหวี่ยง 1 ครั้งที่จะโดนซอมบี้เพิ่มอีก 1 ตัว ไม่ต้องมีอัญมณี ถ้าใส่เพอริดอตด้วย โอกาสจะรวมกัน 0 = ปิด ใช้ได้แม้เซิร์ฟเวอร์ปิดตัวเลือก Multi Hit Zombies"),
  ("OreCostElunium", I, 20, 1, 100, "HARMONIE_TheWayToAttack", "Elunium needed per recipe", "จำนวนอีลูเนียมที่สูตรใช้",
   "How many Elunium a recipe that takes it (the Epic bar, its gem recipe, the bag tier recipe) uses up at Start (given back on Cancel).",
   "จำนวนอีลูเนียมที่สูตรซึ่งใช้แร่นี้ (แท่ง Epic สูตรอัญมณี และสูตรเลื่อนเทียร์กระเป๋า) หักไปตอนกดเริ่ม (กดยกเลิกจะได้คืน)"),

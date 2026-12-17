@@ -414,10 +414,27 @@ end
 
 -- -> ok, reasonKey ("TOC" | "Unknown"). Skill and knowledge no longer lock
 -- (S.skillGap makes the operation harder instead).
+function S.hiddenUnknown(doctor, sid)
+    local s = S.Surgeries[sid]
+    if not s or not s.hideUntilKnown then return false end
+    if S.Live and S.Live.opt and S.Live.opt("SurgeryHideUnknownKnox", true) == false then return false end
+    return not S.knowsOperation(doctor, sid)
+end
+
+-- the operations this surgeon may see, in order
+function S.visibleOrder(doctor)
+    local out = {}
+    for _, sid in ipairs(S.SURGERY_ORDER) do
+        if not S.hiddenUnknown(doctor, sid) then out[#out + 1] = sid end
+    end
+    return out
+end
+
 function S.surgeryUnlocked(doctor, sid)
     local s = S.Surgeries[sid]
     if not s or s.planned then return false, "Unknown" end
     if s.needsTOC and not S.tocAvailable() then return false, "TOC" end
+    if S.hiddenUnknown(doctor, sid) then return false, "Knowledge" end
     return true
 end
 
@@ -583,6 +600,22 @@ function SPECIAL.necrosis(patient, part, exam)
     return nil
 end
 
+-- HTS 1.3.19 (owner 2026-12-17: "tetanus could not be operated on although
+-- the player had it -- never again"): an illness that needs a wound to be
+-- operated through (debridement of tetanus...) was only offered on a body
+-- part with a wound NOW, so once the wound had healed the illness was still
+-- there but no part qualified. Now: tetanus may go through any part, and any
+-- such illness goes through any part when the patient has no wound at all.
+function S.anyWound(patient)
+    local bd = call(patient, "getBodyDamage")
+    local parts = bd and call(bd, "getBodyParts")
+    if not parts then return true end
+    for i = 0, parts:size() - 1 do
+        if S.hasWound(parts:get(i)) then return true end
+    end
+    return false
+end
+
 -- Conditions this operation would treat through this body part.
 -- -> list of { id, stage, cool = hours left or nil, held = bool, needs = bool }
 function S.indications(patient, bodyPart, sid, exam)
@@ -592,13 +625,17 @@ function S.indications(patient, bodyPart, sid, exam)
     local pname = S.partName(bodyPart)
     if s.parts and not inList(s.parts, pname) then return out end
     local wound = S.hasWound(bodyPart)
+    local noWoundAnywhere
     for id, t in pairs(s.targets) do
         local stage
         if SPECIAL[id] then
             stage = SPECIAL[id](patient, bodyPart, exam)
-        elseif wound or t.anyPart then
-            stage = S.stageOf(patient, id, exam)
-            if stage <= 0 then stage = nil end
+        else
+            if not wound and not t.anyPart and noWoundAnywhere == nil then noWoundAnywhere = not S.anyWound(patient) end
+            if wound or t.anyPart or noWoundAnywhere then
+                stage = S.stageOf(patient, id, exam)
+                if stage <= 0 then stage = nil end
+            end
         end
         if stage then
             -- no operation for an illness nobody has diagnosed yet (HM_Diagnosis)
@@ -717,18 +754,24 @@ function S.privileged(player)
 end
 
 -- has the patient eaten recently (full stomach)? -> full, hunger, risk %
-S.ASPIRATION_DRUNK = 10   -- Surgery 2.0: added when the patient is drunk (drunk = risk)
-S.ASPIRATION_DRUNK_EMPTY = 5
+-- HTS 1.3.19 (owner 2026-12-17: "medicine and alcohol must not count as
+-- eating -- choking in surgery"): alcohol no longer adds aspiration risk
+-- (was 10 / 5), and "ate recently" needs a REAL meal within
+-- HM_MealClock.FULL_HOURS (pills, medicine, alcohol never count) AND a full
+-- hunger stat -- not the hunger stat alone.
+S.ASPIRATION_DRUNK = 0
+S.ASPIRATION_DRUNK_EMPTY = 0
 function S.fasting(patient, anesthesia, drunk)
     local hunger
     local stats = call(patient, "getStats")
     if stats and CharacterStat and CharacterStat.HUNGER then
         hunger = tonumber(call(stats, "get", CharacterStat.HUNGER))
     end
-    local drunkRisk = drunk == true and S.Live and S.Live.drunkIsRisk and S.Live.drunkIsRisk()
-    if not hunger then return false, nil, drunkRisk and S.ASPIRATION_DRUNK_EMPTY or 0 end
-    local full = hunger < S.FULL_STOMACH_HUNGER
-    if not full then return false, hunger, drunkRisk and S.ASPIRATION_DRUNK_EMPTY or 0 end
+    local drunkRisk = false
+    if not hunger then return false, nil, 0 end
+    local ate = HM_MealClock and HM_MealClock.ateWithin and HM_MealClock.ateWithin(patient) or false
+    local full = ate and hunger < S.FULL_STOMACH_HUNGER
+    if not full then return false, hunger, 0 end
     local sedated = (anesthesia or 0) >= 0.6
     return true, hunger, (sedated and S.ASPIRATION_CHANCE_SEDATED or S.ASPIRATION_CHANCE) + (drunkRisk and S.ASPIRATION_DRUNK or 0)
 end
@@ -963,6 +1006,19 @@ function S.evaluate(doctor, patient, bodyPart, sid, exam)
     end
     -- the name stays hidden until someone diagnoses it
     if undiagnosed > 0 then names[#names + 1] = S.T("Ind_Undiagnosed", "Undiagnosed illness - diagnose it first") end
+    -- 1.3.19: when nothing qualifies, say in the console what the patient has
+    if usable == 0 and HMLogOnce then
+        local have = {}
+        for id in pairs(s.targets) do
+            local st = (not SPECIAL[id]) and S.stageOf(patient, id, exam) or 0
+            if st > 0 then have[#have + 1] = id .. " st." .. st end
+        end
+        if #have > 0 then
+            HMLogOnce("noind:" .. tostring(sid) .. ":" .. table.concat(have, ","), "Surgery",
+                "%s on %s: no usable indication on %s although the patient has %s (undiagnosed %d, cooling %d)", tostring(sid),
+                HMLogName and HMLogName(patient) or "?", tostring(S.partName(bodyPart)), table.concat(have, ", "), undiagnosed, #ind - undiagnosed)
+        end
+    end
     row({ key = "indication", required = not remoteUnknown,
           state = usable > 0 and "ok" or (remoteUnknown and "info" or "fail"),
           label = S.T("Row_Indication", "Indication"),
