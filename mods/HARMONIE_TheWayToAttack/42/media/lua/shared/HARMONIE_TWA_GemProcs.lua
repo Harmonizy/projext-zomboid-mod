@@ -97,6 +97,33 @@ function P.chance(weapon, key)
     return math.max(0, math.min(1, c))
 end
 
+-- TWA 1.8.18 (owner 2026-12-17: "Legendary weapons get a chance to hit
+-- several zombies -- 2 targets -- built in, nothing else"): a weapon whose
+-- recipe stats say tier 7 (Legendary: every Ragnarok weapon) has a chance
+-- of sandbox LegendaryMultiHitChance percent (50) to hit 2 zombies with a
+-- swing, with or without a gem. A Peridot on it adds up (1 - both miss).
+P.LEGENDARY_TIER = 7
+function P.legendary(weapon)
+    if not weapon or not weapon.getFullType then return false end
+    local okI, melee = pcall(function() return instanceof(weapon, "HandWeapon") and not weapon:isRanged() end)
+    if not okI or not melee then return false end
+    local st = TWARecipeData and TWARecipeData.Stats and TWARecipeData.Stats[weapon:getFullType()]
+    return st ~= nil and tonumber(st.tier) == P.LEGENDARY_TIER
+end
+function P.legendaryChance(weapon)
+    if not P.legendary(weapon) then return 0 end
+    local t = SandboxVars and SandboxVars.TheWayToAttack
+    local v = t and tonumber(t.LegendaryMultiHitChance)
+    if v == nil or v ~= v then v = 50 end
+    return math.max(0, math.min(1, v / 100))
+end
+-- the swing's chance to hit one more zombie: Peridot sockets + Legendary
+function P.multiHitChance(weapon)
+    local a = G.canUse(weapon) and P.chance(weapon, "MultiHit") or 0
+    local b = P.legendaryChance(weapon)
+    return 1 - (1 - a) * (1 - b)
+end
+
 P.rand = function() return ZombRand(1000000) / 1000000 end
 function P.roll(c)
     if c <= 0 then return false end
@@ -135,8 +162,8 @@ end
 -- attacker's machine, right before the game picks the swing's targets
 function P.onSwing(character, weapon)
     if not weapon or not weapon.setMaxHitCount or not weapon.getMaxHitCount then return end
-    if not G.canUse(weapon) then return end
-    local c = P.chance(weapon, "MultiHit")
+    if not G.canUse(weapon) and not P.legendary(weapon) then return end
+    local c = P.multiHitChance(weapon)
     local base = G.baseOf(weapon, "MaxHitCount", true)
     base = tonumber(base) or nil
     if not base then return end
@@ -158,7 +185,7 @@ function P.onSwing(character, weapon)
                 logOnce("mhfail", "Peridot: Multi Hit Zombies is off and could NOT be turned on for the swing -- no multi-hit")
             end
         end
-        logOnce("mh:" .. nameOf(character), "Peridot: %s's swing may hit %d zombies (chance %.0f in 100) -- later swings not logged", nameOf(character), want, c * 100)
+        logOnce("mh:" .. nameOf(character), "Peridot / Legendary: %s's swing may hit %d zombies (chance %.0f in 100) -- later swings not logged", nameOf(character), want, c * 100)
     end
     if weapon:getMaxHitCount() ~= want then weapon:setMaxHitCount(want) end
 end
@@ -167,11 +194,11 @@ end
 -- rate check); a weapon without one goes back to its base
 function P.serverMaxHit(weapon)
     if not mpServer() or not weapon or not weapon.setMaxHitCount or not weapon.getMaxHitCount then return end
-    if not G.canUse(weapon) then return end
+    if not G.canUse(weapon) and not P.legendary(weapon) then return end
     local base = tonumber(G.baseOf(weapon, "MaxHitCount", true))
     if not base then return end
     base = math.max(1, math.floor(base + 0.5))
-    local want = P.chance(weapon, "MultiHit") > 0 and base + 1 or base
+    local want = P.multiHitChance(weapon) > 0 and base + 1 or base
     if weapon:getMaxHitCount() ~= want then
         weapon:setMaxHitCount(want)
         log("server copy of %s: %d target(s) allowed per swing (Peridot %s) -- the anti-cheat's attack-rate check", TWALogType and TWALogType(weapon) or "?", want,
@@ -183,7 +210,7 @@ end
 -- before I swing it
 function P.tellServer(player, item)
     if not mpClient() or not player or not item or not sendClientCommand then return end
-    if not G.canUse(item) or P.chance(item, "MultiHit") <= 0 then return end
+    if P.multiHitChance(item) <= 0 then return end
     local id = call(item, "getID")
     if not id then return end
     pcall(sendClientCommand, player, P.NET, "mh", { id = id })

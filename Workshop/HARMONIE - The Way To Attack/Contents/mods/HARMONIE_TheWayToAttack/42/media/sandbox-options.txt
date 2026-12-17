@@ -476,6 +476,36 @@ option HARMONIE_TheWayToAttack.ZombieDropGemstone
     translation = HARMONIE_TWA_ZombieDropGemstone,
 }
 
+option HARMONIE_TheWayToAttack.MasterySavePerLevel
+{
+    type = double,
+    min = 0,
+    max = 20,
+    default = 5.0,
+    page = HARMONIE_TheWayToAttack,
+    translation = HARMONIE_TWA_MasterySavePerLevel,
+}
+
+option HARMONIE_TheWayToAttack.MasteryGradePerLevel
+{
+    type = double,
+    min = 0,
+    max = 20,
+    default = 6.0,
+    page = HARMONIE_TheWayToAttack,
+    translation = HARMONIE_TWA_MasteryGradePerLevel,
+}
+
+option HARMONIE_TheWayToAttack.LegendaryMultiHitChance
+{
+    type = double,
+    min = 0,
+    max = 100,
+    default = 50.0,
+    page = HARMONIE_TheWayToAttack,
+    translation = HARMONIE_TWA_LegendaryMultiHitChance,
+}
+
 option HARMONIE_TheWayToAttack.OreCostElunium
 {
     type = integer,

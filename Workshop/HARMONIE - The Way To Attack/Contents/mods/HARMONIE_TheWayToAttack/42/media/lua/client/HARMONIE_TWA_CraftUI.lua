@@ -3244,8 +3244,27 @@ function TWACraftWindow:renderBody()
         for i, l in ipairs(lines) do
             drawTextShadowed(self, l, centerX, ly + (i - 1) * TWAFont.grow(14), 0.7, 0.75, 0.85, 1, TWAFont.small())
         end
+        local my = ly + #lines * TWAFont.grow(14)
         if bonus > 0 then
-            drawTextShadowed(self, getText("IGUI_TWA_QualityBonus", string.format("%.2f", bonus)), centerX, ly + #lines * TWAFont.grow(14), 0.55, 0.85, 0.55, 1, TWAFont.small())
+            drawTextShadowed(self, getText("IGUI_TWA_QualityBonus", string.format("%.2f", bonus)), centerX, my, 0.55, 0.85, 0.55, 1, TWAFont.small())
+            my = my + TWAFont.grow(14)
+        end
+        -- 1.8.18 mastery: what levels above 5 give, said plainly
+        if S.recipeMastery then
+            local lvl, skill, have = S.recipeMastery(recipe, self.player)
+            if skill then
+                local sname = (PerkFactory and Perks and Perks[skill] and PerkFactory.getPerk and PerkFactory.getPerk(Perks[skill])) and PerkFactory.getPerk(Perks[skill]):getName() or skill
+                local mline
+                if lvl > 0 then
+                    mline = getText("IGUI_TWA_MasteryOn", tostring(sname), tostring(have), tostring(lvl),
+                        tostring(math.floor(S.masterySaveChance(lvl) * 100 + 0.5)) .. "%", tostring(math.floor(S.masteryGradeChance(lvl) * 100 + 0.5)) .. "%")
+                else
+                    mline = getText("IGUI_TWA_MasteryOff", tostring(sname), tostring(have))
+                end
+                for i, l in ipairs(wrapTextLines(mline, CENTER_W - 24, TWAFont.small())) do
+                    drawTextShadowed(self, l, centerX, my + (i - 1) * TWAFont.grow(14), lvl > 0 and 1 or 0.6, lvl > 0 and 0.82 or 0.65, lvl > 0 and 0.4 or 0.7, 1, TWAFont.small())
+                end
+            end
         end
     end
     self.finishButton.enable = self:allProceduresDone()

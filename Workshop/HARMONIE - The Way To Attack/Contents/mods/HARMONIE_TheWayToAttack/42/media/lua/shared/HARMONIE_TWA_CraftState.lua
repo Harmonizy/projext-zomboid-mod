@@ -397,6 +397,59 @@ function S.excellentBonus(recipe, player)
     return S.levelsAbove(recipe, player) * S.EXCELLENT_PER_LEVEL
 end
 
+-- 1.8.18 MASTERY (owner 2026-12-17: "levels above 5 give a special benefit
+-- in crafting -- make it clear"): no TWA step asks for more than level 5
+-- (forging Blacksmith 1..5, bag steps Tailoring 1..5), but the game's skills
+-- go to 10. Each level ABOVE 5 in the recipe's skill (the best of its
+-- skills; re-grade: Blacksmith) is one mastery level (0..5), and each gives
+--   * MasterySavePerLevel (5) percent: a finished step uses no materials
+--     (tools are never used up anyway) -- level 10 = 25 percent,
+--   * MasteryGradePerLevel (6) percent: the grade is rolled twice and the
+--     better one kept (Finish and re-grade) -- level 10 = 30 percent.
+-- This is ON TOP of the older rule that every level above a recipe's own
+-- need makes Excellent easier (S.excellentBonus). Both are shown on the
+-- craft page (IGUI_TWA_Mastery*) and in the guide.
+S.MASTERY_FROM = 5
+S.MASTERY_MAX = 5
+function S.masteryLevel(player, skills)
+    if not player or not player.getPerkLevel or not Perks then return 0, nil, 0 end
+    local best, bestName, bestHave = 0, nil, 0
+    for name in pairs(skills or {}) do
+        local perk = Perks[name]
+        if perk then
+            local ok, have = pcall(player.getPerkLevel, player, perk)
+            have = ok and tonumber(have) or 0
+            local m = math.max(0, math.min(S.MASTERY_MAX, have - S.MASTERY_FROM))
+            if m > best or (bestName == nil and have >= bestHave) then best, bestName, bestHave = m, name, have end
+        end
+    end
+    return best, bestName, bestHave
+end
+function S.recipeMastery(recipe, player)
+    return S.masteryLevel(player, S.recipeSkills(recipe))
+end
+local function perLevel(key, default)
+    local v = TWAConfig and TWAConfig.num and tonumber(TWAConfig.num(key, default)) or default
+    if v == nil or v ~= v then v = default end
+    return math.max(0, math.min(20, v))
+end
+-- 0..1 chances for a mastery level
+function S.masterySaveChance(level) return math.min(1, (level or 0) * perLevel("MasterySavePerLevel", 5) / 100) end
+function S.masteryGradeChance(level) return math.min(1, (level or 0) * perLevel("MasteryGradePerLevel", 6) / 100) end
+S.GRADE_RANK = { S = 7, A = 6, B = 5, C = 4, D = 3, E = 2, F = 1 }
+-- the grade with mastery: maybe a second roll, the better kept (logged)
+function S.rollGradeMastery(word, level, who)
+    local g = S.rollGrade(word)
+    local c = S.masteryGradeChance(level)
+    if c > 0 and ZombRand(10000) < math.floor(c * 10000 + 0.5) then
+        local g2 = S.rollGrade(word)
+        local keep = (S.GRADE_RANK[g2] or 0) > (S.GRADE_RANK[g] or 0) and g2 or g
+        log("mastery %d (%s): second grade roll %s / %s -> %s", level or 0, tostring(who or "?"), tostring(g), tostring(g2), tostring(keep))
+        return keep, true
+    end
+    return g, false
+end
+
 -- the average needed for Excellent with that bonus
 function S.excellentCut(bonus)
     return math.max(TWAConfig.num("BadBelow"), TWAConfig.num("GoodBelow") - (bonus or 0))
@@ -990,3 +1043,15 @@ function S.reportRefine(character, token, broken, fullType, state)
     end
 end
 
+
+-- 1.8.18 mastery: the server says a step used no materials -> a green halo here
+if Events and Events.OnServerCommand then
+    Events.OnServerCommand.Add(function(module, command, args)
+        if module ~= "HARMONIE_TWA" or command ~= "masterySaved" then return end
+        local p = getPlayer and getPlayer()
+        if p and HaloTextHelper and HaloTextHelper.addText and getText then
+            pcall(HaloTextHelper.addGoodText or HaloTextHelper.addText, p, getText("IGUI_TWA_MasterySaved"))
+        end
+        log("mastery: the server says step %s used no materials", tostring(type(args) == "table" and args.proc or "?"))
+    end)
+end
