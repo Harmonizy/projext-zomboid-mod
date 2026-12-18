@@ -153,10 +153,11 @@ function V.spriteIsVending(name)
     local c = V.spriteContainer(name)
     return c ~= nil and c:lower():find("vending", 1, true) ~= nil
 end
--- Owner 2026-12-18: placed machines look like this tile. An admin's own
+-- Owner 2026-12-18: placed machines look like this tile (_17: it faces
+-- down the screen, toward the player; _16 was the first pick). An admin's own
 -- choice ("Placed machines look like this one") still wins; the first game
 -- vending sprite found is only the last fallback.
-V.DEFAULT_SPRITE = "location_shop_accessories_01_16"
+V.DEFAULT_SPRITE = "location_shop_accessories_01_17"
 function V.findSprite()
     local st = V.store()
     -- the admin's pick came from a machine whose container IS a vending one

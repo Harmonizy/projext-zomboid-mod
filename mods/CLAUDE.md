@@ -2221,6 +2221,14 @@
   ItemContainer.new(store.ctype or "vendingsnack"); a failure says
   IGUI_LWSV_Why_noContainer (%1 = sprite) instead of "no look". Mock test:
   scratchpad test_lwsv163.py (B42 props mock; the old code fails it).
+- LWS 1.6.4 (owner same day): default look location_shop_accessories_01_17
+  (faces down the screen; _16 faced away). The vanilla loot window titles a
+  player machine with its owner: LWS_VendingUI wraps
+  ISInventoryPage.addContainerButton (once, flag lwsvTitleHooked) -- a
+  container whose parent has LWSV_Shop gets IGUI_LWSV_ShopOf (owner) or
+  ContextMenu_LWSV_MyShop for your own as its name + tooltip; display only,
+  other containers untouched. Right-click and window already named the
+  owner. Mock test: scratchpad test_lwsv164.py.
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to

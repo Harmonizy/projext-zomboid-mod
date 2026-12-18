@@ -511,4 +511,37 @@ if Events and Events.OnFillWorldObjectContextMenu then
     Events.OnFillWorldObjectContextMenu.Add((HARMONIE_Ours or function(f) return f end)(worldMenu, "LWS"))
 end
 
+-- the loot window: a player machine's button says whose it is (owner
+-- 2026-12-18: "other people's machines must show the owner's name"). The
+-- game titles it from IGUI_ContainerTitle_<type> ("Vending Machine"); we
+-- only change the text of OUR machines' buttons -- display only.
+local function shopTitle(container)
+    if not (container and V.on("VendingEnabled")) then return nil end
+    local obj = V.call(container, "getParent")
+    local sh = obj and V.shopOf(obj)
+    if not (sh and sh.owner) then return nil end
+    local p = getSpecificPlayer and getSpecificPlayer(0)
+    if p and sh.owner == V.userOf(p) then return LWS.T("ContextMenu_LWSV_MyShop"), sh.owner end
+    return LWS.T("IGUI_LWSV_ShopOf", tostring(sh.owner)), sh.owner
+end
+WIN.shopTitle = shopTitle
+local function hookLootTitle()
+    if not ISInventoryPage or not ISInventoryPage.addContainerButton or ISInventoryPage.lwsvTitleHooked then return end
+    ISInventoryPage.lwsvTitleHooked = true
+    local orig = ISInventoryPage.addContainerButton
+    ISInventoryPage.addContainerButton = function(self, container, texture, name, tooltip, ...)
+        local ok, title, owner = pcall(shopTitle, container)
+        if ok and title then
+            name, tooltip = title, title
+            LWS.logOnce("vtitle" .. tostring(owner), "Vending", "loot window shows %s's machine by its owner's name", tostring(owner))
+        elseif not ok then
+            LWS.logOnce("vtitleErr", "Vending", "loot window title failed: %s", tostring(title))
+        end
+        return orig(self, container, texture, name, tooltip, ...)
+    end
+    log("loot window: player machines are titled with their owner's name")
+end
+hookLootTitle()
+if Events and Events.OnGameStart then Events.OnGameStart.Add(hookLootTitle) end
+
 return WIN
