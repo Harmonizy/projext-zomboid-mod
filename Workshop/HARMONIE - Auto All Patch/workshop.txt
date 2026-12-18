@@ -1,4 +1,5 @@
 version=1
+id=3857813233
 title=HARMONIE - Auto All Patch
 description=A small patch for Auto All (Workshop 3777237134 -- subscribe to it too). Auto All's jobs keep going while zombies are near and while you take damage. Movement keys, aiming and ESC still stop a job.
 description=
