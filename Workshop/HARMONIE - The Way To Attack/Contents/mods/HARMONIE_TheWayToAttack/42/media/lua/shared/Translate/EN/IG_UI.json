@@ -1090,5 +1090,8 @@
     "ContextMenu_TWA_Debug_FillPure": "Fill every socket with Pure gems",
     "ContextMenu_TWA_Debug_ClearGems": "Empty every socket (test gems vanish)",
     "ContextMenu_TWA_Debug_Repair": "Repair fully (condition, head, sharpness)",
-    "ContextMenu_TWA_Debug_Reset": "Reset stats to the item's script"
+    "ContextMenu_TWA_Debug_Reset": "Reset stats to the item's script",
+    "IGUI_HUB_Evt_Name": "Event Nor Eated",
+    "IGUI_HUB_Evt_Desc": "Needs HARMONIE - Event Nor Eated: server events for everyone together. Christmas: bring the decorations zombies drop to the tree an admin placed, until it is fully decorated.",
+    "IGUI_HUB_Evt_Want": "I want to help with the server event"
 }

@@ -1,0 +1,17 @@
+version=1
+title=HARMONIE - Event Nor Eated
+description=Server events that everyone does together. The first one: Christmas.
+description=
+description=An admin right-clicks the ground and places a bare Christmas tree (tall or small, American Holly or Canadian Hemlock). While the event runs, zombies sometimes drop the decorations: garlands, boxes of handmade toys, ornament ball sets, Santa hats, topper stars and present boxes.
+description=
+description=Walk to the tree, right-click it and open its window (in Christmas colours): every goal has a progress bar and Give buttons. 20 garlands light the tree; then the handmade toys and the ornament balls, a Santa hat and then the star on top. Every goal reached changes how the tree looks (72 looks). Every player's gifts count together; the Helpers tab remembers who helped.
+description=
+description=Nothing can be crafted and nothing spawns in the world's loot. The tree cannot be picked up, dismantled, sledgehammered or used as a box, and it comes back if it goes missing. Admins: reset, finish a goal, set counts, change the look, remove. Every count and drop chance is a sandbox option.
+description=
+description=More events will come: the mod has a template for them.
+description=
+description=Items, models and tree pictures: "Christmas Time" (Workshop 2903870217), used with its author's permission. That mod is not needed (do not run both).
+description=
+description=Mod ID: HARMONIE_EventNorEated
+tags=Build 42;Items;Multiplayer
+visibility=public

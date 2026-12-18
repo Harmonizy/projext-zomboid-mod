@@ -2033,6 +2033,70 @@
     Learn, stock, every view and click, texts). Previews tif_shots120.py ->
     tif12shot_*.png. test_tif100 / 110 still pass. Not run in the game yet.
 
+## Event Nor Eated (HARMONIE_EventNorEated, 2026-12-18)
+- Owner: "a new mod HARMONIE - Event Nor Eated that brings 'Christmas Time'
+  (Workshop 2903870217, permission given) in -- items, models, no crafting,
+  no item spawn. Players hunt zombies for the decorations, an admin places
+  one bare tall tree with a right-click, players bring the items to the tree
+  -> a window tab like our other mods, Christmas colours; e.g. 20 Garlands
+  -> the tree gets its lights. More events later: a template in the mod;
+  the original mod is not required." 1.0.0.
+- Assets: `tools/import_xmas.py <ChristmasTime/42.13>` (zip NOT in the repo)
+  copies models (media/models_x/HARMONIE_EVT), model textures
+  (textures/HARMONIE_EVT), icons (Item_HEVT_*), the tile pack
+  (texturepacks/HARMONIE_EVT_xmas.pack, mod.info pack=HARMONIE_EVT_xmas) and
+  tile definitions (media/HARMONIE_EVT_xmas.tiles, tiledef=HARMONIE_EVT_xmas
+  2512 -- the original used 666; sprite names new_christmastree_0..71 kept,
+  so do not run both mods) and writes scripts/HARMONIE_EVT_xmas_items.txt
+  (module HARMONIE_EVT: Garland, PresentBoxBeige/Green/Blue,
+  JunkTreeDecorations, ChristmasToysSet, ChristmasTreeTopper + 72 tree
+  moveables; trees without their own icon use the nearest look's) and
+  Events/EVT_XmasLooks.lua (variant AH / CH, + "B" tall, key
+  "<garland 0|1>|<orn none|toys|balls>|<top none|hat|star>" -> sprite;
+  checked against the original's 200 decorate transitions). No Lua, recipe
+  or loot table of the original is used.
+- Code (42/media/lua): shared/HARMONIE_EVT/EVT_Core.lua (HARMONIE_EVT: log
+  [HARMONIE_EVT][tag][side], sandbox E.sv / svNum with E.svDefaults (an
+  event adds its own via def.sandbox), E.register(def), pure goal rules:
+  need / goalState done-open-locked (`after`) / layerValues (the LAST done
+  goal of a layer wins) / look / progress / running, E.findObject (marked
+  modData HEVT = {id, ev}, else adopts one of the event's sprites)),
+  EVT_Server.lua (shared, authority = SP / server: global ModData
+  "HARMONIE_EVT" {next, inst}; commands list / give / place / admin
+  (reset, remove, finish, set, variant); give takes carried items (3 bags
+  deep, never favourite / worn / in hand / bag with things) only up to what
+  the goal still needs, 300 ms per player, within GiveRange; goal done ->
+  setSpriteFromName + transmitUpdatedSpriteToClients, "goalDone" /
+  "allDone" to everyone, "inst" copy to everyone after each change; zombie
+  drops at OnZombieDead per def.drops (sandbox percent, only while an
+  instance is unfinished when DropsOnlyWhileActive); guards wrap
+  ISMoveablesAction.isValid (pickup / scrap / rotate), ISMoveableSpriteProps
+  canPickUpMoveable / canScrapObject / canRotateMoveable,
+  ISDestroyStuffAction.isValid, ISInventoryTransferAction.isValid (the tree
+  sprites have a container); watchdog every 10 s puts a missing object back
+  and fixes a wrong look, only on loaded squares), Events/EVT_Xmas.lua (goals
+  garland 20 -> lights, toys 10, balls 10 after toys, hat 5 (red or green
+  Santa hat) , star 3 after hat; drops 3 / 2 / 2 / 1 / 0.75 / presents 0.3
+  each), Events/EVT_Template.lua (enabled = false, the how-to),
+  client/HARMONIE_EVT/EVT_Client.lua (copies, answers, right-click: the
+  tree "open" / admin "remove"; admin anywhere "Event: place here" > event
+  > variant; tag "EVT"), EVT_Window.lua (one ISPanel for every event in
+  def.theme colours, Christmas snow; tabs goals / helpers / guide / admin;
+  carried counts on open / Refresh / server answers only).
+- Texts + sandbox: tools/texts_evt.py (IG_UI 102 keys incl. ContextMenu_,
+  ItemName 79, Sandbox 16 options page HARMONIE_EVT). Art:
+  tools/gen_evt_art.py (python3.12: tab_goals / helpers / guide / admin /
+  xmas / template, poster, icon, Workshop preview). Workshop folder
+  "HARMONIE - Event Nor Eated" (no id yet). Standalone like TIF (no hub
+  copy); hub card "evt" (holly red, HARMONIE_H_evt.png, TAG_CARD EVT, tabs
+  goals / helpers / guide, AB.anyOpen) shows when it is loaded -- hub
+  change: GTP 1.14.1, TWA 1.8.21, HTS 1.3.21, SVU 2.2.1, MIL 2.1.5, LWS 1.6.1.
+- Not checked in game: the tree's lights (the lit sprites have lightswitch
+  properties, but an IsoObject.new object is not a light source), whether a
+  B42 save gives a placed tree a container back from its sprite (the
+  transfer guard covers it), the texture of a tile sprite drawn in the
+  window by getTexture(sprite name). Mock test: scratchpad test_evt100.py.
+
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to
   Survive", HARMONIE_SVU3Sandbox = "HARMONIE - Car for Crash",

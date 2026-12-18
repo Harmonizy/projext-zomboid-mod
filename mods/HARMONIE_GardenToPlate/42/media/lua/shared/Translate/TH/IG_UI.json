@@ -1254,5 +1254,8 @@
     "IGUI_GTPG_Tab_collection_Tip": "ของให้ตามหา 14 หมวด ส่งเพื่อรับแต้มเอาชีวิตรอด ครบหมวดได้บัฟ",
     "IGUI_GTPG_Tab_exchange": "แลกของ",
     "IGUI_GTPG_Tab_exchange_Tip": "เอาแต้มเอาชีวิตรอดไปแลกของที่มีประโยชน์",
-    "ContextMenu_COL_HandIn": "ส่งเข้าคอลเลกชัน (%1)"
+    "ContextMenu_COL_HandIn": "ส่งเข้าคอลเลกชัน (%1)",
+    "IGUI_HUB_Evt_Name": "Event Nor Eated",
+    "IGUI_HUB_Evt_Desc": "ต้องมีม็อด HARMONIE - Event Nor Eated: อีเวนต์ที่ทุกคนในเซิร์ฟเวอร์ทำร่วมกัน คริสต์มาส: นำของประดับที่ซอมบี้ดรอปไปส่งที่ต้นไม้ที่แอดมินวางไว้ จนต้นไม้ถูกประดับครบ",
+    "IGUI_HUB_Evt_Want": "อยากช่วยอีเวนต์ของเซิร์ฟเวอร์"
 }

@@ -1090,5 +1090,8 @@
     "ContextMenu_TWA_Debug_FillPure": "ใส่อัญมณีบริสุทธิ์ทุกช่อง",
     "ContextMenu_TWA_Debug_ClearGems": "ล้างทุกช่อง (อัญมณีทดสอบหายไป)",
     "ContextMenu_TWA_Debug_Repair": "ซ่อมเต็ม (สภาพ หัว ความคม)",
-    "ContextMenu_TWA_Debug_Reset": "รีเซ็ตค่าเป็นค่าของไอเท็ม"
+    "ContextMenu_TWA_Debug_Reset": "รีเซ็ตค่าเป็นค่าของไอเท็ม",
+    "IGUI_HUB_Evt_Name": "Event Nor Eated",
+    "IGUI_HUB_Evt_Desc": "ต้องมีม็อด HARMONIE - Event Nor Eated: อีเวนต์ที่ทุกคนในเซิร์ฟเวอร์ทำร่วมกัน คริสต์มาส: นำของประดับที่ซอมบี้ดรอปไปส่งที่ต้นไม้ที่แอดมินวางไว้ จนต้นไม้ถูกประดับครบ",
+    "IGUI_HUB_Evt_Want": "อยากช่วยอีเวนต์ของเซิร์ฟเวอร์"
 }

@@ -163,5 +163,8 @@
     "IGUI_HUB_Inv_Sort_unsearched": "%1: search this box first (Inventory Tetris search)",
     "IGUI_HUB_Inv_Sort_nogrid": "%1: open it in the inventory window first",
     "IGUI_HUB_Inv_Sort_notetris": "%1: Inventory Tetris is not on",
-    "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)"
+    "IGUI_HUB_Inv_Sort_error": "%1: could not sort (see console.txt)",
+    "IGUI_HUB_Evt_Name": "Event Nor Eated",
+    "IGUI_HUB_Evt_Desc": "Needs HARMONIE - Event Nor Eated: server events for everyone together. Christmas: bring the decorations zombies drop to the tree an admin placed, until it is fully decorated.",
+    "IGUI_HUB_Evt_Want": "I want to help with the server event"
 }

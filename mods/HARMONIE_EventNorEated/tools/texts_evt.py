@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""HARMONIE - Event Nor Eated: every text (EN / TH) + the sandbox options.
+
+python3 mods/HARMONIE_EventNorEated/tools/texts_evt.py
+  -> 42/media/lua/shared/Translate/{EN,TH}/IG_UI.json
+  -> 42/media/lua/shared/Translate/{EN,TH}/ItemName.json   (items + 72 trees)
+  -> 42/media/lua/shared/Translate/{EN,TH}/Sandbox.json
+  -> 42/media/sandbox-options.txt
+Rules: every %N the Lua passes is in the text; no bare percent sign anywhere
+(the game Java-formats translations). A new event: add its keys and its
+sandbox options here (SANDBOX keeps the event's own block together).
+"""
+import json, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MOD = os.path.join(os.path.dirname(HERE), '42', 'media')
+NS = 'HARMONIE_EVT'
+PAGE = 'HARMONIE_EVT'
+
+T = {
+ # window frame
+ "IGUI_EVT_Title": ("Event", "อีเวนต์"),
+ "IGUI_EVT_ModName": ("HARMONIE - Event Nor Eated", "HARMONIE - Event Nor Eated"),
+ "IGUI_EVT_Refresh": ("Refresh", "รีเฟรช"),
+ "IGUI_EVT_RefreshTip": ("Ask the server again and count what you carry.", "ขอข้อมูลจากเซิร์ฟเวอร์ใหม่ และนับของที่คุณพกอยู่อีกครั้ง"),
+ "IGUI_EVT_Tab_goals": ("Decorate", "ตกแต่ง"),
+ "IGUI_EVT_Tab_helpers": ("Helpers", "ผู้ร่วมแต่ง"),
+ "IGUI_EVT_Tab_guide": ("Guide", "คู่มือ"),
+ "IGUI_EVT_Tab_admin": ("Admin", "แอดมิน"),
+ "IGUI_EVT_TabTip_goals": ("The object as it looks now and what it still needs. Bring the items here.", "หน้าตาตอนนี้และของที่ยังขาด นำของมาส่งที่นี่"),
+ "IGUI_EVT_TabTip_helpers": ("Who brought how much, and the last gifts.", "ใครนำของมาส่งเท่าไร และของที่ส่งล่าสุด"),
+ "IGUI_EVT_TabTip_guide": ("How the event works, what each goal needs, which zombies drop what.", "อีเวนต์ทำงานอย่างไร แต่ละเป้าหมายต้องใช้อะไร และซอมบี้ดรอปอะไรบ้าง"),
+ "IGUI_EVT_TabTip_admin": ("Admins only: reset, remove, finish a goal, set a count, change the look.", "เฉพาะแอดมิน: รีเซ็ต ลบ จบเป้าหมาย ตั้งจำนวน เปลี่ยนแบบ"),
+ # goals tab
+ "IGUI_EVT_NoObjectTitle": ("No event object yet", "ยังไม่มีวัตถุอีเวนต์"),
+ "IGUI_EVT_NoObject": ("An admin has not placed the event object yet (or it is far away and not known yet: press Refresh). Meanwhile, hunt zombies: they drop the decorations while an event runs.", "แอดมินยังไม่ได้วางวัตถุอีเวนต์ (หรืออยู่ไกลและยังไม่ได้รับข้อมูล ให้กดรีเฟรช) ระหว่างนี้ไปล่าซอมบี้ได้เลย ซอมบี้จะดรอปของประดับระหว่างที่อีเวนต์ทำงานอยู่"),
+ "IGUI_EVT_NoObjectAdmin": ("Admin: right-click the ground > Event: place here > the event > its look.", "แอดมิน: คลิกขวาที่พื้น > อีเวนต์: วางที่นี่ > เลือกอีเวนต์ > เลือกแบบ"),
+ "IGUI_EVT_NoPicture": ("(no picture)", "(ไม่มีรูป)"),
+ "IGUI_EVT_Total": ("All goals: %1 / %2", "รวมทุกเป้าหมาย: %1 / %2"),
+ "IGUI_EVT_Complete": ("Complete! Thank you, everyone.", "สำเร็จแล้ว! ขอบคุณทุกคน"),
+ "IGUI_EVT_InProgress": ("Still needs help", "ยังต้องการความช่วยเหลือ"),
+ "IGUI_EVT_Where": ("At %1, %2 (floor %3)", "ตำแหน่ง %1, %2 (ชั้น %3)"),
+ "IGUI_EVT_GoalsTitle": ("Goals: bring these items", "เป้าหมาย: นำของเหล่านี้มาส่ง"),
+ "IGUI_EVT_WalkCloser": ("Walk closer to give items (within %1 tiles of it).", "เดินเข้าไปใกล้ก่อนจึงจะส่งของได้ (ไม่เกิน %1 ช่อง)"),
+ "IGUI_EVT_State_done": ("Done", "สำเร็จ"),
+ "IGUI_EVT_State_open": ("Open", "เปิดรับ"),
+ "IGUI_EVT_State_locked": ("Locked", "ล็อก"),
+ "IGUI_EVT_StateTip_done": ("This goal is finished: its decoration is on.", "เป้าหมายนี้สำเร็จแล้ว ของประดับถูกติดเรียบร้อย"),
+ "IGUI_EVT_StateTip_open": ("Bring the items: every gift counts for everyone.", "นำของมาส่งได้ ทุกชิ้นนับรวมของทุกคน"),
+ "IGUI_EVT_LockedTip": ("Opens when \"%1\" is done.", "จะเปิดเมื่อ \"%1\" สำเร็จ"),
+ "IGUI_EVT_YouHave": ("You carry %1", "คุณพกอยู่ %1"),
+ "IGUI_EVT_KeptTip": ("%1 more are favourites, worn, in your hands or a bag with things inside: never taken.", "มีอีก %1 ชิ้นที่เป็นของโปรด สวมอยู่ ถืออยู่ในมือ หรือเป็นกระเป๋าที่มีของข้างใน จะไม่ถูกนำไปส่ง"),
+ "IGUI_EVT_NoneCarried": ("You carry none of these (inventory and bags). Press Refresh after picking some up.", "คุณไม่มีของชิ้นนี้ (ในตัวและกระเป๋า) หลังเก็บของมาแล้วให้กดรีเฟรช"),
+ "IGUI_EVT_Give1": ("Give 1", "ส่ง 1"),
+ "IGUI_EVT_Give1Tip": ("Hand one in.", "ส่งของ 1 ชิ้น"),
+ "IGUI_EVT_GiveAll": ("Give all", "ส่งทั้งหมด"),
+ "IGUI_EVT_GiveAllTip": ("Hand in %1 (never more than the goal still needs).", "ส่ง %1 ชิ้น (ไม่เกินจำนวนที่เป้าหมายยังขาด)"),
+ # helpers tab
+ "IGUI_EVT_HelpersTitle": ("Helpers", "ผู้ร่วมแต่ง"),
+ "IGUI_EVT_NoHelpers": ("Nobody has brought anything yet.", "ยังไม่มีใครนำของมาส่ง"),
+ "IGUI_EVT_Items": ("%1 items", "%1 ชิ้น"),
+ "IGUI_EVT_RecentTitle": ("Last gifts", "ของที่ส่งล่าสุด"),
+ "IGUI_EVT_RecentLine": ("%1 gave %2 - %3", "%1 ส่ง %2 ชิ้น - %3"),
+ # guide tab
+ "IGUI_EVT_GuideTitle": ("How it works", "วิธีการทำงาน"),
+ "IGUI_EVT_GuideBody": ("1. An admin places the event object somewhere everyone can reach.\n2. Hunt zombies: while the event runs they sometimes drop its items (chances on the right).\n3. Walk to the object (within %1 tiles), right-click it > open, and give the items on the Decorate tab.\n4. Each goal reached changes how the object looks. Some goals open only after another one.\n5. Every player's gifts count together; the Helpers tab remembers who helped.\nNothing here can be crafted, and the items are not in the world's loot.", "1. แอดมินวางวัตถุอีเวนต์ไว้ในที่ที่ทุกคนไปถึงได้\n2. ล่าซอมบี้: ระหว่างที่อีเวนต์ทำงาน ซอมบี้จะดรอปของของอีเวนต์เป็นบางครั้ง (ดูโอกาสทางขวา)\n3. เดินไปที่วัตถุ (ไม่เกิน %1 ช่อง) คลิกขวา > เปิด แล้วส่งของในแท็บตกแต่ง\n4. ทุกเป้าหมายที่สำเร็จจะเปลี่ยนหน้าตาของวัตถุ บางเป้าหมายจะเปิดหลังเป้าหมายอื่นสำเร็จก่อน\n5. ของที่ทุกคนส่งนับรวมกัน และแท็บผู้ร่วมแต่งจะจำว่าใครช่วยบ้าง\nของในอีเวนต์คราฟต์ไม่ได้ และไม่มีเกิดในโลก"),
+ "IGUI_EVT_GoalsAndDrops": ("Goals and zombie drops", "เป้าหมายและของดรอปจากซอมบี้"),
+ "IGUI_EVT_GuideGoal": ("%1: %2 items", "%1: %2 ชิ้น"),
+ "IGUI_EVT_GuideAfter": ("(after \"%1\")", "(หลัง \"%1\")"),
+ "IGUI_EVT_DropsTitle": ("Chance per zombie killed", "โอกาสดรอปต่อซอมบี้ 1 ตัว"),
+ "IGUI_EVT_DropsWhenActive": ("Zombies drop these only while an event object is placed and not finished.", "ซอมบี้จะดรอปของเหล่านี้เฉพาะตอนที่มีวัตถุอีเวนต์วางอยู่และยังไม่สำเร็จ"),
+ "IGUI_EVT_DropsAlways": ("Zombies drop these all the time (sandbox).", "ซอมบี้ดรอปของเหล่านี้ตลอดเวลา (ตั้งใน Sandbox)"),
+ # admin tab
+ "IGUI_EVT_AdminList": ("Placed event objects", "วัตถุอีเวนต์ที่วางไว้"),
+ "IGUI_EVT_AdminRow": ("%1, %2, %3 - %4 / %5", "%1, %2, %3 - %4 / %5"),
+ "IGUI_EVT_AdminPickTip": ("Show this one.", "แสดงอันนี้"),
+ "IGUI_EVT_AdminTitle": ("Admin tools", "เครื่องมือแอดมิน"),
+ "IGUI_EVT_AdminReset": ("Reset", "รีเซ็ต"),
+ "IGUI_EVT_AdminResetTip": ("Every count back to 0 and the bare look (click twice). Items already given are not returned.", "ตั้งทุกจำนวนกลับเป็น 0 และกลับเป็นต้นเปล่า (คลิก 2 ครั้ง) ของที่ส่งไปแล้วจะไม่ถูกคืน"),
+ "IGUI_EVT_AdminRemove": ("Remove", "ลบ"),
+ "IGUI_EVT_AdminRemoveTip": ("Take the object away and forget its progress (click twice).", "เอาวัตถุออกและลบความคืบหน้าทั้งหมด (คลิก 2 ครั้ง)"),
+ "IGUI_EVT_AdminConfirm": ("Click again to confirm", "คลิกอีกครั้งเพื่อยืนยัน"),
+ "IGUI_EVT_AdminVariant": ("Look", "แบบ"),
+ "IGUI_EVT_AdminVariantTip": ("Change the look; the decorations stay.", "เปลี่ยนแบบ โดยของประดับยังอยู่เหมือนเดิม"),
+ "IGUI_EVT_AdminGoals": ("Goals", "เป้าหมาย"),
+ "IGUI_EVT_AdminSetTip": ("Change the count (testing, or to fix a mistake).", "เปลี่ยนจำนวน (ใช้ทดสอบ หรือแก้ไขเมื่อผิดพลาด)"),
+ "IGUI_EVT_AdminFinish": ("Finish", "ทำให้สำเร็จ"),
+ "IGUI_EVT_AdminFinishTip": ("Mark this goal done now.", "ทำให้เป้าหมายนี้สำเร็จทันที"),
+ "IGUI_EVT_AdminPlaceHint": ("To place another one: right-click the ground > Event: place here. The sandbox decides how many each event may have.", "ถ้าจะวางเพิ่ม: คลิกขวาที่พื้น > อีเวนต์: วางที่นี่ จำนวนสูงสุดของแต่ละอีเวนต์ตั้งได้ใน Sandbox"),
+ "IGUI_EVT_AdminDone": ("Done.", "เรียบร้อย"),
+ # answers
+ "IGUI_EVT_Placed": ("%1 placed.", "วาง %1 แล้ว"),
+ "IGUI_EVT_Removed": ("The event object was removed.", "ลบวัตถุอีเวนต์แล้ว"),
+ "IGUI_EVT_Gave": ("Thank you! %1 given for: %2", "ขอบคุณ! ส่งแล้ว %1 ชิ้น: %2"),
+ "IGUI_EVT_GoalDoneAll": ("Goal reached: %1 (last gift by %2)", "เป้าหมายสำเร็จ: %1 (ชิ้นสุดท้ายโดย %2)"),
+ "IGUI_EVT_AllDone": ("%1 is complete! Thank you, everyone.", "%1 สำเร็จครบแล้ว! ขอบคุณทุกคน"),
+ "IGUI_EVT_Why_notAdmin": ("Admins only.", "เฉพาะแอดมิน"),
+ "IGUI_EVT_Why_off": ("Events are switched off (sandbox).", "อีเวนต์ถูกปิดอยู่ (Sandbox)"),
+ "IGUI_EVT_Why_noEvent": ("That event object is not there any more.", "ไม่มีวัตถุอีเวนต์นี้แล้ว"),
+ "IGUI_EVT_Why_square": ("This square is not free.", "ช่องนี้ไม่ว่าง"),
+ "IGUI_EVT_Why_far": ("Too far away.", "อยู่ไกลเกินไป"),
+ "IGUI_EVT_Why_max": ("This event already has %1 object(s) placed (sandbox limit).", "อีเวนต์นี้มีวัตถุวางไว้แล้ว %1 อัน (จำนวนสูงสุดใน Sandbox)"),
+ "IGUI_EVT_Why_noGoal": ("Unknown goal.", "ไม่พบเป้าหมายนี้"),
+ "IGUI_EVT_Why_goalDone": ("That goal is already done.", "เป้าหมายนี้สำเร็จแล้ว"),
+ "IGUI_EVT_Why_locked": ("Not yet: \"%1\" comes first.", "ยังไม่ได้ ต้องทำ \"%1\" ให้สำเร็จก่อน"),
+ "IGUI_EVT_Why_noObject": ("The object is not loaded here.", "วัตถุยังไม่ถูกโหลดในบริเวณนี้"),
+ "IGUI_EVT_Why_noItems": ("You carry none you can give (favourites and worn items are kept).", "คุณไม่มีของที่ส่งได้ (ของโปรดและของที่สวมอยู่จะไม่ถูกนำไปส่ง)"),
+ # right-clicks
+ "ContextMenu_EVT_Open": ("%1: open", "%1: เปิด"),
+ "ContextMenu_EVT_Remove": ("%1: remove (admin)", "%1: ลบ (แอดมิน)"),
+ "ContextMenu_EVT_Place": ("Event: place here (admin)", "อีเวนต์: วางที่นี่ (แอดมิน)"),
+ # the Christmas tree event
+ "IGUI_EVT_Xmas_Name": ("Christmas Tree", "ต้นคริสต์มาส"),
+ "IGUI_EVT_Xmas_Object": ("The Christmas tree", "ต้นคริสต์มาส"),
+ "IGUI_EVT_Xmas_Desc": ("Christmas: the town's tree stands bare. Zombies carry what it needs: garlands for the lights, handmade toys and then ornament balls, a Santa hat and then a star for the top.", "คริสต์มาส: ต้นไม้ของเมืองยังว่างเปล่า ของที่ต้องใช้อยู่กับซอมบี้ ทั้งไฟประดับ ของเล่นทำมือแล้วตามด้วยลูกบอลประดับ หมวกซานต้าแล้วตามด้วยดาวบนยอด"),
+ "IGUI_EVT_Xmas_Var_AHB": ("Tall American Holly", "อเมริกันฮอลลีต้นสูง"),
+ "IGUI_EVT_Xmas_Var_CHB": ("Tall Canadian Hemlock", "แคนาเดียนเฮมล็อกต้นสูง"),
+ "IGUI_EVT_Xmas_Var_AH": ("American Holly", "อเมริกันฮอลลี"),
+ "IGUI_EVT_Xmas_Var_CH": ("Canadian Hemlock", "แคนาเดียนเฮมล็อก"),
+ "IGUI_EVT_Xmas_Goal_garland": ("Lights", "ไฟประดับ"),
+ "IGUI_EVT_Xmas_Goal_toys": ("Handmade toys", "ของเล่นทำมือ"),
+ "IGUI_EVT_Xmas_Goal_balls": ("Ornament balls", "ลูกบอลประดับ"),
+ "IGUI_EVT_Xmas_Goal_hat": ("Santa hat on top", "หมวกซานต้าบนยอด"),
+ "IGUI_EVT_Xmas_Goal_star": ("Star on top", "ดาวบนยอด"),
+ "IGUI_ContainerTitle_Christmas Tree": ("Christmas Tree", "ต้นคริสต์มาส"),
+ # the template (switched off; the keys show how)
+ "IGUI_EVT_Template_Name": ("Template event", "อีเวนต์ตัวอย่าง"),
+ "IGUI_EVT_Template_Object": ("Template object", "วัตถุตัวอย่าง"),
+ "IGUI_EVT_Template_Desc": ("A template: copy EVT_Template.lua to make a new event.", "ตัวอย่าง: คัดลอก EVT_Template.lua เพื่อสร้างอีเวนต์ใหม่"),
+ "IGUI_EVT_Template_Var_A": ("Look A", "แบบ A"),
+ "IGUI_EVT_Template_Goal_pumpkins": ("Pumpkins", "ฟักทอง"),
+}
+
+ITEMS = {
+ "Garland": ("Garland", "ไฟประดับ"),
+ "PresentBoxBeige": ("Present Box (beige)", "กล่องของขวัญ (สีครีม)"),
+ "PresentBoxGreen": ("Present Box (green)", "กล่องของขวัญ (สีเขียว)"),
+ "PresentBoxBlue": ("Present Box (blue)", "กล่องของขวัญ (สีฟ้า)"),
+ "JunkTreeDecorations": ("Box of Handmade Tree Toys", "กล่องของเล่นทำมือสำหรับประดับต้นไม้"),
+ "ChristmasToysSet": ("Set of Ornament Balls", "ชุดลูกบอลประดับ"),
+ "ChristmasTreeTopper": ("Christmas Tree Topper Star", "ดาวยอดต้นคริสต์มาส"),
+}
+
+# sandbox: (key, type, default, min, max, EN name, EN tip, TH name, TH tip)
+SANDBOX = [
+ ("Enabled", "boolean", True, None, None, "Events on", "Off: no drops, the windows say so, admins cannot place.", "เปิดอีเวนต์", "ปิด: ไม่มีของดรอป หน้าต่างจะแจ้งว่าปิด และแอดมินวางวัตถุไม่ได้"),
+ ("DropsOnlyWhileActive", "boolean", True, None, None, "Drops only while an event runs", "Zombies drop event items only while that event has a placed object that is not finished.", "ดรอปเฉพาะตอนอีเวนต์ทำงาน", "ซอมบี้จะดรอปของอีเวนต์เฉพาะตอนที่มีวัตถุของอีเวนต์นั้นวางอยู่และยังไม่สำเร็จ"),
+ ("GiveRange", "integer", 4, 1, 30, "Give range (tiles)", "How close a player must stand to give items.", "ระยะส่งของ (ช่อง)", "ผู้เล่นต้องยืนใกล้แค่ไหนจึงจะส่งของได้"),
+ ("PlaceRange", "integer", 3, 1, 50, "Place range (tiles)", "How far from the admin the object may be placed.", "ระยะวางวัตถุ (ช่อง)", "แอดมินวางวัตถุได้ไกลจากตัวเองแค่ไหน"),
+ ("MaxPerEvent", "integer", 1, 0, 50, "Objects per event", "How many objects of one event may be placed at once (0 = no limit).", "จำนวนวัตถุต่ออีเวนต์", "วางวัตถุของอีเวนต์เดียวกันได้พร้อมกันกี่อัน (0 = ไม่จำกัด)"),
+ # Christmas
+ ("XmasNeedGarland", "integer", 20, 1, 10000, "Christmas: garlands for the lights", "How many Garlands the tree needs for its lights.", "คริสต์มาส: จำนวนไฟประดับ", "ต้นไม้ต้องใช้ไฟประดับกี่ชิ้นจึงจะติดไฟ"),
+ ("XmasNeedToys", "integer", 10, 1, 10000, "Christmas: handmade toy boxes", "How many boxes of handmade toys for the toys.", "คริสต์มาส: จำนวนกล่องของเล่นทำมือ", "ต้องใช้กล่องของเล่นทำมือกี่กล่องจึงจะติดของเล่น"),
+ ("XmasNeedBalls", "integer", 10, 1, 10000, "Christmas: ornament ball sets", "How many sets of ornament balls (after the toys).", "คริสต์มาส: จำนวนชุดลูกบอลประดับ", "ต้องใช้ชุดลูกบอลประดับกี่ชุด (หลังติดของเล่นแล้ว)"),
+ ("XmasNeedHat", "integer", 5, 1, 10000, "Christmas: Santa hats", "How many Santa hats (red or green) for the top.", "คริสต์มาส: จำนวนหมวกซานต้า", "ต้องใช้หมวกซานต้ากี่ใบ (สีแดงหรือสีเขียว) สำหรับยอดต้น"),
+ ("XmasNeedStar", "integer", 3, 1, 10000, "Christmas: topper stars", "How many topper stars (after the hat).", "คริสต์มาส: จำนวนดาวยอดต้น", "ต้องใช้ดาวยอดต้นกี่ดวง (หลังติดหมวกแล้ว)"),
+ ("XmasDropGarland", "double", 3.0, 0.0, 100.0, "Christmas: Garland drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปไฟประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropToys", "double", 2.0, 0.0, 100.0, "Christmas: handmade toys drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปของเล่นทำมือ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropBalls", "double", 2.0, 0.0, 100.0, "Christmas: ornament balls drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปลูกบอลประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropHat", "double", 1.0, 0.0, 100.0, "Christmas: Santa hat drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปหมวกซานต้า", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropStar", "double", 0.75, 0.0, 100.0, "Christmas: topper star drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปดาวยอดต้น", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropPresent", "double", 0.3, 0.0, 100.0, "Christmas: present box drop chance", "Percent per zombie killed, for each of the three colours.", "คริสต์มาส: โอกาสดรอปกล่องของขวัญ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว แยกแต่ละสีจาก 3 สี"),
+]
+
+
+def tree_names():
+    trees = json.load(open(os.path.join(HERE, 'xmas_trees.json')))
+    VAR = {'AH': ("American Holly", "อเมริกันฮอลลี"), 'CH': ("Canadian Hemlock", "แคนาเดียนเฮมล็อก")}
+    out = {}
+    for t in trees:
+        en, th = VAR[t['var']]
+        if t['big']:
+            en, th = "Tall " + en, th + "ต้นสูง"
+        de, dt = [], []
+        if t['g']:
+            de.append("lights"); dt.append("ไฟประดับ")
+        if t['orn'] == 'toys':
+            de.append("handmade toys"); dt.append("ของเล่นทำมือ")
+        if t['orn'] == 'balls':
+            de.append("ornament balls"); dt.append("ลูกบอลประดับ")
+        if t['top'] == 'hat':
+            de.append("a Santa hat"); dt.append("หมวกซานต้า")
+        if t['top'] == 'star':
+            de.append("a star"); dt.append("ดาว")
+        if de:
+            en_d = de[0] if len(de) == 1 else ", ".join(de[:-1]) + " and " + de[-1]
+            th_d = dt[0] if len(dt) == 1 else " ".join(dt[:-1]) + " และ" + dt[-1]
+            en = "%s with %s" % (en, en_d)
+            th = "ต้นคริสต์มาส%s ประดับ%s" % (th, th_d)
+        else:
+            th = "ต้นคริสต์มาส%s" % th
+        out[t['name']] = (en, th)
+    return out
+
+
+def check(s):
+    import re
+    bad = re.sub(r'%\d', '', s)
+    assert '%' not in bad, 'bare percent in: ' + s
+
+
+def main():
+    ig = {'EN': {}, 'TH': {}}
+    for k, (en, th) in T.items():
+        check(en); check(th)
+        ig['EN'][k], ig['TH'][k] = en, th
+    names = {'EN': {}, 'TH': {}}
+    for k, (en, th) in list(ITEMS.items()) + list(tree_names().items()):
+        names['EN'][NS + '.' + k], names['TH'][NS + '.' + k] = en, th
+    sb = {'EN': {"Sandbox_" + PAGE: "HARMONIE - Event Nor Eated"}, 'TH': {"Sandbox_" + PAGE: "HARMONIE - Event Nor Eated"}}
+    opt = ["VERSION = 1,", ""]
+    for key, typ, default, lo, hi, en, ten, th, tth in SANDBOX:
+        for s in (en, ten, th, tth):
+            check(s)
+        tr = "EVT_" + key
+        sb['EN']["Sandbox_" + tr], sb['TH']["Sandbox_" + tr] = en, th
+        sb['EN']["Sandbox_" + tr + "_tooltip"], sb['TH']["Sandbox_" + tr + "_tooltip"] = ten, tth
+        lines = ["option %s.%s" % (NS, key), "{", "    type = %s," % typ]
+        if typ == 'boolean':
+            lines.append("    default = %s," % ('true' if default else 'false'))
+        else:
+            lines += ["    min = %s," % lo, "    max = %s," % hi, "    default = %s," % default]
+        lines += ["    page = %s," % PAGE, "    translation = %s," % tr, "}", ""]
+        opt += lines
+    for lang in ('EN', 'TH'):
+        d = os.path.join(MOD, 'lua', 'shared', 'Translate', lang)
+        os.makedirs(d, exist_ok=True)
+        for fname, data in (('IG_UI.json', ig[lang]), ('ItemName.json', names[lang]), ('Sandbox.json', sb[lang])):
+            json.dump(data, open(os.path.join(d, fname), 'w', encoding='utf-8'), ensure_ascii=False, indent=4)
+    open(os.path.join(MOD, 'sandbox-options.txt'), 'w', encoding='utf-8', newline='\n').write("\n".join(opt))
+    print("texts %d, item names %d, sandbox options %d" % (len(T), len(names['EN']), len(SANDBOX)))
+
+
+if __name__ == '__main__':
+    main()

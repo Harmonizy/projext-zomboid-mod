@@ -1,0 +1,11 @@
+HARMONIE - Event Nor Eated -- credits
+
+Code, window, texts (EN / TH), tab pictures, poster: HARMONIE.
+
+Christmas items, their 3D models and textures, the Christmas tree tile
+pictures (texture pack and tile definitions, 72 trees) and their inventory
+icons come from the Steam Workshop mod "Christmas Time" (2903870217) by its
+author, used in this mod with the author's permission. They stay the work
+of their author; HARMONIE's licence (LICENSE.txt) covers HARMONIE's own
+parts only. "Christmas Time" is not required and should not run together
+with this mod (both show the same tree tiles).
