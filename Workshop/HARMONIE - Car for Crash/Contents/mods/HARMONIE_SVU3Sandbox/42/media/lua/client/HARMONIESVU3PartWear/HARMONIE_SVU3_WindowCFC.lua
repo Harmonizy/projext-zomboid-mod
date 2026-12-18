@@ -499,7 +499,11 @@ function Win:renderInstall(x, y, w, h)
             local tx = b.x + rowH + 2
             shadowText(self, fit(s.name, b.w - (tx - b.x) - 70, sf), tx, b.y + 3, C.text, 1, sf)
             local sub, col
-            if s.model then
+            if s.model and (tonumber(s.cond) or 0) <= 0 then
+                -- 2.2.0: broken -- stays on the car until it is removed
+                sub = readable(s.model) .. "  Tier " .. roman(s.tier) .. "  " .. T("IGUI_HCFC_BrokenSlot")
+                col = C.bad
+            elseif s.model then
                 sub = readable(s.model) .. "  Tier " .. roman(s.tier) .. "  " .. tostring(s.cond or "?") .. "%"
                 col = (s.cond or 0) >= 50 and C.good or ((s.cond or 0) >= 20 and C.warn or C.bad)
             else
@@ -507,6 +511,13 @@ function Win:renderInstall(x, y, w, h)
                 col = #s.choices > 0 and C.good or C.textDim
             end
             shadowText(self, fit(sub, b.w - (tx - b.x) - 10, sf), tx, b.y + 3 + lh, col, 1, sf)
+            -- 2.2.0: the durability bar
+            if s.model then
+                local frac = math.max(0, math.min(1, (tonumber(s.cond) or 0) / 100))
+                local bw = b.w - (tx - b.x) - 10
+                self:drawRect(tx, b.y + b.h - 6, bw, 3, 0.7, 0.1, 0.1, 0.12)
+                if frac > 0 then self:drawRect(tx, b.y + b.h - 6, bw * frac, 3, 1, col[1], col[2], col[3]) end
+            end
             b.fn = function() self.slotSel = s.part; log("install slot picked: %s", s.part) end
             self:hit(b)
             yy = yy + rowH
@@ -537,7 +548,18 @@ function Win:renderSlotDetail(x, y, w, h)
     local yy = cy
     if s.model then
         shadowText(self, readable(s.model) .. "  -  Tier " .. roman(s.tier), cx, yy, C.accent, 1, mf); yy = yy + lineH(mf) + 2
-        shadowText(self, T("IGUI_HCFC_Condition", tostring(s.cond or "?")), cx, yy, C.text, 1, sf); yy = yy + lh + 6
+        local cnd = tonumber(s.cond) or 0
+        shadowText(self, T("IGUI_HCFC_Condition", tostring(s.cond or "?")), cx, yy, cnd <= 0 and C.bad or C.text, 1, sf); yy = yy + lh + 2
+        -- 2.2.0: durability bar; broken = protects nothing, remove it first
+        local barCol = cnd >= 50 and C.good or (cnd >= 20 and C.warn or C.bad)
+        self:drawRect(cx, yy, math.min(cw, 260), 8, 0.8, 0.1, 0.1, 0.12)
+        if cnd > 0 then self:drawRect(cx, yy, math.min(cw, 260) * math.min(1, cnd / 100), 8, 1, barCol[1], barCol[2], barCol[3]) end
+        self:drawRectBorder(cx, yy, math.min(cw, 260), 8, 0.6, C.border[1], C.border[2], C.border[3])
+        yy = yy + 14
+        if cnd <= 0 then
+            for _, l in ipairs(wrap(T("IGUI_HCFC_BrokenNote"), cw, sf)) do shadowText(self, l, cx, yy, C.bad, 1, sf); yy = yy + lh end
+            yy = yy + 4
+        end
         local okU, why, arg = D.checkUninstall(p, v, s.part)
         local tip = okU and T("IGUI_HCFC_RemoveTip", tostring(D.RETURN_AT)) or T("IGUI_HCFC_No_" .. tostring(why), readable(arg or ""))
         self:button(cx, yy, math.min(cw, 220), T("IGUI_HCFC_Remove"), okU, function() self:queueTune(s, nil, nil, "uninstall") end, tip, C.warn)

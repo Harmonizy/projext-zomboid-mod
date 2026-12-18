@@ -739,5 +739,9 @@
     "IGUI_HSVU_AllTip_repairLevel": "The Mechanics level needed to work on this engine.",
     "IGUI_HSVU_AllTip_gasTank": "How much fuel the tank holds. Higher = drives further before refuelling.",
     "IGUI_HSVU_AllTip_trunk": "How much the trunk holds.",
-    "IGUI_HSVU_AllTip_engineCond": "The engine's condition now (100 = like new)."
+    "IGUI_HSVU_AllTip_engineCond": "The engine's condition now (100 = like new).",
+    "IGUI_HCFC_Worn": "%1 is almost broken (condition %2)",
+    "IGUI_HCFC_Broken": "%1 is broken: it protects nothing now. Remove it before fitting a new one.",
+    "IGUI_HCFC_BrokenSlot": "BROKEN -- remove it first",
+    "IGUI_HCFC_BrokenNote": "Broken (condition 0): it stays on the car but protects nothing. Remove it (no kit comes back) before a new one can go on."
 }

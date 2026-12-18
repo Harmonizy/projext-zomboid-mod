@@ -55,6 +55,8 @@ function H.applyTuning()
                                     model.uninstall.result = {}
                                     model.uninstall.skills = {}
                                 end
+                                -- 2.2.0: a broken part stays on the car (HCFC_Break.lua)
+                                model.removeIfBroken = false
                                 if g == "armor" or g == "bullbar" then
                                     model.protectionHealthDelta = H.WEAR[tier]
                                 elseif g == "engine" then

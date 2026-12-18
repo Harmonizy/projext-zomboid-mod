@@ -4160,3 +4160,24 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   TWAProcedures.syncSkillLevels is a no-op kept for callers) -- steps ask for
   their written Blacksmith 1..5 again, and mastery is "levels above 5" again
   (re-grade: Blacksmith above 5). The admin debug right-click stays.
+- Car for Crash 2.2.0 (owner 2026-12-18: "a bumper hit down to 0 -- did it
+  blow up? my rank 4 car lost it; show a durability bar or say it is broken
+  and must be removed first, not vanish"). Cause: SVU3's
+  ATATuning2.Update.Protection (SVUC_ATATuning2.lua) takes a part with
+  tuning2.removeIfBroken off the car at condition 0 and DROPS the item on the
+  ground at the part's area (every SVU3 bullbar / armor model has the flag);
+  our tier lived in that part's modData, so it went too. Now
+  `shared/HARMONIECFC/HCFC_Break.lua`: HCFC.applyTuning sets
+  model.removeIfBroken = false (SVU3 copies it only when true); Update.Protection
+  is wrapped (OnGameStart / OnServerStarted, only where it exists = server /
+  SP): an installed part of a CFC group at 0 skips SVU3's code -- stays on
+  the car, tuning2.hcfcBroken = true, protects nothing (an old install's
+  removeIfBroken is cleared); above 0 SVU3 runs as before (repaired = protects
+  again). The driver gets "HCFC"/"Wear" at <= HCFC.WORN_AT 25 once and at 0
+  once (IGUI_HCFC_Worn / IGUI_HCFC_Broken, halo + the Install tab's bar).
+  Install tab: a durability bar per slot row and in the detail,
+  IGUI_HCFC_BrokenSlot / BrokenNote; a broken part must be removed (no kit
+  back, RETURN_AT 75) before a new kit fits (checkInstall "Occupied").
+  Parts of other groups keep SVU3's behaviour. Mock test: scratchpad
+  test_cfcbreak220.py (runs SVU3's REAL Update.Protection from
+  untrusted_cfc, first shows the old drop).
