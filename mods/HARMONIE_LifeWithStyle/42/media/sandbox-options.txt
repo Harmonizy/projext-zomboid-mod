@@ -284,14 +284,6 @@ option LifeWithStyle.VendingPerPlayer
     translation = LifeWithStyle_VendingPerPlayer,
 }
 
-option LifeWithStyle.VendingPoints
-{
-    type = boolean,
-    default = true,
-    page = HARMONIE_LifeWithStyle,
-    translation = LifeWithStyle_VendingPoints,
-}
-
 option LifeWithStyle.VendingMaxOffers
 {
     type = integer,

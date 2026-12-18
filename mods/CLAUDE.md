@@ -2229,6 +2229,35 @@
   ContextMenu_LWSV_MyShop for your own as its name + tooltip; display only,
   other containers untouched. Right-click and window already named the
   owner. Mock test: scratchpad test_lwsv164.py.
+- LWS 1.7.0 vending (owner 2026-12-18):
+  * ONE right-click entry ContextMenu_LWSV_Menu "Vending machine" with a
+    submenu: ground = Place; a player machine = open the shop (+ Take away
+    for its owner). Nothing on a non-player machine for players.
+  * NO survival points anywhere in LWS (owner: "a different part -- do not
+    mention it in this mod"): sandbox VendingPoints, V.pointsOn / myPoints,
+    the "p" price kind and every points text are gone. An old saved "p"
+    entry is dropped by cleanOffers / copyOffers and canPay refuses an
+    unknown kind ("price").
+  * Admin tools in the HARMONIE debug menu (HARMONIE_RegisterDebug "LWSV"):
+    IGUI_LWSV_Debug_Look / _Remove act on WIN.menuMachine = the machine
+    under the SAME right-click (the vending world-menu handler stores it
+    every right-click, before the VendingEnabled check); none ->
+    IGUI_LWSV_Debug_NoMachine halo. ContextMenu_LWSV_Look removed.
+  * Price picker: ANY item of the game. WIN.itemIndex (once, getAllItems,
+    hidden / obsolete skipped): keys = display name (the game's language,
+    Thai) + full type + the type's words ("WaterBottle" -> "water bottle")
+    + an untranslated name when the script item has one of
+    ENGLISH_GETTERS (method-tested; logged which). WIN.searchItems(q,
+    carried): nothing typed = carried items, else every match (carried
+    first, MAX_RESULTS 200), cached per query. Search box = one
+    ISTextEntryBox child (W:pickBox), hidden when not picking. Rows show
+    name, id, "you have N".
+  * Hover name: OnPostUIDraw; every 150 ms WIN.hoverText looks at the
+    mouse square (ISCoordConversion.ToWorld of getMouseX/YScaled at the
+    player's z) and the two squares in front (a machine is drawn tall);
+    a player machine -> IGUI_LWSV_ShopOf (owner) or "My vending machine",
+    drawn above the mouse.
+  Mock test: scratchpad test_lwsv170.py (35 checks).
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to

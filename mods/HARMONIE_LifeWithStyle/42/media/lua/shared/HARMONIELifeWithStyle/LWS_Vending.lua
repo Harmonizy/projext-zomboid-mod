@@ -4,9 +4,8 @@
 --
 -- Owner 2026-12-17: "the vending machine goes into LWS: right-click to
 -- conjure a vending machine, 1 per player, it puts the game's vending
--- machine in the area; its owner or an admin can take it away" (first made
--- in the mod HARMONIE_Collection 1.0.0, same day: free barter prices --
--- any items, how many, several ways to pay, bundles, survival points; a
+-- machine in the area; its owner or an admin can take it away" (free
+-- barter prices -- any items, how many, several ways to pay, bundles; a
 -- hook for the server's own money).
 --
 -- The machine is the GAME's vending machine object (a sprite whose
@@ -19,11 +18,12 @@
 --   vRemove {x,y,z,i}         the owner / an admin takes it away (empty only)
 --   vOffers {x,y,z,i,offers}  the owner's price list
 --   vBuy {x,y,z,i,o,a}        pay option a of offer o
---   vLook {x,y,z,i}           (admin) placed machines look like this one
+--   vLook {x,y,z,i}           (admin, HARMONIE debug menu) placed machines look like this one
 -- Answers: "vMsg" {key, a1, a2} (a halo line), "vShop" (look again).
--- A price option = list of { k = "i", t = item type, n } / { k = "p", n }
--- (survival points: GTP's Survivor Collection, HARMONIE_COL.API) /
--- { k = "c", n } (server money: LWSV.setCurrency).
+-- A price option = list of { k = "i", t = item type, n } /
+-- { k = "c", n } (server money: LWSV.setCurrency). Any item type of the
+-- game may be a price (1.7.0); an older saved entry of another kind is
+-- dropped when shown or saved.
 -- Only the owner (or an admin) may move items into or out of the machine by
 -- hand: ISInventoryTransferAction:isValid is wrapped (client and server).
 --============================================================================
@@ -48,7 +48,7 @@ V.userOf = userOf
 local function nowMs() return getTimestampMs and getTimestampMs() or 0 end
 
 -- ------------------------------------------------------------------ sandbox
-V.DEFAULTS = { VendingEnabled = true, VendingPoints = true, VendingMaxOffers = 20, VendingPerPlayer = 1 }
+V.DEFAULTS = { VendingEnabled = true, VendingMaxOffers = 20, VendingPerPlayer = 1 }
 function V.sv(name)
     local t = SandboxVars and SandboxVars.LifeWithStyle
     local v = t and t[name]
@@ -63,7 +63,6 @@ function V.svNum(name, lo, hi)
     return v
 end
 function V.on(name) return V.sv(name) == true end
-function V.pointsOn() return V.on("VendingPoints") and HARMONIE_COL ~= nil and HARMONIE_COL.API ~= nil end
 
 -- ------------------------------------------------------------------ server money hook
 -- Another developer plugs the server's money in (server AND clients, after load):
@@ -339,7 +338,6 @@ function V.cleanOffers(list)
                     local n = math.max(1, math.min(1000, math.floor(tonumber(type(e) == "table" and e.n) or 0)))
                     local k = type(e) == "table" and tostring(e.k or "") or ""
                     if k == "i" and e.t and ((not sm) or sm:getItem(tostring(e.t)) ~= nil) then opt[#opt + 1] = { k = "i", t = tostring(e.t), n = n }
-                    elseif k == "p" and V.pointsOn() then opt[#opt + 1] = { k = "p", n = n }
                     elseif k == "c" and V.Currency then opt[#opt + 1] = { k = "c", n = n } end
                 end
                 if #opt > 0 then alts[#alts + 1] = opt end
@@ -407,15 +405,10 @@ function V.payItems(p, t)
     return out
 end
 local function authority() return not (isClient and isClient()) end
-function V.myPoints() return HARMONIE_COL and HARMONIE_COL.API and HARMONIE_COL.API.myPoints and HARMONIE_COL.API.myPoints() or 0 end
 function V.canPay(p, a)
     for _, e in ipairs(a or {}) do
         if e.k == "i" then
             if #V.payItems(p, e.t) < e.n then return false, "price" end
-        elseif e.k == "p" then
-            if not V.pointsOn() then return false, "price" end
-            local have = authority() and HARMONIE_COL.API.points(p) or V.myPoints()
-            if (tonumber(have) or 0) < e.n then return false, "points" end
         elseif e.k == "c" then
             local c = V.Currency
             if not c then return false, "currency" end
@@ -423,6 +416,8 @@ function V.canPay(p, a)
                 local ok, bal = pcall(c.balance, p)
                 if not ok or (tonumber(bal) or 0) < e.n then return false, "currency" end
             end
+        else
+            return false, "price"
         end
     end
     return true
@@ -465,9 +460,6 @@ function V.buy(p, args)
                 local h = have[k]
                 if h and removeFrom(h.cont, h.it) then addTo(cont, h.it); paid[#paid + 1] = typeOf(h.it) end
             end
-        elseif e.k == "p" then
-            if HARMONIE_COL.API.spend(u, e.n, "vending of " .. tostring(sh.owner)) then HARMONIE_COL.API.add(sh.owner, e.n, "vending sale to " .. u) end
-            paid[#paid + 1] = tostring(e.n) .. " pts"
         elseif e.k == "c" then
             local c = V.Currency
             local okT, took = pcall(c.take, p, e.n)
