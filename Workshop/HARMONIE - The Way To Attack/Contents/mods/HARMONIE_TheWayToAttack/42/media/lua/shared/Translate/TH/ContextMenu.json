@@ -1,0 +1,14 @@
+{
+    "ContextMenu_TWA_Debug": "ดีบัก TWA (แอดมิน)",
+    "ContextMenu_TWA_Debug_Stats": "แก้ค่าทุกอย่าง...",
+    "ContextMenu_TWA_Debug_Craft": "ทำให้เป็นอาวุธที่คราฟต์แล้ว (เกรด S, ยอดเยี่ยม)",
+    "ContextMenu_TWA_Debug_Grade": "เกรด (ตอนนี้ %1)",
+    "ContextMenu_TWA_Debug_Quality": "คุณภาพ (ตอนนี้ %1)",
+    "ContextMenu_TWA_Debug_Gem": "ใส่อัญมณีทดสอบลงช่อง",
+    "ContextMenu_TWA_Debug_Socket": "ช่อง %1 (%2)",
+    "ContextMenu_TWA_Debug_SocketSp": "ช่องพิเศษ (%2)",
+    "ContextMenu_TWA_Debug_FillPure": "ใส่อัญมณีบริสุทธิ์ทุกช่อง",
+    "ContextMenu_TWA_Debug_ClearGems": "ล้างทุกช่อง (อัญมณีทดสอบหายไป)",
+    "ContextMenu_TWA_Debug_Repair": "ซ่อมเต็ม (สภาพ หัว ความคม)",
+    "ContextMenu_TWA_Debug_Reset": "รีเซ็ตค่าเป็นค่าของไอเท็ม"
+}

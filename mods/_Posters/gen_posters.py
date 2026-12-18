@@ -120,7 +120,7 @@ def poster(mod, c1, c2, accent, draw_emblem, title_lines, sub=None, thai=None):
 # the mod-list icon (2026-10-09, after the renames: How to Survive, Car for
 # Crash and Mercenary Is Life still had their old icons -- one even said
 # "HOME MEDIC"): the poster's background and emblem, no words, 128 px
-ICON_MODS = {"HARMONIE_HomeMedic", "HARMONIE_SVU3Sandbox", "HARMONIE_ModernFirearmsSystemFix"}
+ICON_MODS = {"HARMONIE_HomeMedic", "HARMONIE_SVU3Sandbox", "HARMONIE_ModernFirearmsSystemFix", "HARMONIE_EventNorEated"}
 
 
 def icon(mod, c1, c2, accent, draw_emblem):
@@ -237,6 +237,27 @@ def e_attack(d, cx, cy):
         d.line(S(cx + math.cos(a) * 92, cy + 30 + math.sin(a) * 30, cx + math.cos(a) * 104, cy + 30 + math.sin(a) * 36), fill=(255, 200, 60, 255), width=int(3 * K))
 
 
+def e_event(d, cx, cy):
+    # a smiling person (owner 2026-12-18: "a smiling person instead of the tree")
+    SKIN, SKIN_D = (255, 214, 170, 255), (220, 168, 120, 255)
+    INK = (60, 34, 24, 255)
+    # shoulders / shirt
+    d.chord(S(cx - 78, cy + 20, cx + 78, cy + 150), 180, 360, fill=(214, 46, 52, 255))
+    d.polygon(S(cx - 14, cy + 22, cx + 14, cy + 22, cx, cy + 44), fill=SKIN_D)
+    # head + ears + hair
+    d.ellipse(S(cx - 60, cy - 30, cx - 40, cy + 2), fill=SKIN_D)
+    d.ellipse(S(cx + 40, cy - 30, cx + 60, cy + 2), fill=SKIN_D)
+    d.ellipse(S(cx - 50, cy - 78, cx + 50, cy + 30), fill=SKIN)
+    d.chord(S(cx - 52, cy - 82, cx + 52, cy - 6), 180, 360, fill=(84, 52, 30, 255))
+    # eyes (happy arcs), cheeks, big smile
+    d.arc(S(cx - 32, cy - 34, cx - 10, cy - 14), 200, 340, fill=INK, width=int(5 * K))
+    d.arc(S(cx + 10, cy - 34, cx + 32, cy - 14), 200, 340, fill=INK, width=int(5 * K))
+    d.ellipse(S(cx - 40, cy - 12, cx - 24, cy - 2), fill=(255, 150, 140, 200))
+    d.ellipse(S(cx + 24, cy - 12, cx + 40, cy - 2), fill=(255, 150, 140, 200))
+    d.chord(S(cx - 26, cy - 10, cx + 26, cy + 20), 0, 180, fill=INK)
+    d.chord(S(cx - 18, cy + 2, cx + 18, cy + 20), 0, 180, fill=(240, 110, 110, 255))
+
+
 def e_thai(d, cx, cy):
     fT = font(THAI, 54)
     fL = font(LATIN, 44)
@@ -260,6 +281,7 @@ MODS = [
     ("HARMONIE_PerfProbe", (12, 110, 110), (4, 40, 46), (110, 240, 210), e_perf, ["Perf Probe"], "diagnostic", None),
     ("HARMONIE_SVU3Sandbox", (52, 70, 96), (16, 22, 34), (255, 196, 80), e_svu, ["Car for", "Crash"], "vehicle upgrades", None),
     ("HARMONIE_TheWayToAttack", (90, 72, 30), (24, 18, 8), (240, 200, 90), e_attack, ["The Way", "To Attack"], "forging - weapons - gems", None),
+    ("HARMONIE_EventNorEated", (118, 20, 30), (22, 44, 26), (255, 205, 90), e_event, ["Event", "Nor Eated"], "server events - christmas", None),
     ("HARMONIE_TooManyModThaiTranslate", (30, 46, 120), (10, 14, 44), (255, 110, 120), e_thai, ["Too Many Mod", "Thai Translate"], None, "แปลไทย"),
 ]
 
@@ -279,7 +301,11 @@ def workshop_dir(mod):
 
 
 if __name__ == "__main__":
+    import sys
+    only = set(sys.argv[1:])   # e.g. gen_posters.py HARMONIE_EventNorEated -- only these mods
     for mod, c1, c2, acc, em, title, sub, thai in MODS:
+        if only and mod not in only:
+            continue
         img = poster(mod, c1, c2, acc, em, title, sub, thai)
         img.save(os.path.join(ROOT, "mods", mod, "42", "poster.png"), optimize=True)
         img.save(os.path.join(workshop_dir(mod), "preview.png"), optimize=True)

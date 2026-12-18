@@ -28,6 +28,7 @@ V_TEXTS = {
  "IGUI_LWSV_Why_noMachine": ("The vending machine is not there", "ไม่เจอตู้ขายของ"), "IGUI_LWSV_Why_far": ("Stand next to it", "ยืนใกล้ๆ ก่อน"),
  "IGUI_LWSV_Why_haveOne": ("You already have a vending machine", "คุณมีตู้ขายของอยู่แล้ว"), "IGUI_LWSV_Why_square": ("A machine can not go on that square", "วางตู้ตรงนั้นไม่ได้"),
  "IGUI_LWSV_Why_noSprite": ("No vending machine look found -- ask an admin to pick one", "ไม่เจอหน้าตาตู้ -- ให้แอดมินเลือกให้"),
+ "IGUI_LWSV_Why_noContainer": ("The machine look %1 could not be given a vending container -- details in console.txt", "ใส่ช่องเก็บของตู้ให้หน้าตา %1 ไม่ได้ -- ดูรายละเอียดใน console.txt"),
  "IGUI_LWSV_Why_notOwner": ("Only the owner (or an admin) can do that", "เจ้าของ (หรือแอดมิน) เท่านั้นที่ทำได้"), "IGUI_LWSV_Why_notAdmin": ("Admins only", "เฉพาะแอดมิน"),
  "IGUI_LWSV_Why_notEmpty": ("Take everything out first (%1 item(s) inside)", "เอาของออกให้หมดก่อน (ข้างในมี %1 ชิ้น)"),
  "IGUI_LWSV_Why_noOffer": ("That offer is gone", "รายการนั้นไม่มีแล้ว"), "IGUI_LWSV_Why_own": ("This is your own machine", "นี่คือตู้ของคุณเอง"),

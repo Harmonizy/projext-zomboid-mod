@@ -1,0 +1,1339 @@
+version = 1
+tileset
+{
+    file = new_christmastree
+    size = 8,9
+    id = 11
+    // new_christmastree_0
+    tile
+    {
+        xy = 0,0
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_1
+    tile
+    {
+        xy = 1,0
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_2
+    tile
+    {
+        xy = 2,0
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_3
+    tile
+    {
+        xy = 3,0
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_4
+    tile
+    {
+        xy = 4,0
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_5
+    tile
+    {
+        xy = 5,0
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_6
+    tile
+    {
+        xy = 6,0
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_7
+    tile
+    {
+        xy = 7,0
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_8
+    tile
+    {
+        xy = 0,1
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_9
+    tile
+    {
+        xy = 1,1
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_10
+    tile
+    {
+        xy = 2,1
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_11
+    tile
+    {
+        xy = 3,1
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_12
+    tile
+    {
+        xy = 4,1
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_13
+    tile
+    {
+        xy = 5,1
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_14
+    tile
+    {
+        xy = 6,1
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_15
+    tile
+    {
+        xy = 7,1
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_16
+    tile
+    {
+        xy = 0,2
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_17
+    tile
+    {
+        xy = 1,2
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_18
+    tile
+    {
+        xy = 2,2
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_19
+    tile
+    {
+        xy = 3,2
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_20
+    tile
+    {
+        xy = 4,2
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_21
+    tile
+    {
+        xy = 5,2
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_22
+    tile
+    {
+        xy = 6,2
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_23
+    tile
+    {
+        xy = 7,2
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_24
+    tile
+    {
+        xy = 0,3
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_25
+    tile
+    {
+        xy = 1,3
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_26
+    tile
+    {
+        xy = 2,3
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_27
+    tile
+    {
+        xy = 3,3
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_28
+    tile
+    {
+        xy = 4,3
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_29
+    tile
+    {
+        xy = 5,3
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_30
+    tile
+    {
+        xy = 6,3
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_31
+    tile
+    {
+        xy = 7,3
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 15
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_32
+    tile
+    {
+        xy = 0,4
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_33
+    tile
+    {
+        xy = 1,4
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_34
+    tile
+    {
+        xy = 2,4
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_35
+    tile
+    {
+        xy = 3,4
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_36
+    tile
+    {
+        xy = 4,4
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_37
+    tile
+    {
+        xy = 5,4
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_38
+    tile
+    {
+        xy = 6,4
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_39
+    tile
+    {
+        xy = 7,4
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_40
+    tile
+    {
+        xy = 0,5
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_41
+    tile
+    {
+        xy = 1,5
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_42
+    tile
+    {
+        xy = 2,5
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_43
+    tile
+    {
+        xy = 3,5
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_44
+    tile
+    {
+        xy = 4,5
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_45
+    tile
+    {
+        xy = 5,5
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_46
+    tile
+    {
+        xy = 6,5
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_47
+    tile
+    {
+        xy = 7,5
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_48
+    tile
+    {
+        xy = 0,6
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_49
+    tile
+    {
+        xy = 1,6
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_50
+    tile
+    {
+        xy = 2,6
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_51
+    tile
+    {
+        xy = 3,6
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_52
+    tile
+    {
+        xy = 4,6
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_53
+    tile
+    {
+        xy = 5,6
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_54
+    tile
+    {
+        xy = 6,6
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_55
+    tile
+    {
+        xy = 7,6
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_56
+    tile
+    {
+        xy = 0,7
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_57
+    tile
+    {
+        xy = 1,7
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_58
+    tile
+    {
+        xy = 2,7
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_59
+    tile
+    {
+        xy = 3,7
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_60
+    tile
+    {
+        xy = 4,7
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_61
+    tile
+    {
+        xy = 5,7
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_62
+    tile
+    {
+        xy = 6,7
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_63
+    tile
+    {
+        xy = 7,7
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Tall Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_64
+    tile
+    {
+        xy = 0,8
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_65
+    tile
+    {
+        xy = 1,8
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 122
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_66
+    tile
+    {
+        xy = 2,8
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_67
+    tile
+    {
+        xy = 3,8
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 1
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 142
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_68
+    tile
+    {
+        xy = 4,8
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_69
+    tile
+    {
+        xy = 5,8
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = American Holly
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 142
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+    // new_christmastree_70
+    tile
+    {
+        xy = 6,8
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        solidtrans = 
+    }
+    // new_christmastree_71
+    tile
+    {
+        xy = 7,8
+        BlocksPlacement = 
+        ContainerCapacity = 10
+        CustomName = Canadian Hemlock
+        Facing = S
+        IsMoveAble = 
+        LightRadius = 2
+        PickUpWeight = 10
+        ScrapSize = Small
+        ScrapUseSkill = 
+        ScrapUseTool = 
+        container = Christmas Tree
+        lightB = 142
+        lightG = 221
+        lightR = 250
+        lightswitch = 
+        solidtrans = 
+    }
+}

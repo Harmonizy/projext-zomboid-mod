@@ -1,0 +1,199 @@
+VERSION = 1,
+
+option HARMONIE_EVT.Enabled
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_EVT,
+    translation = EVT_Enabled,
+}
+
+option HARMONIE_EVT.OnlyZombieDrops
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_EVT,
+    translation = EVT_OnlyZombieDrops,
+}
+
+option HARMONIE_EVT.NoEventItemsInLoot
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_EVT,
+    translation = EVT_NoEventItemsInLoot,
+}
+
+option HARMONIE_EVT.PlayersChangeSkin
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_EVT,
+    translation = EVT_PlayersChangeSkin,
+}
+
+option HARMONIE_EVT.SkinCooldown
+{
+    type = integer,
+    min = 0,
+    max = 3600,
+    default = 10,
+    page = HARMONIE_EVT,
+    translation = EVT_SkinCooldown,
+}
+
+option HARMONIE_EVT.SkinRandomMinutes
+{
+    type = integer,
+    min = 1,
+    max = 1440,
+    default = 5,
+    page = HARMONIE_EVT,
+    translation = EVT_SkinRandomMinutes,
+}
+
+option HARMONIE_EVT.PublicEvent
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_EVT,
+    translation = EVT_PublicEvent,
+}
+
+option HARMONIE_EVT.DropsOnlyWhileActive
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_EVT,
+    translation = EVT_DropsOnlyWhileActive,
+}
+
+option HARMONIE_EVT.GiveRange
+{
+    type = integer,
+    min = 1,
+    max = 30,
+    default = 4,
+    page = HARMONIE_EVT,
+    translation = EVT_GiveRange,
+}
+
+option HARMONIE_EVT.PlaceRange
+{
+    type = integer,
+    min = 1,
+    max = 50,
+    default = 3,
+    page = HARMONIE_EVT,
+    translation = EVT_PlaceRange,
+}
+
+option HARMONIE_EVT.MaxPerEvent
+{
+    type = integer,
+    min = 0,
+    max = 50,
+    default = 1,
+    page = HARMONIE_EVT,
+    translation = EVT_MaxPerEvent,
+}
+
+option HARMONIE_EVT.XmasNeedGarland
+{
+    type = integer,
+    min = 1,
+    max = 10000,
+    default = 1000,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasNeedGarland,
+}
+
+option HARMONIE_EVT.XmasNeedToys
+{
+    type = integer,
+    min = 1,
+    max = 10000,
+    default = 500,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasNeedToys,
+}
+
+option HARMONIE_EVT.XmasNeedBalls
+{
+    type = integer,
+    min = 1,
+    max = 10000,
+    default = 300,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasNeedBalls,
+}
+
+option HARMONIE_EVT.XmasNeedHat
+{
+    type = integer,
+    min = 1,
+    max = 10000,
+    default = 150,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasNeedHat,
+}
+
+option HARMONIE_EVT.XmasNeedStar
+{
+    type = integer,
+    min = 1,
+    max = 10000,
+    default = 7,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasNeedStar,
+}
+
+option HARMONIE_EVT.XmasDropGarland
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 1.05,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasDropGarland,
+}
+
+option HARMONIE_EVT.XmasDropToys
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 0.52,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasDropToys,
+}
+
+option HARMONIE_EVT.XmasDropBalls
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 0.31,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasDropBalls,
+}
+
+option HARMONIE_EVT.XmasDropHat
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 0.16,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasDropHat,
+}
+
+option HARMONIE_EVT.XmasDropStar
+{
+    type = double,
+    min = 0.0,
+    max = 100.0,
+    default = 0.01,
+    page = HARMONIE_EVT,
+    translation = EVT_XmasDropStar,
+}

@@ -1,0 +1,33 @@
+HARMONIE mods for Project Zomboid
+Copyright (c) 2026 HARMONIE. All rights reserved.
+
+This repository is public so that it can be read. Being able to see it does
+not give anyone permission to use it.
+
+Without written permission from HARMONIE you may NOT:
+  * copy, re-upload or re-publish any of these mods, or any part of them
+    (code, pictures, models, sounds, texts, translations), on the Steam
+    Workshop or anywhere else;
+  * publish changed versions, ports, "fixes" or packs that include them;
+  * sell them or use them for anything commercial;
+  * remove or change this notice or the credits.
+
+You MAY, without asking:
+  * subscribe to the mods on the Steam Workshop and play them, alone or on
+    your own server (single player or multiplayer);
+  * read the source to learn from it, or to report a bug or a
+    compatibility problem.
+
+Work of other people
+Some mods contain or are built on work by other authors (for example the
+pets' art in Life With Style, the medical systems bundled in How to Survive,
+and the mods translated by Too Many Mod Thai Translate). That work belongs to
+its own authors and is used with their permission or under their own terms;
+see each mod's CREDITS files and Workshop description. This notice gives no
+rights to it.
+
+To ask for permission, contact HARMONIE through the mods' Steam Workshop
+pages.
+
+THE MODS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. HARMONIE IS NOT
+LIABLE FOR ANY DAMAGE OR LOSS (INCLUDING LOST SAVES) FROM USING THEM.
