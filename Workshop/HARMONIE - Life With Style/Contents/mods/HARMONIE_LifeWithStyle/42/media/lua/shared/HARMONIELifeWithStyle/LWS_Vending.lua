@@ -134,9 +134,18 @@ function V.spriteIsVending(name)
     local c = props and (call(props, "Val", "container") or call(props, "Val", "ContainerType"))
     return c ~= nil and tostring(c):lower():find("vending", 1, true) ~= nil
 end
+-- Owner 2026-12-18: placed machines look like this tile. An admin's own
+-- choice ("Placed machines look like this one") still wins; the first game
+-- vending sprite found is only the last fallback.
+V.DEFAULT_SPRITE = "location_shop_accessories_01_16"
 function V.findSprite()
     local st = V.store()
     if st.sprite and V.spriteIsVending(st.sprite) then return st.sprite end
+    if getSprite and getSprite(V.DEFAULT_SPRITE) then
+        LWS.logOnce("vdefault", "Vending", "placed machines look like %s (the default look)", V.DEFAULT_SPRITE)
+        return V.DEFAULT_SPRITE
+    end
+    LWS.logOnce("vnodefault", "Vending", "the default look %s is not a sprite in this game -- looking for another vending machine", V.DEFAULT_SPRITE)
     if V.foundSprite ~= nil then return V.foundSprite or nil end
     for _, sheet in ipairs(V.SHEETS) do
         for i = 0, 63 do

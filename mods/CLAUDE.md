@@ -2188,6 +2188,14 @@
   transfer guard covers it), the texture of a tile sprite drawn in the
   window by getTexture(sprite name). Mock test: scratchpad test_evt100.py.
 
+## Life With Style vending look (LWS 1.6.1, 2026-12-18)
+- Owner: "the placed vending machine looks like location_shop_accessories_01_16".
+  LWS_Vending V.DEFAULT_SPRITE; V.findSprite order: an admin's saved choice
+  ("Placed machines look like this one", store.sprite) > the default (when
+  getSprite knows it; logged once) > the first game vending sprite found.
+  Machines placed before keep their old look. Mock test: scratchpad
+  test_lwsv160.py.
+
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to
   Survive", HARMONIE_SVU3Sandbox = "HARMONIE - Car for Crash",
