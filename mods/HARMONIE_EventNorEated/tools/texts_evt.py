@@ -105,6 +105,16 @@ T = {
  "IGUI_EVT_Why_locked": ("Not yet: \"%1\" comes first.", "ยังไม่ได้ ต้องทำ \"%1\" ให้สำเร็จก่อน"),
  "IGUI_EVT_Why_noObject": ("The object is not loaded here.", "วัตถุยังไม่ถูกโหลดในบริเวณนี้"),
  "IGUI_EVT_Why_noItems": ("You carry none you can give (favourites and worn items are kept).", "คุณไม่มีของที่ส่งได้ (ของโปรดและของที่สวมอยู่จะไม่ถูกนำไปส่ง)"),
+ # hub card + admin test (debug menu)
+ "IGUI_EVT_Hub_Name": ("Event Nor Eated", "Event Nor Eated"),
+ "IGUI_EVT_Hub_Desc": ("Server events for everyone together. Christmas: bring the decorations zombies drop to the tree an admin placed, until it is fully decorated.", "อีเวนต์ที่ทุกคนในเซิร์ฟเวอร์ทำร่วมกัน คริสต์มาส: นำของประดับที่ซอมบี้ดรอปไปส่งที่ต้นไม้ที่แอดมินวางไว้ จนต้นไม้ถูกประดับครบ"),
+ "IGUI_EVT_Hub_Want": ("I want to help with the server event", "อยากช่วยอีเวนต์ของเซิร์ฟเวอร์"),
+ "IGUI_EVT_Dbg_Open": ("Event: open the window", "อีเวนต์: เปิดหน้าต่าง"),
+ "IGUI_EVT_Dbg_Give": ("Event: give me 5 of every event item (test)", "อีเวนต์: เสกของอีเวนต์ให้ฉันอย่างละ 5 ชิ้น (ทดสอบ)"),
+ "IGUI_EVT_Dbg_Place": ("Event: place %1 next to me", "อีเวนต์: วาง%1ข้างตัวฉัน"),
+ "IGUI_EVT_TestGiven": ("Test: %1 event items added to your inventory.", "ทดสอบ: เพิ่มของอีเวนต์ %1 ชิ้นเข้ากระเป๋าแล้ว"),
+ "IGUI_EVT_TestMode": ("TEST MODE: players cannot see this event (sandbox: Players can see the events).", "โหมดทดสอบ: ผู้เล่นยังมองไม่เห็นอีเวนต์นี้ (Sandbox: ผู้เล่นมองเห็นอีเวนต์)"),
+ "IGUI_EVT_TestModeTip": ("Only admins and -debug see the tree's window, the right-clicks, the hub card and the messages; zombies drop nothing. Use the HARMONIE debug menu to test: open the window, get 5 of every item, place a tree.", "เฉพาะแอดมินและ -debug ที่เห็นหน้าต่างของต้นไม้ คลิกขวา การ์ดใน hub และข้อความ ซอมบี้จะไม่ดรอปของ ทดสอบได้จากเมนูดีบัก HARMONIE: เปิดหน้าต่าง รับของอย่างละ 5 ชิ้น วางต้นไม้"),
  # right-clicks
  "ContextMenu_EVT_Open": ("%1: open", "%1: เปิด"),
  "ContextMenu_EVT_Remove": ("%1: remove (admin)", "%1: ลบ (แอดมิน)"),
@@ -144,22 +154,23 @@ ITEMS = {
 # sandbox: (key, type, default, min, max, EN name, EN tip, TH name, TH tip)
 SANDBOX = [
  ("Enabled", "boolean", True, None, None, "Events on", "Off: no drops, the windows say so, admins cannot place.", "เปิดอีเวนต์", "ปิด: ไม่มีของดรอป หน้าต่างจะแจ้งว่าปิด และแอดมินวางวัตถุไม่ได้"),
+ ("PublicEvent", "boolean", False, None, None, "Players can see the events", "Off (test mode): only admins and -debug see the event objects, windows, hub card and messages, and zombies drop nothing. Tick it when the event starts.", "ผู้เล่นมองเห็นอีเวนต์", "ปิด (โหมดทดสอบ): เฉพาะแอดมินและ -debug เท่านั้นที่เห็นวัตถุอีเวนต์ หน้าต่าง การ์ดใน hub และข้อความ และซอมบี้จะไม่ดรอปของ ให้ติ๊กเมื่อเริ่มอีเวนต์"),
  ("DropsOnlyWhileActive", "boolean", True, None, None, "Drops only while an event runs", "Zombies drop event items only while that event has a placed object that is not finished.", "ดรอปเฉพาะตอนอีเวนต์ทำงาน", "ซอมบี้จะดรอปของอีเวนต์เฉพาะตอนที่มีวัตถุของอีเวนต์นั้นวางอยู่และยังไม่สำเร็จ"),
  ("GiveRange", "integer", 4, 1, 30, "Give range (tiles)", "How close a player must stand to give items.", "ระยะส่งของ (ช่อง)", "ผู้เล่นต้องยืนใกล้แค่ไหนจึงจะส่งของได้"),
  ("PlaceRange", "integer", 3, 1, 50, "Place range (tiles)", "How far from the admin the object may be placed.", "ระยะวางวัตถุ (ช่อง)", "แอดมินวางวัตถุได้ไกลจากตัวเองแค่ไหน"),
  ("MaxPerEvent", "integer", 1, 0, 50, "Objects per event", "How many objects of one event may be placed at once (0 = no limit).", "จำนวนวัตถุต่ออีเวนต์", "วางวัตถุของอีเวนต์เดียวกันได้พร้อมกันกี่อัน (0 = ไม่จำกัด)"),
  # Christmas
- ("XmasNeedGarland", "integer", 20, 1, 10000, "Christmas: garlands for the lights", "How many Garlands the tree needs for its lights.", "คริสต์มาส: จำนวนไฟประดับ", "ต้นไม้ต้องใช้ไฟประดับกี่ชิ้นจึงจะติดไฟ"),
- ("XmasNeedToys", "integer", 10, 1, 10000, "Christmas: handmade toy boxes", "How many boxes of handmade toys for the toys.", "คริสต์มาส: จำนวนกล่องของเล่นทำมือ", "ต้องใช้กล่องของเล่นทำมือกี่กล่องจึงจะติดของเล่น"),
- ("XmasNeedBalls", "integer", 10, 1, 10000, "Christmas: ornament ball sets", "How many sets of ornament balls (after the toys).", "คริสต์มาส: จำนวนชุดลูกบอลประดับ", "ต้องใช้ชุดลูกบอลประดับกี่ชุด (หลังติดของเล่นแล้ว)"),
- ("XmasNeedHat", "integer", 5, 1, 10000, "Christmas: Santa hats", "How many Santa hats (red or green) for the top.", "คริสต์มาส: จำนวนหมวกซานต้า", "ต้องใช้หมวกซานต้ากี่ใบ (สีแดงหรือสีเขียว) สำหรับยอดต้น"),
- ("XmasNeedStar", "integer", 3, 1, 10000, "Christmas: topper stars", "How many topper stars (after the hat).", "คริสต์มาส: จำนวนดาวยอดต้น", "ต้องใช้ดาวยอดต้นกี่ดวง (หลังติดหมวกแล้ว)"),
- ("XmasDropGarland", "double", 3.0, 0.0, 100.0, "Christmas: Garland drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปไฟประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropToys", "double", 2.0, 0.0, 100.0, "Christmas: handmade toys drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปของเล่นทำมือ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropBalls", "double", 2.0, 0.0, 100.0, "Christmas: ornament balls drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปลูกบอลประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropHat", "double", 1.0, 0.0, 100.0, "Christmas: Santa hat drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปหมวกซานต้า", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropStar", "double", 0.75, 0.0, 100.0, "Christmas: topper star drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปดาวยอดต้น", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropPresent", "double", 0.3, 0.0, 100.0, "Christmas: present box drop chance", "Percent per zombie killed, for each of the three colours.", "คริสต์มาส: โอกาสดรอปกล่องของขวัญ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว แยกแต่ละสีจาก 3 สี"),
+ ("XmasNeedGarland", "integer", 400, 1, 10000, "Christmas: garlands for the lights", "How many Garlands the tree needs for its lights.", "คริสต์มาส: จำนวนไฟประดับ", "ต้นไม้ต้องใช้ไฟประดับกี่ชิ้นจึงจะติดไฟ"),
+ ("XmasNeedToys", "integer", 240, 1, 10000, "Christmas: handmade toy boxes", "How many boxes of handmade toys for the toys.", "คริสต์มาส: จำนวนกล่องของเล่นทำมือ", "ต้องใช้กล่องของเล่นทำมือกี่กล่องจึงจะติดของเล่น"),
+ ("XmasNeedBalls", "integer", 160, 1, 10000, "Christmas: ornament ball sets", "How many sets of ornament balls (after the toys).", "คริสต์มาส: จำนวนชุดลูกบอลประดับ", "ต้องใช้ชุดลูกบอลประดับกี่ชุด (หลังติดของเล่นแล้ว)"),
+ ("XmasNeedHat", "integer", 80, 1, 10000, "Christmas: Santa hats", "How many Santa hats (red or green) for the top.", "คริสต์มาส: จำนวนหมวกซานต้า", "ต้องใช้หมวกซานต้ากี่ใบ (สีแดงหรือสีเขียว) สำหรับยอดต้น"),
+ ("XmasNeedStar", "integer", 40, 1, 10000, "Christmas: topper stars", "How many topper stars (after the hat).", "คริสต์มาส: จำนวนดาวยอดต้น", "ต้องใช้ดาวยอดต้นกี่ดวง (หลังติดหมวกแล้ว)"),
+ ("XmasDropGarland", "double", 1.0, 0.0, 100.0, "Christmas: Garland drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปไฟประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropToys", "double", 0.6, 0.0, 100.0, "Christmas: handmade toys drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปของเล่นทำมือ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropBalls", "double", 0.4, 0.0, 100.0, "Christmas: ornament balls drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปลูกบอลประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropHat", "double", 0.2, 0.0, 100.0, "Christmas: Santa hat drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปหมวกซานต้า", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropStar", "double", 0.1, 0.0, 100.0, "Christmas: topper star drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปดาวยอดต้น", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
+ ("XmasDropPresent", "double", 0.1, 0.0, 100.0, "Christmas: present box drop chance", "Percent per zombie killed, for each of the three colours.", "คริสต์มาส: โอกาสดรอปกล่องของขวัญ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว แยกแต่ละสีจาก 3 สี"),
 ]
 
 

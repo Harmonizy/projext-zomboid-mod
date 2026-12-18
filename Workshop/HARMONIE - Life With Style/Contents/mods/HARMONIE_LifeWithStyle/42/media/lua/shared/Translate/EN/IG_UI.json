@@ -831,8 +831,5 @@
     "ContextMenu_LWSV_Remove": "Take the vending machine away",
     "ContextMenu_LWSV_Look": "Placed vending machines look like this one (admin)",
     "IGUI_LWS_Guide_Vending_Title": "Vending machine",
-    "IGUI_LWS_Guide_Vending_Body": "Right-click the ground next to you: Place my vending machine here (one per player, server setting). Put what you sell into it like any container, right-click it > My vending machine, pick an item, set what it trades for -- any items, how many, up to 5 ways to pay, bundles, survival points (with Garden to Plate's Survivor Collection) -- and Save. Only you (and admins) can take items out or put them in; buyers pay in the window, the server moves everything and the payment lands in the machine. Take it away from its right-click when it is empty.",
-    "IGUI_HUB_Evt_Name": "Event Nor Eated",
-    "IGUI_HUB_Evt_Desc": "Needs HARMONIE - Event Nor Eated: server events for everyone together. Christmas: bring the decorations zombies drop to the tree an admin placed, until it is fully decorated.",
-    "IGUI_HUB_Evt_Want": "I want to help with the server event"
+    "IGUI_LWS_Guide_Vending_Body": "Right-click the ground next to you: Place my vending machine here (one per player, server setting). Put what you sell into it like any container, right-click it > My vending machine, pick an item, set what it trades for -- any items, how many, up to 5 ways to pay, bundles, survival points (with Garden to Plate's Survivor Collection) -- and Save. Only you (and admins) can take items out or put them in; buyers pay in the window, the server moves everything and the payment lands in the machine. Take it away from its right-click when it is empty."
 }

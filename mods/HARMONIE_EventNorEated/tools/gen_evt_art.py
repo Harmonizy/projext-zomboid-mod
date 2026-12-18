@@ -111,14 +111,42 @@ def poster(size, path, title=True):
     im.save(path)
 
 
+SRC = os.path.join(HERE, 'art_src', 'xmas_event.webp')   # the owner's event picture (2026-12-18)
+
+
+def event_art(ws):
+    """Poster / icon / Workshop preview = a square of the owner's picture around
+    the tree; the window banner = its title strip."""
+    if not os.path.exists(SRC):
+        return False
+    im = Image.open(SRC).convert('RGB')
+    W, H = im.size
+    # poster: the whole picture (title kept) on a blurred copy of itself
+    from PIL import ImageFilter
+    bg = im.crop(((W - H) // 2, 0, (W - H) // 2 + H, H)).resize((512, 512), Image.LANCZOS).filter(ImageFilter.GaussianBlur(14))
+    bg = Image.blend(bg, Image.new('RGB', bg.size, (0, 0, 0)), 0.35)
+    full = im.resize((512, int(512 * H / W)), Image.LANCZOS)
+    bg.paste(full, (0, (512 - full.size[1]) // 2))
+    bg.save(os.path.join(MOD, 'poster.png'))
+    if os.path.isdir(ws):
+        bg.save(os.path.join(ws, 'preview.png'))
+    # icon: the tree
+    cx, cy, r = int(W * 0.465), int(H * 0.62), int(H * 0.30)
+    im.crop((cx - r, cy - r, cx + r, cy + r)).resize((128, 128), Image.LANCZOS).save(os.path.join(MOD, 'icon.png'))
+    strip = im.crop((0, int(H * 0.04), W, int(H * 0.36)))
+    strip.resize((1024, int(1024 * strip.size[1] / W)), Image.LANCZOS).save(os.path.join(UI, 'banner_xmas.png'))
+    return True
+
+
 def main():
     for name, fn in (('goals', t_goals), ('xmas', t_xmas), ('helpers', t_helpers), ('guide', t_guide), ('admin', t_admin), ('template', t_template)):
         badge(name, fn)
-    poster(512, os.path.join(MOD, 'poster.png'))
-    poster(128, os.path.join(MOD, 'icon.png'), title=False)
     ws = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'Workshop', 'HARMONIE - Event Nor Eated')
-    if os.path.isdir(ws):
-        poster(512, os.path.join(ws, 'preview.png'))
+    if not event_art(ws):   # no event picture: our drawn poster
+        poster(512, os.path.join(MOD, 'poster.png'))
+        poster(128, os.path.join(MOD, 'icon.png'), title=False)
+        if os.path.isdir(ws):
+            poster(512, os.path.join(ws, 'preview.png'))
     print('art written')
 
 

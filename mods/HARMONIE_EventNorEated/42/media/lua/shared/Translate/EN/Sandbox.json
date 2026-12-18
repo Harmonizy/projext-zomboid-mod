@@ -2,6 +2,8 @@
     "Sandbox_HARMONIE_EVT": "HARMONIE - Event Nor Eated",
     "Sandbox_EVT_Enabled": "Events on",
     "Sandbox_EVT_Enabled_tooltip": "Off: no drops, the windows say so, admins cannot place.",
+    "Sandbox_EVT_PublicEvent": "Players can see the events",
+    "Sandbox_EVT_PublicEvent_tooltip": "Off (test mode): only admins and -debug see the event objects, windows, hub card and messages, and zombies drop nothing. Tick it when the event starts.",
     "Sandbox_EVT_DropsOnlyWhileActive": "Drops only while an event runs",
     "Sandbox_EVT_DropsOnlyWhileActive_tooltip": "Zombies drop event items only while that event has a placed object that is not finished.",
     "Sandbox_EVT_GiveRange": "Give range (tiles)",

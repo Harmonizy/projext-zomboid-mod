@@ -74,6 +74,10 @@ WIN.itemName = itemName
 -- ------------------------------------------------------------------ open / close
 function WIN.open(player, instId, tab)
     player = player or (getSpecificPlayer and getSpecificPlayer(0))
+    if not E.visibleTo(player) then
+        E.log("Window", "not opened: the events are hidden from players (sandbox PublicEvent off)")
+        return nil
+    end
     local w = WIN.instance
     if not w then
         local x = math.floor((getCore():getScreenWidth() - WW) / 2)
@@ -284,6 +288,29 @@ function W:prerender()
             x = x + w + 6
         end
     end
+    -- test mode (sandbox PublicEvent off): say so on every tab
+    if not E.public() then
+        local label = T("IGUI_EVT_TestMode")
+        local lw = math.min(self.width - x - 16, tw(label) + 16)
+        if lw > 60 then
+            local lx = self.width - lw - 10
+            self:rect(lx, y, lw, TABH - 4, 0.9, th.head)
+            self:frame(lx, y, lw, TABH - 4, 1, th.bad)
+            self:txt(fit(label, lw - 12), lx + 8, y + 5, th.bad)
+            self:hit(lx, y, lw, TABH - 4, nil, T("IGUI_EVT_TestModeTip"))
+        end
+    end
+end
+-- the event's picture (def.banner), as wide as w, at most maxH high; returns the height used
+function W:banner(def, x, y, w, maxH)
+    local pic = def and def.banner and tex(def.banner)
+    if not pic then return 0 end
+    local tW, tH = pic:getWidth(), pic:getHeight()
+    local h = math.min(maxH, w * tH / math.max(1, tW))
+    local dw = h * tW / math.max(1, tH)
+    self:drawTextureScaled(pic, x + (w - dw) / 2, y, dw, h, 1, 1, 1, 1)
+    self:frame(x + (w - dw) / 2, y, dw, h, 0.9, self.th.line)
+    return h
 end
 
 function W:render()
@@ -346,6 +373,8 @@ end
 local function stateText(st) return T("IGUI_EVT_State_" .. st) end
 function W:noObject(x, y, w, h)
     local th = self.th
+    local bh = self:banner(E.list()[1], x, y, w, 170)
+    if bh > 0 then y = y + bh + 8; h = h - bh - 8 end
     local yy = self:card(x, y, w, h, T("IGUI_EVT_NoObjectTitle"))
     yy = self:wrap(T("IGUI_EVT_NoObject"), x + 12, yy + 4, w - 24, th.text)
     if E.isAdmin(self.player) then self:wrap(T("IGUI_EVT_NoObjectAdmin"), x + 12, yy + 8, w - 24, th.accent) end
@@ -494,6 +523,8 @@ function W:renderGuide(x, y, w, h)
     local th = self.th
     local inst = self:inst()
     local def = inst and E.def(inst.ev) or E.list()[1]
+    local bh = self:banner(def, x, y, w, 150)
+    if bh > 0 then y = y + bh + 8; h = h - bh - 8 end
     local lw = math.floor(w * 0.55)
     local yy = self:card(x, y, lw, h, T("IGUI_EVT_GuideTitle"))
     yy = self:wrap(T("IGUI_EVT_GuideBody", tostring(math.floor(E.svNum("GiveRange", 1, 30)))), x + 12, yy + 2, lw - 24, th.text, y + h - fh())

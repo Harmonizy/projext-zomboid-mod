@@ -1254,8 +1254,5 @@
     "IGUI_GTPG_Tab_collection_Tip": "14 categories of things to find. Hand them in for survival points; a full category gives a buff.",
     "IGUI_GTPG_Tab_exchange": "Exchange",
     "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items.",
-    "ContextMenu_COL_HandIn": "Hand in to the collection (%1)",
-    "IGUI_HUB_Evt_Name": "Event Nor Eated",
-    "IGUI_HUB_Evt_Desc": "Needs HARMONIE - Event Nor Eated: server events for everyone together. Christmas: bring the decorations zombies drop to the tree an admin placed, until it is fully decorated.",
-    "IGUI_HUB_Evt_Want": "I want to help with the server event"
+    "ContextMenu_COL_HandIn": "Hand in to the collection (%1)"
 }

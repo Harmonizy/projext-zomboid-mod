@@ -743,8 +743,5 @@
     "IGUI_HCFC_Worn": "%1 is almost broken (condition %2)",
     "IGUI_HCFC_Broken": "%1 is broken: it protects nothing now. Remove it before fitting a new one.",
     "IGUI_HCFC_BrokenSlot": "BROKEN -- remove it first",
-    "IGUI_HCFC_BrokenNote": "Broken (condition 0): it stays on the car but protects nothing. Remove it (no kit comes back) before a new one can go on.",
-    "IGUI_HUB_Evt_Name": "Event Nor Eated",
-    "IGUI_HUB_Evt_Desc": "Needs HARMONIE - Event Nor Eated: server events for everyone together. Christmas: bring the decorations zombies drop to the tree an admin placed, until it is fully decorated.",
-    "IGUI_HUB_Evt_Want": "I want to help with the server event"
+    "IGUI_HCFC_BrokenNote": "Broken (condition 0): it stays on the car but protects nothing. Remove it (no kit comes back) before a new one can go on."
 }

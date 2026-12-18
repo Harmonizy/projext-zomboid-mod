@@ -1,9 +1,9 @@
 name=HARMONIE - Event Nor Eated
 id=HARMONIE_EventNorEated
-description=Server events for everyone together. The first one: Christmas. An admin places a bare Christmas tree with a right-click; zombies drop the decorations while the event runs (garlands, handmade toys, ornament balls, Santa hats, topper stars, present boxes); players bring them to the tree and its window (Christmas colours) shows every goal -- 20 garlands light the tree, then the toys, the balls, the hat and the star. Each goal changes how the tree looks (72 looks, two kinds, small and tall). Helpers list, guide with drop chances, admin tools (reset, finish, set counts, change the look, remove). Nothing can be crafted and nothing spawns in the world's loot; the tree cannot be picked up, dismantled or emptied. Every count and chance is a sandbox option. New events can be added from the template in the mod. Items, models and tree pictures from "Christmas Time" (Workshop 2903870217), used with its author's permission -- that mod is not needed. English and Thai.
+description=Server events for everyone together. The first one: Christmas. An admin places a bare Christmas tree with a right-click; zombies drop the decorations while the event runs (garlands, handmade toys, ornament balls, Santa hats, topper stars, present boxes); players bring them to the tree and its window (Christmas colours) shows every goal -- 20 garlands light the tree, then the toys, the balls, the hat and the star. Each goal changes how the tree looks (72 looks, two kinds, small and tall). Helpers list, guide with drop chances, admin tools (reset, finish, set counts, change the look, remove). Nothing can be crafted and nothing spawns in the world's loot; the tree cannot be picked up, dismantled or emptied. Every count and chance is a sandbox option; the defaults are planned for 10 players over 7 days. Test mode first: until the admin ticks "Players can see the events" only admins see it (HARMONIE debug menu: open the window, get test items, place a tree). New events can be added from the template in the mod. Items, models and tree pictures from "Christmas Time" (Workshop 2903870217), used with its author's permission -- that mod is not needed. English and Thai.
 poster=poster.png
 icon=icon.png
 pack=HARMONIE_EVT_xmas
 tiledef=HARMONIE_EVT_xmas 2512
-modversion=1.0.0
+modversion=1.1.0
 versionMin=42.13

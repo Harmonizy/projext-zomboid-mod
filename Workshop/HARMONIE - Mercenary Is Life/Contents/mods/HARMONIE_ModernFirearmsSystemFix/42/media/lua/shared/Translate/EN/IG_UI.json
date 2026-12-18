@@ -436,8 +436,5 @@
     "IGUI_MIL_Guide_7_Title": "Levels, skills, bonuses",
     "IGUI_MIL_Guide_7_Body": "Every muscle has its own level 0 to 10 from all the XP it ever got. Strength and Fitness XP: a set spends endurance as fast as the game's push-ups and stops at the same tiredness, so it lasts as long; done perfectly it gives 1.7 times (by default) the push-ups' XP for that time, split between the two skills by the exercise. Bad form, a missed tempo or full muscles give less. The workout panel shows both numbers. As with the game's own exercise, the worked parts get stiff about 12 game hours later -- as much as a vanilla set that tired you as much, less once you train regularly. Muscle levels give small bonuses: the Muscles tab lists them.",
     "IGUI_MIL_Guide_8_Title": "When you can not",
-    "IGUI_MIL_Guide_8_Body": "The game does not let you exercise while too tired, carrying too much, in too much pain, in a car or climbing; a grey Start button says why. Walking off ends the exercise. Your hand items and worn bags come off for it and go back on afterwards.",
-    "IGUI_HUB_Evt_Name": "Event Nor Eated",
-    "IGUI_HUB_Evt_Desc": "Needs HARMONIE - Event Nor Eated: server events for everyone together. Christmas: bring the decorations zombies drop to the tree an admin placed, until it is fully decorated.",
-    "IGUI_HUB_Evt_Want": "I want to help with the server event"
+    "IGUI_MIL_Guide_8_Body": "The game does not let you exercise while too tired, carrying too much, in too much pain, in a car or climbing; a grey Start button says why. Walking off ends the exercise. Your hand items and worn bags come off for it and go back on afterwards."
 }

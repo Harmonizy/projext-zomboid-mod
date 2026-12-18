@@ -221,12 +221,6 @@ Hub.CARDS = {
       name = "IGUI_HUB_Inv_Name", desc = "IGUI_HUB_Inv_Desc",
       present = function() return HARMONIE_TIF ~= nil and HARMONIE_TIF.open ~= nil end,
       open = function(p) HARMONIE_TIF.open(p, "hub card") end },
-    -- 2026-12-18 HARMONIE - Event Nor Eated (server events, Christmas first):
-    -- only when that mod is loaded; opens the nearest event object's window
-    { id = "evt", want = "IGUI_HUB_Evt_Want", guideTab = "guide", accent = { 0.90, 0.22, 0.24 }, -- holly red
-      name = "IGUI_HUB_Evt_Name", desc = "IGUI_HUB_Evt_Desc",
-      present = function() return HARMONIE_EVT ~= nil and HARMONIE_EVT.openWindow ~= nil end,
-      open = function(p) HARMONIE_EVT.openWindow(p, nil, "goals") end },
 }
 
 -- ------------------------------------------------------------------ 4. open a tab
@@ -265,13 +259,6 @@ Hub.TABS = {
     mfs = function() return fromTabs(HMLWorkbench and HMLWorkbench.TABS, "media/textures/MIL_UI/") end,
     lws = function() return tabList({ "dress", "collection", "gacha", "trade", "guide" }, "IGUI_LWS_Tab_", "media/textures/HARMONIE_LWS/") end,
     inv = function() return {} end,   -- TETRIS IS FUN has one window: "Open"
-    evt = function()
-        local out = {}
-        for _, id in ipairs({ "goals", "helpers", "guide" }) do
-            out[#out + 1] = { id = id, key = "IGUI_EVT_Tab_" .. id, icon = "media/textures/HARMONIE_EVT_UI/tab_" .. id .. ".png" }
-        end
-        return out
-    end,
 }
 Hub.OPEN_TAB = {
     gtp = function(p, id) GTPGuide.open(p, nil, id) end,
@@ -297,7 +284,6 @@ Hub.OPEN_TAB = {
     end,
     lws = function(p, id) LWSWindow.open(p, id) end,
     inv = function(p, id) if HARMONIE_TIF and HARMONIE_TIF.open then HARMONIE_TIF.open(p, "hub tab") end end,
-    evt = function(p, id) if HARMONIE_EVT and HARMONIE_EVT.openWindow then HARMONIE_EVT.openWindow(p, nil, id) end end,
 }
 
 local texCache = {}

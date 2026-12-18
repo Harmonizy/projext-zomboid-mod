@@ -21,7 +21,7 @@ function C.bump(why)
 end
 function C.ask(p, why)
     p = p or (getSpecificPlayer and getSpecificPlayer(0))
-    if not p then return end
+    if not p or not E.visibleTo(p) then return end
     C.askedAt = E.nowMs()
     E.toServer(p, "list", {})
     LOG("asked the server for the event objects (%s)", tostring(why))
@@ -116,6 +116,7 @@ function C.worldMenu(playerNum, context, worldObjects, test)
     local p = getSpecificPlayer and getSpecificPlayer(playerNum)
     if not p then return end
     local admin = E.isAdmin(p)
+    if not E.visibleTo(p) then return end
     local obj = eventObjectIn(worldObjects)
     if obj then
         local m = E.markOf(obj)

@@ -2,6 +2,8 @@
     "Sandbox_HARMONIE_EVT": "HARMONIE - Event Nor Eated",
     "Sandbox_EVT_Enabled": "เปิดอีเวนต์",
     "Sandbox_EVT_Enabled_tooltip": "ปิด: ไม่มีของดรอป หน้าต่างจะแจ้งว่าปิด และแอดมินวางวัตถุไม่ได้",
+    "Sandbox_EVT_PublicEvent": "ผู้เล่นมองเห็นอีเวนต์",
+    "Sandbox_EVT_PublicEvent_tooltip": "ปิด (โหมดทดสอบ): เฉพาะแอดมินและ -debug เท่านั้นที่เห็นวัตถุอีเวนต์ หน้าต่าง การ์ดใน hub และข้อความ และซอมบี้จะไม่ดรอปของ ให้ติ๊กเมื่อเริ่มอีเวนต์",
     "Sandbox_EVT_DropsOnlyWhileActive": "ดรอปเฉพาะตอนอีเวนต์ทำงาน",
     "Sandbox_EVT_DropsOnlyWhileActive_tooltip": "ซอมบี้จะดรอปของอีเวนต์เฉพาะตอนที่มีวัตถุของอีเวนต์นั้นวางอยู่และยังไม่สำเร็จ",
     "Sandbox_EVT_GiveRange": "ระยะส่งของ (ช่อง)",

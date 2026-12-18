@@ -60,6 +60,17 @@ end
 function E.toAll(command, args)
     args = args or {}
     if isServer and isServer() then
+        -- while the event is hidden only admins hear about it
+        if not E.public() then
+            local list = getOnlinePlayers and getOnlinePlayers()
+            if list then
+                for i = 0, list:size() - 1 do
+                    local p = list:get(i)
+                    if E.isAdmin(p) then sendServerCommand(p, E.NET, command, args) end
+                end
+            end
+            return
+        end
         sendServerCommand(E.NET, command, args)
     elseif E.Client and E.Client.handle then
         E.Client.handle(command, args)
@@ -125,6 +136,7 @@ E.near = near
 -- ------------------------------------------------------------------ list
 function S.list(p)
     local out = {}
+    if not E.visibleTo(p) then E.toClient(p, "insts", { list = out }); return end
     for _, inst in pairs(E.instances()) do out[#out + 1] = E.copy(inst) end
     E.toClient(p, "insts", { list = out })
 end
@@ -216,6 +228,7 @@ end
 S.lastGive = S.lastGive or {}
 function S.give(p, args)
     if not E.on("Enabled") then say(p, "IGUI_EVT_Why_off", nil, nil, true); return end
+    if not E.visibleTo(p) then E.logOnce("hiddengive:" .. userOf(p), "Server", "%s tried to give while the event is hidden -- refused", userOf(p)); return end
     local u = userOf(p)
     local now = E.nowMs()
     if now - (S.lastGive[u] or 0) < 300 then E.logOnce("fast:" .. u, "Server", "%s sends gifts faster than 3 a second -- extra ones dropped (logged once)", u); return end
@@ -307,6 +320,34 @@ function S.admin(p, args)
     sendInst(inst)
 end
 
+-- admin test: 5 of every item the events use, in the admin's inventory
+function S.testGive(p)
+    if not E.isAdmin(p) then say(p, "IGUI_EVT_Why_notAdmin", nil, nil, true); return end
+    local inv = call(p, "getInventory")
+    if not inv then return end
+    local n = 0
+    local seen = {}
+    for _, def in ipairs(E.list()) do
+        local types = {}
+        for _, g in ipairs(def.goals) do types[#types + 1] = g.items[1] end
+        for _, d in ipairs(def.drops) do types[#types + 1] = d.item end
+        for _, t in ipairs(types) do
+            if t and not seen[t] then
+                seen[t] = true
+                for _ = 1, 5 do
+                    local ok, it = pcall(function() return inv:AddItem(t) end)
+                    if ok and it then
+                        n = n + 1
+                        if isServer and isServer() and sendAddItemToContainer then pcall(sendAddItemToContainer, inv, it) end
+                    end
+                end
+            end
+        end
+    end
+    LOG("%s (admin test) got %d event item(s)", userOf(p), n)
+    say(p, "IGUI_EVT_TestGiven", tostring(n))
+end
+
 function S.handle(p, command, args)
     if type(args) ~= "table" then args = {} end
     local ok, err = pcall(function()
@@ -314,6 +355,7 @@ function S.handle(p, command, args)
         elseif command == "give" then S.give(p, args)
         elseif command == "place" then S.place(p, args)
         elseif command == "admin" then S.admin(p, args)
+        elseif command == "testGive" then S.testGive(p)
         else LOG("unknown command %s from %s", tostring(command), userOf(p)) end
     end)
     if not ok then LOG("command %s from %s FAILED: %s", tostring(command), userOf(p), tostring(err)) end
@@ -335,6 +377,7 @@ S.kills = S.kills or 0
 function S.onZombieDead(zombie)
     if not E.authority() or not zombie or not zombie.getInventory then return end
     if not E.on("Enabled") then return end
+    if not E.public() then E.logOnce("hiddendrops", "Server", "the events are hidden from players (sandbox PublicEvent off): no zombie drops"); return end
     S.kills = S.kills + 1
     local insts = E.instances()
     for _, def in ipairs(E.list()) do

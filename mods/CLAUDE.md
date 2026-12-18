@@ -2083,14 +2083,41 @@
   > variant; tag "EVT"), EVT_Window.lua (one ISPanel for every event in
   def.theme colours, Christmas snow; tabs goals / helpers / guide / admin;
   carried counts on open / Refresh / server answers only).
-- Texts + sandbox: tools/texts_evt.py (IG_UI 102 keys incl. ContextMenu_,
-  ItemName 79, Sandbox 16 options page HARMONIE_EVT). Art:
+- Texts + sandbox: tools/texts_evt.py (IG_UI 111 keys incl. ContextMenu_,
+  ItemName 79, Sandbox 17 options page HARMONIE_EVT). Art:
   tools/gen_evt_art.py (python3.12: tab_goals / helpers / guide / admin /
   xmas / template, poster, icon, Workshop preview). Workshop folder
   "HARMONIE - Event Nor Eated" (no id yet). Standalone like TIF (no hub
-  copy); hub card "evt" (holly red, HARMONIE_H_evt.png, TAG_CARD EVT, tabs
-  goals / helpers / guide, AB.anyOpen) shows when it is loaded -- hub
-  change: GTP 1.14.1, TWA 1.8.21, HTS 1.3.21, SVU 2.2.1, MIL 2.1.5, LWS 1.6.1.
+  copy).
+- 1.1.0 (owner, same day: "put the hub part INTO Event Nor Eated so every mod
+  need not be updated; the event picture; switched off for now -- players
+  must not see it, only the admins' debug to test; 10 players, 7 days, 24 h
+  -- the counts must take that long"):
+  * The 1.0.0 hub edits (card in the hub master, H icon in every mod, version
+    bumps of the 6 hub mods) were TAKEN BACK. client/HARMONIE_EVT/EVT_Hub.lua
+    adds to the loaded hub at OnGameBoot + OnGameStart (the hub's files load
+    after ours and assign their tables): HARMONIE_Hub.CARDS gets card "evt"
+    once (present = E.visibleTo(player 0)), Hub.TABS / OPEN_TAB.evt,
+    HARMONIE_HubBoot.TAG_CARD.EVT = "evt" (picture media/ui/HARMONIE_H_evt.png
+    shipped in ENE), HARMONIE_ActionBar.anyOpen wrapped, and
+    HARMONIE_RegisterDebug("EVT"): open the window / 5 of every event item
+    (server op testGive, admins) / place each event next to me. A new mod of
+    ours can join the hub the same way instead of editing the hub master.
+  * Test mode: sandbox PublicEvent (false). E.public() / E.visibleTo(p):
+    until it is ticked only admins / -debug get the instance list, the
+    right-clicks, the window, the hub card, give and the messages (E.toAll
+    sends only to admins), and zombies drop nothing. The window shows a red
+    TEST MODE chip with the reason.
+  * The owner's event picture: tools/art_src/xmas_event.webp ->
+    gen_evt_art.py: poster (whole picture on a blurred copy), icon (the
+    tree), Workshop preview, media/textures/HARMONIE_EVT_UI/banner_xmas.png
+    (title strip, def.banner) at the top of the guide tab and the
+    "no object yet" page.
+  * Balance (EVT_Xmas comment): ~100 player-hours a day x ~60 kills a
+    player-hour x 7 days = ~42,000 kills; each count ~95 percent of the
+    expected drops -> garland 400 at 1.0, toys 240 at 0.6, balls 160 at 0.4,
+    hat 80 at 0.2, star 40 at 0.1, presents 0.1 each; every goal ends near
+    day 6.5-7. Counts are read live (an admin may change them mid-event).
 - Not checked in game: the tree's lights (the lit sprites have lightswitch
   properties, but an IsoObject.new object is not a light source), whether a
   B42 save gives a placed tree a container back from its sprite (the

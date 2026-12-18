@@ -31,6 +31,7 @@ E.register({
         snow = true,
     },
     tabIcon = "media/textures/HARMONIE_EVT_UI/tab_xmas.png",
+    banner = "media/textures/HARMONIE_EVT_UI/banner_xmas.png",   -- the owner's event picture
     variants = {
         { id = "AHB", name = "IGUI_EVT_Xmas_Var_AHB" },
         { id = "CHB", name = "IGUI_EVT_Xmas_Var_CHB" },
@@ -64,9 +65,17 @@ E.register({
     },
     -- this event's sandbox options and their defaults (sandbox-options.txt
     -- has the same numbers: tools/texts_evt.py writes both)
+    -- Owner 2026-12-18: 10 players, 7 days, server open 24 h -- the tree must
+    -- take the whole week. Plan: ~100 player-hours a day (10 players x ~10 h,
+    -- about 4 online at any time) x ~60 kills a player-hour x 7 days = about
+    -- 42,000 kills. Each count = ~95 percent of what that many kills drop, so
+    -- every goal finishes around day 6.5-7 (garland 1.0 -> ~420 drops, needs
+    -- 400; toys 0.6 -> ~252, 240; balls 0.4 -> ~168, 160; hat 0.2 -> ~84, 80
+    -- (vanilla Christmas loot has hats too); star 0.1 -> ~42, 40). 920 items
+    -- in all. Counts are read live: an admin can change them mid-event.
     sandbox = {
-        XmasNeedGarland = 20, XmasNeedToys = 10, XmasNeedBalls = 10, XmasNeedHat = 5, XmasNeedStar = 3,
-        XmasDropGarland = 3.0, XmasDropToys = 2.0, XmasDropBalls = 2.0, XmasDropHat = 1.0, XmasDropStar = 0.75,
-        XmasDropPresent = 0.3,
+        XmasNeedGarland = 400, XmasNeedToys = 240, XmasNeedBalls = 160, XmasNeedHat = 80, XmasNeedStar = 40,
+        XmasDropGarland = 1.0, XmasDropToys = 0.6, XmasDropBalls = 0.4, XmasDropHat = 0.2, XmasDropStar = 0.1,
+        XmasDropPresent = 0.1,
     },
 })

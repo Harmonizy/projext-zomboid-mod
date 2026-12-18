@@ -20,7 +20,7 @@
 
 HARMONIE_EVT = HARMONIE_EVT or {}
 local E = HARMONIE_EVT
-E.VERSION = "1.0.0"
+E.VERSION = "1.1.0"
 E.NET = "HARMONIE_EVT"
 E.SV = "HARMONIE_EVT"          -- sandbox namespace (page HARMONIE_EVT)
 E.DEFS = E.DEFS or {}
@@ -106,7 +106,7 @@ end
 -- every option of every event: E.svDefaults[name] = default (an event adds
 -- its own with def.sandbox); keep them in step with sandbox-options.txt
 E.svDefaults = E.svDefaults or {
-    Enabled = true, DropsOnlyWhileActive = true, GiveRange = 4, MaxPerEvent = 1, PlaceRange = 3,
+    Enabled = true, PublicEvent = false, DropsOnlyWhileActive = true, GiveRange = 4, MaxPerEvent = 1, PlaceRange = 3,
 }
 function E.sv(name)
     local t = SandboxVars and SandboxVars[E.SV]
@@ -122,6 +122,15 @@ function E.svNum(name, lo, hi)
     return v
 end
 function E.on(name) return E.sv(name) == true end
+-- Owner 2026-12-18: "switched off for now -- players must not see it, only
+-- the admins' debug to test it". Until sandbox PublicEvent is ticked, events
+-- exist for admins / -debug only: no right-click, window, hub card,
+-- messages or zombie drops for anyone else.
+function E.public() return E.on("Enabled") and E.on("PublicEvent") end
+function E.visibleTo(p)
+    if E.public() then return true end
+    return p ~= nil and E.isAdmin(p)
+end
 
 -- ------------------------------------------------------------------ register
 -- def = {
