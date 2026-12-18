@@ -1,0 +1,5 @@
+{
+    "ContextMenu_EVT_Open": "%1: open",
+    "ContextMenu_EVT_Remove": "%1: remove (admin)",
+    "ContextMenu_EVT_Place": "Event: place here (admin)"
+}

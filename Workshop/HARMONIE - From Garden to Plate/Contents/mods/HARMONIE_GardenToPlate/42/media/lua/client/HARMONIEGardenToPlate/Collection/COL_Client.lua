@@ -63,31 +63,8 @@ if Events and Events.OnGameStart then
     end)
 end
 
--- ------------------------------------------------------------------ right-click: items
-local function ours(handler, tag)
-    return (HARMONIE_Ours or function(f) return f end)(handler, tag)
-end
-local function invMenu(playerNum, context, items)
-    if not COL.on("Enabled") then return end
-    local p = getSpecificPlayer(playerNum)
-    if not p or not COL.SLOTS then return end
-    local mine = COL.mine or { got = {} }
-    local list = {}
-    for _, v in ipairs(items or {}) do
-        local it = (type(v) == "table" and v.items and v.items[1]) or v
-        if it and it.getFullType then
-            local slot = COL.slotOf(it:getFullType())
-            if slot and not (mine.got and mine.got[slot.key]) and not COL.keptWhy(p, it) then list[#list + 1] = it end
-        end
-    end
-    if #list == 0 then return end
-    local it = list[1]
-    local opt = context:addOption(getText("ContextMenu_COL_HandIn", COL.catName(COL.slotOf(it:getFullType()).cat)), nil, function()
-        log("Client", "right-click hand in %s", COL.itemName(it))
-        COL.send("submit", { id = it:getID() })
-    end)
-    opt.colOurs = true
-end
-if Events then
-    if Events.OnFillInventoryObjectContextMenu then Events.OnFillInventoryObjectContextMenu.Add(ours(invMenu, "GTP")) end
-end
+-- ------------------------------------------------------------------ no right-click
+-- Owner 2026-12-18: items go into the collection ONLY from the GTP tab
+-- (Collection page: an item's card or "Hand in all new"). The item
+-- right-click "Hand in to the collection" (GTP 1.14.0-1.14.1) is gone.
+log("Client", "collection hand-in: GTP tab only (no item right-click)")

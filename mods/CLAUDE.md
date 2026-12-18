@@ -147,6 +147,23 @@
 - A sandbox-options.txt option block missing its closing "}" swallows every
   option after it (HTS MultiplierConfig.ProstFamiliarity, found 2026-12-09).
   After editing a sandbox file, check that { and } balance and never nest.
+- The game picks a translation TABLE by the key's PREFIX: a "ContextMenu_"
+  key is looked up only in ContextMenu.json, "UI_" in UI.json, "Tooltip_" in
+  Tooltip.json, "Sandbox_" in Sandbox.json. Kept in IG_UI.json it shows as
+  its raw key (owner's screenshot 2026-12-18: "ContextMenu_LWSV_Look"; the
+  TWA debug menu, GTP collection hand-in, LWS vending and ENE right-clicks
+  had the same fault; LWS's UI_options_ ModOptions labels too). Fixed by
+  `mods/split_contextmenu.py <mod folders>` (moves those prefixes from
+  IG_UI.json to their own file, EN + TH); texts_lws.py and texts_evt.py run
+  it after writing IG_UI.json. Mock tests that read IG_UI.json must also
+  read ContextMenu.json. LWS 1.6.2, TWA 1.8.21, GTP 1.14.1, ENE 1.4.1.
+- B42 sprite properties (PropertyContainer) are read with `props:has(k)` /
+  `props:get(k)` -- `Val(k)` is the B41 name and does not exist. LWS
+  vending read the container type with Val, so every sprite looked like
+  "not a vending machine" and placing said "no machine look found" even
+  after an admin picked one (owner 2026-12-18, LWS 1.6.3:
+  `LWSV.propVal`). TWA's customNameOf still asks for Val (guarded: it just
+  returns nil).
 - A Lua syntax error kills the whole file with one console line and no other
   sign (HM_Settings.lua, 2026-10-10 to 10-23: settings rows gone). Before a
   release, load every changed .lua once (lupa `load()` is enough).
@@ -2032,6 +2049,178 @@
     priority / full / away / fallback / queue, rules file round trip, Auto
     Learn, stock, every view and click, texts). Previews tif_shots120.py ->
     tif12shot_*.png. test_tif100 / 110 still pass. Not run in the game yet.
+
+## Event Nor Eated (HARMONIE_EventNorEated, 2026-12-18)
+- Owner: "a new mod HARMONIE - Event Nor Eated that brings 'Christmas Time'
+  (Workshop 2903870217, permission given) in -- items, models, no crafting,
+  no item spawn. Players hunt zombies for the decorations, an admin places
+  one bare tall tree with a right-click, players bring the items to the tree
+  -> a window tab like our other mods, Christmas colours; e.g. 20 Garlands
+  -> the tree gets its lights. More events later: a template in the mod;
+  the original mod is not required." 1.0.0.
+- Assets: `tools/import_xmas.py <ChristmasTime/42.13>` (zip NOT in the repo)
+  copies models (media/models_x/HARMONIE_EVT), model textures
+  (textures/HARMONIE_EVT), icons (Item_HEVT_*), the tile pack
+  (texturepacks/HARMONIE_EVT_xmas.pack, mod.info pack=HARMONIE_EVT_xmas) and
+  tile definitions (media/HARMONIE_EVT_xmas.tiles, tiledef=HARMONIE_EVT_xmas
+  2512 -- the original used 666; sprite names new_christmastree_0..71 kept,
+  so do not run both mods) and writes scripts/HARMONIE_EVT_xmas_items.txt
+  (module HARMONIE_EVT: Garland, PresentBoxBeige/Green/Blue,
+  JunkTreeDecorations, ChristmasToysSet, ChristmasTreeTopper + 72 tree
+  moveables; trees without their own icon use the nearest look's) and
+  Events/EVT_XmasLooks.lua (variant AH / CH, + "B" tall, key
+  "<garland 0|1>|<orn none|toys|balls>|<top none|hat|star>" -> sprite;
+  checked against the original's 200 decorate transitions). No Lua, recipe
+  or loot table of the original is used.
+- Code (42/media/lua): shared/HARMONIE_EVT/EVT_Core.lua (HARMONIE_EVT: log
+  [HARMONIE_EVT][tag][side], sandbox E.sv / svNum with E.svDefaults (an
+  event adds its own via def.sandbox), E.register(def), pure goal rules:
+  need / goalState done-open-locked (`after`) / layerValues (the LAST done
+  goal of a layer wins) / look / progress / running, E.findObject (marked
+  modData HEVT = {id, ev}, else adopts one of the event's sprites)),
+  EVT_Server.lua (shared, authority = SP / server: global ModData
+  "HARMONIE_EVT" {next, inst}; commands list / give / place / admin
+  (reset, remove, finish, set, variant); give takes carried items (3 bags
+  deep, never favourite / worn / in hand / bag with things) only up to what
+  the goal still needs, 300 ms per player, within GiveRange; goal done ->
+  setSpriteFromName + transmitUpdatedSpriteToClients, "goalDone" /
+  "allDone" to everyone, "inst" copy to everyone after each change; zombie
+  drops at OnZombieDead per def.drops (sandbox percent, only while an
+  instance is unfinished when DropsOnlyWhileActive); guards wrap
+  ISMoveablesAction.isValid (pickup / scrap / rotate), ISMoveableSpriteProps
+  canPickUpMoveable / canScrapObject / canRotateMoveable,
+  ISDestroyStuffAction.isValid, ISInventoryTransferAction.isValid (the tree
+  sprites have a container); watchdog every 10 s puts a missing object back
+  and fixes a wrong look, only on loaded squares), Events/EVT_Xmas.lua (goals
+  garland -> lights, toys, balls, hat (red or green Santa hat), star --
+  counts and drop chances: see 1.2.0 below), Events/EVT_Template.lua (enabled = false, the how-to),
+  client/HARMONIE_EVT/EVT_Client.lua (copies, answers, right-click: the
+  tree "open" / admin "remove"; admin anywhere "Event: place here" > event
+  > variant; tag "EVT"), EVT_Window.lua (one ISPanel for every event in
+  def.theme colours, Christmas snow; tabs goals / helpers / guide / admin;
+  carried counts on open / Refresh / server answers only).
+- Texts + sandbox: tools/texts_evt.py (IG_UI 111 keys incl. ContextMenu_,
+  ItemName 79, Sandbox 17 options page HARMONIE_EVT). Art:
+  tools/gen_evt_art.py (python3.12: tab_goals / helpers / guide / admin /
+  xmas / template, poster, icon, Workshop preview). Workshop folder
+  "HARMONIE - Event Nor Eated" (no id yet). Standalone like TIF (no hub
+  copy).
+- 1.1.0 (owner, same day: "put the hub part INTO Event Nor Eated so every mod
+  need not be updated; the event picture; switched off for now -- players
+  must not see it, only the admins' debug to test; 10 players, 7 days, 24 h
+  -- the counts must take that long"):
+  * The 1.0.0 hub edits (card in the hub master, H icon in every mod, version
+    bumps of the 6 hub mods) were TAKEN BACK. client/HARMONIE_EVT/EVT_Hub.lua
+    adds to the loaded hub at OnGameBoot + OnGameStart (the hub's files load
+    after ours and assign their tables): HARMONIE_Hub.CARDS gets card "evt"
+    once (present = E.visibleTo(player 0)), Hub.TABS / OPEN_TAB.evt,
+    HARMONIE_HubBoot.TAG_CARD.EVT = "evt" (picture media/ui/HARMONIE_H_evt.png
+    shipped in ENE), HARMONIE_ActionBar.anyOpen wrapped, and
+    HARMONIE_RegisterDebug("EVT"): open the window / 5 of every event item
+    (server op testGive, admins) / place each event next to me. A new mod of
+    ours can join the hub the same way instead of editing the hub master.
+  * Test mode: sandbox PublicEvent (false). E.public() / E.visibleTo(p):
+    until it is ticked only admins / -debug get the instance list, the
+    right-clicks, the window, the hub card, give and the messages (E.toAll
+    sends only to admins), and zombies drop nothing. The window shows a red
+    TEST MODE chip with the reason.
+  * The owner's event picture: tools/art_src/xmas_event.webp ->
+    gen_evt_art.py: poster (whole picture on a blurred copy), icon (the
+    tree), Workshop preview, media/textures/HARMONIE_EVT_UI/banner_xmas.png
+    (title strip, def.banner) at the top of the guide tab and the
+    "no object yet" page.
+  * Balance (EVT_Xmas comment): ~100 player-hours a day x ~60 kills a
+    player-hour x 7 days = ~42,000 kills; each count ~95 percent of the
+    expected drops -> garland 400 at 1.0, toys 240 at 0.6, balls 160 at 0.4,
+    hat 80 at 0.2, star 40 at 0.1, presents 0.1 each; every goal ends near
+    day 6.5-7. Counts are read live (an admin may change them mid-event).
+- 1.2.0 (owner, same day): "the picture is for the game window, not the mod
+  -- mod pictures like our other mods; 10 online on average, not 4; garland
+  1000, toys 500, balls 300, hat 150, star 5 -- work out the drop rates;
+  sandbox for counts and rates; present boxes do not drop (kept for
+  something else); any item, any time, any order, anyone":
+  * Poster / icon / Workshop preview from mods/_Posters/gen_posters.py
+    (emblem e_event = tree + star + present, ICON_MODS; the script now takes
+    mod ids as arguments to draw only those). gen_evt_art.py writes the tab
+    badges and banner_xmas.png = the owner's WHOLE picture (1024 x 576),
+    shown on top of the guide tab's left card and on the "no object yet"
+    page.
+  * Goals have no `after` any more (the core still supports it); the look
+    shows balls over toys and the star over the hat when both are done.
+  * Drops: present boxes removed (XmasDropPresent gone); the roll is in
+    millionths (ZombRand(1000000) < percent x 10000) so 0.008 works.
+    Plan: ~60 kills a player-hour x 10 online x 24 h x 7 days = ~100,800
+    kills; chance = count / (0.95 x kills): garland 1.05, toys 0.52, balls
+    0.31, hat 0.16; the star (5) at 0.008 = ~8 expected, 90 percent chance
+    of 5 within the week (0.005 would be a coin toss) -- it may end before
+    the rest; the tree completes only when all five are done.
+- 1.3.0 (owner, same day): "a smiling person on the mod picture; the extra
+  tab pictures by code, pixel; star chance 0.01 -- how many?; a finished
+  item type OPENS the tree skins that use it instead of piling everything
+  together, so players see every look; it can be set to random":
+  * Poster emblem e_event = a smiling person (_Posters/gen_posters.py).
+  * tools/gen_evt_pixel.py (python3.12, our own pixel art, NEAREST scale):
+    tab_goals / skins / helpers / guide / admin / xmas / template (16 -> 64),
+    rank_1..3 medals, lock, dice (16 -> 32), header_xmas.png (256 x 20 x 4:
+    night, snow, garland with bulbs, pine corners -- def.header, top of the
+    Decorate tab), complete.png (128 x 64 x 4: ribbon "COMPLETE!" in our
+    5 x 7 pixel font -- def.complete, over the tree when every goal is
+    done). gen_evt_art.py calls it and writes banner_xmas.png.
+  * Star: 0.01 percent -> ~10 in the week; need 7 (87.5 percent chance by
+    day 7, 7th on average day 4.9; 10 would be 55 percent).
+  * SKINS (EVT_Core): a skin = one key of the variant's looks; unlocked when
+    every non-base value has a DONE goal giving it (E.skinNeeds /
+    skinUnlocked / skins / unlockedSkins, bare always open). inst.skin =
+    shown key; a finishing goal sets it to E.goalSkin (that goal alone);
+    E.currentKey = skin if unlocked else bare (def.skins == false keeps the
+    old all-together look). Server "skin" {id, key} / "random" {id, on}:
+    visible players when sandbox PlayersChangeSkin (true), within 30 tiles,
+    SkinCooldown (10 s) per player, admins always; random: S.randomTick in
+    the watchdog every SkinRandomMinutes (5) real minutes picks another
+    unlocked skin; reset clears skin / random. Window tab "skins": grid of
+    the 18 looks (tile sprite, lock, name = its goals, "on the tree now"),
+    click = show, Random button; hub tabs goals / skins / helpers / guide.
+
+- 1.4.0 (owner, same day: "the Santa hat spawns in the holiday boxes -- you
+  did not forbid it; cut every other source, everything only from zombie
+  drops; maybe other sources later, not now"):
+  * Every item a drop (or the admin testGive) makes is marked
+    modData.HEVT_src ("zombie" / "test", E.markEvent). E.carried marks an
+    unmarked goal item kept = "notEvent" while sandbox OnlyZombieDrops
+    (true): give never takes it; E.countFree returns n, kept, other and the
+    window's "You carry" hover says how many did not count
+    (IGUI_EVT_NotEventTip). So house-loot Santa hats, a Santa zombie's own
+    worn hat and items another mod makes never count.
+  * server/HARMONIE_EVT/EVT_Loot.lua (E.Loot): at OnPostDistributionMerge
+    every type an event uses (goal items + drops, full and short names) is
+    removed -- "type", weight pairs of every `items` list under
+    ProceduralDistributions.list, SuburbsDistributions, Distributions,
+    VehicleDistributions (recursive, junk lists too); logged with each
+    entry. Sandbox NoEventItemsInLoot (true) switches it off. This also
+    takes the vanilla Santa hats out of the world while the mod is on.
+
+- Not checked in game: the tree's lights (the lit sprites have lightswitch
+  properties, but an IsoObject.new object is not a light source), whether a
+  B42 save gives a placed tree a container back from its sprite (the
+  transfer guard covers it), the texture of a tile sprite drawn in the
+  window by getTexture(sprite name). Mock test: scratchpad test_evt100.py.
+
+## Life With Style vending look (LWS 1.6.1, 2026-12-18)
+- Owner: "the placed vending machine looks like location_shop_accessories_01_16".
+  LWS_Vending V.DEFAULT_SPRITE; V.findSprite order: an admin's saved choice
+  ("Placed machines look like this one", store.sprite) > the default (when
+  getSprite knows it; logged once) > the first game vending sprite found.
+  Machines placed before keep their old look. Mock test: scratchpad
+  test_lwsv160.py.
+- LWS 1.6.3 (owner: "pressed Use this look, still cannot place: no machine
+  look found"): the Val trap above. Now V.propVal (has / get, Val only on
+  B41); V.look keeps store.ctype (the chosen machine's container type);
+  findSprite trusts the admin's sprite when getSprite knows it (V.look
+  already checked its container); place logs which container it got and,
+  when the sprite has no vending container of its own, makes one with
+  ItemContainer.new(store.ctype or "vendingsnack"); a failure says
+  IGUI_LWSV_Why_noContainer (%1 = sprite) instead of "no look". Mock test:
+  scratchpad test_lwsv163.py (B42 props mock; the old code fails it).
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to
@@ -4127,7 +4316,9 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   API HARMONIE_COL.API points / add / spend / onChange / myPoints), COL_Data
   (tools/gen_collection.py), COL_Server (submit / submitAll / exchange /
   useBuff, buffs every game minute by real minutes); client
-  Collection/COL_Client.lua (state, halo, item right-click "Hand in") and
+  Collection/COL_Client.lua (state, halo; NO item right-click since GTP
+  1.14.2 -- owner 2026-12-18: "items go into the collection only in the GTP
+  tab"; ContextMenu_COL_HandIn removed, guide IGUI_COL_Guide_2 says so) and
   COL_Panel.lua: a CHILD ISPanel of the GTP window -- Win:render calls
   HARMONIE_COL.Window.attach(win, tab, x, y, w, h) every frame, which shows it
   on a collection page and hides it elsewhere (one panel, win.colPanel).
@@ -4160,3 +4351,24 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   TWAProcedures.syncSkillLevels is a no-op kept for callers) -- steps ask for
   their written Blacksmith 1..5 again, and mastery is "levels above 5" again
   (re-grade: Blacksmith above 5). The admin debug right-click stays.
+- Car for Crash 2.2.0 (owner 2026-12-18: "a bumper hit down to 0 -- did it
+  blow up? my rank 4 car lost it; show a durability bar or say it is broken
+  and must be removed first, not vanish"). Cause: SVU3's
+  ATATuning2.Update.Protection (SVUC_ATATuning2.lua) takes a part with
+  tuning2.removeIfBroken off the car at condition 0 and DROPS the item on the
+  ground at the part's area (every SVU3 bullbar / armor model has the flag);
+  our tier lived in that part's modData, so it went too. Now
+  `shared/HARMONIECFC/HCFC_Break.lua`: HCFC.applyTuning sets
+  model.removeIfBroken = false (SVU3 copies it only when true); Update.Protection
+  is wrapped (OnGameStart / OnServerStarted, only where it exists = server /
+  SP): an installed part of a CFC group at 0 skips SVU3's code -- stays on
+  the car, tuning2.hcfcBroken = true, protects nothing (an old install's
+  removeIfBroken is cleared); above 0 SVU3 runs as before (repaired = protects
+  again). The driver gets "HCFC"/"Wear" at <= HCFC.WORN_AT 25 once and at 0
+  once (IGUI_HCFC_Worn / IGUI_HCFC_Broken, halo + the Install tab's bar).
+  Install tab: a durability bar per slot row and in the detail,
+  IGUI_HCFC_BrokenSlot / BrokenNote; a broken part must be removed (no kit
+  back, RETURN_AT 75) before a new kit fits (checkInstall "Occupied").
+  Parts of other groups keep SVU3's behaviour. Mock test: scratchpad
+  test_cfcbreak220.py (runs SVU3's REAL Update.Protection from
+  untrusted_cfc, first shows the old drop).

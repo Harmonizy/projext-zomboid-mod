@@ -1201,7 +1201,7 @@
     "IGUI_COL_Why_notDone": "The category is not complete yet",
     "IGUI_COL_Why_cooldown": "The buff is still resting",
     "IGUI_COL_Guide_1": "Collection: 14 categories of vanilla items -- insects, fish, animal products, skulls, herbs, wild food, ground resources, toys, plushies, key rings, useless things, watches, jewellery and underwear. Each slot is one kind of item.",
-    "IGUI_COL_Guide_2": "Hand an item in from the Collection page (a gold frame = you carry one), with \"Hand in all new\", or from the item's right-click. The item is used up. Favourite, worn, equipped and hotbar items are never taken.",
+    "IGUI_COL_Guide_2": "Hand an item in from the Collection page (a gold frame = you carry one) or with \"Hand in all new\" -- only there, not from a right-click. The item is used up. Favourite, worn, equipped and hotbar items are never taken.",
     "IGUI_COL_Guide_3": "Every item handed in gives survival points (1 each by default). Spend them in the Exchange page, as a price in a player's vending machine (Life With Style), or in any other mod that uses them.",
     "IGUI_COL_Guide_4": "A complete category gives a small buff (shown under its slots). By default it stays with you for good; a server can make it a buff you start yourself, which then rests for a while.",
     "IGUI_COL_Guide_6": "The collection belongs to your username on this server. The lists do not refresh by themselves: press Refresh after you pick things up.",
@@ -1253,6 +1253,5 @@
     "IGUI_GTPG_Tab_collection": "Collection",
     "IGUI_GTPG_Tab_collection_Tip": "14 categories of things to find. Hand them in for survival points; a full category gives a buff.",
     "IGUI_GTPG_Tab_exchange": "Exchange",
-    "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items.",
-    "ContextMenu_COL_HandIn": "Hand in to the collection (%1)"
+    "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items."
 }
