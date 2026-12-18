@@ -152,8 +152,8 @@ function W:lookAgain(why)
     local def = inst and E.def(inst.ev)
     if def and self.player then
         for _, g in ipairs(def.goals) do
-            local n, kept = E.countFree(self.player, g.items)
-            self.counts[g.id] = { n = n, kept = kept }
+            local n, kept, other = E.countFree(self.player, g.items)
+            self.counts[g.id] = { n = n, kept = kept, other = other }
         end
     end
     self.lookGen = C.gen
@@ -470,7 +470,12 @@ function W:goalRow(def, inst, g, x, y, w, h, close)
     local c = self.counts[g.id] or { n = 0, kept = 0 }
     local haveTxt = T("IGUI_EVT_YouHave", tostring(c.n))
     self:txt(haveTxt, bx, y + 10 + fh(), c.n > 0 and th.text or th.dim)
-    if c.kept > 0 then self:hit(bx, y + 10 + fh(), tw(haveTxt), fh(), nil, T("IGUI_EVT_KeptTip", tostring(c.kept))) end
+    if c.kept > 0 or (c.other or 0) > 0 then
+        local tips = {}
+        if c.kept > 0 then tips[#tips + 1] = T("IGUI_EVT_KeptTip", tostring(c.kept)) end
+        if (c.other or 0) > 0 then tips[#tips + 1] = T("IGUI_EVT_NotEventTip", tostring(c.other)) end
+        self:hit(bx, y + 10 + fh(), tw(haveTxt), fh(), nil, table.concat(tips, " "))
+    end
     local why
     if st == "locked" then why = T("IGUI_EVT_LockedTip", T(def.goalById[g.after].name))
     elseif not close then why = T("IGUI_EVT_WalkCloser", tostring(math.floor(E.svNum("GiveRange", 1, 30))))

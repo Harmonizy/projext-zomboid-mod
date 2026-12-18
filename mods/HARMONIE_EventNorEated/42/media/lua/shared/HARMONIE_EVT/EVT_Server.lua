@@ -192,6 +192,19 @@ local function keptWhy(p, it)
     return nil
 end
 E.keptWhy = keptWhy
+-- Owner 2026-12-18: event items come ONLY from event zombies. Every item the
+-- drop (or the admin test) makes is marked modData.HEVT_src; with sandbox
+-- OnlyZombieDrops (true) a goal takes marked items only -- a Santa hat from
+-- a house, a Santa zombie's own hat or one another mod made does not count.
+function E.fromEvent(it)
+    if not it or (it.hasModData and call(it, "hasModData") == false) then return false end
+    local md = call(it, "getModData")
+    return md ~= nil and md.HEVT_src ~= nil
+end
+function E.markEvent(it, src)
+    local md = call(it, "getModData")
+    if md then md.HEVT_src = src end
+end
 -- every carried item of these types: { it, cont, kept } (3 bags deep)
 function E.carried(p, types)
     local want = {}
@@ -204,7 +217,11 @@ function E.carried(p, types)
             local it = items:get(i)
             if it then
                 local ft = call(it, "getFullType")
-                if ft and want[ft] then out[#out + 1] = { it = it, cont = cont, kept = keptWhy(p, it) } end
+                if ft and want[ft] then
+                    local kept = keptWhy(p, it)
+                    if not kept and E.sv("OnlyZombieDrops") ~= false and not E.fromEvent(it) then kept = "notEvent" end
+                    out[#out + 1] = { it = it, cont = cont, kept = kept }
+                end
                 if depth < 3 and instanceof and instanceof(it, "InventoryContainer") then walk(call(it, "getInventory"), depth + 1) end
             end
         end
@@ -213,11 +230,12 @@ function E.carried(p, types)
     return out
 end
 function E.countFree(p, types)
-    local n, kept = 0, 0
+    local n, kept, other = 0, 0, 0
     for _, e in ipairs(E.carried(p, types)) do
-        if e.kept then kept = kept + 1 else n = n + 1 end
+        if e.kept == "notEvent" then other = other + 1
+        elseif e.kept then kept = kept + 1 else n = n + 1 end
     end
-    return n, kept
+    return n, kept, other
 end
 local function removeItem(cont, it)
     local ok = pcall(function() cont:DoRemoveItem(it) end)
@@ -341,6 +359,7 @@ function S.testGive(p)
                 for _ = 1, 5 do
                     local ok, it = pcall(function() return inv:AddItem(t) end)
                     if ok and it then
+                        E.markEvent(it, "test")
                         n = n + 1
                         if isServer and isServer() and sendAddItemToContainer then pcall(sendAddItemToContainer, inv, it) end
                     end
@@ -451,6 +470,7 @@ function S.onZombieDead(zombie)
                 if hit(E.svNum(d.key, 0, 100)) then
                     local ok, it = pcall(function() return zombie:getInventory():AddItem(d.item) end)
                     if ok and it then
+                        E.markEvent(it, "zombie")
                         S.dropped[d.item] = (S.dropped[d.item] or 0) + 1
                         LOG("a zombie dropped %s (%d so far in %d kills this session)", d.item, S.dropped[d.item], S.kills)
                     else

@@ -8,6 +8,22 @@ option HARMONIE_EVT.Enabled
     translation = EVT_Enabled,
 }
 
+option HARMONIE_EVT.OnlyZombieDrops
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_EVT,
+    translation = EVT_OnlyZombieDrops,
+}
+
+option HARMONIE_EVT.NoEventItemsInLoot
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_EVT,
+    translation = EVT_NoEventItemsInLoot,
+}
+
 option HARMONIE_EVT.PlayersChangeSkin
 {
     type = boolean,

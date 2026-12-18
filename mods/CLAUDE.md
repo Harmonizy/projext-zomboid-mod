@@ -2164,6 +2164,24 @@
     the 18 looks (tile sprite, lock, name = its goals, "on the tree now"),
     click = show, Random button; hub tabs goals / skins / helpers / guide.
 
+- 1.4.0 (owner, same day: "the Santa hat spawns in the holiday boxes -- you
+  did not forbid it; cut every other source, everything only from zombie
+  drops; maybe other sources later, not now"):
+  * Every item a drop (or the admin testGive) makes is marked
+    modData.HEVT_src ("zombie" / "test", E.markEvent). E.carried marks an
+    unmarked goal item kept = "notEvent" while sandbox OnlyZombieDrops
+    (true): give never takes it; E.countFree returns n, kept, other and the
+    window's "You carry" hover says how many did not count
+    (IGUI_EVT_NotEventTip). So house-loot Santa hats, a Santa zombie's own
+    worn hat and items another mod makes never count.
+  * server/HARMONIE_EVT/EVT_Loot.lua (E.Loot): at OnPostDistributionMerge
+    every type an event uses (goal items + drops, full and short names) is
+    removed -- "type", weight pairs of every `items` list under
+    ProceduralDistributions.list, SuburbsDistributions, Distributions,
+    VehicleDistributions (recursive, junk lists too); logged with each
+    entry. Sandbox NoEventItemsInLoot (true) switches it off. This also
+    takes the vanilla Santa hats out of the world while the mod is on.
+
 - Not checked in game: the tree's lights (the lit sprites have lightswitch
   properties, but an IsoObject.new object is not a light source), whether a
   B42 save gives a placed tree a container back from its sprite (the

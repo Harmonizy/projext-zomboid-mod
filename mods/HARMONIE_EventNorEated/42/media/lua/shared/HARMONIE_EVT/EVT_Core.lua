@@ -20,7 +20,7 @@
 
 HARMONIE_EVT = HARMONIE_EVT or {}
 local E = HARMONIE_EVT
-E.VERSION = "1.3.0"
+E.VERSION = "1.4.0"
 E.NET = "HARMONIE_EVT"
 E.SV = "HARMONIE_EVT"          -- sandbox namespace (page HARMONIE_EVT)
 E.DEFS = E.DEFS or {}
@@ -108,6 +108,7 @@ end
 E.svDefaults = E.svDefaults or {
     Enabled = true, PublicEvent = false, DropsOnlyWhileActive = true, GiveRange = 4, MaxPerEvent = 1, PlaceRange = 3,
     PlayersChangeSkin = true, SkinCooldown = 10, SkinRandomMinutes = 5,
+    OnlyZombieDrops = true, NoEventItemsInLoot = true,
 }
 function E.sv(name)
     local t = SandboxVars and SandboxVars[E.SV]
