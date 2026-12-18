@@ -1078,17 +1078,5 @@
     "IGUI_TWA_TooltipLegendaryHit": "Legendary: %1 chance that a swing hits 2 zombies",
     "IGUI_TWA_MasteryOn": "Mastery: %1 level %2 = %3 above 5 -- %4 chance a step uses no materials, %5 chance of a second grade roll (the better one kept)",
     "IGUI_TWA_MasteryOff": "Mastery: %1 level %2 -- levels 6 to 10 give a chance to save a step's materials and a second grade roll",
-    "IGUI_TWA_MasterySaved": "Mastery: no materials used",
-    "ContextMenu_TWA_Debug": "TWA debug (admin)",
-    "ContextMenu_TWA_Debug_Stats": "Edit every stat...",
-    "ContextMenu_TWA_Debug_Craft": "Make it a crafted weapon (grade S, Excellent)",
-    "ContextMenu_TWA_Debug_Grade": "Grade (now %1)",
-    "ContextMenu_TWA_Debug_Quality": "Quality (now %1)",
-    "ContextMenu_TWA_Debug_Gem": "Test gem into a socket",
-    "ContextMenu_TWA_Debug_Socket": "Socket %1 (%2)",
-    "ContextMenu_TWA_Debug_SocketSp": "Special socket (%2)",
-    "ContextMenu_TWA_Debug_FillPure": "Fill every socket with Pure gems",
-    "ContextMenu_TWA_Debug_ClearGems": "Empty every socket (test gems vanish)",
-    "ContextMenu_TWA_Debug_Repair": "Repair fully (condition, head, sharpness)",
-    "ContextMenu_TWA_Debug_Reset": "Reset stats to the item's script"
+    "IGUI_TWA_MasterySaved": "Mastery: no materials used"
 }

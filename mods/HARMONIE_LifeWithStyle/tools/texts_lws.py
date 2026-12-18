@@ -445,3 +445,9 @@ for i, lang in enumerate(("EN", "TH")):
     os.makedirs(os.path.dirname(DST % lang), exist_ok=True)
     open(DST % lang, "w", encoding="utf-8").write(json.dumps(d, indent=4, ensure_ascii=False) + "\n")
     print(lang, len(d), "keys")
+
+# ContextMenu_ keys must live in ContextMenu.json (the game picks the table by
+# the key's prefix) -- mods/split_contextmenu.py moves them there
+import subprocess, sys as _sys
+_mods = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+subprocess.run([_sys.executable, os.path.join(_mods, "split_contextmenu.py"), os.path.join(_mods, "HARMONIE_LifeWithStyle")], check=True)

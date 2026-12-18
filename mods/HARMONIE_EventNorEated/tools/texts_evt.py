@@ -271,3 +271,8 @@ def main():
 
 if __name__ == '__main__':
     main()
+    # ContextMenu_ keys must live in ContextMenu.json (the game picks the
+    # table by the key's prefix): mods/split_contextmenu.py moves them there
+    import subprocess, sys
+    mods = os.path.dirname(os.path.dirname(HERE))
+    subprocess.run([sys.executable, os.path.join(mods, 'split_contextmenu.py'), os.path.dirname(HERE)], check=True)

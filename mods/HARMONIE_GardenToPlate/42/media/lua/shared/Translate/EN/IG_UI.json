@@ -1253,6 +1253,5 @@
     "IGUI_GTPG_Tab_collection": "Collection",
     "IGUI_GTPG_Tab_collection_Tip": "14 categories of things to find. Hand them in for survival points; a full category gives a buff.",
     "IGUI_GTPG_Tab_exchange": "Exchange",
-    "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items.",
-    "ContextMenu_COL_HandIn": "Hand in to the collection (%1)"
+    "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items."
 }

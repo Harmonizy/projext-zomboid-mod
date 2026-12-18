@@ -147,6 +147,16 @@
 - A sandbox-options.txt option block missing its closing "}" swallows every
   option after it (HTS MultiplierConfig.ProstFamiliarity, found 2026-12-09).
   After editing a sandbox file, check that { and } balance and never nest.
+- The game picks a translation TABLE by the key's PREFIX: a "ContextMenu_"
+  key is looked up only in ContextMenu.json, "UI_" in UI.json, "Tooltip_" in
+  Tooltip.json, "Sandbox_" in Sandbox.json. Kept in IG_UI.json it shows as
+  its raw key (owner's screenshot 2026-12-18: "ContextMenu_LWSV_Look"; the
+  TWA debug menu, GTP collection hand-in, LWS vending and ENE right-clicks
+  had the same fault; LWS's UI_options_ ModOptions labels too). Fixed by
+  `mods/split_contextmenu.py <mod folders>` (moves those prefixes from
+  IG_UI.json to their own file, EN + TH); texts_lws.py and texts_evt.py run
+  it after writing IG_UI.json. Mock tests that read IG_UI.json must also
+  read ContextMenu.json. LWS 1.6.2, TWA 1.8.21, GTP 1.14.1, ENE 1.4.1.
 - A Lua syntax error kills the whole file with one console line and no other
   sign (HM_Settings.lua, 2026-10-10 to 10-23: settings rows gone). Before a
   release, load every changed .lua once (lupa `load()` is enough).
