@@ -238,22 +238,24 @@ def e_attack(d, cx, cy):
 
 
 def e_event(d, cx, cy):
-    # a decorated tree with a star and a present (server events, Christmas first)
-    G1, G2 = (40, 150, 70, 255), (28, 118, 54, 255)
-    for i, (top, bot, half) in enumerate(((cy - 74, cy - 18, 40), (cy - 46, cy + 14, 56), (cy - 16, cy + 46, 72))):
-        d.polygon(S(cx, top, cx - half, bot, cx + half, bot), fill=G1 if i % 2 == 0 else G2)
-    d.rectangle(S(cx - 10, cy + 46, cx + 10, cy + 66), fill=(120, 76, 36, 255))
-    for x, y, c in ((-22, -30, (230, 50, 50)), (18, -6, (70, 130, 240)), (-34, 22, (255, 200, 70)), (30, 30, (230, 50, 50)), (-4, 8, (255, 200, 70))):
-        d.ellipse(S(cx + x - 6, cy + y - 6, cx + x + 6, cy + y + 6), fill=c + (255,))
-    pts = []
-    for k in range(10):
-        a = -math.pi / 2 + k * math.pi / 5
-        r = 20 if k % 2 == 0 else 8
-        pts += [cx + math.cos(a) * r, cy - 80 + math.sin(a) * r]
-    d.polygon(S(*pts), fill=(255, 210, 70, 255))
-    d.rectangle(S(cx + 34, cy + 40, cx + 74, cy + 72), fill=(210, 40, 46, 255))
-    d.rectangle(S(cx + 50, cy + 40, cx + 58, cy + 72), fill=(255, 210, 70, 255))
-    d.rectangle(S(cx + 34, cy + 52, cx + 74, cy + 58), fill=(255, 210, 70, 255))
+    # a smiling person (owner 2026-12-18: "a smiling person instead of the tree")
+    SKIN, SKIN_D = (255, 214, 170, 255), (220, 168, 120, 255)
+    INK = (60, 34, 24, 255)
+    # shoulders / shirt
+    d.chord(S(cx - 78, cy + 20, cx + 78, cy + 150), 180, 360, fill=(214, 46, 52, 255))
+    d.polygon(S(cx - 14, cy + 22, cx + 14, cy + 22, cx, cy + 44), fill=SKIN_D)
+    # head + ears + hair
+    d.ellipse(S(cx - 60, cy - 30, cx - 40, cy + 2), fill=SKIN_D)
+    d.ellipse(S(cx + 40, cy - 30, cx + 60, cy + 2), fill=SKIN_D)
+    d.ellipse(S(cx - 50, cy - 78, cx + 50, cy + 30), fill=SKIN)
+    d.chord(S(cx - 52, cy - 82, cx + 52, cy - 6), 180, 360, fill=(84, 52, 30, 255))
+    # eyes (happy arcs), cheeks, big smile
+    d.arc(S(cx - 32, cy - 34, cx - 10, cy - 14), 200, 340, fill=INK, width=int(5 * K))
+    d.arc(S(cx + 10, cy - 34, cx + 32, cy - 14), 200, 340, fill=INK, width=int(5 * K))
+    d.ellipse(S(cx - 40, cy - 12, cx - 24, cy - 2), fill=(255, 150, 140, 200))
+    d.ellipse(S(cx + 24, cy - 12, cx + 40, cy - 2), fill=(255, 150, 140, 200))
+    d.chord(S(cx - 26, cy - 10, cx + 26, cy + 20), 0, 180, fill=INK)
+    d.chord(S(cx - 18, cy + 2, cx + 18, cy + 20), 0, 180, fill=(240, 110, 110, 255))
 
 
 def e_thai(d, cx, cy):

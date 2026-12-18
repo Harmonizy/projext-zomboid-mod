@@ -34,6 +34,8 @@ E.register({
     },
     tabIcon = "media/textures/HARMONIE_EVT_UI/tab_xmas.png",
     banner = "media/textures/HARMONIE_EVT_UI/banner_xmas.png",   -- the owner's event picture
+    header = "media/textures/HARMONIE_EVT_UI/header_xmas.png",   -- pixel strip over the Decorate tab
+    complete = "media/textures/HARMONIE_EVT_UI/complete.png",    -- pixel ribbon when every goal is done
     variants = {
         { id = "AHB", name = "IGUI_EVT_Xmas_Var_AHB" },
         { id = "CHB", name = "IGUI_EVT_Xmas_Var_CHB" },
@@ -72,12 +74,13 @@ E.register({
     -- drops are ~5 percent above the count and every big goal ends around
     -- day 6.6-7 (garland 1.05 -> ~1058, toys 0.52 -> ~524, balls 0.31 ->
     -- ~312, hat 0.16 -> ~161 -- vanilla holiday loot has hats too). The
-    -- star is luck with only 5: at 0.008 percent ~8 drop in the week, a 90
-    -- percent chance of 5 by the end (0.005 would be a coin toss); it ends
-    -- earlier than the rest, the tree is still not complete before them.
+    -- star is luck with so few (owner: chance 0.01): ~10 drop in the week;
+    -- 7 needed = 87.5 percent chance by day 7, the 7th on average day 4.9
+    -- (10 would be a coin toss by the end). It ends before the rest; the
+    -- tree is complete only when all five are done.
     -- Present boxes do not drop (owner: kept for something else).
     sandbox = {
-        XmasNeedGarland = 1000, XmasNeedToys = 500, XmasNeedBalls = 300, XmasNeedHat = 150, XmasNeedStar = 5,
-        XmasDropGarland = 1.05, XmasDropToys = 0.52, XmasDropBalls = 0.31, XmasDropHat = 0.16, XmasDropStar = 0.008,
+        XmasNeedGarland = 1000, XmasNeedToys = 500, XmasNeedBalls = 300, XmasNeedHat = 150, XmasNeedStar = 7,
+        XmasDropGarland = 1.05, XmasDropToys = 0.52, XmasDropBalls = 0.31, XmasDropHat = 0.16, XmasDropStar = 0.01,
     },
 })

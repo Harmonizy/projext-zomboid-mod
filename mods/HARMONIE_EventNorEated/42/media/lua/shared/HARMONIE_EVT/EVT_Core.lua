@@ -20,7 +20,7 @@
 
 HARMONIE_EVT = HARMONIE_EVT or {}
 local E = HARMONIE_EVT
-E.VERSION = "1.2.0"
+E.VERSION = "1.3.0"
 E.NET = "HARMONIE_EVT"
 E.SV = "HARMONIE_EVT"          -- sandbox namespace (page HARMONIE_EVT)
 E.DEFS = E.DEFS or {}
@@ -107,6 +107,7 @@ end
 -- its own with def.sandbox); keep them in step with sandbox-options.txt
 E.svDefaults = E.svDefaults or {
     Enabled = true, PublicEvent = false, DropsOnlyWhileActive = true, GiveRange = 4, MaxPerEvent = 1, PlaceRange = 3,
+    PlayersChangeSkin = true, SkinCooldown = 10, SkinRandomMinutes = 5,
 }
 function E.sv(name)
     local t = SandboxVars and SandboxVars[E.SV]
@@ -231,18 +232,92 @@ function E.lookKey(def, inst)
     for _, l in ipairs(def.layers) do parts[#parts + 1] = tostring(vals[l.id]) end
     return table.concat(parts, "|")
 end
+-- ------------------------------------------------------------------ skins
+-- Owner 2026-12-18: "a finished item type OPENS the tree skins that use it
+-- -- do not pile everything together, or players never see every look; it
+-- can be set to random". A skin = one key of the variant's looks table
+-- ("garland|orn|top" values). It is unlocked when every non-base value in
+-- it has a DONE goal that gives that value; the bare look is always open.
+-- inst.skin = the key shown (set when a goal finishes, then chosen in the
+-- Skins tab); inst.random = pick a random unlocked skin every
+-- SkinRandomMinutes (server watchdog). def.skins == false keeps the old
+-- "every finished goal together" look.
+function E.bareKey(def)
+    local bare = {}
+    for _, ly in ipairs(def.layers) do bare[#bare + 1] = tostring(ly.base) end
+    return table.concat(bare, "|")
+end
+local function splitKey(key)
+    local out = {}
+    for part in (tostring(key) .. "|"):gmatch("(.-)|") do out[#out + 1] = part end
+    return out
+end
+E.splitKey = splitKey
+-- the goals a skin needs: { goal, ... } (one per non-base layer value)
+function E.skinNeeds(def, key)
+    local parts = splitKey(key)
+    local out = {}
+    for i, ly in ipairs(def.layers) do
+        local v = parts[i]
+        if v ~= nil and v ~= tostring(ly.base) then
+            local found
+            for _, g in ipairs(def.goals) do
+                if g.layer == ly.id and tostring(g.value) == v then found = g end
+            end
+            out[#out + 1] = found or false
+        end
+    end
+    return out
+end
+function E.skinUnlocked(def, inst, key)
+    for _, g in ipairs(E.skinNeeds(def, key)) do
+        if not g or not E.isDone(inst, g) then return false end
+    end
+    return true
+end
+-- every skin of the instance's variant, the bare look first, then by how
+-- many decorations, then by the key
+function E.skins(def, inst)
+    local byKey = def.looks and def.looks[inst and inst.variant or ""]
+    local out = {}
+    for key, l in pairs(byKey or {}) do
+        out[#out + 1] = { key = key, sprite = l.sprite, n = #E.skinNeeds(def, key) }
+    end
+    table.sort(out, function(a, b) if a.n ~= b.n then return a.n < b.n end return a.key < b.key end)
+    return out
+end
+function E.unlockedSkins(def, inst)
+    local out = {}
+    for _, sk in ipairs(E.skins(def, inst)) do
+        if E.skinUnlocked(def, inst, sk.key) then out[#out + 1] = sk end
+    end
+    return out
+end
+-- the skin a finished goal shows off: only that goal's value on its layer
+function E.goalSkin(def, g)
+    local parts = {}
+    for _, ly in ipairs(def.layers) do
+        parts[#parts + 1] = (ly.id == g.layer) and tostring(g.value) or tostring(ly.base)
+    end
+    return table.concat(parts, "|")
+end
+-- the key the object shows now
+function E.currentKey(def, inst)
+    if def.skins == false then return E.lookKey(def, inst) end
+    local key = inst and inst.skin
+    if key and E.skinUnlocked(def, inst, key) then return key end
+    return E.bareKey(def)
+end
 function E.look(def, inst)
     if type(def.look) == "function" then
         local ok, s = pcall(def.look, def, inst)
         if ok and s then return s end
     end
     local byKey = def.looks and def.looks[inst and inst.variant or ""]
-    local l = byKey and byKey[E.lookKey(def, inst)]
+    local l = byKey and byKey[E.currentKey(def, inst)]
     if l and l.sprite then return l.sprite end
-    -- nothing for this mix: the variant's bare look
-    local bare = {}
-    for _, ly in ipairs(def.layers) do bare[#bare + 1] = tostring(ly.base) end
-    l = byKey and byKey[table.concat(bare, "|")]
+    -- nothing for this key: the variant's bare look
+    l = byKey and byKey[E.bareKey(def)]
     return l and l.sprite or nil
 end
 function E.goalByItem(def, inst, ft)

@@ -31,7 +31,7 @@ HL.CARD = {
 }
 function HL.tabs()
     local out = {}
-    for _, id in ipairs({ "goals", "helpers", "guide" }) do
+    for _, id in ipairs({ "goals", "skins", "helpers", "guide" }) do
         out[#out + 1] = { id = id, key = "IGUI_EVT_Tab_" .. id, icon = "media/textures/HARMONIE_EVT_UI/tab_" .. id .. ".png" }
     end
     return out

@@ -8,6 +8,34 @@ option HARMONIE_EVT.Enabled
     translation = EVT_Enabled,
 }
 
+option HARMONIE_EVT.PlayersChangeSkin
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_EVT,
+    translation = EVT_PlayersChangeSkin,
+}
+
+option HARMONIE_EVT.SkinCooldown
+{
+    type = integer,
+    min = 0,
+    max = 3600,
+    default = 10,
+    page = HARMONIE_EVT,
+    translation = EVT_SkinCooldown,
+}
+
+option HARMONIE_EVT.SkinRandomMinutes
+{
+    type = integer,
+    min = 1,
+    max = 1440,
+    default = 5,
+    page = HARMONIE_EVT,
+    translation = EVT_SkinRandomMinutes,
+}
+
 option HARMONIE_EVT.PublicEvent
 {
     type = boolean,
@@ -99,7 +127,7 @@ option HARMONIE_EVT.XmasNeedStar
     type = integer,
     min = 1,
     max = 10000,
-    default = 5,
+    default = 7,
     page = HARMONIE_EVT,
     translation = EVT_XmasNeedStar,
 }
@@ -149,7 +177,7 @@ option HARMONIE_EVT.XmasDropStar
     type = double,
     min = 0.0,
     max = 100.0,
-    default = 0.008,
+    default = 0.01,
     page = HARMONIE_EVT,
     translation = EVT_XmasDropStar,
 }

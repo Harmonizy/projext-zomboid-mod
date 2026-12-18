@@ -2137,6 +2137,33 @@
     0.31, hat 0.16; the star (5) at 0.008 = ~8 expected, 90 percent chance
     of 5 within the week (0.005 would be a coin toss) -- it may end before
     the rest; the tree completes only when all five are done.
+- 1.3.0 (owner, same day): "a smiling person on the mod picture; the extra
+  tab pictures by code, pixel; star chance 0.01 -- how many?; a finished
+  item type OPENS the tree skins that use it instead of piling everything
+  together, so players see every look; it can be set to random":
+  * Poster emblem e_event = a smiling person (_Posters/gen_posters.py).
+  * tools/gen_evt_pixel.py (python3.12, our own pixel art, NEAREST scale):
+    tab_goals / skins / helpers / guide / admin / xmas / template (16 -> 64),
+    rank_1..3 medals, lock, dice (16 -> 32), header_xmas.png (256 x 20 x 4:
+    night, snow, garland with bulbs, pine corners -- def.header, top of the
+    Decorate tab), complete.png (128 x 64 x 4: ribbon "COMPLETE!" in our
+    5 x 7 pixel font -- def.complete, over the tree when every goal is
+    done). gen_evt_art.py calls it and writes banner_xmas.png.
+  * Star: 0.01 percent -> ~10 in the week; need 7 (87.5 percent chance by
+    day 7, 7th on average day 4.9; 10 would be 55 percent).
+  * SKINS (EVT_Core): a skin = one key of the variant's looks; unlocked when
+    every non-base value has a DONE goal giving it (E.skinNeeds /
+    skinUnlocked / skins / unlockedSkins, bare always open). inst.skin =
+    shown key; a finishing goal sets it to E.goalSkin (that goal alone);
+    E.currentKey = skin if unlocked else bare (def.skins == false keeps the
+    old all-together look). Server "skin" {id, key} / "random" {id, on}:
+    visible players when sandbox PlayersChangeSkin (true), within 30 tiles,
+    SkinCooldown (10 s) per player, admins always; random: S.randomTick in
+    the watchdog every SkinRandomMinutes (5) real minutes picks another
+    unlocked skin; reset clears skin / random. Window tab "skins": grid of
+    the 18 looks (tile sprite, lock, name = its goals, "on the tree now"),
+    click = show, Random button; hub tabs goals / skins / helpers / guide.
+
 - Not checked in game: the tree's lights (the lit sprites have lightswitch
   properties, but an IsoObject.new object is not a light source), whether a
   B42 save gives a placed tree a container back from its sprite (the

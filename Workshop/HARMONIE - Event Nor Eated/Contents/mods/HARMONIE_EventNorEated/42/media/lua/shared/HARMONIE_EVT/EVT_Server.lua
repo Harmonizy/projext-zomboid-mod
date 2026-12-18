@@ -262,6 +262,8 @@ function S.give(p, args)
     if inst.given[g.id] >= E.need(def, g) then
         inst.done[g.id] = true
         LOG("instance %s: goal %s DONE", tostring(inst.id), g.id)
+        -- the new skin is shown off; the others stay to be chosen in the Skins tab
+        if def.skins ~= false then inst.skin = E.goalSkin(def, g) end
         S.applyLook(inst, "goal " .. g.id)
         E.toAll("goalDone", { id = inst.id, goal = g.id, ev = inst.ev, user = u })
         if E.allDone(def, inst) and not inst.doneAt then
@@ -294,10 +296,12 @@ function S.admin(p, args)
         return
     elseif op == "reset" then
         inst.given, inst.done, inst.by, inst.total, inst.recent, inst.doneAt = {}, {}, {}, {}, {}, nil
+        inst.skin, inst.random, inst.nextRand = nil, nil, nil
     elseif op == "finish" then
         local g = def.goalById[tostring(args.goal or "")]
         if not g then say(p, "IGUI_EVT_Why_noGoal", nil, nil, true); return end
         inst.given[g.id] = math.max(E.given(inst, g), E.need(def, g))
+        if not inst.done[g.id] and def.skins ~= false then inst.skin = E.goalSkin(def, g) end
         inst.done[g.id] = true
     elseif op == "set" then
         local g = def.goalById[tostring(args.goal or "")]
@@ -348,6 +352,64 @@ function S.testGive(p)
     say(p, "IGUI_EVT_TestGiven", tostring(n))
 end
 
+-- ------------------------------------------------------------------ skins
+S.lastSkin = S.lastSkin or {}
+local function mayChangeSkin(p, inst)
+    if not E.visibleTo(p) then return false end
+    if E.isAdmin(p) then return true end
+    if not E.on("PlayersChangeSkin") then say(p, "IGUI_EVT_Why_skinAdmin", nil, nil, true); return false end
+    if not near(p, inst.x, inst.y, inst.z, 30) then say(p, "IGUI_EVT_Why_far", nil, nil, true); return false end
+    local u = userOf(p)
+    local wait = math.floor(E.svNum("SkinCooldown", 0, 3600) * 1000)
+    local left = (S.lastSkin[u] or 0) + wait - E.nowMs()
+    if left > 0 then say(p, "IGUI_EVT_Why_skinWait", tostring(math.ceil(left / 1000)), nil, true); return false end
+    S.lastSkin[u] = E.nowMs()
+    return true
+end
+function S.skin(p, args)
+    local inst = E.instance(args.id)
+    local def = inst and E.def(inst.ev)
+    if not def then say(p, "IGUI_EVT_Why_noEvent", nil, nil, true); return end
+    local key = tostring(args.key or "")
+    local byKey = def.looks and def.looks[inst.variant]
+    if not (byKey and byKey[key]) then say(p, "IGUI_EVT_Why_noSkin", nil, nil, true); return end
+    if not E.skinUnlocked(def, inst, key) then say(p, "IGUI_EVT_Why_skinLocked", nil, nil, true); return end
+    if not mayChangeSkin(p, inst) then return end
+    inst.skin = key
+    LOG("%s chose skin %s for instance %s", userOf(p), key, tostring(inst.id))
+    S.applyLook(inst, "skin by " .. userOf(p))
+    say(p, "IGUI_EVT_SkinSet")
+    sendInst(inst)
+end
+function S.random(p, args)
+    local inst = E.instance(args.id)
+    local def = inst and E.def(inst.ev)
+    if not def then say(p, "IGUI_EVT_Why_noEvent", nil, nil, true); return end
+    if not mayChangeSkin(p, inst) then return end
+    inst.random = args.on == true or nil
+    inst.nextRand = inst.random and (E.nowMs() + math.floor(E.svNum("SkinRandomMinutes", 1, 1440) * 60000)) or nil
+    LOG("%s turned random skins %s for instance %s", userOf(p), inst.random and "ON" or "off", tostring(inst.id))
+    say(p, inst.random and "IGUI_EVT_RandomOn" or "IGUI_EVT_RandomOff")
+    sendInst(inst)
+end
+-- a random unlocked skin, never the one shown now (when there is a choice)
+function S.randomTick(inst, now)
+    if not inst.random or now < (tonumber(inst.nextRand) or 0) then return end
+    local def = E.def(inst.ev)
+    if not def then return end
+    inst.nextRand = now + math.floor(E.svNum("SkinRandomMinutes", 1, 1440) * 60000)
+    local pool = {}
+    local cur = E.currentKey(def, inst)
+    for _, sk in ipairs(E.unlockedSkins(def, inst)) do
+        if sk.key ~= cur then pool[#pool + 1] = sk.key end
+    end
+    if #pool == 0 then return end
+    inst.skin = pool[ZombRand(#pool) + 1]
+    LOG("instance %s: random skin %s", tostring(inst.id), inst.skin)
+    S.applyLook(inst, "random")
+    sendInst(inst)
+end
+
 function S.handle(p, command, args)
     if type(args) ~= "table" then args = {} end
     local ok, err = pcall(function()
@@ -356,6 +418,8 @@ function S.handle(p, command, args)
         elseif command == "place" then S.place(p, args)
         elseif command == "admin" then S.admin(p, args)
         elseif command == "testGive" then S.testGive(p)
+        elseif command == "skin" then S.skin(p, args)
+        elseif command == "random" then S.random(p, args)
         else LOG("unknown command %s from %s", tostring(command), userOf(p)) end
     end)
     if not ok then LOG("command %s from %s FAILED: %s", tostring(command), userOf(p), tostring(err)) end
@@ -481,6 +545,8 @@ function S.watch()
     if now < S.nextWatch then return end
     S.nextWatch = now + S.WATCH_MS
     for _, inst in pairs(E.instances()) do
+        local okR, errR = pcall(S.randomTick, inst, now)
+        if not okR then E.logOnce("randfail", "Server", "random skin failed: %s", tostring(errR)) end
         local obj, sq = E.findObject(inst)
         if sq and not obj then
             if S.makeObject(inst, sq) then

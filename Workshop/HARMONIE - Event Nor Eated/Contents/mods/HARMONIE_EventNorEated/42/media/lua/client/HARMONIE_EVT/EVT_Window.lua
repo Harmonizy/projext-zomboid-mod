@@ -23,7 +23,7 @@ local call = E.call
 local W = ISPanel:derive("HARMONIE_EVT_Window")
 E.Window = E.Window or {}
 local WIN = E.Window
-WIN.TABS = { "goals", "helpers", "guide", "admin" }
+WIN.TABS = { "goals", "skins", "helpers", "guide", "admin" }
 local WW, WH = 860, 580
 local HEAD, TABH = 34, 30
 local DEFAULT_THEME = {
@@ -321,6 +321,7 @@ function W:render()
     local ok, err = pcall(function()
         if self.tab == "goals" then self:renderGoals(x, y, w, h)
         elseif self.tab == "helpers" then self:renderHelpers(x, y, w, h)
+        elseif self.tab == "skins" then self:renderSkins(x, y, w, h)
         elseif self.tab == "guide" then self:renderGuide(x, y, w, h)
         elseif self.tab == "admin" then self:renderAdmin(x, y, w, h) end
     end)
@@ -384,6 +385,13 @@ function W:renderGoals(x, y, w, h)
     local inst = self:inst()
     local def = inst and E.def(inst.ev)
     if not inst or not def then return self:noObject(x, y, w, h) end
+    -- pixel strip over the tab (def.header)
+    local hp = def.header and tex(def.header)
+    if hp then
+        local hh = math.min(56, math.floor(w * hp:getHeight() / math.max(1, hp:getWidth())))
+        self:drawTextureScaled(hp, x, y, w, hh, 1, 1, 1, 1)
+        y = y + hh + 6; h = h - hh - 6
+    end
     -- left: the object as it looks now
     local lw = 270
     local yy = self:card(x, y, lw, h, T(def.objectName or def.name))
@@ -397,6 +405,13 @@ function W:renderGoals(x, y, w, h)
         self:drawTextureScaled(pic, x + (lw - dw) / 2, yy + (ph - dh) / 2, dw, dh, 1, 1, 1, 1)
     else
         self:txtC(T("IGUI_EVT_NoPicture"), x + lw / 2, yy + ph / 2, th.dim)
+    end
+    -- every goal done: the pixel "COMPLETE!" ribbon over the tree's feet
+    local cp = def.complete and E.allDone(def, inst) and tex(def.complete)
+    if cp then
+        local cw = lw - 30
+        local chh = cw * cp:getHeight() / math.max(1, cp:getWidth())
+        self:drawTextureScaled(cp, x + 15, yy + ph - chh, cw, chh, 1, 1, 1, 1)
     end
     local by = yy + ph + 4
     local have, want = E.progress(def, inst)
@@ -472,6 +487,89 @@ function W:goalRow(def, inst, g, x, y, w, h, close)
     self:button(bx + bw + 6, y + h - 28, T("IGUI_EVT_GiveAll"), give(math.min(c.n, left)), can, why or T("IGUI_EVT_GiveAllTip", tostring(math.min(c.n, left))), 100)
 end
 
+-- ------------------------------------------------------------------ skins tab
+-- every look of the tree's kind: unlocked ones can be shown (click), locked
+-- ones say what they still need; Random picks one every few minutes
+function W:skinName(def, key)
+    local parts = {}
+    for _, g in ipairs(E.skinNeeds(def, key)) do
+        if g then parts[#parts + 1] = T(g.name) end
+    end
+    if #parts == 0 then return T("IGUI_EVT_SkinBare") end
+    return table.concat(parts, " + ")
+end
+function W:renderSkins(x, y, w, h)
+    local th = self.th
+    local inst = self:inst()
+    local def = inst and E.def(inst.ev)
+    if not inst or not def then return self:noObject(x, y, w, h) end
+    local skins = E.skins(def, inst)
+    local open = #E.unlockedSkins(def, inst)
+    local cur = E.currentKey(def, inst)
+    local yy = self:card(x, y, w, h, T("IGUI_EVT_SkinsTitle", tostring(open), tostring(#skins)))
+    -- random switch + who may change it
+    local dice = tex("media/textures/HARMONIE_EVT_UI/dice.png")
+    local rx = x + 12
+    if dice then self:drawTextureScaled(dice, rx, yy, 24, 24, 1, 1, 1, 1); rx = rx + 30 end
+    local label = inst.random and T("IGUI_EVT_RandomOnBtn", tostring(math.floor(E.svNum("SkinRandomMinutes", 1, 1440))))
+        or T("IGUI_EVT_RandomOffBtn")
+    local canChange = E.isAdmin(self.player) or E.on("PlayersChangeSkin")
+    local why = not canChange and T("IGUI_EVT_Why_skinAdmin") or nil
+    self:button(rx, yy, label, function(win)
+        E.log("Window", "random skins %s for object %s", inst.random and "off" or "on", tostring(inst.id))
+        E.toServer(win.player, "random", { id = inst.id, on = not inst.random })
+    end, canChange, why or T("IGUI_EVT_RandomTip"))
+    self:txt(fit(T("IGUI_EVT_SkinsHelp"), w - 320), rx + 230, yy + 5, th.dim)
+    yy = yy + fh() + 18
+    -- the grid
+    local cw, chh = 128, 170
+    local cols = math.max(1, math.floor((w - 16) / (cw + 8)))
+    local sc = self.scroll.skins or 0
+    local rows = math.ceil(#skins / cols)
+    local maxSc = math.max(0, rows * (chh + 8) - (y + h - yy - 6))
+    if sc > maxSc then sc = maxSc; self.scroll.skins = sc end
+    self:setStencilRect(x + 1, yy, w - 2, y + h - yy - 2)
+    local lock = tex("media/textures/HARMONIE_EVT_UI/lock.png")
+    for i, sk in ipairs(skins) do
+        local cx = x + 10 + ((i - 1) % cols) * (cw + 8)
+        local cy = yy - sc + math.floor((i - 1) / cols) * (chh + 8)
+        if cy + chh > yy - 2 and cy < y + h then
+            local unlocked = E.skinUnlocked(def, inst, sk.key)
+            local isCur = sk.key == cur
+            self:rect(cx, cy, cw, chh, isCur and 0.95 or 0.7, isCur and th.head or th.bg)
+            self:frame(cx, cy, cw, chh, 1, isCur and th.accent or (unlocked and th.good or th.line))
+            local pic = sk.sprite and tex(sk.sprite)
+            if pic then
+                local tW, tH = pic:getWidth(), pic:getHeight()
+                local s2 = math.min((cw - 16) / math.max(1, tW), (chh - 44) / math.max(1, tH))
+                local dw, dh = tW * s2, tH * s2
+                self:drawTextureScaled(pic, cx + (cw - dw) / 2, cy + 6 + (chh - 44 - dh) / 2, dw, dh, unlocked and 1 or 0.35, 1, 1, 1)
+            end
+            if not unlocked and lock then self:drawTextureScaled(lock, cx + cw - 30, cy + 6, 24, 24, 1, 1, 1, 1) end
+            local name = self:skinName(def, sk.key)
+            self:txtC(fit(name, cw - 8), cx + cw / 2, cy + chh - 34, unlocked and th.text or th.dim)
+            self:txtC(isCur and T("IGUI_EVT_SkinNow") or (unlocked and T("IGUI_EVT_SkinOpen") or T("IGUI_EVT_SkinLocked")), cx + cw / 2, cy + chh - 18,
+                isCur and th.accent or (unlocked and th.good or th.dim))
+            local tip
+            if unlocked then
+                tip = name .. " -- " .. (isCur and T("IGUI_EVT_SkinNowTip") or T("IGUI_EVT_SkinPickTip"))
+            else
+                local miss = {}
+                for _, g in ipairs(E.skinNeeds(def, sk.key)) do
+                    if g and not E.isDone(inst, g) then miss[#miss + 1] = T(g.name) end
+                end
+                tip = name .. " -- " .. T("IGUI_EVT_SkinNeeds", table.concat(miss, ", "))
+            end
+            local key = sk.key
+            self:hit(cx, cy, cw, chh, (unlocked and not isCur and canChange) and function(win)
+                E.log("Window", "skin %s for object %s", key, tostring(inst.id))
+                E.toServer(win.player, "skin", { id = inst.id, key = key })
+            end or nil, tip)
+        end
+    end
+    self:clearStencilRect()
+end
+
 -- ------------------------------------------------------------------ helpers tab
 function W:renderHelpers(x, y, w, h)
     local th = self.th
@@ -491,7 +589,9 @@ function W:renderHelpers(x, y, w, h)
     for i, r in ipairs(rows) do
         local col = r.u == me and th.accent or th.text
         local medal = i == 1 and th.accent or (i == 2 and th.text or (i == 3 and th.accent2 or th.dim))
-        self:txt("#" .. tostring(i), x + 12, ry, medal)
+        local rank = i <= 3 and tex("media/textures/HARMONIE_EVT_UI/rank_" .. i .. ".png")
+        if rank then self:drawTextureScaled(rank, x + 10, ry, 28, 28, 1, 1, 1, 1)
+        else self:txt("#" .. tostring(i), x + 12, ry, medal) end
         self:txt(fit(r.u, lw - 200), x + 50, ry, col)
         self:txtR(T("IGUI_EVT_Items", tostring(r.n)), x + lw - 12, ry, col)
         -- per goal under the name

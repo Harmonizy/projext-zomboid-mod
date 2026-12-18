@@ -129,8 +129,13 @@ def event_art():
 
 
 def main():
-    for name, fn in (('goals', t_goals), ('xmas', t_xmas), ('helpers', t_helpers), ('guide', t_guide), ('admin', t_admin), ('template', t_template)):
-        badge(name, fn)
+    # the tab pictures and the other window pictures are pixel art (owner
+    # 2026-12-18): tools/gen_evt_pixel.py
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('gen_evt_pixel', os.path.join(HERE, 'gen_evt_pixel.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.main()
     event_art()
     print('art written')
 

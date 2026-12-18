@@ -63,7 +63,7 @@ T = {
  "IGUI_EVT_RecentLine": ("%1 gave %2 - %3", "%1 ส่ง %2 ชิ้น - %3"),
  # guide tab
  "IGUI_EVT_GuideTitle": ("How it works", "วิธีการทำงาน"),
- "IGUI_EVT_GuideBody": ("1. An admin places the event object somewhere everyone can reach.\n2. Hunt zombies: while the event runs they sometimes drop its items (chances on the right).\n3. Walk to the object (within %1 tiles), right-click it > open, and give the items on the Decorate tab.\n4. Each goal reached changes how the object looks. Bring any item, any time, in any order.\n5. Every player's gifts count together; the Helpers tab remembers who helped.\nNothing here can be crafted, and the items are not in the world's loot.", "1. แอดมินวางวัตถุอีเวนต์ไว้ในที่ที่ทุกคนไปถึงได้\n2. ล่าซอมบี้: ระหว่างที่อีเวนต์ทำงาน ซอมบี้จะดรอปของของอีเวนต์เป็นบางครั้ง (ดูโอกาสทางขวา)\n3. เดินไปที่วัตถุ (ไม่เกิน %1 ช่อง) คลิกขวา > เปิด แล้วส่งของในแท็บตกแต่ง\n4. ทุกเป้าหมายที่สำเร็จจะเปลี่ยนหน้าตาของวัตถุ ส่งของชิ้นไหนก่อนก็ได้ ตอนไหนก็ได้\n5. ของที่ทุกคนส่งนับรวมกัน และแท็บผู้ร่วมแต่งจะจำว่าใครช่วยบ้าง\nของในอีเวนต์คราฟต์ไม่ได้ และไม่มีเกิดในโลก"),
+ "IGUI_EVT_GuideBody": ("1. An admin places the event object somewhere everyone can reach.\n2. Hunt zombies: while the event runs they sometimes drop its items (chances on the right).\n3. Walk to the object (within %1 tiles), right-click it > open, and give the items on the Decorate tab.\n4. Bring any item, any time, in any order. Each goal reached unlocks the looks that use its item: pick one in the Skins tab, or let it change at random.\n5. Every player's gifts count together; the Helpers tab remembers who helped.\nNothing here can be crafted, and the items are not in the world's loot.", "1. แอดมินวางวัตถุอีเวนต์ไว้ในที่ที่ทุกคนไปถึงได้\n2. ล่าซอมบี้: ระหว่างที่อีเวนต์ทำงาน ซอมบี้จะดรอปของของอีเวนต์เป็นบางครั้ง (ดูโอกาสทางขวา)\n3. เดินไปที่วัตถุ (ไม่เกิน %1 ช่อง) คลิกขวา > เปิด แล้วส่งของในแท็บตกแต่ง\n4. ส่งของชิ้นไหนก่อนก็ได้ ตอนไหนก็ได้ ทุกเป้าหมายที่สำเร็จจะปลดล็อกหน้าตาที่ใช้ของชิ้นนั้น เลือกได้ในแท็บสกิน หรือตั้งให้สุ่มก็ได้\n5. ของที่ทุกคนส่งนับรวมกัน และแท็บผู้ร่วมแต่งจะจำว่าใครช่วยบ้าง\nของในอีเวนต์คราฟต์ไม่ได้ และไม่มีเกิดในโลก"),
  "IGUI_EVT_GoalsAndDrops": ("Goals and zombie drops", "เป้าหมายและของดรอปจากซอมบี้"),
  "IGUI_EVT_GuideGoal": ("%1: %2 items", "%1: %2 ชิ้น"),
  "IGUI_EVT_GuideAfter": ("(after \"%1\")", "(หลัง \"%1\")"),
@@ -105,6 +105,28 @@ T = {
  "IGUI_EVT_Why_locked": ("Not yet: \"%1\" comes first.", "ยังไม่ได้ ต้องทำ \"%1\" ให้สำเร็จก่อน"),
  "IGUI_EVT_Why_noObject": ("The object is not loaded here.", "วัตถุยังไม่ถูกโหลดในบริเวณนี้"),
  "IGUI_EVT_Why_noItems": ("You carry none you can give (favourites and worn items are kept).", "คุณไม่มีของที่ส่งได้ (ของโปรดและของที่สวมอยู่จะไม่ถูกนำไปส่ง)"),
+ # skins tab
+ "IGUI_EVT_Tab_skins": ("Skins", "สกิน"),
+ "IGUI_EVT_TabTip_skins": ("Every look of the tree. A finished goal unlocks the looks that use its item; pick one, or let it change at random.", "หน้าตาทุกแบบของต้นไม้ เป้าหมายที่สำเร็จจะปลดล็อกแบบที่ใช้ของชิ้นนั้น เลือกเองหรือให้สุ่มก็ได้"),
+ "IGUI_EVT_SkinsTitle": ("Tree skins: %1 / %2 unlocked", "สกินต้นไม้: ปลดล็อกแล้ว %1 / %2"),
+ "IGUI_EVT_SkinsHelp": ("Click an unlocked skin to show it on the tree.", "คลิกสกินที่ปลดล็อกแล้วเพื่อให้ต้นไม้แสดงแบบนั้น"),
+ "IGUI_EVT_SkinBare": ("Bare tree", "ต้นเปล่า"),
+ "IGUI_EVT_SkinNow": ("On the tree now", "ใช้อยู่ตอนนี้"),
+ "IGUI_EVT_SkinOpen": ("Unlocked", "ปลดล็อกแล้ว"),
+ "IGUI_EVT_SkinLocked": ("Locked", "ยังล็อกอยู่"),
+ "IGUI_EVT_SkinNowTip": ("this is what the tree shows now.", "ต้นไม้กำลังแสดงแบบนี้อยู่"),
+ "IGUI_EVT_SkinPickTip": ("click to show it on the tree.", "คลิกเพื่อให้ต้นไม้แสดงแบบนี้"),
+ "IGUI_EVT_SkinNeeds": ("finish first: %1", "ต้องทำให้สำเร็จก่อน: %1"),
+ "IGUI_EVT_SkinSet": ("The tree's skin was changed.", "เปลี่ยนสกินต้นไม้แล้ว"),
+ "IGUI_EVT_RandomOnBtn": ("Random: on (every %1 min)", "สุ่ม: เปิด (ทุก %1 นาที)"),
+ "IGUI_EVT_RandomOffBtn": ("Random: off", "สุ่ม: ปิด"),
+ "IGUI_EVT_RandomTip": ("Turn random skins on / off: the tree shows another unlocked skin every few minutes.", "เปิด/ปิดการสุ่มสกิน: ต้นไม้จะเปลี่ยนเป็นสกินอื่นที่ปลดล็อกแล้วทุกไม่กี่นาที"),
+ "IGUI_EVT_RandomOn": ("Random skins on.", "เปิดสุ่มสกินแล้ว"),
+ "IGUI_EVT_RandomOff": ("Random skins off.", "ปิดสุ่มสกินแล้ว"),
+ "IGUI_EVT_Why_noSkin": ("No such skin for this tree.", "ต้นไม้นี้ไม่มีสกินนี้"),
+ "IGUI_EVT_Why_skinLocked": ("That skin is still locked.", "สกินนี้ยังล็อกอยู่"),
+ "IGUI_EVT_Why_skinAdmin": ("Only admins may change the skin (sandbox).", "เฉพาะแอดมินที่เปลี่ยนสกินได้ (Sandbox)"),
+ "IGUI_EVT_Why_skinWait": ("Wait %1 s before changing the skin again.", "รออีก %1 วินาทีก่อนเปลี่ยนสกินอีกครั้ง"),
  # hub card + admin test (debug menu)
  "IGUI_EVT_Hub_Name": ("Event Nor Eated", "Event Nor Eated"),
  "IGUI_EVT_Hub_Desc": ("Server events for everyone together. Christmas: bring the decorations zombies drop to the tree an admin placed, until it is fully decorated.", "อีเวนต์ที่ทุกคนในเซิร์ฟเวอร์ทำร่วมกัน คริสต์มาส: นำของประดับที่ซอมบี้ดรอปไปส่งที่ต้นไม้ที่แอดมินวางไว้ จนต้นไม้ถูกประดับครบ"),
@@ -154,6 +176,9 @@ ITEMS = {
 # sandbox: (key, type, default, min, max, EN name, EN tip, TH name, TH tip)
 SANDBOX = [
  ("Enabled", "boolean", True, None, None, "Events on", "Off: no drops, the windows say so, admins cannot place.", "เปิดอีเวนต์", "ปิด: ไม่มีของดรอป หน้าต่างจะแจ้งว่าปิด และแอดมินวางวัตถุไม่ได้"),
+ ("PlayersChangeSkin", "boolean", True, None, None, "Players may change the skin", "On: anyone who can see the event may pick an unlocked tree skin or turn random skins on / off in its window. Off: admins only.", "ผู้เล่นเปลี่ยนสกินได้", "เปิด: ทุกคนที่เห็นอีเวนต์เลือกสกินต้นไม้ที่ปลดล็อกแล้ว หรือเปิด/ปิดสุ่มสกินในหน้าต่างได้ ปิด: เฉพาะแอดมิน"),
+ ("SkinCooldown", "integer", 10, 0, 3600, "Skin change wait (seconds)", "How long one player waits between two skin changes (admins never wait).", "เวลารอเปลี่ยนสกิน (วินาที)", "ผู้เล่นคนเดียวต้องรอกี่วินาทีระหว่างการเปลี่ยนสกินแต่ละครั้ง (แอดมินไม่ต้องรอ)"),
+ ("SkinRandomMinutes", "integer", 5, 1, 1440, "Random skin every (real minutes)", "With random skins on, the tree shows another unlocked skin this often.", "สุ่มสกินทุก (นาทีจริง)", "เมื่อเปิดสุ่มสกิน ต้นไม้จะเปลี่ยนเป็นสกินอื่นที่ปลดล็อกแล้วทุกกี่นาที"),
  ("PublicEvent", "boolean", False, None, None, "Players can see the events", "Off (test mode): only admins and -debug see the event objects, windows, hub card and messages, and zombies drop nothing. Tick it when the event starts.", "ผู้เล่นมองเห็นอีเวนต์", "ปิด (โหมดทดสอบ): เฉพาะแอดมินและ -debug เท่านั้นที่เห็นวัตถุอีเวนต์ หน้าต่าง การ์ดใน hub และข้อความ และซอมบี้จะไม่ดรอปของ ให้ติ๊กเมื่อเริ่มอีเวนต์"),
  ("DropsOnlyWhileActive", "boolean", True, None, None, "Drops only while an event runs", "Zombies drop event items only while that event has a placed object that is not finished.", "ดรอปเฉพาะตอนอีเวนต์ทำงาน", "ซอมบี้จะดรอปของอีเวนต์เฉพาะตอนที่มีวัตถุของอีเวนต์นั้นวางอยู่และยังไม่สำเร็จ"),
  ("GiveRange", "integer", 4, 1, 30, "Give range (tiles)", "How close a player must stand to give items.", "ระยะส่งของ (ช่อง)", "ผู้เล่นต้องยืนใกล้แค่ไหนจึงจะส่งของได้"),
@@ -164,12 +189,12 @@ SANDBOX = [
  ("XmasNeedToys", "integer", 500, 1, 10000, "Christmas: handmade toy boxes", "How many boxes of handmade toys for the toys.", "คริสต์มาส: จำนวนกล่องของเล่นทำมือ", "ต้องใช้กล่องของเล่นทำมือกี่กล่องจึงจะติดของเล่น"),
  ("XmasNeedBalls", "integer", 300, 1, 10000, "Christmas: ornament ball sets", "How many sets of ornament balls.", "คริสต์มาส: จำนวนชุดลูกบอลประดับ", "ต้องใช้ชุดลูกบอลประดับกี่ชุด"),
  ("XmasNeedHat", "integer", 150, 1, 10000, "Christmas: Santa hats", "How many Santa hats (red or green) for the top.", "คริสต์มาส: จำนวนหมวกซานต้า", "ต้องใช้หมวกซานต้ากี่ใบ (สีแดงหรือสีเขียว) สำหรับยอดต้น"),
- ("XmasNeedStar", "integer", 5, 1, 10000, "Christmas: topper stars", "How many topper stars.", "คริสต์มาส: จำนวนดาวยอดต้น", "ต้องใช้ดาวยอดต้นกี่ดวง"),
+ ("XmasNeedStar", "integer", 7, 1, 10000, "Christmas: topper stars", "How many topper stars.", "คริสต์มาส: จำนวนดาวยอดต้น", "ต้องใช้ดาวยอดต้นกี่ดวง"),
  ("XmasDropGarland", "double", 1.05, 0.0, 100.0, "Christmas: Garland drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปไฟประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
  ("XmasDropToys", "double", 0.52, 0.0, 100.0, "Christmas: handmade toys drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปของเล่นทำมือ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
  ("XmasDropBalls", "double", 0.31, 0.0, 100.0, "Christmas: ornament balls drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปลูกบอลประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
  ("XmasDropHat", "double", 0.16, 0.0, 100.0, "Christmas: Santa hat drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปหมวกซานต้า", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
- ("XmasDropStar", "double", 0.008, 0.0, 100.0, "Christmas: topper star drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปดาวยอดต้น", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
+ ("XmasDropStar", "double", 0.01, 0.0, 100.0, "Christmas: topper star drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปดาวยอดต้น", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
 ]
 
 
