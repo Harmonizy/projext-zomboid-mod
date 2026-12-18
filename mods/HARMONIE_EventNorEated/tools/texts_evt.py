@@ -63,7 +63,7 @@ T = {
  "IGUI_EVT_RecentLine": ("%1 gave %2 - %3", "%1 ส่ง %2 ชิ้น - %3"),
  # guide tab
  "IGUI_EVT_GuideTitle": ("How it works", "วิธีการทำงาน"),
- "IGUI_EVT_GuideBody": ("1. An admin places the event object somewhere everyone can reach.\n2. Hunt zombies: while the event runs they sometimes drop its items (chances on the right).\n3. Walk to the object (within %1 tiles), right-click it > open, and give the items on the Decorate tab.\n4. Each goal reached changes how the object looks. Some goals open only after another one.\n5. Every player's gifts count together; the Helpers tab remembers who helped.\nNothing here can be crafted, and the items are not in the world's loot.", "1. แอดมินวางวัตถุอีเวนต์ไว้ในที่ที่ทุกคนไปถึงได้\n2. ล่าซอมบี้: ระหว่างที่อีเวนต์ทำงาน ซอมบี้จะดรอปของของอีเวนต์เป็นบางครั้ง (ดูโอกาสทางขวา)\n3. เดินไปที่วัตถุ (ไม่เกิน %1 ช่อง) คลิกขวา > เปิด แล้วส่งของในแท็บตกแต่ง\n4. ทุกเป้าหมายที่สำเร็จจะเปลี่ยนหน้าตาของวัตถุ บางเป้าหมายจะเปิดหลังเป้าหมายอื่นสำเร็จก่อน\n5. ของที่ทุกคนส่งนับรวมกัน และแท็บผู้ร่วมแต่งจะจำว่าใครช่วยบ้าง\nของในอีเวนต์คราฟต์ไม่ได้ และไม่มีเกิดในโลก"),
+ "IGUI_EVT_GuideBody": ("1. An admin places the event object somewhere everyone can reach.\n2. Hunt zombies: while the event runs they sometimes drop its items (chances on the right).\n3. Walk to the object (within %1 tiles), right-click it > open, and give the items on the Decorate tab.\n4. Each goal reached changes how the object looks. Bring any item, any time, in any order.\n5. Every player's gifts count together; the Helpers tab remembers who helped.\nNothing here can be crafted, and the items are not in the world's loot.", "1. แอดมินวางวัตถุอีเวนต์ไว้ในที่ที่ทุกคนไปถึงได้\n2. ล่าซอมบี้: ระหว่างที่อีเวนต์ทำงาน ซอมบี้จะดรอปของของอีเวนต์เป็นบางครั้ง (ดูโอกาสทางขวา)\n3. เดินไปที่วัตถุ (ไม่เกิน %1 ช่อง) คลิกขวา > เปิด แล้วส่งของในแท็บตกแต่ง\n4. ทุกเป้าหมายที่สำเร็จจะเปลี่ยนหน้าตาของวัตถุ ส่งของชิ้นไหนก่อนก็ได้ ตอนไหนก็ได้\n5. ของที่ทุกคนส่งนับรวมกัน และแท็บผู้ร่วมแต่งจะจำว่าใครช่วยบ้าง\nของในอีเวนต์คราฟต์ไม่ได้ และไม่มีเกิดในโลก"),
  "IGUI_EVT_GoalsAndDrops": ("Goals and zombie drops", "เป้าหมายและของดรอปจากซอมบี้"),
  "IGUI_EVT_GuideGoal": ("%1: %2 items", "%1: %2 ชิ้น"),
  "IGUI_EVT_GuideAfter": ("(after \"%1\")", "(หลัง \"%1\")"),
@@ -122,7 +122,7 @@ T = {
  # the Christmas tree event
  "IGUI_EVT_Xmas_Name": ("Christmas Tree", "ต้นคริสต์มาส"),
  "IGUI_EVT_Xmas_Object": ("The Christmas tree", "ต้นคริสต์มาส"),
- "IGUI_EVT_Xmas_Desc": ("Christmas: the town's tree stands bare. Zombies carry what it needs: garlands for the lights, handmade toys and then ornament balls, a Santa hat and then a star for the top.", "คริสต์มาส: ต้นไม้ของเมืองยังว่างเปล่า ของที่ต้องใช้อยู่กับซอมบี้ ทั้งไฟประดับ ของเล่นทำมือแล้วตามด้วยลูกบอลประดับ หมวกซานต้าแล้วตามด้วยดาวบนยอด"),
+ "IGUI_EVT_Xmas_Desc": ("Christmas: the town's tree stands bare. Zombies carry what it needs: garlands for the lights, handmade toys, ornament balls, a Santa hat and a star for the top. Everyone brings them, in any order.", "คริสต์มาส: ต้นไม้ของเมืองยังว่างเปล่า ของที่ต้องใช้อยู่กับซอมบี้ ทั้งไฟประดับ ของเล่นทำมือ ลูกบอลประดับ หมวกซานต้า และดาวบนยอด ทุกคนช่วยกันนำมาส่งได้ตามลำดับที่สะดวก"),
  "IGUI_EVT_Xmas_Var_AHB": ("Tall American Holly", "อเมริกันฮอลลีต้นสูง"),
  "IGUI_EVT_Xmas_Var_CHB": ("Tall Canadian Hemlock", "แคนาเดียนเฮมล็อกต้นสูง"),
  "IGUI_EVT_Xmas_Var_AH": ("American Holly", "อเมริกันฮอลลี"),
@@ -160,17 +160,16 @@ SANDBOX = [
  ("PlaceRange", "integer", 3, 1, 50, "Place range (tiles)", "How far from the admin the object may be placed.", "ระยะวางวัตถุ (ช่อง)", "แอดมินวางวัตถุได้ไกลจากตัวเองแค่ไหน"),
  ("MaxPerEvent", "integer", 1, 0, 50, "Objects per event", "How many objects of one event may be placed at once (0 = no limit).", "จำนวนวัตถุต่ออีเวนต์", "วางวัตถุของอีเวนต์เดียวกันได้พร้อมกันกี่อัน (0 = ไม่จำกัด)"),
  # Christmas
- ("XmasNeedGarland", "integer", 400, 1, 10000, "Christmas: garlands for the lights", "How many Garlands the tree needs for its lights.", "คริสต์มาส: จำนวนไฟประดับ", "ต้นไม้ต้องใช้ไฟประดับกี่ชิ้นจึงจะติดไฟ"),
- ("XmasNeedToys", "integer", 240, 1, 10000, "Christmas: handmade toy boxes", "How many boxes of handmade toys for the toys.", "คริสต์มาส: จำนวนกล่องของเล่นทำมือ", "ต้องใช้กล่องของเล่นทำมือกี่กล่องจึงจะติดของเล่น"),
- ("XmasNeedBalls", "integer", 160, 1, 10000, "Christmas: ornament ball sets", "How many sets of ornament balls (after the toys).", "คริสต์มาส: จำนวนชุดลูกบอลประดับ", "ต้องใช้ชุดลูกบอลประดับกี่ชุด (หลังติดของเล่นแล้ว)"),
- ("XmasNeedHat", "integer", 80, 1, 10000, "Christmas: Santa hats", "How many Santa hats (red or green) for the top.", "คริสต์มาส: จำนวนหมวกซานต้า", "ต้องใช้หมวกซานต้ากี่ใบ (สีแดงหรือสีเขียว) สำหรับยอดต้น"),
- ("XmasNeedStar", "integer", 40, 1, 10000, "Christmas: topper stars", "How many topper stars (after the hat).", "คริสต์มาส: จำนวนดาวยอดต้น", "ต้องใช้ดาวยอดต้นกี่ดวง (หลังติดหมวกแล้ว)"),
- ("XmasDropGarland", "double", 1.0, 0.0, 100.0, "Christmas: Garland drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปไฟประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropToys", "double", 0.6, 0.0, 100.0, "Christmas: handmade toys drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปของเล่นทำมือ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropBalls", "double", 0.4, 0.0, 100.0, "Christmas: ornament balls drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปลูกบอลประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropHat", "double", 0.2, 0.0, 100.0, "Christmas: Santa hat drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปหมวกซานต้า", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropStar", "double", 0.1, 0.0, 100.0, "Christmas: topper star drop chance", "Percent per zombie killed.", "คริสต์มาส: โอกาสดรอปดาวยอดต้น", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว"),
- ("XmasDropPresent", "double", 0.1, 0.0, 100.0, "Christmas: present box drop chance", "Percent per zombie killed, for each of the three colours.", "คริสต์มาส: โอกาสดรอปกล่องของขวัญ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว แยกแต่ละสีจาก 3 สี"),
+ ("XmasNeedGarland", "integer", 1000, 1, 10000, "Christmas: garlands for the lights", "How many Garlands the tree needs for its lights.", "คริสต์มาส: จำนวนไฟประดับ", "ต้นไม้ต้องใช้ไฟประดับกี่ชิ้นจึงจะติดไฟ"),
+ ("XmasNeedToys", "integer", 500, 1, 10000, "Christmas: handmade toy boxes", "How many boxes of handmade toys for the toys.", "คริสต์มาส: จำนวนกล่องของเล่นทำมือ", "ต้องใช้กล่องของเล่นทำมือกี่กล่องจึงจะติดของเล่น"),
+ ("XmasNeedBalls", "integer", 300, 1, 10000, "Christmas: ornament ball sets", "How many sets of ornament balls.", "คริสต์มาส: จำนวนชุดลูกบอลประดับ", "ต้องใช้ชุดลูกบอลประดับกี่ชุด"),
+ ("XmasNeedHat", "integer", 150, 1, 10000, "Christmas: Santa hats", "How many Santa hats (red or green) for the top.", "คริสต์มาส: จำนวนหมวกซานต้า", "ต้องใช้หมวกซานต้ากี่ใบ (สีแดงหรือสีเขียว) สำหรับยอดต้น"),
+ ("XmasNeedStar", "integer", 5, 1, 10000, "Christmas: topper stars", "How many topper stars.", "คริสต์มาส: จำนวนดาวยอดต้น", "ต้องใช้ดาวยอดต้นกี่ดวง"),
+ ("XmasDropGarland", "double", 1.05, 0.0, 100.0, "Christmas: Garland drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปไฟประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
+ ("XmasDropToys", "double", 0.52, 0.0, 100.0, "Christmas: handmade toys drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปของเล่นทำมือ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
+ ("XmasDropBalls", "double", 0.31, 0.0, 100.0, "Christmas: ornament balls drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปลูกบอลประดับ", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
+ ("XmasDropHat", "double", 0.16, 0.0, 100.0, "Christmas: Santa hat drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปหมวกซานต้า", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
+ ("XmasDropStar", "double", 0.008, 0.0, 100.0, "Christmas: topper star drop chance", "Percent per zombie killed (0.008 = 8 in 100,000 zombies).", "คริสต์มาส: โอกาสดรอปดาวยอดต้น", "เปอร์เซ็นต์ต่อซอมบี้ 1 ตัว (0.008 = 8 ชิ้นต่อซอมบี้ 100,000 ตัว)"),
 ]
 
 

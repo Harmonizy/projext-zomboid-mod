@@ -59,7 +59,7 @@ option HARMONIE_EVT.XmasNeedGarland
     type = integer,
     min = 1,
     max = 10000,
-    default = 400,
+    default = 1000,
     page = HARMONIE_EVT,
     translation = EVT_XmasNeedGarland,
 }
@@ -69,7 +69,7 @@ option HARMONIE_EVT.XmasNeedToys
     type = integer,
     min = 1,
     max = 10000,
-    default = 240,
+    default = 500,
     page = HARMONIE_EVT,
     translation = EVT_XmasNeedToys,
 }
@@ -79,7 +79,7 @@ option HARMONIE_EVT.XmasNeedBalls
     type = integer,
     min = 1,
     max = 10000,
-    default = 160,
+    default = 300,
     page = HARMONIE_EVT,
     translation = EVT_XmasNeedBalls,
 }
@@ -89,7 +89,7 @@ option HARMONIE_EVT.XmasNeedHat
     type = integer,
     min = 1,
     max = 10000,
-    default = 80,
+    default = 150,
     page = HARMONIE_EVT,
     translation = EVT_XmasNeedHat,
 }
@@ -99,7 +99,7 @@ option HARMONIE_EVT.XmasNeedStar
     type = integer,
     min = 1,
     max = 10000,
-    default = 40,
+    default = 5,
     page = HARMONIE_EVT,
     translation = EVT_XmasNeedStar,
 }
@@ -109,7 +109,7 @@ option HARMONIE_EVT.XmasDropGarland
     type = double,
     min = 0.0,
     max = 100.0,
-    default = 1.0,
+    default = 1.05,
     page = HARMONIE_EVT,
     translation = EVT_XmasDropGarland,
 }
@@ -119,7 +119,7 @@ option HARMONIE_EVT.XmasDropToys
     type = double,
     min = 0.0,
     max = 100.0,
-    default = 0.6,
+    default = 0.52,
     page = HARMONIE_EVT,
     translation = EVT_XmasDropToys,
 }
@@ -129,7 +129,7 @@ option HARMONIE_EVT.XmasDropBalls
     type = double,
     min = 0.0,
     max = 100.0,
-    default = 0.4,
+    default = 0.31,
     page = HARMONIE_EVT,
     translation = EVT_XmasDropBalls,
 }
@@ -139,7 +139,7 @@ option HARMONIE_EVT.XmasDropHat
     type = double,
     min = 0.0,
     max = 100.0,
-    default = 0.2,
+    default = 0.16,
     page = HARMONIE_EVT,
     translation = EVT_XmasDropHat,
 }
@@ -149,17 +149,7 @@ option HARMONIE_EVT.XmasDropStar
     type = double,
     min = 0.0,
     max = 100.0,
-    default = 0.1,
+    default = 0.008,
     page = HARMONIE_EVT,
     translation = EVT_XmasDropStar,
-}
-
-option HARMONIE_EVT.XmasDropPresent
-{
-    type = double,
-    min = 0.0,
-    max = 100.0,
-    default = 0.1,
-    page = HARMONIE_EVT,
-    translation = EVT_XmasDropPresent,
 }

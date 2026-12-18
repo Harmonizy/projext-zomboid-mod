@@ -6,9 +6,11 @@
 -- loot spawn). An admin places a bare tree; players bring what zombies drop:
 --   Garland              -> the tree gets its lights      (layer garland)
 --   handmade toy box     -> handmade toys on it            (layer orn)
---   ornament ball set    -> ornament balls (after the toys) (layer orn)
+--   ornament ball set    -> ornament balls (shown over the toys) (layer orn)
 --   Santa hat            -> a Santa hat on top             (layer top)
---   tree topper star     -> a star on top (after the hat)  (layer top)
+--   tree topper star     -> a star on top (shown over the hat) (layer top)
+-- Owner 2026-12-18: any item, any time, any order, by anyone -- no goal
+-- waits for another (no `after`).
 -- Each goal's count and each drop chance is a sandbox option (page
 -- HARMONIE_EVT). The 72 looks are EVT_XmasLooks.lua (generated).
 --============================================================================
@@ -47,11 +49,11 @@ E.register({
         { id = "toys", layer = "orn", value = "toys", items = { M .. "JunkTreeDecorations" }, needKey = "XmasNeedToys",
           name = "IGUI_EVT_Xmas_Goal_toys" },
         { id = "balls", layer = "orn", value = "balls", items = { M .. "ChristmasToysSet" }, needKey = "XmasNeedBalls",
-          after = "toys", name = "IGUI_EVT_Xmas_Goal_balls" },
+          name = "IGUI_EVT_Xmas_Goal_balls" },
         { id = "hat", layer = "top", value = "hat", items = { "Base.Hat_SantaHat", "Base.Hat_SantaHatGreen" }, needKey = "XmasNeedHat",
           name = "IGUI_EVT_Xmas_Goal_hat" },
         { id = "star", layer = "top", value = "star", items = { M .. "ChristmasTreeTopper" }, needKey = "XmasNeedStar",
-          after = "hat", name = "IGUI_EVT_Xmas_Goal_star" },
+          name = "IGUI_EVT_Xmas_Goal_star" },
     },
     drops = {
         { item = M .. "Garland", key = "XmasDropGarland" },
@@ -59,23 +61,23 @@ E.register({
         { item = M .. "ChristmasToysSet", key = "XmasDropBalls" },
         { item = "Base.Hat_SantaHat", key = "XmasDropHat" },
         { item = M .. "ChristmasTreeTopper", key = "XmasDropStar" },
-        { item = M .. "PresentBoxBeige", key = "XmasDropPresent" },
-        { item = M .. "PresentBoxGreen", key = "XmasDropPresent" },
-        { item = M .. "PresentBoxBlue", key = "XmasDropPresent" },
     },
     -- this event's sandbox options and their defaults (sandbox-options.txt
-    -- has the same numbers: tools/texts_evt.py writes both)
-    -- Owner 2026-12-18: 10 players, 7 days, server open 24 h -- the tree must
-    -- take the whole week. Plan: ~100 player-hours a day (10 players x ~10 h,
-    -- about 4 online at any time) x ~60 kills a player-hour x 7 days = about
-    -- 42,000 kills. Each count = ~95 percent of what that many kills drop, so
-    -- every goal finishes around day 6.5-7 (garland 1.0 -> ~420 drops, needs
-    -- 400; toys 0.6 -> ~252, 240; balls 0.4 -> ~168, 160; hat 0.2 -> ~84, 80
-    -- (vanilla Christmas loot has hats too); star 0.1 -> ~42, 40). 920 items
-    -- in all. Counts are read live: an admin can change them mid-event.
+    -- has the same numbers: tools/texts_evt.py writes both). Counts and
+    -- chances are both sandbox options, read live.
+    -- Owner 2026-12-18: 10 players online on average, 7 days, 24 h; counts
+    -- garland 1000, toys 500, balls 300, hat 150, star 5 -- "work out the
+    -- drop rates instead". ~60 kills a player-hour x 10 x 24 h x 7 days =
+    -- ~100,800 kills. Each chance = count / (0.95 x kills) so the expected
+    -- drops are ~5 percent above the count and every big goal ends around
+    -- day 6.6-7 (garland 1.05 -> ~1058, toys 0.52 -> ~524, balls 0.31 ->
+    -- ~312, hat 0.16 -> ~161 -- vanilla holiday loot has hats too). The
+    -- star is luck with only 5: at 0.008 percent ~8 drop in the week, a 90
+    -- percent chance of 5 by the end (0.005 would be a coin toss); it ends
+    -- earlier than the rest, the tree is still not complete before them.
+    -- Present boxes do not drop (owner: kept for something else).
     sandbox = {
-        XmasNeedGarland = 400, XmasNeedToys = 240, XmasNeedBalls = 160, XmasNeedHat = 80, XmasNeedStar = 40,
-        XmasDropGarland = 1.0, XmasDropToys = 0.6, XmasDropBalls = 0.4, XmasDropHat = 0.2, XmasDropStar = 0.1,
-        XmasDropPresent = 0.1,
+        XmasNeedGarland = 1000, XmasNeedToys = 500, XmasNeedBalls = 300, XmasNeedHat = 150, XmasNeedStar = 5,
+        XmasDropGarland = 1.05, XmasDropToys = 0.52, XmasDropBalls = 0.31, XmasDropHat = 0.16, XmasDropStar = 0.008,
     },
 })

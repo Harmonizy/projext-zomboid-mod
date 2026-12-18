@@ -373,7 +373,7 @@ end
 local function stateText(st) return T("IGUI_EVT_State_" .. st) end
 function W:noObject(x, y, w, h)
     local th = self.th
-    local bh = self:banner(E.list()[1], x, y, w, 170)
+    local bh = self:banner(E.list()[1], x, y, w, math.floor(h * 0.62))
     if bh > 0 then y = y + bh + 8; h = h - bh - 8 end
     local yy = self:card(x, y, w, h, T("IGUI_EVT_NoObjectTitle"))
     yy = self:wrap(T("IGUI_EVT_NoObject"), x + 12, yy + 4, w - 24, th.text)
@@ -523,10 +523,11 @@ function W:renderGuide(x, y, w, h)
     local th = self.th
     local inst = self:inst()
     local def = inst and E.def(inst.ev) or E.list()[1]
-    local bh = self:banner(def, x, y, w, 150)
-    if bh > 0 then y = y + bh + 8; h = h - bh - 8 end
     local lw = math.floor(w * 0.55)
     local yy = self:card(x, y, lw, h, T("IGUI_EVT_GuideTitle"))
+    -- the event's picture on top of the guide (the whole picture, card wide)
+    local bh = self:banner(def, x + 8, yy, lw - 16, math.floor(h * 0.48))
+    if bh > 0 then yy = yy + bh + 8 end
     yy = self:wrap(T("IGUI_EVT_GuideBody", tostring(math.floor(E.svNum("GiveRange", 1, 30)))), x + 12, yy + 2, lw - 24, th.text, y + h - fh())
     if def then
         yy = yy + 6

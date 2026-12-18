@@ -2075,9 +2075,8 @@
   ISDestroyStuffAction.isValid, ISInventoryTransferAction.isValid (the tree
   sprites have a container); watchdog every 10 s puts a missing object back
   and fixes a wrong look, only on loaded squares), Events/EVT_Xmas.lua (goals
-  garland 20 -> lights, toys 10, balls 10 after toys, hat 5 (red or green
-  Santa hat) , star 3 after hat; drops 3 / 2 / 2 / 1 / 0.75 / presents 0.3
-  each), Events/EVT_Template.lua (enabled = false, the how-to),
+  garland -> lights, toys, balls, hat (red or green Santa hat), star --
+  counts and drop chances: see 1.2.0 below), Events/EVT_Template.lua (enabled = false, the how-to),
   client/HARMONIE_EVT/EVT_Client.lua (copies, answers, right-click: the
   tree "open" / admin "remove"; admin anywhere "Event: place here" > event
   > variant; tag "EVT"), EVT_Window.lua (one ISPanel for every event in
@@ -2118,6 +2117,26 @@
     expected drops -> garland 400 at 1.0, toys 240 at 0.6, balls 160 at 0.4,
     hat 80 at 0.2, star 40 at 0.1, presents 0.1 each; every goal ends near
     day 6.5-7. Counts are read live (an admin may change them mid-event).
+- 1.2.0 (owner, same day): "the picture is for the game window, not the mod
+  -- mod pictures like our other mods; 10 online on average, not 4; garland
+  1000, toys 500, balls 300, hat 150, star 5 -- work out the drop rates;
+  sandbox for counts and rates; present boxes do not drop (kept for
+  something else); any item, any time, any order, anyone":
+  * Poster / icon / Workshop preview from mods/_Posters/gen_posters.py
+    (emblem e_event = tree + star + present, ICON_MODS; the script now takes
+    mod ids as arguments to draw only those). gen_evt_art.py writes the tab
+    badges and banner_xmas.png = the owner's WHOLE picture (1024 x 576),
+    shown on top of the guide tab's left card and on the "no object yet"
+    page.
+  * Goals have no `after` any more (the core still supports it); the look
+    shows balls over toys and the star over the hat when both are done.
+  * Drops: present boxes removed (XmasDropPresent gone); the roll is in
+    millionths (ZombRand(1000000) < percent x 10000) so 0.008 works.
+    Plan: ~60 kills a player-hour x 10 online x 24 h x 7 days = ~100,800
+    kills; chance = count / (0.95 x kills): garland 1.05, toys 0.52, balls
+    0.31, hat 0.16; the star (5) at 0.008 = ~8 expected, 90 percent chance
+    of 5 within the week (0.005 would be a coin toss) -- it may end before
+    the rest; the tree completes only when all five are done.
 - Not checked in game: the tree's lights (the lit sprites have lightswitch
   properties, but an IsoObject.new object is not a light source), whether a
   B42 save gives a placed tree a container back from its sprite (the

@@ -367,10 +367,11 @@ if Events and Events.OnClientCommand then
 end
 
 -- ------------------------------------------------------------------ zombie drops
+-- percent with 1/10000 of a percent precision (the star is 0.008)
 local function hit(pct)
     pct = tonumber(pct) or 0
     if pct <= 0 then return false end
-    return ZombRand(10000) < math.floor(pct * 100 + 0.5)
+    return ZombRand(1000000) < math.floor(pct * 10000 + 0.5)
 end
 S.dropped = S.dropped or {}
 S.kills = S.kills or 0

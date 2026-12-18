@@ -120,7 +120,7 @@ def poster(mod, c1, c2, accent, draw_emblem, title_lines, sub=None, thai=None):
 # the mod-list icon (2026-10-09, after the renames: How to Survive, Car for
 # Crash and Mercenary Is Life still had their old icons -- one even said
 # "HOME MEDIC"): the poster's background and emblem, no words, 128 px
-ICON_MODS = {"HARMONIE_HomeMedic", "HARMONIE_SVU3Sandbox", "HARMONIE_ModernFirearmsSystemFix"}
+ICON_MODS = {"HARMONIE_HomeMedic", "HARMONIE_SVU3Sandbox", "HARMONIE_ModernFirearmsSystemFix", "HARMONIE_EventNorEated"}
 
 
 def icon(mod, c1, c2, accent, draw_emblem):
@@ -237,6 +237,25 @@ def e_attack(d, cx, cy):
         d.line(S(cx + math.cos(a) * 92, cy + 30 + math.sin(a) * 30, cx + math.cos(a) * 104, cy + 30 + math.sin(a) * 36), fill=(255, 200, 60, 255), width=int(3 * K))
 
 
+def e_event(d, cx, cy):
+    # a decorated tree with a star and a present (server events, Christmas first)
+    G1, G2 = (40, 150, 70, 255), (28, 118, 54, 255)
+    for i, (top, bot, half) in enumerate(((cy - 74, cy - 18, 40), (cy - 46, cy + 14, 56), (cy - 16, cy + 46, 72))):
+        d.polygon(S(cx, top, cx - half, bot, cx + half, bot), fill=G1 if i % 2 == 0 else G2)
+    d.rectangle(S(cx - 10, cy + 46, cx + 10, cy + 66), fill=(120, 76, 36, 255))
+    for x, y, c in ((-22, -30, (230, 50, 50)), (18, -6, (70, 130, 240)), (-34, 22, (255, 200, 70)), (30, 30, (230, 50, 50)), (-4, 8, (255, 200, 70))):
+        d.ellipse(S(cx + x - 6, cy + y - 6, cx + x + 6, cy + y + 6), fill=c + (255,))
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        r = 20 if k % 2 == 0 else 8
+        pts += [cx + math.cos(a) * r, cy - 80 + math.sin(a) * r]
+    d.polygon(S(*pts), fill=(255, 210, 70, 255))
+    d.rectangle(S(cx + 34, cy + 40, cx + 74, cy + 72), fill=(210, 40, 46, 255))
+    d.rectangle(S(cx + 50, cy + 40, cx + 58, cy + 72), fill=(255, 210, 70, 255))
+    d.rectangle(S(cx + 34, cy + 52, cx + 74, cy + 58), fill=(255, 210, 70, 255))
+
+
 def e_thai(d, cx, cy):
     fT = font(THAI, 54)
     fL = font(LATIN, 44)
@@ -260,6 +279,7 @@ MODS = [
     ("HARMONIE_PerfProbe", (12, 110, 110), (4, 40, 46), (110, 240, 210), e_perf, ["Perf Probe"], "diagnostic", None),
     ("HARMONIE_SVU3Sandbox", (52, 70, 96), (16, 22, 34), (255, 196, 80), e_svu, ["Car for", "Crash"], "vehicle upgrades", None),
     ("HARMONIE_TheWayToAttack", (90, 72, 30), (24, 18, 8), (240, 200, 90), e_attack, ["The Way", "To Attack"], "forging - weapons - gems", None),
+    ("HARMONIE_EventNorEated", (118, 20, 30), (22, 44, 26), (255, 205, 90), e_event, ["Event", "Nor Eated"], "server events - christmas", None),
     ("HARMONIE_TooManyModThaiTranslate", (30, 46, 120), (10, 14, 44), (255, 110, 120), e_thai, ["Too Many Mod", "Thai Translate"], None, "แปลไทย"),
 ]
 
@@ -279,7 +299,11 @@ def workshop_dir(mod):
 
 
 if __name__ == "__main__":
+    import sys
+    only = set(sys.argv[1:])   # e.g. gen_posters.py HARMONIE_EventNorEated -- only these mods
     for mod, c1, c2, acc, em, title, sub, thai in MODS:
+        if only and mod not in only:
+            continue
         img = poster(mod, c1, c2, acc, em, title, sub, thai)
         img.save(os.path.join(ROOT, "mods", mod, "42", "poster.png"), optimize=True)
         img.save(os.path.join(workshop_dir(mod), "preview.png"), optimize=True)
