@@ -4316,7 +4316,9 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   API HARMONIE_COL.API points / add / spend / onChange / myPoints), COL_Data
   (tools/gen_collection.py), COL_Server (submit / submitAll / exchange /
   useBuff, buffs every game minute by real minutes); client
-  Collection/COL_Client.lua (state, halo, item right-click "Hand in") and
+  Collection/COL_Client.lua (state, halo; NO item right-click since GTP
+  1.14.2 -- owner 2026-12-18: "items go into the collection only in the GTP
+  tab"; ContextMenu_COL_HandIn removed, guide IGUI_COL_Guide_2 says so) and
   COL_Panel.lua: a CHILD ISPanel of the GTP window -- Win:render calls
   HARMONIE_COL.Window.attach(win, tab, x, y, w, h) every frame, which shows it
   on a collection page and hides it elsewhere (one panel, win.colPanel).
