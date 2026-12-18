@@ -157,6 +157,13 @@
   IG_UI.json to their own file, EN + TH); texts_lws.py and texts_evt.py run
   it after writing IG_UI.json. Mock tests that read IG_UI.json must also
   read ContextMenu.json. LWS 1.6.2, TWA 1.8.21, GTP 1.14.1, ENE 1.4.1.
+- B42 sprite properties (PropertyContainer) are read with `props:has(k)` /
+  `props:get(k)` -- `Val(k)` is the B41 name and does not exist. LWS
+  vending read the container type with Val, so every sprite looked like
+  "not a vending machine" and placing said "no machine look found" even
+  after an admin picked one (owner 2026-12-18, LWS 1.6.3:
+  `LWSV.propVal`). TWA's customNameOf still asks for Val (guarded: it just
+  returns nil).
 - A Lua syntax error kills the whole file with one console line and no other
   sign (HM_Settings.lua, 2026-10-10 to 10-23: settings rows gone). Before a
   release, load every changed .lua once (lupa `load()` is enough).
@@ -2205,6 +2212,15 @@
   getSprite knows it; logged once) > the first game vending sprite found.
   Machines placed before keep their old look. Mock test: scratchpad
   test_lwsv160.py.
+- LWS 1.6.3 (owner: "pressed Use this look, still cannot place: no machine
+  look found"): the Val trap above. Now V.propVal (has / get, Val only on
+  B41); V.look keeps store.ctype (the chosen machine's container type);
+  findSprite trusts the admin's sprite when getSprite knows it (V.look
+  already checked its container); place logs which container it got and,
+  when the sprite has no vending container of its own, makes one with
+  ItemContainer.new(store.ctype or "vendingsnack"); a failure says
+  IGUI_LWSV_Why_noContainer (%1 = sprite) instead of "no look". Mock test:
+  scratchpad test_lwsv163.py (B42 props mock; the old code fails it).
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to

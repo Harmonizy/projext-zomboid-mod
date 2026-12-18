@@ -813,6 +813,7 @@
     "IGUI_LWSV_Why_haveOne": "คุณมีตู้ขายของอยู่แล้ว",
     "IGUI_LWSV_Why_square": "วางตู้ตรงนั้นไม่ได้",
     "IGUI_LWSV_Why_noSprite": "ไม่เจอหน้าตาตู้ -- ให้แอดมินเลือกให้",
+    "IGUI_LWSV_Why_noContainer": "ใส่ช่องเก็บของตู้ให้หน้าตา %1 ไม่ได้ -- ดูรายละเอียดใน console.txt",
     "IGUI_LWSV_Why_notOwner": "เจ้าของ (หรือแอดมิน) เท่านั้นที่ทำได้",
     "IGUI_LWSV_Why_notAdmin": "เฉพาะแอดมิน",
     "IGUI_LWSV_Why_notEmpty": "เอาของออกให้หมดก่อน (ข้างในมี %1 ชิ้น)",

@@ -127,12 +127,31 @@ end
 V.SHEETS = { "location_shop_generic_01", "location_shop_zippee_01", "location_shop_accessories_01", "location_shop_fossoil_01",
     "location_shop_gas2go_01", "location_restaurant_generic_01", "location_business_office_generic_01", "location_community_school_01",
     "location_community_medical_01", "location_entertainment_gallery_01", "location_shop_bargNclothes_01", "location_shop_mall_01" }
-function V.spriteIsVending(name)
+-- B42's PropertyContainer reads with get / has; Val is the B41 name (gone in
+-- B42 -- with only Val every sprite read as "not a vending machine" and
+-- placing said "no machine look found", owner 2026-12-18)
+function V.propVal(props, key)
+    if not props then return nil end
+    if props.has and props.get then
+        local ok, has = pcall(function() return props:has(key) end)
+        if ok and has then
+            local ok2, v = pcall(function() return props:get(key) end)
+            if ok2 and v ~= nil then return v end
+        end
+        return nil
+    end
+    return call(props, "Val", key)
+end
+function V.spriteContainer(name)
     local spr = getSprite and getSprite(name)
-    if not spr then return false end
+    if not spr then return nil end
     local props = call(spr, "getProperties")
-    local c = props and (call(props, "Val", "container") or call(props, "Val", "ContainerType"))
-    return c ~= nil and tostring(c):lower():find("vending", 1, true) ~= nil
+    local c = V.propVal(props, "container") or V.propVal(props, "ContainerType")
+    return c and tostring(c) or nil
+end
+function V.spriteIsVending(name)
+    local c = V.spriteContainer(name)
+    return c ~= nil and c:lower():find("vending", 1, true) ~= nil
 end
 -- Owner 2026-12-18: placed machines look like this tile. An admin's own
 -- choice ("Placed machines look like this one") still wins; the first game
@@ -140,7 +159,13 @@ end
 V.DEFAULT_SPRITE = "location_shop_accessories_01_16"
 function V.findSprite()
     local st = V.store()
-    if st.sprite and V.spriteIsVending(st.sprite) then return st.sprite end
+    -- the admin's pick came from a machine whose container IS a vending one
+    -- (V.look checks it), so only ask the game that the sprite exists
+    if st.sprite and getSprite and getSprite(st.sprite) then
+        LWS.logOnce("vadmin" .. tostring(st.sprite), "Vending", "placed machines look like %s (admin's choice, container %s)", tostring(st.sprite), tostring(st.ctype))
+        return st.sprite
+    end
+    if st.sprite then LWS.logOnce("vadminbad" .. tostring(st.sprite), "Vending", "the admin's look %s is not a sprite in this game -- using the default", tostring(st.sprite)) end
     if getSprite and getSprite(V.DEFAULT_SPRITE) then
         LWS.logOnce("vdefault", "Vending", "placed machines look like %s (the default look)", V.DEFAULT_SPRITE)
         return V.DEFAULT_SPRITE
@@ -220,14 +245,23 @@ function V.place(p, args)
     local obj
     local ok = pcall(function() obj = IsoObject.new(cell, sq, sprite) end)
     if not ok or not obj then LOG("could not make the machine object (%s)", tostring(sprite)); say(p, "IGUI_LWSV_Why_square"); return end
-    pcall(function() obj:createContainersFromSpriteProperties() end)
-    if not V.machineContainer(obj) then
-        pcall(function()
-            local c = ItemContainer.new("vendingsnack", sq, obj)
+    local okC, errC = pcall(function() obj:createContainersFromSpriteProperties() end)
+    local got = V.machineContainer(obj)
+    LOG("machine %s: container from the sprite %s (sprite says %s)%s", tostring(sprite), got and tostring(call(got, "getType")) or "none",
+        tostring(V.spriteContainer(sprite)), okC and "" or (" -- error " .. tostring(errC)))
+    if not got then
+        -- the look has no vending container of its own: give it the admin's
+        -- machine's container type (V.look keeps it), else a snack machine's
+        local ctype = st.ctype and tostring(st.ctype):lower():find("vending", 1, true) and st.ctype or "vendingsnack"
+        local okN, errN = pcall(function()
+            local c = ItemContainer.new(ctype, sq, obj)
             obj:setContainer(c)
         end)
+        got = V.machineContainer(obj)
+        LOG("machine %s: made a %s container ourselves -> %s%s", tostring(sprite), ctype, got and "ok" or "FAILED", okN and "" or (" -- error " .. tostring(errN)))
     end
-    if not V.machineContainer(obj) then LOG("the machine has no container (%s) -- not placed", tostring(sprite)); say(p, "IGUI_LWSV_Why_noSprite"); return end
+    if not got then LOG("the machine has no container (%s) -- not placed", tostring(sprite)); say(p, "IGUI_LWSV_Why_noContainer", tostring(sprite)); return end
+    pcall(function() got:setExplored(true) end)
     obj:getModData().LWSV_Shop = { owner = u, offers = {}, placed = true }
     sq:AddTileObject(obj)
     if isServer and isServer() then pcall(function() obj:transmitCompleteItemToClients() end) end
@@ -275,8 +309,12 @@ function V.look(p, args)
     local spr = obj and call(obj, "getSprite")
     local name = spr and call(spr, "getName")
     if not name then say(p, "IGUI_LWSV_Why_noMachine"); return end
-    V.store().sprite = tostring(name)
-    LOG("%s set the look of placed machines to %s", userOf(p), tostring(name))
+    local cont = V.machineContainer(obj)
+    local st = V.store()
+    st.sprite = tostring(name)
+    st.ctype = cont and tostring(call(cont, "getType") or "") or nil
+    V.foundSprite = nil
+    LOG("%s set the look of placed machines to %s (container %s)", userOf(p), tostring(name), tostring(st.ctype))
     say(p, "IGUI_LWSV_LookSet", tostring(name))
 end
 

@@ -813,6 +813,7 @@
     "IGUI_LWSV_Why_haveOne": "You already have a vending machine",
     "IGUI_LWSV_Why_square": "A machine can not go on that square",
     "IGUI_LWSV_Why_noSprite": "No vending machine look found -- ask an admin to pick one",
+    "IGUI_LWSV_Why_noContainer": "The machine look %1 could not be given a vending container -- details in console.txt",
     "IGUI_LWSV_Why_notOwner": "Only the owner (or an admin) can do that",
     "IGUI_LWSV_Why_notAdmin": "Admins only",
     "IGUI_LWSV_Why_notEmpty": "Take everything out first (%1 item(s) inside)",
