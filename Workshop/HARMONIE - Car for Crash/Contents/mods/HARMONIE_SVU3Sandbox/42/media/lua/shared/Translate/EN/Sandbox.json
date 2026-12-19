@@ -45,5 +45,9 @@
     "Sandbox_HARMONIE_MinigameQuickCraft": "Quick craft for admins",
     "Sandbox_HARMONIE_MinigameQuickCraft_tooltip": "On: admins skip the minigames and craft straight away (single player counts as admin). Everyone else still plays them.",
     "Sandbox_HARMONIE_SVU_HotkeyOpenWindow": "Hotkey opens the Car for Crash window",
-    "Sandbox_HARMONIE_SVU_HotkeyOpenWindow_tooltip": "The keyboard key you set (Options > Mods) opens the window. Off: open it from the HARMONIE tab or the car menu."
+    "Sandbox_HARMONIE_SVU_HotkeyOpenWindow_tooltip": "The keyboard key you set (Options > Mods) opens the window. Off: open it from the HARMONIE tab or the car menu.",
+    "Sandbox_HARMONIE_CraftMasterySavePerLevel": "Kit mastery: materials saved per level",
+    "Sandbox_HARMONIE_CraftMasterySavePerLevel_tooltip": "Each level above 5 in a kit's main job skill (Metalworking or Mechanics) gives this many in 100 chance that the craft uses no materials and no ores (tools still wear). 0 = off.",
+    "Sandbox_HARMONIE_CraftMasteryCleanPerLevel": "Kit mastery: free clean finish per level",
+    "Sandbox_HARMONIE_CraftMasteryCleanPerLevel_tooltip": "Each level above 5 in a kit's main job skill gives this many in 100 chance that a kit that would come out Rusted comes out clean without the coating job. 0 = off."
 }

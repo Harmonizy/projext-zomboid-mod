@@ -457,6 +457,8 @@ function W:goalRow(def, inst, g, x, y, w, h, close)
     if icon then self:drawTextureScaled(icon, x + 8, y + 8, 40, 40, st == "locked" and 0.45 or 1, 1, 1, 1) end
     local tx = x + 58
     self:txt(fit(T(g.name), w - 260), tx, y + 6, st == "locked" and th.dim or th.text, UIFont.Medium)
+    -- 1.4.2 (owner: "say what it is for while doing it, short"): why bring these
+    self:hit(tx, y + 6, math.min(w - 260, tw(T(g.name), UIFont.Medium)), fh(UIFont.Medium), nil, T("IGUI_EVT_GoalWhy", tostring(need)))
     local names = {}
     for _, t in ipairs(g.items) do names[#names + 1] = itemName(t) end
     self:txt(fit(table.concat(names, " / "), w - 260), tx, y + 8 + fh(UIFont.Medium), th.dim)

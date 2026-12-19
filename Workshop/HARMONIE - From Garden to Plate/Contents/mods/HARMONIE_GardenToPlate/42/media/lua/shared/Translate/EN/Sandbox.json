@@ -92,5 +92,7 @@
     "Sandbox_HARMONIE_Collection_BuffCooldownMinutes_tooltip": "After a buff ends it rests this long before it can be started again.",
     "Sandbox_HARMONIE_Collection_ExchangeList": "Exchange list",
     "Sandbox_HARMONIE_Collection_ExchangeList_tooltip": "What survival points buy: the item type, a space, the cost; \"/\" between items. Example: Base.Bandage 3/Base.Axe 25",
-    "Sandbox_HARMONIE_Collection": "GTP 6. Survivor Collection"
+    "Sandbox_HARMONIE_Collection": "GTP 6. Survivor Collection",
+    "Sandbox_HARMONIE_CookMasteryRaisePerLevel": "Cooking mastery: better preparation per level",
+    "Sandbox_HARMONIE_CookMasteryRaisePerLevel_tooltip": "Each Cooking level above 5 gives this many in 100 chance that a preparation result goes up one step (Missed to Poor, Poor to Good, Good to Excellent). 0 = off."
 }

@@ -2221,6 +2221,43 @@
   ItemContainer.new(store.ctype or "vendingsnack"); a failure says
   IGUI_LWSV_Why_noContainer (%1 = sprite) instead of "no look". Mock test:
   scratchpad test_lwsv163.py (B42 props mock; the old code fails it).
+- LWS 1.6.4 (owner same day): default look location_shop_accessories_01_17
+  (faces down the screen; _16 faced away). The vanilla loot window titles a
+  player machine with its owner: LWS_VendingUI wraps
+  ISInventoryPage.addContainerButton (once, flag lwsvTitleHooked) -- a
+  container whose parent has LWSV_Shop gets IGUI_LWSV_ShopOf (owner) or
+  ContextMenu_LWSV_MyShop for your own as its name + tooltip; display only,
+  other containers untouched. Right-click and window already named the
+  owner. Mock test: scratchpad test_lwsv164.py.
+- LWS 1.7.0 vending (owner 2026-12-18):
+  * ONE right-click entry ContextMenu_LWSV_Menu "Vending machine" with a
+    submenu: ground = Place; a player machine = open the shop (+ Take away
+    for its owner). Nothing on a non-player machine for players.
+  * NO survival points anywhere in LWS (owner: "a different part -- do not
+    mention it in this mod"): sandbox VendingPoints, V.pointsOn / myPoints,
+    the "p" price kind and every points text are gone. An old saved "p"
+    entry is dropped by cleanOffers / copyOffers and canPay refuses an
+    unknown kind ("price").
+  * Admin tools in the HARMONIE debug menu (HARMONIE_RegisterDebug "LWSV"):
+    IGUI_LWSV_Debug_Look / _Remove act on WIN.menuMachine = the machine
+    under the SAME right-click (the vending world-menu handler stores it
+    every right-click, before the VendingEnabled check); none ->
+    IGUI_LWSV_Debug_NoMachine halo. ContextMenu_LWSV_Look removed.
+  * Price picker: ANY item of the game. WIN.itemIndex (once, getAllItems,
+    hidden / obsolete skipped): keys = display name (the game's language,
+    Thai) + full type + the type's words ("WaterBottle" -> "water bottle")
+    + an untranslated name when the script item has one of
+    ENGLISH_GETTERS (method-tested; logged which). WIN.searchItems(q,
+    carried): nothing typed = carried items, else every match (carried
+    first, MAX_RESULTS 200), cached per query. Search box = one
+    ISTextEntryBox child (W:pickBox), hidden when not picking. Rows show
+    name, id, "you have N".
+  * Hover name: OnPostUIDraw; every 150 ms WIN.hoverText looks at the
+    mouse square (ISCoordConversion.ToWorld of getMouseX/YScaled at the
+    player's z) and the two squares in front (a machine is drawn tall);
+    a player machine -> IGUI_LWSV_ShopOf (owner) or "My vending machine",
+    drawn above the mouse.
+  Mock test: scratchpad test_lwsv170.py (35 checks).
 
 ## Names and translations
 - Display names (2026-10-09): HARMONIE_HomeMedic = "HARMONIE - How to
@@ -4325,6 +4362,175 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   Sandbox options (no vending) at the end of GTP's sandbox-options.txt, page
   "GTP 6. Survivor Collection". Tests: test_gtpcol114.py (24),
   test_guidetabs120 expects 4 main tabs now.
+- CFC 2.3.0 tier wear (owner 2026-12-19: "explain the calculation in the
+  guide; say what each upgrade does"). SVU3 Core's Update.Protection (the
+  copy read: scratchpad untrusted_cfc, SVUC_ATATuning2.lua) checks every
+  guarded part against a FIXED 80 and takes a FIXED 1 off the armour per
+  part saved -- it reads protectionHealthDelta AFTER that and never uses
+  it, so HCFC.WEAR (7 6 5 4 3) and ProtectionDamageMultiplier did nothing.
+  HCFC_Break's wrapper now records the armour's condition before SVU3 and,
+  for armor / bullbar / chain parts, takes H.WEAR[tier] x the live
+  multiplier per point SVU3 took (rounded; never below 0; logged once,
+  H.wearStats counts). Engine parts are left to SVU3. Nothing guards the
+  engine itself ("Engine" is skipped in SVU3; hood armour / bullbar guard
+  EngineDoor only). A guarded part at 80 or more costs nothing, so a
+  repair before 80 saves the armour's condition. Guide: new page "Parts"
+  (IGUI_HSVU_Guide_Parts_*: what each upgrade guards / adds, Spiked and
+  Rusted = looks), "Wear" rewritten as "How protection works" (the steps,
+  saves until 0: 15 / 17 / 20 / 25 / 34, warnings, broken), Stats first
+  line points there; H.GUIDE order Window Craft Jobs Install Parts Stats
+  Wear Admin Buttons. Mock test: scratchpad test_cfcwear230.py.
+  Same version (owner: "not only in the guide -- say it while making and
+  fitting, short: what it is for"): Craft tab "What it does" texts
+  (IGUI_HCFC_Plain_armor / bullbar / chain) now state the 80 rule and
+  "repair before 80 = no wear"; Install tab shows "What it does" for the
+  installed part and for an empty slot (first look's tier): Win:slotUse ->
+  IGUI_HCFC_Use_guard with the guarded parts (installed part's
+  tuning2.protection, else D.carTable(...).parts[part][model].protection,
+  names IGUI_VehiclePart<id>, "Engine" never listed) or statLine for
+  engine / rack / decor. hitsOf is now ceil(100 / wear) = saves until 0
+  (15 / 17 / 20 / 25 / 34, as the guide); IGUI_HCFC_Stat_wear says
+  "saves". Mock tests: test_cfcplain230.py, test_cfcui230.py.
+- "What it is for" at make / do time, not only in the guide (owner
+  2026-12-19, after CFC 2.3.0: "do this in every mod -- short, tell the
+  maker what it gives and why"). Audit: HTS surgery already shows the
+  effect line (UI_HomeMedic_Surg_Eff_*) before Start and the medicine
+  picker what it treats; MIL library cards show trained muscles + XP;
+  LWS gacha items have IGUI_LWSG_Desc_*; GTP Collection slots say "+1
+  survival point" and the category buff; TIF has a tip on every button.
+  Added where it was missing:
+  * TWA 1.8.22: TWAProcedures.categoryOf / whyText(procId) ->
+    IGUI_TWA_ProcWhy_<category> (Assembly, Metallurgy, Sharpness /
+    Piercing / Density = crit chance, Handle = reach, Balance = push-back,
+    Structure = knockdown, Toughness = max condition, WearResist = wears
+    less often, Gemcutting, Tailoring for Bag* steps) -- the categories
+    follow the weapon stats gen_new_weapons.procedures picks them from.
+    Shown on the step grid hover (second line) and when pointing at the
+    step's name in the step panel (fixed panel height: no extra row).
+  * GTP 1.14.3: Prepare page, under "Choose a minigame": IGUI_GTPP_PrepWhy
+    (result goes into the dish: Excellent +2 ... Missed -1, higher dish
+    score = stronger, longer buff).
+  * ENE 1.4.2: pointing at a goal's name -> IGUI_EVT_GoalWhy (%1 = need:
+    the decoration goes on the tree, its skins unlock for everyone);
+    IGUI_EVT_Give1Tip says every one counts for the whole server.
+  Mock test: scratchpad test_twawhy1822.py; test_evt100 / test_tabs111 /
+  test_wizard1122 / test_twa188 still pass.
+  * TWA 1.8.22 mastery (owner: "and TWA's mastery?"): the craft page's
+    IGUI_TWA_MasteryOn / Off now say what it is FOR (saves ores and bars;
+    a second grade roll = better chance of more gem sockets) and how to get
+    it (level 6-10). The re-grade button tooltip gets
+    TWAGemSocketUI:regradeMasteryLine (Blacksmith level -> chance of a
+    second roll; IGUI_TWA_RegradeMasteryOn / Off). Also fixed the trap
+    "no % inside a getText argument" in MasteryOn and
+    IGUI_TWA_TooltipLegendaryHit (number passed, the text says "percent").
+    Mock test: scratchpad test_twamastery1822.py (also scans every TWA Lua
+    file for getText(... .. "%")).
+- Mastery in the guides (owner 2026-12-19): CFC = last paragraph of
+  IGUI_HSVU_Guide_Skills_Body, HTS = UI_HomeMedic_Guide_surgery_P8 (the
+  guide tab reads P1..P12 until a key is missing), GTP = last line of
+  IGUI_GTPP_Help_list (the "?" on the Prepare page). TWA already had it in
+  IGUI_TWA_Guide_Quality_Body point 5 (bags included). Numbers in the
+  texts are the sandbox defaults; no "%" (plain "in 100").
+- LAT 1.0.1 (owner: "no slider for people playing instruments; the added
+  songs are very loud; which file type for add-ons"):
+  - Three live sliders on Options -> Mods: "volume" (DJ / Oldies / SFX
+    categories, unchanged), "instruments" and "songs". The last two set
+    GameSounds.getSound(name):setUserVolume(v) per sound name (instrument
+    names = OriginalInstrumentVolumes minus HARMONIE_LifestyleAudioTune_
+    AddonSongs). A per-sound user volume applies whenever that sound plays
+    on this client, so OTHER players' instruments follow it too (the old
+    emitter:setVolume hook only reached the local player's own action).
+  - Names set per sound go in HARMONIE_LifestyleAudioTune_PerSound; the
+    hook's ScaledVolume returns the fallback (nil) for them so nothing is
+    scaled twice. Sounds GameSounds cannot find keep the old hook path.
+  - Groups are applied again on Events.OnGameStart (sounds may load after
+    the main menu). GameSounds.getSound is tested before use.
+  - The 8 added songs were hot masters (peak 0 dB, -5 to -16 LUFS) played
+    at script volume 0.4 vs Lifestyle's 0.25. The .ogg files (git-tracked)
+    were re-encoded with ffmpeg two-pass loudnorm I=-20 TP=-2, 44.1 kHz,
+    libvorbis q4, durations unchanged; script volume is now 0.25.
+  - Add-on songs must be .ogg (Ogg Vorbis) in media/sound; steps are in
+    media/sound/README.txt (sound script entry + AddMoreTracks + AddonSongs).
+- LAT 1.1.0 (owner 2026-12-19: "add this song" (Sleeping Sheep - Fong mp3,
+  instruments lead / rhythm electric guitar, bass, drums) + "a window like
+  our other mods, opened by right-clicking the jukebox, a player part and an
+  admin part"):
+  - Songs SleepingSheep_Fong + DerekDominos_Layla (Layla 423 s on electric,
+    bass, acoustic, keytar for piano / organ; ffmpeg loudnorm -20 LUFS like the others, 320 s)
+    on GuitarElectric + GuitarElectricBass (Lifestyle has no drum kit).
+  - AddMoreTracks_HARMONIE.lua is a table now: HARMONIE_LAT.SONGS {sound,
+    length, name, inst}, each added entry kept in LAT.tracks;
+    LAT.applyTrackSwitches(off) takes songs out of / back into Lifestyle's
+    lists. A new song = one SONGS line + sound script + AddonSongs + Volumes.
+  - shared/HARMONIE_LAT_Config.lua: global ModData "HARMONIE_LAT" {off,
+    capSongs, capInst} written only by SP / the server ("set" from an admin,
+    LAT.isAdmin, cleaned: known songs, caps 0..2), ModData.transmit; clients
+    take it at OnReceiveGlobalModData (ModData.request at game start) ->
+    LAT.onConfig (song switches, LAT.reapplyVolumes, window). Caps: the
+    player's slider wish is kept, min(wish, cap) is applied (ModOptions
+    applyGroup); LAT.setMain / setGroup / groupValue for the window, the
+    Options page sliders follow (setValue, guarded).
+  - client/HARMONIE_LAT_Window.lua (one ISPanel, EVT-style kit, purple):
+    tabs sound (3 drag sliders = the Options page values, cap line in red),
+    songs (instruments, length, on/off, Preview = player emitter playSound,
+    stopped on close), guide (6 parts), admin (song on/off draft, caps,
+    Save -> LAT.sendSet, Undo). Right-click: an object (or one on its
+    square) whose sprite name / CustomName / GroupName has "jukebox"
+    (Lifestyle's source is not here -- the first match is logged; check
+    console.txt "jukebox found" in game). Admins: HARMONIE debug menu
+    "LAT" when another HARMONIE mod brought the hub.
+  - Texts IG_UI.json (IGUI_LAT_*, new) + ContextMenu.json
+    (ContextMenu_HARMONIE_LAT_Open). Mock tests: scratchpad test_lat110.py
+    (songs, right-click, every tab, drag, preview, admin off / cap / lift,
+    MP send) and test_lat110srv.py (server refuses non-admin, cleans).
+  - Read from Lifestyle's real Lua (owner's zip, Workshop 3403870858 + B41
+    2997342681, scratchpad untrusted_ls, NOT in the repo):
+    * a jukebox = sprite property CustomName == "Jukebox" (gramophone: the
+      same + GroupName "Gramophone") -> WIN.isJukebox checks that first.
+    * Track lists: TimedActions/Play<Instr>Tracks for Banjo, Flute, Guitar
+      Acoustic / Electric / ElectricBass, Harmonica, Keytar, Saxophone,
+      Trumpet, Violin; Piano AND Organ read Instruments/Tracks/PlayPianoTracks
+      (Layla is on it now). Entries {level, sound, length, name, isaddon}:
+      isaddon 2 = training scale (never learnable / not in the menu), 1 =
+      add-on icon, 0 = base. Ours are isaddon 1.
+    * Lifestyle B42 plays only LEARNED songs: player modData
+      <Instr>LearnedTracks holds COPIES of entries, learned in practice
+      (PlayInstrumentTraining:learnSong, a random unknown song <= level,
+      matched by name). So an admin "off" also needs the hook:
+      PlayInstrumentActionNew.isValid wrapped (Hooks wrapOffCheck) -> false
+      + halo IGUI_LAT_SongOffHalo for a song in cfg().off.
+    * PlayInstrumentActionNew (shared) plays with
+      character:getEmitter():playSound(soundFile) in update(); training
+      playSong uses self.lastSound -- the hooks' field names are right.
+- MASTERY outside TWA (owner 2026-12-19: "mastery in surgery, bags, cars
+  and cooking"). Same idea as TWA 1.8.18: each skill level ABOVE 5 is one
+  mastery level (0..5); per level a sandbox percentage; shown where you
+  do it; a halo line when it fires; logged.
+  * HTS 1.3.21 surgery (First Aid): S.mastery / masterySave / masteryCalm
+    (HM_Surgery.lua); sandbox SurgeryMasterySavePerLevel (5) = chance a
+    step's supply is not used up (SV.consumeMastery at the start-time,
+    per-step and dressing consumes; reply "MasterySaved" -> halo), and
+    SurgeryMasteryCalmPerLevel (6) = serious complications that much
+    rarer (x (1 - calm) in the complication roll). Pre-op checklist row
+    "mastery" (UI_HomeMedic_Surg_Row_Mastery / Mastery_On / Off /
+    Tip_Mastery*). permit.mastery is taken at the start.
+  * TWA bags: nothing new -- bag recipes already go through TWA mastery
+    (Tailoring above 5 = the step-material save; bags have no grade).
+  * CFC 2.3.0 kits (the kit's main job skill: weld = Metalworking, engine
+    / bend = Mechanics): H.mastery / masterySave / masteryClean / roll
+    (HCFC_Data); sandbox CraftMasterySavePerLevel (5) = the craft takes
+    no materials and no ores (torch uses and tools still go),
+    CraftMasteryCleanPerLevel (6) = a would-be Rusted kit comes out clean
+    without the coating job. doCraft; halo IGUI_HCFC_Session_Mastery*;
+    Craft tab line IGUI_HCFC_MasteryOn / Off.
+  * GTP 1.14.3 cooking (Cooking): R.mastery / masteryRaise (Prep.lua);
+    sandbox CookMasteryRaisePerLevel (6) = chance a preparation result
+    goes up one step (R.RAISE Miss -> Bad -> Good -> Excellent), decided in
+    R.servePrep before it is written; "mastery" server command / SP call
+    -> R.onMastery halo IGUI_GTPP_MasteryRaised; Prepare page line
+    IGUI_GTPP_MasteryOn / Off under the "Why" line.
+  Mock tests: scratchpad test_hmmastery1321.py, test_cfcmastery230.py,
+  test_gtpmastery1143.py.
 - LWS 1.6.0 player vending machines: shared/HARMONIELifeWithStyle/LWS_Vending.lua
   (LWSV) + client/.../LWS_VendingUI.lua. Right-click the ground "Place my
   vending machine here" -> vPlace: the server makes the GAME's machine

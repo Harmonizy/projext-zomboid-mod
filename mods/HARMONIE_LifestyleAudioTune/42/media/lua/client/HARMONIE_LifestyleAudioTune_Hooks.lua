@@ -76,7 +76,38 @@ local function wrapInstrumentTrainingPlaySong()
     end
 end
 
+-- 1.1.0: a song the admin switched off (HARMONIE_LAT.cfg().off) leaves the
+-- song lists, but a player who LEARNED it keeps a copy in their modData and
+-- could still pick it -- the action then stops at once with a note.
+local function songIsOff(sound)
+    local LAT = HARMONIE_LAT
+    local c = LAT and LAT.cfg and LAT.cfg()
+    return sound and c and c.off and c.off[sound] or false
+end
+local function wrapOffCheck(className, field)
+    local class = _G[className]
+    if not class or not class.isValid then
+        log("%s:isValid not found -- admin song switch not checked there", className)
+        return
+    end
+    local original = class.isValid
+    class.isValid = function(self, ...)
+        if self[field] and songIsOff(self[field]) then
+            if not self.latOffSaid then
+                self.latOffSaid = true
+                log("%s stopped: song %s is switched off by the admin", className, tostring(self[field]))
+                if self.character and HaloTextHelper and HaloTextHelper.addBadText then
+                    pcall(HaloTextHelper.addBadText, self.character, getText("IGUI_LAT_SongOffHalo"))
+                end
+            end
+            return false
+        end
+        return original(self, ...)
+    end
+end
+
 local function HARMONIE_LifestyleAudioTune_InstallHooks()
+    wrapOffCheck("PlayInstrumentActionNew", "soundFile")
     wrapInstrumentUpdate("PlayInstrumentActionNew")
     wrapInstrumentUpdate("PlayInstrumentVocal")
     wrapInstrumentTrainingPlaySong()

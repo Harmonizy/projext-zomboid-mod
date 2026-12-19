@@ -504,9 +504,18 @@ function H.doCraft(player, recipeId, coat, sid)
         log("%s: craft %s REFUSED -- missing %s", nameOf(player), recipeId, table.concat(miss, ", "))
         return false, "Missing"
     end
-    for _, m in ipairs(r.mats) do removeOne(player, H.matType(player, m)) end
+    -- 2.3.0 mastery: maybe no materials / ores used, maybe a free clean finish
+    local mLvl = H.mastery and H.mastery(player, r) or 0
+    local saved = mLvl > 0 and H.roll(H.masterySave(mLvl))
     local ore = H.oreFor(r.tier)
-    if ore then for _ = 1, ore.qty do removeOne(player, ore.item) end end
+    if saved then
+        log("%s: mastery %d -- the craft of %s used no materials or ores (chance %.0f in 100)", nameOf(player), mLvl, recipeId, H.masterySave(mLvl) * 100)
+    else
+        for _, m in ipairs(r.mats) do removeOne(player, H.matType(player, m)) end
+        if ore then for _ = 1, ore.qty do removeOne(player, ore.item) end end
+    end
+    local freeClean = r.rustable and not coat and mLvl > 0 and H.roll(H.masteryClean(mLvl))
+    if freeClean then log("%s: mastery %d -- %s comes out clean without coating (chance %.0f in 100)", nameOf(player), mLvl, recipeId, H.masteryClean(mLvl) * 100) end
     -- torch uses (welding): from the fullest torch
     for _, job in ipairs(H.jobsFor(r, coat)) do
         if H.JOBS[job].torchUses then
@@ -525,8 +534,9 @@ function H.doCraft(player, recipeId, coat, sid)
             end)
         end
     end
-    local result = H.resultOf(r, coat)
+    local result = H.resultOf(r, coat or freeClean)
     giveItem(player, result)
+    if saved or freeClean then H.tellCraft(player, saved and freeClean and "MasteryBoth" or (saved and "MasterySaved" or "MasteryClean")) end
     -- XP: 10 per level the job needs
     for _, job in ipairs(H.jobsFor(r, coat)) do
         local j = H.JOBS[job]

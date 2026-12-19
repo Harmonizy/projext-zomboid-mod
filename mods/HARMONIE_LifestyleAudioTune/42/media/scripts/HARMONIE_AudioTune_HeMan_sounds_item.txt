@@ -7,10 +7,11 @@
     See AddMoreTracks_HARMONIE.lua for the matching instrument
     registration and media/sound/README.txt for filename/length notes.
 
-    distanceMax = 25 / volume = 0.4 matches this mod's own reduced-audio
+    distanceMax = 25 / volume = 0.25 (Lifestyle's own instrument level;
+    the .ogg files were also loudness-normalised to about -20 LUFS in 1.0.1) matches this mod's own reduced-audio
     convention for the rest of Lifestyle: Hobbies (see the other
     HARMONIE_AudioTune_*.txt files) so this track stays consistent and is
-    covered by the same live volume slider (Options -> Mods -> HARMONIE:
+    covered by the separate "added songs" live slider (Options -> Mods -> HARMONIE:
     Lifestyle Audio Tune) as everything else, via the
     HARMONIE_LifestyleAudioTune_OriginalInstrumentVolumes entry added in
     HARMONIE_LifestyleAudioTune_Volumes.lua.
@@ -24,7 +25,7 @@ module Base {
         clip {
         file = media/sound/HeMan_HEYYEYAAEYAAAEYAEYAA.ogg,
         distanceMin = 10, distanceMax = 25,
-        reverbFactor = 0.1, volume = 0.4,
+        reverbFactor = 0.1, volume = 0.25,
         }
     }
 

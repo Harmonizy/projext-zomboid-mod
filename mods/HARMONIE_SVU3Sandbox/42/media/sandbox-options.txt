@@ -116,6 +116,26 @@ option HARMONIE_SVU3PartWear.CraftBradium
     translation = HARMONIE_CraftBradium,
 }
 
+option HARMONIE_SVU3PartWear.CraftMasterySavePerLevel
+{
+    type = integer,
+    default = 5,
+    min = 0,
+    max = 20,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_CraftMasterySavePerLevel,
+}
+
+option HARMONIE_SVU3PartWear.CraftMasteryCleanPerLevel
+{
+    type = integer,
+    default = 6,
+    min = 0,
+    max = 20,
+    page = HARMONIE_SVU3PartWear,
+    translation = HARMONIE_CraftMasteryCleanPerLevel,
+}
+
 option HARMONIE_SVU3PartWear.MinigameEnabled
 {
     type = boolean,

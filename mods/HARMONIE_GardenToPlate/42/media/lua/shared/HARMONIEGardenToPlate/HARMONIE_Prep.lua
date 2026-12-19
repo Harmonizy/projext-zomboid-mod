@@ -336,6 +336,25 @@ function R.serveBegin(player, args)
     return true
 end
 
+-- 1.14.3 MASTERY (owner 2026-12-19: "mastery in surgery, bags, cars and
+-- cooking", like The Way To Attack's): each Cooking level ABOVE 5 is one
+-- mastery level (0..5); per level, sandbox CookMasteryRaisePerLevel (6)
+-- chance the preparation result goes up one step (Missed -> Poor -> Good
+-- -> Excellent). Decided here, where the result is written.
+R.RAISE = { Miss = "Bad", Bad = "Good", Good = "Excellent" }
+function R.mastery(player)
+    local lvl = K.level and K.level(player) or 0
+    return math.max(0, math.min(5, (tonumber(lvl) or 0) - 5)), lvl
+end
+function R.masteryRaise(level)
+    return math.min(1, (level or 0) * math.max(0, math.min(20, R.sv("CookMasteryRaisePerLevel", 6))) / 100)
+end
+local function tellMastery(player, from, to)
+    if isServerSide() then
+        if sendServerCommand then pcall(sendServerCommand, player, R.NET, "mastery", { from = from, to = to }) end
+    elseif R.onMastery then pcall(R.onMastery, { from = from, to = to }) end
+end
+
 -- one minigame result on one item (SP directly, MP server from "prep")
 function R.servePrep(player, args)
     args = type(args) == "table" and args or {}
@@ -369,6 +388,17 @@ function R.servePrep(player, args)
     if not md then log("prep from %s: %s has no modData -- nothing written", who, typeOf(item)); return false, "md" end
     -- GTP 1.3.0 (#6): with the minigames off in the sandbox it counts 0 ("Off")
     if K.minigamesOn and not K.minigamesOn() then word = "Off" end
+    -- 1.14.3 mastery: maybe one step better
+    local mLvl = R.mastery(player)
+    local up = R.RAISE[word]
+    if up and mLvl > 0 then
+        local c = R.masteryRaise(mLvl)
+        if c > 0 and ZombRand and ZombRand(10000) < math.floor(c * 10000 + 0.5) then
+            log("%s: mastery %d raised %s on %s to %s (chance %.0f in 100)", who, mLvl, word, typeOf(item), up, c * 100)
+            tellMastery(player, word, up)
+            word = up
+        end
+    end
     md.HARMONIE_Prep = { w = word, p = pid, s = R.wordScore(word) }
     local xp = ((K.PROCS[pid] or {}).xp or 1) * (R.XP_MUL[word] or 1)
     if K.giveXp then K.giveXp(player, xp) end
@@ -662,6 +692,8 @@ if Events and Events.OnServerCommand then
             else
                 log("server wrote the %s score of item id %s", tostring(args.what), tostring(args.id))
             end
+        elseif command == "mastery" then
+            if R.onMastery then pcall(R.onMastery, args) end
         elseif command == "refused" then
             log("server refused the preparation of item id %s: %s", tostring(args.id), tostring(args.why))
             if R.onRefused then pcall(R.onRefused, args) end
@@ -700,6 +732,15 @@ function R.requestRedo(player, item)
     if not ok and R.onRefused then pcall(R.onRefused, { id = args.id, why = why }) end
     if ok and R.onSet then pcall(R.onSet, { id = args.id, what = "redo" }, item) end
     return ok
+end
+
+-- 1.14.3: the cook sees the mastery raise over their head
+R.onMastery = R.onMastery or function(args)
+    local p = getPlayer and getPlayer()
+    if not (p and getText) then return end
+    local function w(x) local k = "IGUI_GTPC_Word_" .. tostring(x); local t = getText(k); return t ~= k and t or tostring(x) end
+    local ok, text = pcall(getText, "IGUI_GTPP_MasteryRaised", w(args.from), w(args.to))
+    if ok and text and HaloTextHelper then pcall(HaloTextHelper.addGoodText or HaloTextHelper.addText, p, text) end
 end
 
 -- client side: the minigame opens (SP: noted at once)

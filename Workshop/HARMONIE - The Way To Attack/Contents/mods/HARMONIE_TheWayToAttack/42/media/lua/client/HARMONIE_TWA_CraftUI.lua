@@ -1223,8 +1223,9 @@ function TWAProcScrollList:doDrawItem(y, entry, alt)
                 -- shift never applies to it -- it has to be added by hand,
                 -- or the tooltip drifts away from the actually-hovered cell
                 -- by exactly the current scroll offset.
+                local why = TWAProcedures.whyText and TWAProcedures.whyText(proc.id or id)
                 self.ui.hoverTooltip = {
-                    lines = { getText(proc.nameKey) },
+                    lines = why and { getText(proc.nameKey), why } or { getText(proc.nameKey) },
                     x = self:getAbsoluteX() - self.ui:getAbsoluteX() + px,
                     y = self:getAbsoluteY() - self.ui:getAbsoluteY() + y + self:getYScroll(),
                 }
@@ -2653,6 +2654,14 @@ function TWACraftWindow:drawProcedureDetails()
 
     local ty = y + 8
     drawTextShadowed(self, getText(proc.nameKey), x + 10, ty, 1, 0.9, 0.6, 1, TWAFont.medium())
+    -- 1.8.22: point at the step's name = why this step / what doing it well gives
+    local why = TWAProcedures.whyText and TWAProcedures.whyText(self.selectedProcId)
+    if why then
+        local mx, my = self:getMouseX(), self:getMouseY()
+        if mx >= x and mx < x + w and my >= ty and my < ty + TWAFont.grow(22, TWAFont.medium()) then
+            self.hoverTooltip = { lines = { why }, x = x + 10, y = ty + TWAFont.grow(22, TWAFont.medium()) }
+        end
+    end
     ty = ty + TWAFont.grow(22, TWAFont.medium())
 
     local done = self.selectedRecipe and self:currentDone()[self.selectedProcId]
@@ -3256,8 +3265,9 @@ function TWACraftWindow:renderBody()
                 local sname = (PerkFactory and Perks and Perks[skill] and PerkFactory.getPerk and PerkFactory.getPerk(Perks[skill])) and PerkFactory.getPerk(Perks[skill]):getName() or skill
                 local mline
                 if lvl > 0 then
+                    -- 1.8.22: plain numbers (never a "%" inside a getText argument); the text says "percent"
                     mline = getText("IGUI_TWA_MasteryOn", tostring(sname), tostring(have), tostring(lvl),
-                        tostring(math.floor(S.masterySaveChance(lvl) * 100 + 0.5)) .. "%", tostring(math.floor(S.masteryGradeChance(lvl) * 100 + 0.5)) .. "%")
+                        tostring(math.floor(S.masterySaveChance(lvl) * 100 + 0.5)), tostring(math.floor(S.masteryGradeChance(lvl) * 100 + 0.5)))
                 else
                     mline = getText("IGUI_TWA_MasteryOff", tostring(sname), tostring(have))
                 end

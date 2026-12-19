@@ -96,6 +96,19 @@ local function removeItem(it)
     return true
 end
 
+-- 1.3.21 mastery: maybe keep a supply (First Aid above 5); tells the surgeon
+function SV.consumeMastery(permit, it, label)
+    local lvl = permit and tonumber(permit.mastery) or 0
+    local c = S.masterySave and S.masterySave(lvl) or 0
+    if it and c > 0 and ZombRand and ZombRand(10000) < math.floor(c * 10000 + 0.5) then
+        HMLog("Surgery", "%s: mastery %d -- %s NOT used up (chance %.0f in 100)", HMLogName(permit.doctor), lvl, tostring(label), c * 100)
+        SV.reply(permit.doctor, "MasterySaved", { slot = label })
+        return false
+    end
+    SV.consume(it)
+    return true
+end
+
 function SV.consume(it)
     if not it then return end
     local fc = call(it, "getFluidContainer")
@@ -220,6 +233,7 @@ function SV.Begin(doctor, args)
         dressingPower = tonumber(call(dressing, "getBandagePower")) or 2,
         dressingAlcohol = call(dressing, "isAlcoholic") == true or (ev.slots.dressing and ev.slots.dressing.q or 0) >= 1,
         dressingType = call(dressing, "getFullType"),
+        mastery = S.mastery and S.mastery(doctor) or 0,
     }
     -- Surgery 2.0 (sandbox SurgeryConsumePerStep, default on): a consumable
     -- is taken when the step that uses it STARTS (the dressing when the
@@ -239,7 +253,7 @@ function SV.Begin(doctor, args)
                 permit.pending[slotId] = fill
                 kept[#kept + 1] = slotId
             else
-                SV.consume(fill.item)
+                SV.consumeMastery(permit, fill.item, slotId)
                 taken[#taken + 1] = slotId
             end
         end
@@ -394,7 +408,7 @@ function SV.event(permit, e, t)
                 permit.pending[slotId] = nil
                 local still = fill.item and (call(fill.item, "getContainer") or call(fill.item, "getWorldItem"))
                 if still then
-                    SV.consume(fill.item)
+                    SV.consumeMastery(permit, fill.item, slotId)
                     HMLog("Surgery", "%s: step %d took its %s", who, n, slotId)
                 else
                     permit.missing[slotId] = true
@@ -703,6 +717,8 @@ function SV.Finish(doctor, args)
     -- phase 8: a theatre lowers it, a field raises it (x 1.3 .. 0.7)
     local envK = (1.3 - 0.6 * (tonumber(permit.envScore) or 50) / 100)
         * math.max(0, tonumber(S.Live.opt("SurgeryComplicationMultiplier", 1.0)) or 1)
+        -- 1.3.21 mastery: First Aid above 5 makes it rarer
+        * (1 - (S.masteryCalm and S.masteryCalm(tonumber(permit.mastery) or 0) or 0))
     if not aborted and played > 0 and rand100() < S.complicationChance(permit.gap or 0) * (1 - 0.3 * assessed) * envK then
         complication = true
         q = math.max(0, q - S.COMPLICATION_COST)
@@ -927,7 +943,7 @@ function SV.Finish(doctor, args)
             -- Surgery 2.0: the dressing is used now, when the wound is dressed
             permit.pending.dressing = nil
             if pd.item and (call(pd.item, "getContainer") or call(pd.item, "getWorldItem")) then
-                SV.consume(pd.item)
+                SV.consumeMastery(permit, pd.item, "dressing")
             else
                 dressOk = false
                 HMLog("Surgery", "%s: the dressing is GONE -- the wound is left undressed", HMLogName(doctor))

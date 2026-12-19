@@ -3,5 +3,5 @@
     "ContextMenu_LWSV_MyShop": "My vending machine",
     "ContextMenu_LWSV_Shop": "%1's vending machine",
     "ContextMenu_LWSV_Remove": "Take the vending machine away",
-    "ContextMenu_LWSV_Look": "Placed vending machines look like this one (admin)"
+    "ContextMenu_LWSV_Menu": "Vending machine"
 }

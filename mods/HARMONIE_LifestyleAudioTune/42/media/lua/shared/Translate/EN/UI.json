@@ -1,7 +1,11 @@
 {
     "UI_options_HARMONIE_LAT_title": "HARMONIE: Lifestyle Audio Tune",
     "UI_options_HARMONIE_LAT_section": "Volume",
-    "UI_options_HARMONIE_LAT_desc": "Live volume control for Lifestyle: Hobbies' DJ Booth, Jukebox idle/chime sounds, instruments and equipment SFX. Applies instantly, no restart needed. Does not affect the Jukebox's actual song (use Lifestyle's own right-click Jukebox Volume menu for that) or hearing distance/range, which is fixed and can only be changed by editing this mod's sound script files directly.",
-    "UI_options_HARMONIE_LAT_volume": "Volume Multiplier",
-    "UI_options_HARMONIE_LAT_volume_tooltip": "1.0 = this mod's already-halved default. 0 = silent. 2 = double that (still half of Lifestyle's original)."
+    "UI_options_HARMONIE_LAT_desc": "Live volume for Lifestyle: Hobbies. Applies at once, no restart. Three sliders: DJ Booth / Jukebox chimes / equipment sounds, instruments (every player you hear, not only you), and the songs this mod adds. The Jukebox's own song keeps Lifestyle's right-click Jukebox Volume menu. Hearing distance is fixed (25 tiles).",
+    "UI_options_HARMONIE_LAT_volume": "DJ Booth, Jukebox and equipment",
+    "UI_options_HARMONIE_LAT_volume_tooltip": "1.0 = this mod's already-halved default. 0 = silent. 2 = double that.",
+    "UI_options_HARMONIE_LAT_instruments": "Instruments (all players)",
+    "UI_options_HARMONIE_LAT_instruments_tooltip": "Every Lifestyle instrument song and note you hear, from you or from other players. Only changes what you hear. 1.0 = default, 0 = silent.",
+    "UI_options_HARMONIE_LAT_songs": "Songs added by this mod",
+    "UI_options_HARMONIE_LAT_songs_tooltip": "The 8 extra songs (JoJo, He-Man, Bothnia, Violette Wautier, HSR). They are already made quieter to match Lifestyle's songs. 1.0 = default, 0 = silent, 2 = louder."
 }
