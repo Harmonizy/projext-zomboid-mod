@@ -1172,6 +1172,25 @@ TWAProcedures.Categories = {
     } },
 }
 
+-- 1.8.22 (owner 2026-12-19: "say what it is for while you make it, short"):
+-- one line per step category -- why this weapon has the step and what doing
+-- it well gives. Shown on the step's hover (step grid, step title).
+function TWAProcedures.categoryOf(procId)
+    for _, cat in ipairs(TWAProcedures.Categories) do
+        for _, id in ipairs(cat.ids or {}) do if id == procId then return cat.key end end
+    end
+    if type(procId) == "string" and procId:find("^Bag") then return "Tailoring" end
+    return nil
+end
+function TWAProcedures.whyText(procId)
+    local key = TWAProcedures.categoryOf(procId)
+    if not key or not getText then return nil end
+    local k = "IGUI_TWA_ProcWhy_" .. key
+    local t = getText(k)
+    if t == k then return nil end
+    return t
+end
+
 TWAProcedures.Order = {}
 for _, cat in ipairs(TWAProcedures.Categories) do
     for _, id in ipairs(cat.ids) do

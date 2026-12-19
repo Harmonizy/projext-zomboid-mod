@@ -1253,5 +1253,6 @@
     "IGUI_GTPG_Tab_collection": "Collection",
     "IGUI_GTPG_Tab_collection_Tip": "14 categories of things to find. Hand them in for survival points; a full category gives a buff.",
     "IGUI_GTPG_Tab_exchange": "Exchange",
-    "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items."
+    "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items.",
+    "IGUI_GTPP_PrepWhy": "Why: the result goes with this food into its dish -- Excellent +2, Good +1, Poor 0, Missed -1. A higher dish score means a stronger, longer food buff."
 }

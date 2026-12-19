@@ -20,7 +20,7 @@
 
 HARMONIE_EVT = HARMONIE_EVT or {}
 local E = HARMONIE_EVT
-E.VERSION = "1.4.1"
+E.VERSION = "1.4.2"
 E.NET = "HARMONIE_EVT"
 E.SV = "HARMONIE_EVT"          -- sandbox namespace (page HARMONIE_EVT)
 E.DEFS = E.DEFS or {}

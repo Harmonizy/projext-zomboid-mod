@@ -4391,6 +4391,30 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   engine / rack / decor. hitsOf is now ceil(100 / wear) = saves until 0
   (15 / 17 / 20 / 25 / 34, as the guide); IGUI_HCFC_Stat_wear says
   "saves". Mock tests: test_cfcplain230.py, test_cfcui230.py.
+- "What it is for" at make / do time, not only in the guide (owner
+  2026-12-19, after CFC 2.3.0: "do this in every mod -- short, tell the
+  maker what it gives and why"). Audit: HTS surgery already shows the
+  effect line (UI_HomeMedic_Surg_Eff_*) before Start and the medicine
+  picker what it treats; MIL library cards show trained muscles + XP;
+  LWS gacha items have IGUI_LWSG_Desc_*; GTP Collection slots say "+1
+  survival point" and the category buff; TIF has a tip on every button.
+  Added where it was missing:
+  * TWA 1.8.22: TWAProcedures.categoryOf / whyText(procId) ->
+    IGUI_TWA_ProcWhy_<category> (Assembly, Metallurgy, Sharpness /
+    Piercing / Density = crit chance, Handle = reach, Balance = push-back,
+    Structure = knockdown, Toughness = max condition, WearResist = wears
+    less often, Gemcutting, Tailoring for Bag* steps) -- the categories
+    follow the weapon stats gen_new_weapons.procedures picks them from.
+    Shown on the step grid hover (second line) and when pointing at the
+    step's name in the step panel (fixed panel height: no extra row).
+  * GTP 1.14.3: Prepare page, under "Choose a minigame": IGUI_GTPP_PrepWhy
+    (result goes into the dish: Excellent +2 ... Missed -1, higher dish
+    score = stronger, longer buff).
+  * ENE 1.4.2: pointing at a goal's name -> IGUI_EVT_GoalWhy (%1 = need:
+    the decoration goes on the tree, its skins unlock for everyone);
+    IGUI_EVT_Give1Tip says every one counts for the whole server.
+  Mock test: scratchpad test_twawhy1822.py; test_evt100 / test_tabs111 /
+  test_wizard1122 / test_twa188 still pass.
 - LWS 1.6.0 player vending machines: shared/HARMONIELifeWithStyle/LWS_Vending.lua
   (LWSV) + client/.../LWS_VendingUI.lua. Right-click the ground "Place my
   vending machine here" -> vPlace: the server makes the GAME's machine

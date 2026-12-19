@@ -1078,5 +1078,17 @@
     "IGUI_TWA_TooltipLegendaryHit": "Legendary: %1 chance that a swing hits 2 zombies",
     "IGUI_TWA_MasteryOn": "Mastery: %1 level %2 = %3 above 5 -- %4 chance a step uses no materials, %5 chance of a second grade roll (the better one kept)",
     "IGUI_TWA_MasteryOff": "Mastery: %1 level %2 -- levels 6 to 10 give a chance to save a step's materials and a second grade roll",
-    "IGUI_TWA_MasterySaved": "Mastery: no materials used"
+    "IGUI_TWA_MasterySaved": "Mastery: no materials used",
+    "IGUI_TWA_ProcWhy_Assembly": "Why: puts the base parts together into the weapon. Doing it well raises the weapon's overall quality, and with it the grade pool.",
+    "IGUI_TWA_ProcWhy_Metallurgy": "Why: forges and shapes the metal of the weapon. Doing it well raises the weapon's overall quality, and with it the grade pool.",
+    "IGUI_TWA_ProcWhy_Sharpness": "Why: this weapon has a critical hit chance -- the edge is what gives it. Doing it well raises the weapon's overall quality (grade pool).",
+    "IGUI_TWA_ProcWhy_Piercing": "Why: this weapon has a critical hit chance -- the point is what gives it. Doing it well raises the weapon's overall quality (grade pool).",
+    "IGUI_TWA_ProcWhy_Density": "Why: this weapon has a high critical hit chance -- hardening the metal gives it. Doing it well raises the weapon's overall quality (grade pool).",
+    "IGUI_TWA_ProcWhy_Handle": "Why: this weapon reaches far -- a longer, firmer handle gives it. Doing it well raises the weapon's overall quality (grade pool).",
+    "IGUI_TWA_ProcWhy_Balance": "Why: this weapon pushes zombies back -- the weight at its head gives it. Doing it well raises the weapon's overall quality (grade pool).",
+    "IGUI_TWA_ProcWhy_Structure": "Why: this weapon knocks zombies down -- a solid, heavy core gives it. Doing it well raises the weapon's overall quality (grade pool).",
+    "IGUI_TWA_ProcWhy_Toughness": "Why: this weapon lasts long (high max condition) -- the wrapping or folding gives it. Doing it well raises the weapon's overall quality (grade pool).",
+    "IGUI_TWA_ProcWhy_WearResist": "Why: this weapon loses condition less often -- the coating gives it. Doing it well raises the weapon's overall quality (grade pool).",
+    "IGUI_TWA_ProcWhy_Gemcutting": "Why: turns the stone into a gem for a weapon socket. Better work gives a better chance of a finer gem.",
+    "IGUI_TWA_ProcWhy_Tailoring": "Why: sews the bag upgrade so it holds or carries better. Doing it well raises the work's quality."
 }

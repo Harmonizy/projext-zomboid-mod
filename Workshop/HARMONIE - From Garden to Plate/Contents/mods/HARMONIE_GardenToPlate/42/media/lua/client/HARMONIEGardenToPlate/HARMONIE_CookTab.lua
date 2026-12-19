@@ -614,7 +614,9 @@ function Win:renderCookPrepDetail(x, y, w, h, list)
         cy = cy + lh + 10
     end
     shadowText(self, T("IGUI_GTPP_ChooseGame"), cx, cy, C.accent, 1, sf)
-    cy = cy + lh + 4
+    cy = cy + lh + 2
+    -- 1.14.3 (owner: "say what it is for while doing it, short")
+    cy = cy + self:paragraphs(T("IGUI_GTPP_PrepWhy"), cx, cy, cw - 8, C.textDim, sf) + 4
     -- #18: the minigames scroll when they do not fit
     local scan = K.scan(self.player)
     local rowH = lh * 2 + 12
