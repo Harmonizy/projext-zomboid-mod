@@ -4380,6 +4380,17 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   saves until 0: 15 / 17 / 20 / 25 / 34, warnings, broken), Stats first
   line points there; H.GUIDE order Window Craft Jobs Install Parts Stats
   Wear Admin Buttons. Mock test: scratchpad test_cfcwear230.py.
+  Same version (owner: "not only in the guide -- say it while making and
+  fitting, short: what it is for"): Craft tab "What it does" texts
+  (IGUI_HCFC_Plain_armor / bullbar / chain) now state the 80 rule and
+  "repair before 80 = no wear"; Install tab shows "What it does" for the
+  installed part and for an empty slot (first look's tier): Win:slotUse ->
+  IGUI_HCFC_Use_guard with the guarded parts (installed part's
+  tuning2.protection, else D.carTable(...).parts[part][model].protection,
+  names IGUI_VehiclePart<id>, "Engine" never listed) or statLine for
+  engine / rack / decor. hitsOf is now ceil(100 / wear) = saves until 0
+  (15 / 17 / 20 / 25 / 34, as the guide); IGUI_HCFC_Stat_wear says
+  "saves". Mock tests: test_cfcplain230.py, test_cfcui230.py.
 - LWS 1.6.0 player vending machines: shared/HARMONIELifeWithStyle/LWS_Vending.lua
   (LWSV) + client/.../LWS_VendingUI.lua. Right-click the ground "Place my
   vending machine here" -> vPlace: the server makes the GAME's machine
