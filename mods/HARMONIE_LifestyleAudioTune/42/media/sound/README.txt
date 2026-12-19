@@ -11,8 +11,9 @@
   Bothnia_SomedayIllWait.ogg    -- Bothnia - Someday I'll Wait -- 193s
   VioletteWautier_WannaBeYours.ogg -- Violette Wautier - Wanna Be Yours -- 230s
   HSR_WhattheRippleSees.ogg     -- Honkai: Star Rail - What the Ripple Sees -- 259s
+  SleepingSheep_Fong.ogg        -- Sleeping Sheep - ฟ้อง (Fong) -- 320s (1.1.0, กีตาร์ไฟฟ้า + เบส)
 
-มีไฟล์ครบทั้ง 8 แล้ว
+มีไฟล์ครบทั้ง 9 แล้ว
 
 เพลงแต่ละเพลงลงทะเบียนไว้ในหลายเครื่องดนตรีตามลักษณะดนตรีจริง ไม่ได้ผูกกับเครื่องดนตรีเดียว
 (ดูรายละเอียดที่ ../lua/client/TimedActions/AddMoreTracks_HARMONIE.lua -- ไฟล์เดียวรวมทุกเพลง
@@ -89,7 +90,7 @@ Adventure -- Yugo Kanno / Coda และค่ายเพลงญี่ปุ�
   2) ประกาศเสียงในไฟล์สคริปต์ (เช่น scripts/HARMONIE_AudioTune_Misc_sounds_item.txt):
        sound MySong { category = Item, loop = false, is3D = true,
          clip { file = media/sound/MySong.ogg, distanceMax = 25, reverbFactor = 0.1, volume = 0.25, } }
-  3) ลงทะเบียนกับเครื่องดนตรีใน lua/client/TimedActions/AddMoreTracks_HARMONIE.lua
-     (เลเวล, ชื่อเสียง, ความยาวเป็นวินาที, ชื่อที่โชว์) และเพิ่มชื่อใน
+  3) เพิ่มเพลงในตาราง SONGS ของ lua/client/TimedActions/AddMoreTracks_HARMONIE.lua (1.1.0)
+     (ชื่อเสียง, ความยาวเป็นวินาที, ชื่อที่โชว์, รายการเครื่องดนตรี) และเพิ่มชื่อใน
      HARMONIE_LifestyleAudioTune_AddonSongs + OriginalInstrumentVolumes (lua/shared/..._Volumes.lua)
      เพื่อให้แถบปรับเสียงครอบคลุม

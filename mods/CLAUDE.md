@@ -4451,6 +4451,38 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
     libvorbis q4, durations unchanged; script volume is now 0.25.
   - Add-on songs must be .ogg (Ogg Vorbis) in media/sound; steps are in
     media/sound/README.txt (sound script entry + AddMoreTracks + AddonSongs).
+- LAT 1.1.0 (owner 2026-12-19: "add this song" (Sleeping Sheep - Fong mp3,
+  instruments lead / rhythm electric guitar, bass, drums) + "a window like
+  our other mods, opened by right-clicking the jukebox, a player part and an
+  admin part"):
+  - Song SleepingSheep_Fong (ffmpeg loudnorm -20 LUFS like the others, 320 s)
+    on GuitarElectric + GuitarElectricBass (Lifestyle has no drum kit).
+    The owner's table also listed "Layla" -- no file came with it yet.
+  - AddMoreTracks_HARMONIE.lua is a table now: HARMONIE_LAT.SONGS {sound,
+    length, name, inst}, each added entry kept in LAT.tracks;
+    LAT.applyTrackSwitches(off) takes songs out of / back into Lifestyle's
+    lists. A new song = one SONGS line + sound script + AddonSongs + Volumes.
+  - shared/HARMONIE_LAT_Config.lua: global ModData "HARMONIE_LAT" {off,
+    capSongs, capInst} written only by SP / the server ("set" from an admin,
+    LAT.isAdmin, cleaned: known songs, caps 0..2), ModData.transmit; clients
+    take it at OnReceiveGlobalModData (ModData.request at game start) ->
+    LAT.onConfig (song switches, LAT.reapplyVolumes, window). Caps: the
+    player's slider wish is kept, min(wish, cap) is applied (ModOptions
+    applyGroup); LAT.setMain / setGroup / groupValue for the window, the
+    Options page sliders follow (setValue, guarded).
+  - client/HARMONIE_LAT_Window.lua (one ISPanel, EVT-style kit, purple):
+    tabs sound (3 drag sliders = the Options page values, cap line in red),
+    songs (instruments, length, on/off, Preview = player emitter playSound,
+    stopped on close), guide (6 parts), admin (song on/off draft, caps,
+    Save -> LAT.sendSet, Undo). Right-click: an object (or one on its
+    square) whose sprite name / CustomName / GroupName has "jukebox"
+    (Lifestyle's source is not here -- the first match is logged; check
+    console.txt "jukebox found" in game). Admins: HARMONIE debug menu
+    "LAT" when another HARMONIE mod brought the hub.
+  - Texts IG_UI.json (IGUI_LAT_*, new) + ContextMenu.json
+    (ContextMenu_HARMONIE_LAT_Open). Mock tests: scratchpad test_lat110.py
+    (songs, right-click, every tab, drag, preview, admin off / cap / lift,
+    MP send) and test_lat110srv.py (server refuses non-admin, cleans).
 - MASTERY outside TWA (owner 2026-12-19: "mastery in surgery, bags, cars
   and cooking"). Same idea as TWA 1.8.18: each skill level ABOVE 5 is one
   mastery level (0..5); per level a sandbox percentage; shown where you

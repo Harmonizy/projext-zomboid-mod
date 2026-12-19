@@ -43,6 +43,8 @@
 ]]--
 
 local LIVE_CATEGORIES = {"DJ", "Oldies", "SFX"}
+HARMONIE_LAT = HARMONIE_LAT or {}
+local LAT = HARMONIE_LAT
 -- console.txt: "[HARMONIE_LAT][Options][SP|client|server]" lines
 local function log(fmt, ...)
     local ok, msg = pcall(string.format, tostring(fmt), ...)
@@ -114,9 +116,16 @@ local function findSound(name)
     return nil
 end
 
--- returns found, missing
+-- 1.1.0: an admin may cap a group for the whole server (LAT.capFor);
+-- the player's own wish is kept and the lower of the two is used.
+local function capOf(which)
+    return (LAT.capFor and LAT.capFor(which)) or 2
+end
+
+-- returns found, missing, the volume used
 local function applyGroup(which, volume)
     local found, missing = 0, 0
+    volume = math.min(tonumber(volume) or 1, capOf(which))
     for _, name in ipairs(groupNames(which)) do
         local sound = findSound(name)
         if sound then
@@ -127,7 +136,7 @@ local function applyGroup(which, volume)
             missing = missing + 1
         end
     end
-    return found, missing
+    return found, missing, volume
 end
 
 local function groupStart(which)
@@ -139,6 +148,9 @@ local function groupStart(which)
 end
 
 local groupValue = {}
+LAT.groupValue = groupValue
+LAT.groupNames = groupNames
+LAT.optSliders = LAT.optSliders or {}
 
 local function addGroupSlider(options, which, id)
     local start = groupStart(which)
@@ -147,6 +159,7 @@ local function addGroupSlider(options, which, id)
     log("%s: starting volume %.2f (%d sounds found, %d not loaded)", which, start, f, m)
     local slider = options:addSlider(id, getText("UI_options_HARMONIE_LAT_" .. id), 0, 2, 0.01,
         start, getText("UI_options_HARMONIE_LAT_" .. id .. "_tooltip"))
+    LAT.optSliders[which] = slider
     slider.onChange = function(_, value) groupValue[which] = value; applyGroup(which, value) end
     slider.onChangeApply = function(_, value)
         groupValue[which] = value
@@ -168,6 +181,7 @@ local function Init()
     local volumeSlider = options:addSlider("volume", getText("UI_options_HARMONIE_LAT_volume"), 0, 2, 0.01,
         startingVolume, getText("UI_options_HARMONIE_LAT_volume_tooltip"))
 
+    LAT.optSliders.volume = volumeSlider
     volumeSlider.onChange = function(_, value) applyVolume(value) end
     volumeSlider.onChangeApply = function(_, value)
         -- logged on Apply only (onChange fires for every slider step)
@@ -195,3 +209,36 @@ local function reapplyOnGameStart()
     end
 end
 Events.OnGameStart.Add(reapplyOnGameStart)
+
+-- 1.1.0: the LAT window uses the same settings as this page.
+local function showOnPage(id, v)
+    local sl = LAT.optSliders[id]
+    if sl and sl.setValue then pcall(sl.setValue, sl, v) end
+end
+function LAT.mainValue() return HARMONIE_LifestyleAudioTune_LiveMultiplier or 1 end
+function LAT.setMain(v, save)
+    v = math.max(0, math.min(2, tonumber(v) or 1))
+    local counts = applyVolume(v)
+    showOnPage("volume", v)
+    if save then log("window: main volume %.2f (%s)", v, counts) end
+end
+function LAT.setGroup(which, v, save)
+    v = math.max(0, math.min(2, tonumber(v) or 1))
+    groupValue[which] = v
+    local found, missing, used = applyGroup(which, v)
+    showOnPage(which, v)
+    if save then
+        GameSounds.saveINI()
+        log("window: %s volume %.2f, used %.2f (%d sounds, %d not loaded)", which, v, used, found, missing)
+    end
+    return used
+end
+function LAT.usedVolume(which)
+    return math.min(groupValue[which] or 1, capOf(which))
+end
+function LAT.reapplyVolumes(why)
+    for which, value in pairs(groupValue) do
+        local found, missing, used = applyGroup(which, value)
+        log("%s: %s volume %.2f, used %.2f (%d sounds, %d not loaded)", tostring(why), which, value, used, found, missing)
+    end
+end

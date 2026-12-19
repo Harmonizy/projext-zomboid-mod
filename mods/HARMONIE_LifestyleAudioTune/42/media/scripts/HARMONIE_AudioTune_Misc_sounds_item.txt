@@ -49,4 +49,14 @@ module Base {
         }
     }
 
+    sound SleepingSheep_Fong
+    {
+        category = Item, loop = false, is3D = true,
+        clip {
+        file = media/sound/SleepingSheep_Fong.ogg,
+        distanceMin = 10, distanceMax = 25,
+        reverbFactor = 0.1, volume = 0.25,
+        }
+    }
+
 }
