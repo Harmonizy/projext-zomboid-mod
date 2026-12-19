@@ -4362,6 +4362,24 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   Sandbox options (no vending) at the end of GTP's sandbox-options.txt, page
   "GTP 6. Survivor Collection". Tests: test_gtpcol114.py (24),
   test_guidetabs120 expects 4 main tabs now.
+- CFC 2.3.0 tier wear (owner 2026-12-19: "explain the calculation in the
+  guide; say what each upgrade does"). SVU3 Core's Update.Protection (the
+  copy read: scratchpad untrusted_cfc, SVUC_ATATuning2.lua) checks every
+  guarded part against a FIXED 80 and takes a FIXED 1 off the armour per
+  part saved -- it reads protectionHealthDelta AFTER that and never uses
+  it, so HCFC.WEAR (7 6 5 4 3) and ProtectionDamageMultiplier did nothing.
+  HCFC_Break's wrapper now records the armour's condition before SVU3 and,
+  for armor / bullbar / chain parts, takes H.WEAR[tier] x the live
+  multiplier per point SVU3 took (rounded; never below 0; logged once,
+  H.wearStats counts). Engine parts are left to SVU3. Nothing guards the
+  engine itself ("Engine" is skipped in SVU3; hood armour / bullbar guard
+  EngineDoor only). A guarded part at 80 or more costs nothing, so a
+  repair before 80 saves the armour's condition. Guide: new page "Parts"
+  (IGUI_HSVU_Guide_Parts_*: what each upgrade guards / adds, Spiked and
+  Rusted = looks), "Wear" rewritten as "How protection works" (the steps,
+  saves until 0: 15 / 17 / 20 / 25 / 34, warnings, broken), Stats first
+  line points there; H.GUIDE order Window Craft Jobs Install Parts Stats
+  Wear Admin Buttons. Mock test: scratchpad test_cfcwear230.py.
 - LWS 1.6.0 player vending machines: shared/HARMONIELifeWithStyle/LWS_Vending.lua
   (LWSV) + client/.../LWS_VendingUI.lua. Right-click the ground "Place my
   vending machine here" -> vPlace: the server makes the GAME's machine
