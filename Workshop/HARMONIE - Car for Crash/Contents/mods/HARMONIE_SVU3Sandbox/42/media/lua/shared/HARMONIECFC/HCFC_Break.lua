@@ -95,9 +95,63 @@ function H.installBreakGuard()
         local ok, skip = pcall(H.breakCheck, vehicle, part)
         if not ok then H.logOnce("breakErr", "break check FAILED: %s", tostring(skip)) end
         if ok and skip then return end
-        return orig(vehicle, part, ...)
+        local before = H.wearBefore(part)
+        local r = table.pack and table.pack(orig(vehicle, part, ...)) or { orig(vehicle, part, ...) }
+        local okW, errW = pcall(H.wearByTier, vehicle, part, before)
+        if not okW then H.logOnce("wearErr", "tier wear FAILED: %s", tostring(errW)) end
+        return (table.unpack or unpack)(r, 1, r.n or #r)
     end
-    log("break guard on: a Car for Crash part at 0 stays on the car, broken")
+    log("break guard on: a Car for Crash part at 0 stays on the car, broken; armour / bullbars / chains wear by tier")
+end
+
+-- 2.3.0 (owner 2026-12-19, "explain the calculation in the guide"): SVU3's
+-- Update.Protection (the version we have) checks each protected part
+-- against a FIXED 80 and takes a FIXED 1 off the armour per part it saves;
+-- the tuning2.protectionHealthDelta it reads is never used. So every tier
+-- wore the same. Now after SVU3's update, each point it took off one of our
+-- armour / bullbar / chain parts costs the tier's wear instead:
+-- H.WEAR[tier] (7 6 5 4 3) x the sandbox ProtectionDamageMultiplier, read
+-- live. If a later SVU3 already takes more than 1 per save, nothing is
+-- added (we only add up to the tier's number). Server / single player.
+function H.wearMult()
+    local t = SandboxVars and SandboxVars.HARMONIE_SVU3PartWear
+    local m = t and tonumber(t.ProtectionDamageMultiplier) or 1
+    if not m or m < 1 then m = 1 end
+    return m
+end
+function H.wearOf(part)
+    local id = part and part:getId()
+    local g = id and H.groupOfPart(id)
+    if g ~= "armor" and g ~= "bullbar" and g ~= "chain" then return nil end
+    local t2 = part:getModData() and part:getModData().tuning2
+    if type(t2) ~= "table" or not t2.model then return nil end
+    local tier = H.tierOf(id, t2.model) or tonumber(t2.hcfcTier)
+    if not tier or not H.WEAR[tier] then return nil end
+    return H.WEAR[tier] * H.wearMult(), tier
+end
+function H.wearBefore(part)
+    if not part or not part:getInventoryItem() or not H.wearOf(part) then return nil end
+    return tonumber(part:getCondition())
+end
+H.wearStats = H.wearStats or { saves = 0, extra = 0 }
+function H.wearByTier(vehicle, part, before)
+    if not before then return end
+    local after = tonumber(part:getCondition()) or before
+    local saves = before - after
+    if saves <= 0 then return end
+    local wear, tier = H.wearOf(part)
+    if not wear then return end
+    -- SVU3 took 1 per part it saved: the tier's wear for each, minus what it took
+    local want = math.floor(saves * wear + 0.5)
+    local extra = want - saves
+    if extra <= 0 then return end
+    local cond = math.max(0, after - extra)
+    part:setCondition(cond)
+    pcall(function() vehicle:transmitPartCondition(part) end)
+    H.wearStats.saves = H.wearStats.saves + saves
+    H.wearStats.extra = H.wearStats.extra + extra
+    H.logOnce("wearFirst", "tier wear: %s (tier %s) saved a part -- %d off instead of SVU3's %d (wear %.1f x %d); later hits not logged one by one", tostring(part:getId()), tostring(tier), want, saves, wear, saves)
+    if cond <= 0 then log("%s (tier %s) wore down to 0 from tier wear", tostring(part:getId()), tostring(tier)) end
 end
 
 -- client: the driver's warning

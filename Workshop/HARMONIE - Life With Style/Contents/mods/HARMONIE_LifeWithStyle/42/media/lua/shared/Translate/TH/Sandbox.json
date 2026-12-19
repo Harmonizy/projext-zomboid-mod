@@ -62,8 +62,6 @@
     "Sandbox_LifeWithStyle_VendingEnabled_tooltip": "ผู้เล่นวางตู้ขายของ (คลิกขวาที่พื้น) และขายของจากตู้ได้",
     "Sandbox_LifeWithStyle_VendingPerPlayer": "จำนวนตู้ขายของต่อผู้เล่น",
     "Sandbox_LifeWithStyle_VendingPerPlayer_tooltip": "ผู้เล่นหนึ่งคนวางตู้ได้กี่ตู้ 0 = ไม่จำกัด แอดมินไม่จำกัด",
-    "Sandbox_LifeWithStyle_VendingPoints": "ตู้ขายของ: ใช้แต้มเอาชีวิตรอดเป็นราคาได้",
-    "Sandbox_LifeWithStyle_VendingPoints_tooltip": "เจ้าของตู้ขอแต้มเอาชีวิตรอดเป็นราคาได้ (ต้องมีคอลเลกชันผู้รอดชีวิตของ Garden to Plate)",
     "Sandbox_LifeWithStyle_VendingMaxOffers": "ตู้ขายของ: จำนวนรายการต่อตู้",
     "Sandbox_LifeWithStyle_VendingMaxOffers_tooltip": "ตู้หนึ่งตู้ขายของได้กี่รายการ"
 }

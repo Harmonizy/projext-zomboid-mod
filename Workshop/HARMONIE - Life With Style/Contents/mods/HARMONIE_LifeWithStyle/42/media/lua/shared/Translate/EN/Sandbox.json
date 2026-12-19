@@ -62,8 +62,6 @@
     "Sandbox_LifeWithStyle_VendingEnabled_tooltip": "Players may place a vending machine (right-click the ground) and sell from it.",
     "Sandbox_LifeWithStyle_VendingPerPlayer": "Vending machines per player",
     "Sandbox_LifeWithStyle_VendingPerPlayer_tooltip": "How many machines one player may place. 0 = no limit. Admins have no limit.",
-    "Sandbox_LifeWithStyle_VendingPoints": "Vending: survival points as a price",
-    "Sandbox_LifeWithStyle_VendingPoints_tooltip": "Owners may ask for survival points (needs Garden to Plate's Survivor Collection).",
     "Sandbox_LifeWithStyle_VendingMaxOffers": "Vending: offers per machine",
     "Sandbox_LifeWithStyle_VendingMaxOffers_tooltip": "How many items one machine may sell."
 }

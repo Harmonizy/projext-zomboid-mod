@@ -1167,6 +1167,26 @@ option HomeMedic.SurgeryComplicationMultiplier
     translation = HomeMedic_SurgeryComplicationMultiplier,
 }
 
+option HomeMedic.SurgeryMasterySavePerLevel
+{
+    type = integer,
+    min = 0,
+    max = 20,
+    default = 5,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryMasterySavePerLevel,
+}
+
+option HomeMedic.SurgeryMasteryCalmPerLevel
+{
+    type = integer,
+    min = 0,
+    max = 18,
+    default = 6,
+    page = HARMONIE_HomeMedic,
+    translation = HomeMedic_SurgeryMasteryCalmPerLevel,
+}
+
 option HomeMedic.SurgeryAllowImprovisedTools
 {
     type = boolean,

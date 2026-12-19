@@ -11,8 +11,10 @@
   Bothnia_SomedayIllWait.ogg    -- Bothnia - Someday I'll Wait -- 193s
   VioletteWautier_WannaBeYours.ogg -- Violette Wautier - Wanna Be Yours -- 230s
   HSR_WhattheRippleSees.ogg     -- Honkai: Star Rail - What the Ripple Sees -- 259s
+  SleepingSheep_Fong.ogg        -- Sleeping Sheep - ฟ้อง (Fong) -- 320s (1.1.0, กีตาร์ไฟฟ้า + เบส)
+  DerekDominos_Layla.ogg        -- Derek and the Dominos - Layla -- 423s (1.1.0, กีตาร์ไฟฟ้า + เบส + กีตาร์โปร่ง + คีย์ทาร์ + เปียโน/ออร์แกน)
 
-มีไฟล์ครบทั้ง 8 แล้ว
+มีไฟล์ครบทั้ง 10 แล้ว
 
 เพลงแต่ละเพลงลงทะเบียนไว้ในหลายเครื่องดนตรีตามลักษณะดนตรีจริง ไม่ได้ผูกกับเครื่องดนตรีเดียว
 (ดูรายละเอียดที่ ../lua/client/TimedActions/AddMoreTracks_HARMONIE.lua -- ไฟล์เดียวรวมทุกเพลง
@@ -72,3 +74,28 @@ Adventure -- Yugo Kanno / Coda และค่ายเพลงญี่ปุ�
 ที่เกี่ยวข้อง) Claude ไม่สามารถหา/ดาวน์โหลดไฟล์เสียงลิขสิทธิ์มาฝังใน mod ให้ได้ ต้องเป็นไฟล์ที่พี่มี
 สิทธิ์ใช้เองเท่านั้น ถ้าตั้งใจจะเอา mod นี้ขึ้น Steam Workshop สาธารณะ ควรพิจารณาเรื่องลิขสิทธิ์ให้
 รอบคอบก่อนด้วย
+
+================================================================================
+1.0.1: ความดังของเพลงที่เพิ่มเข้ามา + วิธีเพิ่มเพลงเอง
+================================================================================
+
+ทำไมเพลงเดิมดังมาก: ไฟล์เพลงเป็นมาสเตอร์ที่ดังสุด (peak 0 dB, ประมาณ -5 ถึง -16 LUFS)
+และสคริปต์เสียงตั้ง volume = 0.4 ซึ่งสูงกว่าเพลงเครื่องดนตรีของ Lifestyle (0.25)
+1.0.1 แก้ 2 อย่าง: ปรับไฟล์ทั้ง 8 ให้ดังเท่ากันที่ประมาณ -20 LUFS (peak ไม่เกิน -2 dB)
+และลด volume ในสคริปต์เป็น 0.25 แล้วยังมีแถบ "เพลงที่ม็อดนี้เพิ่มเข้ามา" ใน Options -> Mods
+
+เพิ่มเพลงเอง ต้องมี 3 อย่าง:
+  1) ไฟล์เสียงนามสกุล .ogg (Ogg Vorbis) วางในโฟลเดอร์นี้ (media/sound) ชื่อไม่มีช่องว่าง
+     แนะนำ: 44.1 kHz, ปรับความดังให้ประมาณ -20 LUFS ก่อน เช่นด้วย ffmpeg:
+       ffmpeg -i in.mp3 -af loudnorm=I=-20:TP=-2:LRA=11 -ar 44100 -c:a libvorbis -q:a 4 MySong.ogg
+  2) ประกาศเสียงในไฟล์สคริปต์ (เช่น scripts/HARMONIE_AudioTune_Misc_sounds_item.txt):
+       sound MySong { category = Item, loop = false, is3D = true,
+         clip { file = media/sound/MySong.ogg, distanceMax = 25, reverbFactor = 0.1, volume = 0.25, } }
+  3) เพิ่มเพลงในตาราง SONGS ของ lua/client/TimedActions/AddMoreTracks_HARMONIE.lua (1.1.0)
+     (ชื่อเสียง, ความยาวเป็นวินาที, ชื่อที่โชว์, รายการเครื่องดนตรี) และเพิ่มชื่อใน
+     HARMONIE_LifestyleAudioTune_AddonSongs + OriginalInstrumentVolumes (lua/shared/..._Volumes.lua)
+     เพื่อให้แถบปรับเสียงครอบคลุม
+
+หมายเหตุ (1.1.0, อ่านจากโค้ด Lifestyle จริง): เปียโนกับออร์แกนเพิ่มเพลงได้ (รายการ
+Instruments/Tracks/PlayPianoTracks) และผู้เล่นต้อง "เรียน" เพลงก่อนถึงจะเล่นได้
+(ฝึกซ้อมกับเครื่องดนตรีนั้น Lifestyle จะสอนเพลงที่ยังไม่รู้ทีละเพลง เพลงของม็อดนี้ level 0)

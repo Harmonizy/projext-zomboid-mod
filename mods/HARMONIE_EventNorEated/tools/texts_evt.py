@@ -53,7 +53,8 @@ T = {
  "IGUI_EVT_NotEventTip": ("%1 more did not come from an event zombie: they do not count.", "มีอีก %1 ชิ้นที่ไม่ได้มาจากซอมบี้อีเวนต์ จึงไม่นับ"),
  "IGUI_EVT_NoneCarried": ("You carry none of these (inventory and bags). Press Refresh after picking some up.", "คุณไม่มีของชิ้นนี้ (ในตัวและกระเป๋า) หลังเก็บของมาแล้วให้กดรีเฟรช"),
  "IGUI_EVT_Give1": ("Give 1", "ส่ง 1"),
- "IGUI_EVT_Give1Tip": ("Hand one in.", "ส่งของ 1 ชิ้น"),
+ "IGUI_EVT_Give1Tip": ("Hand one in -- every one counts toward the goal for the whole server.", "ส่งของ 1 ชิ้น -- ทุกชิ้นนับรวมเป้าหมายของทั้งเซิร์ฟเวอร์"),
+ "IGUI_EVT_GoalWhy": ("Why: when everyone together brings %1, this decoration goes on the tree and the tree skins that use it unlock for everyone.", "ทำเพื่อ: เมื่อทุกคนรวมกันส่งครบ %1 ชิ้น ของประดับนี้จะขึ้นบนต้นไม้ และสกินต้นไม้ที่ใช้ของชิ้นนี้จะปลดล็อคให้ทุกคน"),
  "IGUI_EVT_GiveAll": ("Give all", "ส่งทั้งหมด"),
  "IGUI_EVT_GiveAllTip": ("Hand in %1 (never more than the goal still needs).", "ส่ง %1 ชิ้น (ไม่เกินจำนวนที่เป้าหมายยังขาด)"),
  # helpers tab

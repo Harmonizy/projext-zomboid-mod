@@ -187,6 +187,23 @@ end
 
 -- -> ok, rows ({ item, qty, have } per ore; empty = free), tier name
 -- (counted on the Refresh rule)
+-- 1.8.22 (owner: "and TWA's mastery?"): the re-grade's own mastery line --
+-- Blacksmith above 5 = a chance of a second roll, the better grade kept
+function TWAGemSocketUI:regradeMasteryLine()
+    local S = TWACraftState
+    local p = self.player or (getPlayer and getPlayer())
+    local lvl = (S and S.masteryLevel and p) and S.masteryLevel(p, { Blacksmith = true }) or 0
+    local have = 0
+    if p and Perks and Perks.Blacksmith then
+        local ok, v = pcall(function() return p:getPerkLevel(Perks.Blacksmith) end)
+        if ok then have = tonumber(v) or 0 end
+    end
+    if lvl > 0 and S.masteryGradeChance then
+        return getText("IGUI_TWA_RegradeMasteryOn", tostring(have), tostring(math.floor(S.masteryGradeChance(lvl) * 100 + 0.5)))
+    end
+    return getText("IGUI_TWA_RegradeMasteryOff", tostring(have))
+end
+
 function TWAGemSocketUI:regradeState()
     local RG = TWARegrade
     if not RG or not self:weaponOk() then return false, {}, "" end
@@ -490,10 +507,10 @@ function TWAGemSocketUI:prerender()
             self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_NoWeapon"))
         elseif #rows > 0 then
             self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_Button", rgShort(rows)))
-            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_Tip", tier, rgLong(rows, true)))
+            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_Tip", tier, rgLong(rows, true)) .. "\n" .. self:regradeMasteryLine())
         else
             self.regradeBtn:setTitle(getText("IGUI_TWA_Regrade_ButtonFree"))
-            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_TipFree", tier))
+            self.regradeBtn:setTooltip(getText("IGUI_TWA_Regrade_TipFree", tier) .. "\n" .. self:regradeMasteryLine())
         end
     end
     -- Round 19 ("ปุ่มดัดแปลงอาวุธ และปุ่มปิดโดนบังอยู่หลังหน้าต่าง"): a panel's

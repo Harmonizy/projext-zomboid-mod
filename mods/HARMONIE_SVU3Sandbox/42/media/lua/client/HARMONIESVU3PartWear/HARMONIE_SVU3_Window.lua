@@ -59,7 +59,7 @@ H.MIN_W, H.MIN_H = 720, 480
 H.FOLD_DELAY_MS = 350
 -- 2.0 (owner 2026-12-02): craft kits anywhere, install them near a car
 H.TABS = { "craft", "install", "vehicle", "guide" }
-H.GUIDE = { "Window", "Craft", "Jobs", "Install", "Stats", "Wear", "Admin", "Buttons" }
+H.GUIDE = { "Window", "Craft", "Jobs", "Install", "Parts", "Stats", "Wear", "Admin", "Buttons" }
 H.STATS = { "mass", "ends", "seats", "trunk" }
 H.SKILL_ORDER = { "MetalWelding", "Mechanics", "Electricity" }
 

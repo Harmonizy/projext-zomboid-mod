@@ -415,7 +415,7 @@ function ISToolTipInv:render()
         local lines = {}
         if legPct > 0 then
             -- the percent sign is added here, never inside a translation (Known traps)
-            lines[#lines + 1] = { text = getText("IGUI_TWA_TooltipLegendaryHit", tostring(legPct) .. "%"), color = { r = 1, g = 0.78, b = 0.25 } }
+            lines[#lines + 1] = { text = getText("IGUI_TWA_TooltipLegendaryHit", tostring(legPct)), color = { r = 1, g = 0.78, b = 0.25 } }
         end
         if craftedBy and craftedBy ~= "" then
             lines[#lines + 1] = { text = getText("IGUI_TWA_TooltipCraftedBy", craftedBy), color = { r = 0.85, g = 0.85, b = 0.85 } }

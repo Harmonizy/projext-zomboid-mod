@@ -292,5 +292,9 @@
     "Sandbox_HomeMedic_SurgeryHideUnknownKnox": "Surgery: hide the zombie-infection operation until known",
     "Sandbox_HomeMedic_SurgeryHideUnknownKnox_tooltip": "On (default): the experimental Knox-infection operation is hidden from the surgery lists and can not be started until the surgeon knows the Knox infection (its flyer).",
     "Sandbox_HomeMedic_SurgeryForceComplications": "Surgery: complications interrupt a surgeon working alone",
-    "Sandbox_HomeMedic_SurgeryForceComplications_tooltip": "On (default): with no assistant, a complication (bleeding, a crashing or waking patient, an empty drip bag, a field full of blood) takes over the surgeon's screen after 3 seconds and must be dealt with first; the step keeps its progress, but the blood keeps going meanwhile. With an assistant it goes to them. Off: the surgeon may keep going (the old alert)."
+    "Sandbox_HomeMedic_SurgeryForceComplications_tooltip": "On (default): with no assistant, a complication (bleeding, a crashing or waking patient, an empty drip bag, a field full of blood) takes over the surgeon's screen after 3 seconds and must be dealt with first; the step keeps its progress, but the blood keeps going meanwhile. With an assistant it goes to them. Off: the surgeon may keep going (the old alert).",
+    "Sandbox_HomeMedic_SurgeryMasterySavePerLevel": "Surgery mastery: supply saved per level",
+    "Sandbox_HomeMedic_SurgeryMasterySavePerLevel_tooltip": "Each First Aid level above 5 gives this many in 100 chance that a supply a surgery step uses is not used up (level 10 at 5 = 25 in 100). 0 = off.",
+    "Sandbox_HomeMedic_SurgeryMasteryCalmPerLevel": "Surgery mastery: fewer complications per level",
+    "Sandbox_HomeMedic_SurgeryMasteryCalmPerLevel_tooltip": "Each First Aid level above 5 makes a serious complication this many in 100 rarer (level 10 at 6 = 30 in 100 rarer). 0 = off."
 }

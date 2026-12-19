@@ -181,6 +181,16 @@ option HARMONIE_GardenToPlate.CookScorePoor
     translation = HARMONIE_CookScorePoor,
 }
 
+option HARMONIE_GardenToPlate.CookMasteryRaisePerLevel
+{
+    type = integer,
+    default = 6,
+    min = 0,
+    max = 20,
+    page = HARMONIE_GardenToPlate,
+    translation = HARMONIE_CookMasteryRaisePerLevel,
+}
+
 option HARMONIE_GardenToPlate.CookScoreMiss
 {
     type = double,

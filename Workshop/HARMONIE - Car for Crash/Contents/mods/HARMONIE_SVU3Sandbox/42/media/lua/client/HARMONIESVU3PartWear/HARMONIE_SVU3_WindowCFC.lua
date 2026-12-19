@@ -183,7 +183,8 @@ local function wearMult()
     return (m and m > 0) and m or 1
 end
 local function wearOf(r) return (D.WEAR[r.tier] or 1) * wearMult() end
-local function hitsOf(r) return math.max(1, math.floor(100 / math.max(0.01, wearOf(r)))) end
+-- saves until it reaches 0 (the 15th save of a tier I part takes it to 0) -- the guide says the same
+local function hitsOf(r) return math.max(1, math.ceil(100 / math.max(0.01, wearOf(r)) - 1e-9)) end
 local function num(v)
     if math.abs(v - math.floor(v + 0.5)) < 0.01 then return tostring(math.floor(v + 0.5)) end
     return string.format("%.1f", v)
@@ -312,6 +313,18 @@ function Win:renderCraftDetail(x, y, w, h)
         yy = yy + 2
         shadowText(self, T("IGUI_HCFC_Plain_Title"), cx, yy, C.accent, 1, sf); yy = yy + lh
         for _, l in ipairs(wrap(plainText(r), iw, sf)) do shadowText(self, l, cx, yy, C.text, 1, sf); yy = yy + lh end
+        -- 2.3.0 mastery: what the main job skill above 5 gives this craft
+        if D.mastery then
+            local mLvl, skill, have = D.mastery(self.player, r)
+            if skill then
+                local sname = (PerkFactory and Perks and Perks[skill] and PerkFactory.getPerk and PerkFactory.getPerk(Perks[skill])) and PerkFactory.getPerk(Perks[skill]):getName() or skill
+                local pc = function(v) return tostring(math.floor(v * 100 + 0.5)) end
+                local mt = mLvl > 0 and T("IGUI_HCFC_MasteryOn", tostring(sname), tostring(have), pc(D.masterySave(mLvl)), pc(r.rustable and D.masteryClean(mLvl) or 0))
+                    or T("IGUI_HCFC_MasteryOff", tostring(sname), tostring(have))
+                yy = yy + 2
+                for _, l in ipairs(wrap(mt, iw, sf)) do shadowText(self, l, cx, yy, mLvl > 0 and C.accent or C.textDim, 1, sf); yy = yy + lh end
+            end
+        end
         yy = yy + 4
         for _, l in ipairs(wrap(T("IGUI_HCFC_Looks", looksOf(r, r.rustable and not coat)), iw, sf)) do shadowText(self, l, cx, yy, C.textDim, 1, sf); yy = yy + lh end
         -- clean finish tick
@@ -534,6 +547,41 @@ function Win:slotByPart(part)
     return nil
 end
 
+-- 2.3.0 (owner 2026-12-19: "not only in the guide -- say it when making and
+-- fitting, short: what it is good for"): the car parts an upgrade guards,
+-- read from the installed part (SVU3 copies tuning2.protection) or the
+-- car's tuning table for that look; names from the game's own
+-- IGUI_VehiclePart<id> texts
+local function partName(id)
+    local t = getTextOrNull and getTextOrNull("IGUI_VehiclePart" .. tostring(id))
+    return t or readable(id)
+end
+local function guardList(vehicle, part, model)
+    local list
+    local vp = vehicle and part and vehicle.getPartById and vehicle:getPartById(part)
+    local md = vp and vp:getModData()
+    if md and md.tuning2 and md.tuning2.model == model and type(md.tuning2.protection) == "table" then list = md.tuning2.protection end
+    if not list and D.carTable and vehicle then
+        local car = D.carTable(vehicle)
+        local info = car and car.parts and car.parts[part] and car.parts[part][model]
+        if info and type(info.protection) == "table" then list = info.protection end
+    end
+    local names = {}
+    for _, id in ipairs(list or {}) do if id ~= "Engine" then names[#names + 1] = partName(id) end end
+    return names
+end
+-- one short "what it does" text for a slot + look + tier
+function Win:slotUse(vehicle, s, model, tier)
+    local r = { group = s.group, tier = tier }
+    if s.group == "armor" or s.group == "bullbar" or s.group == "chain" then
+        local names = guardList(vehicle, s.part, model)
+        local what = #names > 0 and table.concat(names, ", ") or T("IGUI_HCFC_Group_" .. s.group)
+        return T("IGUI_HCFC_Use_guard", what, num(wearOf(r)), tostring(hitsOf(r)))
+    end
+    return statLine(r)
+end
+H.cfcGuardList = guardList
+
 function Win:renderSlotDetail(x, y, w, h)
     local C, sf, mf = H.C, H.small(), H.medium()
     local lh = lineH(sf)
@@ -556,6 +604,9 @@ function Win:renderSlotDetail(x, y, w, h)
         if cnd > 0 then self:drawRect(cx, yy, math.min(cw, 260) * math.min(1, cnd / 100), 8, 1, barCol[1], barCol[2], barCol[3]) end
         self:drawRectBorder(cx, yy, math.min(cw, 260), 8, 0.6, C.border[1], C.border[2], C.border[3])
         yy = yy + 14
+        shadowText(self, T("IGUI_HCFC_Plain_Title"), cx, yy, C.accent, 1, sf); yy = yy + lh
+        for _, l in ipairs(wrap(self:slotUse(v, s, s.model, s.tier), cw, sf)) do shadowText(self, l, cx, yy, C.text, 1, sf); yy = yy + lh end
+        yy = yy + 4
         if cnd <= 0 then
             for _, l in ipairs(wrap(T("IGUI_HCFC_BrokenNote"), cw, sf)) do shadowText(self, l, cx, yy, C.bad, 1, sf); yy = yy + lh end
             yy = yy + 4
@@ -572,6 +623,11 @@ function Win:renderSlotDetail(x, y, w, h)
         for _, l in ipairs(wrap(T("IGUI_HCFC_NoKitFor", T("IGUI_HCFC_Group_" .. s.group)), cw, sf)) do shadowText(self, l, cx, yy, C.textDim, 1, sf); yy = yy + lh end
         return
     end
+    -- what fitting it gives (the first look's tier; each button names its own)
+    local c1 = s.choices[1]
+    shadowText(self, T("IGUI_HCFC_Plain_Title"), cx, yy, C.accent, 1, sf); yy = yy + lh
+    for _, l in ipairs(wrap(self:slotUse(v, s, c1.model, c1.tier), cw, sf)) do shadowText(self, l, cx, yy, C.text, 1, sf); yy = yy + lh end
+    yy = yy + 6
     local box = { x = cx, y = yy, w = cw, h = cy + ch - yy }
     self:scrolled("slotDetail", cx, yy, cw, box.h, function(y0)
         local start = y0

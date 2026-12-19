@@ -775,7 +775,7 @@
     "IGUI_GTPP_Next_list": "Pick a food, then a minigame. The method a recipe asks for is shown in the Recipes tab.",
     "IGUI_GTPP_Next_recipes": "Pick a recipe to see its slots. Click a slot whose food is not prepared yet to prepare it.",
     "IGUI_GTPP_Help_dish": "Pick a dish at hand, then one of our recipes for it. Each slot takes one ingredient prepared with its method: green = already in the dish, blue = ready (click to add), orange = needs preparing (click: the Prepare tab starts it), grey = nothing at hand. The dish score is the average of its ingredients per hunger point (Excellent 2, Good 1, Poor 0, Missed -1, not prepared 0); a dish that follows a recipe gets +1. Level: low from 1, mid from 2, high from 3 (only with a recipe).",
-    "IGUI_GTPP_Help_list": "Every food can be prepared once with one minigame: Excellent 2, Good 1, Poor 0, Missed -1 per hunger point it brings to a dish. A Poor or Missed food can be washed off and done again once. A recipe asks for a set method per slot (see the Recipes tab).",
+    "IGUI_GTPP_Help_list": "Every food can be prepared once with one minigame: Excellent 2, Good 1, Poor 0, Missed -1 per hunger point it brings to a dish. A Poor or Missed food can be washed off and done again once. A recipe asks for a set method per slot (see the Recipes tab).\nMastery: each Cooking level above 5 (up to 5 levels) gives a chance that a preparing result goes up one step (Missed to Poor, Poor to Good, Good to Excellent): 6 in 100 a level by default, 30 in 100 at level 10. Shown under Choose a minigame; the admin can change it in sandbox.",
     "IGUI_GTPP_Help_recipes": "A recipe sits on one of the game's dishes. Every slot takes one of several foods, prepared with the method shown. Fill all slots (other ingredients may go in too) and the dish follows the recipe: +1 to its score and the recipe's extra buff.",
     "IGUI_GTPP_Tier_Low": "low",
     "IGUI_GTPP_Tier_Mid": "mid",
@@ -1253,5 +1253,9 @@
     "IGUI_GTPG_Tab_collection": "Collection",
     "IGUI_GTPG_Tab_collection_Tip": "14 categories of things to find. Hand them in for survival points; a full category gives a buff.",
     "IGUI_GTPG_Tab_exchange": "Exchange",
-    "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items."
+    "IGUI_GTPG_Tab_exchange_Tip": "Trade survival points for useful items.",
+    "IGUI_GTPP_PrepWhy": "Why: the result goes with this food into its dish -- Excellent +2, Good +1, Poor 0, Missed -1. A higher dish score means a stronger, longer food buff.",
+    "IGUI_GTPP_MasteryOn": "Mastery: Cooking %1 -- %2 in 100 chance each result goes up one step.",
+    "IGUI_GTPP_MasteryOff": "Mastery: Cooking %1 -- at 6 to 10 a result may go up one step.",
+    "IGUI_GTPP_MasteryRaised": "Mastery: %1 became %2"
 }
