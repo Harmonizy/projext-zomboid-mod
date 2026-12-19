@@ -84,6 +84,78 @@ local function applyVolume(volume)
     return table.concat(counts, ", ")
 end
 
+-- 1.0.1: per-sound groups. GameSound:setUserVolume is what the game's own
+-- sound options use; it is applied whenever that sound plays on this client,
+-- so it also covers OTHER players' instruments (the old hook only reached
+-- the local player's own emitter).
+local function addonSet()
+    local set = {}
+    for _, n in ipairs(HARMONIE_LifestyleAudioTune_AddonSongs or {}) do set[n] = true end
+    return set
+end
+
+local function groupNames(which)
+    local names, addon = {}, addonSet()
+    if which == "songs" then
+        for _, n in ipairs(HARMONIE_LifestyleAudioTune_AddonSongs or {}) do names[#names + 1] = n end
+    else
+        for n, _ in pairs(HARMONIE_LifestyleAudioTune_OriginalInstrumentVolumes or {}) do
+            if not addon[n] then names[#names + 1] = n end
+        end
+        table.sort(names)
+    end
+    return names
+end
+
+local function findSound(name)
+    if not (GameSounds and GameSounds.getSound) then return nil end
+    local ok, sound = pcall(GameSounds.getSound, name)
+    if ok and sound and sound.setUserVolume then return sound end
+    return nil
+end
+
+-- returns found, missing
+local function applyGroup(which, volume)
+    local found, missing = 0, 0
+    for _, name in ipairs(groupNames(which)) do
+        local sound = findSound(name)
+        if sound then
+            sound:setUserVolume(volume)
+            HARMONIE_LifestyleAudioTune_PerSound[name] = true
+            found = found + 1
+        else
+            missing = missing + 1
+        end
+    end
+    return found, missing
+end
+
+local function groupStart(which)
+    for _, name in ipairs(groupNames(which)) do
+        local sound = findSound(name)
+        if sound and sound.getUserVolume then return sound:getUserVolume() end
+    end
+    return 1.0
+end
+
+local groupValue = {}
+
+local function addGroupSlider(options, which, id)
+    local start = groupStart(which)
+    groupValue[which] = start
+    local f, m = applyGroup(which, start)
+    log("%s: starting volume %.2f (%d sounds found, %d not loaded)", which, start, f, m)
+    local slider = options:addSlider(id, getText("UI_options_HARMONIE_LAT_" .. id), 0, 2, 0.01,
+        start, getText("UI_options_HARMONIE_LAT_" .. id .. "_tooltip"))
+    slider.onChange = function(_, value) groupValue[which] = value; applyGroup(which, value) end
+    slider.onChangeApply = function(_, value)
+        groupValue[which] = value
+        local found, missing = applyGroup(which, value)
+        GameSounds.saveINI()
+        log("%s volume applied: %.2f (%d sounds, %d not loaded)", which, value, found, missing)
+    end
+end
+
 local function Init()
     local options = PZAPI.ModOptions:create("HARMONIE_LifestyleAudioTune", getText("UI_options_HARMONIE_LAT_title"))
 
@@ -101,7 +173,25 @@ local function Init()
         -- logged on Apply only (onChange fires for every slider step)
         log("volume applied: %.2f (sounds per category: %s)", value, applyVolume(value))
     end
+
+    -- 1.0.1: separate live sliders for instruments (everyone) and the added songs
+    if GameSounds and GameSounds.getSound then
+        addGroupSlider(options, "instruments", "instruments")
+        addGroupSlider(options, "songs", "songs")
+    else
+        log("GameSounds.getSound missing -- instrument / added-song sliders not made (main slider still scales your own playing)")
+    end
     log("options page made, starting volume %.2f", startingVolume)
 end
 
 Init()
+
+-- Sounds can be (re)loaded after the main menu; apply the group volumes again
+-- once a game starts so every instrument sound has its per-sound volume.
+local function reapplyOnGameStart()
+    for which, value in pairs(groupValue) do
+        local found, missing = applyGroup(which, value)
+        log("game start: %s volume %.2f re-applied (%d sounds, %d not loaded)", which, value, found, missing)
+    end
+end
+Events.OnGameStart.Add(reapplyOnGameStart)

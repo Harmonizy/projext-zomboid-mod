@@ -4425,6 +4425,32 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
     IGUI_TWA_TooltipLegendaryHit (number passed, the text says "percent").
     Mock test: scratchpad test_twamastery1822.py (also scans every TWA Lua
     file for getText(... .. "%")).
+- Mastery in the guides (owner 2026-12-19): CFC = last paragraph of
+  IGUI_HSVU_Guide_Skills_Body, HTS = UI_HomeMedic_Guide_surgery_P8 (the
+  guide tab reads P1..P12 until a key is missing), GTP = last line of
+  IGUI_GTPP_Help_list (the "?" on the Prepare page). TWA already had it in
+  IGUI_TWA_Guide_Quality_Body point 5 (bags included). Numbers in the
+  texts are the sandbox defaults; no "%" (plain "in 100").
+- LAT 1.0.1 (owner: "no slider for people playing instruments; the added
+  songs are very loud; which file type for add-ons"):
+  - Three live sliders on Options -> Mods: "volume" (DJ / Oldies / SFX
+    categories, unchanged), "instruments" and "songs". The last two set
+    GameSounds.getSound(name):setUserVolume(v) per sound name (instrument
+    names = OriginalInstrumentVolumes minus HARMONIE_LifestyleAudioTune_
+    AddonSongs). A per-sound user volume applies whenever that sound plays
+    on this client, so OTHER players' instruments follow it too (the old
+    emitter:setVolume hook only reached the local player's own action).
+  - Names set per sound go in HARMONIE_LifestyleAudioTune_PerSound; the
+    hook's ScaledVolume returns the fallback (nil) for them so nothing is
+    scaled twice. Sounds GameSounds cannot find keep the old hook path.
+  - Groups are applied again on Events.OnGameStart (sounds may load after
+    the main menu). GameSounds.getSound is tested before use.
+  - The 8 added songs were hot masters (peak 0 dB, -5 to -16 LUFS) played
+    at script volume 0.4 vs Lifestyle's 0.25. The .ogg files (git-tracked)
+    were re-encoded with ffmpeg two-pass loudnorm I=-20 TP=-2, 44.1 kHz,
+    libvorbis q4, durations unchanged; script volume is now 0.25.
+  - Add-on songs must be .ogg (Ogg Vorbis) in media/sound; steps are in
+    media/sound/README.txt (sound script entry + AddMoreTracks + AddonSongs).
 - MASTERY outside TWA (owner 2026-12-19: "mastery in surgery, bags, cars
   and cooking"). Same idea as TWA 1.8.18: each skill level ABOVE 5 is one
   mastery level (0..5); per level a sandbox percentage; shown where you

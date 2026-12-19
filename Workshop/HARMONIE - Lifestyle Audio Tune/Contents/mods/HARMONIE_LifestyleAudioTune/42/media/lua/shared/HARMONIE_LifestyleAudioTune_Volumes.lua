@@ -1321,20 +1321,20 @@ HARMONIE_LifestyleAudioTune_OriginalInstrumentVolumes = {
     ["HarmonicaFailstate03"] = 0.5,
 
     -- JoJo's Bizarre Adventure OP addon tracks (HARMONIE_AudioTune_JoJo_sounds_item.txt) --
-    -- matches that file's own volume = 0.4 default so the live slider's baseline (1.0 =
+    -- matches that file's own volume = 0.25 default (1.0.1; was 0.4) so the live slider's baseline (1.0 =
     -- unchanged from this value) lines up with what's actually declared in the script.
-    ["JoJo_SonoChiNoSadame"] = 0.4,
-    ["JoJo_BloodyStream"] = 0.4,
-    ["JoJo_FightingGold"] = 0.4,
-    ["JoJo_GiornosTheme"] = 0.4,
+    ["JoJo_SonoChiNoSadame"] = 0.25,
+    ["JoJo_BloodyStream"] = 0.25,
+    ["JoJo_FightingGold"] = 0.25,
+    ["JoJo_GiornosTheme"] = 0.25,
 
     -- He-Man meme song addon track (HARMONIE_AudioTune_HeMan_sounds_item.txt) --
-    ["HeMan_HEYYEYAAEYAAAEYAEYAA"] = 0.4,
+    ["HeMan_HEYYEYAAEYAAAEYAEYAA"] = 0.25,
 
     -- Extra one-off addon tracks (HARMONIE_AudioTune_Misc_sounds_item.txt) --
-    ["Bothnia_SomedayIllWait"] = 0.4,
-    ["VioletteWautier_WannaBeYours"] = 0.4,
-    ["HSR_WhattheRippleSees"] = 0.4,
+    ["Bothnia_SomedayIllWait"] = 0.25,
+    ["VioletteWautier_WannaBeYours"] = 0.25,
+    ["HSR_WhattheRippleSees"] = 0.25,
 }
 
 -- Live, per-player multiplier driven by the mod's PZAPI.ModOptions slider
@@ -1343,6 +1343,19 @@ HARMONIE_LifestyleAudioTune_OriginalInstrumentVolumes = {
 -- function because their sound scripts share the vanilla "Item" category
 -- (1521 other vanilla sounds also use it), so GameSounds.getSoundsInCategory
 -- can't safely be used for them the way it is for DJ/Oldies/SFX.
+-- 1.0.1: the 8 songs this mod adds (own "added songs" slider).
+HARMONIE_LifestyleAudioTune_AddonSongs = {
+    "JoJo_SonoChiNoSadame", "JoJo_BloodyStream", "JoJo_FightingGold", "JoJo_GiornosTheme",
+    "HeMan_HEYYEYAAEYAAAEYAEYAA", "Bothnia_SomedayIllWait", "VioletteWautier_WannaBeYours",
+    "HSR_WhattheRippleSees",
+}
+-- 1.0.1: sound names whose volume is set per sound (GameSound:setUserVolume) by
+-- the instrument / added-songs sliders. That applies to every player's playing
+-- heard on this client, so the per-action hook must not scale them again.
+if HARMONIE_LifestyleAudioTune_PerSound == nil then
+    HARMONIE_LifestyleAudioTune_PerSound = {}
+end
+
 if HARMONIE_LifestyleAudioTune_LiveMultiplier == nil then
     HARMONIE_LifestyleAudioTune_LiveMultiplier = 1.0
 end
@@ -1362,6 +1375,10 @@ end
 
 function HARMONIE_LifestyleAudioTune_ScaledVolume(soundName, fallback)
     if not soundName then return fallback end
+    if HARMONIE_LifestyleAudioTune_PerSound[soundName] then
+        logOnce("persound:" .. tostring(soundName), "sound %s: volume set per sound by its slider -- hook leaves it alone", tostring(soundName))
+        return fallback
+    end
     local base = HARMONIE_LifestyleAudioTune_OriginalVolumes[soundName]
     if not base then base = HARMONIE_LifestyleAudioTune_OriginalInstrumentVolumes[soundName]; end
     if not base then
