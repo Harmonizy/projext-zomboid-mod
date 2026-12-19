@@ -746,5 +746,10 @@
     "IGUI_HCFC_BrokenNote": "Broken (condition 0): it stays on the car but protects nothing. Remove it (no kit comes back) before a new one can go on.",
     "IGUI_HSVU_Guide_Parts_Title": "What each upgrade does",
     "IGUI_HSVU_Guide_Parts_Body": "- Window armour (each side window, the windshield, the rear windshield): guards that glass. Needs the window.\n- Door armour (each door): guards that door.\n- Hood armour (with or without a scoop hole): guards the hood. Needs the hood.\n- Trunk / rear doors / truck bed armour: guards the trunk or truck bed, its door, the gas tank and both rear lights.\n- Bullbar / plow (front): guards both headlights and the hood.\n- Wheel chains: guard all four tyres; a tyre with less than 10 air is pumped back to 20.\n- Engine (air scoop, snorkel): more power I-V +10 / +15 / +20 / +30 / +50 hp; the snorkel (tier V) adds +10 on top of a scoop. The engine gets louder and uses more fuel. A scoop needs the hood.\n- Roof rack (with or without lights): a roof container, capacity I-V 20 / 40 / 60 / 80 / 130.\n- Decorations: looks only, no stats.\nSpiked and Rusted are looks: they guard exactly like any other upgrade of the same tier. How the guarding is worked out: see \"How protection works\".",
-    "IGUI_HCFC_Use_guard": "Guards %1. When one of them falls under 80 percent it is set back to 100 and this loses %2 of its 100 condition (about %3 saves). Repair them before 80 percent and it loses nothing."
+    "IGUI_HCFC_Use_guard": "Guards %1. When one of them falls under 80 percent it is set back to 100 and this loses %2 of its 100 condition (about %3 saves). Repair them before 80 percent and it loses nothing.",
+    "IGUI_HCFC_MasteryOn": "Mastery: %1 level %2 -- %3 in 100 chance the craft uses no materials or ores, %4 in 100 chance a rusted kit comes out clean for free.",
+    "IGUI_HCFC_MasteryOff": "Mastery: %1 level %2 -- at 6 to 10 a craft may use no materials and a rusted kit may come out clean for free.",
+    "IGUI_HCFC_Session_MasterySaved": "Mastery: no materials used",
+    "IGUI_HCFC_Session_MasteryClean": "Mastery: it came out clean",
+    "IGUI_HCFC_Session_MasteryBoth": "Mastery: no materials used, and it came out clean"
 }

@@ -45,5 +45,9 @@
     "Sandbox_HARMONIE_MinigameQuickCraft": "สร้างด่วนสำหรับแอดมิน",
     "Sandbox_HARMONIE_MinigameQuickCraft_tooltip": "เปิด: แอดมินข้ามมินิเกมและสร้างได้ทันที (เล่นคนเดียวนับเป็นแอดมิน) คนอื่นยังต้องเล่น",
     "Sandbox_HARMONIE_SVU_HotkeyOpenWindow": "ปุ่มลัดเปิดหน้าต่าง Car for Crash",
-    "Sandbox_HARMONIE_SVU_HotkeyOpenWindow_tooltip": "ปุ่มบนคีย์บอร์ดที่ตั้งไว้ (ตั้งค่า > ม็อด) เปิดหน้าต่าง ปิด: เปิดจากแท็บ HARMONIE หรือเมนูรถ"
+    "Sandbox_HARMONIE_SVU_HotkeyOpenWindow_tooltip": "ปุ่มบนคีย์บอร์ดที่ตั้งไว้ (ตั้งค่า > ม็อด) เปิดหน้าต่าง ปิด: เปิดจากแท็บ HARMONIE หรือเมนูรถ",
+    "Sandbox_HARMONIE_CraftMasterySavePerLevel": "ความชำนาญชุดคิท: ประหยัดวัสดุต่อเลเวล",
+    "Sandbox_HARMONIE_CraftMasterySavePerLevel_tooltip": "สกิลหลักของงานคิท (งานโลหะหรือช่างยนต์) แต่ละเลเวลที่เกิน 5 ให้โอกาสเท่านี้ใน 100 ที่การคราฟไม่ใช้วัสดุและแร่ (เครื่องมือยังสึก) 0 = ปิด",
+    "Sandbox_HARMONIE_CraftMasteryCleanPerLevel": "ความชำนาญชุดคิท: ผิวสะอาดฟรีต่อเลเวล",
+    "Sandbox_HARMONIE_CraftMasteryCleanPerLevel_tooltip": "สกิลหลักของงานคิทแต่ละเลเวลที่เกิน 5 ให้โอกาสเท่านี้ใน 100 ที่คิทซึ่งจะออกมาเป็นสนิม ออกมาสะอาดโดยไม่ต้องทำงานเคลือบ 0 = ปิด"
 }

@@ -361,6 +361,25 @@ function S.firstAid(player)
     return tonumber(call(player, "getPerkLevel", Perks.Doctor)) or 0
 end
 
+-- 1.3.21 MASTERY (owner 2026-12-19: "mastery in surgery, bags, cars and
+-- cooking" -- like TWA's): each First Aid level ABOVE 5 is one mastery
+-- level (0..5). Per level, sandbox (page HomeMedic):
+--   SurgeryMasterySavePerLevel (5): chance a supply a step uses is NOT
+--     used up (level 10 = 25 in 100);
+--   SurgeryMasteryCalmPerLevel (6): a serious complication is that much
+--     rarer (x (1 - 0.06 x level), level 10 = 30 in 100 fewer).
+S.MASTERY_FROM, S.MASTERY_MAX = 5, 5
+function S.mastery(doctor)
+    return math.max(0, math.min(S.MASTERY_MAX, S.firstAid(doctor) - S.MASTERY_FROM))
+end
+local function mPer(key, default)
+    local v = S.Live and S.Live.opt and tonumber(S.Live.opt(key, default)) or default
+    if not v or v ~= v then v = default end
+    return math.max(0, math.min(20, v))
+end
+function S.masterySave(level) return math.min(1, (level or 0) * mPer("SurgeryMasterySavePerLevel", 5) / 100) end
+function S.masteryCalm(level) return math.min(0.9, (level or 0) * mPer("SurgeryMasteryCalmPerLevel", 6) / 100) end
+
 function S.knows(player, diseaseId)
     local F = EHR and EHR.DiseaseFlyers
     if F and F.HasMedicalKnowledge then
@@ -1052,6 +1071,17 @@ function S.evaluate(doctor, patient, bodyPart, sid, exam)
           tip = S.T("Tip_Skill", "Anyone may try any operation. Below the recommended First Aid level every step is much harder, mistakes cost far more blood, and a serious complication is far more likely: it can kill the patient. Above it, every step gets easier.")
               .. (know and "" or ("\n\n" .. S.T("Tip_SkillNoKnow", "You do not know this disease (%1): it counts as %2 levels lower.", table.concat(kn, " / "), S.KNOWLEDGE_GAP)))
               .. "\n\n" .. S.T("Tip_SkillComplication", "Chance of a serious complication: %1%.", math.floor(S.complicationChance(gap) + 0.5)) })
+
+    -- 1.3.21 mastery: what First Aid above 5 gives in this operation
+    do
+        local lvl = S.mastery(doctor)
+        local pc = function(v) return tostring(math.floor(v * 100 + 0.5)) end
+        row({ key = "mastery", state = "ok",
+              label = S.T("Row_Mastery", "Mastery"),
+              value = lvl > 0 and S.T("Mastery_On", "First Aid %1 (%2 above 5)", fa, lvl) or S.T("Mastery_Off", "First Aid %1 -- from 6", fa),
+              tip = lvl > 0 and S.T("Tip_MasteryOn", "Mastery %1: %2 in 100 chance a step's supply is not used up, and serious complications %3 in 100 rarer.", lvl, pc(S.masterySave(lvl)), pc(S.masteryCalm(lvl)))
+                  or S.T("Tip_MasteryOff", "First Aid 6 to 10 gives mastery: a chance that a step's supplies are not used up, and fewer serious complications.") })
+    end
 
     -- steps: the recommended level of each (a warning, never a lock);
     -- Surgery 2.0: the workflow for this patient (S.flowFor)

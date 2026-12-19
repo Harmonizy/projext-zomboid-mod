@@ -92,5 +92,7 @@
     "Sandbox_HARMONIE_Collection_BuffCooldownMinutes_tooltip": "หลังบัฟหมด ต้องพักเท่านี้ก่อนจะกดใช้ได้อีก",
     "Sandbox_HARMONIE_Collection_ExchangeList": "รายการแลกของ",
     "Sandbox_HARMONIE_Collection_ExchangeList_tooltip": "ของที่แลกด้วยแต้มได้: ชนิดไอเท็ม เว้นวรรค ราคา คั่นแต่ละรายการด้วย \"/\" เช่น Base.Bandage 3/Base.Axe 25",
-    "Sandbox_HARMONIE_Collection": "GTP 6. คอลเลกชันผู้รอดชีวิต"
+    "Sandbox_HARMONIE_Collection": "GTP 6. คอลเลกชันผู้รอดชีวิต",
+    "Sandbox_HARMONIE_CookMasteryRaisePerLevel": "ความชำนาญทำอาหาร: เตรียมวัตถุดิบดีขึ้นต่อเลเวล",
+    "Sandbox_HARMONIE_CookMasteryRaisePerLevel_tooltip": "ทำอาหารแต่ละเลเวลที่เกิน 5 ให้โอกาสเท่านี้ใน 100 ที่ผลการเตรียมวัตถุดิบดีขึ้น 1 ขั้น (พลาดเป็นแย่ แย่เป็นดี ดีเป็นยอดเยี่ยม) 0 = ปิด"
 }

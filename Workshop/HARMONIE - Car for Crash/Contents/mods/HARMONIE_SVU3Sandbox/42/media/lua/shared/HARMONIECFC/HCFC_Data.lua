@@ -291,6 +291,33 @@ function H.oreFor(tier)
     return { item = o.item, qty = n }
 end
 
+-- ------------------------------------------------------------ mastery (2.3.0)
+-- Owner 2026-12-19: "mastery in surgery, bags, cars and cooking" (like The Way
+-- To Attack's): each level ABOVE 5 of the kit's main job skill (weld /
+-- engine / bend -> Metalworking or Mechanics) is one mastery level (0..5).
+-- Per level, sandbox: CraftMasterySavePerLevel (5) chance the craft uses no
+-- materials and no ores (tools and torch uses still go);
+-- CraftMasteryCleanPerLevel (6) chance a kit that would come out Rusted
+-- comes out clean without the coating job.
+function H.mainJob(recipe)
+    for _, j in ipairs(recipe and recipe.jobs or {}) do
+        if H.JOBS[j] and H.JOBS[j].tiered then return j end
+    end
+    return nil
+end
+function H.mastery(player, recipe)
+    local job = H.mainJob(recipe)
+    local skill = job and H.JOBS[job].skill
+    if not (player and skill and Perks and Perks[skill]) then return 0, skill, 0 end
+    local ok, have = pcall(function() return player:getPerkLevel(Perks[skill]) end)
+    have = ok and tonumber(have) or 0
+    return math.max(0, math.min(5, have - 5)), skill, have
+end
+local function per(name, default) return math.min(20, sv(name, default)) end
+function H.masterySave(level) return math.min(1, (level or 0) * per("CraftMasterySavePerLevel", 5) / 100) end
+function H.masteryClean(level) return math.min(1, (level or 0) * per("CraftMasteryCleanPerLevel", 6) / 100) end
+function H.roll(chance) return chance > 0 and ZombRand and ZombRand(10000) < math.floor(chance * 10000 + 0.5) end
+
 -- ------------------------------------------------------------ inventory helpers
 function H.count(player, fullType)
     local inv = player and player:getInventory()

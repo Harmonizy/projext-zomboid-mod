@@ -313,6 +313,18 @@ function Win:renderCraftDetail(x, y, w, h)
         yy = yy + 2
         shadowText(self, T("IGUI_HCFC_Plain_Title"), cx, yy, C.accent, 1, sf); yy = yy + lh
         for _, l in ipairs(wrap(plainText(r), iw, sf)) do shadowText(self, l, cx, yy, C.text, 1, sf); yy = yy + lh end
+        -- 2.3.0 mastery: what the main job skill above 5 gives this craft
+        if D.mastery then
+            local mLvl, skill, have = D.mastery(self.player, r)
+            if skill then
+                local sname = (PerkFactory and Perks and Perks[skill] and PerkFactory.getPerk and PerkFactory.getPerk(Perks[skill])) and PerkFactory.getPerk(Perks[skill]):getName() or skill
+                local pc = function(v) return tostring(math.floor(v * 100 + 0.5)) end
+                local mt = mLvl > 0 and T("IGUI_HCFC_MasteryOn", tostring(sname), tostring(have), pc(D.masterySave(mLvl)), pc(r.rustable and D.masteryClean(mLvl) or 0))
+                    or T("IGUI_HCFC_MasteryOff", tostring(sname), tostring(have))
+                yy = yy + 2
+                for _, l in ipairs(wrap(mt, iw, sf)) do shadowText(self, l, cx, yy, mLvl > 0 and C.accent or C.textDim, 1, sf); yy = yy + lh end
+            end
+        end
         yy = yy + 4
         for _, l in ipairs(wrap(T("IGUI_HCFC_Looks", looksOf(r, r.rustable and not coat)), iw, sf)) do shadowText(self, l, cx, yy, C.textDim, 1, sf); yy = yy + lh end
         -- clean finish tick

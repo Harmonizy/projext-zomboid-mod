@@ -4425,6 +4425,35 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
     IGUI_TWA_TooltipLegendaryHit (number passed, the text says "percent").
     Mock test: scratchpad test_twamastery1822.py (also scans every TWA Lua
     file for getText(... .. "%")).
+- MASTERY outside TWA (owner 2026-12-19: "mastery in surgery, bags, cars
+  and cooking"). Same idea as TWA 1.8.18: each skill level ABOVE 5 is one
+  mastery level (0..5); per level a sandbox percentage; shown where you
+  do it; a halo line when it fires; logged.
+  * HTS 1.3.21 surgery (First Aid): S.mastery / masterySave / masteryCalm
+    (HM_Surgery.lua); sandbox SurgeryMasterySavePerLevel (5) = chance a
+    step's supply is not used up (SV.consumeMastery at the start-time,
+    per-step and dressing consumes; reply "MasterySaved" -> halo), and
+    SurgeryMasteryCalmPerLevel (6) = serious complications that much
+    rarer (x (1 - calm) in the complication roll). Pre-op checklist row
+    "mastery" (UI_HomeMedic_Surg_Row_Mastery / Mastery_On / Off /
+    Tip_Mastery*). permit.mastery is taken at the start.
+  * TWA bags: nothing new -- bag recipes already go through TWA mastery
+    (Tailoring above 5 = the step-material save; bags have no grade).
+  * CFC 2.3.0 kits (the kit's main job skill: weld = Metalworking, engine
+    / bend = Mechanics): H.mastery / masterySave / masteryClean / roll
+    (HCFC_Data); sandbox CraftMasterySavePerLevel (5) = the craft takes
+    no materials and no ores (torch uses and tools still go),
+    CraftMasteryCleanPerLevel (6) = a would-be Rusted kit comes out clean
+    without the coating job. doCraft; halo IGUI_HCFC_Session_Mastery*;
+    Craft tab line IGUI_HCFC_MasteryOn / Off.
+  * GTP 1.14.3 cooking (Cooking): R.mastery / masteryRaise (Prep.lua);
+    sandbox CookMasteryRaisePerLevel (6) = chance a preparation result
+    goes up one step (R.RAISE Miss -> Bad -> Good -> Excellent), decided in
+    R.servePrep before it is written; "mastery" server command / SP call
+    -> R.onMastery halo IGUI_GTPP_MasteryRaised; Prepare page line
+    IGUI_GTPP_MasteryOn / Off under the "Why" line.
+  Mock tests: scratchpad test_hmmastery1321.py, test_cfcmastery230.py,
+  test_gtpmastery1143.py.
 - LWS 1.6.0 player vending machines: shared/HARMONIELifeWithStyle/LWS_Vending.lua
   (LWSV) + client/.../LWS_VendingUI.lua. Right-click the ground "Place my
   vending machine here" -> vPlace: the server makes the GAME's machine

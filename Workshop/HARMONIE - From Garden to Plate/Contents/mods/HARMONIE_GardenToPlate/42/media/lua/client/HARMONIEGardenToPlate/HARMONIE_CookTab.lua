@@ -616,7 +616,14 @@ function Win:renderCookPrepDetail(x, y, w, h, list)
     shadowText(self, T("IGUI_GTPP_ChooseGame"), cx, cy, C.accent, 1, sf)
     cy = cy + lh + 2
     -- 1.14.3 (owner: "say what it is for while doing it, short")
-    cy = cy + self:paragraphs(T("IGUI_GTPP_PrepWhy"), cx, cy, cw - 8, C.textDim, sf) + 4
+    cy = cy + self:paragraphs(T("IGUI_GTPP_PrepWhy"), cx, cy, cw - 8, C.textDim, sf) + 2
+    -- 1.14.3 mastery: what Cooking above 5 gives here
+    if R.mastery then
+        local mLvl, have = R.mastery(self.player)
+        local mt = mLvl > 0 and T("IGUI_GTPP_MasteryOn", tostring(have), tostring(math.floor(R.masteryRaise(mLvl) * 100 + 0.5)))
+            or T("IGUI_GTPP_MasteryOff", tostring(have))
+        cy = cy + self:paragraphs(mt, cx, cy, cw - 8, mLvl > 0 and C.accent or C.textDim, sf) + 4
+    end
     -- #18: the minigames scroll when they do not fit
     local scan = K.scan(self.player)
     local rowH = lh * 2 + 12

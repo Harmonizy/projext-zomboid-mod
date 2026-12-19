@@ -3808,5 +3808,11 @@
     "UI_HomeMedic_Surg_Mon_Anes": "Anaesthetic",
     "UI_HomeMedic_Surg_Mon_Waking": "waking!",
     "UI_HomeMedic_Surg_MonTip_9": "The drip bag: it empties once the body is open. Empty = blood goes faster and the patient is less stable until someone hangs a new bag.",
-    "UI_HomeMedic_Surg_MonTip_10": "Seconds the anaesthetic still holds (none given: -). When it runs out the patient wakes up, moves and hurts until it is given again."
+    "UI_HomeMedic_Surg_MonTip_10": "Seconds the anaesthetic still holds (none given: -). When it runs out the patient wakes up, moves and hurts until it is given again.",
+    "UI_HomeMedic_Surg_Row_Mastery": "Mastery",
+    "UI_HomeMedic_Surg_Mastery_On": "First Aid %1 (%2 above 5)",
+    "UI_HomeMedic_Surg_Mastery_Off": "First Aid %1 -- from 6",
+    "UI_HomeMedic_Surg_Tip_MasteryOn": "Mastery %1: %2 in 100 chance a step's supply is not used up, and serious complications %3 in 100 rarer.",
+    "UI_HomeMedic_Surg_Tip_MasteryOff": "First Aid 6 to 10 gives mastery: a chance that a step's supplies are not used up, and fewer serious complications.",
+    "UI_HomeMedic_Surg_MasterySaved": "Mastery: supply not used up"
 }

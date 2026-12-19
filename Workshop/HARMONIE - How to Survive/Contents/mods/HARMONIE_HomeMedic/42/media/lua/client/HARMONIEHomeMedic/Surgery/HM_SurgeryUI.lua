@@ -1263,6 +1263,11 @@ function C.onServerCommand(module, command, args)
         if C.prep then C.prep.waiting = false; C.prep.status = text; C.prep:reevaluate(true) end
         local d = C.doctor or getPlayer()
         if d and d.setHaloNote then d:setHaloNote(text, 255, 90, 90, 250) end
+    elseif command == "MasterySaved" then
+        -- 1.3.21: First Aid above 5 kept a supply
+        local d = C.doctor or getPlayer()
+        if d and d.setHaloNote then d:setHaloNote(S.T("MasterySaved", "Mastery: supply not used up"), 120, 230, 120, 250) end
+        return
     elseif command == "Begin" then
         local p = C.pending
         if not p then HMLog("SurgeryUI", "Begin arrived but nothing is pending -- ignored"); return end
