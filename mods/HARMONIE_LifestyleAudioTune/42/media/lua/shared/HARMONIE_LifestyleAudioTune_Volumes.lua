@@ -1337,6 +1337,7 @@ HARMONIE_LifestyleAudioTune_OriginalInstrumentVolumes = {
     ["HSR_WhattheRippleSees"] = 0.25,
     -- 1.1.0: Sleeping Sheep - Fong (owner's file, normalised like the others)
     ["SleepingSheep_Fong"] = 0.25,
+    ["DerekDominos_Layla"] = 0.25,
 }
 
 -- Live, per-player multiplier driven by the mod's PZAPI.ModOptions slider
@@ -1349,7 +1350,7 @@ HARMONIE_LifestyleAudioTune_OriginalInstrumentVolumes = {
 HARMONIE_LifestyleAudioTune_AddonSongs = {
     "JoJo_SonoChiNoSadame", "JoJo_BloodyStream", "JoJo_FightingGold", "JoJo_GiornosTheme",
     "HeMan_HEYYEYAAEYAAAEYAEYAA", "Bothnia_SomedayIllWait", "VioletteWautier_WannaBeYours",
-    "HSR_WhattheRippleSees", "SleepingSheep_Fong",
+    "HSR_WhattheRippleSees", "SleepingSheep_Fong", "DerekDominos_Layla",
 }
 -- 1.0.1: sound names whose volume is set per sound (GameSound:setUserVolume) by
 -- the instrument / added-songs sliders. That applies to every player's playing

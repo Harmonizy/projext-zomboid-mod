@@ -56,6 +56,12 @@ LAT.SONGS = {
     -- has no drum kit, so electric guitar + bass
     { sound = "SleepingSheep_Fong", length = 320, name = "Sleeping Sheep - Fong",
       inst = { "GuitarElectric", "GuitarElectricBass" } },
+    -- owner: electric lead / rhythm, bass, drums, acoustic, slide guitar,
+    -- piano, organ, tambourine -> electric (lead, rhythm, slide), bass,
+    -- acoustic, keytar for piano + organ (no piano / drums / tambourine in
+    -- Lifestyle's addon lists)
+    { sound = "DerekDominos_Layla", length = 423, name = "Derek and the Dominos - Layla",
+      inst = { "GuitarElectric", "GuitarElectricBass", "GuitarAcoustic", "Keytar" } },
 }
 
 LAT.lists = LAT.lists or {}   -- instrument id -> Lifestyle's list table

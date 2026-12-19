@@ -12,8 +12,9 @@
   VioletteWautier_WannaBeYours.ogg -- Violette Wautier - Wanna Be Yours -- 230s
   HSR_WhattheRippleSees.ogg     -- Honkai: Star Rail - What the Ripple Sees -- 259s
   SleepingSheep_Fong.ogg        -- Sleeping Sheep - ฟ้อง (Fong) -- 320s (1.1.0, กีตาร์ไฟฟ้า + เบส)
+  DerekDominos_Layla.ogg        -- Derek and the Dominos - Layla -- 423s (1.1.0, กีตาร์ไฟฟ้า + เบส + กีตาร์โปร่ง + คีย์ทาร์แทนเปียโน/ออร์แกน)
 
-มีไฟล์ครบทั้ง 9 แล้ว
+มีไฟล์ครบทั้ง 10 แล้ว
 
 เพลงแต่ละเพลงลงทะเบียนไว้ในหลายเครื่องดนตรีตามลักษณะดนตรีจริง ไม่ได้ผูกกับเครื่องดนตรีเดียว
 (ดูรายละเอียดที่ ../lua/client/TimedActions/AddMoreTracks_HARMONIE.lua -- ไฟล์เดียวรวมทุกเพลง

@@ -4455,9 +4455,9 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   instruments lead / rhythm electric guitar, bass, drums) + "a window like
   our other mods, opened by right-clicking the jukebox, a player part and an
   admin part"):
-  - Song SleepingSheep_Fong (ffmpeg loudnorm -20 LUFS like the others, 320 s)
+  - Songs SleepingSheep_Fong + DerekDominos_Layla (Layla 423 s on electric,
+    bass, acoustic, keytar for piano / organ; ffmpeg loudnorm -20 LUFS like the others, 320 s)
     on GuitarElectric + GuitarElectricBass (Lifestyle has no drum kit).
-    The owner's table also listed "Layla" -- no file came with it yet.
   - AddMoreTracks_HARMONIE.lua is a table now: HARMONIE_LAT.SONGS {sound,
     length, name, inst}, each added entry kept in LAT.tracks;
     LAT.applyTrackSwitches(off) takes songs out of / back into Lifestyle's
