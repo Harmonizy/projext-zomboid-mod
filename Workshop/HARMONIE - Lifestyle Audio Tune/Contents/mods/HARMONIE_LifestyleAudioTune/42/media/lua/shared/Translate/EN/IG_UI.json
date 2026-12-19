@@ -16,7 +16,7 @@
     "IGUI_LAT_CapNote": "The server admin set the highest volume: instruments %1 of 100, added songs %2 of 100. Above it (red part) is not used.",
     "IGUI_LAT_NoGroups": "The instrument and added-song volumes are not available in this game (see console.txt).",
     "IGUI_LAT_Songs_Title": "Added songs",
-    "IGUI_LAT_Songs_Why": "Pick one of these songs in Lifestyle's song list while holding one of its instruments. Preview plays it near you so you can check how loud it is.",
+    "IGUI_LAT_Songs_Why": "Learn a song first: practise with one of its instruments (Lifestyle teaches you a song you do not know yet, these ones from level 0). Then pick it in that instrument's song list. Preview plays it near you so you can check how loud it is.",
     "IGUI_LAT_Song_Inst": "Instruments: %1",
     "IGUI_LAT_Song_On": "on",
     "IGUI_LAT_Song_Off": "off (admin)",
@@ -48,7 +48,7 @@
     "IGUI_LAT_Guide_H6": "Opening this window",
     "IGUI_LAT_Guide_6": "Right-click a jukebox. Admins also find it in the HARMONIE debug menu when another HARMONIE mod is on.",
     "IGUI_LAT_Admin_Songs": "Added songs for everyone",
-    "IGUI_LAT_Admin_SongsWhy": "Off = the song leaves every instrument's song list on every player's game. Press Save to send.",
+    "IGUI_LAT_Admin_SongsWhy": "Off = the song leaves every instrument's song list, and players who already learned it cannot play it. Press Save to send.",
     "IGUI_LAT_On": "On",
     "IGUI_LAT_Off": "Off",
     "IGUI_LAT_Admin_ToggleTip": "Switch this song on or off for everyone (sent when you press Save).",
@@ -61,5 +61,7 @@
     "IGUI_LAT_Admin_NotSent": "Not sent: admins only.",
     "IGUI_LAT_Admin_Undo": "Undo changes",
     "IGUI_LAT_Admin_UndoTip": "Back to the server's current settings.",
-    "IGUI_LAT_Debug_Open": "Lifestyle Audio Tune window"
+    "IGUI_LAT_Debug_Open": "Lifestyle Audio Tune window",
+    "IGUI_LAT_SongOffHalo": "This song is switched off on this server",
+    "IGUI_LAT_Inst_Piano": "Piano / organ"
 }

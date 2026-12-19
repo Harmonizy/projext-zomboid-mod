@@ -458,10 +458,11 @@ function W:renderAdmin(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ right-click
--- A Lifestyle jukebox: no source of Lifestyle here to read its object, so
--- look at what B42 lets us read: the sprite name and the sprite's
--- CustomName / GroupName (props:get, B42). The first time something
--- matches, the name is logged so a wrong guess shows in console.txt.
+-- A Lifestyle jukebox: Lifestyle itself checks the sprite property
+-- CustomName == "Jukebox" (LSJukeboxReplace / LSservercmdhandler /
+-- ContextSelfNames, read from the owner's copy 2026-12-19; the gramophone is
+-- a Jukebox with GroupName "Gramophone"). Kept: a looser "jukebox" in the
+-- sprite name / GroupName as a fallback. The first match is logged.
 local function propVal(props, k)
     if not props then return nil end
     local ok, v = pcall(function() return props:has(k) and props:get(k) or nil end)
@@ -474,6 +475,10 @@ function WIN.isJukebox(obj)
     local name = sp and sp.getName and sp:getName() or ""
     local props = sp and sp.getProperties and sp:getProperties()
     local cn, gn = propVal(props, "CustomName"), propVal(props, "GroupName")
+    if cn == "Jukebox" then
+        logOnce("juke:" .. tostring(name), "jukebox found: sprite %s, GroupName %s", tostring(name), tostring(gn))
+        return true
+    end
     local all = (tostring(name) .. " " .. tostring(cn or "") .. " " .. tostring(gn or "")):lower()
     if all:find("jukebox", 1, true) then
         logOnce("juke:" .. tostring(name), "jukebox found: sprite %s, CustomName %s, GroupName %s", tostring(name), tostring(cn), tostring(gn))

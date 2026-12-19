@@ -31,8 +31,11 @@ LAT.INSTRUMENTS = {
     Harmonica = "TimedActions/PlayHarmonicaTracks",
     Flute = "TimedActions/PlayFluteTracks",
     Violin = "TimedActions/PlayViolinTracks",
+    -- piano AND organ read this one (Lifestyle PlayInstrumentTraining:
+    -- "Instruments/Tracks/" for Piano / Organ, read 2026-12-19)
+    Piano = "Instruments/Tracks/PlayPianoTracks",
 }
-LAT.INSTRUMENT_ORDER = { "GuitarElectric", "GuitarElectricBass", "GuitarAcoustic", "Saxophone", "Trumpet", "Keytar", "Harmonica", "Flute", "Violin" }
+LAT.INSTRUMENT_ORDER = { "GuitarElectric", "GuitarElectricBass", "GuitarAcoustic", "Saxophone", "Trumpet", "Keytar", "Harmonica", "Flute", "Violin", "Piano" }
 
 -- the songs: sound name, length (s), name shown in Lifestyle's list, instruments
 LAT.SONGS = {
@@ -58,10 +61,10 @@ LAT.SONGS = {
       inst = { "GuitarElectric", "GuitarElectricBass" } },
     -- owner: electric lead / rhythm, bass, drums, acoustic, slide guitar,
     -- piano, organ, tambourine -> electric (lead, rhythm, slide), bass,
-    -- acoustic, keytar for piano + organ (no piano / drums / tambourine in
-    -- Lifestyle's addon lists)
+    -- acoustic, piano (Lifestyle's piano and organ share one list), keytar too
+    -- (no drums / tambourine in Lifestyle)
     { sound = "DerekDominos_Layla", length = 423, name = "Derek and the Dominos - Layla",
-      inst = { "GuitarElectric", "GuitarElectricBass", "GuitarAcoustic", "Keytar" } },
+      inst = { "GuitarElectric", "GuitarElectricBass", "GuitarAcoustic", "Keytar", "Piano" } },
 }
 
 LAT.lists = LAT.lists or {}   -- instrument id -> Lifestyle's list table
@@ -90,7 +93,11 @@ if #LAT.tracks == 0 then
         for _, inst in ipairs(song.inst) do
             local list = listOf(inst)
             if list then
-                local entry = { level = 0, sound = song.sound, length = song.length, name = song.name }
+                -- level 0: learnable from the start. Lifestyle B42 plays only
+                -- LEARNED songs (player modData <Instrument>LearnedTracks, a copy
+                -- of the entry, learned in practice / training); isaddon 1 =
+                -- its add-on icon in the song menu.
+                local entry = { level = 0, sound = song.sound, length = song.length, name = song.name, isaddon = 1 }
                 table.insert(list, entry)
                 LAT.tracks[#LAT.tracks + 1] = { song = song.sound, inst = inst, entry = entry, inList = true }
                 added = added + 1

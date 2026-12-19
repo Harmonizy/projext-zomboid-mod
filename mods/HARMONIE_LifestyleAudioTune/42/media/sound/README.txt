@@ -12,7 +12,7 @@
   VioletteWautier_WannaBeYours.ogg -- Violette Wautier - Wanna Be Yours -- 230s
   HSR_WhattheRippleSees.ogg     -- Honkai: Star Rail - What the Ripple Sees -- 259s
   SleepingSheep_Fong.ogg        -- Sleeping Sheep - ฟ้อง (Fong) -- 320s (1.1.0, กีตาร์ไฟฟ้า + เบส)
-  DerekDominos_Layla.ogg        -- Derek and the Dominos - Layla -- 423s (1.1.0, กีตาร์ไฟฟ้า + เบส + กีตาร์โปร่ง + คีย์ทาร์แทนเปียโน/ออร์แกน)
+  DerekDominos_Layla.ogg        -- Derek and the Dominos - Layla -- 423s (1.1.0, กีตาร์ไฟฟ้า + เบส + กีตาร์โปร่ง + คีย์ทาร์ + เปียโน/ออร์แกน)
 
 มีไฟล์ครบทั้ง 10 แล้ว
 
@@ -95,3 +95,7 @@ Adventure -- Yugo Kanno / Coda และค่ายเพลงญี่ปุ�
      (ชื่อเสียง, ความยาวเป็นวินาที, ชื่อที่โชว์, รายการเครื่องดนตรี) และเพิ่มชื่อใน
      HARMONIE_LifestyleAudioTune_AddonSongs + OriginalInstrumentVolumes (lua/shared/..._Volumes.lua)
      เพื่อให้แถบปรับเสียงครอบคลุม
+
+หมายเหตุ (1.1.0, อ่านจากโค้ด Lifestyle จริง): เปียโนกับออร์แกนเพิ่มเพลงได้ (รายการ
+Instruments/Tracks/PlayPianoTracks) และผู้เล่นต้อง "เรียน" เพลงก่อนถึงจะเล่นได้
+(ฝึกซ้อมกับเครื่องดนตรีนั้น Lifestyle จะสอนเพลงที่ยังไม่รู้ทีละเพลง เพลงของม็อดนี้ level 0)

@@ -4483,6 +4483,25 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
     (ContextMenu_HARMONIE_LAT_Open). Mock tests: scratchpad test_lat110.py
     (songs, right-click, every tab, drag, preview, admin off / cap / lift,
     MP send) and test_lat110srv.py (server refuses non-admin, cleans).
+  - Read from Lifestyle's real Lua (owner's zip, Workshop 3403870858 + B41
+    2997342681, scratchpad untrusted_ls, NOT in the repo):
+    * a jukebox = sprite property CustomName == "Jukebox" (gramophone: the
+      same + GroupName "Gramophone") -> WIN.isJukebox checks that first.
+    * Track lists: TimedActions/Play<Instr>Tracks for Banjo, Flute, Guitar
+      Acoustic / Electric / ElectricBass, Harmonica, Keytar, Saxophone,
+      Trumpet, Violin; Piano AND Organ read Instruments/Tracks/PlayPianoTracks
+      (Layla is on it now). Entries {level, sound, length, name, isaddon}:
+      isaddon 2 = training scale (never learnable / not in the menu), 1 =
+      add-on icon, 0 = base. Ours are isaddon 1.
+    * Lifestyle B42 plays only LEARNED songs: player modData
+      <Instr>LearnedTracks holds COPIES of entries, learned in practice
+      (PlayInstrumentTraining:learnSong, a random unknown song <= level,
+      matched by name). So an admin "off" also needs the hook:
+      PlayInstrumentActionNew.isValid wrapped (Hooks wrapOffCheck) -> false
+      + halo IGUI_LAT_SongOffHalo for a song in cfg().off.
+    * PlayInstrumentActionNew (shared) plays with
+      character:getEmitter():playSound(soundFile) in update(); training
+      playSong uses self.lastSound -- the hooks' field names are right.
 - MASTERY outside TWA (owner 2026-12-19: "mastery in surgery, bags, cars
   and cooking"). Same idea as TWA 1.8.18: each skill level ABOVE 5 is one
   mastery level (0..5); per level a sandbox percentage; shown where you
