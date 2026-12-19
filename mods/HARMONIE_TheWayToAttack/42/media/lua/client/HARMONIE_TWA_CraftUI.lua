@@ -3265,8 +3265,9 @@ function TWACraftWindow:renderBody()
                 local sname = (PerkFactory and Perks and Perks[skill] and PerkFactory.getPerk and PerkFactory.getPerk(Perks[skill])) and PerkFactory.getPerk(Perks[skill]):getName() or skill
                 local mline
                 if lvl > 0 then
+                    -- 1.8.22: plain numbers (never a "%" inside a getText argument); the text says "percent"
                     mline = getText("IGUI_TWA_MasteryOn", tostring(sname), tostring(have), tostring(lvl),
-                        tostring(math.floor(S.masterySaveChance(lvl) * 100 + 0.5)) .. "%", tostring(math.floor(S.masteryGradeChance(lvl) * 100 + 0.5)) .. "%")
+                        tostring(math.floor(S.masterySaveChance(lvl) * 100 + 0.5)), tostring(math.floor(S.masteryGradeChance(lvl) * 100 + 0.5)))
                 else
                     mline = getText("IGUI_TWA_MasteryOff", tostring(sname), tostring(have))
                 end

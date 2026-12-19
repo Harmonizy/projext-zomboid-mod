@@ -4415,6 +4415,16 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
     IGUI_EVT_Give1Tip says every one counts for the whole server.
   Mock test: scratchpad test_twawhy1822.py; test_evt100 / test_tabs111 /
   test_wizard1122 / test_twa188 still pass.
+  * TWA 1.8.22 mastery (owner: "and TWA's mastery?"): the craft page's
+    IGUI_TWA_MasteryOn / Off now say what it is FOR (saves ores and bars;
+    a second grade roll = better chance of more gem sockets) and how to get
+    it (level 6-10). The re-grade button tooltip gets
+    TWAGemSocketUI:regradeMasteryLine (Blacksmith level -> chance of a
+    second roll; IGUI_TWA_RegradeMasteryOn / Off). Also fixed the trap
+    "no % inside a getText argument" in MasteryOn and
+    IGUI_TWA_TooltipLegendaryHit (number passed, the text says "percent").
+    Mock test: scratchpad test_twamastery1822.py (also scans every TWA Lua
+    file for getText(... .. "%")).
 - LWS 1.6.0 player vending machines: shared/HARMONIELifeWithStyle/LWS_Vending.lua
   (LWSV) + client/.../LWS_VendingUI.lua. Right-click the ground "Place my
   vending machine here" -> vPlace: the server makes the GAME's machine
