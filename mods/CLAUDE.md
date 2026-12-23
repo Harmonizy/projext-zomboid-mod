@@ -3298,6 +3298,17 @@
   (resetModelNextFrame when a rule was new). Console: "[BodyLocations] bag
   location X is hidden by the fashion back slot". Mock test: scratchpad
   test_lwsbag122.py.
+- LWS 1.7.1 Santa suit (owner 2026-12-23): the "Mall Santa Profession" mod
+  (Workshop 3629433150) the owner sent has NO models -- it only wears the
+  game's own Santa clothes -- so nothing of it is used. gen_lws.py CATALOG
+  holds 6 pieces Santa_{Hat,Jacket,Pants}{Red,Green} on the vanilla
+  ClothingItems, names end in "(fashion)" / "(แฟชั่น)". Given by admins / the
+  Discord bridge only. The vanilla clothing scripts are not in the repo, so
+  the ClothingItem names are inferred (= the item names): a catalog entry's
+  `like` = the vanilla item, and `shared/.../LWS_LookCheck.lua` compares both
+  at OnGameBoot, writes the vanilla name into our scripts if it differs and
+  logs "[LookCheck] ... N right, N corrected, N wrong" -- check it in game.
+  Mock test: scratchpad test_lwssanta171.py.
 - LWS 1.1.1 (owner 2026-11-20, "the old vanilla test pieces confuse people"):
   the 25 "Test_*" pieces made from vanilla clothes are removed (gen_lws.py
   CATALOG = []). LWS has no fashion pieces of its own; they come from add-ons

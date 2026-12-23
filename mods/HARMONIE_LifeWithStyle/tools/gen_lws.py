@@ -10,7 +10,7 @@ One source for the fashion slots and the catalog. Writes:
   42/media/lua/shared/HARMONIELifeWithStyle/LWS_Data.lua   slots, what each hides, the catalog
   42/media/lua/shared/Translate/{EN,TH}/ItemName.json      the pieces' names
 The pieces weigh nothing and protect nothing: only the picture.
-Pieces of our own: none (1.1.1); add-ons add theirs with LWS.addPieces.
+Pieces of our own: the Santa suit (1.7.1); add-ons add theirs with LWS.addPieces.
 """
 import json, os
 
@@ -72,7 +72,20 @@ SLOT_NAMES = {  # EN, TH
 # made from vanilla clothes are gone. Fashion comes from add-ons
 # (LWS.addPieces, e.g. HARMONIE_LWS_Tomb). Old wardrobe entries are pruned at
 # load (not in the catalog). Row: (id, slot, ClothingItem, icon, EN, TH).
-CATALOG = []
+# 1.7.1 (owner 2026-12-23, "way A"): the game's own Santa suit, red and green.
+# Named "(fashion)" so nobody mistakes it for the real clothes. Nothing is
+# copied: the models and icons are the game's.
+CATALOG = [
+    ("Santa_HatRed", "hat", "Hat_SantaHat", "HatSantaRed", "Santa Hat, red (fashion)", "หมวกซานตา สีแดง (แฟชั่น)"),
+    ("Santa_JacketRed", "outer", "JacketLong_Santa", "JacketSantaRed", "Santa Jacket, red (fashion)", "เสื้อซานตา สีแดง (แฟชั่น)"),
+    ("Santa_PantsRed", "bottom", "Trousers_Santa", "TrousersSantaRed", "Santa Pants, red (fashion)", "กางเกงซานตา สีแดง (แฟชั่น)"),
+    ("Santa_HatGreen", "hat", "Hat_SantaHatGreen", "HatSantaGreen", "Santa Hat, green (fashion)", "หมวกซานตา สีเขียว (แฟชั่น)"),
+    ("Santa_JacketGreen", "outer", "JacketLong_SantaGreen", "JacketSantaGreen", "Santa Jacket, green (fashion)", "เสื้อซานตา สีเขียว (แฟชั่น)"),
+    ("Santa_PantsGreen", "bottom", "Trousers_SantaGreen", "TrousersSantaGreen", "Santa Pants, green (fashion)", "กางเกงซานตา สีเขียว (แฟชั่น)"),
+]
+# id -> the vanilla item whose look the piece copies; LWS_LookCheck.lua compares
+# the two ClothingItems in the game (the vanilla scripts are not in the repo)
+LIKE = {cid: "Base." + clothing for cid, _, clothing, *_ in CATALOG}
 
 
 # pets (owner, 2026-10-23): Companion Dogs' dogs and its "CD: Cats" add-on's cats,
@@ -319,7 +332,7 @@ def main():
     lua.append("}")
     lua.append("LWS.CATALOG = {")
     for cid, slot, clothing, icon, _, _ in CATALOG:
-        lua.append("    { id = %s, slot = %s, icon = %s }," % (lua_str(cid), lua_str(slot), lua_str(icon)))
+        lua.append("    { id = %s, slot = %s, icon = %s, like = %s }," % (lua_str(cid), lua_str(slot), lua_str(icon), lua_str(LIKE[cid])))
     for p in PETS:
         icon = p.get("icon_raw") or ("LWSPet_" + p["icon"])
         lua.append("    { id = %s, slot = \"pet\", icon = %s, pet = { type = %s, breed = %s, kind = %s%s } }," % (
