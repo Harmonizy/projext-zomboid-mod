@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.0.0: the rules (shared)
+-- HARMONIE - ROCK N ROLE 1.1.0: the rules (shared)
 --
 -- Owner 2026-12-24: "a skill stops at the vanilla XP threshold and only goes
 -- up when the player presses the button in the skill tree window; full XP is
@@ -23,11 +23,11 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.0.0"
+K.VERSION = "1.1.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
-K.SLOTS = 4          -- hotbar slots for active abilities
+K.SLOTS = 4          -- slots for abilities that are pressed
 K.MASTERS = 2        -- level 10 actives among them
 
 -- ------------------------------------------------------------------ log
@@ -119,13 +119,17 @@ end
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
 K.svDefaults = {
     Enabled = true, LockPassive = true, KeepExtraXP = true, ResetOldCharacters = true,
-    AbilityInOrder = true, ReadyNotice = true,
+    AbilityInOrder = true, ReadyNotice = true, AbilityEffects = true, CooldownPercent = 100,
 }
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]
     local v = t and t[name]
     if v == nil then v = K.svDefaults[name] end
     return v == true
+end
+function K.num(name)
+    local t = SandboxVars and SandboxVars[K.SV]
+    return tonumber(t and t[name]) or K.svDefaults[name]
 end
 
 -- ------------------------------------------------------------------ skills
@@ -324,7 +328,8 @@ function K.nextGain(st, id)
 end
 
 -- ------------------------------------------------------------------ hotbar
-function K.isHotbar(a) return a ~= nil and (a.type == "A" or a.type == "A+C") end
+-- pressed ones: active, and support (done to somebody)
+function K.isHotbar(a) return a ~= nil and (a.type == "A" or a.type == "A+C" or a.type == "S") end
 function K.isMaster(a) return a ~= nil and a.lv >= K.MAX end
 -- -> ok, reason key. Moving an ability that is in another slot is allowed.
 function K.equipCheck(st, slot, abId)

@@ -11,5 +11,9 @@
     "Sandbox_RNR_AbilityInOrder": "เปิดความสามารถตามลำดับ",
     "Sandbox_RNR_AbilityInOrder_tooltip": "เปิด: ต้องเปิดอันก่อนหน้าก่อน ปิด: ดูแค่เลเวลของสองสกิล",
     "Sandbox_RNR_ReadyNotice": "แจ้งเมื่อ XP เต็ม",
-    "Sandbox_RNR_ReadyNotice_tooltip": "เปิด: มีข้อความเหนือหัวหนึ่งครั้งต่อเลเวล ปิด: มีแค่เลขแดงบนไอคอนเล็ก"
+    "Sandbox_RNR_ReadyNotice_tooltip": "เปิด: มีข้อความเหนือหัวหนึ่งครั้งต่อเลเวล ปิด: มีแค่เลขแดงบนไอคอนเล็ก",
+    "Sandbox_RNR_AbilityEffects": "ความสามารถมีผลในเกม",
+    "Sandbox_RNR_AbilityEffects_tooltip": "เปิด: ความสามารถที่เปิดแล้วทำงานตามที่เขียน ปิด: กดเปิดได้แต่ไม่มีผล",
+    "Sandbox_RNR_CooldownPercent": "เวลารอของความสามารถ (เปอร์เซ็นต์)",
+    "Sandbox_RNR_CooldownPercent_tooltip": "100 = ตามปกติ, 50 = รอครึ่งเดียว, 200 = รอสองเท่า, 0 = ไม่ต้องรอ"
 }

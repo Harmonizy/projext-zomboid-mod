@@ -57,7 +57,7 @@ K.PROFS = {
         { id = "trapmaker.knot_mastery", lv = 4, type = "P", en = "Knot Mastery" },
         { id = "trapmaker.net_weaving", lv = 6, type = "C", en = "Net Weaving" },
         { id = "trapmaker.trap_network", lv = 8, type = "A", en = "Trap Network" },
-        { id = "trapmaker.live_capture", lv = 10, type = "C", en = "Live Capture" },
+        { id = "trapmaker.live_capture", lv = 10, type = "P", en = "Live Capture" },
     } },
     { id = "leatherworker", en = "Leatherworker", left = "Tailoring", right = "Butchering", age = 44, rgb = { 0.220, 0.851, 0.522 }, abilities = {
         { id = "leatherworker.leather_grading", lv = 2, type = "P", en = "Leather Grading" },

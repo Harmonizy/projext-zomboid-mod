@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.0.0: the other tabs (client)
+-- HARMONIE - ROCK N ROLE 1.1.0: the other tabs (client)
 --   active  four slots for active abilities (at most two of level 10)
 --   char    who this is, every skill with its level, XP and button
 --   guide   how it all works
@@ -47,7 +47,7 @@ local function activeList(st)
     if actives.gen ~= C.gen then
         actives.gen = C.gen
         local rank = { on = 1, paused = 2, ready = 3, locked = 4 }
-        for _, a in ipairs(actives) do a.rank = rank[C.abilityState(st, a.id)] * 1000 + a.prof * 10 + a.step end
+        for _, a in ipairs(actives) do a.rank = rank[C.abilityState(st, a.id)] * 10000 + (K.works(a.id) and 0 or 5000) + a.prof * 10 + a.step end
         table.sort(actives, function(p, q) return p.rank < q.rank end)
     end
     return actives
@@ -74,10 +74,12 @@ function W:drawActive(x, y, w, h)
                 self:rect(x + 8, cy, 3, rh - 3, 1, tc)
                 local fd = rh - 9
                 self:pic("p_" .. pr.id, x + 15, cy + 3, fd, fd, state == "on" and 1 or 0.55)
-                local ax = x + 15 + fd + 8
+                self:pic(WIN.shapeOf(a), x + 19 + fd, cy + (rh - 3 - 24) / 2, 24, 24, state == "on" and 1 or 0.6, tc)
+                local ax = x + 15 + fd + 34
                 local s = T("IGUI_RNR_State_" .. state)
+                if not K.works(a.id) then s = T("IGUI_RNR_Act_NoEffect") end
                 if slotOf[a.id] then s = T("IGUI_RNR_Act_InSlot", tostring(slotOf[a.id])) end
-                self:txtR(s, x + lw - 28, cy + 4, slotOf[a.id] and COL.gold or (state == "on" and COL.good or (state == "ready" and COL.gold or COL.dim)))
+                self:txtR(s, x + lw - 28, cy + 4, slotOf[a.id] and COL.gold or (not K.works(a.id) and COL.sub or state == "on" and COL.good or (state == "ready" and COL.gold or COL.dim)))
                 local room = x + lw - 28 - tw(s) - 12 - ax
                 self:txt(fit(C.abilityName(a.id) .. (K.isMaster(a) and "  (" .. T("IGUI_RNR_Master") .. ")" or ""), room), ax, cy + 4, state == "on" and COL.text or COL.dim)
                 self:txt(fit(C.profName(a.prof) .. "  Lv." .. a.lv .. "  -  " .. T("IGUI_RNR_D_" .. a.id:gsub("%.", "_")), x + lw - 28 - ax), ax, cy + 4 + fh(S), COL.sub)
@@ -119,6 +121,7 @@ function W:drawActive(x, y, w, h)
             local on = K.active(st, abId)
             local fd = math.min(bh - 14, 84)
             self:pic("p_" .. K.PROFS[a.prof].id, tx - 4, cy + (bh - fd) / 2, fd, fd, on and 1 or 0.55)
+            self:pic(WIN.shapeOf(a), tx + fd - 30, cy + (bh + fd) / 2 - 27, 28, 28, 1, on and K.PROFS[a.prof].rgb or COL.dim)
             tx = tx + fd + 8
             local lb = T("IGUI_RNR_Act_Clear")
             local bw = tw(lb) + 22
@@ -134,7 +137,12 @@ function W:drawActive(x, y, w, h)
         cy = cy + bh + 8
     end
     cy = self:para(T("IGUI_RNR_Act_Rule"), sx + 14, cy + 2, sw - 28, COL.dim, S, 2)
-    self:para(T("IGUI_RNR_NoEffectYet"), sx + 14, cy + 2, sw - 28, COL.extra, S, 2)
+    local keys = {}
+    for i = 1, K.SLOTS do keys[i] = K.Slots and K.Slots.keyName(i) or tostring(i) end
+    local lb = T(C.loadPrefs().bar == "0" and "IGUI_RNR_Act_BarOn" or "IGUI_RNR_Act_BarOff")
+    local bw = tw(lb) + 24
+    if K.Slots then self:button(sx + sw - bw - 14, cy + 2, lb, K.Slots.toggle, { w = bw, tip = T("IGUI_RNR_Act_BarTip") }) end
+    self:para(T("IGUI_RNR_Act_Keys", table.concat(keys, ", ")), sx + 14, cy + 2, sw - bw - 44, COL.extra, S, 2)
 end
 
 -- ------------------------------------------------------------------ the character
@@ -256,19 +264,31 @@ function W:drawChar(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ guide
-WIN.GUIDE = { "lock", "press", "extra", "wheel", "ability", "active", "start", "passive", "icon", "next" }
+WIN.GUIDE = { "lock", "press", "extra", "wheel", "ability", "active", "use", "works", "start", "passive", "icon", "next" }
+-- the professions whose five abilities all work
+function WIN.working()
+    local out = {}
+    for i, pr in ipairs(K.PROFS) do
+        local all = true
+        for _, a in ipairs(pr.abilities) do if not K.works(a.id) then all = false end end
+        if all then out[#out + 1] = i end
+    end
+    return out
+end
 function W:drawGuide(x, y, w, h)
     self:card(x, y, w, h)
     self:scrolled("guide", x + 6, y + 8, w - 12, h - 16, function(sy)
         local cols = w > 1000 and 2 or 1
         local cw = math.floor((w - 40 - (cols - 1) * 30) / cols)
         local cy = { sy + 6, sy + 6 }
+        local jobs = {}
+        for _, i in ipairs(WIN.working()) do jobs[#jobs + 1] = C.profName(i) end
         for n, id in ipairs(WIN.GUIDE) do
             local c = cols == 1 and 1 or (n - 1) % 2 + 1
             local cx = x + 20 + (c - 1) * (cw + 30)
             self:rect(cx, cy[c] + 2, 4, fh(M) - 2, 1, COL.gold)
             self:txt(T("IGUI_RNR_G_" .. id), cx + 12, cy[c], COL.gold, M)
-            cy[c] = self:para(T("IGUI_RNR_G_" .. id .. "_t"), cx + 12, cy[c] + fh(M) + 4, cw - 20, COL.text) + 18
+            cy[c] = self:para(T("IGUI_RNR_G_" .. id .. "_t", id == "works" and table.concat(jobs, ", ") or nil), cx + 12, cy[c] + fh(M) + 4, cw - 20, COL.text) + 18
         end
         return math.max(cy[1], cy[2])
     end)
@@ -323,12 +343,14 @@ function W:drawDebug(x, y, w, h)
     local rows = {
         { { "Fill", op("fill"), true }, { "Xp10", op("addXp", { n = 10 }) }, { "Xp500", op("addXp", { n = 500 }) }, { "Up", op("setLevel", { n = lv + 1 }) }, { "Down", op("setLevel", { n = lv - 1 }) }, { "Lv0", op("setLevel", { n = 0 }) }, { "Lv10", op("setLevel", { n = 10 }) } },
         { { "FillAll", op("fillAll"), true }, { "OpenAll", op("openAll") }, { "ClearAb", op("clearAbilities") } },
-        { { "Restart", op("restart") }, { "Restore", op("restore") }, { "Dump", op("dump") }, { "IconPlace", function() K.Float.resetPlace() end } },
+        { { "Restart", op("restart") }, { "Restore", op("restore") }, { "Dump", op("dump") }, { "IconPlace", function() K.Float.resetPlace() end }, { "BarPlace", function() K.Slots.resetPlace() end } },
+        { { "Cooldowns", op("cooldowns"), true }, { "Herbs", op("herbs") } },
     }
+    for _, i in ipairs(WIN.working()) do table.insert(rows[4], { "Job", op("job", { n = i }), false, C.profName(i) }) end
     for _, row in ipairs(rows) do
         local rx = x + 14
         for _, b in ipairs(row) do
-            local label = T("IGUI_RNR_Dbg_" .. b[1])
+            local label = T("IGUI_RNR_Dbg_" .. b[1], b[4])
             local ww = tw(label) + 26
             if rx + ww > x + w - 14 then rx = x + 14; cy = cy + fh(S) + 16 end
             self:button(rx, cy, label, b[2], { w = ww, gold = b[3], tip = T("IGUI_RNR_Dbg_" .. b[1] .. "Tip") })
@@ -337,7 +359,8 @@ function W:drawDebug(x, y, w, h)
         cy = cy + fh(S) + 18
     end
     local sv = {}
-    for _, k in ipairs({ "Enabled", "LockPassive", "KeepExtraXP", "ResetOldCharacters", "AbilityInOrder", "ReadyNotice" }) do sv[#sv + 1] = k .. " = " .. tostring(K.on(k)) end
+    for _, k in ipairs({ "Enabled", "LockPassive", "KeepExtraXP", "ResetOldCharacters", "AbilityInOrder", "ReadyNotice", "AbilityEffects" }) do sv[#sv + 1] = k .. " = " .. tostring(K.on(k)) end
+    sv[#sv + 1] = "CooldownPercent = " .. tostring(K.num("CooldownPercent"))
     self:para(T("IGUI_RNR_Dbg_Sandbox") .. " " .. table.concat(sv, ", "), x + 14, cy + 4, w - 28, COL.dim, S, 3)
 end
 

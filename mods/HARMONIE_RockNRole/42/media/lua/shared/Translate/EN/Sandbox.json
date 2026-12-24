@@ -11,5 +11,9 @@
     "Sandbox_RNR_AbilityInOrder": "Abilities in order",
     "Sandbox_RNR_AbilityInOrder_tooltip": "On: the ability before must be open first. Off: only the two skill levels count.",
     "Sandbox_RNR_ReadyNotice": "Tell when XP is full",
-    "Sandbox_RNR_ReadyNotice_tooltip": "On: a line over the head, once per level. Off: only the red number on the small icon."
+    "Sandbox_RNR_ReadyNotice_tooltip": "On: a line over the head, once per level. Off: only the red number on the small icon.",
+    "Sandbox_RNR_AbilityEffects": "Abilities have effects",
+    "Sandbox_RNR_AbilityEffects_tooltip": "On: opened abilities do what they say. Off: they can be opened but do nothing.",
+    "Sandbox_RNR_CooldownPercent": "Waiting time of abilities (percent)",
+    "Sandbox_RNR_CooldownPercent_tooltip": "100 = as written, 50 = half the wait, 200 = double, 0 = none."
 }

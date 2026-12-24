@@ -28,8 +28,8 @@
     "type": "P",
     "en": "Wood Sense",
     "th": "อ่านเนื้อไม้",
-    "den": "See the wood type and the range of logs you can expect before you cut.",
-    "dth": "ดูชนิดไม้และช่วงจำนวนท่อนไม้ที่คาดว่าจะได้ก่อนตัด"
+    "den": "Right-click a tree: its kind, size, health, how many hits your axe still needs, and how many logs trees of that size gave on this server.",
+    "dth": "คลิกขวาที่ต้นไม้ จะเห็นชนิด ขนาด ความแข็งแรง ต้องฟันอีกกี่ครั้ง และต้นขนาดนี้เคยได้ไม้กี่ท่อนในเซิร์ฟนี้"
    },
    {
     "id": "lumberjack.efficient_chop",
@@ -38,7 +38,7 @@
     "en": "Efficient Chop",
     "th": "ตัดอย่างประหยัดแรง",
     "den": "Chopping trees uses 20% less endurance.",
-    "dth": "ลด Endurance ที่ใช้ตัดต้นไม้ 20%"
+    "dth": "ตัดต้นไม้เสีย Endurance น้อยลง 20%"
    },
    {
     "id": "lumberjack.clean_cut",
@@ -46,8 +46,8 @@
     "type": "P",
     "en": "Clean Cut",
     "th": "ตัดได้เต็มท่อน",
-    "den": "25% chance of 1 extra log, rolled once when the tree falls.",
-    "dth": "โอกาส 25% ได้ท่อนไม้เพิ่ม 1 ท่อน ทอยครั้งเดียวเมื่อโค่นสำเร็จ"
+    "den": "25% chance of 1 extra log each time a tree falls to your axe.",
+    "dth": "ทุกครั้งที่คุณโค่นต้นไม้ มีโอกาส 25% ได้ท่อนไม้เพิ่ม 1 ท่อน"
    },
    {
     "id": "lumberjack.timber_line",
@@ -55,8 +55,8 @@
     "type": "A",
     "en": "Timber Line",
     "th": "แนวโค่นไม้",
-    "den": "Pick several trees and cut them one after another; range is checked tree by tree.",
-    "dth": "เลือกต้นไม้หลายต้นแล้วตัดต่อเนื่องกันเป็นคิว ตรวจระยะทีละต้น"
+    "den": "Press: you cut up to 5 of the nearest trees (within 10 tiles) one after another, with 35% less endurance. Walk away to stop.",
+    "dth": "กดใช้: ตัดต้นไม้ที่ใกล้สุดในระยะ 10 ช่องต่อเนื่องสูงสุด 5 ต้น เสีย Endurance น้อยลง 35% เดินออกเพื่อหยุด"
    },
    {
     "id": "lumberjack.prime_timber",
@@ -64,8 +64,8 @@
     "type": "C",
     "en": "Prime Timber",
     "th": "ไม้คัดพิเศษ",
-    "den": "Work prime wood into special weapon handles and buildings that last 30% longer.",
-    "dth": "แปรรูปไม้คุณภาพสูงสำหรับด้ามอาวุธพิเศษและสิ่งก่อสร้างที่ทนทานขึ้น 30%"
+    "den": "Everything you build with Carpentry has 30% more health.",
+    "dth": "สิ่งก่อสร้างที่ใช้สกิล Carpentry ที่คุณสร้าง แข็งแรงขึ้น 30%"
    }
   ]
  },
@@ -518,8 +518,8 @@
     "type": "P",
     "en": "Trap Inspection",
     "th": "ตรวจสภาพกับดัก",
-    "den": "See a trap's condition, strength and which animals it suits.",
-    "dth": "ดูความทนทาน ประสิทธิภาพ และความเหมาะสมของกับดักกับสัตว์"
+    "den": "Right-click a placed trap: strength, bait and its freshness, which animals can come, when, and the chance per hour.",
+    "dth": "คลิกขวาที่กับดักที่วางแล้ว จะเห็นความแข็งแรง เหยื่อสดไหม สัตว์อะไรมาได้ ช่วงเวลาไหน และโอกาสต่อชั่วโมง"
    },
    {
     "id": "trapmaker.knot_mastery",
@@ -527,8 +527,8 @@
     "type": "P",
     "en": "Knot Mastery",
     "th": "เชี่ยวชาญเงื่อน",
-    "den": "Traps need 20% less rope, cloth and thread.",
-    "dth": "ลดต้นทุนเชือก ผ้า และด้ายในการทำกับดัก 20%"
+    "den": "Your traps have half the hourly risk of losing the bait or breaking, also while you are away.",
+    "dth": "กับดักของคุณเสี่ยงโดนขโมยเหยื่อหรือพังน้อยลงครึ่งหนึ่ง แม้ตอนคุณไม่อยู่"
    },
    {
     "id": "trapmaker.net_weaving",
@@ -536,8 +536,8 @@
     "type": "C",
     "en": "Net Weaving",
     "th": "ถักตาข่าย",
-    "den": "Make fishing nets, snares and animal nets.",
-    "dth": "ผลิตตาข่ายจับปลา บ่วงสัตว์ และตาข่ายกักสัตว์ พร้อมวิธีใช้งานจริง"
+    "den": "You know how to make snares, stick, cage and box traps and fishing nets without a book. They are in the crafting window.",
+    "dth": "รู้วิธีทำบ่วง กับดักไม้ กรง กล่อง และแหจับปลาทันทีโดยไม่ต้องอ่านหนังสือ ทำได้ในหน้าคราฟต์ของเกม"
    },
    {
     "id": "trapmaker.trap_network",
@@ -545,17 +545,17 @@
     "type": "A",
     "en": "Trap Network",
     "th": "เครือข่ายกับดัก",
-    "den": "Check your own traps within range from one list, with the time of the last check.",
-    "dth": "ดูสถานะกับดักของตัวเองในระยะจากรายการเดียว พร้อมเวลาที่ตรวจล่าสุด"
+    "den": "Press: a list of your baited traps within 150 tiles: what was caught, which are empty, how far and which way.",
+    "dth": "กดใช้: ดูรายการกับดักของคุณในระยะ 150 ช่อง อันไหนจับได้ อันไหนเหยื่อหมด อยู่ทางไหน ไกลเท่าไร"
    },
    {
     "id": "trapmaker.live_capture",
     "lv": 10,
-    "type": "C",
+    "type": "P",
     "en": "Live Capture",
     "th": "จับเป็น",
-    "den": "Make traps that catch animals alive, to keep, breed or trade.",
-    "dth": "ทำกับดักที่จับสัตว์ได้ทั้งเป็น เอาไปเลี้ยง เพาะพันธุ์ หรือซื้อขาย"
+    "den": "Animals you take alive from a trap have not suffered from the hours in it: ready to keep, breed or trade.",
+    "dth": "สัตว์ที่คุณเอาออกจากกับดักตอนยังเป็นจะไม่โทรมจากการติดกับนาน พร้อมเอาไปเลี้ยง เพาะพันธุ์ หรือซื้อขาย"
    }
   ]
  },
@@ -1218,8 +1218,8 @@
     "type": "P",
     "en": "Herbal Knowledge",
     "th": "ศาสตร์สมุนไพร",
-    "den": "See the quality, freshness and effects of herbs. 20% better chance to forage them. Finds are kept in your notebook.",
-    "dth": "ดูคุณภาพ ความสด และคุณสมบัติสมุนไพรในเกม เพิ่มโอกาสพบสมุนไพรจาก Foraging 20% บันทึกการค้นพบในสมุดส่วนตัว"
+    "den": "You know every herb and find herbs 20% better when foraging. Right-click a herb: what it is for and if it is still good.",
+    "dth": "รู้จักสมุนไพรทุกชนิด และหาสมุนไพรตอน Foraging เจอง่ายขึ้น 20% คลิกขวาที่สมุนไพรจะบอกว่าใช้ทำอะไรและยังใช้ได้ไหม"
    },
    {
     "id": "traditional_healer.traditional_diagnosis",
@@ -1227,8 +1227,8 @@
     "type": "A",
     "en": "Traditional Diagnosis",
     "th": "ตรวจธาตุ",
-    "den": "Check a willing person's balance, tiredness, aches and unusual conditions.",
-    "dth": "ตรวจสมดุลธาตุ ความเหนื่อยล้า อาการปวดเมื่อย และสถานะผิดปกติของตัวละครที่ยินยอม"
+    "den": "Press: read the four elements of yourself or a person beside you who agrees: pain, stiff muscles, hunger, tiredness, stress, cold and what helps.",
+    "dth": "กดใช้: ตรวจธาตุทั้งสี่ของตัวเองหรือคนข้างๆ ที่ยินยอม ดูอาการปวด กล้ามเนื้อตึง หิว เหนื่อย เครียด หวัด พร้อมบอกว่าอะไรช่วยได้"
    },
    {
     "id": "traditional_healer.herbal_formulation",
@@ -1236,8 +1236,8 @@
     "type": "C",
     "en": "Herbal Formulation",
     "th": "ปรุงตำรับ",
-    "den": "Open the herbal table and its small game to make herbal products.",
-    "dth": "เปิดโต๊ะและมินิเกมปรุงผลิตภัณฑ์สมุนไพรตามหัวข้อ 06"
+    "den": "Opens the herb table: grind 2 herbs with a mortar into a remedy with one effect. Better timing, stronger remedy.",
+    "dth": "เปิดโต๊ะสมุนไพร ใช้สมุนไพร 2 ชิ้นกับครกบดเป็นยา 1 ผล ยิ่งตำตรงจังหวะ ยายิ่งแรง"
    },
    {
     "id": "traditional_healer.therapeutic_treatment",
@@ -1245,8 +1245,8 @@
     "type": "S",
     "en": "Therapeutic Treatment",
     "th": "หัตถบำบัด",
-    "den": "Massage and compress: the chosen muscles recover up to 30% faster. Same spot once every 12 game hours per person.",
-    "dth": "นวดและประคบ กล้ามเนื้อที่เลือกฟื้นตัวเร็วขึ้นสูงสุด 30% ทำจุดเดิมได้ทุก 12 ชั่วโมงในเกมต่อคน"
+    "den": "Press: a massage for yourself or a person beside you who agrees. All stiff muscles ease by 30%, once every 12 game hours per person.",
+    "dth": "กดใช้: นวดให้ตัวเองหรือคนข้างๆ ที่ยินยอม กล้ามเนื้อที่ตึงดีขึ้น 30% ทำได้ทุก 12 ชั่วโมงในเกมต่อคน"
    },
    {
     "id": "traditional_healer.grandmaster_of_herbs",
@@ -1254,8 +1254,8 @@
     "type": "A+C",
     "en": "Grandmaster of Herbs",
     "th": "ปรมาจารย์สมุนไพร",
-    "den": "Make a formula for one named person with up to 3 effects, name it and sign it.",
-    "dth": "สร้างตำรับสำหรับตัวละครที่ระบุ เลือกได้ 3 ผลตามงบคุณภาพ บันทึกสูตร ตั้งชื่อ และลงลายเซ็นผู้ผลิต"
+    "den": "The herb table takes up to 3 effects in one remedy. Make it for one named person (25% stronger for them, half for others), name it, your name stays on it.",
+    "dth": "ปรุงยาได้สูงสุด 3 ผลในขวดเดียว ระบุคนกินได้ (คนนั้นได้ผลแรงขึ้น 25% คนอื่นได้ครึ่งเดียว) ตั้งชื่อยาได้ และมีชื่อคุณเป็นผู้ปรุง"
    }
   ]
  },
@@ -2268,8 +2268,8 @@
     "type": "P",
     "en": "Rescue Assessment",
     "th": "ประเมินทางช่วยเหลือ",
-    "den": "Tells you which obstacles can be opened and with what tool.",
-    "dth": "บอกสิ่งกีดขวางที่เปิดทางได้พร้อมเครื่องมือที่เหมาะสม"
+    "den": "Right-click a door, window or barricade: locked or not, health, which tool opens it and the crowbar's chance.",
+    "dth": "คลิกขวาที่ประตู หน้าต่าง หรือไม้กั้น จะเห็นว่าล็อกไหม แข็งแรงแค่ไหน ใช้เครื่องมืออะไร และโอกาสงัดสำเร็จ"
    },
    {
     "id": "rescue_specialist.emergency_breach",
@@ -2277,8 +2277,8 @@
     "type": "P",
     "en": "Emergency Breach",
     "th": "เปิดทางฉุกเฉิน",
-    "den": "+30% damage to doors and obstacles you may break. Safehouse rules stay.",
-    "dth": "ดาเมจต่อประตูและสิ่งกีดขวางที่คุณพังได้ เพิ่ม 30% กฎ Safehouse ยังเหมือนเดิม"
+    "den": "Prying doors and windows with a crowbar fails half as often and opens 30% more often. Taking barricades off is 30% faster.",
+    "dth": "ใช้ชะแลงงัดประตูหน้าต่างพลาดน้อยลงครึ่งหนึ่งและมีโอกาสเปิดเพิ่ม 30% ถอดไม้กั้นเร็วขึ้น 30%"
    },
    {
     "id": "rescue_specialist.rescue_swing",
@@ -2286,8 +2286,8 @@
     "type": "A",
     "en": "Rescue Swing",
     "th": "กวาดเปิดทาง",
-    "den": "A heavy swing pushes back the zombies in front and opens the way out. Costs endurance.",
-    "dth": "เหวี่ยงแรงผลักซอมบี้ด้านหน้าเพื่อเปิดทางถอย ใช้ Endurance"
+    "den": "Press, then swing within 10 seconds: the swing throws back up to 5 zombies in front, 2 of them fall. Costs endurance.",
+    "dth": "กดใช้แล้วเหวี่ยงอาวุธภายใน 10 วินาที ซอมบี้ด้านหน้าสูงสุด 5 ตัวจะผงะ และล้ม 2 ตัว เสีย Endurance"
    },
    {
     "id": "rescue_specialist.emergency_escort",
@@ -2295,8 +2295,8 @@
     "type": "A",
     "en": "Emergency Escort",
     "th": "พยุงอพยพ",
-    "den": "Support a hurt player with less penalty from the extra weight.",
-    "dth": "พยุงผู้บาดเจ็บโดยลดผลเสียจากน้ำหนักที่รับเพิ่ม"
+    "den": "Press: for 60 seconds the nearest hurt player within 10 tiles gets endurance back and panics less. You too, at half.",
+    "dth": "กดใช้: 60 วินาที ผู้เล่นบาดเจ็บที่ใกล้สุดในระยะ 10 ช่องฟื้น Endurance และตื่นตระหนกน้อยลง ตัวคุณได้ครึ่งหนึ่ง"
    },
    {
     "id": "rescue_specialist.last_stand",
@@ -2304,8 +2304,8 @@
     "type": "A",
     "en": "Last Stand",
     "th": "ยืนหยัดช่วยทีม",
-    "den": "Surrounded by zombies: for 20 seconds shove 50% harder, use 40% less endurance and lose balance less. Cooldown 300 seconds.",
-    "dth": "เมื่อถูกซอมบี้ล้อม นาน 20 วินาที ผลักแรงขึ้น 50% ใช้ Endurance น้อยลง 40% เสียหลักน้อยลง คูลดาวน์ 300 วินาที"
+    "den": "Press with 3 zombies close to you: for 20 seconds you use 40% less endurance and every second shove knocks a zombie down.",
+    "dth": "กดใช้เมื่อมีซอมบี้ 3 ตัวประชิด: 20 วินาที เสีย Endurance น้อยลง 40% และการผลักมีโอกาสครึ่งหนึ่งที่ซอมบี้จะล้ม"
    }
   ]
  }

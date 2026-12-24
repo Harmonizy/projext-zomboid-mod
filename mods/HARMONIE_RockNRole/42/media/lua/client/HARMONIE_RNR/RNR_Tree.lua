@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.0.0: the skill tree tab (client)
+-- HARMONIE - ROCK N ROLE 1.1.0: the skill tree tab (client)
 --
 -- 33 lines go out from the middle, one for each skill, with ten round points
 -- on each (level I to X). A raised line is white; from the last raised point
@@ -413,6 +413,7 @@ function W:drawWheel(g, st)
         local a = K.ABILITY[what]
         local state = self:abilityState(st, what)
         tip = C.abilityName(what) .. "|" .. C.profName(a.prof) .. "  " .. T("IGUI_RNR_LvN", tostring(a.lv)) .. "  -  " .. T("IGUI_RNR_State_" .. state) .. "|" .. T("IGUI_RNR_D_" .. what:gsub("%.", "_"))
+        if not K.works(what) then tip = tip .. "|" .. T("IGUI_RNR_NoEffectYet") end
         if state == "ready" then tip = tip .. "|" .. T("IGUI_RNR_NodeOpen")
         elseif state == "locked" then
             local _, conds = K.abilityCheck(st, what)
@@ -683,7 +684,12 @@ function W:drawPanel(g, st)
         self:txt(fit(T("IGUI_RNR_PausedWhy", tostring(a.lv)), iw), ix, dy, COL.bad)
         dy = dy + fh(S) + 1
     end
-    if bottom - fh(S) >= dy - 2 then self:txt(fit(T("IGUI_RNR_NoEffectYet"), iw), ix, bottom - fh(S), COL.extra) end
+    if not K.works(a.id) then
+        if bottom - fh(S) >= dy - 2 then self:txt(fit(T("IGUI_RNR_NoEffectYet"), iw), ix, bottom - fh(S), COL.extra) end
+    elseif state == "on" and K.FX.DEF[a.id].window == "herbs" and K.Herbs then
+        local lb = T("IGUI_RNR_Hb_Open")
+        self:button(ix, bottom - fh(S) - 8, lb, function() K.closeWindow(); K.Herbs.open() end, { h = fh(S) + 8, gold = true, col = c, tip = T("IGUI_RNR_Hb_OpenTip") })
+    end
 end
 
 function W:drawTree(x, y, w, h)

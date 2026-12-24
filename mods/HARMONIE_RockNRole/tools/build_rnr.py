@@ -6,6 +6,7 @@
 From tools/rnr_data.json (33 professions, 165 abilities) and the texts below:
   42/media/lua/shared/HARMONIE_RNR/RNR_Data.lua
   42/media/lua/shared/Translate/{EN,TH}/IG_UI.json + Sandbox.json
+  42/media/lua/shared/Translate/{EN,TH}/ItemName.json + Tooltip.json
   42/media/sandbox-options.txt
 The pictures come from tools/art_rnr.cjs. A percent sign is written {pc}
 (K.T puts it back): a bare one breaks the game's translation.
@@ -165,9 +166,9 @@ T = {
  'G_wheel': ("The wheel", "วงล้อสกิล"),
  'G_wheel_t': ("33 lines, one for each skill. Between two lines is a profession that uses both, with its character outside. Its level is the lower one of the two. Mouse wheel: zoom, drag: move.", "มี 33 เส้น เส้นละ 1 สกิล ระหว่างสองเส้นคืออาชีพที่ใช้ทั้งสองสกิล มีรูปตัวละครประจำอาชีพอยู่ด้านนอก เลเวลอาชีพคือเลเวลที่ต่ำกว่าของสองสกิล ลูกกลิ้งเมาส์ใช้ซูม ลากเพื่อเลื่อนภาพ"),
  'G_ability': ("Profession abilities", "ความสามารถของอาชีพ"),
- 'G_ability_t': ("Each profession has five, where the two lines meet: a square at level 2, then 5, 6, 8 and 12 corners at levels 4, 6, 8 and 10. Both skills must be that high and the one before must be open. Then click it. It stays open; if a skill falls below, it only pauses. This version has no effects yet: they come in the next versions.", "แต่ละอาชีพมี 5 อัน อยู่ตรงที่เส้นสองฝั่งโยงมาเจอกัน: สี่เหลี่ยม (เลเวล 2) ห้าเหลี่ยม (4) หกเหลี่ยม (6) แปดเหลี่ยม (8) และสิบสองเหลี่ยม (10) ทั้งสองสกิลต้องถึงเลเวลนั้น และต้องเปิดอันก่อนหน้าก่อน จากนั้นคลิกเพื่อเปิด เปิดแล้วอยู่ถาวร ถ้าสกิลลดต่ำกว่าเกณฑ์จะแค่หยุดชั่วคราว รุ่นนี้ยังไม่มีผลในเกม จะมาในรุ่นถัดไป"),
+ 'G_ability_t': ("Each profession has five, where the two lines meet: a square at level 2, then 5, 6, 8 and 12 corners at levels 4, 6, 8 and 10. Both skills must be that high and the one before must be open. Then click it. It stays open; if a skill falls below, it only pauses. An ability without an effect yet says so on its card.", "แต่ละอาชีพมี 5 อัน อยู่ตรงที่เส้นสองฝั่งโยงมาเจอกัน: สี่เหลี่ยม (เลเวล 2) ห้าเหลี่ยม (4) หกเหลี่ยม (6) แปดเหลี่ยม (8) และสิบสองเหลี่ยม (10) ทั้งสองสกิลต้องถึงเลเวลนั้น และต้องเปิดอันก่อนหน้าก่อน จากนั้นคลิกเพื่อเปิด เปิดแล้วอยู่ถาวร ถ้าสกิลลดต่ำกว่าเกณฑ์จะแค่หยุดชั่วคราว อันที่ยังไม่มีผลในเกมจะบอกไว้บนการ์ด"),
  'G_active': ("Active abilities", "ความสามารถแบบกดใช้"),
- 'G_active_t': ("Active ones go into 4 slots in their own tab. At most 2 of them may be level 10 (Master).", "แบบกดใช้ต้องใส่ลง 4 ช่องในแท็บของมัน ใส่อันที่เป็นเลเวล 10 (มาสเตอร์) ได้ไม่เกิน 2 อัน"),
+ 'G_active_t': ("Active and support ones go into 4 slots in their own tab. At most 2 of them may be level 10 (Master).", "แบบกดใช้ต้องใส่ลง 4 ช่องในแท็บของมัน ใส่อันที่เป็นเลเวล 10 (มาสเตอร์) ได้ไม่เกิน 2 อัน"),
  'G_start': ("Starting levels", "เลเวลเริ่มต้น"),
  'G_start_t': ("Levels from your profession and traits count from the beginning. A character made before this system starts again from those levels once.", "เลเวลที่ได้จากอาชีพและ Trait ตอนสร้างตัวละครนับให้ตั้งแต่แรก ตัวละครที่สร้างก่อนมีระบบนี้จะเริ่มใหม่จากเลเวลนั้นหนึ่งครั้ง"),
  'G_passive': ("Strength and Fitness", "Strength และ Fitness"),
@@ -215,7 +216,149 @@ T = {
  'Dbg_DumpTip': ("All levels, XP and lines into console.txt.", "เขียนเลเวล XP และเส้นถัดไปทั้งหมดลง console.txt"),
  'Dbg_IconPlace': ("Icon back to its place", "ย้ายไอคอนกลับที่เดิม"),
  'Dbg_IconPlaceTip': ("When the small icon got lost.", "ใช้ตอนหาไอคอนเล็กไม่เจอ"),
+
+ # ---- 1.1.0: abilities that work
+ 'Pc': ("%1{pc}", "%1{pc}"),
+ 'Why_emptySlot': ("This slot is empty", "ช่องนี้ยังว่าง"),
+ 'Why_effectsOff': ("Abilities are switched off on this server", "เซิร์ฟเวอร์นี้ปิดผลของความสามารถไว้"),
+ 'Why_notNow': ("Not possible right now", "ตอนนี้ยังใช้ไม่ได้"),
+ 'Why_running': ("It is already running", "กำลังทำงานอยู่แล้ว"),
+ 'Why_cooldown': ("Ready again in %1 s", "ใช้ได้อีกครั้งใน %1 วินาที"),
+ 'Why_noPerson': ("That person is not here", "ไม่พบคนนั้น"),
+ 'Why_far': ("%1 is too far away", "%1 อยู่ไกลเกินไป"),
+ 'Why_noTraps': ("None of your baited traps is within %1 tiles", "ไม่มีกับดักของคุณที่ใส่เหยื่อแล้วในระยะ %1 ช่อง"),
+ 'Why_treated': ("Massaged already. Again in %1 game hours", "นวดไปแล้ว ทำได้อีกใน %1 ชั่วโมงในเกม"),
+ 'Why_notStiff': ("No stiff muscles to massage", "ไม่มีกล้ามเนื้อที่ตึง"),
+ 'Why_tired': ("Too tired for that", "เหนื่อยเกินไป"),
+ 'Why_notSurrounded': ("Needs at least %1 zombies close to you", "ต้องมีซอมบี้ประชิดอย่างน้อย %1 ตัว"),
+ 'Why_noTree': ("No tree within reach", "ไม่มีต้นไม้ในระยะ"),
+ 'Why_timberStop': ("Not started: no axe, too tired, or you walked away", "ยังไม่ได้ตัด: ไม่มีขวาน เหนื่อยเกินไป หรือเดินออกมา"),
+ 'Why_herbTime': ("The grinding did not count. Try again", "การบดรอบนี้ไม่นับ ลองใหม่อีกครั้ง"),
+ 'Why_herbPick': ("Choose an effect first", "เลือกผลของยาก่อน"),
+ 'Why_mortar': ("Needs a mortar and pestle on you", "ต้องมีครกและสากติดตัว"),
+ 'Why_herbs': ("Not enough herbs on you", "สมุนไพรที่ติดตัวไม่พอ"),
+ 'Why_herbItem': ("The remedy could not be made (see the log)", "ทำยาไม่สำเร็จ (ดูใน log)"),
+
+ 'Msg_learned': ("New recipes from your abilities: %1", "ได้สูตรใหม่จากความสามารถ %1 สูตร"),
+ 'Msg_asked': ("Waiting for %1 to agree", "กำลังรอ %1 ตอบรับ"),
+ 'Msg_saidNo': ("%1 did not agree", "%1 ไม่ตอบรับ"),
+ 'Msg_extraLog': ("Clean cut: 1 extra log", "ตัดได้เต็มท่อน: ได้ไม้เพิ่ม 1 ท่อน"),
+ 'Msg_timber': ("Timber line: %1 trees", "แนวโค่นไม้: %1 ต้น"),
+ 'Msg_timberDone': ("Timber line finished: %1 trees cut", "ตัดครบแล้ว %1 ต้น"),
+ 'Msg_timberStop': ("Timber line stopped: %1 trees cut", "หยุดตัด ได้ %1 ต้น"),
+ 'Msg_massageStart': ("Massage: stay close for %1 seconds", "กำลังนวด อยู่ใกล้กันไว้ %1 วินาที"),
+ 'Msg_massage': ("Massage done: %1 body parts eased", "นวดเสร็จ คลายไป %1 ส่วน"),
+ 'Msg_massaged': ("%1 massaged you: your muscles feel better", "%1 นวดให้คุณ กล้ามเนื้อคลายตัวแล้ว"),
+ 'Msg_massageLeft': ("Too far apart: the massage stopped", "อยู่ห่างกันเกินไป การนวดหยุดลง"),
+ 'Msg_drank': ("The remedy works (strength %1{pc})", "ยาออกฤทธิ์ (ความแรง %1{pc})"),
+ 'Msg_swingReady': ("Swing now: 10 seconds", "เหวี่ยงได้เลย มีเวลา 10 วินาที"),
+ 'Msg_swing': ("%1 zombies thrown back", "ซอมบี้ผงะ %1 ตัว"),
+ 'Msg_escort': ("You keep %1 going for 60 seconds", "คุณช่วยพยุง %1 เป็นเวลา 60 วินาที"),
+ 'Msg_escortAlone': ("Nobody hurt nearby: you catch your own breath", "ไม่มีคนเจ็บใกล้ๆ คุณค่อยๆ ฟื้นแรงเอง"),
+ 'Msg_escorted': ("%1 helps you: your strength comes back", "%1 กำลังช่วยพยุงคุณ แรงของคุณค่อยๆ กลับมา"),
+ 'Msg_stand': ("You stand your ground: 20 seconds", "ยืนหยัด 20 วินาที"),
+
+ 'Slot_Me': ("Myself", "ตัวเอง"),
+ 'Slot_Empty': ("Slot %1 is empty. Click: choose an ability", "ช่อง %1 ว่าง คลิกเพื่อเลือกความสามารถ"),
+ 'Slot_On': ("Running: %1 s left", "กำลังทำงาน เหลือ %1 วินาที"),
+ 'Slot_Use': ("Click or press %1 to use it. Drag: move the bar", "คลิกหรือกด %1 เพื่อใช้ ลากเพื่อย้ายแถบ"),
+ 'Slot_UseClick': ("Click to use it. Drag: move the bar", "คลิกเพื่อใช้ ลากเพื่อย้ายแถบ"),
+ 'Opt_Slot': ("Use ability slot %1", "ใช้ความสามารถช่อง %1"),
+ 'Opt_SlotTip': ("Uses the ability in this slot. First set to the number pad.", "ใช้ความสามารถที่ใส่ในช่องนี้ ค่าเริ่มต้นคือปุ่มตัวเลขด้านขวาของคีย์บอร์ด"),
+ 'Act_Keys': ("Use them from the bar on your screen: click, or press %1. Change the keys in Options > Mods.", "ใช้จากแถบ 4 ช่องบนจอ: คลิก หรือกด %1 เปลี่ยนปุ่มได้ที่ Options > Mods"),
+ 'Act_BarOff': ("Hide the bar", "ซ่อนแถบบนจอ"),
+ 'Act_BarOn': ("Show the bar", "แสดงแถบบนจอ"),
+ 'Act_BarTip': ("The 4 small boxes on the screen. The keys work either way.", "กล่องเล็ก 4 ช่องบนจอ ถึงซ่อนไว้ก็ยังกดปุ่มใช้ได้"),
+ 'Act_NoEffect': ("no effect yet", "ยังไม่มีผล"),
+ 'Ask': ("%1 would like to do this for you: %2", "%1 ขอทำสิ่งนี้ให้คุณ: %2"),
+ 'Ask_Yes': ("Yes, please", "ตกลง"),
+ 'Ask_No': ("No (%1)", "ไม่ (%1)"),
+
+ 'Way_N': ("north", "ทิศเหนือ"), 'Way_NE': ("north-east", "ทิศตะวันออกเฉียงเหนือ"), 'Way_E': ("east", "ทิศตะวันออก"), 'Way_SE': ("south-east", "ทิศตะวันออกเฉียงใต้"),
+ 'Way_S': ("south", "ทิศใต้"), 'Way_SW': ("south-west", "ทิศตะวันตกเฉียงใต้"), 'Way_W': ("west", "ทิศตะวันตก"), 'Way_NW': ("north-west", "ทิศตะวันตกเฉียงเหนือ"),
+ 'An_rabbit': ("Rabbit", "กระต่าย"), 'An_squirrel': ("Squirrel", "กระรอก"), 'An_bird': ("Bird", "นก"), 'An_mouse': ("Mouse", "หนูตัวเล็ก"), 'An_rat': ("Rat", "หนูตัวใหญ่"), 'An_raccoon': ("Raccoon", "แรคคูน"),
+ 'Tn_sub': ("%1 of your traps within %2 tiles", "กับดักของคุณ %1 อันในระยะ %2 ช่อง"),
+ 'Tn_animal': ("%1, %2 tiles %3: %4", "%1 ห่าง %2 ช่อง %3: จับ %4 ได้"),
+ 'Tn_hours': ("caught %1 h ago", "ติดมา %1 ชม."),
+ 'Tn_wait': ("%1, %2 tiles %3: waiting, bait %4", "%1 ห่าง %2 ช่อง %3: รอสัตว์ เหยื่อคือ %4"),
+ 'Tn_empty': ("%1, %2 tiles %3: no bait", "%1 ห่าง %2 ช่อง %3: ไม่มีเหยื่อ"),
+
+ 'El_earth': ("Earth", "ธาตุดิน"), 'El_earth_t': ("Muscles and pain", "กล้ามเนื้อและอาการปวด"),
+ 'El_water': ("Water", "ธาตุน้ำ"), 'El_water_t': ("Thirst, hunger and the stomach", "ความหิว ความกระหาย และท้อง"),
+ 'El_wind': ("Wind", "ธาตุลม"), 'El_wind_t': ("Breath, stress and mood", "ลมหายใจ ความเครียด และอารมณ์"),
+ 'El_fire': ("Fire", "ธาตุไฟ"), 'El_fire_t': ("Sleep, warmth and colds", "การนอน ความอบอุ่น และหวัด"),
+ 'Dg_sub': ("Elements of %1", "ตรวจธาตุของ %1"),
+ 'Dg_foot': ("Hover a line to see what helps. Zombie infection cannot be read this way.", "ชี้ที่แต่ละแถวเพื่อดูว่าอะไรช่วยได้ วิธีนี้ตรวจการติดเชื้อซอมบี้ไม่ได้"),
+ 'Dg_g0': ("balanced", "ปกติ"), 'Dg_g1': ("a little", "เล็กน้อย"), 'Dg_g2': ("clear", "ชัดเจน"), 'Dg_g3': ("strong", "รุนแรง"),
+ 'Dg_pain': ("Pain", "อาการปวด"), 'Dg_stiff': ("Stiff muscles", "กล้ามเนื้อตึง"), 'Dg_part': ("%1", "%1"),
+ 'Dg_thirst': ("Thirst", "กระหายน้ำ"), 'Dg_hunger': ("Hunger", "หิว"), 'Dg_stomach': ("Upset stomach", "ท้องไม่ดี"),
+ 'Dg_breath': ("Out of breath", "หมดแรง หายใจไม่ทัน"), 'Dg_stress': ("Stress", "เครียด"), 'Dg_mood': ("Low mood", "ซึมเศร้าหรือเบื่อ"),
+ 'Dg_tired': ("Tiredness", "ง่วง อ่อนล้า"), 'Dg_cold': ("Cold", "เป็นหวัด"), 'Dg_heat': ("Body heat out of balance", "อุณหภูมิร่างกายไม่ปกติ"),
+ 'Dh_pain': ("Painkillers or a pain remedy (black sage).", "ยาแก้ปวด หรือยาสมุนไพรแก้ปวด (Black Sage)"),
+ 'Dh_muscle': ("A massage or a muscle remedy (comfrey), and rest.", "นวด หรือยาสมุนไพรคลายกล้ามเนื้อ (Comfrey) และพัก"),
+ 'Dh_drink': ("Drink water.", "ดื่มน้ำ"), 'Dh_eat': ("Eat something.", "กินอาหาร"),
+ 'Dh_stomach': ("A stomach remedy (lemon grass), and time.", "ยาสมุนไพรแก้ท้อง (ตะไคร้) และเวลา"),
+ 'Dh_rest': ("Sit down and rest, or an energy remedy (ginseng).", "นั่งพัก หรือยาสมุนไพรบำรุงแรง (โสม)"),
+ 'Dh_calm': ("Quiet, a good book, or a calming remedy (chamomile).", "พักเงียบๆ อ่านหนังสือ หรือยาสมุนไพรคลายเครียด (คาโมมายล์)"),
+ 'Dh_sleep': ("Sleep.", "นอนพัก"), 'Dh_cold': ("Keep warm, rest, or a cold remedy (common mallow).", "ทำตัวให้อุ่น พัก หรือยาสมุนไพรแก้หวัด (Common Mallow)"),
+ 'Dh_warm': ("Warm clothes, a fire, dry off.", "ใส่เสื้อผ้าอุ่น ผิงไฟ เช็ดตัวให้แห้ง"), 'Dh_cool': ("Shade, water, lighter clothes.", "เข้าร่ม ดื่มน้ำ ใส่เสื้อผ้าบางลง"),
+
+ 'Lk_optTree': ("Read the wood: %1", "อ่านเนื้อไม้: %1"), 'Lk_optTrap': ("Inspect the trap: %1", "ตรวจกับดัก: %1"),
+ 'Lk_optDoor': ("Assess the way in: %1", "ประเมินทางเข้า: %1"), 'Lk_optHerb': ("What is this herb for: %1", "สมุนไพรนี้ใช้ทำอะไร: %1"), 'Lk_optRemedy': ("Read the remedy: %1", "อ่านฉลากยา: %1"),
+ 'Sp_americanholly': ("American holly", "ต้นฮอลลี่อเมริกัน"), 'Sp_americanlinden': ("American linden", "ต้นลินเดนอเมริกัน"), 'Sp_canadianhemlock': ("Canadian hemlock", "ต้นเฮมล็อกแคนาดา"),
+ 'Sp_carolinasilverbell': ("Carolina silverbell", "ต้นซิลเวอร์เบลล์"), 'Sp_cockspurhawthorn': ("Cockspur hawthorn", "ต้นฮอว์ธอร์น"), 'Sp_dogwood': ("Dogwood", "ต้นด็อกวูด"),
+ 'Sp_easternredbud': ("Eastern redbud", "ต้นเรดบัด"), 'Sp_redmaple': ("Red maple", "ต้นเมเปิลแดง"), 'Sp_riverbirch': ("River birch", "ต้นเบิร์ช"), 'Sp_virginiapine': ("Virginia pine", "ต้นสนเวอร์จิเนีย"),
+ 'Sp_yellowwood': ("Yellowwood", "ต้นเยลโลว์วูด"), 'Sp_other': ("Tree", "ต้นไม้"),
+ 'Lk_size': ("Size", "ขนาด"), 'Lk_sizeOf': ("%1 (more = more logs)", "%1 (ยิ่งมากยิ่งได้ไม้เยอะ)"),
+ 'Lk_health': ("Health", "ความแข็งแรง"), 'Lk_hits': ("Hits with this axe", "ฟันด้วยขวานที่ถืออยู่"), 'Lk_about': ("about %1", "ประมาณ %1 ครั้ง"),
+ 'Lk_noAxe': ("Hold an axe to see how many hits it needs", "ถือขวานไว้จะเห็นว่าต้องฟันกี่ครั้ง"),
+ 'Lk_logs': ("Logs from this size so far", "ต้นขนาดนี้เคยได้ไม้"), 'Lk_logsOf': ("%1 to %2 (%3 trees)", "%1 ถึง %2 ท่อน (จาก %3 ต้น)"),
+ 'Lk_logsNone': ("Nobody has cut a tree of this size yet: log number unknown", "ยังไม่มีใครตัดต้นขนาดนี้ จึงยังไม่รู้จำนวนท่อนไม้"),
+ 'Lk_strength': ("Trap strength", "ความแข็งแรงของกับดัก"), 'Lk_caught': ("Caught", "จับได้"), 'Lk_bait': ("Bait", "เหยื่อ"),
+ 'Lk_fresh': ("fresh", "สด"), 'Lk_stale': ("no longer fresh: nothing comes", "ไม่สดแล้ว: สัตว์จะไม่มา"), 'Lk_noBait': ("none: nothing comes", "ไม่มี: สัตว์จะไม่มา"),
+ 'Lk_owner': ("Baited by", "คนใส่เหยื่อ"), 'Lk_hours': ("(%1:00 to %2:00)", "(%1:00 ถึง %2:00)"), 'Lk_allDay': ("(all day)", "(ทั้งวัน)"),
+ 'Lk_chance': ("%1{pc} per hour", "%1{pc} ต่อชั่วโมง"), 'Lk_notHere': ("does not live here", "ไม่มีในพื้นที่นี้"), 'Lk_wants': ("likes %1", "ชอบ %1"),
+ 'Lk_away': ("Animals only come while nobody is near the trap", "สัตว์จะมาเฉพาะตอนไม่มีใครอยู่ใกล้กับดัก"),
+ 'Lk_door': ("Door", "ประตู"), 'Lk_window': ("Window", "หน้าต่าง"), 'Lk_open': ("Open", "เปิดอยู่"), 'Lk_locked': ("Locked", "ล็อกอยู่"), 'Lk_unlocked': ("Not locked", "ไม่ได้ล็อก"), 'Lk_smashed': ("Smashed", "กระจกแตกแล้ว"),
+ 'Lk_barHere': ("Barricade on your side", "มีไม้กั้นฝั่งคุณ"), 'Lk_barThere': ("Barricade on the other side", "มีไม้กั้นอีกฝั่ง"), 'Lk_planks': ("%1 plank(s)", "ไม้ %1 แผ่น"), 'Lk_metal': ("metal", "เหล็ก"),
+ 'Lk_needHammer': ("Tool: crowbar or claw hammer", "เครื่องมือ: ชะแลงหรือค้อนหงอน"), 'Lk_needTorch': ("Tool: blow torch", "เครื่องมือ: หัวพ่นไฟเชื่อม"),
+ 'Lk_crowbar': ("Crowbar", "ใช้ชะแลง"), 'Lk_perTry': ("opens %1{pc} of the tries", "เปิดได้ %1{pc} ต่อการงัดหนึ่งครั้ง"),
+ 'Lk_herbFor': ("Remedy for", "ใช้ทำยา"), 'Lk_state': ("State", "สภาพ"), 'Lk_usable': ("still usable", "ยังใช้ได้"), 'Lk_rotten': ("rotten: useless", "เน่าแล้ว ใช้ไม่ได้"),
+ 'Lk_herbNeed': ("%1 of them and a mortar make one remedy", "ใช้ %1 ชิ้นกับครกทำยาได้ 1 ขวด"),
+ 'Lk_quality': ("Quality", "คุณภาพ"), 'Lk_for': ("Made for", "ปรุงให้"), 'Lk_by': ("Made by", "ผู้ปรุง"), 'Lk_power': ("Strength for you", "ความแรงสำหรับคุณ"),
+
+ 'Fx_pain': ("Pain", "แก้ปวด"), 'Fx_pain_t': ("Less pain, works on like a painkiller", "ลดความปวดและออกฤทธิ์ต่อเหมือนยาแก้ปวด"),
+ 'Fx_muscle': ("Muscles", "คลายกล้ามเนื้อ"), 'Fx_muscle_t': ("30{pc} off every stiff muscle", "กล้ามเนื้อที่ตึงดีขึ้น 30{pc}"),
+ 'Fx_cold': ("Cold", "แก้หวัด"), 'Fx_cold_t': ("A cold gets much weaker", "อาการหวัดเบาลงมาก"),
+ 'Fx_stomach': ("Stomach", "แก้ท้อง"), 'Fx_stomach_t': ("Less food sickness", "ลดอาการป่วยจากอาหาร"),
+ 'Fx_energy': ("Energy", "บำรุงแรง"), 'Fx_energy_t': ("Endurance back, a little less tired", "ฟื้น Endurance และง่วงน้อยลงเล็กน้อย"),
+ 'Fx_calm': ("Calm", "คลายเครียด"), 'Fx_calm_t': ("Less stress, panic and sadness", "ลดความเครียด ตื่นตระหนก และเศร้า"),
+ 'Hb_Title': ("Herb table", "โต๊ะสมุนไพร"), 'Hb_Open': ("Open the herb table", "เปิดโต๊ะสมุนไพร"), 'Hb_OpenTip': ("Grind herbs into a remedy", "บดสมุนไพรเป็นยา"),
+ 'Hb_Pick1': ("Choose what the remedy should do", "เลือกผลของยา 1 อย่าง"), 'Hb_Pick3': ("Choose up to 3 effects", "เลือกผลของยาได้สูงสุด 3 อย่าง"),
+ 'Hb_Max': ("Not more than %1 effects", "เลือกได้ไม่เกิน %1 อย่าง"), 'Hb_Uses': ("Uses %1 of: %2", "ใช้ %1 ชิ้น: %2"),
+ 'Hb_Mortar': ("Mortar and pestle ready (kept)", "มีครกและสากแล้ว (ไม่หายไป)"), 'Hb_RefreshTip': ("Look for herbs on you again", "หาสมุนไพรที่ติดตัวอีกครั้ง"),
+ 'Hb_For': ("For:", "ปรุงให้:"), 'Hb_Anyone': ("anyone", "ใครก็ได้"), 'Hb_ForTip': ("25{pc} stronger for this person, half as strong for others", "คนนี้ได้ผลแรงขึ้น 25{pc} คนอื่นได้ผลครึ่งเดียว"),
+ 'Hb_Rename': ("Name it", "ตั้งชื่อ"), 'Hb_RenameTip': ("Name of this remedy", "ชื่อยาขวดนี้"), 'Hb_Name': ("Remedy: %1", "ยาสมุนไพร: %1"),
+ 'Hb_Start': ("Grind", "เริ่มบด"), 'Hb_StartTip': ("Five strokes. The closer to the middle of the green, the stronger the remedy", "ตำ 5 ครั้ง ยิ่งตรงกลางแถบเขียว ยายิ่งแรง"),
+ 'Hb_Game': ("Strike when the line is in the green", "ตำตอนเส้นอยู่ในแถบเขียว"), 'Hb_GameTip': ("Click or press Space, five times", "คลิกหรือกด Space ทั้งหมด 5 ครั้ง"),
+ 'Hb_Perfect': ("Perfect!", "เป๊ะ!"), 'Hb_Hit': ("Good", "ดี"), 'Hb_Miss': ("Missed", "พลาด"), 'Hb_Wait': ("Straining the remedy...", "กำลังกรองยา..."),
+ 'Hb_NoAnswer': ("No answer from the server. Look in your bag before you try again", "เซิร์ฟเวอร์ยังไม่ตอบ ตรวจในกระเป๋าก่อนทำใหม่"),
+ 'Hb_Done': ("Remedy made: %1", "ปรุงยาสำเร็จ: %1"), 'Hb_w_poor': ("weak", "อ่อน"), 'Hb_w_fair': ("fair", "พอใช้"), 'Hb_w_good': ("good", "ดี"), 'Hb_w_fine': ("excellent", "ยอดเยี่ยม"),
+ 'Hb_Drink': ("It is in your bag. Drink it with a right-click. The same effect again within 2 game hours helps only a quarter.", "ยาอยู่ในกระเป๋าแล้ว คลิกขวาเพื่อดื่ม ถ้าดื่มผลเดิมซ้ำภายใน 2 ชั่วโมงในเกม จะได้ผลแค่ 1 ใน 4"),
+ 'Hb_Again': ("Make another", "ปรุงอีก"),
+
+ 'G_use': ("Using abilities", "วิธีใช้ความสามารถ"),
+ 'G_use_t': ("Passive ones work by themselves. Some open with a right-click on the thing itself (tree, trap, door, herb). Pressed ones go into your 4 slots: click the box on the screen or press its key. The number is the time until it is ready again, a gold frame means it is running. If it is done to another player, that player is asked first.", "แบบติดตัวทำงานเอง บางอันใช้โดยคลิกขวาที่ของชิ้นนั้น (ต้นไม้ กับดัก ประตู สมุนไพร) แบบกดใช้ให้ใส่ลง 4 ช่อง แล้วคลิกกล่องบนจอหรือกดปุ่มของช่องนั้น ตัวเลขคือเวลาที่ต้องรอ กรอบทองคือกำลังทำงาน ถ้าทำกับผู้เล่นคนอื่น เขาจะถูกถามก่อนเสมอ"),
+ 'G_works': ("What works now", "ตอนนี้อันไหนใช้ได้แล้ว"),
+ 'G_works_t': ("These professions work with all five abilities: %1. The others can be opened, but have no effect yet; they say so on their card.", "อาชีพที่ใช้ได้ครบ 5 ความสามารถ: %1 อาชีพอื่นกดเปิดได้แต่ยังไม่มีผลในเกม และจะบอกไว้บนการ์ดของมัน"),
+ 'Dbg_Cooldowns': ("Reset cooldowns", "ล้างเวลารอ"), 'Dbg_CooldownsTip': ("All abilities of this player are ready again, the massage too.", "ทุกความสามารถของผู้เล่นนี้ใช้ได้ทันที รวมถึงการนวด"),
+ 'Dbg_Herbs': ("Give herbs", "แจกสมุนไพร"), 'Dbg_HerbsTip': ("A mortar and 4 of each herb of the herb table.", "ครกและสมุนไพรทุกชนิดของโต๊ะสมุนไพรอย่างละ 4"),
+ 'Dbg_Job': ("Try: %1", "ลอง: %1"), 'Dbg_JobTip': ("Both skills to 10, all five abilities open, the pressed ones in the slots.", "ตั้งสองสกิลเป็น 10 เปิดครบ 5 ความสามารถ และใส่แบบกดใช้ลงช่องให้"),
+ 'Dbg_BarPlace': ("Bar back to its place", "ย้ายแถบ 4 ช่องกลับที่เดิม"), 'Dbg_BarPlaceTip': ("When the 4 boxes got lost.", "ใช้ตอนหาแถบ 4 ช่องไม่เจอ"),
 }
+
+ITEMS = {'RNR_HerbRemedy': ("Herbal Remedy", "ยาสมุนไพร")}
+TIPS = {'Tooltip_RNR_HerbRemedy': ("Made at the herb table. Right-click: what it does and how strong it is for you.", "ปรุงจากโต๊ะสมุนไพร คลิกขวาเพื่อดูว่ามีผลอะไรและแรงแค่ไหนสำหรับคุณ")}
 
 # option, default, (EN, TH), (EN tooltip, TH tooltip): keep in step with K.svDefaults in RNR_Core.lua
 OPTIONS = [
@@ -231,6 +374,10 @@ OPTIONS = [
   ("On: the ability before must be open first. Off: only the two skill levels count.", "เปิด: ต้องเปิดอันก่อนหน้าก่อน ปิด: ดูแค่เลเวลของสองสกิล")),
  ('ReadyNotice', True, ("Tell when XP is full", "แจ้งเมื่อ XP เต็ม"),
   ("On: a line over the head, once per level. Off: only the red number on the small icon.", "เปิด: มีข้อความเหนือหัวหนึ่งครั้งต่อเลเวล ปิด: มีแค่เลขแดงบนไอคอนเล็ก")),
+ ('AbilityEffects', True, ("Abilities have effects", "ความสามารถมีผลในเกม"),
+  ("On: opened abilities do what they say. Off: they can be opened but do nothing.", "เปิด: ความสามารถที่เปิดแล้วทำงานตามที่เขียน ปิด: กดเปิดได้แต่ไม่มีผล")),
+ ('CooldownPercent', 100, ("Waiting time of abilities (percent)", "เวลารอของความสามารถ (เปอร์เซ็นต์)"),
+  ("100 = as written, 50 = half the wait, 200 = double, 0 = none.", "100 = ตามปกติ, 50 = รอครึ่งเดียว, 200 = รอสองเท่า, 0 = ไม่ต้องรอ"), 0, 500),
 ]
 
 
@@ -270,17 +417,21 @@ def main():
     open(os.path.join(MEDIA, 'lua/shared/HARMONIE_RNR/RNR_Data.lua'), 'w', encoding='utf-8', newline='\n').write("\n".join(lua))
     sb = {'EN': {"Sandbox_" + PAGE: "HARMONIE - ROCK N ROLE"}, 'TH': {"Sandbox_" + PAGE: "HARMONIE - ROCK N ROLE"}}
     opt = ["VERSION = 1,", ""]
-    for name, default, title, tip in OPTIONS:
+    for name, default, title, tip, *span in OPTIONS:
         tr = 'RNR_' + name
-        opt += ["option %s.%s" % (PAGE, name), "{", "    type = boolean,", "    default = %s," % str(default).lower(),
+        opt += ["option %s.%s" % (PAGE, name), "{"]
+        opt += ["    type = integer,", "    min = %d," % span[0], "    max = %d," % span[1], "    default = %d," % default] if span else ["    type = boolean,", "    default = %s," % str(default).lower()]
+        opt += [
                 "    page = %s," % PAGE, "    translation = %s," % tr, "}", ""]
         for i, lang in enumerate(('EN', 'TH')):
             sb[lang]["Sandbox_" + tr], sb[lang]["Sandbox_" + tr + "_tooltip"] = check(title[i]), check(tip[i])
     open(os.path.join(MEDIA, 'sandbox-options.txt'), 'w', encoding='utf-8', newline='\n').write("\n".join(opt))
-    for lang in ('EN', 'TH'):
+    items = [{'Base.' + k: v[i] for k, v in ITEMS.items()} for i in (0, 1)]
+    tips = [{k: check(v[i]) for k, v in TIPS.items()} for i in (0, 1)]
+    for i, lang in enumerate(('EN', 'TH')):
         d = os.path.join(MEDIA, 'lua/shared/Translate', lang)
         os.makedirs(d, exist_ok=True)
-        for fname, data in (('IG_UI.json', out[lang]), ('Sandbox.json', sb[lang])):
+        for fname, data in (('IG_UI.json', out[lang]), ('Sandbox.json', sb[lang]), ('ItemName.json', items[i]), ('Tooltip.json', tips[i])):
             json.dump(data, open(os.path.join(d, fname), 'w', encoding='utf-8'), ensure_ascii=False, indent=4)
     print('texts %d per language, %d professions, %d abilities, %d options' % (len(out['EN']), len(DATA), sum(len(p['abilities']) for p in DATA), len(OPTIONS)))
 

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.0.0: the deciding side (shared file; it acts
+-- HARMONIE - ROCK N ROLE 1.1.0: the deciding side (shared file; it acts
 -- only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_RNR" = { v = 1, chars = { [user] = {
@@ -9,6 +9,7 @@
 --   note = { [skill] = level },      "XP is full" told once per level
 --   start = { [skill] = level },     what the character began with
 --   old = { lv, xp },                before "old characters start again"
+--   cd = { [ability] = ms },         real time when it can be used again
 --   dead } } }
 -- Never the player's own modData: a client can send that table over ours.
 --
@@ -18,6 +19,8 @@
 --   levelAll {}                one level for every skill that is ready
 --   open {ab}                  open an ability
 --   equip {slot, ab}           ab = nil empties the slot
+--   use {slot, to}, answer {id, yes}, and those of the professions: S.H in
+--                              RNR_Effects.lua and RNR_Job_*.lua
 --   admin {op, who, id, n}     (admin) see S.ADMIN
 -- Answers: "state" {st}, "ready" {id, lv, xp}, "levelled" {list}, "opened"
 --   {ab}, "msg" {key, a1, a2, bad}, "players" {list}
@@ -203,6 +206,7 @@ end
 function S.stateOf(p, e)
     local st = { lv = K.copy(e.lv), xp = {}, ab = K.copy(e.ab), eq = K.copy(e.eq), start = K.copy(e.start), wasReset = e.wasReset == true, hasOld = e.old ~= nil }
     for _, id in ipairs(K.ALL) do st.xp[id] = S.realXp(p, id) end
+    if K.FX and K.FX.state then K.FX.state(p, e, st) end
     return st
 end
 function S.push(p, e) K.toClient(p, "state", { st = S.stateOf(p, e) }) end
@@ -290,6 +294,7 @@ function S.sweep()
                 S.guard(p, e, id)
                 S.checkReady(p, e, id)
             end
+            if K.FX and K.FX.teach then K.FX.teach(p, e) end
         end
     end
 end
@@ -386,7 +391,7 @@ S.ADMIN = {
             S.setLevel(p, id, start[id]); S.setXpTo(p, id, start[id])
             e.lv[id] = start[id]
         end
-        e.ab, e.eq, e.note = {}, {}, {}
+        e.ab, e.eq, e.note, e.cd = {}, {}, {}, {}
         S.nudge(p, "Axe")
         return true
     end,
@@ -461,12 +466,15 @@ function S.handle(p, command, args)
         if #done > 0 then K.toClient(p, "levelled", { list = done }) else say(p, "IGUI_RNR_Why_xp", nil, nil, true) end
     elseif command == "open" then
         local ok, why = S.openAbility(p, e, args.ab)
+        if ok and K.FX and K.FX.teach then K.FX.teach(p, e) end
         S.push(p, e)
         if ok then K.toClient(p, "opened", { ab = args.ab }) else say(p, why, nil, nil, true) end
     elseif command == "equip" then
         local ok, why = S.equip(p, e, args.slot, args.ab)
         S.push(p, e)
         if not ok then say(p, why, nil, nil, true) end
+    elseif S.H and S.H[command] then
+        S.H[command](p, e, args)
     end
 end
 

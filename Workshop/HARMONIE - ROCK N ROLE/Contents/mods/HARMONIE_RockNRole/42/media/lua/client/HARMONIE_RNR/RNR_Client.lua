@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.0.0: this player's side (client)
+-- HARMONIE - ROCK N ROLE 1.1.0: this player's side (client)
 --
 -- C.st is the last state the server sent (levels, XP, abilities, hotbar).
 -- The windows read only that; it is asked for when the window opens, with
@@ -10,6 +10,11 @@
 require "HARMONIE_RNR/RNR_Core"
 require "HARMONIE_RNR/RNR_Data"
 require "HARMONIE_RNR/RNR_Server"
+require "HARMONIE_RNR/RNR_Effects"
+require "HARMONIE_RNR/RNR_Job_Lumberjack"
+require "HARMONIE_RNR/RNR_Job_Trapmaker"
+require "HARMONIE_RNR/RNR_Job_Healer"
+require "HARMONIE_RNR/RNR_Job_Rescue"
 local K = HARMONIE_RNR
 local call = K.call
 K.Client = K.Client or {}
@@ -17,6 +22,7 @@ local C = K.Client
 local function LOG(fmt, ...) K.log("Client", fmt, ...) end
 C.gen = C.gen or 0      -- grows with every new state (the window redraws its lists)
 C.players = C.players or {}
+C.H = C.H or {}         -- answers of the server that other files take: C.H[command](args)
 
 function C.me() return getSpecificPlayer and getSpecificPlayer(0) or nil end
 
@@ -45,7 +51,7 @@ function C.setPref(k, v)
     if not getFileWriter then return end
     local ok, w = pcall(getFileWriter, C.PREFS_FILE, true, false)
     if not ok or not w then return end
-    for _, key in ipairs({ "fx", "fy", "pin" }) do
+    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar" }) do
         if C.prefs[key] then pcall(function() w:write(key .. "=" .. C.prefs[key] .. "\n") end) end
     end
     pcall(function() w:close() end)
@@ -129,6 +135,7 @@ function C.handle(command, args)
         C.st = args.st
         C.st.lv, C.st.xp, C.st.ab, C.st.eq = C.st.lv or {}, C.st.xp or {}, C.st.ab or {}, C.st.eq or {}
         C.gen = C.gen + 1
+        if C.H.times then C.H.times(C.st) end
         if first then LOG("state: %d abilities open, %d skill(s) ready to level up", K.openedCount(C.st), #K.readyList(C.st)) end
         C.checkCopy()
     elseif command == "ready" and args.id then
@@ -156,6 +163,9 @@ function C.handle(command, args)
     elseif command == "view" then
         C.view = { who = args.who, st = args.st }
         C.gen = C.gen + 1
+    elseif C.H[command] then
+        local ok, err = pcall(C.H[command], args)
+        if not ok then K.logOnce("answer:" .. tostring(command), "Client", "the answer %s FAILED: %s", tostring(command), tostring(err)) end
     end
 end
 

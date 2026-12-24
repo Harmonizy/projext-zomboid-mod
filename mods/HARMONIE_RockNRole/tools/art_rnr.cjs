@@ -138,6 +138,8 @@ const poster=w=>svg(w,`<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1">
  for(const k in files)await shot(files[k][1],files[k][0],path.join(OUT,k+'.png'));
  await shot(poster(512),512,path.join(MOD,'poster.png'));
  await shot(svg(128,`<circle cx="64" cy="64" r="62" fill="#0D121B"/>${wheelMini(64,64,58,3)}${up(64,61,15,'#FFF4DD')}`),128,path.join(MOD,'icon.png'));
+ // the remedy: a clay cup with herbs, seen as an inventory icon
+ await shot(svg(32,`<path d="M7 13h18l-2 13q-7 4-14 0z" fill="#B9793F" stroke="#5E3618" stroke-width="1.500"/><path d="M9 17h14" stroke="#E9B77B" stroke-width="1.500"/><ellipse cx="16" cy="13" rx="9" ry="3" fill="#4E7A35" stroke="#5E3618" stroke-width="1.500"/><path d="M16 12Q12 7 15 3q5 3 1 9M18 12q2-6 7-6-1 6-7 6" fill="#7FCB52" stroke="#2F5A1E" stroke-width="1.200" stroke-linejoin="round"/>`),32,path.join(MOD,'media/textures/Item_RNR_HerbRemedy.png'));
  await shot(svg(64,`${wheelMini(32,32,30,2.4)}${up(32,31,8,'#FFF4DD')}`),64,path.join(UI,'HARMONIE_H_rnr.png'));
  await b.close();console.log('pictures:',Object.keys(files).length+3);
 })();

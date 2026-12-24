@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.0.0: the small icon that is always there
+-- HARMONIE - ROCK N ROLE 1.1.0: the small icon that is always there
 --
 -- Click = open / close the skill tree, drag = move it (the place is kept).
 -- Red number = skills whose XP is full; a gold dot = an ability can be opened.

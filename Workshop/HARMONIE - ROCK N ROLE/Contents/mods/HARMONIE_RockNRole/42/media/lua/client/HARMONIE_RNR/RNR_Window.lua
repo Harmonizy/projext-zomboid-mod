@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.0.0: the full screen window (client)
+-- HARMONIE - ROCK N ROLE 1.1.0: the full screen window (client)
 --
 -- Tabs: tree (RNR_Tree.lua), active, char, guide, debug (RNR_Tabs.lua).
 -- Closed with the button or ESC. Everything shown comes from C.st, the last
@@ -265,6 +265,13 @@ function W:pic(name, x, y, w, h, a, c)
     local t = tex(name)
     c = c or COL.white
     if t then self:drawTextureScaled(t, x, y, w, h, a or 1, c[1], c[2], c[3]) end
+end
+-- the shape of an ability as in the tree: tells two abilities of one person apart
+local shapeName = {}
+function WIN.shapeOf(a)
+    local s = shapeName[a.id]
+    if not s then s = "ab_on_" .. string.format("%d", math.floor(a.lv / 2)) .. a.type:sub(1, 1); shapeName[a.id] = s end
+    return s
 end
 -- a filled quad (the window sits at 0, 0: screen and window places are the same)
 function W:quad(x1, y1, x2, y2, x3, y3, x4, y4, a, c)

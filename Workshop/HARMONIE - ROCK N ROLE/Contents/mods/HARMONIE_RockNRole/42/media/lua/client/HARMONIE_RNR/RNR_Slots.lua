@@ -1,0 +1,360 @@
+--============================================================================
+-- HARMONIE - ROCK N ROLE 1.1.0: the four slots on the screen (client)
+--
+-- Shown when a slot has an ability in it. Click a box or press its key
+-- (Options > Mods, first the number pad 1-4) = use; drag = move the bar.
+-- Seconds on a box = cooldown, a gold frame = running. The server decides
+-- whether it works; this file also does the parts that need this player's
+-- own game: queueing trees, noticing the swing, moving a zombie it owns.
+--============================================================================
+
+require "HARMONIE_RNR/RNR_Box"
+local K = HARMONIE_RNR
+local C, FX = K.Client, K.FX
+local WIN = K.Window
+local COL, T, call = WIN.COL, K.T, K.call
+local fh, tw, fit, wrap, tex = WIN.fh, WIN.tw, WIN.fit, WIN.wrap, WIN.tex
+local S = WIN.S
+K.Slots = K.Slots or {}
+local SL = K.Slots
+SL.BOX, SL.GAP = 46, 5
+SL.KEYS = { 79, 80, 81, 75 }       -- number pad 1 2 3 4 (free in the game)
+SL.cd, SL.on = {}, {}              -- [ability] = the time on this computer when it ends
+local function LOG(fmt, ...) K.log("Slots", fmt, ...) end
+
+-- ------------------------------------------------------------------ times
+C.H.times = function(args)
+    local now = K.nowMs()
+    SL.cd, SL.on = {}, {}
+    for ab, ms in pairs(args.cd or {}) do SL.cd[ab] = now + (tonumber(ms) or 0) end
+    for ab, ms in pairs(args.on or {}) do SL.on[ab] = now + (tonumber(ms) or 0) end
+end
+function SL.left(t, ab) return math.max(0, (t[ab] or 0) - K.nowMs()) end
+
+-- ------------------------------------------------------------------ keys (Options > Mods)
+if PZAPI and PZAPI.ModOptions and not SL.options then
+    local ok, err = pcall(function()
+        SL.options = PZAPI.ModOptions:create("HARMONIE_RockNRole", "HARMONIE - ROCK N ROLE")
+        SL.opt = {}
+        for i = 1, K.SLOTS do
+            if SL.options.addKeyBind then
+                SL.opt[i] = SL.options:addKeyBind("slot" .. i, T("IGUI_RNR_Opt_Slot", tostring(i)), SL.KEYS[i], T("IGUI_RNR_Opt_SlotTip"))
+            end
+        end
+        if PZAPI.ModOptions.load then PZAPI.ModOptions:load() end
+    end)
+    LOG(ok and "keys are in Options > Mods" or "the key options could NOT be made (%s): number pad 1-4", tostring(err))
+end
+function SL.key(i)
+    local o = SL.opt and SL.opt[i]
+    if o and o.getValue then
+        local ok, v = pcall(o.getValue, o)
+        if ok and tonumber(v) then return tonumber(v) end
+    end
+    return SL.KEYS[i]
+end
+function SL.keyName(i)
+    local key = SL.key(i)
+    if key == 0 then return "" end
+    if SL.names and SL.names[key] then return SL.names[key] end
+    local ok, s = pcall(function() return Keyboard.getKeyName(key) end)
+    s = ok and s and tostring(s) or ("#" .. key)
+    s = s:gsub("NUMPAD%s*", "Num ")
+    SL.names = SL.names or {}
+    SL.names[key] = s
+    return s
+end
+function SL.onKey(key)
+    if not key or key == 0 or not C.st or not C.me() then return end
+    if K.Window.instance or SL.typing() then return end
+    for i = 1, K.SLOTS do if SL.key(i) == key and C.st.eq[i] then return SL.press(i) end end
+end
+-- a text box has the keyboard (chat)
+function SL.typing() return ISChat and ISChat.instance and ISChat.instance.textEntry and call(ISChat.instance.textEntry, "isFocused") == true end
+
+-- ------------------------------------------------------------------ using a slot
+-- other players close enough for something done to a person
+function SL.near(range)
+    local out, me = {}, C.me()
+    local list = getOnlinePlayers and getOnlinePlayers()
+    for i = 0, (tonumber(call(list, "size")) or 0) - 1 do
+        local p = list:get(i)
+        if p and p ~= me and not call(p, "isDead") then
+            local d = FX.dist(me, p)
+            if d <= range then out[#out + 1] = { p = p, d = d, name = K.nameOf(p) } end
+        end
+    end
+    table.sort(out, function(a, b) return a.d < b.d end)
+    return out
+end
+function SL.press(i)
+    local ab = C.st and C.st.eq[i]
+    if not ab then return end
+    if not K.works(ab) then return C.tell(T("IGUI_RNR_NoEffectYet"), true) end
+    if K.nowMs() - (SL.pressedAt or 0) < 350 then return end
+    SL.pressedAt = K.nowMs()
+    local left = SL.left(SL.cd, ab)
+    if left > 0 then return C.tell(T("IGUI_RNR_Why_cooldown", tostring(math.ceil(left / 1000))), true) end
+    local d = FX.DEF[ab]
+    local near = d.person and SL.near(d.person) or {}
+    if #near == 0 or not ISContextMenu then return C.send("use", { slot = i }) end
+    local m = ISContextMenu.get(0, getMouseX(), getMouseY())
+    if not m then return C.send("use", { slot = i }) end
+    m:addOption(T("IGUI_RNR_Slot_Me"), i, function(s) C.send("use", { slot = s }) end)
+    for _, q in ipairs(near) do
+        m:addOption(q.name, i, function(s) C.send("use", { slot = s, to = q.name }) end)
+    end
+end
+
+-- ------------------------------------------------------------------ the bar
+local P = ISPanel:derive("HARMONIE_RNR_Slots")
+SL.Panel = P
+function SL.size() return SL.BOX, K.SLOTS * (SL.BOX + SL.GAP) - SL.GAP end
+function P:new()
+    local w, h = SL.size()
+    local o = ISPanel.new(self, 0, 0, w, h)
+    o.background = false
+    o.moveWithMouse = false
+    o.replace = true
+    return o
+end
+function SL.wanted()
+    if not C.st or C.loadPrefs().bar == "0" or not C.me() or call(C.me(), "isDead") then return false end
+    for i = 1, K.SLOTS do if C.st.eq[i] then return true end end
+    return false
+end
+function P:prerender()
+    local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
+    if not self.drag and (self.replace or sw ~= self.sw or sh ~= self.sh) then
+        local pr = C.loadPrefs()
+        local fx, fy = tonumber(pr.sx) or 0.985, tonumber(pr.sy) or 0.62
+        self.sw, self.sh, self.replace = sw, sh, nil
+        self:setX(math.floor(math.max(0, math.min(1, fx)) * (sw - self.width)))
+        self:setY(math.floor(math.max(0, math.min(1, fy)) * (sh - self.height)))
+    end
+end
+function P:at(y)
+    local i = math.floor(y / (SL.BOX + SL.GAP)) + 1
+    if y < 0 or i > K.SLOTS or y - (i - 1) * (SL.BOX + SL.GAP) >= SL.BOX then return nil end
+    return i
+end
+local function drawBox(self, i, y, over)
+    local b = SL.BOX
+    local ab = C.st.eq[i]
+    self:drawRect(0, y, b, b, ab and 0.78 or 0.35, COL.dark[1], COL.dark[2], COL.dark[3])
+    if not ab then
+        self:drawRectBorder(0, y, b, b, 0.5, COL.line[1], COL.line[2], COL.line[3])
+        return
+    end
+    local a = K.ABILITY[ab]
+    local pr = K.PROFS[a.prof]
+    local ok = K.works(ab) and K.active(C.st, ab)
+    local t = tex("p_" .. pr.id)
+    if t then self:drawTextureScaled(t, 2, y + 2, b - 4, b - 4, ok and 1 or 0.4, 1, 1, 1) end
+    local left, on = SL.left(SL.cd, ab), SL.left(SL.on, ab)
+    local c = over and COL.white or pr.rgb
+    if on > 0 then
+        local p = 0.6 + 0.4 * math.sin(K.nowMs() / 200)
+        self:drawRectBorder(0, y, b, b, 1, COL.gold[1], COL.gold[2], COL.gold[3])
+        self:drawRectBorder(1, y + 1, b - 2, b - 2, p, COL.gold[1], COL.gold[2], COL.gold[3])
+        self:drawRect(3, y + b - 15, b - 6, 13, 0.75, COL.dark[1], COL.dark[2], COL.dark[3])
+        self:drawTextCentre(tostring(math.ceil(on / 1000)), b / 2, y + b - 3 - fh(S), COL.gold[1], COL.gold[2], COL.gold[3], 1, S)
+    else
+        self:drawRectBorder(0, y, b, b, 1, c[1], c[2], c[3])
+        if left > 0 then
+            local full = math.max(1, FX.cooldown(ab) * 1000)
+            local h = math.floor((b - 2) * math.min(1, left / full))
+            self:drawRect(1, y + b - 1 - h, b - 2, h, 0.72, COL.dark[1], COL.dark[2], COL.dark[3])
+            self:drawTextCentre(tostring(math.ceil(left / 1000)), b / 2, y + (b - fh(WIN.M)) / 2, 1, 1, 1, 1, WIN.M)
+        end
+    end
+    local sh = tex(WIN.shapeOf(a) .. "_s")
+    if sh then
+        self:drawRect(1, y + 1, 19, 19, 0.80, COL.dark[1], COL.dark[2], COL.dark[3])
+        self:drawTextureScaled(sh, 1, y + 1, 18, 18, 1, pr.rgb[1], pr.rgb[2], pr.rgb[3])
+    end
+    local k = SL.keyName(i)
+    if k ~= "" and left <= 0 and on <= 0 then
+        k = k:gsub("Num ", "")
+        self:drawRect(b - tw(k) - 7, y + 1, tw(k) + 6, fh(S), 0.75, COL.dark[1], COL.dark[2], COL.dark[3])
+        self:drawText(k, b - tw(k) - 4, y + 1, 1, 1, 1, 1, S)
+    end
+end
+function SL.tip(i)
+    local ab = C.st.eq[i]
+    if not ab then return T("IGUI_RNR_Slot_Empty", tostring(i)) end
+    local s = C.abilityName(ab) .. "|" .. T("IGUI_RNR_D_" .. ab:gsub("%.", "_"))
+    if not K.works(ab) then return s .. "|" .. T("IGUI_RNR_NoEffectYet") end
+    if not K.active(C.st, ab) then return s .. "|" .. T("IGUI_RNR_Why_paused") end
+    local left, on = SL.left(SL.cd, ab), SL.left(SL.on, ab)
+    if on > 0 then s = s .. "|" .. T("IGUI_RNR_Slot_On", tostring(math.ceil(on / 1000)))
+    elseif left > 0 then s = s .. "|" .. T("IGUI_RNR_Why_cooldown", tostring(math.ceil(left / 1000)))
+    else s = s .. "|" .. T(SL.key(i) ~= 0 and "IGUI_RNR_Slot_Use" or "IGUI_RNR_Slot_UseClick", SL.key(i) ~= 0 and SL.keyName(i) or nil) end
+    return s
+end
+function P:render()
+    if not C.st then return end
+    local over = self:isMouseOver() and not self.drag and self:at(self:getMouseY()) or nil
+    for i = 1, K.SLOTS do drawBox(self, i, (i - 1) * (SL.BOX + SL.GAP), over == i) end
+    if not over then return end
+    local ls = wrap(SL.tip(over), 300, S)
+    local w, lh = 0, fh(S) + 1
+    for _, l in ipairs(ls) do w = math.max(w, tw(l)) end
+    w = w + 18
+    local h = #ls * lh + 12
+    local x = self:getX() + self.width + w + 10 > (self.sw or 1920) and -w - 8 or self.width + 8
+    local y = (over - 1) * (SL.BOX + SL.GAP)
+    y = math.min(y, (self.sh or 1080) - self:getY() - h - 6)
+    self:drawRect(x, y, w, h, 0.97, COL.dark[1], COL.dark[2], COL.dark[3])
+    self:drawRectBorder(x, y, w, h, 1, COL.gold[1], COL.gold[2], COL.gold[3])
+    for n, l in ipairs(ls) do
+        local c = n == 1 and COL.gold or COL.text
+        self:drawText(l, x + 9, y + 6 + (n - 1) * lh, c[1], c[2], c[3], 1, S)
+    end
+end
+function P:onMouseDown(x, y)
+    self.down, self.moved, self.box = true, 0, self:at(y)
+    self:setCapture(true)
+    return true
+end
+function P:onMouseMove(dx, dy)
+    if not self.down then return end
+    self.moved = self.moved + math.abs(dx) + math.abs(dy)
+    if self.moved > 6 or self.drag then
+        self.drag = true
+        self:setX(math.max(0, math.min((self.sw or 1920) - self.width, self:getX() + dx)))
+        self:setY(math.max(0, math.min((self.sh or 1080) - self.height, self:getY() + dy)))
+    end
+end
+function P:onMouseMoveOutside(dx, dy) self:onMouseMove(dx, dy) end
+function P:onMouseUp(x, y)
+    if not self.down then return end
+    self:setCapture(false)
+    local dragged = self.drag
+    self.down, self.drag = false, nil
+    if dragged then
+        C.setPref("sx", string.format("%.4f", self:getX() / math.max(1, (self.sw or 1920) - self.width)))
+        C.setPref("sy", string.format("%.4f", self:getY() / math.max(1, (self.sh or 1080) - self.height)))
+    elseif self.box and self.box == self:at(y) then
+        if C.st and C.st.eq[self.box] then SL.press(self.box) else K.openWindow("active") end
+    end
+    return true
+end
+function P:onMouseUpOutside(x, y) return self:onMouseUp(x, y) end
+function SL.sync()
+    local want = SL.wanted()
+    if want and not SL.panel then
+        local ok, err = pcall(function()
+            local p = P:new()
+            p:initialise()
+            p:addToUIManager()
+            SL.panel = p
+        end)
+        LOG(ok and "the bar is on the screen" or ("the bar was NOT shown: " .. tostring(err)))
+    elseif not want and SL.panel then
+        SL.panel:setVisible(false)
+        SL.panel:removeFromUIManager()
+        SL.panel = nil
+    end
+end
+function SL.toggle()
+    C.setPref("bar", C.loadPrefs().bar == "0" and "1" or "0")
+    SL.sync()
+end
+function SL.resetPlace()
+    C.setPref("sx", nil); C.setPref("sy", nil)
+    if SL.panel then SL.panel.replace = true end
+end
+
+-- ------------------------------------------------------------------ Timber Line: the game's own "chop tree", one tree after another
+C.H.timber = function(args)
+    local p = C.me()
+    if not p then return end
+    local r = tonumber(args.range) or 10
+    local list = {}
+    local px, py, pz = FX.pos(p)
+    px, py = math.floor(px), math.floor(py)
+    local cell = getCell()
+    for x = px - r, px + r do
+        for y = py - r, py + r do
+            local sq = cell and cell:getGridSquare(x, y, pz)
+            local tree = sq and call(sq, "HasTree") and call(sq, "getTree")
+            if tree then list[#list + 1] = { tree = tree, d = (x - px) ^ 2 + (y - py) ^ 2 } end
+        end
+    end
+    table.sort(list, function(a, b) return a.d < b.d end)
+    local t = { list = {}, i = 0, cut = 0 }
+    for i = 1, math.min(#list, tonumber(args.n) or 5) do t.list[i] = list[i].tree end
+    SL.timber = t
+    LOG("timber line: %d tree(s) within %d tiles", #t.list, r)
+    if #t.list == 0 then return SL.timberEnd("IGUI_RNR_Why_noTree", true) end
+    C.tell(T("IGUI_RNR_Msg_timber", tostring(#t.list)))
+    SL.timberNext()
+end
+function SL.timberEnd(key, bad)
+    local t = SL.timber
+    SL.timber = nil
+    C.send("timberEnd", { cut = t and t.cut or 0 })
+    if key then C.tell(T(key, t and tostring(t.cut) or nil), bad) end
+    LOG("timber line over: %d cut (%s)", t and t.cut or 0, tostring(key))
+end
+function SL.standing(tree) return (tonumber(call(tree, "getObjectIndex")) or -1) >= 0 end
+function SL.timberNext()
+    local t = SL.timber
+    t.i = t.i + 1
+    while t.list[t.i] and not SL.standing(t.list[t.i]) do t.i = t.i + 1 end
+    local tree = t.list[t.i]
+    if not tree then return SL.timberEnd("IGUI_RNR_Msg_timberDone") end
+    t.at, t.idle = K.nowMs(), nil
+    ISWorldObjectContextMenu.doChopTree(C.me(), tree)
+end
+-- twice a second while it runs
+function SL.timberTick()
+    local t, p = SL.timber, C.me()
+    if not p or call(p, "isDead") then SL.timber = nil; return end
+    local q = ISTimedActionQueue.getTimedActionQueue(p)
+    if q and q.queue and #q.queue > 0 then t.idle = nil; return end
+    if not SL.standing(t.list[t.i]) then t.cut = t.cut + 1; return SL.timberNext() end
+    -- nothing to do and the tree still stands: walked away, too tired, no axe
+    t.idle = t.idle or K.nowMs()
+    if K.nowMs() - t.idle > 1800 then SL.timberEnd(t.cut > 0 and "IGUI_RNR_Msg_timberStop" or "IGUI_RNR_Why_timberStop", t.cut == 0) end
+end
+
+-- ------------------------------------------------------------------ Rescue Swing: this player's next swing
+local SWING = "rescue_specialist.rescue_swing"
+function SL.onSwing(p)
+    if (SL.on[SWING] or 0) <= K.nowMs() or p ~= C.me() then return end
+    SL.on[SWING] = nil
+    C.send("strike", {})
+end
+-- the server threw zombies back: the same here
+C.H.shove = function(args)
+    local want = {}
+    for _, q in ipairs(args.list or {}) do if q.id then want[q.id] = q end end
+    local list = call(getCell and getCell(), "getZombieList")
+    local n = 0
+    for i = 0, (tonumber(call(list, "size")) or 0) - 1 do
+        local z = list:get(i)
+        local q = z and want[tonumber(call(z, "getOnlineID"))]
+        if q then FX.shove(z, q.down); n = n + 1 end
+    end
+    K.logOnce("shove", "Slots", "zombies thrown back on this computer too: %d of %d (logged once)", n, #(args.list or {}))
+end
+
+if Events then
+    if Events.OnKeyPressed then Events.OnKeyPressed.Add(function(key) SL.onKey(key) end) end
+    if Events.OnWeaponSwingHitPoint then Events.OnWeaponSwingHitPoint.Add(function(p, weapon) SL.onSwing(p) end) end
+    if Events.OnTick then
+        Events.OnTick.Add(function()
+            if SL.gen ~= C.gen then SL.gen = C.gen; SL.sync() end
+            if SL.timber and K.nowMs() >= (SL.timberAt or 0) then
+                SL.timberAt = K.nowMs() + 500
+                local ok, err = pcall(SL.timberTick)
+                if not ok then LOG("timber line FAILED: %s", tostring(err)); SL.timber = nil end
+            end
+        end)
+    end
+    if Events.OnPlayerDeath then Events.OnPlayerDeath.Add(function(p) if p == C.me() then SL.timber = nil; SL.sync() end end) end
+end
+
+return SL

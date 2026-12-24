@@ -2215,11 +2215,13 @@
   It started as "Skills Limiter" and got its name before the first release.
   For a NEW server: TWA, HTS, MIL and GTP are not used there any more; the old
   skill limiter goes away. 1.0.0 = phase 1.
-- Phases: 1 = levels, tree, window, icon, opening abilities (this). 2 = the
-  active slots do something + 4 sample professions (01, 08, 18, 33). 3+ = the
-  other 29. NO ability has an effect yet and every place says so
-  (IGUI_RNR_NoEffectYet) -- take that text off an ability only when its effect
-  works. Abilities need not follow the owner's first list ("change them").
+- Phases: 1 = levels, tree, window, icon, opening abilities (1.0.0). 2 = the
+  active slots do something + 4 professions (01 lumberjack, 08 trapmaker, 18
+  traditional_healer, 33 rescue_specialist) = 20 abilities (1.1.0, below).
+  3+ = the other 29. An ability without an effect says so everywhere
+  (IGUI_RNR_NoEffectYet, shown when not K.works(id) = no FX.DEF entry): never
+  FX.def one whose effect does not work. Abilities need not follow the owner's
+  first list ("change them").
 - Files: shared/HARMONIE_RNR/RNR_Core.lua (HARMONIE_RNR = K: log
   [HARMONIE_RNR][tag][side], pure rules), RNR_Data.lua (GENERATED), RNR_Server
   .lua (decides; SP and the MP server), client/HARMONIE_RNR/RNR_Client.lua
@@ -2280,7 +2282,8 @@
   tools/art_rnr.cjs (every other picture, Playwright). A percent sign in a text
   is written {pc}.
 - Sandbox (page HARMONIE_RNR): Enabled, LockPassive, KeepExtraXP,
-  ResetOldCharacters, AbilityInOrder, ReadyNotice -- all on.
+  ResetOldCharacters, AbilityInOrder, ReadyNotice -- all on; AbilityEffects
+  (on), CooldownPercent (100, 0..500; 0 = no waiting).
 - UNVERIFIED in the game: when an MP server sends a new XP / level to the
   client (we send our own state and correct the client's copy: the line "own
   copy ... corrected here" in the client's console), names against 42.23
@@ -2289,6 +2292,57 @@
   admin), test_rnrui100.py (every one of the 330 + 20 points, 165 abilities,
   33 faces clicked, zoom, drag, six screen sizes, EN / TH); previews
   rnr_shots.py LANG W H tab.
+
+- ABILITY EFFECTS (1.1.0, phase 2). `shared/HARMONIE_RNR/RNR_Effects.lua` (K.FX)
+  + one file per profession `RNR_Job_<Name>.lua`: FX.def(abId, { cd seconds,
+  dur, use, tick, done, person = tiles, learn = {recipes}, window }) -- see
+  the head of RNR_Effects.lua. A new profession = a new job file + the
+  real wording in tools/rnr_data.json (den / dth) + build_rnr.py.
+  * Client sends only { slot, to }; the server looks up what is in the slot,
+    checks active / cooldown / distance and does it. Cooldowns are real ms in
+    the player's record (e.cd), "running" ones in memory (FX.on). K.has(p,
+    abId) = opened + both skills high enough + AbilityEffects on;
+    K.ownerHas(name, abId) also works for someone offline (traps).
+  * Anything done to another person asks that person first (RNR_Box ask, 30 s;
+    the distance is checked again when the answer comes). No = no cooldown.
+  * client RNR_Slots.lua = the 4 boxes on the screen (shown when a slot is
+    filled; click / number pad 1-4, changeable in Options > Mods; drag; the
+    shape badge of the tree tells two abilities of one person apart:
+    WIN.shapeOf), RNR_Box.lua = report / ask windows, RNR_Look.lua =
+    right-click facts, RNR_Herbs.lua = the herb table with its timing game.
+  * Lumberjack: wood_sense (right-click a tree; logs learned per tree size,
+    S.store().logs), efficient_chop (-20 percent endurance), clean_cut (25
+    percent for 1 log), timber_line (client queues ONE vanilla chop action at a
+    time, 5 trees, 10 tiles, -35 percent; nothing cut = no cooldown),
+    prime_timber (buildUtil.checkCorner wrap: health x1.3, Woodwork recipes).
+  * Trapmaker: STrapGlobalObject wraps. checkDestroy: half the calls dropped
+    (knot_mastery); addAliveAnimal: animalAliveHour 0 during the call
+    (live_capture). trap_network = own traps within 150 tiles.
+  * Healer: elements report; massage 30 percent, once per 12 game hours per
+    PATIENT; herb table: 2 herbs per effect + mortar (kept), herbBegin ->
+    herbMake (minimum time), quality 0.6..1.25 is capped by the server. Remedy =
+    Base.RNR_HerbRemedy, effects in modData RNR_fx / RNR_q / RNR_for; the same
+    effect again within 2 game hours = a quarter. Item key OnEat =
+    HARMONIE_RNR_OnDrink, and ISEatFoodAction.complete is wrapped in case the
+    game does not call it (never twice).
+  * Rescue: breach (ISForceOpen attempt wrap, ISUnbarricadeAction duration),
+    rescue_swing (the attacker's OnWeaponSwingHitPoint -> "strike"; the SERVER
+    picks up to 5 zombies in front; each client moves the zombies it knows by
+    online id). Hits per swing (MaxHitCount) are NEVER changed: anti-cheat.
+    last_stand (3 zombies within reach, gives back 40 percent of the endurance
+    used), emergency_escort (never health).
+  * Changed from the owner's first list because the plain game cannot do it or
+    the old mods are gone; the list with reasons is in the PR of 1.1.0.
+  * Debug tab / HARMONIE debug menu: cooldowns off, herbs, "try: <profession>"
+    (both skills 10, all five open, the pressed ones in the slots).
+- UNVERIFIED in the game (1.1.0): the OnEat key of the item, isItemFresh on a
+  trap, knock-down of zombies seen by other MP players, the stat sync after a
+  server change (falls back when a sync function is missing), tree names from
+  the texture, forageSystem.getCategoryBonus in MP, number pad names.
+- Mock test: scratchpad test_rnrfx110.py (113 checks, SP EN / TH and a server
+  linked to two clients; runs the game's own ISChopTreeAction, ISForceOpen,
+  ISUnbarricadeAction, ISEatFoodAction and trap functions, which are not in
+  the repo).
 
 ## Life With Style vending look (LWS 1.6.1, 2026-12-18)
 - Owner: "the placed vending machine looks like location_shop_accessories_01_16".

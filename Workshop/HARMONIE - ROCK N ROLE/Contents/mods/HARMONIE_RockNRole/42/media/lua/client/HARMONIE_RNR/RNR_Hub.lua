@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.0.0: joins the HARMONIE hub from here (client)
+-- HARMONIE - ROCK N ROLE 1.1.0: joins the HARMONIE hub from here (client)
 --
 -- Same way as Event Nor Eated: the hub files live in our other mods, this
 -- file adds to them at run time when they are loaded. Without the hub the
@@ -32,7 +32,9 @@ function HL.debug(add, player, target)
     add(K.T("IGUI_RNR_Dbg_Open"), function() K.openWindow("debug") end)
     add(K.T("IGUI_RNR_Dbg_FillAll"), function() C.send("admin", { op = "fillAll" }) end)
     add(K.T("IGUI_RNR_Dbg_Dump"), function() C.send("admin", { op = "dump" }) end)
-    add(K.T("IGUI_RNR_Dbg_IconPlace"), function() K.Float.resetPlace() end)
+    add(K.T("IGUI_RNR_Dbg_Cooldowns"), function() C.send("admin", { op = "cooldowns" }) end)
+    add(K.T("IGUI_RNR_Dbg_Herbs"), function() C.send("admin", { op = "herbs" }) end)
+    add(K.T("IGUI_RNR_Dbg_IconPlace"), function() K.Float.resetPlace(); K.Slots.resetPlace() end)
 end
 function HL.link(why)
     local parts = {}
