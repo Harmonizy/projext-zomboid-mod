@@ -196,7 +196,7 @@ function W:onMouseDown(x, y)
     for i = #self.hits, 1, -1 do
         local h = self.hits[i]
         if x >= h.x and x < h.x + h.w and y >= h.y and y < h.y + h.h and (h.fn or h.solid or h.wheel) then
-            if h.wheel then self.drag = { x = x, y = y, far = false } end
+            if h.wheel then self.drag = { x = x, y = y, x0 = x, y0 = y, far = false } end
             break
         end
     end
@@ -206,8 +206,10 @@ function W:onMouseMove(dx, dy)
     local d = self.drag
     if not d then return end
     if isMouseButtonDown and not isMouseButtonDown(0) then self.drag = nil; return end
+    -- the whole wheel is on the screen: nothing to drag, so a press stays a press
+    if not self.goal or self.goal.z <= 1 then return end
     local x, y = self:getMouseX(), self:getMouseY()
-    if not d.far and math.abs(x - d.x) + math.abs(y - d.y) < 7 then return end
+    if not d.far and math.abs(x - d.x) + math.abs(y - d.y) < 14 then return end
     d.far = true
     self:dragWheel(x - d.x, y - d.y)
     d.x, d.y = x, y
@@ -217,9 +219,11 @@ function W:onMouseUpOutside(x, y) self.drag = nil end
 function W:onRightMouseDown(x, y) return true end
 function W:onRightMouseUp(x, y) return true end
 function W:onMouseUp(x, y)
-    local dragged = self.drag and self.drag.far
+    local d = self.drag
     self.drag = nil
-    if dragged then return true end
+    if d and d.far then return true end
+    -- what was pressed counts, not where the hand slipped to
+    if d then x, y = d.x0, d.y0 end
     for i = #self.hits, 1, -1 do
         local h = self.hits[i]
         if x >= h.x and x < h.x + h.w and y >= h.y and y < h.y + h.h then

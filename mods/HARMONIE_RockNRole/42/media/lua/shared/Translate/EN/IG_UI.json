@@ -42,6 +42,7 @@
     "IGUI_RNR_WheelHint": "Mouse wheel: zoom|Drag: move|Click a point: raise it",
     "IGUI_RNR_Legend_on": "Raised / open",
     "IGUI_RNR_Legend_ready": "Click it now",
+    "IGUI_RNR_Sent": "Pressed: %1",
     "IGUI_RNR_LvDone": "Raised",
     "IGUI_RNR_LvPress": "XP full: click to raise the skill to this level",
     "IGUI_RNR_LvFirst": "Raise level %1 first",

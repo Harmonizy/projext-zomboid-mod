@@ -42,6 +42,7 @@
     "IGUI_RNR_WheelHint": "ลูกกลิ้งเมาส์: ซูม|ลาก: เลื่อนภาพ|คลิกจุด: อัพ",
     "IGUI_RNR_Legend_on": "อัพแล้ว / เปิดแล้ว",
     "IGUI_RNR_Legend_ready": "กดได้ตอนนี้",
+    "IGUI_RNR_Sent": "กดแล้ว: %1",
     "IGUI_RNR_LvDone": "อัพแล้ว",
     "IGUI_RNR_LvPress": "XP เต็มแล้ว คลิกเพื่ออัพเป็นเลเวลนี้",
     "IGUI_RNR_LvFirst": "ต้องอัพเลเวล %1 ก่อน",

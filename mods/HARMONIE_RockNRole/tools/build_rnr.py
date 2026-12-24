@@ -66,6 +66,7 @@ T = {
  'WheelHint': ("Mouse wheel: zoom|Drag: move|Click a point: raise it", "ลูกกลิ้งเมาส์: ซูม|ลาก: เลื่อนภาพ|คลิกจุด: อัพ"),
  'Legend_on': ("Raised / open", "อัพแล้ว / เปิดแล้ว"),
  'Legend_ready': ("Click it now", "กดได้ตอนนี้"),
+ 'Sent': ("Pressed: %1", "กดแล้ว: %1"),
  'LvDone': ("Raised", "อัพแล้ว"),
  'LvPress': ("XP full: click to raise the skill to this level", "XP เต็มแล้ว คลิกเพื่ออัพเป็นเลเวลนี้"),
  'LvFirst': ("Raise level %1 first", "ต้องอัพเลเวล %1 ก่อน"),

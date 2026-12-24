@@ -158,8 +158,8 @@ local function wedge(self, g, i, r0, r1, a, c)
 end
 -- what is under the mouse: "level" (skill id, k) / "node" (ability id) /
 -- "skill" (id) / "face" (number) / "job" (number)
-local function under(self, g)
-    local mx, my = self.mx or -1, self.my or -1
+local function under(self, g, mx, my)
+    mx, my = mx or self.mx or -1, my or self.my or -1
     if mx < g.ax or mx >= g.ax + g.aw or my < g.ay or my >= g.ay + g.ah then return nil end
     local R = g.R
     local dx, dy = mx - g.cx, my - g.cy
@@ -238,17 +238,37 @@ function W:clickLevel(id, k)
     if at and id ~= pr.left and id ~= pr.right then self:selectJob(at) end
     self.flash = { id = id, at = K.nowMs() }
     local lv = K.lv(st, id)
-    if k <= lv then return end
+    if k <= lv then C.tell(K.skillName(id) .. "  " .. T("IGUI_RNR_LvN", tostring(k)) .. ": " .. T("IGUI_RNR_LvDone")); return end
     if not K.locked(id) then C.tell(T("IGUI_RNR_NotHeld")); return end
     if k > lv + 1 then C.tell(T("IGUI_RNR_LvFirst", tostring(lv + 1)), true); return end
     local ok = K.levelCheck(st, id)
-    if ok then C.send("level", { id = id, to = lv + 1 })
+    if ok then C.tell(T("IGUI_RNR_Sent", K.skillName(id) .. "  " .. T("IGUI_RNR_LvN", tostring(lv + 1)))); C.send("level", { id = id, to = lv + 1 })
     else C.tell(K.skillName(id) .. "  " .. xpWords(st, id), true) end
 end
 function W:clickAbility(abId)
-    local ready = self:abilityState(C.st, abId) == "ready"
+    local state = self:abilityState(C.st, abId)
     self:selectJob(K.ABILITY[abId].prof, abId)
-    if ready then C.send("open", { ab = abId }) end
+    if state == "ready" then C.tell(T("IGUI_RNR_Sent", C.abilityName(abId))); C.send("open", { ab = abId })
+    elseif state == "locked" then
+        -- the first thing that is missing
+        local _, conds = K.abilityCheck(C.st, abId)
+        for _, c in ipairs(conds) do
+            if not c.ok then C.tell(C.abilityName(abId) .. ": " .. self:condWords({ c }, C.st):sub(6), true); break end
+        end
+    else C.tell(C.abilityName(abId) .. ": " .. T("IGUI_RNR_State_" .. state), state == "paused") end
+end
+-- a press on the wheel: looked up at the place of the press itself, never at
+-- where the mouse was when the picture was last drawn (the game draws its
+-- windows fewer times a second than it reads the mouse)
+function W:clickWheel(x, y)
+    local g = self.geo
+    if not g or not C.st then return end
+    local kind, what, at = under(self, g, x, y)
+    K.log("Window", "click %.0f, %.0f: %s %s %s (zoom %.2f)", x, y, tostring(kind or "nothing"), tostring(what or ""), tostring(at or ""), self.view.z)
+    if kind == "level" then self:clickLevel(what, at)
+    elseif kind == "node" then self:clickAbility(what)
+    elseif kind == "skill" then self:focusSkill(what)
+    elseif kind == "job" or kind == "face" then self:selectJob(what) end
 end
 
 -- ------------------------------------------------------------------ the wheel
@@ -398,15 +418,13 @@ function W:drawWheel(g, st)
     self:txtC(fit(ready > 0 and T("IGUI_RNR_ReadyN", tostring(ready)) or T("IGUI_RNR_ReadyNone"), room), cx, y + fh(L) + fh(S) + 5, ready > 0 and COL.gold or COL.dim)
     self:clearStencilRect()
 
-    local tip, fn
+    local tip
     if kind == "level" then
         tip = self:levelTip(st, what, at)
-        fn = function() self:clickLevel(what, at) end
     elseif kind == "wing" then
         tip = K.skillName(what) .. "  " .. T("IGUI_RNR_LvOf", tostring(K.lv(st, what))) .. "|" .. xpWords(st, what) .. "|" .. T("IGUI_RNR_About_" .. what)
     elseif kind == "skill" then
         tip = K.skillName(what) .. "  " .. T("IGUI_RNR_LvOf", tostring(K.lv(st, what))) .. "|" .. xpWords(st, what) .. (C.isReady(st, what) and "|" .. T("IGUI_RNR_CanLevel") or "")
-        fn = function() self:focusSkill(what) end
     elseif kind == "node" then
         local a = K.ABILITY[what]
         local state = self:abilityState(st, what)
@@ -417,15 +435,13 @@ function W:drawWheel(g, st)
             local _, conds = K.abilityCheck(st, what)
             tip = tip .. self:condWords(conds, st)
         end
-        fn = function() self:clickAbility(what) end
     elseif kind == "job" or kind == "face" then
         local q = K.PROFS[what]
         tip = C.profName(what) .. "  " .. T("IGUI_RNR_LvOf", tostring(K.profLevel(st, what))) .. "|" .. K.skillName(q.left) .. " " .. K.lv(st, q.left) .. " + " .. K.skillName(q.right) .. " " .. K.lv(st, q.right)
         if canOpen[what] then tip = tip .. "|" .. T("IGUI_RNR_FaceReady") end
         if kind == "face" then tip = tip .. "|" .. C.whoTip(what) end
-        fn = function() self:selectJob(what) end
     end
-    self:hit(g.ax, g.ay, g.aw, g.ah, fn, tip)
+    self:hit(g.ax, g.ay, g.aw, g.ah, function(px, py) self:clickWheel(px, py) end, tip)
     self.hits[#self.hits].wheel = true
     if kind == "node" then self.hits[#self.hits].art = WIN.artOf(K.ABILITY[what]) end
 end

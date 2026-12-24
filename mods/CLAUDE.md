@@ -2459,6 +2459,16 @@
   linked to two clients; runs the game's own ISChopTreeAction, ISForceOpen,
   ISUnbarricadeAction, ISEatFoodAction and trap functions, which are not in
   the repo).
+- 1.3.1 (owner 2026-12-24, in the real game: "cannot click a node"): two ways
+  a press on the wheel was lost without a word, both shown with the mock on
+  1.3.0: (1) 7 px of movement between press and release counted as dragging,
+  even with nothing to drag (zoom 1); now a drag needs zoom > 1 and 14 px,
+  and the place of the PRESS counts. (2) the click used what was under the
+  mouse when the window was last DRAWN; now W:clickWheel looks it up at the
+  press itself. Never keep "what is hovered" from render() for a click. Every
+  press answers on the message line (raised, what is missing, "Pressed: X")
+  and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
+  that these were the owner's cause: no console.txt of that session.
 
 ## Life With Style vending look (LWS 1.6.1, 2026-12-18)
 - Owner: "the placed vending machine looks like location_shop_accessories_01_16".
