@@ -168,8 +168,8 @@
     "type": "P",
     "en": "Alertness",
     "th": "ระวังหลัง",
-    "den": "Warns you when a zombie you can notice is closing in from behind. Never through walls.",
-    "dth": "เตือนเมื่อซอมบี้ที่ตัวละครรับรู้ได้กำลังเข้าประชิดจากด้านหลัง ห้ามเผยเป้าหมายผ่านกำแพง"
+    "den": "Warns you on the screen when a zombie comes closer behind you. Never through walls.",
+    "dth": "เตือนบนจอเมื่อมีซอมบี้เดินเข้ามาข้างหลัง ไม่เตือนทะลุกำแพง"
    },
    {
     "id": "security_guard.baton_training",
@@ -177,8 +177,8 @@
     "type": "P",
     "en": "Baton Training",
     "th": "ฝึกกระบอง",
-    "den": "Short blunt attacks use 15% less endurance.",
-    "dth": "ลด Endurance ที่ใช้โจมตีด้วย Short Blunt 15%"
+    "den": "With a short blunt weapon in hand, fighting uses 15% less endurance.",
+    "dth": "ถืออาวุธทู่สั้นแล้วต่อสู้เหนื่อยน้อยลง 15%"
    },
    {
     "id": "security_guard.defensive_stance",
@@ -186,8 +186,8 @@
     "type": "A",
     "en": "Defensive Stance",
     "th": "ตั้งรับ",
-    "den": "Shoves are 30% stronger while you hold the stance, but you walk slower.",
-    "dth": "เพิ่มประสิทธิภาพการผลัก 30% แลกกับความเร็วเคลื่อนที่ ลดผลเมื่อออกจากท่า"
+    "den": "One minute: a shove knocks a zombie down 25% more often. Everything costs 20% more endurance.",
+    "dth": "1 นาที: ผลักแล้วซอมบี้ล้มบ่อยขึ้น 25% แต่ทุกอย่างเหนื่อยเพิ่ม 20%"
    },
    {
     "id": "security_guard.crowd_control",
@@ -195,8 +195,8 @@
     "type": "P",
     "en": "Crowd Control",
     "th": "คุมฝูง",
-    "den": "Short blunt hits stagger zombies more often.",
-    "dth": "เพิ่มโอกาสทำให้ซอมบี้เสียหลักด้วย Short Blunt"
+    "den": "Short blunt hits stagger a zombie 25% more often.",
+    "dth": "ตีด้วยอาวุธทู่สั้นแล้วซอมบี้ผงะบ่อยขึ้น 25%"
    },
    {
     "id": "security_guard.hold_the_line",
@@ -204,8 +204,8 @@
     "type": "U",
     "en": "Hold the Line",
     "th": "ยืนหยัดรักษาแนว",
-    "den": "For 15 seconds you shove harder and lose balance less. Cooldown 180 seconds.",
-    "dth": "นาน 15 วินาที ผลักแรงขึ้นและเสียสมดุลน้อยลง คูลดาวน์ 180 วินาที"
+    "den": "15 seconds: shoves knock zombies down 60% more often, 40% less endurance used, less panic.",
+    "dth": "15 วินาที: ผลักแล้วซอมบี้ล้มบ่อยขึ้น 60% เหนื่อยน้อยลง 40% และตื่นตระหนกน้อยลง"
    }
   ]
  },
@@ -238,8 +238,8 @@
     "type": "P",
     "en": "Magazine Awareness",
     "th": "ตรวจแม็กกาซีน",
-    "den": "Shows the rounds left in the magazines you carry.",
-    "dth": "แสดงกระสุนคงเหลือในแม็กกาซีนที่พกอยู่ อัปเดตเมื่อของเปลี่ยน"
+    "den": "With a gun in hand: the rounds in every magazine you carry for it, on the screen.",
+    "dth": "ถือปืนอยู่จะเห็นบนจอว่าแม็กกาซีนที่พกมามีกระสุนอันละกี่นัด"
    },
    {
     "id": "assault.combat_reload",
@@ -247,8 +247,8 @@
     "type": "P",
     "en": "Combat Reload",
     "th": "บรรจุเร่งด่วน",
-    "den": "Changing magazines takes 15% less time.",
-    "dth": "ลดเวลาเปลี่ยนแม็กกาซีน 15%"
+    "den": "Everything about reloading takes 15% less time.",
+    "dth": "ทุกขั้นตอนของการบรรจุกระสุนใช้เวลาน้อยลง 15%"
    },
    {
     "id": "assault.tactical_reload",
@@ -256,8 +256,8 @@
     "type": "A",
     "en": "Tactical Reload",
     "th": "เลือกแม็กกาซีน",
-    "den": "Loads the fitting magazine with the most rounds and keeps the old one with its rounds.",
-    "dth": "เลือกแม็กกาซีนที่เข้ากันได้และมีกระสุนมากที่สุด เก็บแม็กเดิมโดยไม่ทำกระสุนหาย"
+    "den": "Puts in the fullest magazine you carry, 50% faster. The old one keeps its rounds.",
+    "dth": "ใส่แม็กกาซีนที่กระสุนเยอะที่สุดให้เลย เร็วขึ้น 50% อันเก่ายังมีกระสุนเท่าเดิม"
    },
    {
     "id": "assault.mobile_assault",
@@ -265,8 +265,8 @@
     "type": "P",
     "en": "Mobile Assault",
     "th": "จู่โจมเคลื่อนที่",
-    "den": "Smaller penalty for moving while you reload.",
-    "dth": "ลดโทษความคล่องตัวขณะเคลื่อนที่และบรรจุกระสุน"
+    "den": "Moving spoils your aim only half as much.",
+    "dth": "เดินไปเล็งไป เสียความแม่นน้อยลงครึ่งหนึ่ง"
    },
    {
     "id": "assault.breach_and_clear",
@@ -274,8 +274,8 @@
     "type": "U",
     "en": "Breach & Clear",
     "th": "เข้ากวาดพื้นที่",
-    "den": "12 seconds: change weapons 40% faster, reload 35% faster, less movement penalty. Cooldown 180 seconds.",
-    "dth": "นาน 12 วินาที เปลี่ยนอาวุธเร็วขึ้น 40% บรรจุเร็วขึ้น 35% ลดผลเสียจากการเคลื่อนที่ คูลดาวน์ 180 วินาที"
+    "den": "12 seconds: weapons in hand in 40% less time, reload in 35% less, moving does not spoil the aim.",
+    "dth": "12 วินาที: หยิบอาวุธเร็วขึ้น 40% บรรจุกระสุนเร็วขึ้น 35% และเดินแล้วไม่เสียความแม่น"
    }
   ]
  },
@@ -308,8 +308,8 @@
     "type": "P",
     "en": "Weapon Familiarity",
     "th": "รู้สภาพปืน",
-    "den": "Shows whether the gun in hand is ready, its condition and its rounds.",
-    "dth": "แสดงความพร้อม สภาพ และกระสุนของปืนที่ใช้งาน"
+    "den": "The gun in hand on the screen: ready or jammed, rounds and condition.",
+    "dth": "เห็นบนจอว่าปืนในมือพร้อมยิงหรือขัดลำ เหลือกี่นัด สภาพเท่าไร"
    },
    {
     "id": "gunner.steady_hands",
@@ -318,7 +318,7 @@
     "en": "Steady Hands",
     "th": "มือนิ่ง",
     "den": "Reaching full aim takes 15% less time.",
-    "dth": "ลดเวลาที่ใช้เล็งจนแม่นยำเต็มที่ 15%"
+    "dth": "เล็งจนนิ่งใช้เวลาน้อยลง 15%"
    },
    {
     "id": "gunner.recoil_control",
@@ -326,8 +326,8 @@
     "type": "P",
     "en": "Recoil Control",
     "th": "คุมแรงถีบ",
-    "den": "Recoil is 20% weaker.",
-    "dth": "ลดผลของแรงถีบ 20%"
+    "den": "After a shot the gun is back on target 20% sooner.",
+    "dth": "ยิงแล้วปืนกลับมาเข้าเป้าเร็วขึ้น 20%"
    },
    {
     "id": "gunner.trigger_discipline",
@@ -335,8 +335,8 @@
     "type": "P",
     "en": "Trigger Discipline",
     "th": "รอจังหวะยิง",
-    "den": "Standing still at full aim: +10% critical chance.",
-    "dth": "เมื่อหยุดนิ่งและเล็งเต็มที่ เพิ่มโอกาสคริติคอล 10%"
+    "den": "Standing still and aiming: one shot in ten does double damage.",
+    "dth": "ยืนนิ่งและเล็งอยู่ ยิงโดน 10 นัดจะแรงเป็นสองเท่าราว 1 นัด"
    },
    {
     "id": "gunner.deadeye",
@@ -344,8 +344,8 @@
     "type": "U",
     "en": "Deadeye",
     "th": "สมาธิมือปืน",
-    "den": "10 seconds: recoil 60% weaker, aiming 50% faster. Drains endurance and stops when you run out. Cooldown 180 seconds.",
-    "dth": "นาน 10 วินาที ลดแรงถีบ 60% ลดเวลาเล็ง 50% ใช้ Endurance ต่อเนื่องและหยุดเมื่อแรงหมด คูลดาวน์ 180 วินาที"
+    "den": "10 seconds: recoil passes in 60% less time, aim in half the time. Drains endurance and stops when you run out.",
+    "dth": "10 วินาที: แรงถีบหายไวขึ้น (ใช้เวลาน้อยลง 60%) เล็งเร็วเป็นสองเท่า กินแรงไปเรื่อยๆ และหยุดเมื่อหมดแรง"
    }
   ]
  },
@@ -1288,8 +1288,8 @@
     "type": "P",
     "en": "Emergency Sense",
     "th": "รับรู้เหตุฉุกเฉิน",
-    "den": "Shows which wounds bleed and how urgent they are, on you and on the player next to you.",
-    "dth": "แสดงแผลที่เลือดไหลและความเร่งด่วน ทั้งของตัวเองและผู้เล่นที่อยู่ติดกัน"
+    "den": "Right-click: which wounds bleed, how badly and what to bandage first, on you or a player next to you.",
+    "dth": "คลิกขวาเพื่อดูว่าแผลไหนเลือดออก หนักแค่ไหน ควรพันจุดไหนก่อน ทั้งของตัวเองและคนข้างๆ"
    },
    {
     "id": "paramedic.emergency_response",
@@ -1298,7 +1298,7 @@
     "en": "Emergency Response",
     "th": "เร่งเข้าช่วย",
     "den": "Running uses 30% less endurance while you are bleeding or badly hurt.",
-    "dth": "ลดการใช้ Endurance ขณะวิ่ง 30% เมื่อเลือดไหลหรือบาดเจ็บหนัก"
+    "dth": "วิ่งเหนื่อยน้อยลง 30% ตอนเลือดออกหรือบาดเจ็บหนัก"
    },
    {
     "id": "paramedic.stabilize",
@@ -1306,8 +1306,8 @@
     "type": "A",
     "en": "Stabilize",
     "th": "ประคองอาการ",
-    "den": "Slows a wounded person's bleeding for 60 seconds, to win time for a bandage.",
-    "dth": "ชะลอการเสียเลือดของผู้บาดเจ็บ 60 วินาที เพื่อให้มีเวลาทำแผล"
+    "den": "The worst open wound stops bleeding for 60 seconds, on you or a player who agrees. Then it bleeds on, unless it is bandaged.",
+    "dth": "แผลที่หนักที่สุดหยุดเลือด 60 วินาที ใช้กับตัวเองหรือคนที่ยินยอม ถ้ายังไม่พันแผลจะเลือดออกต่อ"
    },
    {
     "id": "paramedic.rescue_carry",
@@ -1315,8 +1315,8 @@
     "type": "A",
     "en": "Rescue Carry",
     "th": "เคลื่อนย้ายผู้บาดเจ็บ",
-    "den": "Support a badly hurt player who agrees and bring them out of danger.",
-    "dth": "พยุงผู้เล่นที่บาดเจ็บหนักและยินยอม ออกจากจุดอันตราย"
+    "den": "40 seconds next to a badly hurt player who agrees: they get endurance back, feel less pain and panic.",
+    "dth": "อยู่ข้างคนเจ็บหนักที่ยินยอม 40 วินาที เขาจะฟื้นแรง ปวดน้อยลง และตื่นตระหนกน้อยลง"
    },
    {
     "id": "paramedic.golden_minute",
@@ -1324,8 +1324,8 @@
     "type": "U",
     "en": "Golden Minute",
     "th": "นาทีชีวิต",
-    "den": "Below 15% health: bleeding and pain stop for 60 seconds, on you or the player next to you. No health is given back. Once per game day.",
-    "dth": "เมื่อพลังชีวิตต่ำกว่า 15% หยุดเลือดไหลและความเจ็บปวด 60 วินาที ใช้กับตัวเองหรือผู้เล่นที่อยู่ติดกัน ไม่คืนเลือดที่เสียไป ใช้ได้วันละครั้งในเกม"
+    "den": "Below 15% health: all bleeding stops and pain is gone for 60 seconds, on you or a player who agrees. No health is given back.",
+    "dth": "เลือดต่ำกว่า 15%: หยุดเลือดทุกแผลและหายปวด 60 วินาที ใช้กับตัวเองหรือคนที่ยินยอม ไม่เพิ่มเลือดให้"
    }
   ]
  },
@@ -1358,8 +1358,8 @@
     "type": "P",
     "en": "Route Memory",
     "th": "จำเส้นทาง",
-    "den": "Keeps the routes you ran on your own map, with a limited number of points.",
-    "dth": "บันทึกเส้นทางที่วิ่งผ่านบนแผนที่ส่วนตัว จำกัดจำนวนจุดและอายุข้อมูล"
+    "den": "The last way you ran is drawn on your own map, up to 60 points.",
+    "dth": "เส้นทางที่วิ่งล่าสุดขึ้นบนแผนที่ของคุณเอง ไม่เกิน 60 จุด"
    },
    {
     "id": "courier.silent_running",
@@ -1367,8 +1367,8 @@
     "type": "P",
     "en": "Silent Running",
     "th": "วิ่งเงียบ",
-    "den": "Running is 20% quieter.",
-    "dth": "ลดเสียงจากการวิ่ง 20%"
+    "den": "While you run, your steps are as quiet as with the game's trait Graceful (about 40% quieter).",
+    "dth": "ตอนวิ่ง เสียงฝีเท้าเบาเหมือนมี trait Graceful ของเกม (เบาลงราว 40%)"
    },
    {
     "id": "courier.travel_rhythm",
@@ -1376,8 +1376,8 @@
     "type": "P",
     "en": "Travel Rhythm",
     "th": "จังหวะเดินทาง",
-    "den": "Running without a stop or a bump slowly cuts endurance use, up to 25%. Resets when you break the rhythm.",
-    "dth": "วิ่งต่อเนื่องโดยไม่หยุดหรือชนจะค่อย ๆ ลดการใช้ Endurance สูงสุด 25% รีเซ็ตเมื่อเสียจังหวะ"
+    "den": "Running without a stop saves more and more endurance, up to 25% after 20 seconds. Gone after 3 seconds of rest.",
+    "dth": "วิ่งไม่หยุดยิ่งนานยิ่งประหยัดแรง สูงสุด 25% เมื่อครบ 20 วินาที หยุดเกิน 3 วินาทีเริ่มใหม่"
    },
    {
     "id": "courier.delivery_contract",
@@ -1385,8 +1385,8 @@
     "type": "A",
     "en": "Delivery Contract",
     "th": "สัญญาส่งของ",
-    "den": "Take a sealed parcel with a receiver, a fee and return terms; paid once on delivery.",
-    "dth": "รับพัสดุปิดผนึก กำหนดผู้รับ ค่าจ้าง เงื่อนไขคืนของ และจ่ายเมื่อส่งสำเร็จครั้งเดียว"
+    "den": "A place 120 to 250 tiles away: get there on foot in time for Sprinting and Lightfoot XP and a better mood.",
+    "dth": "ได้จุดหมายห่าง 120 ถึง 250 ช่อง ไปถึงด้วยเท้าทันเวลาจะได้ XP วิ่งเร็วและย่องเบา และอารมณ์ดีขึ้น"
    },
    {
     "id": "courier.second_wind",
@@ -1394,8 +1394,8 @@
     "type": "U",
     "en": "Second Wind",
     "th": "แรงฮึด",
-    "den": "When exhausted: regain 40% endurance (never above full) and save effort for 15 seconds. Cooldown 300 seconds.",
-    "dth": "เมื่อเหนื่อยล้าสูง ฟื้น Endurance 40% ของค่าสูงสุดโดยไม่เกินเพดาน และประหยัดแรง 15 วินาที คูลดาวน์ 300 วินาที"
+    "den": "Below 50% endurance: 40% comes back at once and running costs half for 15 seconds.",
+    "dth": "แรงต่ำกว่า 50%: ได้แรงคืนทันที 40% และเหนื่อยน้อยลงครึ่งหนึ่ง 15 วินาที"
    }
   ]
  },
@@ -1428,8 +1428,8 @@
     "type": "P",
     "en": "Noise Awareness",
     "th": "ประเมินเสียง",
-    "den": "Shows a ring with the rough reach of the noise you are making.",
-    "dth": "แสดงวงรัศมีเสียงโดยประมาณของตัวละครตามกิจกรรมปัจจุบัน"
+    "den": "While you move: how many tiles away your steps can be heard, on the screen.",
+    "dth": "ตอนเคลื่อนที่จะเห็นบนจอว่าเสียงฝีเท้าดังไปไกลกี่ช่อง"
    },
    {
     "id": "scout.soft_step",
@@ -1437,8 +1437,8 @@
     "type": "P",
     "en": "Soft Step",
     "th": "ก้าวเบา",
-    "den": "Walking and sneaking are 20% quieter.",
-    "dth": "ลดเสียงเดินและย่อง 20%"
+    "den": "Walking and sneaking are as quiet as with the game's trait Graceful (about 40% quieter).",
+    "dth": "เดินและย่องเบาเหมือนมี trait Graceful ของเกม (เบาลงราว 40%)"
    },
    {
     "id": "scout.recon_report",
@@ -1446,8 +1446,8 @@
     "type": "A",
     "en": "Recon Report",
     "th": "รายงานลาดตระเวน",
-    "den": "Marks the zombies you can see on your own map, with the time you saw them.",
-    "dth": "ทำเครื่องหมายซอมบี้ที่มองเห็นบนแผนที่ของตัวเอง พร้อมเวลาที่เห็น"
+    "den": "Marks the zombies you see right now on your own map, with the time.",
+    "dth": "ปักซอมบี้ที่เห็นตอนนี้ลงบนแผนที่ของคุณเอง พร้อมบอกว่านานแค่ไหนแล้ว"
    },
    {
     "id": "scout.low_profile",
@@ -1455,8 +1455,8 @@
     "type": "P",
     "en": "Low Profile",
     "th": "พรางตัว",
-    "den": "Zombies notice you less while you sneak behind cover.",
-    "dth": "ลดโอกาสที่ซอมบี้สังเกตเห็นขณะย่องและมีสิ่งกำบัง"
+    "den": "While you sneak, zombies notice you as if you had the game's trait Inconspicuous.",
+    "dth": "ตอนย่อง ซอมบี้สังเกตเห็นยากเหมือนมี trait Inconspicuous ของเกม"
    },
    {
     "id": "scout.ghost_route",
@@ -1464,8 +1464,8 @@
     "type": "U",
     "en": "Ghost Route",
     "th": "เส้นทางเงา",
-    "den": "60 seconds: walking and sneaking are 35% quieter. Ends when you run or attack. Cooldown 300 seconds.",
-    "dth": "นาน 60 วินาที ลดเสียงเดินและย่อง 35% หยุดทันทีเมื่อวิ่งหรือโจมตี คูลดาวน์ 300 วินาที"
+    "den": "60 seconds: quiet steps, hard to notice, and zombies that lost sight of you stop coming. Ends when you run or attack.",
+    "dth": "60 วินาที: เดินเงียบ สังเกตเห็นยาก และซอมบี้ที่มองไม่เห็นคุณแล้วจะเลิกตาม จบทันทีเมื่อวิ่งหรือโจมตี"
    }
   ]
  },
@@ -1498,8 +1498,8 @@
     "type": "P",
     "en": "Blind Spot",
     "th": "มุมอับสายตา",
-    "den": "Shows a sign when the zombie you look at has not noticed you.",
-    "dth": "แสดงสัญลักษณ์เมื่ออยู่ในตำแหน่งที่ซอมบี้เป้าหมายยังไม่พบผู้เล่น ใช้เฉพาะข้อมูลที่เกมเปิดให้เห็น"
+    "den": "The nearest zombie in front of you: has it noticed you, is its back turned? On the screen.",
+    "dth": "ซอมบี้ตัวใกล้สุดข้างหน้าเห็นคุณหรือยัง หันหลังอยู่ไหม ดูได้บนจอ"
    },
    {
     "id": "assassin.silent_blade",
@@ -1507,8 +1507,8 @@
     "type": "P",
     "en": "Silent Blade",
     "th": "มีดไร้เสียง",
-    "den": "Short blade attacks are 30% quieter.",
-    "dth": "ลดเสียงโจมตีด้วยมีดสั้น 30%"
+    "den": "When you kill with a short blade, zombies near you that do not see you stop coming.",
+    "dth": "ฆ่าด้วยมีดแล้ว ซอมบี้ใกล้ๆ ที่มองไม่เห็นคุณจะเลิกตาม"
    },
    {
     "id": "assassin.ambush",
@@ -1516,8 +1516,8 @@
     "type": "P",
     "en": "Ambush",
     "th": "ซุ่มโจมตี",
-    "den": "+50% damage to zombies that have not noticed you.",
-    "dth": "เพิ่มความเสียหาย 50% ต่อซอมบี้ที่ยังไม่ตรวจพบผู้เล่น"
+    "den": "Hits by hand do 50% more damage to a zombie that is not after you.",
+    "dth": "โจมตีระยะประชิดแรงขึ้น 50% กับซอมบี้ที่ยังไม่รู้ตัว"
    },
    {
     "id": "assassin.silent_takedown",
@@ -1525,8 +1525,8 @@
     "type": "A",
     "en": "Silent Takedown",
     "th": "กำจัดเงียบ",
-    "den": "A small game: take down a normal zombie from behind. A miss alerts it.",
-    "dth": "มินิเกมจัดการซอมบี้ปกติจากด้านหลัง ถ้าพลาดมันจะรู้ตัว"
+    "den": "Behind a zombie that has not noticed you, knife in hand: a short timing game. A hit kills it, a miss wakes it.",
+    "dth": "อยู่หลังซอมบี้ที่ยังไม่รู้ตัวและถือมีด จะมีมินิเกมจับจังหวะ กดตรงคือตาย พลาดคือมันรู้ตัว"
    },
    {
     "id": "assassin.chain_execution",
@@ -1534,8 +1534,8 @@
     "type": "U",
     "en": "Chain Execution",
     "th": "ต่อเนื่องไร้เสียง",
-    "den": "After a silent takedown the next one starts faster, up to 3 in a row. Resets when you miss or are seen.",
-    "dth": "เมื่อกำจัดเงียบสำเร็จ ลดเวลาเตรียมตัวสำหรับตัวถัดไป ต่อได้สูงสุด 3 เป้าหมายรวมตัวแรก รีเซ็ตเมื่อพลาดหรือถูกพบ"
+    "den": "15 seconds: short blade hits kill zombies that are not after you, five at most. Silent Takedown has no cooldown meanwhile.",
+    "dth": "15 วินาที: ฟันด้วยมีดโดนซอมบี้ที่ยังไม่รู้ตัวคือตายทันที สูงสุด 5 ตัว และกำจัดเงียบไม่ติดคูลดาวน์"
    }
   ]
  },
@@ -1568,8 +1568,8 @@
     "type": "P",
     "en": "Blade Knowledge",
     "th": "รู้จักคมดาบ",
-    "den": "See the power, speed, damage and reach of knives and swords.",
-    "dth": "ดูประสิทธิภาพ ความเร็ว ความเสียหาย และระยะของมีดและดาบ"
+    "den": "Right-click a knife or sword: damage, speed, reach, critical chance, wear and sharpness.",
+    "dth": "คลิกขวาที่มีดหรือดาบ จะเห็นดาเมจ ความเร็ว ระยะ โอกาสคริติคอล การสึกหรอ และความคม"
    },
    {
     "id": "blade_instructor.quick_draw",
@@ -1577,8 +1577,8 @@
     "type": "P",
     "en": "Quick Draw",
     "th": "ชักอาวุธไว",
-    "den": "Changing between short and long blades takes 35% less time.",
-    "dth": "ลดเวลาเปลี่ยนระหว่างมีดสั้นและดาบ 35%"
+    "den": "Taking a knife or sword in hand takes 35% less time.",
+    "dth": "หยิบมีดหรือดาบขึ้นมือเร็วขึ้น 35%"
    },
    {
     "id": "blade_instructor.combat_stance",
@@ -1586,8 +1586,8 @@
     "type": "A",
     "en": "Combat Stance",
     "th": "ท่าต่อสู้",
-    "den": "Pick a stance: speed, damage or stamina. One at a time, each with its price.",
-    "dth": "เลือกท่าเน้นความเร็ว ความเสียหาย หรือประหยัดแรง ใช้ได้ทีละหนึ่งท่าและแสดงข้อแลกเปลี่ยน"
+    "den": "Two minutes, pick one: Edge (more damage, more effort), Flow (less effort, thirstier) or Guard (more staggers, a little more effort).",
+    "dth": "เลือก 1 ท่า นาน 2 นาที: คมดาบ (แรงขึ้นแต่เหนื่อยขึ้น) ลื่นไหล (เหนื่อยน้อยแต่หิวน้ำ) ตั้งการ์ด (ซอมบี้ผงะบ่อยแต่เหนื่อยขึ้นนิดหน่อย)"
    },
    {
     "id": "blade_instructor.blade_training",
@@ -1595,8 +1595,8 @@
     "type": "S",
     "en": "Blade Training",
     "th": "ฝึกอาวุธมีคม",
-    "den": "Train other players: a short XP bonus for blades from real practice.",
-    "dth": "จัดการฝึกให้ผู้เล่นอื่นได้รับโบนัส XP มีดหรือดาบชั่วคราวจากกิจกรรมที่ให้ XP จริง เคารพเพดานเดิม"
+    "den": "10 minutes: players within 15 tiles of you get 25% more blade XP. Alone you get 10% more.",
+    "dth": "10 นาที: ผู้เล่นในระยะ 15 ช่องได้ XP มีดและดาบเพิ่ม 25% ถ้าอยู่คนเดียวคุณได้เพิ่ม 10%"
    },
    {
     "id": "blade_instructor.blade_dance",
@@ -1604,8 +1604,8 @@
     "type": "U",
     "en": "Blade Dance",
     "th": "ระบำดาบ",
-    "den": "Hits in a row build up to 25% more speed and 25% less effort. Lost when you miss, get hit or stop.",
-    "dth": "โจมตีซอมบี้ต่อเนื่องสะสมความเร็วสูงสุด 25% และประหยัดแรงสูงสุด 25% ล้างเมื่อพลาด ถูกโจมตี หรือหมดช่วงต่อเนื่อง"
+    "den": "45 seconds: every blade hit in a row adds 5% damage and saves 5% effort, up to 25%. Gone after 4 seconds without a hit or when you are hurt.",
+    "dth": "45 วินาที: ฟันโดนต่อเนื่องแต่ละครั้งดาเมจ +5% และประหยัดแรง +5% สูงสุด 25% หายเมื่อไม่ฟันโดนเกิน 4 วินาทีหรือโดนทำร้าย"
    }
   ]
  },

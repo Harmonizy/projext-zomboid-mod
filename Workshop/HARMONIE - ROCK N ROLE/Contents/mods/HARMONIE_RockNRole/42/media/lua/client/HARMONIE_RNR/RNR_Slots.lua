@@ -102,6 +102,18 @@ function SL.press(i)
     local left = SL.left(SL.cd, ab)
     if left > 0 then return C.tell(T("IGUI_RNR_Why_cooldown", tostring(math.ceil(left / 1000))), true) end
     local d = FX.DEF[ab]
+    -- one of several (Combat Stance): picked here, the server checks it again
+    if d.picks and ISContextMenu then
+        local m = ISContextMenu.get(0, getMouseX(), getMouseY())
+        if m then
+            for _, id in ipairs(d.picks) do
+                local o = m:addOption(T("IGUI_RNR_Pick_" .. id), i, function(s) C.send("use", { slot = s, pick = id }) end)
+                local tt = ISWorldObjectContextMenu and ISWorldObjectContextMenu.addToolTip and ISWorldObjectContextMenu.addToolTip()
+                if tt and o then tt.description = T("IGUI_RNR_Pick_" .. id .. "_t"); o.toolTip = tt end
+            end
+            return
+        end
+    end
     local near = d.person and SL.near(d.person) or {}
     if #near == 0 or not ISContextMenu then return C.send("use", { slot = i }) end
     local m = ISContextMenu.get(0, getMouseX(), getMouseY())
@@ -355,6 +367,21 @@ C.H.shove = function(args)
         if q then FX.shove(z, q.down); n = n + 1 end
     end
     K.logOnce("shove", "Slots", "zombies thrown back on this computer too: %d of %d (logged once)", n, #(args.list or {}))
+end
+
+-- a hit of an ability, or a zombie that lost interest: the same here
+C.H.zed = function(args)
+    local want = {}
+    for _, q in ipairs(args.list or {}) do if q.id then want[q.id] = q end end
+    local by = args.by and getPlayerByOnlineID and getPlayerByOnlineID(args.by) or nil
+    local list = call(getCell and getCell(), "getZombieList")
+    local n = 0
+    for i = (tonumber(call(list, "size")) or 0) - 1, 0, -1 do
+        local z = list:get(i)
+        local q = z and want[tonumber(call(z, "getOnlineID"))]
+        if q then FX.zedDo(z, q, by); n = n + 1 end
+    end
+    K.logOnce("zed", "Slots", "zombies hit by abilities on this computer too: %d of %d (logged once)", n, #(args.list or {}))
 end
 
 if Events then

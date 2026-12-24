@@ -2218,7 +2218,9 @@
 - Phases: 1 = levels, tree, window, icon, opening abilities (1.0.0). 2 = the
   active slots do something + 4 professions (01 lumberjack, 08 trapmaker, 18
   traditional_healer, 33 rescue_specialist) = 20 abilities (1.1.0, below).
-  3+ = the other 29. An ability without an effect says so everywhere
+  3 = the other 29 in batches: A = 8 fighters and runners (1.3.0, below), B =
+  nature + food (06 07 09 10 11 12 13 14 17), C = craft + repair (02 15 16 24
+  25 26 29 30 31 32), D = cars (27 28). An ability without an effect says so everywhere
   (IGUI_RNR_NoEffectYet, shown when not K.works(id) = no FX.DEF entry): never
   FX.def one whose effect does not work. Abilities need not follow the owner's
   first list ("change them").
@@ -2228,6 +2230,7 @@
   (copy of the state, colours, messages), RNR_Window.lua (full screen window
   + drawing kit), RNR_Tree.lua, RNR_Tabs.lua, RNR_Float.lua (the icon),
   RNR_Hub.lua (joins the hub at runtime like Event Nor Eated; no hub copy).
+  K.VERSION in RNR_Core.lua is logged at start: raise it with modversion.
 - HOW A LEVEL IS HELD (IsoGameCharacter.XP.AddXP, decompiled 42.20): the game
   levels a skill only on the AddXP call that CROSSES the threshold; at or
   above it XP simply grows, up to the total of level 10. A level we did not
@@ -2356,6 +2359,58 @@
   the wheel). WIN.artOf(a) + WIN.tintOf(state); W:pic picks the size by width.
   A picture never says what an ability does alone: the hover box has both.
   The old shape badges (ab_on_ / ab_of_ / shapeOf) are gone.
+- PHASE 3 BATCH A (1.3.0): 03 security_guard, 04 assault, 05 gunner, 19
+  paramedic, 20 courier, 21 scout, 22 assassin, 23 blade_instructor = 40
+  abilities (60 work now). Two shared engines, then small job files:
+  * RNR_Body.lua (authority, once a second): FX.eachSecond(ab, fn), FX.saver
+    (ab, fn -> share of the endurance used that comes back; shares add up,
+    -0.5..0.7), FX.trait(ab, "GRACEFUL" | "INCONSPICUOUS", fn): the game's own
+    trait is ON only while fn says so (+4.5 s, so it does not flicker), ours
+    are marked in modData RNR_tr and taken off after a crash; a trait the
+    player chose is never touched; sent with sendSyncPlayerFields(p, 2) only
+    on change. FX.bleeding, FX.gun, FX.weaponIs, FX.num (a number for the
+    screen), FX.xp, FX.marksOf + "marks" (own way / seen zombies, own store).
+  * RNR_Fight.lua (authority): FX.onHit(ab, fn(p,e,z,w,c)) sets c.add (share
+    of the damage more), c.stagger / c.down (percent), c.kill, c.shove;
+    FX.onShove, FX.onKill, FX.hand("reload" | "equip", ab, fn -> speed). The
+    hit is judged at OnHitZombie (it comes BEFORE the damage and before the
+    zombie takes a target: z:getTarget() is still the state before the hit),
+    the damage measured a tick later; the server tells every player within 80
+    tiles ("zed") and each game does it to its own copy. A client never
+    decides. FX.forget = zombies that do not SEE the player drop their target.
+  * Client: RNR_Hud.lua (HU.add(ab, order, fn(p) -> text, colour): one line
+    only while there is something to say; gold bar = drag; button in the
+    active tab hides them), RNR_Gun.lua (aim / recoil / moving numbers of this
+    player's own shooter), RNR_Marks.lua (drawn over ISWorldMap.render, own
+    map only), RNR_Takedown.lua (timing game; the server started it and
+    checks time, distance and the zombie again).
+  * A gun is never made ready sooner than G.SHOT_MS 300 after a shot: the
+    server's AntiCheatHitWeapon counts single shots under 150 ms apart as
+    "attack rate is too high" (kick). MaxHitCount and range are never changed.
+  * Ability with a choice: FX.def picks = { {id, key}, ... } -> menu ->
+    use(p, e, args.pick) (combat_stance).
+  * Changed from the first descriptions (git show ea26917:mods/
+    HARMONIE_RockNRole/tools/rnr_data.json) because the plain game has no safe
+    way: Defensive Stance / Hold the Line = shoves knock down more often +
+    effort (were "stronger shoves, slower walk / lose balance less");
+    Trigger Discipline = 1 shot in 10 double damage (was +10 percent crit:
+    would change the gun); Mobile Assault = aim spoiled half by moving (was
+    reloading while moving); Rescue Carry = endurance back, less pain for a
+    hurt player beside you (was carrying); Delivery Contract = a place + XP
+    (was a parcel with a receiver and a fee); Noise Awareness = tiles in a
+    line (was a ring); Silent Running / Soft Step / Low Profile / Ghost
+    Route = the game's traits Graceful / Inconspicuous (were own percents);
+    Silent Blade = zombies that do not see you stop coming (was quieter);
+    Chain Execution = 15 s, 5 kills (was 3 in a row after a takedown);
+    Combat Stance = damage / effort / stagger and Blade Dance = damage +
+    effort (were attack speed); Golden Minute = 20 min cooldown (was once
+    a game day).
+  * Mock test: scratchpad test_rnrfx130.py (114 checks: SP EN / TH, a server
+    linked to two clients, forged messages), world rnr_world2.lua, pictures
+    rnr_shots3.py. UNVERIFIED in the game: setTarget(nil) as "forget", trait
+    sync, aim / recoil / moving numbers in MP, Kill / applyDamage from the
+    server, isDoShove on the server, zone names TownZone / TrailerPark / Nav,
+    addPlayerHomingPoint, drawing on the map, ReloadSpeed in MP.
 - UNVERIFIED in the game (1.1.0): the OnEat key of the item, isItemFresh on a
   trap, knock-down of zombies seen by other MP players, the stat sync after a
   server change (falls back when a sync function is missing), tree names from

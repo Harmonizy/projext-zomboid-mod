@@ -4,6 +4,8 @@
 -- Right-click a tree (Wood Sense), a placed trap (Trap Inspection), a door,
 -- window or barricade (Rescue Assessment), a herb (Herbal Knowledge): one
 -- line; hover = the facts, click = the same in a window. Only reads.
+-- 1.3.0: a blade (Blade Knowledge); wounds, yours or of a player next to you
+-- (Emergency Sense: the server answers, see RNR_Job_Paramedic).
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Slots"
@@ -178,11 +180,47 @@ function LK.remedy(item)
     return tostring(call(item, "getDisplayName") or call(item, "getName")), rows, table.concat(names, " + ")
 end
 
+-- ------------------------------------------------------------------ a blade
+function LK.blade(item)
+    local function num(m) return tonumber(call(item, m)) end
+    local a, b, sp = num("getMinDamage") or 0, num("getMaxDamage") or 0, num("getBaseSpeed") or 1
+    local cond, max = num("getCondition") or 0, num("getConditionMax") or 0
+    local rows = {
+        row(T("IGUI_RNR_Lk_kind"), T(FX.weaponIs(item, "LONG_BLADE") and "IGUI_RNR_Lk_long" or "IGUI_RNR_Lk_short"), COL.gold),
+        row(T("IGUI_RNR_Lk_damage"), string.format("%.1f - %.1f", a, b)),
+        row(T("IGUI_RNR_Lk_speed"), string.format("%.2f", sp)),
+        row(T("IGUI_RNR_Lk_dps"), string.format("%.1f", (a + b) / 2 * sp), COL.good),
+        row(T("IGUI_RNR_Lk_crit"), pc(num("getCriticalChance"))),
+        row(T("IGUI_RNR_Lk_reach"), string.format("%.2f", num("getMaxRange") or 0)),
+        row(T("IGUI_RNR_Lk_cond"), round(cond) .. " / " .. round(max), cond < max * 0.3 and COL.bad or COL.text),
+    }
+    local wear = num("getConditionLowerChance")
+    if wear and wear > 0 then rows[#rows + 1] = row(T("IGUI_RNR_Lk_wear"), T("IGUI_RNR_Lk_oneIn", round(wear))) end
+    if call(item, "hasSharpness") then
+        local s = num("getSharpness")
+        if s then rows[#rows + 1] = row(T("IGUI_RNR_Lk_sharp"), pc(s * 100), s < 0.3 and COL.bad or COL.text) end
+    end
+    return tostring(call(item, "getDisplayName") or call(item, "getName")), rows
+end
+
+-- ------------------------------------------------------------------ wounds: one line for you when you are hurt, one per player next to you
+function LK.sense(context, p)
+    if not K.has(p, "paramedic.emergency_sense") then return end
+    local function add(label, name)
+        local opt = context:addOption(label, nil, function() C.send("sense", { to = name }) end)
+        local tt = ISWorldObjectContextMenu and ISWorldObjectContextMenu.addToolTip and ISWorldObjectContextMenu.addToolTip()
+        if tt and opt then tt.description = T("IGUI_RNR_Es_optTip"); opt.toolTip = tt end
+    end
+    if FX.health(p) < 99 or #FX.bleeding(p) > 0 then add(T("IGUI_RNR_Es_optMe"), nil) end
+    for i, q in ipairs(K.Slots.near(K.Paramedic.REACH)) do if i <= 4 then add(T("IGUI_RNR_Es_opt", q.name), q.name) end end
+end
+
 -- ------------------------------------------------------------------ right-click
 function LK.world(playerNum, context, objects, test)
     if test or (tonumber(playerNum) or 0) ~= 0 or not C.st then return end
     local p = C.me()
     if not p or call(p, "getVehicle") then return end
+    LK.sense(context, p)
     local wood, trapEye, rescue = K.has(p, "lumberjack.wood_sense"), K.has(p, "trapmaker.trap_inspection"), K.has(p, "rescue_specialist.rescue_assessment")
     if not wood and not trapEye and not rescue then return end
     local tree, trap, portal, kind
@@ -215,6 +253,12 @@ function LK.items(playerNum, context, items)
     if t == K.Healer.ITEM then
         local ok, title, rows, short = pcall(LK.remedy, item)
         if ok then LK.option(context, T("IGUI_RNR_Lk_optRemedy", short), title, rows, false) end
+        return
+    end
+    if K.has(p, "blade_instructor.blade_knowledge") and K.Blade.blade(item) then
+        local ok, title, rows = pcall(LK.blade, item)
+        if ok then LK.option(context, T("IGUI_RNR_Lk_optBlade"), title, rows, false)
+        else K.logOnce("look:blade", "Look", "a blade could not be read: %s", tostring(title)) end
         return
     end
     local mortar = false

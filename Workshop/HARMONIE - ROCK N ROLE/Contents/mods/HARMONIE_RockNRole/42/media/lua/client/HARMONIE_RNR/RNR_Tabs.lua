@@ -154,6 +154,12 @@ function W:drawActive(x, y, w, h)
     local lb = T(C.loadPrefs().bar == "0" and "IGUI_RNR_Act_BarOn" or "IGUI_RNR_Act_BarOff")
     local bw = tw(lb) + 24
     if K.Slots then self:button(sx + sw - bw - 14, cy + 2, lb, K.Slots.toggle, { w = bw, tip = T("IGUI_RNR_Act_BarTip") }) end
+    if K.Hud then
+        local lh = T(K.Hud.off() and "IGUI_RNR_Act_HudOn" or "IGUI_RNR_Act_HudOff")
+        local hw = tw(lh) + 24
+        self:button(sx + sw - bw - hw - 20, cy + 2, lh, K.Hud.toggle, { w = hw, tip = T("IGUI_RNR_Act_HudTip") })
+        bw = bw + hw + 6
+    end
     self:para(T("IGUI_RNR_Act_Keys", table.concat(keys, ", ")), sx + 14, cy + 2, sw - bw - 44, COL.extra, S, 2)
 end
 
@@ -276,7 +282,7 @@ function W:drawChar(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ guide
-WIN.GUIDE = { "lock", "press", "extra", "wheel", "ability", "active", "use", "works", "start", "passive", "icon", "next" }
+WIN.GUIDE = { "lock", "press", "extra", "wheel", "ability", "active", "use", "lines", "works", "start", "passive", "icon", "next" }
 -- the professions whose five abilities all work
 function WIN.working()
     local out = {}
