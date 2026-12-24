@@ -164,6 +164,19 @@
   after an admin picked one (owner 2026-12-18, LWS 1.6.3:
   `LWSV.propVal`). TWA's customNameOf still asks for Val (guarded: it just
   returns nil).
+- An item's ConditionMax is NEVER saved or sent by B42 (dropped / boxed /
+  loaded = a new object at the script's max, its condition cut to it). The
+  highest sharpness is condition / max (head / head max with a head) and
+  getSharpness() CUTS the sharpness to it for good -- the tooltip and
+  getCriticalChance() call it. Never raise a max without the amount.
+  There is NO setHeadConditionMax: the head's max is the item attribute
+  HeadConditionMax (item:getAttributes():putFromScript(Attribute
+  .HeadConditionMax, "70") -- an integer STRING). DoParam does not reach
+  attributes once the scripts are loaded: write the script's template
+  (getComponentScriptFor(ComponentType.Attributes):getTemplateContainer()).
+  An MP client's syncItemFields (hotbar) overwrites the SERVER's condition,
+  head and whole ModData. All in TWAWeaponState (TWA 1.8.23); a mock item
+  must behave like that (scratchpad test_wstate1823.py).
 - A Lua syntax error kills the whole file with one console line and no other
   sign (HM_Settings.lua, 2026-10-10 to 10-23: settings rows gone). Before a
   release, load every changed .lua once (lupa `load()` is enough).
@@ -988,7 +1001,8 @@
   and OnEquipPrimary raises an older spear item (max condition and head keep
   the same share, wear 1:N up). FoldDamascus line kept (non-Damascus <= 25).
   37 of 64 spears changed; 21 are vanilla. Rerunning fix_spears.py is safe.
-- TWA 1.8.3 (owner: "find the bugs of 138"): a vanilla spear script with a
+- TWA 1.8.3 (the head part never worked -- see 1.8.23; owner: "find the bugs
+  of 138"): a vanilla spear script with a
   head below its floor gets HeadConditionMax / HeadCondition by DoParam too
   (getter-guarded; heads were what broke our own spears). And (1.8.1's gem
   text) IGUI_TWA_Gem_WeldGem takes no argument: the "80%" is added in Lua --
@@ -1105,7 +1119,8 @@
   100 in all; Excellent: diamond 1.25, others 3.25 percent per smash. The
   gem chance by quality is unchanged (50 / 25 / 0). A world that already
   saved 1.8.8's 4 / 6.4 keeps them until an admin changes them.
-  Diamond also adds HEAD condition (owner: "the head too"; sharpness not):
+  Diamond also adds HEAD condition (never worked before 1.8.23: no such
+  Java setter; owner: "the head too"; sharpness not):
   G.GEMS TWA_Diamond = ConditionMax 50 + HeadConditionMax 50 (flat, by step).
   New G.FIELDS HeadConditionMax (get/setHeadConditionMax, label
   IGUI_TWA_Stat_HeadCondition, `head = true`): G.hasHead(weapon) = B42
@@ -4613,3 +4628,40 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   Parts of other groups keep SVU3's behaviour. Mock test: scratchpad
   test_cfcbreak220.py (runs SVU3's REAL Update.Protection from
   untrusted_cfc, first shows the old drop).
+- TWA 1.8.23 (owner 2026-12-24: "the condition differs between held and put
+  down; gems raise the capacity but not the amount -- sharpness, head and
+  handle low when made; after this update every weapon full again, once").
+  Causes, read from the 42.20.2 Java (Known traps has the rules):
+  (1) in MP the server put the gem in (condition + max), the client got only
+  the gem -> its max went up alone, the first tooltip cut its sharpness, and
+  taking the weapon off the hotbar pushed the low condition to the server;
+  (2) a dropped / boxed copy is at the script's max; (3) Diamond's head bonus
+  used a setter that does not exist; (4) 27 of our weapons were MADE with a
+  head below their ConditionMax (Damascus Rok Hatchet 13 of 26 = never
+  sharper than half) and vanilla spears kept their old head; (5) Jade in MP
+  changed only the client's copy.
+  * `shared/HARMONIE_TWA_WeaponState.lua` (TWAWeaponState = WS): settle
+    (max condition + head max + amounts together; `follow` = new amount: a
+    new copy -> the kept one minus what it lost while cut, a gem -> + the
+    same as the max, 0 stays 0), ensure (a new OBJECT with gems gets its
+    values: WS.applied by id + object + gems), seen (tooltip, before the
+    game's render), md.TWA_GemCond = { c, cm, h, hm, s } written by the
+    AUTHORITY only (G.snapshot; in hand every second, carried every 5 s in
+    TWABagUp.maintain's walk), guard (server: a drop of 3+ exactly onto the
+    script's max = a cut copy pushed by a client -> kept values back), push /
+    applyState ("weaponState" to the owner after a gem, re-grade, debug op,
+    login, restore), edge (Jade on the server, once a second; SP keeps
+    HARMONIE_TWA_GemEdge.lua).
+  * The free restore: WS.carried -> WS.fill once per weapon made in TWA
+    (grade / CraftedBy / our item type; broken ones too, never unfinished
+    or plain vanilla ones), mark md.TWA_Full1823 (Finish sets it on new
+    weapons; WS.done guards a mark lost with an old ModData copy). Weapons in
+    boxes get it when they are first carried. MP: only after that client said
+    "weaponReady". Halo IGUI_TWA_WeaponsFull (%1 count), log line per weapon.
+  * `client/HARMONIE_TWA_WeaponView.lua`: weapons in the inventory / loot
+    window (OnRefreshInventoryWindowContainers "end"), and syncItemFields
+    wrapped (varargs) so a cut copy is never sent.
+  * `tools/fix_heads.py`: every weapon script with a head has HeadCondition =
+    HeadConditionMax (35 changed, only up). Run it after gen_ragnarok.py /
+    fix_spears.py.
+  Mock test: scratchpad test_wstate1823.py (53 checks, Java-like items).

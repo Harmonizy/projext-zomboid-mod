@@ -162,6 +162,8 @@ function TWA_FinishCraftAction:complete()
             -- its ModData already on it.
             local md = newItem:getModData()
             md.TWA_CraftedBy = crafterName(self.character)
+            -- 1.8.23: made after the condition fix -- not one for the free restore
+            if TWAWeaponState and instanceof(newItem, "HandWeapon") then md[TWAWeaponState.MARK] = true end
             -- Round 12: lets the client's grade-reveal window find THIS item
             -- once it arrives (multiplayer adds it a moment later).
             if self.token and self.token ~= "" then md.TWA_CraftToken = self.token end
