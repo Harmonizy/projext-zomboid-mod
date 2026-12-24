@@ -69,11 +69,198 @@ def noise(h, w, cell, seed):
 
 
 # ------------------------------------------------------------------- the box
+# 12 designs (owner: "many colours, tricks like a hole with an eye inside, blood,
+# other scary things, to suit the zombie theme"). feat = what is wrong with it;
+# anim = idle pictures of the upright box (it blinks, chews, drips...)
 BOXES = [
-    dict(paper="b3202c", paper2="d8424a", pat="stars", ribbon="e8b53a", ribbon2="fbe08a", tape=(0.70, 0.62), tear=(0.92, 0.95), seed=3),
-    dict(paper="1f6b45", paper2="38925f", pat="stripes", ribbon="c92a34", ribbon2="f0656c", tape=(0.22, 0.30), tear=(0.06, 0.92), seed=8),
-    dict(paper="2b4a9a", paper2="4a72c8", pat="flakes", ribbon="c9d4e6", ribbon2="ffffff", tape=(0.76, 0.28), tear=(0.55, 1.0), seed=14),
+    dict(paper="b3202c", paper2="d8424a", pat="stars", ribbon="e8b53a", ribbon2="fbe08a", seed=3, feat=["eye", "tape"], anim=3),
+    dict(paper="1f6b45", paper2="38925f", pat="stripes", ribbon="e6ded0", ribbon2="ffffff", seed=8, feat=["hand", "drips"], anim=1),
+    dict(paper="2b4a9a", paper2="4a72c8", pat="flakes", ribbon="c9d4e6", ribbon2="ffffff", seed=14, feat=["fingers", "tape"], anim=3),
+    dict(paper="5a2a86", paper2="7a46ac", pat="dots", ribbon="1c1622", ribbon2="4a3a58", seed=3, feat=["eyes"], anim=3),
+    dict(paper="26232c", paper2="3a3644", pat="stripes", ribbon="b3202c", ribbon2="ec4a52", seed=8, feat=["mouth"], anim=3),
+    dict(paper="d9cfb4", paper2="c2b594", pat="bandage", ribbon="cfc4a6", ribbon2="efe7d0", seed=14, feat=["seep", "slit"], anim=3),
+    dict(paper="d96a1c", paper2="f08a34", pat="bats", ribbon="2a1c30", ribbon2="54406a", seed=3, feat=["pumpkin"], anim=3),
+    dict(paper="d8709c", paper2="f0a0c0", pat="hearts", ribbon="f4ead8", ribbon2="ffffff", seed=8, feat=["bite", "drips"], anim=1),
+    dict(paper="c8b41e", paper2="e6d648", pat="hazard", ribbon="20202a", ribbon2="4c4c5c", seed=14, feat=["bio", "slime"], anim=3),
+    dict(paper="a9794a", paper2="b88858", pat="plain", ribbon="c9b48a", ribbon2="ecdcb4", seed=3, feat=["claws", "stamp"], anim=1),
+    dict(paper="1f8a8c", paper2="e8f0ee", pat="candy", ribbon="d2303a", ribbon2="ff7a7a", seed=8, feat=["web"], anim=3),
+    dict(paper="7f9068", paper2="8f9f76", pat="skin", ribbon="6a2a30", ribbon2="a04a50", seed=14, feat=["stitch", "bulge"], anim=3),
 ]
+
+
+def features(cfg, p, q, m, put, fr, nz):
+    """what is wrong with this box, on its front face: p 0..54, q 0..46 (art
+    pixels), m = the face, fr = idle picture 0..2"""
+    rd, dk = hexc("a01018"), hexc("5c060c")
+
+    def ball(cx, cy, r, look, open_=1.0, iris="d8b020", torn=True):
+        hole = m & (np.hypot(p - cx, (q - cy) * 1.1) + (1.6 * nz(3) if torn else 0) < r + 2.6)
+        put(hole & (np.hypot(p - cx, q - cy) > r + 0.6), hexc("e8dcc4"), 0.72)
+        put(m & (np.hypot(p - cx, q - cy) + (1.2 * nz(3) if torn else 0) < r + 1.0), hexc("0c0608"), 0.3)
+        e = m & (((p - cx) / (r * 0.92)) ** 2 + ((q - cy) / max(0.1, r * 0.80 * open_)) ** 2 < 1)
+        put(e, hexc("e9e2c8"), 0.98 - 0.02 * ((p - cx) + (q - cy)))
+        vein = np.abs(np.sin(np.arctan2(q - cy, p - cx) * 5 + nz(2) * 3)) < 0.22
+        put(e & vein & (np.hypot(p - cx, q - cy) > r * 0.5), hexc("c8483c"), 0.85)
+        ix = cx + look * r * 0.34
+        put(e & (np.hypot(p - ix, q - cy) < r * 0.50), hexc(iris), 0.95)
+        put(e & (np.hypot(p - ix, q - cy) < r * 0.26), hexc("120808"), 0.4)
+        put(e & (np.hypot(p - ix + r * 0.2, q - cy + r * 0.22) < 0.95), hexc("ffffff"), 1)
+        if open_ < 0.3:
+            put(m & (((p - cx) / r) ** 2 + ((q - cy) / (r * 0.8)) ** 2 < 1), hexc("6f7a58"), 0.6)
+            put(m & (np.abs(q - cy - 1.5 + ((p - cx) / r) ** 2 * 1.6) < 0.7) & (np.abs(p - cx) < r * 0.9), hexc("20180f"), 0.4)
+
+    def splat(cx, cy, r, seed, k=1.0):
+        rr = rng(seed)
+        an = np.arctan2(q - cy, p - cx)
+        d = np.hypot(p - cx, q - cy)
+        edge = r * (0.72 + 0.2 * np.sin(an * 5 + seed) + 0.16 * np.sin(an * 9 + 2 * seed))
+        put(m & (d < edge), rd, 0.80 * k)
+        put(m & (d < edge * 0.55), dk, 0.85 * k)
+        for _ in range(int(r * 1.6)):
+            a_, dd = rr.uniform(0, 6.28), rr.uniform(r * 0.9, r * 1.9)
+            put(m & (np.hypot(p - cx - dd * np.cos(a_), q - cy - dd * np.sin(a_)) < rr.uniform(0.6, 1.5)), rd, 0.8 * k)
+
+    def run(cx, top, ln, w=1.2, col=rd):
+        put(m & (np.abs(p - cx - 0.5 * np.sin(q / 4)) < w * (1 - 0.35 * (q - top) / ln)) & (q > top) & (q < top + ln), col, 0.82)
+        put(m & (np.hypot(p - cx - 0.5 * np.sin((top + ln) / 4), q - top - ln) < w + 0.5), col, 0.92)
+
+    for ft in cfg["feat"]:
+        if ft == "tape":
+            for ang in (0.5, -0.7):
+                ca, sa = math.cos(ang), math.sin(ang)
+                u, v = (p - 43) * ca + (q - 31) * sa, -(p - 43) * sa + (q - 31) * ca
+                put(m & (np.abs(u) < 9) & (np.abs(v) < 2.6), hexc("a7adb5"), 0.78 + 0.14 * np.sin(u * 2.2))
+        elif ft == "eye":
+            ball(13, 22, 7.6, (0.2, -1, 0)[fr], (1, 1, 0.1)[fr])
+            run(10, 30, 9)
+            run(16, 31, 5, 0.9)
+        elif ft == "eyes":
+            ball(11, 14, 4.8, (0, 1, -1)[fr], (1, 1, 0.1)[fr], "58c030")
+            ball(43, 20, 6.4, (0, -1, 1)[fr], 1, "d83020")
+            ball(13, 34, 5.6, (1, 0, 0)[fr], (1, 0.1, 1)[fr], "d8b020")
+            ball(44, 37, 3.6, (-1, 0, 1)[fr], (0.1, 1, 1)[fr], "58c030")
+        elif ft == "slit":
+            ball(38, 16, 5.6, (0, -1, 1)[fr], (0.7, 0.7, 0.1)[fr], "d83020", False)
+        elif ft == "bulge":
+            ball(41, 17, 6.8, (0, -1, 1)[fr], (1, 0.8, 1)[fr], "c8d0c0", False)
+        elif ft == "hand":
+            splat(43, 25, 6.4, 4)
+            for i, (dx, dy, ln) in enumerate(((-6.5, -4, 6), (-3.2, -8.5, 7.5), (0.6, -9.5, 8), (4.2, -8, 7), (8, -0.5, 6))):
+                for k in range(8):
+                    f_ = k / 7.0
+                    ex, ey = 43 + dx * (0.55 + 0.55 * f_), 25 + dy * (0.55 + 0.62 * f_)
+                    put(m & (np.hypot(p - ex, q - ey) < 1.75), rd, 0.82)
+            run(41, 30, 11); run(46, 31, 7, 0.9)
+        elif ft == "drips":
+            for cx, ln, w in ((4, 16, 1.6), (8.5, 9, 1.2), (13, 22, 1.8), (18, 12, 1.2), (36, 8, 1.1), (50, 14, 1.4)):
+                run(cx, 0, ln, w)
+            put(m & (q < 6 + 2 * np.sin(p / 2.3) + 2 * nz(4)) & ((p < 21) | (p > 47)), rd, 0.8)
+        elif ft == "fingers":
+            for i, cx in enumerate((6, 11.5, 17, 22.5)):
+                ln = (13, 16, 15.5, 12)[i] + ((0, 1.6, -1.6)[fr] * (1 if i % 2 else -1))
+                f_ = m & (np.abs(p - cx) < 2.5) & (q < ln) | (m & (np.hypot(p - cx, q - ln) < 2.5))
+                put(f_, hexc("8a9a74"), 0.82 - 0.13 * (p - cx) / 2.5 + 0.1 * (np.abs((q % 6) - 3) < 0.8))
+                put(f_ & (np.abs(p - cx) > 1.9), hexc("4c5a40"), 0.5)
+                put(m & (np.hypot((p - cx) / 1.0, (q - ln - 0.4) / 1.5) < 1.35), hexc("3a2c20"), 0.5)
+                put(m & (np.hypot(p - cx + 0.6, q - 7) < 1.1), rd, 0.8)
+        elif ft == "mouth":
+            gap = (4.2, 8.5, 6)[fr]
+            cy = 24
+            top, bot = cy - gap * np.sqrt(np.clip(1 - ((p - 27) / 22) ** 2, 0, 1)) - 3 * ((p - 27) / 22) ** 2, cy + gap * np.sqrt(np.clip(1 - ((p - 27) / 22) ** 2, 0, 1)) - 3 * ((p - 27) / 22) ** 2
+            o_ = m & (np.abs(p - 27) < 22)
+            put(o_ & (q > top - 1.8) & (q < bot + 1.8), rd * 0.8, 0.7)
+            put(o_ & (q > top) & (q < bot), hexc("140206"), 0.4)
+            tooth = np.abs(((p - 5) % 5.5) - 2.75) / 2.75
+            put(o_ & (q > top) & (q < top + (1 - tooth) * 6.2) & (q < bot), hexc("efe2b8"), 0.95)
+            put(o_ & (q < bot) & (q > bot - (1 - np.abs(((p - 2.2) % 5.5) - 2.75) / 2.75) * 5.2) & (q > top), hexc("d8c890"), 0.9)
+            run(15, 30, 9, 1.1, hexc("9adcd0") * 0.9)
+            run(38, 29, 6, 0.9, rd)
+        elif ft == "seep":
+            splat(14, 27, 6.5, 7, 0.95)
+            splat(41, 36, 3.8, 2, 0.9)
+        elif ft == "pumpkin":
+            gl = (0.98, 0.78, 1.0)[fr]
+            cut = np.zeros_like(m)
+            for cx in (14, 40):
+                cut |= (q > 9) & (q < 19) & (np.abs(p - cx) < (q - 9) * 0.62)
+            cut |= (np.abs(p - 27) < 21) & (np.abs(q - 30 + 5 * ((p - 27) / 21) ** 2 * 1.4) < 4.6 * np.sqrt(np.clip(1 - ((p - 27) / 21) ** 2, 0, 1)) + 0.4) & ~((np.abs((p % 11) - 5.5) < 1.9) & (q < 29))
+            wide = cut | np.roll(cut, 1, 0) | np.roll(cut, -1, 0) | np.roll(cut, 1, 1) | np.roll(cut, -1, 1)
+            put(m & wide, hexc("6a2c0c"), 0.6)
+            put(m & cut, np.where((nz(5) > 0.55)[..., None], hexc("fff2a0"), hexc("ffb820")), gl)
+        elif ft == "bite":
+            b_ = np.zeros_like(m)
+            for k in range(6):
+                a_ = -0.2 + k * 0.42
+                b_ |= np.hypot(p - 54 + 15 * math.cos(a_) * 1.05, q - 46 + 15 * math.sin(a_) * 1.05) < 4.6
+            b_ |= np.hypot(p - 54, q - 46) < 15
+            ed = np.zeros_like(m)
+            for dy, dx in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+                ed |= np.roll(np.roll(b_, dy, 0), dx, 1)
+            put(m & ed, hexc("f0d8d8"), 0.8)
+            put(m & b_, hexc("2a0a0e"), 0.4)
+            # a bone sticks out
+            u, v = (p - 45) * 0.8 + (q - 38) * 0.6, -(p - 45) * 0.6 + (q - 38) * 0.8
+            put(m & (np.abs(v) < 1.7) & (np.abs(u) < 8), hexc("efe6cc"), 0.95)
+            for s_ in (-1.8, 1.8):
+                put(m & (np.hypot(u + 8, v - s_) < 2.3), hexc("efe6cc"), 0.98)
+        elif ft == "bio":
+            cx, cy = 13, 18
+            for k in range(3):
+                a_ = -math.pi / 2 + k * 2 * math.pi / 3
+                ox, oy = cx + 4.6 * math.cos(a_), cy + 4.6 * math.sin(a_)
+                d1 = np.hypot(p - ox, q - oy)
+                d2 = np.hypot(p - cx - 6.6 * math.cos(a_), q - cy - 6.6 * math.sin(a_))
+                put(m & (d1 < 5) & (d2 > 3.7), hexc("16161c"), 0.55)
+            put(m & (np.abs(np.hypot(p - cx, q - cy) - 5.0) < 0.8), hexc("16161c"), 0.55)
+            put(m & (np.hypot(p - cx, q - cy) < 1.4), hexc(cfg["paper2"]), 0.9)
+        elif ft == "slime":
+            g1, g2 = hexc("6fe020"), hexc("c8ff70")
+            put(m & (q < 5 + 2.5 * np.sin(p / 3.1) + 1.5 * nz(5)), g1, 0.9)
+            for i, (cx, ln, w) in enumerate(((6, 13, 1.9), (17, 21, 2.2), (36, 12, 1.8), (42, 25, 2.4), (50, 16, 1.9))):
+                L_ = ln + ((0, 2.5, 5)[(fr + i) % 3])
+                run(cx, 0, L_, w, g1)
+                put(m & (np.abs(p - cx + 0.7) < 0.6) & (q > 3) & (q < L_ - 2), g2, 1)
+        elif ft == "claws":
+            for k in range(4):
+                c_ = 9 + k * 6.5
+                off = p - c_ - (q - 8) * 0.36
+                w_ = 1.5 * np.clip(1 - np.abs(q - 24 - k) / (18 - k), 0, 1) ** 0.5
+                put(m & (np.abs(off) < w_ + 0.9) & (np.abs(q - 24 - k) < 18 - k), hexc("d8b88a"), 0.9)
+                put(m & (np.abs(off) < w_) & (np.abs(q - 24 - k) < 18 - k), hexc("1c100a"), 0.4)
+            splat(45, 38, 3.4, 5)
+        elif ft == "stamp":
+            u, v = (p - 43) * 0.95 + (q - 14) * 0.3, -(p - 43) * 0.3 + (q - 14) * 0.95
+            fr_ = (np.abs(u) < 9.5) & (np.abs(v) < 6) & ~((np.abs(u) < 8.3) & (np.abs(v) < 4.8))
+            sk = (np.hypot(u, v + 1) < 3.5) | ((np.abs(u) < 2) & (v > 0) & (v < 3.8))
+            sk &= ~((np.hypot(np.abs(u) - 1.5, v + 1) < 0.95) | ((np.abs(u % 1.4 - 0.7) < 0.3) & (v > 2.2)))
+            put(m & (fr_ | sk), hexc("a3202a"), 0.72)
+        elif ft == "web":
+            d = np.hypot(p - 54, q)
+            an = np.arctan2(q, 54 - p)
+            ln = (np.abs(((an / (math.pi / 2) * 5) % 1) - 0.5) > 0.47) & (d < 32)
+            rg = np.abs(((d + 2.2 * np.abs(np.sin(an * 5))) % 6.5) - 3.2) < 0.45
+            put(m & (ln | (rg & (d < 30))), hexc("f4f6fa"), 0.95)
+            sx, sy = 39 + (0, -2, 1)[fr], 20 + (0, 4, 8)[fr]
+            put(m & (np.abs(p - sx) < 0.5) & (q < sy), hexc("f4f6fa"), 0.9)
+            for k in range(4):
+                for s_ in (-1, 1):
+                    put(m & (np.abs(np.abs(p - sx) * 0.7 - 1.6 - k * 0.9 + (q - sy) * 0.8 * (1 if k < 2 else -1)) < 0.5) & (np.abs(p - sx) < 7) & (np.abs(q - sy) < 5), hexc("141018"), 0.4)
+            put(m & (np.hypot(p - sx, (q - sy - 1.2) * 0.85) < 3.4), hexc("1c1620"), 0.6)
+            put(m & (np.hypot(p - sx, q - sy - 2.2) < 1.2), hexc("d82028"), 0.95)
+            put(m & (np.hypot(np.abs(p - sx) - 0.9, q - sy + 1.6) < 0.6), hexc("ff5040"), 1)
+        elif ft == "stitch":
+            pa = (((p - 13) / 12) ** 2 + ((q - 27) / 13) ** 2) < 1
+            put(m & pa, np.where((nz(4) > 0.5)[..., None], hexc("a08a78"), hexc("93796a")), 0.8)
+            rm = (((p - 13) / 12) ** 2 + ((q - 27) / 13) ** 2)
+            put(m & (np.abs(rm - 1) < 0.09), hexc("40181a"), 0.5)
+            an = np.arctan2((q - 27) / 13, (p - 13) / 12)
+            put(m & (np.abs(rm - 1) < 0.38) & (np.abs(((an * 14 / (2 * math.pi)) % 1) - 0.5) < 0.13), hexc("1a1014"), 0.5)
+            put(m & (np.abs(q - 38 - 2 * np.sin(p / 4)) < 0.7) & (p > 32), hexc("5a3a6a"), 0.6)
+            put(m & (np.abs(q - 31 - 2 * np.sin(p / 3 + 1)) < 0.6) & (p > 34), hexc("5a3a6a"), 0.6)
+            for i in range(4):
+                put(m & (np.abs(p - 36 - i * 4.6) < 0.7) & (np.abs(q - 36) < 3), hexc("c8ccd4"), 0.95)
+
+
 DENTS = {   # centre, radius, push (art px): crushed corners and a caved-in side
     3: [((17, 40), 13, (7, 6)), ((90, 60), 11, (-6, 1)), ((52, 92), 10, (1, -4)), ((78, 34), 9, (-2, 5))],
     8: [((90, 36), 14, (-8, 6)), ((16, 74), 12, (6, 0)), ((40, 38), 9, (0, 5)), ((72, 95), 9, (-3, -4))],
@@ -94,13 +281,32 @@ def pattern(kind, s, t, seed):
     if kind == "stars":
         a, b = (s * 5 + (np.floor(t * 4) % 2) * 0.5) % 1 - 0.5, (t * 4) % 1 - 0.5
         return (np.abs(a) + np.abs(b) < 0.17) | ((np.abs(a) < 0.045) & (np.abs(b) < 0.32)) | ((np.abs(b) < 0.05) & (np.abs(a) < 0.3))
+    if kind == "plain":
+        return np.zeros(s.shape, bool)
+    if kind == "skin":
+        return noise(*s.shape, 5, seed) > 0.55
+    if kind == "bandage":
+        return ((t * 6 + 0.7 * np.sin(s * 5 + np.floor(t * 6))) % 1) < 0.2
+    if kind == "hazard":
+        return ((s * 5 + t * 4.2) % 2) < 1.0
+    if kind == "candy":
+        return ((s * 7 + t * 6) % 2) < 0.7
+    if kind == "dots":
+        a, b = (s * 6 + (np.floor(t * 5) % 2) * 0.5) % 1 - 0.5, (t * 5) % 1 - 0.5
+        return np.hypot(a, b) < 0.22
+    if kind == "hearts":
+        a, b = np.abs((s * 5 + (np.floor(t * 4) % 2) * 0.5) % 1 - 0.5) * 2, ((t * 4) % 1 - 0.5) * 2
+        return (np.hypot(a - 0.28, b + 0.2) < 0.32) | ((a + b * 0.9 < 0.52) & (b > -0.2))
+    if kind == "bats":
+        a, b = np.abs((s * 4 + (np.floor(t * 4) % 2) * 0.5) % 1 - 0.5) * 2, ((t * 4) % 1 - 0.5) * 2
+        return (np.abs(b + 0.25 * np.sin(a * 9)) < 0.26 * (1.05 - a)) & (a < 0.95)
     a, b = (s * 4 + (np.floor(t * 3) % 2) * 0.5) % 1 - 0.5, (t * 3) % 1 - 0.5
     r = np.hypot(a, b)
     an = np.arctan2(b, a)
     return ((np.abs(np.sin(an * 3)) < 0.35) & (r < 0.33)) | (r < 0.08)
 
 
-def box(cfg, size=100, tilt=0.0, part="all", scale=1.0, off=(0, 0), squash=0.0):
+def box(cfg, size=100, tilt=0.0, part="all", scale=1.0, off=(0, 0), squash=0.0, fr=0):
     """part: all / body (open, no lid) / lid"""
     gx, gy = grid(size, size)
     x, y = (gx - off[0]) / scale, (gy - off[1]) / scale
@@ -146,17 +352,9 @@ def box(cfg, size=100, tilt=0.0, part="all", scale=1.0, off=(0, 0), squash=0.0):
             put(mi, card * 0.45, 0.35 + 0.3 * Ti)
         paper(S, T, m, 0.80 - 0.22 * T)
         ribbon(m & (np.abs(S - 0.5) < 0.085), 0.86 - 0.22 * T)
-        # a torn corner: cardboard under the paper
-        tx, ty = cfg["tear"]
-        r = np.hypot((S - tx) * 1.2, T - ty) + 0.10 * noise(H, W, 3, cfg["seed"] + 7)
-        put(m & (r < 0.26), np.where((r < 0.21)[..., None], card, hexc("f2e6d2")), 0.72 + crease)
-        put(m & (r < 0.09), hexc("3a2718"), 0.5)
-        # duct tape, a cross of it
-        ax, ay = cfg["tape"]
-        for ang in (0.5, -0.7):
-            ca, sa = math.cos(ang), math.sin(ang)
-            p, q = (S - ax) * 54 * ca + (T - ay) * 46 * sa, -(S - ax) * 54 * sa + (T - ay) * 46 * ca
-            put(m & (np.abs(p) < 9) & (np.abs(q) < 2.6), hexc("a7adb5"), 0.78 + 0.14 * np.sin(p * 2.2) + crease * 0.6)
+        def nz(cell):
+            return noise(H, W, cell, cfg["seed"] + cell)
+        features(cfg, S * 54, T * 46, m, lambda k_, col, l: put(k_, col, np.clip(l + crease * 0.6, 0, 1) if np.ndim(l) == 0 else np.clip(l, 0, 1)), fr, nz)
         # mud splashes at the bottom
         put(m & (T > 0.86 - 0.16 * noise(H, W, 5, cfg["seed"] + 9)) & (noise(H, W, 3, cfg["seed"] + 4) > 0.52), hexc("5a4230"), 0.6)
         S, T = face(xs, ys, (70, 49), (18, -8), (0, 46))
@@ -600,7 +798,8 @@ def positions():
          "    bulbs = {"]
     for x, y, c in TREE_BULBS:
         L.append("        { %d, %d, %d, { %s } }," % (x * 2, y * 2, c + 1, ", ".join(str(lean(f, y) * 2) for f in range(5))))
-    L += ["    },", "    socks = { 358, 376, 421, 439 },", "    flames = { { 346, 16 }, { 354, 11 }, { 446, 14 } },", "}", "return LWS.GiftArt"]
+    L += ["    },", "    socks = { 358, 376, 421, 439 },", "    flames = { { 346, 16 }, { 354, 11 }, { 446, 14 } },",
+          "    -- the box designs: how many idle pictures each has", "    boxes = { %s }," % ", ".join(str(c["anim"]) for c in BOXES), "}", "return LWS.GiftArt"]
     open(os.path.join(MEDIA, "lua", "client", "HARMONIELifeWithStyle", "LWS_GiftArt.lua"), "w", newline="\n").write("\n".join(L) + "\n")
 
 
@@ -844,6 +1043,8 @@ def main():
     for i, cfg in enumerate(BOXES, 1):
         for f, t in enumerate((-9, -4.5, 0, 4.5, 9)):
             save("box%d_%d" % (i, f), box(cfg, tilt=t))
+        for k in range(1, cfg["anim"]):                    # it moves by itself
+            save("box%d_2%s" % (i, "abc"[k]), box(cfg, fr=k))
         save("box%d_flat" % i, box(cfg, squash=0.13))      # squeezed, before it bursts
         save("box%d_body" % i, box(cfg, part="body"))
         save("box%d_lid" % i, box(cfg, part="lid"))
@@ -860,6 +1061,12 @@ def main():
     print("pictures:", len(MADE), "UI folder %.0f KB" % (tot / 1024))
     if "--sheet" in sys.argv:
         out = sys.argv[sys.argv.index("--sheet") + 1]
+        bs = Image.new("RGBA", (6 * 200, 4 * 200), (60, 40, 50, 255))
+        for i in range(len(BOXES)):
+            for k in range(2):
+                n_ = "box%d_2%s" % (i + 1, "" if k == 0 else "b")
+                bs.alpha_composite(MADE.get(n_) or MADE["box%d_4" % (i + 1)], ((i % 6) * 200, (i // 6 * 2 + k) * 200))
+        bs.convert("RGB").save(out + "_boxes.png")
         sh = Image.new("RGBA", MADE["room"].size)
         sh.alpha_composite(MADE["night"], (WIN[0] * 2 - 16, WIN[1] * 2)); sh.alpha_composite(MADE["walker0"], (480, 134))
         sh.alpha_composite(MADE["room"]); sh.alpha_composite(MADE["tree4"], (TREE_BOX[0] * 2, TREE_BOX[1] * 2))

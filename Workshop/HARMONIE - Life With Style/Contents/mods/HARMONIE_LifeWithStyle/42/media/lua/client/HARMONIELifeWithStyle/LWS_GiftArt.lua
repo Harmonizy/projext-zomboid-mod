@@ -25,5 +25,7 @@ LWS.GiftArt = {
     },
     socks = { 358, 376, 421, 439 },
     flames = { { 346, 16 }, { 354, 11 }, { 446, 14 } },
+    -- the box designs: how many idle pictures each has
+    boxes = { 3, 1, 3, 3, 3, 3, 3, 1, 3, 1, 3, 3 },
 }
 return LWS.GiftArt

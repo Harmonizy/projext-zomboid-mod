@@ -59,10 +59,21 @@ local function seenCount(g)
     for i = 1, R.COUNT do if g.boxes[i].seen then n = n + 1 end end
     return n
 end
+-- the three designs of this session (all different), kept with it
+local function designs(g)
+    if type(g.looks) == "table" and tonumber(g.looks[R.COUNT]) then return g.looks end
+    local bag, out = {}, {}
+    for i = 1, R.LOOKS do bag[i] = i end
+    for i = 1, R.COUNT do out[i] = table.remove(bag, ZombRand(#bag) + 1) end
+    g.looks = out
+    return out
+end
+-- looks left in the pair already in use (o.giftLooks)
+local function spare(o) return math.max(0, math.floor(tonumber(o.giftLooks) or 0)) end
 local function sendOpen(player, o, g)
     local seen = {}
     for i = 1, R.COUNT do if g.boxes[i].seen then seen[#seen + 1] = { i = i, box = plain(g.boxes[i]) } end end
-    LWS.toClient(player, "GiftOpen", { seen = seen, peeksLeft = R.peekLimit() - seenCount(g) })
+    LWS.toClient(player, "GiftOpen", { looks = { designs(g)[1], designs(g)[2], designs(g)[3] }, spare = spare(o), seen = seen, peeksLeft = R.peekLimit() - seenCount(g) })
 end
 
 function GF.open(player, o)
@@ -84,13 +95,21 @@ function GF.say(b) return tostring(b.t) .. (b.p and (":" .. tostring(b.p) .. (b.
 function GF.peek(player, o, i)
     local g = session(o)
     if not g or not g.boxes[i] or count(o, R.BOX) <= 0 then no(player, "NoSession"); return end
-    if g.boxes[i].seen then LWS.toClient(player, "GiftPeeked", { i = i, box = plain(g.boxes[i]), peeksLeft = R.peekLimit() - seenCount(g) }); return end
-    if count(o, R.GLASSES) <= 0 then no(player, "NoGlasses"); return end
+    if g.boxes[i].seen then LWS.toClient(player, "GiftPeeked", { spare = spare(o), i = i, box = plain(g.boxes[i]), peeksLeft = R.peekLimit() - seenCount(g) }); return end
+    if spare(o) <= 0 and count(o, R.GLASSES) <= 0 then no(player, "NoGlasses"); return end
     if seenCount(g) >= R.peekLimit() then no(player, "PeekLimit"); return end
-    take(o, R.GLASSES)
+    -- a pair works R.glassesUses() times: the count goes down when a new pair
+    -- is put on, its other looks wait in the record
+    if spare(o) > 0 then
+        o.giftLooks = spare(o) - 1
+    else
+        take(o, R.GLASSES)
+        o.giftLooks = R.glassesUses() - 1
+    end
+    if o.giftLooks <= 0 then o.giftLooks = nil end
     g.boxes[i].seen = true
-    log("%s looks into box %d: %s (%d glasses left)", LWS.name(player), i, GF.say(g.boxes[i]), count(o, R.GLASSES))
-    LWS.toClient(player, "GiftPeeked", { i = i, box = plain(g.boxes[i]), peeksLeft = R.peekLimit() - seenCount(g) })
+    log("%s looks into box %d: %s (%d glasses left, %d look(s) in the pair in use)", LWS.name(player), i, GF.say(g.boxes[i]), count(o, R.GLASSES), spare(o))
+    LWS.toClient(player, "GiftPeeked", { spare = spare(o), i = i, box = plain(g.boxes[i]), peeksLeft = R.peekLimit() - seenCount(g) })
     LWS.Gacha.sendState(player)
 end
 

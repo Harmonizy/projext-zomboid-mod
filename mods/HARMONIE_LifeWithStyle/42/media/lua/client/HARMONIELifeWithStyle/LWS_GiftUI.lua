@@ -176,7 +176,11 @@ function W:close(why)
 end
 
 function W:canPeek()
-    return self.phase == "choose" and GC.count(R.GLASSES) > 0 and (self.peeksLeft or 0) > 0
+    return self.phase == "choose" and self:looksLeft() > 0 and (self.peeksLeft or 0) > 0
+end
+-- how many looks the player's glasses still have (the pair in use + whole ones)
+function W:looksLeft()
+    return (self.spare or 0) + GC.count(R.GLASSES) * R.glassesUses()
 end
 function W:to(phase)
     self.phase, self.at = phase, now()
@@ -205,6 +209,8 @@ function W.handle(command, args)
         w.seen = {}
         for _, s in ipairs(args.seen or {}) do w.seen[tonumber(s.i)] = s.box end
         w.peeksLeft = tonumber(args.peeksLeft) or 0
+        w.spare = tonumber(args.spare) or 0
+        w.looks = args.looks
         w:to("choose")
         w.peeking = w.wantPeek and w:canPeek()
         w.wantPeek = false
@@ -212,6 +218,7 @@ function W.handle(command, args)
     elseif command == "GiftPeeked" then
         w.seen[tonumber(args.i)] = args.box
         w.peeksLeft = tonumber(args.peeksLeft) or 0
+        w.spare = tonumber(args.spare) or 0
         w.peeking, w.peekBusy = false, nil
         w.peekAt = { i = tonumber(args.i), t = now() }
         play("LWSGift_Peek")
@@ -474,8 +481,19 @@ function W:room(t, dark)
 end
 W.BULB = { { 1, 0.29, 0.24 }, { 1, 0.78, 0.24 }, { 0.3, 0.88, 0.48 }, { 0.29, 0.7, 1 } }
 
+-- which of the box designs stands at place i (the server picks three)
+function W:design(i)
+    local k = self.looks and tonumber(self.looks[i]) or i
+    return LWS.GiftArt.boxes[k] and k or i
+end
+-- a box standing still moves by itself: it blinks, chews, wriggles, drips
+local IDLE = { "", "", "b", "b", "", "c", "", "", "b", "" }
 function W:boxAt(i, x, y, size, frame, a, c)
-    self:img(pic("box" .. i .. "_" .. frame), x - size / 2, y, size, size, a, c)
+    local k = self:design(i)
+    if tostring(frame) == "2" and (LWS.GiftArt.boxes[k] or 1) > 1 then
+        frame = "2" .. IDLE[math.floor(now() / 380 + i * 3.3) % #IDLE + 1]
+    end
+    self:img(pic("box" .. k .. "_" .. frame), x - size / 2, y, size, size, a, c)
 end
 
 function W:renderChoose(t, since)
@@ -552,9 +570,7 @@ function W:renderChoose(t, since)
         yy = yy + 20
     end
     -- buttons
-    local g = GC.count(R.GLASSES)
-    local why = g <= 0 and "IGUI_LWSGB_Tip_NoGlasses" or ((self.peeksLeft or 0) <= 0 and "IGUI_LWSGB_Tip_PeekDone" or "IGUI_LWSGB_Tip_Peek")
-    self:btn("peek", T(self.peeking and "IGUI_LWSGB_PeekStop" or "IGUI_LWSGB_Peek", tostring(g)), 14, 560, 230, COL.teal, self.peeking or self:canPeek(), T(why, tostring(R.peekLimit())), self.peeking)
+    self:glasses(t)
     if self.sel and not self.peeking then
         self:btn("pick", T("IGUI_LWSGB_Pick"), 370, 560, 220, COL.green, true, T("IGUI_LWSGB_Tip_Pick"))
     end
@@ -563,6 +579,35 @@ function W:renderChoose(t, since)
     if self.err and t - (self.errAt or 0) < 4000 then
         self:plate(280, 300, 400, 40, COL.red, { 1, 0.6, 0.5 }, 0.95)
         self:words(self:fitted(T(self.err), 384, self:sf()), 480, 311, { 1, 1, 1 }, self:sf(), true)
+    end
+end
+
+-- the glasses lie on the floor as a picture: click them to put them on
+-- (owner: "a picture of the glasses instead of a button")
+function W:glasses(t)
+    local n, can = self:looksLeft(), self:canPeek()
+    local why = n <= 0 and "IGUI_LWSGB_Tip_NoGlasses" or ((self.peeksLeft or 0) <= 0 and "IGUI_LWSGB_Tip_PeekDone" or "IGUI_LWSGB_Tip_Peek")
+    local x, y, w = 14, 470, 112
+    local mx, my = self:mouse()
+    local hot = mx >= x and mx <= x + w and my >= y and my <= y + 112
+    local g = getTexture("media/textures/Item_LWSG_PeekGlasses.png") or getTexture("Item_LWSG_PeekGlasses")
+    self:img(pic("shadow"), x + 2, y + 78, 108, 26, 0.7)
+    if self.peeking then
+        self:img(g, x, y, w, w, 0.25)                       -- on your nose now
+    elseif can then
+        local up = hot and 8 or 3 + 3 * math.sin(t / 380)
+        self:img(pic("glow"), x - 34, y - 38, 180, 180, (hot and 0.6 or 0.32) + 0.08 * math.sin(t / 250), { 0.35, 1, 0.88 })
+        self:img(g, x - (hot and 5 or 0), y - up - (hot and 5 or 0), w + (hot and 10 or 0), w + (hot and 10 or 0))
+        if t % 2600 < 420 then self:img(pic("spark"), x + 70, y + 14 - up, 30, 30, 1 - (t % 2600) / 420) end
+    else
+        self:img(g, x, y, w, w, 0.55, { 0.35, 0.35, 0.4 })
+    end
+    -- looks left, one line
+    self:plate(x + 6, y + 96, 100, 24, COL.night, can and { 0.4, 0.95, 0.85 } or { 0.4, 0.4, 0.5 }, 0.92)
+    self:line1(T("IGUI_LWSGB_Looks", tostring(n)), x + 56, y + 99, 92, can and { 0.75, 1, 0.94 } or { 0.65, 0.65, 0.7 }, 1, true)
+    self.hits[#self.hits + 1] = { id = "peek", x = x, y = y, w = w, h = 120, enabled = self.peeking or can }
+    if hot then
+        self.tip = self.peeking and T("IGUI_LWSGB_PeekStop") or T(why, tostring(R.peekLimit()), tostring(R.glassesUses()))
     end
 end
 
@@ -629,10 +674,10 @@ function W:renderShow(t, since)
     -- the open box, its lid gone over the edge
     local by = MID.y - 180 + 120 * u
     self:img(pic("shadow"), MID.x - 130, by + 236, 260, 62, 0.8)
-    self:img(pic("box" .. i .. "_body"), MID.x - 140, by, 280, 280)
+    self:img(pic("box" .. self:design(i) .. "_body"), MID.x - 140, by, 280, 280)
     if since < 1100 then
         local q = since / 1100
-        self:img(pic("box" .. i .. "_lid"), MID.x - 150 + 420 * q, MID.y - 190 - 520 * q + 640 * q * q, 280, 280, 1 - q * 0.5)
+        self:img(pic("box" .. self:design(i) .. "_lid"), MID.x - 150 + 420 * q, MID.y - 190 - 520 * q + 640 * q * q, 280, 280, 1 - q * 0.5)
     end
     -- the find rises out of it
     local big = b.p == R.BUCK and 240 or (b.t == "coal" and 128 or 160)

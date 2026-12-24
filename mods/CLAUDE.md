@@ -4720,3 +4720,12 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   font before cutting), tier = the line's colour.
 - LWS 1.8.2 (owner, same day): point (2) of 1.8.1 is TAKEN BACK -- the 18
   generic pieces are in again (71), and a box rolls set > piece again.
+- LWS 1.8.3 (owner 2026-12-24): (1) the glasses are a PICTURE on the floor of
+  the gift room (W:glasses), no button; (2) one pair works 2 times (sandbox
+  GiftGlassesUses): putting a new pair on takes the item, its other looks
+  wait in o.giftLooks (sent as `spare`), GiftPeekBoxes default 2; (3) 12 box
+  designs (gen_gift_art.py BOXES: paper, pattern, `feat` drawn by features(),
+  `anim` idle pictures box<k>_2 / _2b / _2c): eyes, bloody hand, fingers,
+  mouth, bandage, pumpkin, bite + bone, biohazard slime, claws, spider,
+  stitched skin. The SERVER picks three different ones per session (g.looks),
+  not tied to the content. A new design: add it to BOXES, rerun, R.LOOKS.

@@ -18,6 +18,7 @@ R.COAL = "Base.Charcoal"
 R.COOKIE = "Base.CookieChocolateChip"   -- owner: "every box: 1 cookie as a bonus"
 R.BOX, R.GLASSES = "GiftBox", "PeekGlasses"
 R.COUNT = 3
+R.LOOKS = 12        -- box designs (tools/gen_gift_art.py BOXES); says nothing about what is inside
 R.TIERS = {   -- window order; sv = sandbox option, w = its default; c = the light
     { id = "coal",   sv = "GiftCoal",   w = 1,  c = { 0.45, 0.42, 0.42 } },
     { id = "common", sv = "GiftCommon", w = 50, c = { 0.92, 0.95, 1.00 } },
@@ -47,7 +48,11 @@ function R.percent(tier)
     return (w[tier] or 0) * 100 / total
 end
 function R.peekLimit()
-    return math.max(1, math.min(R.COUNT, math.floor(LWS.sv("GiftPeekBoxes", 1))))
+    return math.max(1, math.min(R.COUNT, math.floor(LWS.sv("GiftPeekBoxes", 2))))
+end
+-- 1.8.3 (owner: "the glasses work 2 times each"): looks in one pair
+function R.glassesUses()
+    return math.max(1, math.min(10, math.floor(LWS.sv("GiftGlassesUses", 2))))
 end
 
 -- tier -> list of { id = set, pieces = { pieceId... } }
