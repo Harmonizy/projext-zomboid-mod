@@ -4665,3 +4665,44 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
     HeadConditionMax (35 changed, only up). Run it after gen_ragnarok.py /
     fix_spears.py.
   Mock test: scratchpad test_wstate1823.py (53 checks, Java-like items).
+- LWS 1.8.0 + ENE 1.6.0 (owner 2026-12-24): the BATTERED GIFT BOX ("กล่องของขวัญ
+  บู้บี้"), the Peeking Glasses, 71 vanilla costume pieces, the red-glow buck.
+  * Costumes: `tools/costumes.py` (id, set, slot, VANILLA ITEM, names; SETS =
+    tier). Model, pictures and colours are read from the game's scripts in
+    mods/scripts.zip -- a wrong vanilla name stops the generator (1.7.1's Santa
+    hats had a model name that does not exist: the game's is Hat_SantaHAt).
+    A piece has `like` + `costume`; its script has NO ClothingItem: the game
+    keeps one item type per model (last loaded wins) and would dress zombies
+    in our protect-nothing piece. `LWS_LookCheck.lua` puts the vanilla item's
+    loaded model on our scripts (setClothingItemAsset; DoParam does nothing
+    after OutfitManager.init) at boot / OnInitWorld / OnGameStart /
+    OnServerStarted and before S.ensure makes one. WorldGuard twin = `like`.
+  * Gacha items GiftBox / PeekGlasses (category "gift", use = { gift = ... };
+    G.use refuses them). Rules `shared/.../LWS_GiftRules.lua` (tiers coal 1,
+    common 50, rare 30, epic 14, legend = buck 5; sandbox GiftCoal / Common /
+    Rare / Epic / Buck = weights over their sum; tier > set > piece > colour).
+    Server `LWS_Gift.lua`: GiftOpen rolls 3 ONCE into o.gift (closing /
+    relog = the same three), GiftPeek uses one pair (GiftPeekBoxes 1),
+    GiftPick uses the box; contents are never sent before a pick / a peek.
+    Coal = a real Base.Charcoal. Admins: AdminGift { what, n, owner | all,
+    offline }, AdminGiftList.
+  * Window `client/.../LWS_GiftUI.lua` (LWSGiftUI): 960 x 600 virtual pixels on
+    a full-screen panel, phases wait / choose / lift / suspense / show; the
+    light climbs CLIMB[tier] steps; music muted per computer in
+    HARMONIE_LWS_Gift.txt. Art tools/gen_gift_art.py, sounds
+    tools/gen_gift_audio.py (public-domain carols + our own suspense track,
+    all synthesised) -- both with /usr/bin/python3 (numpy + Pillow). Texts
+    tools/texts_gift.py (IGUI_LWSGB_*).
+  * Buck: piece Pet_RedBuck, type lwspet_buck, kind "deer": the game's own
+    stag (animset "buck"); LWS.isBigKind = horse distances, no raccoon
+    animations / animalSpeed; the MP client's walk driver skips it (the game
+    sets bMoving on a client's copy itself). Eats plants. Red light:
+    `client/.../LWS_PetGlow.lua`, one IsoLightSource per buck near you, made
+    again when it changes square (sandbox DeerLight, DeerLightRadius 7).
+  * ENE admin tab "gifts" (`EVT_WindowGifts.lua`, WIN.ADMIN_TABS; also in the
+    HARMONIE debug menu): box / glasses, how many, everyone online, offline
+    too (second click), one player. Only the UI: LWS's server gives.
+  Mock tests: scratchpad test_gift180.py (50), test_evtgift160.py (42);
+  previews gift_shots.py + gift_preview.py. test_lwssanta171.py is replaced
+  by them (it wants a ClothingItem in the scripts). Not run in the game yet:
+  setClothingItemAsset from Lua, the buck's petting pose ("ram") and its light.

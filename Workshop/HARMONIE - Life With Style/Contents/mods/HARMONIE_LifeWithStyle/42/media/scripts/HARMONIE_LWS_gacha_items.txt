@@ -9,6 +9,24 @@ module HARMONIE_LWSG
         Base
     }
 
+    item GiftBox
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:normal,
+        Weight = 0,
+        Icon = LWSG_GiftBox,
+        DisplayName = Battered Gift Box,
+    }
+
+    item PeekGlasses
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:normal,
+        Weight = 0,
+        Icon = LWSG_PeekGlasses,
+        DisplayName = Peeking Glasses,
+    }
+
     item AdvancedBandage
     {
         DisplayCategory = Fashion,

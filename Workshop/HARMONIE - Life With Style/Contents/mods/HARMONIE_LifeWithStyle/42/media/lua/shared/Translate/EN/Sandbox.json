@@ -63,5 +63,21 @@
     "Sandbox_LifeWithStyle_VendingPerPlayer": "Vending machines per player",
     "Sandbox_LifeWithStyle_VendingPerPlayer_tooltip": "How many machines one player may place. 0 = no limit. Admins have no limit.",
     "Sandbox_LifeWithStyle_VendingMaxOffers": "Vending: offers per machine",
-    "Sandbox_LifeWithStyle_VendingMaxOffers_tooltip": "How many items one machine may sell."
+    "Sandbox_LifeWithStyle_VendingMaxOffers_tooltip": "How many items one machine may sell.",
+    "Sandbox_LifeWithStyle_GiftCommon": "Gift box: common costumes",
+    "Sandbox_LifeWithStyle_GiftCommon_tooltip": "How often this comes out of a gift box, next to the other four gift numbers (their share of the sum; as they are, the five add up to 100, so each is a percent). 0 = never. Police officer, Doctor, Football player, Hippie.",
+    "Sandbox_LifeWithStyle_GiftRare": "Gift box: rare costumes",
+    "Sandbox_LifeWithStyle_GiftRare_tooltip": "How often this comes out of a gift box, next to the other four gift numbers (their share of the sum; as they are, the five add up to 100, so each is a percent). 0 = never. Bunny, Witch, Wizard, Mummy, Hockey-mask killer.",
+    "Sandbox_LifeWithStyle_GiftEpic": "Gift box: epic costumes",
+    "Sandbox_LifeWithStyle_GiftEpic_tooltip": "How often this comes out of a gift box, next to the other four gift numbers (their share of the sum; as they are, the five add up to 100, so each is a percent). 0 = never. Santa, Spiffo, Chicken.",
+    "Sandbox_LifeWithStyle_GiftBuck": "Gift box: red-glow buck (pet)",
+    "Sandbox_LifeWithStyle_GiftBuck_tooltip": "How often this comes out of a gift box, next to the other four gift numbers (their share of the sum; as they are, the five add up to 100, so each is a percent). 0 = never.",
+    "Sandbox_LifeWithStyle_GiftCoal": "Gift box: coal",
+    "Sandbox_LifeWithStyle_GiftCoal_tooltip": "How often this comes out of a gift box, next to the other four gift numbers (their share of the sum; as they are, the five add up to 100, so each is a percent). 0 = never.",
+    "Sandbox_LifeWithStyle_GiftPeekBoxes": "Boxes the glasses may look into",
+    "Sandbox_LifeWithStyle_GiftPeekBoxes_tooltip": "How many of the three boxes a player may look into before choosing. Each look uses up one pair of Peeking Glasses. 3 = the player can know them all.",
+    "Sandbox_LifeWithStyle_DeerLight": "The red-glow buck shines",
+    "Sandbox_LifeWithStyle_DeerLight_tooltip": "The gift box's pet buck gives off red light that everyone near it sees. Off: an ordinary buck.",
+    "Sandbox_LifeWithStyle_DeerLightRadius": "The buck's light, radius (tiles)",
+    "Sandbox_LifeWithStyle_DeerLightRadius_tooltip": "How far its red light reaches."
 }

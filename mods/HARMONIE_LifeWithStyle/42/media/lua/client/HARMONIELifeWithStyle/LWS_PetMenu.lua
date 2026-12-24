@@ -97,7 +97,7 @@ function ISLWSPetAnimal:start()
         self:setOverrideHandModels(nil, nil)
         self.character:setVariable("AnimalSizeX", 0.01)
         self.character:setVariable("AnimalSizeY", 0.5)
-        self.character:setVariable("animal", "raccoonboar")
+        self.character:setVariable("animal", LWS.isBuckAnimal(self.animal) and "ram" or "raccoonboar")
         self.character:setVariable("petanimal", true)
         self.character:faceThisObject(self.animal)
     end)
@@ -305,11 +305,11 @@ function PM.build(context, player, animal)
             local pct = pet.kind == "foal" and (LWS.sv and LWS.sv("FoalFruitFood", 10) or 10) or (LWS.sv and LWS.sv("HorseFruitFood", 5) or 5)
             info.toolTip = tip(T("IGUI_LWS_HorseFoodInfo", tostring(math.floor(pct + 0.5))))
         else
-            info.toolTip = tip(T("IGUI_LWS_PetFoodInfo"))
+            info.toolTip = tip(T(pet.kind == "deer" and "IGUI_LWS_DeerFoodInfo" or "IGUI_LWS_PetFoodInfo"))
         end
         local foods = C.petFoods(pet.kind)
         if #foods == 0 then
-            local o = fsub:addOption(T(horseKind and "IGUI_LWS_Msg_HorseNoFruit" or "IGUI_LWS_Msg_PetNoFood"), nil, nil)
+            local o = fsub:addOption(T(horseKind and "IGUI_LWS_Msg_HorseNoFruit" or (pet.kind == "deer" and "IGUI_LWS_Msg_DeerNoPlant" or "IGUI_LWS_Msg_PetNoFood")), nil, nil)
             o.notAvailable = true
         end
         for i = 1, math.min(10, #foods) do

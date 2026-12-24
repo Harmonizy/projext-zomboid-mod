@@ -47,6 +47,16 @@ function G.build()
             end
         end
     end
+    -- 1.8.0: a piece with `like` has no model in its script (LWS_LookCheck),
+    -- so no zombie ever wears it; its twin is simply the item it copies
+    local copies = 0
+    for _, c in ipairs(LWS.CATALOG) do
+        if c.like then
+            G.twin[LWS.MODULE .. "." .. c.id] = c.like
+            G.twin[LWS.MODULE .. "." .. c.id .. "_Over"] = c.like
+            copies = copies + 1
+        end
+    end
     local taken, lonely = {}, {}
     for _, o in ipairs(ours) do
         G.twin[o[1]] = vanilla[o[2]] or false
@@ -56,8 +66,8 @@ function G.build()
             if okT and t and tostring(t) == o[1] then taken[#taken + 1] = o[2] end
         end
     end
-    log("%d fashion items share a vanilla clothing model; the game maps %d of those models to OUR item%s; no vanilla twin: %s",
-        #ours, #taken, #taken > 0 and (" (fixed on zombie death: " .. table.concat(taken, ", ") .. ")") or "",
+    log("%d costume pieces know their vanilla item; %d fashion items share a vanilla clothing model; the game maps %d of those models to OUR item%s; no vanilla twin: %s",
+        copies, #ours, #taken, #taken > 0 and (" (fixed on zombie death: " .. table.concat(taken, ", ") .. ")") or "",
         #lonely > 0 and table.concat(lonely, ", ") or "none")
 end
 

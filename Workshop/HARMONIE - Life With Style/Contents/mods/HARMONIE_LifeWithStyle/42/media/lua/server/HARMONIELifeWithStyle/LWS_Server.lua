@@ -208,6 +208,7 @@ function S.ensure(player, why)
     for t, _ in pairs(want) do
         local item = have[t]
         if not item then
+            if LWS.LookCheck and LWS.LookCheck.ready then pcall(LWS.LookCheck.ready, t) end
             item = inv:AddItem(t)
             if item then
                 item:getModData().LWS_owner = key
@@ -509,6 +510,8 @@ function S.handle(player, command, args)
         LWS.toClient(player, "AdminData", adminData(ownerKey))
     elseif (tostring(command):sub(1, 5) == "Gacha" or tostring(command):sub(1, 10) == "AdminGacha") and LWS.Gacha and LWS.Gacha.handle then
         LWS.Gacha.handle(player, command, args)
+    elseif (tostring(command):sub(1, 4) == "Gift" or tostring(command):sub(1, 9) == "AdminGift") and LWS.Gift and LWS.Gift.handle then
+        LWS.Gift.handle(player, command, args)
     elseif tostring(command):sub(1, 3) == "Pet" and LWS.Pets and LWS.Pets.handle then
         LWS.Pets.handle(player, command, args)
     elseif tostring(command):sub(1, 5) == "Trade" and LWS.Trade and LWS.Trade.handle then

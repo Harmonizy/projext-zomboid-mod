@@ -5,5 +5,5 @@ poster=poster.png
 icon=icon.png
 pack=HARMONIE_EVT_xmas
 tiledef=HARMONIE_EVT_xmas 2512
-modversion=1.5.0
+modversion=1.6.0
 versionMin=42.13

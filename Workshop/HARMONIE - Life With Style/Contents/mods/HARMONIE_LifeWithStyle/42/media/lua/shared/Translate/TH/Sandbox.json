@@ -63,5 +63,21 @@
     "Sandbox_LifeWithStyle_VendingPerPlayer": "จำนวนตู้ขายของต่อผู้เล่น",
     "Sandbox_LifeWithStyle_VendingPerPlayer_tooltip": "ผู้เล่นหนึ่งคนวางตู้ได้กี่ตู้ 0 = ไม่จำกัด แอดมินไม่จำกัด",
     "Sandbox_LifeWithStyle_VendingMaxOffers": "ตู้ขายของ: จำนวนรายการต่อตู้",
-    "Sandbox_LifeWithStyle_VendingMaxOffers_tooltip": "ตู้หนึ่งตู้ขายของได้กี่รายการ"
+    "Sandbox_LifeWithStyle_VendingMaxOffers_tooltip": "ตู้หนึ่งตู้ขายของได้กี่รายการ",
+    "Sandbox_LifeWithStyle_GiftCommon": "กล่องของขวัญ: ชุดธรรมดา",
+    "Sandbox_LifeWithStyle_GiftCommon_tooltip": "ความถี่ที่จะออกจากกล่องของขวัญ เทียบกับอีก 4 ค่า (คิดเป็นสัดส่วนของผลรวม ค่าเริ่มต้นทั้งห้ารวมกันได้ 100 จึงเท่ากับเปอร์เซ็นต์) 0 = ไม่ออกเลย ตำรวจ, หมอ, นักอเมริกันฟุตบอล, ฮิปปี้",
+    "Sandbox_LifeWithStyle_GiftRare": "กล่องของขวัญ: ชุดหายาก",
+    "Sandbox_LifeWithStyle_GiftRare_tooltip": "ความถี่ที่จะออกจากกล่องของขวัญ เทียบกับอีก 4 ค่า (คิดเป็นสัดส่วนของผลรวม ค่าเริ่มต้นทั้งห้ารวมกันได้ 100 จึงเท่ากับเปอร์เซ็นต์) 0 = ไม่ออกเลย บันนี่, แม่มด, พ่อมด, มัมมี่, ฆาตกรหน้ากากฮอกกี้",
+    "Sandbox_LifeWithStyle_GiftEpic": "กล่องของขวัญ: ชุดสุดหายาก",
+    "Sandbox_LifeWithStyle_GiftEpic_tooltip": "ความถี่ที่จะออกจากกล่องของขวัญ เทียบกับอีก 4 ค่า (คิดเป็นสัดส่วนของผลรวม ค่าเริ่มต้นทั้งห้ารวมกันได้ 100 จึงเท่ากับเปอร์เซ็นต์) 0 = ไม่ออกเลย ซานตา, สปิฟโฟ, ไก่",
+    "Sandbox_LifeWithStyle_GiftBuck": "กล่องของขวัญ: กวางเรืองแสงแดง (สัตว์เลี้ยง)",
+    "Sandbox_LifeWithStyle_GiftBuck_tooltip": "ความถี่ที่จะออกจากกล่องของขวัญ เทียบกับอีก 4 ค่า (คิดเป็นสัดส่วนของผลรวม ค่าเริ่มต้นทั้งห้ารวมกันได้ 100 จึงเท่ากับเปอร์เซ็นต์) 0 = ไม่ออกเลย",
+    "Sandbox_LifeWithStyle_GiftCoal": "กล่องของขวัญ: ถ่าน",
+    "Sandbox_LifeWithStyle_GiftCoal_tooltip": "ความถี่ที่จะออกจากกล่องของขวัญ เทียบกับอีก 4 ค่า (คิดเป็นสัดส่วนของผลรวม ค่าเริ่มต้นทั้งห้ารวมกันได้ 100 จึงเท่ากับเปอร์เซ็นต์) 0 = ไม่ออกเลย",
+    "Sandbox_LifeWithStyle_GiftPeekBoxes": "จำนวนกล่องที่แว่นแอบดูได้",
+    "Sandbox_LifeWithStyle_GiftPeekBoxes_tooltip": "ในกล่อง 3 ใบ แอบดูก่อนเลือกได้กี่ใบ ดูใบละใช้แว่น 1 อัน 3 = รู้ได้ทุกใบ",
+    "Sandbox_LifeWithStyle_DeerLight": "กวางเรืองแสงส่องแสง",
+    "Sandbox_LifeWithStyle_DeerLight_tooltip": "กวางจากกล่องของขวัญส่องแสงสีแดงที่ทุกคนใกล้ๆ เห็น ปิด: เป็นกวางธรรมดา",
+    "Sandbox_LifeWithStyle_DeerLightRadius": "รัศมีแสงของกวาง (ช่อง)",
+    "Sandbox_LifeWithStyle_DeerLightRadius_tooltip": "แสงสีแดงส่องไกลกี่ช่อง"
 }

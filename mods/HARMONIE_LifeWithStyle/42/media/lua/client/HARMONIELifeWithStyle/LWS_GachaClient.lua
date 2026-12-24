@@ -103,6 +103,10 @@ GC.pendingFlat = nil
 function GC.use(id)
     local g = LWS.GACHA_ITEM[id]
     if not g then return end
+    if g.use and g.use.gift then   -- 1.8.0: the gift box / the glasses open their own window
+        if LWSGiftUI then LWSGiftUI.open(getPlayer(), g.use.gift == "peek") else log("the gift box window is not loaded") end
+        return
+    end
     if g.use and g.use.perk then
         -- the flat Journey XP must not be multiplied by our own AddXP hook
         GC.pendingFlat = { perk = g.use.perk, amount = tonumber(g.use.flatXP) or 0, untilMs = now() + 5000 }

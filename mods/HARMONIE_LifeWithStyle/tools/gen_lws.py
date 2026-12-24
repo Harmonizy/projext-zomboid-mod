@@ -10,7 +10,7 @@ One source for the fashion slots and the catalog. Writes:
   42/media/lua/shared/HARMONIELifeWithStyle/LWS_Data.lua   slots, what each hides, the catalog
   42/media/lua/shared/Translate/{EN,TH}/ItemName.json      the pieces' names
 The pieces weigh nothing and protect nothing: only the picture.
-Pieces of our own: the Santa suit (1.7.1); add-ons add theirs with LWS.addPieces.
+Pieces of our own: the costumes (tools/costumes.py); add-ons add theirs with LWS.addPieces.
 """
 import json, os
 
@@ -72,20 +72,18 @@ SLOT_NAMES = {  # EN, TH
 # made from vanilla clothes are gone. Fashion comes from add-ons
 # (LWS.addPieces, e.g. HARMONIE_LWS_Tomb). Old wardrobe entries are pruned at
 # load (not in the catalog). Row: (id, slot, ClothingItem, icon, EN, TH).
-# 1.7.1 (owner 2026-12-23, "way A"): the game's own Santa suit, red and green.
-# Named "(fashion)" so nobody mistakes it for the real clothes. Nothing is
-# copied: the models and icons are the game's.
-CATALOG = [
-    ("Santa_HatRed", "hat", "Hat_SantaHat", "HatSantaRed", "Santa Hat, red (fashion)", "หมวกซานตา สีแดง (แฟชั่น)"),
-    ("Santa_JacketRed", "outer", "JacketLong_Santa", "JacketSantaRed", "Santa Jacket, red (fashion)", "เสื้อซานตา สีแดง (แฟชั่น)"),
-    ("Santa_PantsRed", "bottom", "Trousers_Santa", "TrousersSantaRed", "Santa Pants, red (fashion)", "กางเกงซานตา สีแดง (แฟชั่น)"),
-    ("Santa_HatGreen", "hat", "Hat_SantaHatGreen", "HatSantaGreen", "Santa Hat, green (fashion)", "หมวกซานตา สีเขียว (แฟชั่น)"),
-    ("Santa_JacketGreen", "outer", "JacketLong_SantaGreen", "JacketSantaGreen", "Santa Jacket, green (fashion)", "เสื้อซานตา สีเขียว (แฟชั่น)"),
-    ("Santa_PantsGreen", "bottom", "Trousers_SantaGreen", "TrousersSantaGreen", "Santa Pants, green (fashion)", "กางเกงซานตา สีเขียว (แฟชั่น)"),
-]
-# id -> the vanilla item whose look the piece copies; LWS_LookCheck.lua compares
-# the two ClothingItems in the game (the vanilla scripts are not in the repo)
-LIKE = {cid: "Base." + clothing for cid, _, clothing, *_ in CATALOG}
+# 1.7.1 the Santa suit, 1.8.0 every costume of the Battered Gift Box: vanilla
+# clothes as fashion, listed in tools/costumes.py (model, pictures and colours
+# are read from the game's own item scripts). `like` = the vanilla item. The
+# item script has NO ClothingItem: the game keeps one item type per clothing
+# model (the last one loaded wins) and would dress its zombies in OUR
+# protect-nothing piece -- LWS_LookCheck.lua copies the vanilla item's loaded
+# model onto our two scripts instead.
+from costumes import load as load_costumes, SETS as COSTUME_SETS
+COSTUMES = load_costumes()
+CATALOG = [(c["id"], c["slot"], None, c["icon"], c["en"], c["th"]) for c in COSTUMES]
+COSTUME = {c["id"]: c for c in COSTUMES}
+LIKE = {c["id"]: c["like"] for c in COSTUMES}
 
 
 # pets (owner, 2026-10-23): Companion Dogs' dogs and its "CD: Cats" add-on's cats,
@@ -126,6 +124,11 @@ PETS = [
     _cat("Cow", "Cat_Cow", "Cow Cat", "แมวลายวัว"),
     _cat("Tortie", "Cat_Tortie", "Tortoiseshell Cat", "แมวกระดองเต่า"),
 ]
+# 1.8.0 (owner 2026-12-24): the red-glowing buck of the Battered Gift Box. The
+# game's own stag (model, texture, animations, sounds): nothing is copied. Its
+# light is client/HARMONIELifeWithStyle/LWS_PetGlow.lua.
+PETS.append({"id": "Pet_RedBuck", "kind": "deer", "type": "lwspet_buck", "breed": "RedGlow", "icon": "RedBuck",
+             "src": "vanilla", "glow": True, "en": "Red-Glow Buck", "th": "กวางตัวผู้เรืองแสงแดง"})
 # horses (LWS 1.3.0, owner 2026-12-04: "ม้า ... ขี่ได้ 16 ลาย 1 ลายคือ 1 ตัว ลูกม้าก็คือ
 # อีก 1 ประเภท แต่ขี่ไม่ได้", as an ADD-ON of "Horse Mod" -- Workshop 3661336777,
 # by the Horse Team; its licence allows add-ons that need the unmodified mod and
@@ -168,6 +171,35 @@ PETS += [_horse(*c, foal=False) for c in HORSE_COATS] + [_horse(*c, foal=True) f
 # per model: the head attachment (their numbers)
 PET_MODELS = {"Cat": "-0.0060 0.1619 0.0491"}
 PET_HEAD_DEFAULT = "-0.0106 0.2881 0.0874"
+
+
+# the numbers are the vanilla buck's (DeerDefinitions.lua); the behaviour our pets'
+BUCK = """
+-- 1.8.0: the red-glowing buck -- the game's own stag as a pet
+pet("lwspet_buck", "dog", "Buck", 1.0, { { "RedGlow", "RedBuck", "RedBuck" } })
+do
+    local b = AnimalDefinitions.animals["lwspet_buck"]
+    b.bodyModel, b.bodyModelSkel, b.bodyModelSkelNoHead = "DeerStag", "Deer_StagSkeleton", "DeerStag_Skeleton_NoHead"
+    b.textureSkeleton, b.textureSkeletonBloody = "DeerStag_Skeleton", "DeerStag_Skeleton_Butchered"
+    b.animset = "buck"
+    b.modelscript = "DeerStag"
+    b.feedByHandAnim = "AnimalLureHigh"
+    b.animalSize, b.collisionSize = 0.3, 0.32
+    b.shadoww, b.shadowfm, b.shadowbm = 0.7, 1.5, 1.5
+    b.minWeight, b.maxWeight, b.trailerBaseSize = 110, 110, 300
+    b.idleTypeNbr, b.wanderMul = 3, 600
+    local br = b.breeds["RedGlow"]
+    br.texture, br.textureMale, br.rottenTexture = "DeerStag", "DeerStag", "DeerStag_Rotting"
+    br.sounds = {
+        pain = { name = "AnimalVoiceBuckPain", slot = "voice", priority = 50 },
+        death = { name = "AnimalVoiceBuckDeath", slot = "voice", priority = 100 },
+        fallover = { name = "AnimalFoleyBuckBodyfall" },
+        run = { name = "AnimalFootstepsBuckRun" },
+        walkBack = { name = "AnimalFootstepsBuckWalkBack" },
+        walkFront = { name = "AnimalFootstepsBuckWalkFront" },
+    }
+end
+"""
 
 
 def pet_definitions():
@@ -242,8 +274,8 @@ def pet_definitions():
          ""]
     types = []
     for p in PETS:
-        if p.get("src") == "horsemod":
-            continue  # Horse Mod's own animal types (stallion / filly)
+        if p.get("src") in ("horsemod", "vanilla"):
+            continue  # Horse Mod's own animal types; the buck: BUCK below
         if p["type"] not in [t["type"] for t in types]:
             types.append({"type": p["type"], "kind": p["kind"], "model": p["model"], "size": p["size"], "coats": []})
         t = [t for t in types if t["type"] == p["type"]][0]
@@ -253,6 +285,7 @@ def pet_definitions():
         for c in t["coats"]:
             L.append("    %s," % c)
         L.append("})")
+    L += BUCK.strip("\n").split("\n")
     return "\n".join(L) + "\n"
 
 
@@ -303,7 +336,6 @@ def main():
                     "        Weight = 0,",
                     "        Icon = %s," % icon,
                     "        BodyLocation = %s," % loc,
-                    "        ClothingItem = %s," % clothing,
                     "        CanHaveHoles = false,",
                     "        ChanceToFall = 0,",
                     "        Insulation = 0,",
@@ -330,14 +362,22 @@ def main():
         extra = ", body = false" if s in NON_BODY else (", pair = true" if s in PAIR_SLOTS else "")
         lua.append("    { id = %s, hides = { %s }%s }," % (lua_str(s), ", ".join(lua_str(h) for h in hides), extra))
     lua.append("}")
+    lua.append("-- 1.8.0: the Battered Gift Box's costume sets: set -> how rare (LWS_Gift.lua)")
+    lua.append("LWS.COSTUME_SETS = {")
+    for sid, (tier, _, _) in COSTUME_SETS.items():
+        lua.append("    { id = %s, tier = %s }," % (lua_str(sid), lua_str(tier)))
+    lua.append("}")
     lua.append("LWS.CATALOG = {")
     for cid, slot, clothing, icon, _, _ in CATALOG:
-        lua.append("    { id = %s, slot = %s, icon = %s, like = %s }," % (lua_str(cid), lua_str(slot), lua_str(icon), lua_str(LIKE[cid])))
+        c = COSTUME[cid]
+        colours = (", icons = { %s }" % ", ".join(lua_str(x) for x in c["icons"]) if c["icons"] else "") + (", tex = %d" % c["tex"] if c["tex"] > 1 else "")
+        lua.append("    { id = %s, slot = %s, icon = %s%s, like = %s, costume = %s }," % (
+            lua_str(cid), lua_str(slot), lua_str(icon), colours, lua_str(LIKE[cid]), lua_str(c["set"])))
     for p in PETS:
         icon = p.get("icon_raw") or ("LWSPet_" + p["icon"])
         lua.append("    { id = %s, slot = \"pet\", icon = %s, pet = { type = %s, breed = %s, kind = %s%s } }," % (
             lua_str(p["id"]), lua_str(icon), lua_str(p["type"]), lua_str(p["breed"]), lua_str(p["kind"]),
-            ", mod = \"HorseMod\"" if p.get("src") == "horsemod" else ""))
+            ", mod = \"HorseMod\"" if p.get("src") == "horsemod" else (", glow = true" if p.get("glow") else "")))
     lua.append("}")
     write(os.path.join(ROOT, "lua", "shared", "HARMONIELifeWithStyle", "LWS_Data.lua"), "\n".join(lua) + "\n")
 

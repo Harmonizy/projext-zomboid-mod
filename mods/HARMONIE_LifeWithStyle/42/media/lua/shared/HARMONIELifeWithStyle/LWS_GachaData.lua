@@ -2,7 +2,7 @@
 -- HARMONIE - Life With Style: the gacha items (RWZ Retention Items v0.4.2, the owner's
 -- own mod, moved here). Numbers and effects are RWZ's. Names: IGUI_LWSG_Name_<id>.
 LWS = LWS or {}
-LWS.GACHA_CATEGORIES = { "medical", "stat", "capsule", "guide", "training", "journey", "set" }
+LWS.GACHA_CATEGORIES = { "gift", "medical", "stat", "capsule", "guide", "training", "journey", "set" }
 LWS.GACHA_BUFFS = {
     MasterTraining = { ms = 3600000, family = "training", allXP = 0.5, ui = "exp" },
     CombatFocus = { ms = 1800000, perks = { Aiming = 0.2, Reloading = 0.2 }, ui = "exp" },
@@ -59,6 +59,8 @@ LWS.GACHA_BUFFS = {
     TrainingII_PlantScavenging = { ms = 1800000, family = "training", ui = "exp", perks = { PlantScavenging = 0.5 } },
 }
 LWS.GACHA_ITEMS = {
+    { id = "GiftBox", cat = "gift", icon = "Item_LWSG_GiftBox", use = { gift = "open" } },
+    { id = "PeekGlasses", cat = "gift", icon = "Item_LWSG_PeekGlasses", use = { gift = "peek" } },
     { id = "AdvancedBandage", cat = "medical", icon = "Item_LWSG_AdvancedBandage", use = { action = "AdvancedBandage" } },
     { id = "AdvancedMedkit", cat = "medical", icon = "Item_LWSG_AdvancedMedkit", use = { action = "AdvancedMedkit" } },
     { id = "StimHealthBooster", cat = "medical", icon = "Item_LWSG_StimHealthBooster", use = { action = "StimHealthBooster" } },

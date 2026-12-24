@@ -49,6 +49,8 @@ function HL.debug(add, player, target)
             E.toServer(p, "place", { ev = def.id, variant = def.defaultVariant, x = x, y = y, z = z })
         end)
     end
+    -- 1.6.0: the gift box / peeking glasses (needs Life With Style)
+    add(E.T("IGUI_EVT_Dbg_Gifts"), function(p) if E.openWindow then E.openWindow(p, nil, "gifts") end end)
 end
 
 function HL.link(why)
