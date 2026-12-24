@@ -2199,6 +2199,30 @@
     entry. Sandbox NoEventItemsInLoot (true) switches it off. This also
     takes the vanilla Santa hats out of the world while the mod is on.
 
+- 1.5.0 (owner 2026-12-24: "an admin pressed remove on the tree by mistake,
+  can it come back as it was?", then "let me spawn the tree already
+  complete"):
+  * shared EVT_Restore.lua (E.Restore, authority): store.bin = the last 10
+    removed instances + resets that had progress (whole records). Admin tab
+    left card "Bring back" (W:renderBin; C.bin = summaries, sent to admins
+    with "list" / after each change): Put back (same id, square, record;
+    refused while MaxPerEvent is reached or the place is unknown; a reset one
+    goes back INTO the standing instance) or Add to this (R.merge into the
+    chosen instance, two clicks).
+  * Lost before 1.5.0: R.readLog reads Zomboid/Lua/HARMONIE_EVT_Restore.txt
+    on the server (the "[HARMONIE_EVT][Server][server]" lines of
+    server-console.txt / Logs) and R.parse rebuilds instances: the running
+    total "(n / need)" gives the count and makes a gift line one of a kind
+    (a line in two files counts once), givers, place, look, skin.
+    KEEP the wording of the Server LOG lines (placed event / gave / goal
+    DONE / now looks like / admin <op> / removed) -- the parser reads them.
+    store.back[id]: put back once, never offered from the log again.
+  * Right-click remove is a submenu "Yes, remove it".
+  * place {full = true} (right-click > event > "Already complete" > look) and
+    admin op finishAll (admin tab "Finish all"): S.finishAll = every goal
+    done, all skins open, skin = E.lookKey (everything together), doneAt; no
+    allDone broadcast; the event does not run, so no drops.
+  * Mock test: scratchpad test_evt150.py. Not tried in the game yet.
 - Not checked in game: the tree's lights (the lit sprites have lightswitch
   properties, but an IsoObject.new object is not a light source), whether a
   B42 save gives a placed tree a container back from its sprite (the

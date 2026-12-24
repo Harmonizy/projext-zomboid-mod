@@ -669,11 +669,60 @@ function W:renderGuide(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ admin tab
+-- 1.5.0: removed / reset objects, and those rebuilt from the server's log
+function W:renderBin(x, y, w, h)
+    local th = self.th
+    local yy = self:card(x, y, w, h, T("IGUI_EVT_BinTitle"))
+    local bh = fh() + 10
+    self:button(x + 6, y + h - bh - 6, T("IGUI_EVT_BinReadLog"), function(win)
+        E.log("Window", "read the restore file")
+        E.toServer(win.player, "readLog", {})
+    end, true, T("IGUI_EVT_BinReadLogTip"), w - 12)
+    local bottom = y + h - bh - 12
+    local bin = C.bin or {}
+    if #bin == 0 then self:wrap(T("IGUI_EVT_BinEmpty"), x + 10, yy + 2, w - 20, th.dim, bottom); return end
+    local rowH = fh() * 2 + bh + 14
+    local fits = math.max(1, math.floor((bottom - yy) / rowH))
+    local first = math.min(math.floor((self.scroll.admin or 0) / 36), math.max(0, #bin - fits))
+    self.scroll.admin = first * 36
+    local cur = self:inst()
+    for i = first + 1, math.min(#bin, first + fits) do
+        local e = bin[i]
+        local def = E.def(e.ev)
+        self:rect(x + 6, yy, w - 12, rowH - 4, 0.5, th.bg)
+        self:frame(x + 6, yy, w - 12, rowH - 4, 0.5, th.line)
+        local name = "#" .. tostring(e.id) .. " " .. (def and T(def.objectName or def.name) or tostring(e.ev))
+        self:txt(fit(name .. " - " .. T("IGUI_EVT_BinWhy_" .. tostring(e.why), tostring(e.by)), w - 24), x + 12, yy + 3, th.text)
+        self:txt(fit(T("IGUI_EVT_BinRow", tostring(e.have), tostring(e.want), tostring(e.helpers)), w - 24), x + 12, yy + 3 + fh(), th.dim)
+        local tip = e.x and T("IGUI_EVT_BinPlaceTip", tostring(e.x), tostring(e.y), tostring(e.z)) or T("IGUI_EVT_Why_binNoPlace")
+        if (tonumber(e.lost) or 0) > 0 then tip = tip .. " " .. T("IGUI_EVT_BinLostTip", tostring(e.lost)) end
+        self:hit(x + 6, yy, w - 12, fh() * 2 + 6, nil, tip)
+        local by, half = yy + fh() * 2 + 6, math.floor((w - 30) / 2)
+        self:button(x + 12, by, T("IGUI_EVT_BinBack"), function(win)
+            E.log("Window", "bring bin entry %s back", tostring(e.b))
+            E.toServer(win.player, "restore", { b = e.b, mode = "back" })
+        end, e.x ~= nil, e.x and T("IGUI_EVT_BinBackTip") or T("IGUI_EVT_Why_binNoPlace"), half)
+        -- adding can not be undone: a second click within 4 s
+        local ask = self.confirm and self.confirm.op == "merge" and self.confirm.id == e.b and E.nowMs() - self.confirm.at < 4000
+        self:button(x + 18 + half, by, T(ask and "IGUI_EVT_BinSure" or "IGUI_EVT_BinMerge"), function(win)
+            if ask then
+                win.confirm = nil
+                E.log("Window", "add bin entry %s to object %s", tostring(e.b), tostring(cur.id))
+                E.toServer(win.player, "restore", { b = e.b, mode = "merge", id = cur.id })
+            else
+                win.confirm = { op = "merge", id = e.b, at = E.nowMs() }
+            end
+        end, cur ~= nil and cur.ev == e.ev, T("IGUI_EVT_BinMergeTip"), half)
+        yy = yy + rowH
+    end
+end
 function W:renderAdmin(x, y, w, h)
     local th = self.th
     if not E.isAdmin(self.player) then self.tab = "goals"; return end
-    local lw = 250
-    local yy = self:card(x, y, lw, h, T("IGUI_EVT_AdminList"))
+    local lw = 270
+    local lh = math.floor(h * 0.34)
+    self:renderBin(x, y + lh + 8, lw, h - lh - 8)
+    local yy = self:card(x, y, lw, lh, T("IGUI_EVT_AdminList"))
     local list = C.list()
     if #list == 0 then yy = self:wrap(T("IGUI_EVT_NoObjectAdmin"), x + 10, yy + 2, lw - 20, th.dim) end
     for _, inst in ipairs(list) do
@@ -689,7 +738,7 @@ function W:renderAdmin(x, y, w, h)
         self:txt(fit(T("IGUI_EVT_AdminRow", tostring(inst.x), tostring(inst.y), tostring(inst.z), tostring(have), tostring(want)), lw - 24), x + 12, yy + 3 + fh(), th.dim)
         self:hit(x + 6, yy, lw - 12, rowH, function(win) win.instId = tostring(inst.id); win:lookAgain("admin pick") end, T("IGUI_EVT_AdminPickTip"))
         yy = yy + rowH + 4
-        if yy > y + h - rowH then break end
+        if yy > y + lh - rowH then break end
     end
     local rx, rw = x + lw + 10, w - lw - 10
     local ry = self:card(rx, y, rw, h, T("IGUI_EVT_AdminTitle"))
@@ -720,7 +769,9 @@ function W:renderAdmin(x, y, w, h)
     bx = bx + bw + 8
     bw = self:button(bx, ry, T("IGUI_EVT_AdminRemove"), twice("remove"), true, T("IGUI_EVT_AdminRemoveTip"))
     bx = bx + bw + 8
-    if self.confirm and E.nowMs() - self.confirm.at < 4000 then
+    bw = self:button(bx, ry, T("IGUI_EVT_AdminFinishAll"), twice("finishAll"), not E.allDone(def, inst), T("IGUI_EVT_AdminFinishAllTip"))
+    bx = bx + bw + 8
+    if self.confirm and self.confirm.op ~= "merge" and E.nowMs() - self.confirm.at < 4000 then
         self:txt(T("IGUI_EVT_AdminConfirm"), bx, ry + 5, th.bad)
     end
     ry = ry + fh() + 18
