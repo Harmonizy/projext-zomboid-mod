@@ -23,12 +23,14 @@ local call = E.call
 local W = ISPanel:derive("HARMONIE_EVT_Window")
 E.Window = E.Window or {}
 local WIN = E.Window
-WIN.TABS = { "goals", "mygift", "skins", "helpers", "guide", "admin", "gifts" }
+WIN.TABS = { "mygift", "swap", "goals", "skins", "helpers", "guide", "admin", "gifts" }
 WIN.ADMIN_TABS = { admin = true, gifts = true }   -- 1.6.0: gifts = EVT_WindowGifts.lua
 WIN.class = W
 -- 1.7.0: a tab may need another mod (mygift = Life With Style)
-function WIN.tabOn(id) return id ~= "mygift" or (E.giftsOn ~= nil and E.giftsOn()) end
-local WW, WH = 980, 580
+function WIN.tabOn(id) return (id ~= "mygift" and id ~= "swap") or (E.giftsOn ~= nil and E.giftsOn()) end
+-- 1.8.0 (owner): the window opens on "Open gifts"; the tree without that mod
+function WIN.firstTab() return WIN.tabOn("mygift") and "mygift" or "goals" end
+local WW, WH = 1120, 580
 local HEAD, TABH = 34, 30
 local DEFAULT_THEME = {
     bg = { 0.06, 0.07, 0.08 }, head = { 0.20, 0.22, 0.26 }, card = { 0.11, 0.12, 0.14 }, line = { 0.55, 0.55, 0.60 },
@@ -74,6 +76,7 @@ local function itemName(ft)
     return sc and tostring(call(sc, "getDisplayName") or ft) or tostring(ft)
 end
 WIN.itemName = itemName
+WIN.itemTex = itemTex
 
 -- ------------------------------------------------------------------ open / close
 function WIN.open(player, instId, tab)
@@ -84,9 +87,10 @@ function WIN.open(player, instId, tab)
     end
     local w = WIN.instance
     if not w then
-        local x = math.floor((getCore():getScreenWidth() - WW) / 2)
+        local ww = math.max(860, math.min(WW, getCore():getScreenWidth() - 20))
+        local x = math.max(0, math.floor((getCore():getScreenWidth() - ww) / 2))
         local y = math.floor((getCore():getScreenHeight() - WH) / 2)
-        w = W:new(x, y, WW, WH, player)
+        w = W:new(x, y, ww, WH, player)
         w:initialise()
         w:addToUIManager()
         WIN.instance = w
@@ -113,7 +117,7 @@ end
 function W:new(x, y, w, h, player)
     local o = ISPanel.new(self, x, y, w, h)
     o.player = player
-    o.tab = "goals"
+    o.tab = WIN.firstTab()
     o.scroll = {}
     o.hits = {}
     o.counts = {}
@@ -161,6 +165,7 @@ function W:lookAgain(why)
             self.counts[g.id] = { n = n, kept = kept, other = other }
         end
     end
+    if self.swapLook then self:swapLook() end
     self.lookGen = C.gen
 end
 function W:onData(why) self:lookAgain(why) end
@@ -331,6 +336,7 @@ function W:render()
         elseif self.tab == "guide" then self:renderGuide(x, y, w, h)
         elseif self.tab == "admin" then self:renderAdmin(x, y, w, h)
         elseif self.tab == "gifts" and self.renderGifts then self:renderGifts(x, y, w, h)
+        elseif self.tab == "swap" and self.renderSwap then self:renderSwap(x, y, w, h)
         elseif self.tab == "mygift" and self.renderMyGift then self:renderMyGift(x, y, w, h) end
     end)
     if not ok then E.logOnce("draw:" .. tostring(self.tab), "Window", "draw error on %s: %s", tostring(self.tab), tostring(err)) end

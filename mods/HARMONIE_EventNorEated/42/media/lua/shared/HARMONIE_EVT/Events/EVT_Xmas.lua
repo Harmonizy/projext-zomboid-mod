@@ -79,7 +79,16 @@ E.register({
     -- (10 would be a coin toss by the end). It ends before the rest; the
     -- tree is complete only when all five are done.
     -- Present boxes do not drop (owner: kept for something else).
+    -- 1.8.0: what a pair of Peeking Glasses costs (EVT_Swap.lua, tab "swap")
+    swaps = {
+        { id = "garland", goal = "garland", needKey = "SwapNeedGarland" },
+        { id = "toys", goal = "toys", needKey = "SwapNeedToys" },
+        { id = "balls", goal = "balls", needKey = "SwapNeedBalls" },
+        { id = "hat", goal = "hat", needKey = "SwapNeedHat" },
+        { id = "star", goal = "star", giveKey = "SwapStarGives" },
+    },
     sandbox = {
+        SwapNeedGarland = 20, SwapNeedToys = 10, SwapNeedBalls = 5, SwapNeedHat = 2, SwapStarGives = 10,
         XmasNeedGarland = 1000, XmasNeedToys = 500, XmasNeedBalls = 300, XmasNeedHat = 150, XmasNeedStar = 7,
         XmasDropGarland = 1.05, XmasDropToys = 0.52, XmasDropBalls = 0.31, XmasDropHat = 0.16, XmasDropStar = 0.01,
     },

@@ -4736,3 +4736,10 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   event window may be hidden from players: PublicEvent). GachaState carries
   `looks`. Debug menu: one line for boxes, one for glasses, each opens the
   admin Gifts tab with that item picked; its buttons name the item.
+- ENE 1.8.0 (owner 2026-12-24): the window opens on "Open gifts"
+  (WIN.firstTab; the tree's own right-click still opens "goals"); second tab
+  "swap" = trade event items for Peeking Glasses: def.swaps of the event +
+  shared `EVT_Swap.lua` (server op "swap" { ev, id, n }): 20 garlands / 10
+  toys / 5 balls / 2 Santa hats = 1 pair, 1 star = 10 (sandbox SwapNeed* /
+  SwapStarGives, 0 = off). Same item rules as giving (E.carried: event drops
+  only, no favourites / worn); no tree or distance needed. Window 1120 wide.

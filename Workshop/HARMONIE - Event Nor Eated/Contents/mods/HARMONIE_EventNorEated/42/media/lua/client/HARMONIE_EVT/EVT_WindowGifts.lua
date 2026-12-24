@@ -10,6 +10,7 @@
 -- the tab says so.
 --============================================================================
 require "HARMONIE_EVT/EVT_Window"
+require "HARMONIE_EVT/EVT_Swap"
 local E = HARMONIE_EVT
 local WIN = E.Window
 local W = WIN.class
@@ -247,6 +248,76 @@ function W:renderMyGift(x, y, w, h)
     end
     ry = ry + 8
     self:wrap(T("IGUI_EVT_MyGiftHow", tostring(R.glassesUses())), rx + 12, ry, rw - 24, th.dim, y + h - fh())
+end
+
+-- ------------------------------------------------------------------ trade for glasses
+-- counts on open / Refresh / a server answer only (the window's Refresh rule)
+function W:swapLook()
+    self.swapN = {}
+    local SW = E.Swap
+    local def = SW and SW.def()
+    if not def or not self.player then return end
+    for _, r in ipairs(SW.rows(def)) do
+        local n, kept, other = E.countFree(self.player, r.items)
+        self.swapN[r.id] = { n = n, kept = kept, other = other }
+    end
+end
+function W:renderSwap(x, y, w, h)
+    local th = self.th
+    local SW = E.Swap
+    if not E.giftsOn() or not SW then self.tab = "goals"; return end
+    local L = lws()
+    local R, GC = L.GiftRules, L.GachaClient
+    local def = SW.def()
+    if not self.swapN then self:swapLook() end
+    local yy = self:card(x, y, w, h, T("IGUI_EVT_SwapTitle"))
+    -- what I have, top right
+    local looks = GC.count(R.GLASSES) * R.glassesUses() + (tonumber(L.Client.gacha and L.Client.gacha.looks) or 0)
+    self:txtR(T("IGUI_EVT_SwapHave", tostring(GC.count(R.GLASSES)), tostring(looks)), x + w - 12, y + 5, th.good)
+    yy = self:wrap(T("IGUI_EVT_SwapHint", tostring(R.glassesUses())), x + 12, yy + 2, w - 24, th.dim) + 6
+    local rows = def and SW.rows(def) or {}
+    if #rows == 0 then self:txt(T("IGUI_EVT_Why_noSwap"), x + 12, yy, th.dim); return end
+    local rowH = math.min(78, math.floor((y + h - yy - 8) / #rows))
+    local okG, glass = pcall(getTexture, ITEMS[2].pic)
+    local function trade(id, n)
+        return function(win)
+            E.log("Swap", "asks to trade %s x%d", id, n)
+            E.toServer(win.player, "swap", { ev = def.id, id = id, n = n })
+        end
+    end
+    local bw = 128
+    local bx = x + w - 2 * bw - 20
+    for _, r in ipairs(rows) do
+        local c = self.swapN[r.id] or { n = 0, kept = 0, other = 0 }
+        local can = math.min(SW.MAX, math.floor(c.n / r.need))
+        local bh = rowH - 6
+        self:rect(x + 8, yy, w - 16, bh, 0.6, can > 0 and th.head or th.bg)
+        self:frame(x + 8, yy, w - 16, bh, can > 0 and 1 or 0.5, can > 0 and th.accent or th.line)
+        local mid = yy + math.floor(bh / 2)
+        -- the item(s) it takes
+        local ix = x + 18
+        for _, ft in ipairs(r.items) do
+            local pic = WIN.itemTex and WIN.itemTex(ft)
+            if pic then self:drawTextureScaled(pic, ix, mid - 20, 40, 40, 1, 1, 1, 1) end
+            ix = ix + 44
+        end
+        local tx = x + 116
+        self:txt(fit(T(r.name) .. "  x" .. r.need, 230), tx, mid - fh() - 1, th.text)
+        self:txt(fit(T("IGUI_EVT_SwapCarry", tostring(c.n)), 230), tx, mid + 1, c.n >= r.need and th.good or th.dim)
+        -- the bar towards the next pair, then what it gives
+        local ax = tx + 240
+        local gx = bx - 124
+        if gx - ax > 60 then self:bar(ax, mid - 9, gx - ax - 14, 18, can > 0 and 1 or c.n / r.need, tostring(c.n) .. " / " .. tostring(r.need)) end
+        self:txt(">", gx - 8, mid - fh() / 2, th.accent)
+        if okG and glass then self:drawTextureScaled(glass, gx + 6, mid - 24, 48, 48, can > 0 and 1 or 0.5, 1, 1, 1) end
+        self:txt("x" .. r.gives, gx + 58, mid - math.floor(fh(UIFont.Medium) / 2), can > 0 and th.text or th.dim, UIFont.Medium)
+        local why = T(can > 0 and "IGUI_EVT_SwapTip" or "IGUI_EVT_SwapFewTip", tostring(r.need), tostring(r.gives))
+        if c.other > 0 then why = why .. " " .. T("IGUI_EVT_SwapOther", tostring(c.other)) end
+        local by = mid - math.floor((fh() + 10) / 2)
+        self:button(bx, by, T("IGUI_EVT_SwapOne"), trade(r.id, 1), can > 0, why, bw)
+        self:button(bx + bw + 6, by, T("IGUI_EVT_SwapAll", tostring(can)), trade(r.id, can), can > 1, why, bw)
+        yy = yy + rowH
+    end
 end
 
 E.log("Gifts", "gifts tab ready (Life With Style %s)", lws() and "loaded" or "not loaded yet")

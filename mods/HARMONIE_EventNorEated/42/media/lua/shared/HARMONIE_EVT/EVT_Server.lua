@@ -263,6 +263,12 @@ local function removeItem(cont, it)
     if ok and isServer and isServer() and sendRemoveItemFromContainer then pcall(sendRemoveItemFromContainer, cont, it) end
     return ok
 end
+-- for the trades (EVT_Swap.lua)
+S.removeItem, S.say = removeItem, say
+function S.putBack(cont, it)
+    pcall(function() cont:AddItem(it) end)
+    if isServer and isServer() and sendAddItemToContainer then pcall(sendAddItemToContainer, cont, it) end
+end
 S.lastGive = S.lastGive or {}
 function S.give(p, args)
     if not E.on("Enabled") then say(p, "IGUI_EVT_Why_off", nil, nil, true); return end
@@ -461,6 +467,7 @@ function S.handle(p, command, args)
         if command == "list" then S.list(p)
         elseif command == "give" then S.give(p, args)
         elseif command == "place" then S.place(p, args)
+        elseif command == "swap" and E.Swap then E.Swap.run(p, args)
         elseif command == "admin" then S.admin(p, args)
         elseif command == "testGive" then S.testGive(p)
         elseif command == "skin" then S.skin(p, args)

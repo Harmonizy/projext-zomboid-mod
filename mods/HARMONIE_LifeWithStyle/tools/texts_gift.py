@@ -38,7 +38,7 @@ T.update({
  "IGUI_LWSGB_No_Failed": ("It could not be opened. Your gift box is still there.", "เปิดไม่สำเร็จ กล่องของขวัญยังอยู่ครบ"),
  "IGUI_LWSGB_No_NoAnswer": ("The server does not answer. Your gift box is safe: try again.", "เซิร์ฟเวอร์ไม่ตอบ กล่องของขวัญยังอยู่ ลองใหม่อีกครั้ง"),
  "IGUI_LWSGB_Tip_Peek": ("Peeking Glasses: click them, then a box, to see what is inside. Up to %1 of these three. One pair works %2 times.", "แว่นตาแอบดู: คลิกแว่น แล้วคลิกกล่องที่อยากดู ชุดนี้ดูได้ไม่เกิน %1 ใบ แว่น 1 อันใช้ได้ %2 ครั้ง"),
- "IGUI_LWSGB_Tip_NoGlasses": ("Needs the Peeking Glasses (a gacha item the admins give).", "ต้องมีแว่นตาแอบดู (ไอเท็มกาชาที่แอดมินแจก)"),
+ "IGUI_LWSGB_Tip_NoGlasses": ("Needs the Peeking Glasses (from the admins, or traded for event items in the event window).", "ต้องมีแว่นตาแอบดู (แอดมินแจก หรือแลกด้วยของอีเวนต์ในหน้าต่างกิจกรรม)"),
  "IGUI_LWSGB_Tip_PeekDone": ("You already looked into as many of these as you may.", "ชุดนี้แอบดูครบจำนวนแล้ว"),
  "IGUI_LWSGB_Tip_Pick": ("Uses up one gift box. The other two boxes are lost.", "ใช้กล่องของขวัญ 1 กล่อง อีก 2 ใบจะหายไป"),
  "IGUI_LWSGB_Tip_Music": ("The Christmas and suspense music, on this computer only.", "เพลงคริสต์มาสและเพลงระทึก เฉพาะเครื่องนี้"),
