@@ -1,0 +1,349 @@
+--============================================================================
+-- HARMONIE - ROCK N ROLE 1.0.0: the rules (shared)
+--
+-- Owner 2026-12-24: "a skill stops at the vanilla XP threshold and only goes
+-- up when the player presses the button in the skill tree window; full XP is
+-- condition 1, more conditions may come; profession abilities are pressed
+-- open too, with conditions; extra XP is kept; Strength and Fitness are held
+-- as well (start at 5) and stand left and right of the tree; levels from
+-- traits and the profession count; old characters start again."
+--
+-- How a level is held (B42.20 IsoGameCharacter.XP.AddXP, decompiled): the
+-- game levels a skill only on the AddXP call that CROSSES the threshold.
+-- With the XP already at or above it, nothing happens any more -- XP simply
+-- goes on growing (up to the total of level 10). So:
+--   * a level we have not approved is put back AFTER that call (AddXP event
+--     or next tick) with setPerkLevelDebug, which fires no event;
+--   * NEVER put it back inside the LevelPerk event: the game's loop reads the
+--     level again and would never end (the game hangs).
+--
+-- This file only has pure rules: who may level, what is ready, what an
+-- ability asks for. RNR_Server.lua decides, the client files draw.
+--============================================================================
+
+HARMONIE_RNR = HARMONIE_RNR or {}
+local K = HARMONIE_RNR
+K.VERSION = "1.0.0"
+K.NET = "HARMONIE_RNR"
+K.SV = "HARMONIE_RNR"
+K.MAX = 10
+K.SLOTS = 4          -- hotbar slots for active abilities
+K.MASTERS = 2        -- level 10 actives among them
+
+-- ------------------------------------------------------------------ log
+local function side()
+    if isServer and isServer() then return "server" end
+    if isClient and isClient() then return "client" end
+    return "SP"
+end
+function K.log(tag, fmt, ...)
+    local ok, msg = pcall(string.format, tostring(fmt), ...)
+    if not ok then msg = tostring(fmt) end
+    print("[HARMONIE_RNR][" .. tostring(tag) .. "][" .. side() .. "] " .. tostring(msg))
+end
+K.onceSeen = K.onceSeen or {}
+function K.logOnce(key, tag, fmt, ...)
+    if K.onceSeen[key] then return end
+    K.onceSeen[key] = true
+    K.log(tag, fmt, ...)
+end
+
+-- ------------------------------------------------------------------ helpers
+function K.call(o, m, ...)
+    if not o or not o[m] then return nil end
+    local ok, v = pcall(o[m], o, ...)
+    if ok then return v end
+    return nil
+end
+local call = K.call
+-- texts: "{pc}" stands for the percent sign (the game formats translations,
+-- a bare percent in the file breaks them)
+function K.T(key, a, b, c, d)
+    local ok, s
+    if d ~= nil then ok, s = pcall(getText, key, a, b, c, d)
+    elseif c ~= nil then ok, s = pcall(getText, key, a, b, c)
+    elseif b ~= nil then ok, s = pcall(getText, key, a, b)
+    elseif a ~= nil then ok, s = pcall(getText, key, a)
+    else ok, s = pcall(getText, key) end
+    if not ok or not s then return tostring(key) end
+    s = tostring(s)
+    if s:find("{pc}", 1, true) then s = s:gsub("{pc}", "%%") end
+    return s
+end
+function K.nowMs() return getTimestampMs and getTimestampMs() or 0 end
+function K.worldHours()
+    local gt = getGameTime and getGameTime()
+    return tonumber(call(gt, "getWorldAgeHours")) or 0
+end
+-- where the world lives: single player here, MP the server
+function K.authority() return not (isClient and isClient()) end
+function K.mp() return (isClient and isClient()) or (isServer and isServer()) end
+function K.isPlayer(p) return p ~= nil and instanceof ~= nil and instanceof(p, "IsoPlayer") end
+function K.nameOf(p)
+    local n = call(p, "getUsername")
+    return n and tostring(n) ~= "" and tostring(n) or "player"
+end
+function K.isAdmin(p)
+    if not p then return false end
+    if isDebugEnabled then
+        local ok, d = pcall(isDebugEnabled)
+        if ok and d then return true end
+    end
+    local ok, a = pcall(function() return p:isAccessLevel("admin") end)
+    if ok and a then return true end
+    local ok2, lvl = pcall(function() return p:getAccessLevel() end)
+    lvl = ok2 and lvl and tostring(lvl):lower() or "none"
+    if lvl == "admin" or lvl == "moderator" or lvl == "overseer" then return true end
+    local role = call(p, "getRole")
+    local rname = role and (call(role, "getName") or tostring(role)) or nil
+    if rname and tostring(rname):lower() == "admin" then return true end
+    if not (isServer and isServer()) and isAdmin then
+        local ok3, me = pcall(isAdmin)
+        if ok3 and me == true then return true end
+    end
+    return false
+end
+function K.copy(t, depth)
+    depth = depth or 0
+    if type(t) ~= "table" or depth > 6 then return t end
+    local o = {}
+    for k, v in pairs(t) do o[k] = K.copy(v, depth + 1) end
+    return o
+end
+function K.countOf(t)
+    local n = 0
+    for _ in pairs(type(t) == "table" and t or {}) do n = n + 1 end
+    return n
+end
+
+-- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
+K.svDefaults = {
+    Enabled = true, LockPassive = true, KeepExtraXP = true, ResetOldCharacters = true,
+    AbilityInOrder = true, ReadyNotice = true,
+}
+function K.on(name)
+    local t = SandboxVars and SandboxVars[K.SV]
+    local v = t and t[name]
+    if v == nil then v = K.svDefaults[name] end
+    return v == true
+end
+
+-- ------------------------------------------------------------------ skills
+-- K.ORDER (33 wheel skills, clockwise from the top), K.PROFS and K.ABILITY
+-- come from RNR_Data.lua (generated by tools/build_rnr.py)
+K.PASSIVE = { "Strength", "Fitness" }
+K.isPassive = { Strength = true, Fitness = true }
+function K.setup()
+    K.ALL, K.INDEX, K.KNOWN = {}, {}, {}
+    for _, id in ipairs(K.PASSIVE) do K.ALL[#K.ALL + 1] = id; K.KNOWN[id] = true end
+    for i, id in ipairs(K.ORDER or {}) do K.ALL[#K.ALL + 1] = id; K.INDEX[id] = i; K.KNOWN[id] = true end
+    K.ABILITY = {}
+    for i, pr in ipairs(K.PROFS or {}) do
+        for j, a in ipairs(pr.abilities) do
+            a.prof, a.step = i, j
+            K.ABILITY[a.id] = a
+        end
+    end
+end
+function K.perk(id) return Perks and Perks[id] or nil end
+-- a Perk object of the game -> our id (nil: not one of ours, left alone)
+function K.idOf(perk)
+    if perk == nil then return nil end
+    local id = call(perk, "getId")
+    id = id and tostring(id) or tostring(perk)
+    if K.KNOWN and K.KNOWN[id] then return id end
+    return nil
+end
+local names = {}
+function K.skillName(id)
+    if names[id] then return names[id] end
+    local perk = K.perk(id)
+    local n
+    if perk and PerkFactory and PerkFactory.getPerkName then
+        local ok, s = pcall(PerkFactory.getPerkName, perk)
+        if ok then n = s end
+    end
+    if n and tostring(n) ~= "" then names[id] = tostring(n) end
+    return names[id] or tostring(id)
+end
+-- is this skill held at its threshold?
+function K.locked(id)
+    if not K.KNOWN[id] or not K.on("Enabled") then return false end
+    if K.isPassive[id] then return K.on("LockPassive") end
+    return true
+end
+-- XP needed in total for a level (0 = 0). The game's own numbers.
+local FALLBACK = { 50, 150, 350, 850, 1850, 3850, 6850, 10850, 15850, 21850 }
+local totals = {}
+function K.total(id, level)
+    level = math.max(0, math.min(K.MAX, math.floor(tonumber(level) or 0)))
+    if level == 0 then return 0 end
+    local t = totals[id]
+    if t and t[level] then return t[level] end
+    local perk = K.perk(id)
+    local info = perk and PerkFactory and PerkFactory.getPerk and PerkFactory.getPerk(perk)
+    local v = tonumber(call(info, "getTotalXpForLevel", level))
+    if not v or v <= 0 then return FALLBACK[level] end
+    if not t then t = {}; totals[id] = t end
+    t[level] = v
+    return v
+end
+
+-- ------------------------------------------------------------------ state
+-- st = { lv = { [skill] = approved level }, xp = { [skill] = total XP },
+--        ab = { [ability] = hours when opened }, eq = { [1..4] = ability } }
+function K.lv(st, id) return math.floor(tonumber(st and st.lv and st.lv[id]) or 0) end
+function K.xp(st, id) return tonumber(st and st.xp and st.xp[id]) or 0 end
+-- XP inside the running level: have, need, extra (above the threshold)
+function K.progress(st, id)
+    local lv = K.lv(st, id)
+    if lv >= K.MAX then return 0, 0, 0 end
+    local base, top = K.total(id, lv), K.total(id, lv + 1)
+    local need = top - base
+    local have = math.max(0, K.xp(st, id) - base)
+    return math.min(have, need), need, math.max(0, have - need)
+end
+
+-- ------------------------------------------------------------------ conditions for a level
+-- Every condition: { id, text (key), check = function(st, skill, level) ->
+-- ok, have, need }. A new condition later = one K.addLevelCondition call;
+-- the button, its list in the window and the server check all read this list.
+K.LEVEL_CONDS = K.LEVEL_CONDS or {}
+local function addTo(list, c)
+    for i, x in ipairs(list) do if x.id == c.id then list[i] = c; return end end
+    list[#list + 1] = c
+end
+function K.addLevelCondition(c) addTo(K.LEVEL_CONDS, c) end
+K.addLevelCondition({ id = "xp", text = "IGUI_RNR_Cond_xp", check = function(st, id, lv)
+    local need = K.total(id, lv + 1)
+    -- a tiny tolerance: XP is a float in the game
+    return K.xp(st, id) >= need - 0.001, K.xp(st, id) - K.total(id, lv), need - K.total(id, lv)
+end })
+local function run(list, ...)
+    local out, all = {}, true
+    for _, c in ipairs(list) do
+        local ok, good, have, need, extra = pcall(c.check, ...)
+        if not ok then
+            K.logOnce("cond:" .. tostring(c.id), "Core", "condition %s failed: %s", tostring(c.id), tostring(good))
+            good = false
+        end
+        if good ~= nil then
+            out[#out + 1] = { id = c.id, text = c.text, ok = good == true, have = have, need = need, extra = extra }
+            if good ~= true then all = false end
+        end
+    end
+    return all, out
+end
+-- -> may it go up now?, the list of conditions
+function K.levelCheck(st, id)
+    local lv = K.lv(st, id)
+    if not K.KNOWN[id] or lv >= K.MAX then return false, {} end
+    return run(K.LEVEL_CONDS, st, id, lv)
+end
+function K.ready(st, id)
+    if not K.locked(id) then return false end
+    local ok = K.levelCheck(st, id)
+    return ok
+end
+function K.readyList(st)
+    local out = {}
+    if not st then return out end
+    for _, id in ipairs(K.ALL) do if K.ready(st, id) then out[#out + 1] = id end end
+    return out
+end
+
+-- ------------------------------------------------------------------ professions
+function K.profLevel(st, i)
+    local pr = K.PROFS[i]
+    if not pr then return 0 end
+    return math.min(K.lv(st, pr.left), K.lv(st, pr.right))
+end
+-- the two professions a skill belongs to (nil for Strength / Fitness)
+function K.profsOf(id)
+    local i = K.INDEX[id]
+    if not i then return nil, nil end
+    return i, i == 1 and #K.PROFS or i - 1
+end
+function K.opened(st, abId) return st ~= nil and st.ab ~= nil and st.ab[abId] ~= nil end
+-- opened AND both skills still high enough (a lost level only pauses it)
+function K.active(st, abId)
+    local a = K.ABILITY[abId]
+    return a ~= nil and K.opened(st, abId) and K.profLevel(st, a.prof) >= a.lv
+end
+K.ABILITY_CONDS = K.ABILITY_CONDS or {}
+function K.addAbilityCondition(c) addTo(K.ABILITY_CONDS, c) end
+K.addAbilityCondition({ id = "left", text = "IGUI_RNR_Cond_skill", check = function(st, a)
+    local s = K.PROFS[a.prof].left
+    return K.lv(st, s) >= a.lv, K.lv(st, s), a.lv, s
+end })
+K.addAbilityCondition({ id = "right", text = "IGUI_RNR_Cond_skill", check = function(st, a)
+    local s = K.PROFS[a.prof].right
+    return K.lv(st, s) >= a.lv, K.lv(st, s), a.lv, s
+end })
+-- the step before it, when the sandbox asks for the order (nil = not shown)
+K.addAbilityCondition({ id = "before", text = "IGUI_RNR_Cond_before", check = function(st, a)
+    if not K.on("AbilityInOrder") or a.step == 1 then return nil end
+    local b = K.PROFS[a.prof].abilities[a.step - 1]
+    return K.opened(st, b.id), nil, nil, b.id
+end })
+function K.abilityCheck(st, abId)
+    local a = K.ABILITY[abId]
+    if not a then return false, {} end
+    return run(K.ABILITY_CONDS, st, a)
+end
+function K.abilityReady(st, abId)
+    if K.opened(st, abId) then return false end
+    local ok = K.abilityCheck(st, abId)
+    return ok
+end
+function K.abilityReadyList(st)
+    local out = {}
+    if not st then return out end
+    for i, pr in ipairs(K.PROFS) do
+        if K.profLevel(st, i) >= 2 then
+            for _, a in ipairs(pr.abilities) do if K.abilityReady(st, a.id) then out[#out + 1] = a.id end end
+        end
+    end
+    return out
+end
+function K.openedCount(st) return K.countOf(st and st.ab) end
+-- which abilities come within reach when this skill goes up one level
+function K.nextGain(st, id)
+    local out = {}
+    local a, b = K.profsOf(id)
+    if not a then return out end
+    local lv = K.lv(st, id)
+    for _, i in ipairs({ a, b }) do
+        local pr = K.PROFS[i]
+        local other = K.lv(st, pr.left == id and pr.right or pr.left)
+        for _, x in ipairs(pr.abilities) do
+            if x.lv == lv + 1 then out[#out + 1] = { ab = x.id, prof = i, other = pr.left == id and pr.right or pr.left, otherOk = other >= x.lv } end
+        end
+    end
+    return out
+end
+
+-- ------------------------------------------------------------------ hotbar
+function K.isHotbar(a) return a ~= nil and (a.type == "A" or a.type == "A+C") end
+function K.isMaster(a) return a ~= nil and a.lv >= K.MAX end
+-- -> ok, reason key. Moving an ability that is in another slot is allowed.
+function K.equipCheck(st, slot, abId)
+    slot = math.floor(tonumber(slot) or 0)
+    if slot < 1 or slot > K.SLOTS then return false, "IGUI_RNR_Why_slot" end
+    local a = K.ABILITY[abId]
+    if not a then return false, "IGUI_RNR_Why_unknown" end
+    if not K.isHotbar(a) then return false, "IGUI_RNR_Why_notActive" end
+    if not K.opened(st, abId) then return false, "IGUI_RNR_Why_notOpen" end
+    if not K.active(st, abId) then return false, "IGUI_RNR_Why_paused" end
+    if K.isMaster(a) then
+        local n = 0
+        for s = 1, K.SLOTS do
+            local x = st.eq and st.eq[s]
+            if s ~= slot and x and x ~= abId and K.isMaster(K.ABILITY[x]) then n = n + 1 end
+        end
+        if n >= K.MASTERS then return false, "IGUI_RNR_Why_masters" end
+    end
+    return true
+end
+
+return K

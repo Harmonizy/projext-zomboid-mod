@@ -1,0 +1,509 @@
+--============================================================================
+-- HARMONIE - ROCK N ROLE 1.0.0: the deciding side (shared file; it acts
+-- only where the world lives: single player here, MP the server)
+--
+-- Store: global ModData "HARMONIE_RNR" = { v = 1, chars = { [user] = {
+--   name, hours, born, fresh,        who this is (a new character = a new entry)
+--   lv = { [skill] = level },        the levels WE approved
+--   ab = { [ability] = hours }, eq = { [slot] = ability },
+--   note = { [skill] = level },      "XP is full" told once per level
+--   start = { [skill] = level },     what the character began with
+--   old = { lv, xp },                before "old characters start again"
+--   dead } } }
+-- Never the player's own modData: a client can send that table over ours.
+--
+-- Commands (module "HARMONIE_RNR", client -> server):
+--   hello {}, state {}         my state, please (answer "state")
+--   level {id, to}             press the level button; "to" stops double clicks
+--   levelAll {}                one level for every skill that is ready
+--   open {ab}                  open an ability
+--   equip {slot, ab}           ab = nil empties the slot
+--   admin {op, who, id, n}     (admin) see S.ADMIN
+-- Answers: "state" {st}, "ready" {id, lv, xp}, "levelled" {list}, "opened"
+--   {ab}, "msg" {key, a1, a2, bad}, "players" {list}
+--============================================================================
+
+require "HARMONIE_RNR/RNR_Core"
+require "HARMONIE_RNR/RNR_Data"
+local K = HARMONIE_RNR
+local call = K.call
+K.Server = K.Server or {}
+local S = K.Server
+local function LOG(fmt, ...) K.log("Server", fmt, ...) end
+
+S.FRESH_HOURS = 0.5      -- a character younger than this is a new one
+S.GRACE_HOURS = 0.05     -- the game is still handing out the starting levels
+
+-- ------------------------------------------------------------------ store
+function S.store()
+    if not ModData then S.mem = S.mem or { v = 1, chars = {} }; return S.mem end
+    local d = ModData.getOrCreate("HARMONIE_RNR")
+    d.v = d.v or 1
+    d.chars = d.chars or {}
+    return d
+end
+function S.key(p)
+    if isServer and isServer() then return K.nameOf(p) end
+    return "sp" .. tostring(math.floor(tonumber(call(p, "getPlayerNum")) or 0))
+end
+function S.entry(p) return S.store().chars[S.key(p)] end
+
+-- ------------------------------------------------------------------ net
+function K.toServer(p, command, args)
+    args = args or {}
+    if isClient and isClient() then
+        sendClientCommand(p, K.NET, command, args)
+    else
+        S.handle(p, command, args)
+    end
+end
+function K.toClient(p, command, args)
+    args = args or {}
+    if isServer and isServer() then
+        if p then sendServerCommand(p, K.NET, command, args) end
+    elseif K.Client and K.Client.handle then
+        K.Client.handle(command, args)
+    end
+end
+local function say(p, key, a1, a2, bad)
+    K.toClient(p, "msg", { key = key, a1 = a1 ~= nil and tostring(a1) or nil, a2 = a2 ~= nil and tostring(a2) or nil, bad = bad == true })
+end
+
+-- ------------------------------------------------------------------ the character's real numbers
+local function xpObj(p) return call(p, "getXp") end
+function S.realLevel(p, id) return math.floor(tonumber(call(p, "getPerkLevel", K.perk(id))) or 0) end
+function S.realXp(p, id) return tonumber(call(xpObj(p), "getXP", K.perk(id))) or 0 end
+-- sets a level without the game's level-up event (see RNR_Core: an event
+-- inside the game's own loop would hang it)
+function S.setLevel(p, id, level)
+    if not p.setPerkLevelDebug then
+        K.logOnce("nosetlevel", "Server", "setPerkLevelDebug does not exist in this game version -- levels CANNOT be held")
+        return false
+    end
+    call(p, "setPerkLevelDebug", K.perk(id), level)
+    if id == "Fitness" and CharacterStat and CharacterStat.FITNESS then
+        -- the game writes this from the level right after a Fitness gain
+        call(call(p, "getStats"), "set", CharacterStat.FITNESS, level / 5 - 1)
+    end
+    return S.realLevel(p, id) == level
+end
+function S.setXpTo(p, id, level) call(xpObj(p), "setXPToLevel", K.perk(id), level) end
+-- the game sends a player their XP and levels after its own addXp; zero XP
+-- makes it do that without changing anything
+function S.nudge(p, id)
+    if not (isServer and isServer()) or not addXpNoMultiplier then return end
+    S.nudging = true
+    pcall(addXpNoMultiplier, p, K.perk(id), 0)
+    S.nudging = false
+end
+
+-- ------------------------------------------------------------------ starting levels (Strength and Fitness 5, plus profession and traits)
+local function addBoosts(levels, def)
+    local map = call(def, "getXpBoosts")
+    if not map or not transformIntoKahluaTable then return end
+    local ok, t = pcall(transformIntoKahluaTable, map)
+    if not ok or type(t) ~= "table" then return end
+    for perk, n in pairs(t) do
+        local id = K.idOf(perk)
+        local v = tonumber(call(n, "intValue")) or tonumber(tostring(n)) or 0
+        if id then levels[id] = (levels[id] or 0) + v end
+    end
+end
+function S.startLevels(p)
+    local levels = {}
+    for _, id in ipairs(K.PASSIVE) do levels[id] = 5 end
+    local desc = call(p, "getDescriptor")
+    local prof = call(desc, "getCharacterProfession")
+    if prof and CharacterProfessionDefinition then
+        local ok, def = pcall(CharacterProfessionDefinition.getCharacterProfessionDefinition, prof)
+        if ok then addBoosts(levels, def) end
+    end
+    local known = call(call(p, "getCharacterTraits"), "getKnownTraits")
+    local n = tonumber(call(known, "size")) or 0
+    if CharacterTraitDefinition then
+        for i = 0, n - 1 do
+            local ok, def = pcall(CharacterTraitDefinition.getCharacterTraitDefinition, known:get(i))
+            if ok then addBoosts(levels, def) end
+        end
+    end
+    for _, id in ipairs(K.ALL) do levels[id] = math.max(0, math.min(K.MAX, levels[id] or 0)) end
+    return levels
+end
+
+-- ------------------------------------------------------------------ who is this?
+local function hoursOf(p) return tonumber(call(p, "getHoursSurvived")) or 0 end
+local function fullName(p) return tostring(call(p, "getFullName") or "?") end
+local function isOther(p, e)
+    local h, name = hoursOf(p), fullName(p)
+    if e.dead then return not (h > S.FRESH_HOURS and h >= (e.hours or 0) - 0.25 and name == e.name) end
+    return h < (e.hours or 0) - 0.25 and (name ~= e.name or h < S.FRESH_HOURS)
+end
+local function newborn(e) return e.fresh == true and K.worldHours() - (e.born or 0) < S.GRACE_HOURS end
+local function shortLevels(lv)
+    local out = {}
+    for _, id in ipairs(K.ALL) do if (lv[id] or 0) > 0 then out[#out + 1] = id .. " " .. tostring(lv[id]) end end
+    return #out > 0 and table.concat(out, ", ") or "all 0"
+end
+function S.newEntry(p, why)
+    local h = hoursOf(p)
+    local fresh = h < S.FRESH_HOURS
+    local e = { name = fullName(p), hours = h, born = K.worldHours(), fresh = fresh, lv = {}, ab = {}, eq = {}, note = {}, start = {} }
+    for _, id in ipairs(K.ALL) do e.lv[id] = S.realLevel(p, id) end
+    if not fresh and K.on("Enabled") and K.on("ResetOldCharacters") then
+        e.old = { lv = K.copy(e.lv), xp = {} }
+        for _, id in ipairs(K.ALL) do e.old.xp[id] = S.realXp(p, id) end
+        local start = S.startLevels(p)
+        for _, id in ipairs(K.ALL) do
+            S.setLevel(p, id, start[id])
+            S.setXpTo(p, id, start[id])
+            e.lv[id] = start[id]
+        end
+        e.wasReset = true
+        S.nudge(p, "Axe")
+        LOG("%s (%s, %.1f hours old) is an old character: starts again at %s. Before: %s (kept for the admin's Restore)", S.key(p), e.name, h, shortLevels(e.lv), shortLevels(e.old.lv))
+    else
+        LOG("%s (%s, %.2f hours old, %s): levels taken as they are: %s", S.key(p), e.name, h, tostring(why), shortLevels(e.lv))
+    end
+    e.start = K.copy(e.lv)
+    S.store().chars[S.key(p)] = e
+    return e
+end
+function S.ensure(p, why)
+    local e = S.entry(p)
+    if e and isOther(p, e) then
+        LOG("%s: %s is another character than %s -- a new record", S.key(p), fullName(p), tostring(e.name))
+        e = nil
+    end
+    if not e then return S.newEntry(p, why) end
+    if e.dead then e.dead = nil end
+    e.hours = math.max(e.hours or 0, hoursOf(p))
+    return e
+end
+
+-- ------------------------------------------------------------------ holding a level
+-- true when a level was put back
+function S.guard(p, e, id)
+    local real, mine = S.realLevel(p, id), math.floor(tonumber(e.lv[id]) or 0)
+    if real == mine then return false end
+    if real < mine then
+        e.lv[id] = real
+        e.note[id] = nil
+        LOG("%s lost a level of %s: %d -> %d", S.key(p), id, mine, real)
+        return false
+    end
+    if not K.locked(id) or newborn(e) then
+        e.lv[id] = real
+        if newborn(e) then e.start[id] = real end
+        return false
+    end
+    local ok = S.setLevel(p, id, mine)
+    K.logOnce("held:" .. S.key(p) .. ":" .. id .. ":" .. mine, "Server", "%s: %s held at %d (the game wanted %d)%s", S.key(p), id, mine, real, ok and "" or " -- NOT put back")
+    return true
+end
+function S.stateOf(p, e)
+    local st = { lv = K.copy(e.lv), xp = {}, ab = K.copy(e.ab), eq = K.copy(e.eq), start = K.copy(e.start), wasReset = e.wasReset == true, hasOld = e.old ~= nil }
+    for _, id in ipairs(K.ALL) do st.xp[id] = S.realXp(p, id) end
+    return st
+end
+function S.push(p, e) K.toClient(p, "state", { st = S.stateOf(p, e) }) end
+-- told once per level
+function S.checkReady(p, e, id)
+    if not K.locked(id) then return end
+    local lv = e.lv[id] or 0
+    if lv >= K.MAX or e.note[id] == lv + 1 then return end
+    local st = { lv = e.lv, xp = { [id] = S.realXp(p, id) } }
+    if not K.ready(st, id) then return end
+    e.note[id] = lv + 1
+    LOG("%s: %s can go to %d (XP %.0f)", S.key(p), id, lv + 1, st.xp[id])
+    K.toClient(p, "ready", { id = id, lv = lv, xp = st.xp[id], quiet = not K.on("ReadyNotice") })
+end
+function S.onAddXP(p, perk, amount)
+    if S.nudging or not K.authority() or not K.isPlayer(p) then return end
+    local id = K.idOf(perk)
+    if not id then return end
+    local e = S.ensure(p, "xp")
+    S.guard(p, e, id)
+    local lv = e.lv[id] or 0
+    if not K.locked(id) or lv >= K.MAX then return end
+    local top, xp = K.total(id, lv + 1), S.realXp(p, id)
+    amount = tonumber(amount) or 0
+    if amount > 0 and xp < top and top - xp <= math.min(amount, math.max(5, (top - K.total(id, lv)) * 0.05)) then
+        -- the next gain would cross the line: put XP on the line now, so the
+        -- game never shows a false "+1". Gives away less than one small gain
+        -- (at most 5 XP or a twentieth of the level); a big one (TV, books)
+        -- is left alone and may show the game's "+1" once
+        S.setXpTo(p, id, lv + 1)
+    elseif xp > top and not K.on("KeepExtraXP") then
+        S.setXpTo(p, id, lv + 1)
+    end
+    S.checkReady(p, e, id)
+end
+-- a level that came without AddXP (another mod, the game's own window)
+function S.onLevelPerk(p, perk, level, gain)
+    if not gain or not K.authority() or not K.isPlayer(p) then return end
+    local id = K.idOf(perk)
+    if not id or K.mayHave(p, id, level) then return end
+    S.dirty = S.dirty or {}
+    S.dirty[#S.dirty + 1] = { p = p, id = id }
+end
+function S.onTick()
+    local d = S.dirty
+    if not d then return end
+    S.dirty = nil
+    for _, x in ipairs(d) do
+        if not call(x.p, "isDead") then S.guard(x.p, S.ensure(x.p, "level"), x.id); S.checkReady(x.p, S.ensure(x.p, "level"), x.id) end
+    end
+end
+-- may this character have this level? (true for anyone we do not know yet)
+function K.mayHave(p, id, level)
+    if not K.locked(id) then return true end
+    if K.authority() then
+        local e = S.entry(p)
+        if not e or e.dead or newborn(e) then return true end
+        return level <= (e.lv[id] or 0)
+    end
+    local st = K.Client and K.Client.st
+    if not st then return true end
+    return level <= K.lv(st, id)
+end
+
+-- ------------------------------------------------------------------ everyone, once a game minute
+function S.players()
+    local out = {}
+    if isServer and isServer() then
+        local list = getOnlinePlayers and getOnlinePlayers()
+        for i = 0, (list and list:size() or 0) - 1 do out[#out + 1] = list:get(i) end
+    elseif getSpecificPlayer then
+        for i = 0, 3 do
+            local p = getSpecificPlayer(i)
+            if p then out[#out + 1] = p end
+        end
+    end
+    return out
+end
+function S.sweep()
+    if not K.authority() then return end
+    for _, p in ipairs(S.players()) do
+        if not call(p, "isDead") then
+            local e = S.ensure(p, "sweep")
+            for _, id in ipairs(K.ALL) do
+                S.guard(p, e, id)
+                S.checkReady(p, e, id)
+            end
+        end
+    end
+end
+function S.onDeath(p)
+    if not K.authority() or not K.isPlayer(p) then return end
+    local e = S.entry(p)
+    if e and not e.dead then
+        e.dead = true
+        LOG("%s (%s) died after %.1f hours -- the next character starts new", S.key(p), tostring(e.name), hoursOf(p))
+    end
+end
+
+-- ------------------------------------------------------------------ the buttons
+-- one level; "to" must be the level right above the approved one
+function S.levelUp(p, e, id, to)
+    if not K.KNOWN[id] or call(p, "isDead") then return false, "IGUI_RNR_Why_unknown" end
+    S.guard(p, e, id)
+    local lv = e.lv[id] or 0
+    if lv >= K.MAX then return false, "IGUI_RNR_Why_max" end
+    if to ~= nil and math.floor(tonumber(to) or -1) ~= lv + 1 then return false, "IGUI_RNR_Why_stale" end
+    local ok = K.levelCheck({ lv = e.lv, xp = { [id] = S.realXp(p, id) }, ab = e.ab }, id)
+    if not ok then return false, "IGUI_RNR_Why_xp" end
+    e.lv[id] = lv + 1      -- approved first: the event below passes our gate
+    e.note[id] = nil
+    call(p, "LevelPerk", K.perk(id))
+    if S.realLevel(p, id) ~= lv + 1 then S.setLevel(p, id, lv + 1) end
+    if S.realLevel(p, id) ~= lv + 1 then
+        e.lv[id] = S.realLevel(p, id)
+        LOG("%s: %s did NOT go to %d (the game says %d)", S.key(p), id, lv + 1, e.lv[id])
+        return false, "IGUI_RNR_Why_failed"
+    end
+    -- extra XP can make the next level ready at once: no second message for it
+    if K.ready({ lv = e.lv, xp = { [id] = S.realXp(p, id) } }, id) then e.note[id] = lv + 2 end
+    S.nudge(p, id)
+    LOG("%s: %s %d -> %d (pressed)", S.key(p), id, lv, lv + 1)
+    return true
+end
+function S.openAbility(p, e, abId)
+    local a = K.ABILITY[abId]
+    if not a then return false, "IGUI_RNR_Why_unknown" end
+    if e.ab[abId] ~= nil then return false, "IGUI_RNR_Why_already" end
+    local ok = K.abilityCheck({ lv = e.lv, ab = e.ab }, abId)
+    if not ok then return false, "IGUI_RNR_Why_conds" end
+    e.ab[abId] = K.worldHours()
+    LOG("%s opened %s (%d of %d)", S.key(p), abId, K.countOf(e.ab), K.countOf(K.ABILITY))
+    return true
+end
+function S.equip(p, e, slot, abId)
+    slot = math.floor(tonumber(slot) or 0)
+    if slot < 1 or slot > K.SLOTS then return false, "IGUI_RNR_Why_slot" end
+    if abId == nil then e.eq[slot] = nil; return true end
+    local ok, why = K.equipCheck({ lv = e.lv, ab = e.ab, eq = e.eq }, slot, abId)
+    if not ok then return false, why end
+    for s = 1, K.SLOTS do if e.eq[s] == abId then e.eq[s] = nil end end
+    e.eq[slot] = abId
+    LOG("%s: slot %d = %s", S.key(p), slot, abId)
+    return true
+end
+
+-- ------------------------------------------------------------------ admin tools
+local function findPlayer(name, fallback)
+    if not name or name == "" then return fallback end
+    for _, p in ipairs(S.players()) do if K.nameOf(p) == name then return p end end
+    return nil
+end
+S.ADMIN = {
+    -- XP to the next threshold: runs the real crossing, so it tests the hold too
+    fill = function(p, e, id)
+        local lv = e.lv[id] or 0
+        if lv >= K.MAX then return false end
+        local need = K.total(id, lv + 1) - S.realXp(p, id)
+        if need > 0 then addXpNoMultiplier(p, K.perk(id), need + 0.5) end
+        return true
+    end,
+    addXp = function(p, e, id, n) addXpNoMultiplier(p, K.perk(id), math.max(-100000, math.min(100000, tonumber(n) or 0))); return true end,
+    setLevel = function(p, e, id, n)
+        n = math.max(0, math.min(K.MAX, math.floor(tonumber(n) or 0)))
+        e.lv[id], e.note[id] = n, nil
+        S.setLevel(p, id, n); S.setXpTo(p, id, n); S.nudge(p, id)
+        return S.realLevel(p, id) == n
+    end,
+    fillAll = function(p, e)
+        for _, id in ipairs(K.ALL) do S.ADMIN.fill(p, e, id) end
+        return true
+    end,
+    openAll = function(p, e)
+        for abId in pairs(K.ABILITY) do if e.ab[abId] == nil then e.ab[abId] = K.worldHours() end end
+        return true
+    end,
+    clearAbilities = function(p, e) e.ab, e.eq = {}, {}; return true end,
+    restart = function(p, e)
+        local start = S.startLevels(p)
+        for _, id in ipairs(K.ALL) do
+            S.setLevel(p, id, start[id]); S.setXpTo(p, id, start[id])
+            e.lv[id] = start[id]
+        end
+        e.ab, e.eq, e.note = {}, {}, {}
+        S.nudge(p, "Axe")
+        return true
+    end,
+    restore = function(p, e)
+        if not e.old then return false end
+        for _, id in ipairs(K.ALL) do
+            local lv = e.old.lv[id] or 0
+            S.setLevel(p, id, lv); S.setXpTo(p, id, lv)
+            e.lv[id] = lv
+            local more = (e.old.xp[id] or 0) - K.total(id, lv)
+            if more > 0 then addXpNoMultiplier(p, K.perk(id), more) end
+        end
+        e.note = {}
+        S.nudge(p, "Axe")
+        return true
+    end,
+    dump = function(p, e)
+        LOG("dump %s: %s, %.1f hours, fresh %s, dead %s, %d abilities open", S.key(p), tostring(e.name), e.hours or 0, tostring(e.fresh), tostring(e.dead), K.countOf(e.ab))
+        for _, id in ipairs(K.ALL) do
+            local lv, xp = e.lv[id] or 0, S.realXp(p, id)
+            LOG("  %-15s approved %d, game %d, XP %.1f, next at %.0f%s", id, lv, S.realLevel(p, id), xp, K.total(id, math.min(10, lv + 1)), K.ready({ lv = e.lv, xp = { [id] = xp } }, id) and "  READY" or "")
+        end
+        return true
+    end,
+}
+local NEED_SKILL = { fill = true, addXp = true, setLevel = true }
+function S.admin(p, args)
+    if not K.isAdmin(p) then
+        LOG("%s asked for the admin tool %s and is NOT an admin -- refused", K.nameOf(p), tostring(args.op))
+        return say(p, "IGUI_RNR_Why_admin", nil, nil, true)
+    end
+    if args.op == "players" then
+        local list = {}
+        for _, x in ipairs(S.players()) do list[#list + 1] = K.nameOf(x) end
+        return K.toClient(p, "players", { list = list })
+    end
+    local fn = S.ADMIN[args.op]
+    local who = findPlayer(args.who, p)
+    if not fn or not who or (NEED_SKILL[args.op] and not K.KNOWN[args.id]) then return say(p, "IGUI_RNR_Why_unknown", nil, nil, true) end
+    local e = S.ensure(who, "admin")
+    local ok, good = pcall(fn, who, e, args.id, args.n)
+    LOG("admin %s: %s on %s (%s %s) -> %s", K.nameOf(p), tostring(args.op), S.key(who), tostring(args.id), tostring(args.n), ok and tostring(good) or ("ERROR " .. tostring(good)))
+    say(p, (ok and good) and "IGUI_RNR_Msg_adminOk" or "IGUI_RNR_Msg_adminNo", K.nameOf(who), nil, not (ok and good))
+    S.push(who, e)
+    if who ~= p then K.toClient(p, "view", { who = K.nameOf(who), st = S.stateOf(who, e) }) end
+end
+
+-- ------------------------------------------------------------------ commands
+function S.handle(p, command, args)
+    if not p or not K.authority() then return end
+    args = type(args) == "table" and args or {}
+    if command == "admin" then return S.admin(p, args) end
+    local e = S.ensure(p, "command " .. tostring(command))
+    if command == "hello" or command == "state" then
+        for _, id in ipairs(K.ALL) do S.guard(p, e, id) end
+        S.push(p, e)
+        if e.wasReset and not e.toldReset then
+            e.toldReset = true
+            say(p, "IGUI_RNR_Msg_reset")
+        end
+    elseif command == "level" then
+        local ok, why = S.levelUp(p, e, args.id, args.to)
+        S.push(p, e)
+        if ok then K.toClient(p, "levelled", { list = { args.id } })
+        else say(p, why, nil, nil, true) end
+    elseif command == "levelAll" then
+        local done = {}
+        for _, id in ipairs(K.ALL) do
+            if K.locked(id) and K.ready({ lv = e.lv, xp = { [id] = S.realXp(p, id) }, ab = e.ab }, id) and S.levelUp(p, e, id) then done[#done + 1] = id end
+        end
+        S.push(p, e)
+        if #done > 0 then K.toClient(p, "levelled", { list = done }) else say(p, "IGUI_RNR_Why_xp", nil, nil, true) end
+    elseif command == "open" then
+        local ok, why = S.openAbility(p, e, args.ab)
+        S.push(p, e)
+        if ok then K.toClient(p, "opened", { ab = args.ab }) else say(p, why, nil, nil, true) end
+    elseif command == "equip" then
+        local ok, why = S.equip(p, e, args.slot, args.ab)
+        S.push(p, e)
+        if not ok then say(p, why, nil, nil, true) end
+    end
+end
+
+-- ------------------------------------------------------------------ the game's own level-up handler
+-- xpUpdate.levelPerk teaches recipes and changes the Strength / Fitness
+-- traits. A level that is put back must not leave those behind.
+function S.wrapLevelPerk(why)
+    if S.wrapped or type(xpUpdate) ~= "table" or type(xpUpdate.levelPerk) ~= "function" then return end
+    if not (Events and Events.LevelPerk and Events.LevelPerk.Remove) then return end
+    local orig = xpUpdate.levelPerk
+    local function gate(owner, perk, level, gain)
+        if gain then
+            local id = K.idOf(perk)
+            if id and K.isPlayer(owner) and not K.mayHave(owner, id, level) then return end
+        end
+        return orig(owner, perk, level, gain)
+    end
+    Events.LevelPerk.Remove(orig)
+    xpUpdate.levelPerk = gate
+    Events.LevelPerk.Add(gate)
+    S.wrapped = true
+    LOG("the game's level-up handler is gated (%s): no recipes or traits from a level that is held", tostring(why))
+end
+
+K.setup()
+if Events then
+    if Events.AddXP then Events.AddXP.Add(function(p, perk, amount) S.onAddXP(p, perk, amount) end) end
+    if Events.LevelPerk then Events.LevelPerk.Add(function(p, perk, level, gain) S.onLevelPerk(p, perk, level, gain) end) end
+    if Events.OnTick then Events.OnTick.Add(function() S.onTick() end) end
+    if Events.EveryOneMinute then Events.EveryOneMinute.Add(function() S.sweep() end) end
+    if Events.OnCharacterDeath then Events.OnCharacterDeath.Add(function(p) S.onDeath(p) end) end
+    if Events.OnClientCommand then
+        Events.OnClientCommand.Add(function(module, command, p, args) if module == K.NET then S.handle(p, command, args) end end)
+    end
+    if Events.OnGameStart then Events.OnGameStart.Add(function() S.wrapLevelPerk("game start") end) end
+    if Events.OnServerStarted then Events.OnServerStarted.Add(function() S.wrapLevelPerk("server started") end) end
+end
+LOG("ROCK N ROLE %s ready: %d skills, %d professions, %d abilities", K.VERSION, #K.ALL, #K.PROFS, K.countOf(K.ABILITY))
+
+return S

@@ -1,0 +1,49 @@
+VERSION = 1,
+
+option HARMONIE_RNR.Enabled
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_Enabled,
+}
+
+option HARMONIE_RNR.LockPassive
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_LockPassive,
+}
+
+option HARMONIE_RNR.KeepExtraXP
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_KeepExtraXP,
+}
+
+option HARMONIE_RNR.ResetOldCharacters
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_ResetOldCharacters,
+}
+
+option HARMONIE_RNR.AbilityInOrder
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_AbilityInOrder,
+}
+
+option HARMONIE_RNR.ReadyNotice
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_ReadyNotice,
+}

@@ -1,0 +1,2312 @@
+[
+ {
+  "id": "lumberjack",
+  "en": "Lumberjack",
+  "th": "คนตัดไม้",
+  "hex": "#FCBF57",
+  "left": "Axe",
+  "right": "Woodwork",
+  "who": "Red",
+  "whoth": "เรด",
+  "age": 46,
+  "sen": "The axe handle has three notches that measured his child's height. He rubs them with his thumb when he thinks.",
+  "sth": "ด้ามขวานมีรอยขีดวัดส่วนสูงลูกสามขีด เขาใช้นิ้วโป้งลูบมันเวลาคิด",
+  "face": [
+   107,
+   61
+  ],
+  "crop": [
+   5,
+   3,
+   170,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "lumberjack.wood_sense",
+    "lv": 2,
+    "type": "P",
+    "en": "Wood Sense",
+    "th": "อ่านเนื้อไม้",
+    "den": "See the wood type and the range of logs you can expect before you cut.",
+    "dth": "ดูชนิดไม้และช่วงจำนวนท่อนไม้ที่คาดว่าจะได้ก่อนตัด"
+   },
+   {
+    "id": "lumberjack.efficient_chop",
+    "lv": 4,
+    "type": "P",
+    "en": "Efficient Chop",
+    "th": "ตัดอย่างประหยัดแรง",
+    "den": "Chopping trees uses 20% less endurance.",
+    "dth": "ลด Endurance ที่ใช้ตัดต้นไม้ 20%"
+   },
+   {
+    "id": "lumberjack.clean_cut",
+    "lv": 6,
+    "type": "P",
+    "en": "Clean Cut",
+    "th": "ตัดได้เต็มท่อน",
+    "den": "25% chance of 1 extra log, rolled once when the tree falls.",
+    "dth": "โอกาส 25% ได้ท่อนไม้เพิ่ม 1 ท่อน ทอยครั้งเดียวเมื่อโค่นสำเร็จ"
+   },
+   {
+    "id": "lumberjack.timber_line",
+    "lv": 8,
+    "type": "A",
+    "en": "Timber Line",
+    "th": "แนวโค่นไม้",
+    "den": "Pick several trees and cut them one after another; range is checked tree by tree.",
+    "dth": "เลือกต้นไม้หลายต้นแล้วตัดต่อเนื่องกันเป็นคิว ตรวจระยะทีละต้น"
+   },
+   {
+    "id": "lumberjack.prime_timber",
+    "lv": 10,
+    "type": "C",
+    "en": "Prime Timber",
+    "th": "ไม้คัดพิเศษ",
+    "den": "Work prime wood into special weapon handles and buildings that last 30% longer.",
+    "dth": "แปรรูปไม้คุณภาพสูงสำหรับด้ามอาวุธพิเศษและสิ่งก่อสร้างที่ทนทานขึ้น 30%"
+   }
+  ]
+ },
+ {
+  "id": "furniture_maker",
+  "en": "Furniture Maker",
+  "th": "ช่างเฟอร์นิเจอร์",
+  "hex": "#F6C221",
+  "left": "Woodwork",
+  "right": "SmallBlunt",
+  "who": "June",
+  "whoth": "จูน",
+  "age": 58,
+  "sen": "Repairs chairs for the whole camp, but keeps one tiny rocking chair on the highest shelf.",
+  "sth": "ซ่อมเก้าอี้ให้คนทั้งค่าย แต่เก็บเก้าอี้โยกตัวจิ๋วไว้บนชั้นสูงสุด",
+  "face": [
+   255,
+   66
+  ],
+  "crop": [
+   180,
+   3,
+   148,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "furniture_maker.appraisal",
+    "lv": 2,
+    "type": "P",
+    "en": "Appraisal",
+    "th": "ประเมินเฟอร์นิเจอร์",
+    "den": "See capacity, strength and the materials you would get from dismantling.",
+    "dth": "ดูความจุ ความแข็งแรง และวัสดุโดยประมาณที่จะได้จากการรื้อ"
+   },
+   {
+    "id": "furniture_maker.careful_removal",
+    "lv": 4,
+    "type": "P",
+    "en": "Careful Removal",
+    "th": "เคลื่อนย้ายอย่างระวัง",
+    "den": "30% less chance to damage furniture when you move it.",
+    "dth": "ลดโอกาสเสียหายขณะย้ายเฟอร์นิเจอร์ 30%"
+   },
+   {
+    "id": "furniture_maker.space_optimization",
+    "lv": 6,
+    "type": "C",
+    "en": "Space Optimization",
+    "th": "จัดพื้นที่เก็บของ",
+    "den": "Build cabinets and crates that hold 15% more.",
+    "dth": "ผลิตตู้และลังที่มีความจุเพิ่ม 15%"
+   },
+   {
+    "id": "furniture_maker.restoration",
+    "lv": 8,
+    "type": "S",
+    "en": "Restoration",
+    "th": "บูรณะ",
+    "den": "Repair standing furniture to full condition; materials depend on the damage.",
+    "dth": "ซ่อมเฟอร์นิเจอร์ที่มีอยู่กลับสู่สภาพสมบูรณ์โดยใช้วัสดุตามความเสียหาย"
+   },
+   {
+    "id": "furniture_maker.masterwork_furniture",
+    "lv": 10,
+    "type": "C",
+    "en": "Masterwork Furniture",
+    "th": "เฟอร์นิเจอร์ชั้นครู",
+    "den": "Build a bed that improves sleep, or a cabinet that holds 30% more (does not add to the level 6 ability).",
+    "dth": "สร้างเตียงที่นอนหลับดีขึ้น หรือตู้ที่จุเพิ่ม 30% (ไม่บวกกับความสามารถเลเวล 6)"
+   }
+  ]
+ },
+ {
+  "id": "security_guard",
+  "en": "Security Guard",
+  "th": "ยามรักษาการณ์",
+  "hex": "#E1C521",
+  "left": "SmallBlunt",
+  "right": "Nimble",
+  "who": "Amos",
+  "whoth": "อามอส",
+  "age": 51,
+  "sen": "Wraps every key in cloth to keep it quiet, all but the one that opened the mailbox of his old home.",
+  "sth": "พันกุญแจทุกดอกด้วยเศษผ้าให้เงียบ เหลือดอกเดียวที่ใช้เปิดตู้จดหมายบ้านเก่า",
+  "face": [
+   408,
+   58
+  ],
+  "crop": [
+   333,
+   3,
+   160,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "security_guard.alertness",
+    "lv": 2,
+    "type": "P",
+    "en": "Alertness",
+    "th": "ระวังหลัง",
+    "den": "Warns you when a zombie you can notice is closing in from behind. Never through walls.",
+    "dth": "เตือนเมื่อซอมบี้ที่ตัวละครรับรู้ได้กำลังเข้าประชิดจากด้านหลัง ห้ามเผยเป้าหมายผ่านกำแพง"
+   },
+   {
+    "id": "security_guard.baton_training",
+    "lv": 4,
+    "type": "P",
+    "en": "Baton Training",
+    "th": "ฝึกกระบอง",
+    "den": "Short blunt attacks use 15% less endurance.",
+    "dth": "ลด Endurance ที่ใช้โจมตีด้วย Short Blunt 15%"
+   },
+   {
+    "id": "security_guard.defensive_stance",
+    "lv": 6,
+    "type": "A",
+    "en": "Defensive Stance",
+    "th": "ตั้งรับ",
+    "den": "Shoves are 30% stronger while you hold the stance, but you walk slower.",
+    "dth": "เพิ่มประสิทธิภาพการผลัก 30% แลกกับความเร็วเคลื่อนที่ ลดผลเมื่อออกจากท่า"
+   },
+   {
+    "id": "security_guard.crowd_control",
+    "lv": 8,
+    "type": "P",
+    "en": "Crowd Control",
+    "th": "คุมฝูง",
+    "den": "Short blunt hits stagger zombies more often.",
+    "dth": "เพิ่มโอกาสทำให้ซอมบี้เสียหลักด้วย Short Blunt"
+   },
+   {
+    "id": "security_guard.hold_the_line",
+    "lv": 10,
+    "type": "A",
+    "en": "Hold the Line",
+    "th": "ยืนหยัดรักษาแนว",
+    "den": "For 15 seconds you shove harder and lose balance less. Cooldown 180 seconds.",
+    "dth": "นาน 15 วินาที ผลักแรงขึ้นและเสียสมดุลน้อยลง คูลดาวน์ 180 วินาที"
+   }
+  ]
+ },
+ {
+  "id": "assault",
+  "en": "Assault",
+  "th": "พลจู่โจม",
+  "hex": "#C9C521",
+  "left": "Nimble",
+  "right": "Reloading",
+  "who": "Ro",
+  "whoth": "โร",
+  "age": 28,
+  "sen": "Wears a duck pin on the shoulder strap, from an old school sports team.",
+  "sth": "ติดเข็มกลัดรูปเป็ดที่สายสะพาย เป็นของทีมกีฬาเก่าสมัยเรียน",
+  "face": [
+   580,
+   58
+  ],
+  "crop": [
+   498,
+   3,
+   159,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "assault.magazine_awareness",
+    "lv": 2,
+    "type": "P",
+    "en": "Magazine Awareness",
+    "th": "ตรวจแม็กกาซีน",
+    "den": "Shows the rounds left in the magazines you carry.",
+    "dth": "แสดงกระสุนคงเหลือในแม็กกาซีนที่พกอยู่ อัปเดตเมื่อของเปลี่ยน"
+   },
+   {
+    "id": "assault.combat_reload",
+    "lv": 4,
+    "type": "P",
+    "en": "Combat Reload",
+    "th": "บรรจุเร่งด่วน",
+    "den": "Changing magazines takes 15% less time.",
+    "dth": "ลดเวลาเปลี่ยนแม็กกาซีน 15%"
+   },
+   {
+    "id": "assault.tactical_reload",
+    "lv": 6,
+    "type": "A",
+    "en": "Tactical Reload",
+    "th": "เลือกแม็กกาซีน",
+    "den": "Loads the fitting magazine with the most rounds and keeps the old one with its rounds.",
+    "dth": "เลือกแม็กกาซีนที่เข้ากันได้และมีกระสุนมากที่สุด เก็บแม็กเดิมโดยไม่ทำกระสุนหาย"
+   },
+   {
+    "id": "assault.mobile_assault",
+    "lv": 8,
+    "type": "P",
+    "en": "Mobile Assault",
+    "th": "จู่โจมเคลื่อนที่",
+    "den": "Smaller penalty for moving while you reload.",
+    "dth": "ลดโทษความคล่องตัวขณะเคลื่อนที่และบรรจุกระสุน"
+   },
+   {
+    "id": "assault.breach_and_clear",
+    "lv": 10,
+    "type": "A",
+    "en": "Breach & Clear",
+    "th": "เข้ากวาดพื้นที่",
+    "den": "12 seconds: change weapons 40% faster, reload 35% faster, less movement penalty. Cooldown 180 seconds.",
+    "dth": "นาน 12 วินาที เปลี่ยนอาวุธเร็วขึ้น 40% บรรจุเร็วขึ้น 35% ลดผลเสียจากการเคลื่อนที่ คูลดาวน์ 180 วินาที"
+   }
+  ]
+ },
+ {
+  "id": "gunner",
+  "en": "Gunner",
+  "th": "พลปืน",
+  "hex": "#ACC621",
+  "left": "Reloading",
+  "right": "Aiming",
+  "who": "Ellis",
+  "whoth": "เอลลิส",
+  "age": 34,
+  "sen": "Keeps a shooting medal in the coin pocket and never shows it to anyone.",
+  "sth": "พกเหรียญรางวัลยิงเป้าไว้ในกระเป๋าใส่เหรียญของกางเกง ไม่เคยเอามาอวดใคร",
+  "face": [
+   745,
+   55
+  ],
+  "crop": [
+   662,
+   3,
+   158,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "gunner.weapon_familiarity",
+    "lv": 2,
+    "type": "P",
+    "en": "Weapon Familiarity",
+    "th": "รู้สภาพปืน",
+    "den": "Shows whether the gun in hand is ready, its condition and its rounds.",
+    "dth": "แสดงความพร้อม สภาพ และกระสุนของปืนที่ใช้งาน"
+   },
+   {
+    "id": "gunner.steady_hands",
+    "lv": 4,
+    "type": "P",
+    "en": "Steady Hands",
+    "th": "มือนิ่ง",
+    "den": "Reaching full aim takes 15% less time.",
+    "dth": "ลดเวลาที่ใช้เล็งจนแม่นยำเต็มที่ 15%"
+   },
+   {
+    "id": "gunner.recoil_control",
+    "lv": 6,
+    "type": "P",
+    "en": "Recoil Control",
+    "th": "คุมแรงถีบ",
+    "den": "Recoil is 20% weaker.",
+    "dth": "ลดผลของแรงถีบ 20%"
+   },
+   {
+    "id": "gunner.trigger_discipline",
+    "lv": 8,
+    "type": "P",
+    "en": "Trigger Discipline",
+    "th": "รอจังหวะยิง",
+    "den": "Standing still at full aim: +10% critical chance.",
+    "dth": "เมื่อหยุดนิ่งและเล็งเต็มที่ เพิ่มโอกาสคริติคอล 10%"
+   },
+   {
+    "id": "gunner.deadeye",
+    "lv": 10,
+    "type": "A",
+    "en": "Deadeye",
+    "th": "สมาธิมือปืน",
+    "den": "10 seconds: recoil 60% weaker, aiming 50% faster. Drains endurance and stops when you run out. Cooldown 180 seconds.",
+    "dth": "นาน 10 วินาที ลดแรงถีบ 60% ลดเวลาเล็ง 50% ใช้ Endurance ต่อเนื่องและหยุดเมื่อแรงหมด คูลดาวน์ 180 วินาที"
+   }
+  ]
+ },
+ {
+  "id": "hunter",
+  "en": "Hunter",
+  "th": "นายพราน",
+  "hex": "#8ECA40",
+  "left": "Aiming",
+  "right": "Tracking",
+  "who": "Fern",
+  "whoth": "เฟิร์น",
+  "age": 39,
+  "sen": "A wooden whistle shaped like a deer's head hangs beside the binoculars.",
+  "sth": "มีนกหวีดไม้รูปหัวกวางห้อยคู่กับกล้อง",
+  "face": [
+   898,
+   66
+  ],
+  "crop": [
+   825,
+   3,
+   155,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "hunter.animal_knowledge",
+    "lv": 2,
+    "type": "P",
+    "en": "Animal Knowledge",
+    "th": "รู้จักสัตว์ป่า",
+    "den": "See the kind, rough age and condition of wild animals in view.",
+    "dth": "เห็นประเภท อายุโดยประมาณ และสภาพของสัตว์ป่าที่มองเห็น"
+   },
+   {
+    "id": "hunter.hunting_instinct",
+    "lv": 4,
+    "type": "P",
+    "en": "Hunting Instinct",
+    "th": "สัญชาตญาณพราน",
+    "den": "You notice animal signs from 25% further away.",
+    "dth": "เพิ่มระยะตรวจร่องรอยสัตว์ 25%"
+   },
+   {
+    "id": "hunter.mark_prey",
+    "lv": 6,
+    "type": "A",
+    "en": "Mark Prey",
+    "th": "หมายเป้าหมาย",
+    "den": "Marks an animal you can see and keeps its last position on your own map.",
+    "dth": "ทำเครื่องหมายสัตว์ที่มองเห็น และจำตำแหน่งล่าสุดไว้บนแผนที่ของตัวเอง"
+   },
+   {
+    "id": "hunter.clean_kill",
+    "lv": 8,
+    "type": "P",
+    "en": "Clean Kill",
+    "th": "ล่าอย่างประณีต",
+    "den": "Accurate kills keep the meat and hide in better shape until you butcher.",
+    "dth": "การล่าที่แม่นยำช่วยรักษาคุณภาพเนื้อและหนัง บันทึกคุณภาพไว้กับซากจนชำแหละ"
+   },
+   {
+    "id": "hunter.trophy_hunt",
+    "lv": 10,
+    "type": "A",
+    "en": "Trophy Hunt",
+    "th": "ภารกิจล่าสัตว์พิเศษ",
+    "den": "Read the signs to start a hunt for one special animal with trophy materials, once per target.",
+    "dth": "วิเคราะห์ร่องรอยเพื่อเริ่มภารกิจสัตว์คุณภาพพิเศษและรับวัตถุดิบ Trophy หนึ่งครั้งต่อเป้าหมาย"
+   }
+  ]
+ },
+ {
+  "id": "tracker",
+  "en": "Tracker",
+  "th": "พรานแกะรอย",
+  "hex": "#74CF59",
+  "left": "Tracking",
+  "right": "Trapping",
+  "who": "Kit",
+  "whoth": "คิท",
+  "age": 23,
+  "sen": "Draws the footprints of every friend, to compare when someone goes missing.",
+  "sth": "วาดรอยเท้าของเพื่อนทุกคนไว้เทียบเวลามีคนหาย",
+  "face": [
+   1055,
+   63
+  ],
+  "crop": [
+   985,
+   3,
+   154,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "tracker.footprint_reading",
+    "lv": 2,
+    "type": "P",
+    "en": "Footprint Reading",
+    "th": "อ่านรอยเท้า",
+    "den": "Read the age and direction of animal tracks in more detail.",
+    "dth": "ดูอายุและทิศทางรอยเท้าสัตว์ละเอียดขึ้น"
+   },
+   {
+    "id": "tracker.trail_memory",
+    "lv": 4,
+    "type": "P",
+    "en": "Trail Memory",
+    "th": "จดจำร่องรอย",
+    "den": "Signs you find stay on your own map for a while.",
+    "dth": "บันทึกร่องรอยที่พบลงแผนที่ส่วนตัวชั่วคราว"
+   },
+   {
+    "id": "tracker.trail_analysis",
+    "lv": 6,
+    "type": "A",
+    "en": "Trail Analysis",
+    "th": "วิเคราะห์เส้นทาง",
+    "den": "Rates how good a spot is for a trap.",
+    "dth": "ประเมินความเหมาะสมของพื้นที่สำหรับวางกับดัก"
+   },
+   {
+    "id": "tracker.predict_movement",
+    "lv": 8,
+    "type": "A",
+    "en": "Predict Movement",
+    "th": "คาดทางเดิน",
+    "den": "Estimates where animals will pass from several signs, shown as an area.",
+    "dth": "ประเมินบริเวณที่สัตว์น่าจะผ่านจากร่องรอยหลายจุด แสดงเป็นพื้นที่คาดการณ์"
+   },
+   {
+    "id": "tracker.hunting_ground",
+    "lv": 10,
+    "type": "S",
+    "en": "Hunting Ground",
+    "th": "เขตล่าสัตว์",
+    "den": "Set one hunting ground of your own: traps inside catch 25% more often. One ground at a time.",
+    "dth": "กำหนดเขตล่าสัตว์ของตัวเอง กับดักในเขตจับสัตว์ได้บ่อยขึ้น 25% มีได้ครั้งละหนึ่งเขต"
+   }
+  ]
+ },
+ {
+  "id": "trapmaker",
+  "en": "Trapmaker",
+  "th": "ช่างทำกับดัก",
+  "hex": "#5BD46F",
+  "left": "Trapping",
+  "right": "Tailoring",
+  "who": "Min",
+  "whoth": "มิน",
+  "age": 31,
+  "sen": "Ties a rabbit-shaped knot at the edge of every net.",
+  "sth": "ผูกปมรูปกระต่ายไว้ที่ขอบตาข่ายทุกผืน",
+  "face": [
+   1220,
+   59
+  ],
+  "crop": [
+   1144,
+   3,
+   154,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "trapmaker.trap_inspection",
+    "lv": 2,
+    "type": "P",
+    "en": "Trap Inspection",
+    "th": "ตรวจสภาพกับดัก",
+    "den": "See a trap's condition, strength and which animals it suits.",
+    "dth": "ดูความทนทาน ประสิทธิภาพ และความเหมาะสมของกับดักกับสัตว์"
+   },
+   {
+    "id": "trapmaker.knot_mastery",
+    "lv": 4,
+    "type": "P",
+    "en": "Knot Mastery",
+    "th": "เชี่ยวชาญเงื่อน",
+    "den": "Traps need 20% less rope, cloth and thread.",
+    "dth": "ลดต้นทุนเชือก ผ้า และด้ายในการทำกับดัก 20%"
+   },
+   {
+    "id": "trapmaker.net_weaving",
+    "lv": 6,
+    "type": "C",
+    "en": "Net Weaving",
+    "th": "ถักตาข่าย",
+    "den": "Make fishing nets, snares and animal nets.",
+    "dth": "ผลิตตาข่ายจับปลา บ่วงสัตว์ และตาข่ายกักสัตว์ พร้อมวิธีใช้งานจริง"
+   },
+   {
+    "id": "trapmaker.trap_network",
+    "lv": 8,
+    "type": "A",
+    "en": "Trap Network",
+    "th": "เครือข่ายกับดัก",
+    "den": "Check your own traps within range from one list, with the time of the last check.",
+    "dth": "ดูสถานะกับดักของตัวเองในระยะจากรายการเดียว พร้อมเวลาที่ตรวจล่าสุด"
+   },
+   {
+    "id": "trapmaker.live_capture",
+    "lv": 10,
+    "type": "C",
+    "en": "Live Capture",
+    "th": "จับเป็น",
+    "den": "Make traps that catch animals alive, to keep, breed or trade.",
+    "dth": "ทำกับดักที่จับสัตว์ได้ทั้งเป็น เอาไปเลี้ยง เพาะพันธุ์ หรือซื้อขาย"
+   }
+  ]
+ },
+ {
+  "id": "leatherworker",
+  "en": "Leatherworker",
+  "th": "ช่างเครื่องหนัง",
+  "hex": "#38D985",
+  "left": "Tailoring",
+  "right": "Butchering",
+  "who": "Bess",
+  "whoth": "เบส",
+  "age": 44,
+  "sen": "Sews a small hidden pocket for family photos into every customer's bag.",
+  "sth": "เย็บกระเป๋าเล็กซ่อนด้านในสำหรับเก็บรูปครอบครัวให้ลูกค้าทุกคน",
+  "face": [
+   1388,
+   55
+  ],
+  "crop": [
+   1303,
+   3,
+   156,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "leatherworker.leather_grading",
+    "lv": 2,
+    "type": "P",
+    "en": "Leather Grading",
+    "th": "ประเมินหนัง",
+    "den": "Shows the quality and usable area of a hide.",
+    "dth": "แสดงคุณภาพและพื้นที่ใช้งานของหนังสัตว์"
+   },
+   {
+    "id": "leatherworker.careful_skinning",
+    "lv": 4,
+    "type": "P",
+    "en": "Careful Skinning",
+    "th": "เลาะหนังอย่างประณีต",
+    "den": "20% more whole hides from butchering.",
+    "dth": "เพิ่มผลผลิตหนังสมบูรณ์จากการชำแหละ 20%"
+   },
+   {
+    "id": "leatherworker.reinforced_leather",
+    "lv": 6,
+    "type": "C",
+    "en": "Reinforced Leather",
+    "th": "หนังเสริมแรง",
+    "den": "Make reinforced leather that strengthens clothes and gear.",
+    "dth": "ผลิตหนังเพิ่มความแข็งแรงให้เสื้อผ้าและอุปกรณ์"
+   },
+   {
+    "id": "leatherworker.custom_fitting",
+    "lv": 8,
+    "type": "S",
+    "en": "Custom Fitting",
+    "th": "ปรับให้พอดี",
+    "den": "Adjust bags, shoes and supported saddles so they work better.",
+    "dth": "ปรับกระเป๋า รองเท้า และอานม้าบางชนิดให้ใช้งานได้ดีขึ้น"
+   },
+   {
+    "id": "leatherworker.masterwork_backpack",
+    "lv": 10,
+    "type": "C",
+    "en": "Masterwork Backpack",
+    "th": "กระเป๋าชั้นครู",
+    "den": "A backpack with one perk of your choice: more room, less weight, or longer life.",
+    "dth": "กระเป๋าที่เลือกคุณสมบัติได้หนึ่งอย่าง เพิ่มความจุ ลดน้ำหนักบรรทุก หรือเพิ่มความทนทาน"
+   }
+  ]
+ },
+ {
+  "id": "livestock_producer",
+  "en": "Livestock Producer",
+  "th": "ผู้ผลิตเนื้อสัตว์",
+  "hex": "#21DA9B",
+  "left": "Butchering",
+  "right": "Husbandry",
+  "who": "Bruno",
+  "whoth": "บรูโน",
+  "age": 50,
+  "sen": "Always saves the smallest parcel for the dog that guards the shop.",
+  "sth": "แบ่งห่อเล็กที่สุดไว้ให้สุนัขที่เฝ้าหน้าร้าน",
+  "face": [
+   1543,
+   51
+  ],
+  "crop": [
+   1464,
+   3,
+   154,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "livestock_producer.meat_estimation",
+    "lv": 2,
+    "type": "P",
+    "en": "Meat Estimation",
+    "th": "ประเมินผลผลิต",
+    "den": "Estimate the meat and fat you will get from an animal.",
+    "dth": "คาดปริมาณเนื้อและไขมันจากสัตว์"
+   },
+   {
+    "id": "livestock_producer.efficient_butchering",
+    "lv": 4,
+    "type": "P",
+    "en": "Efficient Butchering",
+    "th": "ชำแหละคุ้มค่า",
+    "den": "15% more meat.",
+    "dth": "เพิ่มปริมาณเนื้อที่ได้ 15%"
+   },
+   {
+    "id": "livestock_producer.special_cuts",
+    "lv": 6,
+    "type": "C",
+    "en": "Special Cuts",
+    "th": "แยกชิ้นส่วนพิเศษ",
+    "den": "Sort meat by cut and grade without losing weight or nutrition.",
+    "dth": "แยกเนื้อเป็นประเภทและเกรด รักษามวลรวมและคุณค่าของวัตถุดิบ"
+   },
+   {
+    "id": "livestock_producer.complete_harvest",
+    "lv": 8,
+    "type": "P",
+    "en": "Complete Harvest",
+    "th": "ใช้ประโยชน์ครบส่วน",
+    "den": "More bone, hide, fat and offal from butchering.",
+    "dth": "เพิ่มผลผลิตกระดูก หนัง ไขมัน และเครื่องในจากการชำแหละ"
+   },
+   {
+    "id": "livestock_producer.premium_meat",
+    "lv": 10,
+    "type": "C",
+    "en": "Premium Meat",
+    "th": "เนื้อเกรดสูง",
+    "den": "Premium meat from well-kept animals, for fine recipes.",
+    "dth": "ผลิตเนื้อ Premium จากสัตว์ที่เลี้ยงดูดี ใช้ในสูตรอาหารชั้นสูง"
+   }
+  ]
+ },
+ {
+  "id": "rancher",
+  "en": "Rancher",
+  "th": "เจ้าของฟาร์ม",
+  "hex": "#21D7AC",
+  "left": "Husbandry",
+  "right": "Farming",
+  "who": "Ruth",
+  "whoth": "รูธ",
+  "age": 62,
+  "sen": "Wears an old brass cattle tag as a pendant.",
+  "sth": "ห้อยป้ายหูวัวทองเหลืองชิ้นเก่าไว้แทนจี้",
+  "face": [
+   1710,
+   56
+  ],
+  "crop": [
+   1623,
+   3,
+   146,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "rancher.farm_management",
+    "lv": 2,
+    "type": "P",
+    "en": "Farm Management",
+    "th": "ดูแลฟาร์ม",
+    "den": "One window for the health of the animals and crops you look after.",
+    "dth": "หน้าต่างรวมสถานะสุขภาพสัตว์และพืชในฟาร์มที่ดูแล"
+   },
+   {
+    "id": "rancher.efficient_feeding",
+    "lv": 4,
+    "type": "P",
+    "en": "Efficient Feeding",
+    "th": "จัดสรรอาหารสัตว์",
+    "den": "Animals need 15% less feed for the same effect.",
+    "dth": "ลดปริมาณอาหารสัตว์ที่ใช้ 15% โดยคงผลการให้อาหาร"
+   },
+   {
+    "id": "rancher.organic_fertilizer",
+    "lv": 6,
+    "type": "C",
+    "en": "Organic Fertilizer",
+    "th": "ปุ๋ยอินทรีย์",
+    "den": "Turn animal waste into good fertilizer.",
+    "dth": "แปรรูปของเสียจากสัตว์เป็นปุ๋ยคุณภาพสูง"
+   },
+   {
+    "id": "rancher.selective_breeding",
+    "lv": 8,
+    "type": "P",
+    "en": "Selective Breeding",
+    "th": "คัดเลือกพ่อแม่พันธุ์",
+    "den": "See the traits the young can take from their parents.",
+    "dth": "แสดงคุณลักษณะที่ลูกมีโอกาสได้รับจากพ่อแม่"
+   },
+   {
+    "id": "rancher.pedigree_breeding",
+    "lv": 10,
+    "type": "A",
+    "en": "Pedigree Breeding",
+    "th": "พัฒนาสายพันธุ์",
+    "den": "Keep a pedigree and pair animals for better yield or strength.",
+    "dth": "บันทึกสายเลือดและจับคู่สัตว์ เพื่อให้ผลผลิตหรือความแข็งแรงดีขึ้น"
+   }
+  ]
+ },
+ {
+  "id": "garden_chef",
+  "en": "Garden Chef",
+  "th": "พ่อครัวสวนผัก",
+  "hex": "#21D0B8",
+  "left": "Farming",
+  "right": "Cooking",
+  "who": "Ollie",
+  "whoth": "โอลี",
+  "age": 26,
+  "sen": "Keeps seeds in a dented candy tin that was once Grandma's.",
+  "sth": "เก็บเมล็ดพันธุ์ในตลับลูกอมบุบที่เคยเป็นของยาย",
+  "face": [
+   84,
+   347
+  ],
+  "crop": [
+   5,
+   299,
+   163,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "garden_chef.nutrition_insight",
+    "lv": 2,
+    "type": "P",
+    "en": "Nutrition Insight",
+    "th": "อ่านโภชนาการ",
+    "den": "Shows calories, protein, fat and carbohydrates before you eat.",
+    "dth": "แสดงแคลอรี โปรตีน ไขมัน และคาร์โบไฮเดรตก่อนกิน"
+   },
+   {
+    "id": "garden_chef.zero_waste",
+    "lv": 4,
+    "type": "P",
+    "en": "Zero Waste",
+    "th": "ใช้ทุกส่วน",
+    "den": "15% less waste of ingredients when cooking.",
+    "dth": "ลดการสูญเสียวัตถุดิบจากการปรุง 15%"
+   },
+   {
+    "id": "garden_chef.fresh_recipe",
+    "lv": 6,
+    "type": "C",
+    "en": "Fresh Recipe",
+    "th": "เมนูจากสวน",
+    "den": "Unlocks fresh-harvest dishes that raise happiness and nutrition.",
+    "dth": "ปลดล็อกอาหารผลผลิตสดที่เพิ่มความสุขและคุณค่าทางอาหาร"
+   },
+   {
+    "id": "garden_chef.meal_planning",
+    "lv": 8,
+    "type": "A",
+    "en": "Meal Planning",
+    "th": "วางแผนมื้ออาหาร",
+    "den": "Plan a meal for a nutrition goal and see what you have and what is missing.",
+    "dth": "ออกแบบเมนูตามเป้าหมายโภชนาการ ดูวัตถุดิบที่มีและที่ขาด"
+   },
+   {
+    "id": "garden_chef.perfect_diet",
+    "lv": 10,
+    "type": "C",
+    "en": "Perfect Diet",
+    "th": "อาหารเฉพาะบุคคล",
+    "den": "A meal set for one chosen person: endurance recovery, or more Strength and Fitness XP.",
+    "dth": "ผลิตชุดอาหารสำหรับผู้รับที่เลือก เน้นฟื้น Endurance หรือเพิ่ม XP Strength และ Fitness"
+   }
+  ]
+ },
+ {
+  "id": "seafood_chef",
+  "en": "Seafood Chef",
+  "th": "พ่อครัวริมน้ำ",
+  "hex": "#21C5C0",
+  "left": "Cooking",
+  "right": "Fishing",
+  "who": "Ken",
+  "whoth": "เคน",
+  "age": 43,
+  "sen": "Always sets one extra pair of chopsticks for someone who may come late.",
+  "sth": "เขาวางตะเกียบเพิ่มหนึ่งคู่ให้คนที่อาจมาถึงช้าเสมอ",
+  "face": [
+   259,
+   351
+  ],
+  "crop": [
+   173,
+   299,
+   155,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "seafood_chef.freshness_check",
+    "lv": 2,
+    "type": "P",
+    "en": "Freshness Check",
+    "th": "ตรวจความสด",
+    "den": "Shows the age of a fish and how long it stays fresh.",
+    "dth": "แสดงอายุและความสดที่เหลือของปลาอย่างละเอียด"
+   },
+   {
+    "id": "seafood_chef.clean_fillet",
+    "lv": 4,
+    "type": "P",
+    "en": "Clean Fillet",
+    "th": "แล่ปลาอย่างประณีต",
+    "den": "15% more meat from filleting fish.",
+    "dth": "เพิ่มปริมาณเนื้อปลาจากการแล่ 15%"
+   },
+   {
+    "id": "seafood_chef.seafood_preservation",
+    "lv": 6,
+    "type": "C",
+    "en": "Seafood Preservation",
+    "th": "ถนอมปลา",
+    "den": "Unlocks dried, smoked and pickled fish.",
+    "dth": "ปลดล็อกปลาแห้ง ปลารมควัน และปลาหมัก"
+   },
+   {
+    "id": "seafood_chef.seafood_cuisine",
+    "lv": 8,
+    "type": "C",
+    "en": "Seafood Cuisine",
+    "th": "เมนูปลาชั้นดี",
+    "den": "Fine fish dishes with more happiness and nutrition than usual.",
+    "dth": "ปรุงอาหารปลาคุณภาพสูง ให้ความสุขและคุณค่าทางอาหารมากกว่าเมนูปลาทั่วไป"
+   },
+   {
+    "id": "seafood_chef.ocean_feast",
+    "lv": 10,
+    "type": "C",
+    "en": "Ocean Feast",
+    "th": "สำรับริมน้ำ",
+    "den": "A feast in portions: whoever eats regains endurance and feels less tired for a while.",
+    "dth": "ผลิตอาหารแบ่งเสิร์ฟ ใครกินก็ฟื้น Endurance และลดความเหนื่อยล้าชั่วคราว จำกัดจำนวนเสิร์ฟจริง"
+   }
+  ]
+ },
+ {
+  "id": "spearfisher",
+  "en": "Spearfisher",
+  "th": "พรานฉมวก",
+  "hex": "#21B9C4",
+  "left": "Fishing",
+  "right": "Spear",
+  "who": "Niamh",
+  "whoth": "นีฟ",
+  "age": 30,
+  "sen": "Wears the thin rubber ring from a first pair of swimming goggles as a bracelet.",
+  "sth": "สวมห่วงยางเส้นเล็กจากแว่นว่ายน้ำคู่แรกเป็นกำไล",
+  "face": [
+   426,
+   350
+  ],
+  "crop": [
+   333,
+   299,
+   157,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "spearfisher.water_reading",
+    "lv": 2,
+    "type": "P",
+    "en": "Water Reading",
+    "th": "อ่านแหล่งน้ำ",
+    "den": "See how rich in fish the water is.",
+    "dth": "ดูระดับความอุดมสมบูรณ์ของปลา"
+   },
+   {
+    "id": "spearfisher.patient_fisher",
+    "lv": 4,
+    "type": "P",
+    "en": "Patient Fisher",
+    "th": "ยืนรอจังหวะ",
+    "den": "Spear fishing uses 25% less endurance.",
+    "dth": "ลดการใช้ Endurance ขณะจับปลาด้วยหอก 25%"
+   },
+   {
+    "id": "spearfisher.spearfishing",
+    "lv": 6,
+    "type": "A",
+    "en": "Spearfishing",
+    "th": "แทงปลา",
+    "den": "A small game: pick a fish shadow and time your strike.",
+    "dth": "เปิดมินิเกมเลือกเงาปลาและกะจังหวะในแหล่งน้ำที่จับปลาได้"
+   },
+   {
+    "id": "spearfisher.selective_catch",
+    "lv": 8,
+    "type": "P",
+    "en": "Selective Catch",
+    "th": "เลือกขนาดปลา",
+    "den": "Judge the size and kind of the fish before you strike. No free re-roll.",
+    "dth": "ประเมินขนาดและชนิดปลาก่อนลงมือในมินิเกม ห้ามยกเลิกเพื่อสุ่มเป้าหมายใหม่ฟรี"
+   },
+   {
+    "id": "spearfisher.river_monster",
+    "lv": 10,
+    "type": "A",
+    "en": "River Monster",
+    "th": "ยักษ์แห่งสายน้ำ",
+    "den": "Track and catch an extra large fish in a small game; each water needs time to recover.",
+    "dth": "ติดตามและจับปลาขนาดพิเศษผ่านมินิเกม จำกัดจำนวนและเวลาฟื้นตัวต่อแหล่งน้ำ"
+   }
+  ]
+ },
+ {
+  "id": "spear_maker",
+  "en": "Spear Maker",
+  "th": "ช่างทำหอก",
+  "hex": "#21B0CD",
+  "left": "Spear",
+  "right": "Carving",
+  "who": "Eli",
+  "whoth": "อีไล",
+  "age": 64,
+  "sen": "Carves a single wave at the end of every spear shaft.",
+  "sth": "แกะรูปคลื่นเส้นเดียวไว้ปลายด้ามหอกทุกเล่ม",
+  "face": [
+   583,
+   350
+  ],
+  "crop": [
+   495,
+   299,
+   156,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "spear_maker.shaft_selection",
+    "lv": 2,
+    "type": "P",
+    "en": "Shaft Selection",
+    "th": "คัดไม้ทำหอก",
+    "den": "Shows which wood suits a spear shaft.",
+    "dth": "ระบุไม้ที่เหมาะกับการทำด้ามหอก"
+   },
+   {
+    "id": "spear_maker.balanced_spear",
+    "lv": 4,
+    "type": "P",
+    "en": "Balanced Spear",
+    "th": "หอกสมดุล",
+    "den": "Spears you make last 20% longer.",
+    "dth": "หอกที่ผลิตมีความทนทานเพิ่ม 20%"
+   },
+   {
+    "id": "spear_maker.replaceable_head",
+    "lv": 6,
+    "type": "C",
+    "en": "Replaceable Head",
+    "th": "หัวหอกเปลี่ยนได้",
+    "den": "Make spears whose head and shaft can be replaced separately.",
+    "dth": "ผลิตหอกที่แยกเปลี่ยนหัวและด้ามได้โดยรักษาสภาพแยกส่วน"
+   },
+   {
+    "id": "spear_maker.spear_balancing",
+    "lv": 8,
+    "type": "S",
+    "en": "Spear Balancing",
+    "th": "ถ่วงสมดุลหอก",
+    "den": "Balance a spear so attacks use 15% less endurance.",
+    "dth": "ปรับหอกให้ใช้ Endurance ในการโจมตีลดลง 15%"
+   },
+   {
+    "id": "spear_maker.legendary_spear",
+    "lv": 10,
+    "type": "C",
+    "en": "Legendary Spear",
+    "th": "หอกชั้นครู",
+    "den": "Make a light, heavy or hunting spear, each with its own strength.",
+    "dth": "ผลิตหอกเบา หอกหนัก หรือหอกล่าสัตว์ ที่มีข้อดีต่างกัน"
+   }
+  ]
+ },
+ {
+  "id": "toolmaker",
+  "en": "Toolmaker",
+  "th": "ช่างทำเครื่องมือ",
+  "hex": "#21AEE0",
+  "left": "Carving",
+  "right": "FlintKnapping",
+  "who": "Pip",
+  "whoth": "พิป",
+  "age": 25,
+  "sen": "The first miniature tool that went wrong now hangs as a key ring.",
+  "sth": "มีเครื่องมือจิ๋วจำลองที่ทำเสียครั้งแรกห้อยเป็นพวงกุญแจ",
+  "face": [
+   737,
+   363
+  ],
+  "crop": [
+   656,
+   299,
+   155,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "toolmaker.tool_inspection",
+    "lv": 2,
+    "type": "P",
+    "en": "Tool Inspection",
+    "th": "ตรวจเครื่องมือ",
+    "den": "Tells you roughly how much life a tool has left.",
+    "dth": "บอกอายุใช้งานโดยประมาณของเครื่องมือ"
+   },
+   {
+    "id": "toolmaker.precise_crafting",
+    "lv": 4,
+    "type": "P",
+    "en": "Precise Crafting",
+    "th": "ประกอบแม่นยำ",
+    "den": "Tools you make last 15% longer.",
+    "dth": "เครื่องมือที่ผลิตทนทานขึ้น 15%"
+   },
+   {
+    "id": "toolmaker.modular_handle",
+    "lv": 6,
+    "type": "C",
+    "en": "Modular Handle",
+    "th": "ด้ามถอดเปลี่ยน",
+    "den": "Make tool handles that can be swapped and repaired on their own.",
+    "dth": "ผลิตด้ามเครื่องมือที่ถอดเปลี่ยนและซ่อมแยกชิ้นได้"
+   },
+   {
+    "id": "toolmaker.ergonomic_design",
+    "lv": 8,
+    "type": "S",
+    "en": "Ergonomic Design",
+    "th": "ปรับด้ามตามมือ",
+    "den": "Fit a tool to the hand: 15% less endurance in supported work.",
+    "dth": "ปรับเครื่องมือให้เข้ามือ ใช้ Endurance น้อยลง 15% ในงานบางประเภท"
+   },
+   {
+    "id": "toolmaker.master_toolkit",
+    "lv": 10,
+    "type": "C",
+    "en": "Master Toolkit",
+    "th": "ชุดเครื่องมือชั้นครู",
+    "den": "Make a toolkit: crafting 20% faster and less wear when used.",
+    "dth": "ผลิตชุดเครื่องมือเพิ่มความเร็วงานช่าง 20% และลดการเสื่อมสภาพเมื่อใช้งานจริง"
+   }
+  ]
+ },
+ {
+  "id": "stone_knapper",
+  "en": "Stone Knapper",
+  "th": "ช่างกะเทาะหิน",
+  "hex": "#21AEFA",
+  "left": "FlintKnapping",
+  "right": "PlantScavenging",
+  "who": "Jasper",
+  "whoth": "แจสเปอร์",
+  "age": 36,
+  "sen": "Keeps stones the colour of that day's sky in a separate bag.",
+  "sth": "เรียงหินที่สีเหมือนท้องฟ้าวันนั้นไว้ในถุงแยกเสมอ",
+  "face": [
+   895,
+   357
+  ],
+  "crop": [
+   816,
+   299,
+   153,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "stone_knapper.mineral_sense",
+    "lv": 2,
+    "type": "P",
+    "en": "Mineral Sense",
+    "th": "สัมผัสแร่",
+    "den": "See the quality of a stone before you use it.",
+    "dth": "ดูคุณภาพหินก่อนใช้งาน"
+   },
+   {
+    "id": "stone_knapper.stone_seeker",
+    "lv": 4,
+    "type": "P",
+    "en": "Stone Seeker",
+    "th": "ค้นหาหิน",
+    "den": "25% better chance to forage stone and ore.",
+    "dth": "เพิ่มโอกาสพบหินและแร่จาก Foraging 25%"
+   },
+   {
+    "id": "stone_knapper.stone_refinement",
+    "lv": 6,
+    "type": "C",
+    "en": "Stone Refinement",
+    "th": "คัดหินคุณภาพ",
+    "den": "Turn several poor stones into good ones by recipe.",
+    "dth": "แลกหินคุณภาพต่ำหลายชิ้นเป็นหินคุณภาพสูงโดยใช้สูตรที่กำหนด"
+   },
+   {
+    "id": "stone_knapper.gem_prospecting",
+    "lv": 8,
+    "type": "P",
+    "en": "Gem Prospecting",
+    "th": "ค้นหาหินมณี",
+    "den": "Better chance to forage high-grade stone and rare ore.",
+    "dth": "มีโอกาสพบหินคุณภาพสูงและแร่หายากจากการหาของป่าเพิ่มขึ้น"
+   },
+   {
+    "id": "stone_knapper.geological_survey",
+    "lv": 10,
+    "type": "A",
+    "en": "Geological Survey",
+    "th": "สำรวจแหล่งแร่",
+    "den": "Survey the area for stone and ore, shown as areas on the map. A used area needs time to recover.",
+    "dth": "สำรวจหาแหล่งหินและแร่รอบตัว แสดงเป็นพื้นที่บนแผนที่ แหล่งที่ใช้แล้วต้องรอฟื้นตัว"
+   }
+  ]
+ },
+ {
+  "id": "traditional_healer",
+  "en": "Traditional Healer",
+  "th": "หมอแผนโบราณ",
+  "hex": "#5DADFC",
+  "left": "PlantScavenging",
+  "right": "Doctor",
+  "who": "Mali",
+  "whoth": "มะลิ",
+  "age": 55,
+  "sen": "A cracked bowl mended with thin copper wire is the only thing she carried from home.",
+  "sth": "ชามแตกซ่อมด้วยลวดทองแดงเส้นเล็ก เป็นของเพียงชิ้นเดียวที่เธอหอบมาจากบ้าน",
+  "face": [
+   1042,
+   365
+  ],
+  "crop": [
+   974,
+   299,
+   157,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "traditional_healer.herbal_knowledge",
+    "lv": 2,
+    "type": "P",
+    "en": "Herbal Knowledge",
+    "th": "ศาสตร์สมุนไพร",
+    "den": "See the quality, freshness and effects of herbs. 20% better chance to forage them. Finds are kept in your notebook.",
+    "dth": "ดูคุณภาพ ความสด และคุณสมบัติสมุนไพรในเกม เพิ่มโอกาสพบสมุนไพรจาก Foraging 20% บันทึกการค้นพบในสมุดส่วนตัว"
+   },
+   {
+    "id": "traditional_healer.traditional_diagnosis",
+    "lv": 4,
+    "type": "A",
+    "en": "Traditional Diagnosis",
+    "th": "ตรวจธาตุ",
+    "den": "Check a willing person's balance, tiredness, aches and unusual conditions.",
+    "dth": "ตรวจสมดุลธาตุ ความเหนื่อยล้า อาการปวดเมื่อย และสถานะผิดปกติของตัวละครที่ยินยอม"
+   },
+   {
+    "id": "traditional_healer.herbal_formulation",
+    "lv": 6,
+    "type": "C",
+    "en": "Herbal Formulation",
+    "th": "ปรุงตำรับ",
+    "den": "Open the herbal table and its small game to make herbal products.",
+    "dth": "เปิดโต๊ะและมินิเกมปรุงผลิตภัณฑ์สมุนไพรตามหัวข้อ 06"
+   },
+   {
+    "id": "traditional_healer.therapeutic_treatment",
+    "lv": 8,
+    "type": "S",
+    "en": "Therapeutic Treatment",
+    "th": "หัตถบำบัด",
+    "den": "Massage and compress: the chosen muscles recover up to 30% faster. Same spot once every 12 game hours per person.",
+    "dth": "นวดและประคบ กล้ามเนื้อที่เลือกฟื้นตัวเร็วขึ้นสูงสุด 30% ทำจุดเดิมได้ทุก 12 ชั่วโมงในเกมต่อคน"
+   },
+   {
+    "id": "traditional_healer.grandmaster_of_herbs",
+    "lv": 10,
+    "type": "A+C",
+    "en": "Grandmaster of Herbs",
+    "th": "ปรมาจารย์สมุนไพร",
+    "den": "Make a formula for one named person with up to 3 effects, name it and sign it.",
+    "dth": "สร้างตำรับสำหรับตัวละครที่ระบุ เลือกได้ 3 ผลตามงบคุณภาพ บันทึกสูตร ตั้งชื่อ และลงลายเซ็นผู้ผลิต"
+   }
+  ]
+ },
+ {
+  "id": "paramedic",
+  "en": "Paramedic",
+  "th": "หน่วยกู้ชีพ",
+  "hex": "#79AAFC",
+  "left": "Doctor",
+  "right": "Sprinting",
+  "who": "Dani",
+  "whoth": "ดานี",
+  "age": 32,
+  "sen": "Wears a white-faced watch inside the left wrist; its orange second hand is one tiny dot of colour.",
+  "sth": "นาฬิกาหน้าปัดขาวสวมด้านในข้อมือซ้าย เข็มวินาทีสีส้มเป็นจุดเล็กเพียงจุดเดียว",
+  "face": [
+   1229,
+   352
+  ],
+  "crop": [
+   1136,
+   299,
+   155,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "paramedic.emergency_sense",
+    "lv": 2,
+    "type": "P",
+    "en": "Emergency Sense",
+    "th": "รับรู้เหตุฉุกเฉิน",
+    "den": "Shows which wounds bleed and how urgent they are, on you and on the player next to you.",
+    "dth": "แสดงแผลที่เลือดไหลและความเร่งด่วน ทั้งของตัวเองและผู้เล่นที่อยู่ติดกัน"
+   },
+   {
+    "id": "paramedic.emergency_response",
+    "lv": 4,
+    "type": "P",
+    "en": "Emergency Response",
+    "th": "เร่งเข้าช่วย",
+    "den": "Running uses 30% less endurance while you are bleeding or badly hurt.",
+    "dth": "ลดการใช้ Endurance ขณะวิ่ง 30% เมื่อเลือดไหลหรือบาดเจ็บหนัก"
+   },
+   {
+    "id": "paramedic.stabilize",
+    "lv": 6,
+    "type": "A",
+    "en": "Stabilize",
+    "th": "ประคองอาการ",
+    "den": "Slows a wounded person's bleeding for 60 seconds, to win time for a bandage.",
+    "dth": "ชะลอการเสียเลือดของผู้บาดเจ็บ 60 วินาที เพื่อให้มีเวลาทำแผล"
+   },
+   {
+    "id": "paramedic.rescue_carry",
+    "lv": 8,
+    "type": "A",
+    "en": "Rescue Carry",
+    "th": "เคลื่อนย้ายผู้บาดเจ็บ",
+    "den": "Support a badly hurt player who agrees and bring them out of danger.",
+    "dth": "พยุงผู้เล่นที่บาดเจ็บหนักและยินยอม ออกจากจุดอันตราย"
+   },
+   {
+    "id": "paramedic.golden_minute",
+    "lv": 10,
+    "type": "A",
+    "en": "Golden Minute",
+    "th": "นาทีชีวิต",
+    "den": "Below 15% health: bleeding and pain stop for 60 seconds, on you or the player next to you. No health is given back. Once per game day.",
+    "dth": "เมื่อพลังชีวิตต่ำกว่า 15% หยุดเลือดไหลและความเจ็บปวด 60 วินาที ใช้กับตัวเองหรือผู้เล่นที่อยู่ติดกัน ไม่คืนเลือดที่เสียไป ใช้ได้วันละครั้งในเกม"
+   }
+  ]
+ },
+ {
+  "id": "courier",
+  "en": "Courier",
+  "th": "พลส่งสาร",
+  "hex": "#8CA3FC",
+  "left": "Sprinting",
+  "right": "Lightfoot",
+  "who": "Swift",
+  "whoth": "สวิฟต์",
+  "age": 21,
+  "sen": "A bird stamp, still too good to use, is stuck inside the bag's flap.",
+  "sth": "มีแสตมป์รูปนกที่ยังไม่ยอมใช้ติดอยู่ด้านในฝาปิดกระเป๋า",
+  "face": [
+   1387,
+   351
+  ],
+  "crop": [
+   1296,
+   299,
+   158,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "courier.route_memory",
+    "lv": 2,
+    "type": "P",
+    "en": "Route Memory",
+    "th": "จำเส้นทาง",
+    "den": "Keeps the routes you ran on your own map, with a limited number of points.",
+    "dth": "บันทึกเส้นทางที่วิ่งผ่านบนแผนที่ส่วนตัว จำกัดจำนวนจุดและอายุข้อมูล"
+   },
+   {
+    "id": "courier.silent_running",
+    "lv": 4,
+    "type": "P",
+    "en": "Silent Running",
+    "th": "วิ่งเงียบ",
+    "den": "Running is 20% quieter.",
+    "dth": "ลดเสียงจากการวิ่ง 20%"
+   },
+   {
+    "id": "courier.travel_rhythm",
+    "lv": 6,
+    "type": "P",
+    "en": "Travel Rhythm",
+    "th": "จังหวะเดินทาง",
+    "den": "Running without a stop or a bump slowly cuts endurance use, up to 25%. Resets when you break the rhythm.",
+    "dth": "วิ่งต่อเนื่องโดยไม่หยุดหรือชนจะค่อย ๆ ลดการใช้ Endurance สูงสุด 25% รีเซ็ตเมื่อเสียจังหวะ"
+   },
+   {
+    "id": "courier.delivery_contract",
+    "lv": 8,
+    "type": "A",
+    "en": "Delivery Contract",
+    "th": "สัญญาส่งของ",
+    "den": "Take a sealed parcel with a receiver, a fee and return terms; paid once on delivery.",
+    "dth": "รับพัสดุปิดผนึก กำหนดผู้รับ ค่าจ้าง เงื่อนไขคืนของ และจ่ายเมื่อส่งสำเร็จครั้งเดียว"
+   },
+   {
+    "id": "courier.second_wind",
+    "lv": 10,
+    "type": "A",
+    "en": "Second Wind",
+    "th": "แรงฮึด",
+    "den": "When exhausted: regain 40% endurance (never above full) and save effort for 15 seconds. Cooldown 300 seconds.",
+    "dth": "เมื่อเหนื่อยล้าสูง ฟื้น Endurance 40% ของค่าสูงสุดโดยไม่เกินเพดาน และประหยัดแรง 15 วินาที คูลดาวน์ 300 วินาที"
+   }
+  ]
+ },
+ {
+  "id": "scout",
+  "en": "Scout",
+  "th": "หน่วยสอดแนม",
+  "hex": "#9B95FC",
+  "left": "Lightfoot",
+  "right": "Sneak",
+  "who": "Wren",
+  "whoth": "เรน",
+  "age": 35,
+  "sen": "One grey feather on the binocular strap shows which way the wind blows.",
+  "sth": "ติดขนนกสีเทาเส้นเดียวข้างสายกล้องเพื่อดูทิศลม",
+  "face": [
+   1534,
+   352
+  ],
+  "crop": [
+   1459,
+   299,
+   157,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "scout.noise_awareness",
+    "lv": 2,
+    "type": "P",
+    "en": "Noise Awareness",
+    "th": "ประเมินเสียง",
+    "den": "Shows a ring with the rough reach of the noise you are making.",
+    "dth": "แสดงวงรัศมีเสียงโดยประมาณของตัวละครตามกิจกรรมปัจจุบัน"
+   },
+   {
+    "id": "scout.soft_step",
+    "lv": 4,
+    "type": "P",
+    "en": "Soft Step",
+    "th": "ก้าวเบา",
+    "den": "Walking and sneaking are 20% quieter.",
+    "dth": "ลดเสียงเดินและย่อง 20%"
+   },
+   {
+    "id": "scout.recon_report",
+    "lv": 6,
+    "type": "A",
+    "en": "Recon Report",
+    "th": "รายงานลาดตระเวน",
+    "den": "Marks the zombies you can see on your own map, with the time you saw them.",
+    "dth": "ทำเครื่องหมายซอมบี้ที่มองเห็นบนแผนที่ของตัวเอง พร้อมเวลาที่เห็น"
+   },
+   {
+    "id": "scout.low_profile",
+    "lv": 8,
+    "type": "P",
+    "en": "Low Profile",
+    "th": "พรางตัว",
+    "den": "Zombies notice you less while you sneak behind cover.",
+    "dth": "ลดโอกาสที่ซอมบี้สังเกตเห็นขณะย่องและมีสิ่งกำบัง"
+   },
+   {
+    "id": "scout.ghost_route",
+    "lv": 10,
+    "type": "A",
+    "en": "Ghost Route",
+    "th": "เส้นทางเงา",
+    "den": "60 seconds: walking and sneaking are 35% quieter. Ends when you run or attack. Cooldown 300 seconds.",
+    "dth": "นาน 60 วินาที ลดเสียงเดินและย่อง 35% หยุดทันทีเมื่อวิ่งหรือโจมตี คูลดาวน์ 300 วินาที"
+   }
+  ]
+ },
+ {
+  "id": "assassin",
+  "en": "Assassin",
+  "th": "นักลอบสังหาร",
+  "hex": "#AE84FC",
+  "left": "Sneak",
+  "right": "SmallBlade",
+  "who": "Vale",
+  "whoth": "เวล",
+  "age": 29,
+  "sen": "Wears a strip of velvet from the cinema curtain around the wrist. He was the projectionist there.",
+  "sth": "พันเศษผ้ากำมะหยี่จากม่านโรงหนังรอบข้อมือ เขาเคยทำงานเป็นคนฉายหนังที่นี่",
+  "face": [
+   1698,
+   350
+  ],
+  "crop": [
+   1621,
+   299,
+   148,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "assassin.blind_spot",
+    "lv": 2,
+    "type": "P",
+    "en": "Blind Spot",
+    "th": "มุมอับสายตา",
+    "den": "Shows a sign when the zombie you look at has not noticed you.",
+    "dth": "แสดงสัญลักษณ์เมื่ออยู่ในตำแหน่งที่ซอมบี้เป้าหมายยังไม่พบผู้เล่น ใช้เฉพาะข้อมูลที่เกมเปิดให้เห็น"
+   },
+   {
+    "id": "assassin.silent_blade",
+    "lv": 4,
+    "type": "P",
+    "en": "Silent Blade",
+    "th": "มีดไร้เสียง",
+    "den": "Short blade attacks are 30% quieter.",
+    "dth": "ลดเสียงโจมตีด้วยมีดสั้น 30%"
+   },
+   {
+    "id": "assassin.ambush",
+    "lv": 6,
+    "type": "P",
+    "en": "Ambush",
+    "th": "ซุ่มโจมตี",
+    "den": "+50% damage to zombies that have not noticed you.",
+    "dth": "เพิ่มความเสียหาย 50% ต่อซอมบี้ที่ยังไม่ตรวจพบผู้เล่น"
+   },
+   {
+    "id": "assassin.silent_takedown",
+    "lv": 8,
+    "type": "A",
+    "en": "Silent Takedown",
+    "th": "กำจัดเงียบ",
+    "den": "A small game: take down a normal zombie from behind. A miss alerts it.",
+    "dth": "มินิเกมจัดการซอมบี้ปกติจากด้านหลัง ถ้าพลาดมันจะรู้ตัว"
+   },
+   {
+    "id": "assassin.chain_execution",
+    "lv": 10,
+    "type": "P",
+    "en": "Chain Execution",
+    "th": "ต่อเนื่องไร้เสียง",
+    "den": "After a silent takedown the next one starts faster, up to 3 in a row. Resets when you miss or are seen.",
+    "dth": "เมื่อกำจัดเงียบสำเร็จ ลดเวลาเตรียมตัวสำหรับตัวถัดไป ต่อได้สูงสุด 3 เป้าหมายรวมตัวแรก รีเซ็ตเมื่อพลาดหรือถูกพบ"
+   }
+  ]
+ },
+ {
+  "id": "blade_instructor",
+  "en": "Blade Instructor",
+  "th": "ครูฝึกอาวุธมีคม",
+  "hex": "#C47DF1",
+  "left": "SmallBlade",
+  "right": "LongBlade",
+  "who": "Inez",
+  "whoth": "อิเนซ",
+  "age": 48,
+  "sen": "Every training weapon has one coloured ring for each class of students.",
+  "sth": "ด้ามอาวุธฝึกทุกเล่มมีวงแหวนสีหนึ่งวงต่อรุ่นของลูกศิษย์",
+  "face": [
+   86,
+   645
+  ],
+  "crop": [
+   5,
+   595,
+   164,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "blade_instructor.blade_knowledge",
+    "lv": 2,
+    "type": "P",
+    "en": "Blade Knowledge",
+    "th": "รู้จักคมดาบ",
+    "den": "See the power, speed, damage and reach of knives and swords.",
+    "dth": "ดูประสิทธิภาพ ความเร็ว ความเสียหาย และระยะของมีดและดาบ"
+   },
+   {
+    "id": "blade_instructor.quick_draw",
+    "lv": 4,
+    "type": "P",
+    "en": "Quick Draw",
+    "th": "ชักอาวุธไว",
+    "den": "Changing between short and long blades takes 35% less time.",
+    "dth": "ลดเวลาเปลี่ยนระหว่างมีดสั้นและดาบ 35%"
+   },
+   {
+    "id": "blade_instructor.combat_stance",
+    "lv": 6,
+    "type": "A",
+    "en": "Combat Stance",
+    "th": "ท่าต่อสู้",
+    "den": "Pick a stance: speed, damage or stamina. One at a time, each with its price.",
+    "dth": "เลือกท่าเน้นความเร็ว ความเสียหาย หรือประหยัดแรง ใช้ได้ทีละหนึ่งท่าและแสดงข้อแลกเปลี่ยน"
+   },
+   {
+    "id": "blade_instructor.blade_training",
+    "lv": 8,
+    "type": "S",
+    "en": "Blade Training",
+    "th": "ฝึกอาวุธมีคม",
+    "den": "Train other players: a short XP bonus for blades from real practice.",
+    "dth": "จัดการฝึกให้ผู้เล่นอื่นได้รับโบนัส XP มีดหรือดาบชั่วคราวจากกิจกรรมที่ให้ XP จริง เคารพเพดานเดิม"
+   },
+   {
+    "id": "blade_instructor.blade_dance",
+    "lv": 10,
+    "type": "A",
+    "en": "Blade Dance",
+    "th": "ระบำดาบ",
+    "den": "Hits in a row build up to 25% more speed and 25% less effort. Lost when you miss, get hit or stop.",
+    "dth": "โจมตีซอมบี้ต่อเนื่องสะสมความเร็วสูงสุด 25% และประหยัดแรงสูงสุด 25% ล้างเมื่อพลาด ถูกโจมตี หรือหมดช่วงต่อเนื่อง"
+   }
+  ]
+ },
+ {
+  "id": "bladesmith",
+  "en": "Bladesmith",
+  "th": "ช่างลับดาบ",
+  "hex": "#DB7BE4",
+  "left": "LongBlade",
+  "right": "Maintenance",
+  "who": "Sen",
+  "whoth": "เซน",
+  "age": 41,
+  "sen": "Keeps shards of the old house's window to throw light on a blade.",
+  "sth": "เก็บเศษกระจกจากหน้าต่างบ้านเดิมไว้ใช้สะท้อนแสงบนใบดาบ",
+  "face": [
+   254,
+   656
+  ],
+  "crop": [
+   174,
+   595,
+   154,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "bladesmith.edge_inspection",
+    "lv": 2,
+    "type": "P",
+    "en": "Edge Inspection",
+    "th": "ตรวจคม",
+    "den": "Shows how sharp a blade is.",
+    "dth": "แสดงความคมและประสิทธิภาพใบดาบ"
+   },
+   {
+    "id": "bladesmith.edge_retention",
+    "lv": 4,
+    "type": "P",
+    "en": "Edge Retention",
+    "th": "รักษาคม",
+    "den": "Blades you sharpen stay sharp 20% longer.",
+    "dth": "ดาบที่ลับโดยช่างคนนี้เสียความคมช้าลง 20%"
+   },
+   {
+    "id": "bladesmith.precision_sharpening",
+    "lv": 6,
+    "type": "S",
+    "en": "Precision Sharpening",
+    "th": "ลับคมละเอียด",
+    "den": "A small sharpening game: a better edge for a while, by the quality of your work.",
+    "dth": "เปิดมินิเกมลับดาบเพิ่มประสิทธิภาพชั่วคราวตามคุณภาพงาน"
+   },
+   {
+    "id": "bladesmith.blade_refinement",
+    "lv": 8,
+    "type": "S",
+    "en": "Blade Refinement",
+    "th": "ปรับแนวคม",
+    "den": "Sharpen for damage or for long life; a new edge replaces the old one.",
+    "dth": "เลือกแนวลับเน้นความเสียหายหรือความทนทาน เปลี่ยนแล้วแทนผลเดิม"
+   },
+   {
+    "id": "bladesmith.master_edge",
+    "lv": 10,
+    "type": "S",
+    "en": "Master Edge",
+    "th": "คมระดับปรมาจารย์",
+    "den": "+15% damage and 25% less wear for a number of hits, counted on the item.",
+    "dth": "เพิ่มความเสียหาย 15% ลดการสึกหรอ 25% จำกัดตามจำนวนการโจมตี บันทึกจำนวนคงเหลือบนไอเท็ม"
+   }
+  ]
+ },
+ {
+  "id": "weaponsmith",
+  "en": "Weaponsmith",
+  "th": "ช่างซ่อมอาวุธ",
+  "hex": "#F17BD2",
+  "left": "Maintenance",
+  "right": "Blacksmith",
+  "who": "Nell",
+  "whoth": "เนลล์",
+  "age": 37,
+  "sen": "Ties the same colour of cloth to each owner's parts. The worst fear is giving them to the wrong person.",
+  "sth": "มัดป้ายผ้าสีเดียวกันไว้กับชิ้นส่วนของเจ้าของแต่ละคน กลัวส่งของผิดคนมากที่สุด",
+  "face": [
+   420,
+   653
+  ],
+  "crop": [
+   333,
+   595,
+   157,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "weaponsmith.damage_analysis",
+    "lv": 2,
+    "type": "P",
+    "en": "Damage Analysis",
+    "th": "วิเคราะห์ความเสียหาย",
+    "den": "Shows which parts are damaged and what the repair needs.",
+    "dth": "แสดงชิ้นส่วนเสียหายและวัสดุซ่อมที่ต้องใช้"
+   },
+   {
+    "id": "weaponsmith.efficient_repair",
+    "lv": 4,
+    "type": "P",
+    "en": "Efficient Repair",
+    "th": "ซ่อมอย่างคุ้มค่า",
+    "den": "Repairs need 20% less material.",
+    "dth": "ลดต้นทุนวัสดุซ่อม 20%"
+   },
+   {
+    "id": "weaponsmith.component_repair",
+    "lv": 6,
+    "type": "S",
+    "en": "Component Repair",
+    "th": "ซ่อมแยกชิ้น",
+    "den": "Repair the head, handle or parts of a weapon one by one, only what is damaged.",
+    "dth": "ซ่อมหัว ด้าม หรือชิ้นส่วนของอาวุธแยกกัน ใช้วัสดุเฉพาะส่วนที่เสียหาย"
+   },
+   {
+    "id": "weaponsmith.reconditioning",
+    "lv": 8,
+    "type": "S",
+    "en": "Reconditioning",
+    "th": "ฟื้นสภาพ",
+    "den": "Gives back part of the maximum condition lost to repairs, never above the original.",
+    "dth": "คืนความทนทานสูงสุดบางส่วนที่หายไปจากการซ่อม แต่ไม่เกินค่าเดิมของชิ้นนั้น"
+   },
+   {
+    "id": "weaponsmith.reforge",
+    "lv": 10,
+    "type": "S",
+    "en": "Reforge",
+    "th": "ตีคืนสภาพ",
+    "den": "Melt and restore a high-grade weapon with rare materials; it keeps its name and maker.",
+    "dth": "ใช้วัตถุดิบหายากหลอมคืนสภาพอาวุธระดับสูง รักษาชื่อและข้อมูลผู้ผลิตเดิม"
+   }
+  ]
+ },
+ {
+  "id": "metalsmith",
+  "en": "Metalsmith",
+  "th": "ช่างโลหะ",
+  "hex": "#FB76B9",
+  "left": "Blacksmith",
+  "right": "MetalWelding",
+  "who": "Sol",
+  "whoth": "โซล",
+  "age": 45,
+  "sen": "Stamps a tiny sunflower on every bar, in memory of a lost garden.",
+  "sth": "ประทับลายดอกทานตะวันจิ๋วบนเหล็กทุกแท่งเพื่อระลึกถึงสวนที่เสียไป",
+  "face": [
+   576,
+   652
+  ],
+  "crop": [
+   495,
+   595,
+   155,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "metalsmith.metal_identification",
+    "lv": 2,
+    "type": "P",
+    "en": "Metal Identification",
+    "th": "จำแนกโลหะ",
+    "den": "Check the kind and quality of metal.",
+    "dth": "ตรวจชนิดและคุณภาพโลหะ"
+   },
+   {
+    "id": "metalsmith.material_recovery",
+    "lv": 4,
+    "type": "P",
+    "en": "Material Recovery",
+    "th": "เก็บเศษโลหะ",
+    "den": "20% more material back from recycling metal.",
+    "dth": "เพิ่มวัสดุที่คืนจากการรีไซเคิลโลหะ 20% ป้องกันวงจรผลิตแล้วรื้อเพื่อเพิ่มของไม่จำกัด"
+   },
+   {
+    "id": "metalsmith.advanced_alloy",
+    "lv": 6,
+    "type": "C",
+    "en": "Advanced Alloy",
+    "th": "โลหะผสมขั้นสูง",
+    "den": "Make alloys for high-level crafting.",
+    "dth": "ผลิตโลหะผสมสำหรับงานช่างระดับสูง"
+   },
+   {
+    "id": "metalsmith.reinforced_components",
+    "lv": 8,
+    "type": "C",
+    "en": "Reinforced Components",
+    "th": "ชิ้นส่วนเสริมแรง",
+    "den": "Make reinforced parts for supported weapons, vehicles and buildings.",
+    "dth": "ทำชิ้นส่วนเสริมความทนทานให้อาวุธ รถ และสิ่งก่อสร้างบางชนิด"
+   },
+   {
+    "id": "metalsmith.master_alloy",
+    "lv": 10,
+    "type": "C",
+    "en": "Master Alloy",
+    "th": "โลหะชั้นครู",
+    "den": "Make masterwork metal for the finest work, and for CFC car armor when it is installed.",
+    "dth": "ทำโลหะชั้นยอดสำหรับงานช่างชั้นสูง และเกราะรถ CFC ถ้าลงม็อดไว้"
+   }
+  ]
+ },
+ {
+  "id": "bodywork_mechanic",
+  "en": "Bodywork Mechanic",
+  "th": "ช่างตัวถังรถ",
+  "hex": "#FB6E9A",
+  "left": "MetalWelding",
+  "right": "Mechanics",
+  "who": "Roxy",
+  "whoth": "ร็อกซี",
+  "age": 33,
+  "sen": "Sticks a fingernail-sized chip of old paint on the helmet for each car repaired.",
+  "sth": "ติดชิ้นสีรถเดิมขนาดเท่าเล็บไว้ที่หมวกทุกครั้งที่ซ่อมรถคันใหม่",
+  "face": [
+   740,
+   650
+  ],
+  "crop": [
+   655,
+   595,
+   154,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "bodywork_mechanic.body_inspection",
+    "lv": 2,
+    "type": "P",
+    "en": "Body Inspection",
+    "th": "ตรวจตัวถัง",
+    "den": "Colours the body parts by condition, with their name and damage.",
+    "dth": "แสดงสีตามสภาพชิ้นส่วนตัวถัง พร้อมชื่อและเปอร์เซ็นต์ความเสียหาย"
+   },
+   {
+    "id": "bodywork_mechanic.efficient_welding",
+    "lv": 4,
+    "type": "P",
+    "en": "Efficient Welding",
+    "th": "เชื่อมประหยัด",
+    "den": "Body repairs use 20% less material and fuel.",
+    "dth": "ลดวัสดุและเชื้อเพลิงที่ใช้ซ่อมตัวถัง 20%"
+   },
+   {
+    "id": "bodywork_mechanic.panel_restoration",
+    "lv": 6,
+    "type": "S",
+    "en": "Panel Restoration",
+    "th": "บูรณะตัวถัง",
+    "den": "Restore badly damaged body panels and keep the car's add-ons.",
+    "dth": "ฟื้นฟูแผงตัวถังที่พังหนัก ของแต่งรถเดิมยังอยู่"
+   },
+   {
+    "id": "bodywork_mechanic.custom_armor",
+    "lv": 8,
+    "type": "C",
+    "en": "Custom Armor",
+    "th": "เกราะสั่งทำ",
+    "den": "Make CFC car armor: light or strong.",
+    "dth": "ทำเกราะรถ CFC เลือกแบบเบาหรือแบบแข็งแรง"
+   },
+   {
+    "id": "bodywork_mechanic.chassis_reinforcement",
+    "lv": 10,
+    "type": "S",
+    "en": "Chassis Reinforcement",
+    "th": "เสริมโครงรถ",
+    "den": "25% less crash damage for more weight. Permanent, once per car.",
+    "dth": "ลดความเสียหายจากการชน 25% แลกน้ำหนักเพิ่ม บันทึกผลถาวรและติดตั้งได้ครั้งเดียวต่อรถ"
+   }
+  ]
+ },
+ {
+  "id": "auto_electrician",
+  "en": "Auto Electrician",
+  "th": "ช่างไฟรถยนต์",
+  "hex": "#F7677C",
+  "left": "Mechanics",
+  "right": "Electricity",
+  "who": "Nico",
+  "whoth": "นิโก",
+  "age": 27,
+  "sen": "A photo of Dad's car is taped behind the meter, faded almost to white.",
+  "sth": "ติดรูปถ่ายรถของพ่อไว้ด้านหลังมิเตอร์ รูปเก่าซีดจนเกือบขาว",
+  "face": [
+   893,
+   648
+  ],
+  "crop": [
+   814,
+   595,
+   155,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "auto_electrician.electrical_diagnosis",
+    "lv": 2,
+    "type": "P",
+    "en": "Electrical Diagnosis",
+    "th": "ตรวจระบบไฟรถ",
+    "den": "One window for the battery and the electrical parts of the car.",
+    "dth": "หน้าต่างเดียวแสดงแบตเตอรี่และอุปกรณ์ไฟฟ้าของรถ"
+   },
+   {
+    "id": "auto_electrician.power_efficiency",
+    "lv": 4,
+    "type": "P",
+    "en": "Power Efficiency",
+    "th": "ประหยัดไฟรถ",
+    "den": "Electrical parts you install use 15% less power.",
+    "dth": "อุปกรณ์ไฟฟ้าที่คุณติดตั้งใช้ไฟน้อยลง 15%"
+   },
+   {
+    "id": "auto_electrician.auxiliary_battery",
+    "lv": 6,
+    "type": "C",
+    "en": "Auxiliary Battery",
+    "th": "แบตเตอรี่เสริม",
+    "den": "Make and install a spare battery that keeps its real charge.",
+    "dth": "ผลิตและติดตั้งแบตเตอรี่สำรอง คงประจุจริงเมื่อถอดและติดตั้งใหม่"
+   },
+   {
+    "id": "auto_electrician.smart_control",
+    "lv": 8,
+    "type": "S",
+    "en": "Smart Control",
+    "th": "แผงควบคุมรถ",
+    "den": "Install a control panel for lights, neon and add-ons CFC supports.",
+    "dth": "ติดแผงควบคุมไฟรถ ไฟนีออน และอุปกรณ์เสริมของ CFC"
+   },
+   {
+    "id": "auto_electrician.mobile_power_station",
+    "lv": 10,
+    "type": "S",
+    "en": "Mobile Power Station",
+    "th": "สถานีไฟเคลื่อนที่",
+    "den": "Turn a car into a power source for things nearby. Uses real charge and stops when empty.",
+    "dth": "ดัดแปลงรถจ่ายไฟให้อุปกรณ์ภายนอกในระยะ หักพลังงานจริง หยุดเมื่อพลังงานหมดหรือขาดการเชื่อมต่อ"
+   }
+  ]
+ },
+ {
+  "id": "lighting_artisan",
+  "en": "Lighting Artisan",
+  "th": "ช่างทำโคมไฟ",
+  "hex": "#F56563",
+  "left": "Electricity",
+  "right": "Glassmaking",
+  "who": "Luz",
+  "whoth": "ลูซ",
+  "age": 40,
+  "sen": "Makes lampshades from glass with three air bubbles, one for each person in the old home.",
+  "sth": "ทำโป๊ะโคมจากแก้วมีฟองอากาศสามเม็ด ตรงกับจำนวนคนในบ้านเก่า",
+  "face": [
+   1049,
+   651
+  ],
+  "crop": [
+   974,
+   595,
+   157,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "lighting_artisan.light_inspection",
+    "lv": 2,
+    "type": "P",
+    "en": "Light Inspection",
+    "th": "ตรวจโคมไฟ",
+    "den": "See the life and power use of lights.",
+    "dth": "ดูอายุใช้งานและการกินไฟของอุปกรณ์ส่องสว่าง"
+   },
+   {
+    "id": "lighting_artisan.energy_saving",
+    "lv": 4,
+    "type": "P",
+    "en": "Energy Saving",
+    "th": "หลอดประหยัดไฟ",
+    "den": "Bulbs you make use 20% less power.",
+    "dth": "หลอดไฟที่ผลิตใช้พลังงานลดลง 20%"
+   },
+   {
+    "id": "lighting_artisan.colored_lighting",
+    "lv": 6,
+    "type": "C",
+    "en": "Colored Lighting",
+    "th": "แสงสี",
+    "den": "Make coloured bulbs, decorative lamps and neon.",
+    "dth": "สร้างหลอดไฟสี โคมตกแต่ง และไฟนีออน"
+   },
+   {
+    "id": "lighting_artisan.automatic_lighting",
+    "lv": 8,
+    "type": "C",
+    "en": "Automatic Lighting",
+    "th": "ไฟอัตโนมัติ",
+    "den": "Make lights that switch by time and daylight.",
+    "dth": "สร้างไฟเปิดปิดตามเวลาและความสว่างของสภาพแวดล้อม"
+   },
+   {
+    "id": "lighting_artisan.smart_lighting",
+    "lv": 10,
+    "type": "C",
+    "en": "Smart Lighting",
+    "th": "ระบบไฟอัจฉริยะ",
+    "den": "A lighting network with zones, emergency light and motion sensors.",
+    "dth": "สร้างเครือข่ายไฟแยกโซน มีไฟฉุกเฉินและตัวจับการเคลื่อนไหว"
+   }
+  ]
+ },
+ {
+  "id": "vessel_artisan",
+  "en": "Vessel Artisan",
+  "th": "ช่างทำภาชนะ",
+  "hex": "#F76C4D",
+  "left": "Glassmaking",
+  "right": "Pottery",
+  "who": "Pearl",
+  "whoth": "เพิร์ล",
+  "age": 67,
+  "sen": "Presses a thumbprint into the bottom of every jar instead of a maker's mark.",
+  "sth": "ปั๊มรอยนิ้วหัวแม่มือลงก้นไหทุกใบแทนตราช่าง",
+  "face": [
+   1212,
+   653
+  ],
+  "crop": [
+   1136,
+   595,
+   156,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "vessel_artisan.container_inspection",
+    "lv": 2,
+    "type": "P",
+    "en": "Container Inspection",
+    "th": "ตรวจภาชนะ",
+    "den": "See a container's capacity, quality and how well it preserves.",
+    "dth": "ดูความจุ คุณภาพ และคุณสมบัติเก็บรักษา"
+   },
+   {
+    "id": "vessel_artisan.material_saving",
+    "lv": 4,
+    "type": "P",
+    "en": "Material Saving",
+    "th": "ประหยัดวัตถุดิบ",
+    "den": "Containers cost 20% less material.",
+    "dth": "ลดต้นทุนการผลิตภาชนะ 20%"
+   },
+   {
+    "id": "vessel_artisan.sealed_container",
+    "lv": 6,
+    "type": "C",
+    "en": "Sealed Container",
+    "th": "ภาชนะปิดผนึก",
+    "den": "Make sealed containers that slow food spoilage while sealed.",
+    "dth": "ผลิตภาชนะชะลอการเสื่อมของอาหารในเกม เฉพาะตอนปิดผนึก"
+   },
+   {
+    "id": "vessel_artisan.specialized_vessel",
+    "lv": 8,
+    "type": "C",
+    "en": "Specialized Vessel",
+    "th": "ภาชนะเฉพาะทาง",
+    "den": "Make containers for medicine, food, liquids and craft materials.",
+    "dth": "ทำภาชนะสำหรับยา อาหาร ของเหลว และวัตถุดิบช่าง"
+   },
+   {
+    "id": "vessel_artisan.master_preservation",
+    "lv": 10,
+    "type": "C",
+    "en": "Master Preservation",
+    "th": "ถนอมชั้นครู",
+    "den": "Food spoils 50% slower while sealed. Shows maker and date; opening does not reset the age.",
+    "dth": "ลดอัตราเน่าเสียในเกมรวม 50% เมื่อปิดผนึก ระบุเจ้าของและวันผลิต การเปิดปิดต้องไม่รีเซ็ตอายุอาหาร"
+   }
+  ]
+ },
+ {
+  "id": "kiln_builder",
+  "en": "Kiln Builder",
+  "th": "ช่างก่อเตา",
+  "hex": "#FC7B3D",
+  "left": "Pottery",
+  "right": "Masonry",
+  "who": "Otto",
+  "whoth": "อ็อตโต",
+  "age": 54,
+  "sen": "The brick in his hands carries the small palm prints of his family.",
+  "sth": "มีรอยฝ่ามือเล็ก ๆ ของครอบครัวบนอิฐที่เขากำลังถือ",
+  "face": [
+   1362,
+   642
+  ],
+  "crop": [
+   1297,
+   595,
+   146,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "kiln_builder.heat_reading",
+    "lv": 2,
+    "type": "P",
+    "en": "Heat Reading",
+    "th": "อ่านความร้อน",
+    "den": "See a kiln's temperature, fuel and efficiency.",
+    "dth": "ดูอุณหภูมิ เชื้อเพลิง และประสิทธิภาพเตา"
+   },
+   {
+    "id": "kiln_builder.heat_efficiency",
+    "lv": 4,
+    "type": "P",
+    "en": "Heat Efficiency",
+    "th": "เก็บความร้อน",
+    "den": "Kilns you build use 20% less fuel.",
+    "dth": "เตาที่ช่างสร้างใช้เชื้อเพลิงลดลง 20%"
+   },
+   {
+    "id": "kiln_builder.specialized_kiln",
+    "lv": 6,
+    "type": "C",
+    "en": "Specialized Kiln",
+    "th": "เตาเฉพาะทาง",
+    "den": "Build kilns for glass, pottery, metal or food.",
+    "dth": "สร้างเตาสำหรับงานแก้ว ดินเผา โลหะ หรืออาหารตามประเภท"
+   },
+   {
+    "id": "kiln_builder.thermal_upgrade",
+    "lv": 8,
+    "type": "S",
+    "en": "Thermal Upgrade",
+    "th": "ปรับปรุงเตา",
+    "den": "Improve a standing kiln: keeps heat better and works faster.",
+    "dth": "เพิ่มการเก็บความร้อนและความเร็วการทำงานของเตาที่มีอยู่"
+   },
+   {
+    "id": "kiln_builder.industrial_furnace",
+    "lv": 10,
+    "type": "C",
+    "en": "Industrial Furnace",
+    "th": "เตาอุตสาหกรรม",
+    "den": "Process materials in batches; every batch uses real fuel and materials.",
+    "dth": "แปรรูปวัตถุดิบเป็นชุด ตรวจเชื้อเพลิงและวัตถุดิบจริงทุกชุด"
+   }
+  ]
+ },
+ {
+  "id": "demolition_worker",
+  "en": "Demolition Worker",
+  "th": "ช่างรื้อถอน",
+  "hex": "#FC9546",
+  "left": "Masonry",
+  "right": "Blunt",
+  "who": "Bea",
+  "whoth": "บี",
+  "age": 38,
+  "sen": "Saves pretty pieces of broken tile for a mosaic on the camp wall.",
+  "sth": "เก็บเศษกระเบื้องลวดลายสวยไว้ทำโมเสกที่กำแพงค่าย",
+  "face": [
+   1530,
+   648
+  ],
+  "crop": [
+   1448,
+   595,
+   157,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "demolition_worker.structural_inspection",
+    "lv": 2,
+    "type": "P",
+    "en": "Structural Inspection",
+    "th": "สำรวจโครงสร้าง",
+    "den": "See the strength and materials of a structure.",
+    "dth": "ดูความแข็งแรงและวัสดุของสิ่งก่อสร้าง"
+   },
+   {
+    "id": "demolition_worker.efficient_demolition",
+    "lv": 4,
+    "type": "P",
+    "en": "Efficient Demolition",
+    "th": "รื้อถอนคุ้มแรง",
+    "den": "Demolition takes 20% less time and endurance.",
+    "dth": "ลดเวลารื้อและ Endurance ที่ใช้ 20%"
+   },
+   {
+    "id": "demolition_worker.selective_demolition",
+    "lv": 6,
+    "type": "A",
+    "en": "Selective Demolition",
+    "th": "คิวรื้อถอน",
+    "den": "Pick several spots and preview them before you start; tools, range and safehouse rights are checked each time.",
+    "dth": "เลือกจุดรื้อหลายจุดและดูตัวอย่างก่อนเริ่ม ตรวจเครื่องมือ ระยะ และสิทธิ์ Safehouse ทุกจุด"
+   },
+   {
+    "id": "demolition_worker.salvage_expert",
+    "lv": 8,
+    "type": "P",
+    "en": "Salvage Expert",
+    "th": "ชำนาญกู้วัสดุ",
+    "den": "30% more material back from demolition.",
+    "dth": "เพิ่มวัสดุที่ได้คืนจากการรื้อ 30% จำกัดด้วยเพดานป้องกันปั๊มวัสดุ"
+   },
+   {
+    "id": "demolition_worker.clean_demolition",
+    "lv": 10,
+    "type": "A",
+    "en": "Clean Demolition",
+    "th": "รื้อถอนประณีต",
+    "den": "60% quieter and more material back, but slower. Only on what you may demolish.",
+    "dth": "รื้อเงียบลง 60% และได้วัสดุคืนมากขึ้น แต่ใช้เวลานานขึ้น"
+   }
+  ]
+ },
+ {
+  "id": "rescue_specialist",
+  "en": "Rescue Specialist",
+  "th": "หน่วยกู้ภัย",
+  "hex": "#FCAB52",
+  "left": "Blunt",
+  "right": "Axe",
+  "who": "Max",
+  "whoth": "แม็กซ์",
+  "age": 42,
+  "sen": "Wears a wedding ring on a cord under the collar and touches it before every rescue.",
+  "sth": "สวมแหวนแต่งงานร้อยเชือกไว้ใต้คอเสื้อ ทุกครั้งที่ออกช่วยคนจะดึงมันออกมาแตะ",
+  "face": [
+   1687,
+   641
+  ],
+  "crop": [
+   1610,
+   595,
+   159,
+   288
+  ],
+  "abilities": [
+   {
+    "id": "rescue_specialist.rescue_assessment",
+    "lv": 2,
+    "type": "P",
+    "en": "Rescue Assessment",
+    "th": "ประเมินทางช่วยเหลือ",
+    "den": "Tells you which obstacles can be opened and with what tool.",
+    "dth": "บอกสิ่งกีดขวางที่เปิดทางได้พร้อมเครื่องมือที่เหมาะสม"
+   },
+   {
+    "id": "rescue_specialist.emergency_breach",
+    "lv": 4,
+    "type": "P",
+    "en": "Emergency Breach",
+    "th": "เปิดทางฉุกเฉิน",
+    "den": "+30% damage to doors and obstacles you may break. Safehouse rules stay.",
+    "dth": "ดาเมจต่อประตูและสิ่งกีดขวางที่คุณพังได้ เพิ่ม 30% กฎ Safehouse ยังเหมือนเดิม"
+   },
+   {
+    "id": "rescue_specialist.rescue_swing",
+    "lv": 6,
+    "type": "A",
+    "en": "Rescue Swing",
+    "th": "กวาดเปิดทาง",
+    "den": "A heavy swing pushes back the zombies in front and opens the way out. Costs endurance.",
+    "dth": "เหวี่ยงแรงผลักซอมบี้ด้านหน้าเพื่อเปิดทางถอย ใช้ Endurance"
+   },
+   {
+    "id": "rescue_specialist.emergency_escort",
+    "lv": 8,
+    "type": "A",
+    "en": "Emergency Escort",
+    "th": "พยุงอพยพ",
+    "den": "Support a hurt player with less penalty from the extra weight.",
+    "dth": "พยุงผู้บาดเจ็บโดยลดผลเสียจากน้ำหนักที่รับเพิ่ม"
+   },
+   {
+    "id": "rescue_specialist.last_stand",
+    "lv": 10,
+    "type": "A",
+    "en": "Last Stand",
+    "th": "ยืนหยัดช่วยทีม",
+    "den": "Surrounded by zombies: for 20 seconds shove 50% harder, use 40% less endurance and lose balance less. Cooldown 300 seconds.",
+    "dth": "เมื่อถูกซอมบี้ล้อม นาน 20 วินาที ผลักแรงขึ้น 50% ใช้ Endurance น้อยลง 40% เสียหลักน้อยลง คูลดาวน์ 300 วินาที"
+   }
+  ]
+ }
+]

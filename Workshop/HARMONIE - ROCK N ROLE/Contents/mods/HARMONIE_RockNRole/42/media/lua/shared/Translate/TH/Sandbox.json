@@ -1,0 +1,15 @@
+{
+    "Sandbox_HARMONIE_RNR": "HARMONIE - ROCK N ROLE",
+    "Sandbox_RNR_Enabled": "เลเวลต้องกดอัพเอง",
+    "Sandbox_RNR_Enabled_tooltip": "เปิด: สกิลจะหยุดที่เส้น XP จนกว่าผู้เล่นกดอัพในผังสกิล ปิด: เลเวลขึ้นเองตามเกม",
+    "Sandbox_RNR_LockPassive": "ล็อก Strength และ Fitness ด้วย",
+    "Sandbox_RNR_LockPassive_tooltip": "เปิด: สองสกิลนี้ต้องกดอัพเหมือนกัน ปิด: ขึ้นเองตามเกม",
+    "Sandbox_RNR_KeepExtraXP": "เก็บ XP ส่วนเกิน",
+    "Sandbox_RNR_KeepExtraXP_tooltip": "เปิด: XP ที่เกินเส้นนับต่อให้เลเวลถัดไป ปิด: XP หยุดที่เส้นจนกว่าจะกดอัพ",
+    "Sandbox_RNR_ResetOldCharacters": "ตัวละครเดิมเริ่มใหม่",
+    "Sandbox_RNR_ResetOldCharacters_tooltip": "เปิด: ตัวละครที่สร้างก่อนลงม็อดจะกลับไปเลเวลตามอาชีพและ Trait หนึ่งครั้ง เลเวลเดิมเก็บไว้ให้แอดมินคืนได้ ปิด: ใช้เลเวลเดิมต่อ",
+    "Sandbox_RNR_AbilityInOrder": "เปิดความสามารถตามลำดับ",
+    "Sandbox_RNR_AbilityInOrder_tooltip": "เปิด: ต้องเปิดอันก่อนหน้าก่อน ปิด: ดูแค่เลเวลของสองสกิล",
+    "Sandbox_RNR_ReadyNotice": "แจ้งเมื่อ XP เต็ม",
+    "Sandbox_RNR_ReadyNotice_tooltip": "เปิด: มีข้อความเหนือหัวหนึ่งครั้งต่อเลเวล ปิด: มีแค่เลขแดงบนไอคอนเล็ก"
+}
