@@ -9,4 +9,256 @@ module HARMONIE_LWS
         Base
     }
 
+    item Santa_HatRed
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = HatSantaRed,
+        BodyLocation = lws:hat,
+        ClothingItem = Hat_SantaHat,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_HatRed_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = HatSantaRed,
+        BodyLocation = lws:hat_over,
+        ClothingItem = Hat_SantaHat,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_JacketRed
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = JacketSantaRed,
+        BodyLocation = lws:outer,
+        ClothingItem = JacketLong_Santa,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_JacketRed_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = JacketSantaRed,
+        BodyLocation = lws:outer_over,
+        ClothingItem = JacketLong_Santa,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_PantsRed
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = TrousersSantaRed,
+        BodyLocation = lws:bottom,
+        ClothingItem = Trousers_Santa,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_PantsRed_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = TrousersSantaRed,
+        BodyLocation = lws:bottom_over,
+        ClothingItem = Trousers_Santa,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_HatGreen
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = HatSantaGreen,
+        BodyLocation = lws:hat,
+        ClothingItem = Hat_SantaHatGreen,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_HatGreen_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = HatSantaGreen,
+        BodyLocation = lws:hat_over,
+        ClothingItem = Hat_SantaHatGreen,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_JacketGreen
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = JacketSantaGreen,
+        BodyLocation = lws:outer,
+        ClothingItem = JacketLong_SantaGreen,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_JacketGreen_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = JacketSantaGreen,
+        BodyLocation = lws:outer_over,
+        ClothingItem = JacketLong_SantaGreen,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_PantsGreen
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = TrousersSantaGreen,
+        BodyLocation = lws:bottom,
+        ClothingItem = Trousers_SantaGreen,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_PantsGreen_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = TrousersSantaGreen,
+        BodyLocation = lws:bottom_over,
+        ClothingItem = Trousers_SantaGreen,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
 }

@@ -1,0 +1,24 @@
+/* HARMONIE - ROCK N ROLE: the remedy of the herb table (client/RNR_Herbs.lua).
+   Not craftable and not found anywhere: only the server makes it, with its
+   effects written on the item. OnEat = a global function in
+   shared/HARMONIE_RNR/RNR_Job_Healer.lua. */
+module Base
+{
+    item RNR_HerbRemedy
+    {
+        DisplayCategory = FirstAid,
+        ItemType = base:food,
+        Icon = RNR_HerbRemedy,
+        Weight = 0.2,
+        Tooltip = Tooltip_RNR_HerbRemedy,
+        EatType = Popcan,
+        ThirstChange = -5.0,
+        CustomContextMenu = Drink,
+        CustomEatSound = DrinkingFromMug,
+        StaticModel = MugWhite,
+        WorldStaticModel = MugWhite,
+        Eattime = 160,
+        Medical = true,
+        OnEat = HARMONIE_RNR_OnDrink,
+    }
+}

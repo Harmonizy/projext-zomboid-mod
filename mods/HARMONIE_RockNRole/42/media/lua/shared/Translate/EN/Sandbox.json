@@ -1,0 +1,19 @@
+{
+    "Sandbox_HARMONIE_RNR": "HARMONIE - ROCK N ROLE",
+    "Sandbox_RNR_Enabled": "Levels wait for the button",
+    "Sandbox_RNR_Enabled_tooltip": "On: a skill stops at the XP line until the player raises it in the skill tree. Off: levels go up by themselves as in the game.",
+    "Sandbox_RNR_LockPassive": "Strength and Fitness too",
+    "Sandbox_RNR_LockPassive_tooltip": "On: these two also wait for the button. Off: they go up by themselves.",
+    "Sandbox_RNR_KeepExtraXP": "Keep extra XP",
+    "Sandbox_RNR_KeepExtraXP_tooltip": "On: XP earned above the line counts for the following levels. Off: XP stops at the line until the level is raised.",
+    "Sandbox_RNR_ResetOldCharacters": "Old characters start again",
+    "Sandbox_RNR_ResetOldCharacters_tooltip": "On: a character made before this mod goes back once to the levels of its profession and traits. The old levels are kept for the admin. Off: it keeps its levels.",
+    "Sandbox_RNR_AbilityInOrder": "Abilities in order",
+    "Sandbox_RNR_AbilityInOrder_tooltip": "On: the ability before must be open first. Off: only the two skill levels count.",
+    "Sandbox_RNR_ReadyNotice": "Tell when XP is full",
+    "Sandbox_RNR_ReadyNotice_tooltip": "On: a line over the head, once per level. Off: only the red number on the small icon.",
+    "Sandbox_RNR_AbilityEffects": "Abilities have effects",
+    "Sandbox_RNR_AbilityEffects_tooltip": "On: opened abilities do what they say. Off: they can be opened but do nothing.",
+    "Sandbox_RNR_CooldownPercent": "Waiting time of abilities (percent)",
+    "Sandbox_RNR_CooldownPercent_tooltip": "100 = as written, 50 = half the wait, 200 = double, 0 = none."
+}

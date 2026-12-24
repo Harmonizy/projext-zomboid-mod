@@ -26,6 +26,12 @@ LWS.SLOTS = {
     { id = "pet", hides = {  }, body = false },
 }
 LWS.CATALOG = {
+    { id = "Santa_HatRed", slot = "hat", icon = "HatSantaRed", like = "Base.Hat_SantaHat" },
+    { id = "Santa_JacketRed", slot = "outer", icon = "JacketSantaRed", like = "Base.JacketLong_Santa" },
+    { id = "Santa_PantsRed", slot = "bottom", icon = "TrousersSantaRed", like = "Base.Trousers_Santa" },
+    { id = "Santa_HatGreen", slot = "hat", icon = "HatSantaGreen", like = "Base.Hat_SantaHatGreen" },
+    { id = "Santa_JacketGreen", slot = "outer", icon = "JacketSantaGreen", like = "Base.JacketLong_SantaGreen" },
+    { id = "Santa_PantsGreen", slot = "bottom", icon = "TrousersSantaGreen", like = "Base.Trousers_SantaGreen" },
     { id = "Pet_Caramelo", slot = "pet", icon = "LWSPet_Caramelo", pet = { type = "lwspet_caramelo", breed = "Caramelo", kind = "dog" } },
     { id = "Pet_GermanShepherd", slot = "pet", icon = "LWSPet_GermanShepherd", pet = { type = "lwspet_germanshepherd", breed = "GermanShepherd", kind = "dog" } },
     { id = "Pet_Retriever", slot = "pet", icon = "LWSPet_Retriever", pet = { type = "lwspet_retriever", breed = "Retriever", kind = "dog" } },
