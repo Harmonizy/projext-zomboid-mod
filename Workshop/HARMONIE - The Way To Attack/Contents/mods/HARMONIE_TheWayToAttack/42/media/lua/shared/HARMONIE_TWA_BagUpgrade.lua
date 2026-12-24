@@ -481,12 +481,19 @@ local function walk(inv, depth)
             pcall(B.repairTetrisGrid, it)
             n = n + B.apply(it)
             n = n + walk(call(it, "getInventory"), depth + 1)
+        elseif it and TWAWeaponState and instanceof(it, "HandWeapon") then
+            -- 1.8.23: the same walk looks after the weapons' condition
+            local ok, err = pcall(TWAWeaponState.carried, it)
+            if not ok and TWALogOnce then TWALogOnce("state:carried", "State", "a carried weapon could not be looked after: %s", tostring(err)) end
         end
     end
     return n
 end
 function B.maintain(player)
-    return walk(call(player, "getInventory"), 0)
+    if TWAWeaponState then TWAWeaponState.begin(player) end
+    local n = walk(call(player, "getInventory"), 0)
+    if TWAWeaponState then pcall(TWAWeaponState.finish) end
+    return n
 end
 
 -- ------------------------------------------------------------ rules

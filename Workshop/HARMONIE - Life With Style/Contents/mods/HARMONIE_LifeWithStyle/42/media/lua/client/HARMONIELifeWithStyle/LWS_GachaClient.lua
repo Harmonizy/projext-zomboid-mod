@@ -33,7 +33,7 @@ function GC.handle(command, args)
         local t = now()
         local buffs = {}
         for k, b in pairs(args.buffs or {}) do buffs[k] = { u = t + (tonumber(b.rem) or 0), s = tonumber(b.s) or t } end
-        C.gacha = { items = args.items or {}, set = args.set or {}, buffs = buffs }
+        C.gacha = { items = args.items or {}, set = args.set or {}, buffs = buffs, looks = tonumber(args.looks) or 0 }
         return true
     elseif command == "GachaJourney" then
         C.say(LWS.T("IGUI_LWSG_Msg_Journey", tostring(args.amount or "?"), tostring(args.perk or "?")))
@@ -103,6 +103,10 @@ GC.pendingFlat = nil
 function GC.use(id)
     local g = LWS.GACHA_ITEM[id]
     if not g then return end
+    if g.use and g.use.gift then   -- 1.8.0: the gift box / the glasses open their own window
+        if LWSGiftUI then LWSGiftUI.open(getPlayer(), g.use.gift == "peek") else log("the gift box window is not loaded") end
+        return
+    end
     if g.use and g.use.perk then
         -- the flat Journey XP must not be multiplied by our own AddXP hook
         GC.pendingFlat = { perk = g.use.perk, amount = tonumber(g.use.flatXP) or 0, untilMs = now() + 5000 }

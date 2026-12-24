@@ -61,6 +61,7 @@ function D.apply(player, item, args)
     local op = tostring(args.op or "")
     local md = item:getModData()
     local g = G()
+    if TWAWeaponState then pcall(TWAWeaponState.ensure, item) end -- 1.8.23
     if op == "grade" then
         local gr = tostring(args.g or "")
         if not (g and g.SLOTS_BY_GRADE[gr]) then return false end
@@ -134,6 +135,7 @@ if Events and Events.OnClientCommand then
         local ok = D.apply(player, item, args)
         TWALog("Debug", "TWA debug %s from %s on %s: %s", tostring(args.op), TWALogName(player), TWALogType(item), ok and "done" or "nothing to do")
         if ok and sendServerCommand then sendServerCommand(player, MODULE, "debugTWA", args) end
+        if ok and TWAWeaponState then TWAWeaponState.push(player, { item }) end -- 1.8.23: the real condition / head / sharpness
     end)
 end
 if Events and Events.OnServerCommand then

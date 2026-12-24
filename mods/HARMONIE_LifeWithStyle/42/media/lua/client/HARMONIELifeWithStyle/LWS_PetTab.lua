@@ -208,6 +208,12 @@ function Win:renderPets(x, y, w, h)
             text(self, l, tx, ty, c.textDim, 1, sf); ty = ty + lineH(sf)
         end
     end
+    if kind == "deer" and sv0.DeerLight ~= false then
+        for i, l in ipairs(wrap(T("IGUI_LWS_PetAbility_deer"), tW, sf)) do
+            if i > 3 then break end
+            text(self, l, tx, ty, { 1, 0.35, 0.3 }, 1, sf); ty = ty + lineH(sf)
+        end
+    end
     if kind == "dog" or kind == "cat" then
         local sv = SandboxVars and SandboxVars.LifeWithStyle
         if not (sv and sv.PetAbilities == false) then
@@ -290,7 +296,7 @@ function Win:renderPets(x, y, w, h)
         sy = sy + lineH(sf) + 4
         local foods = C.petFoods and C.petFoods(kind) or {}
         if #foods == 0 then
-            text(self, fit(T(isHorseKind(kind) and "IGUI_LWS_Msg_HorseNoFruit" or "IGUI_LWS_Msg_PetNoFood"), iw, sf), ix, sy, c.textDim, 1, sf)
+            text(self, fit(T(isHorseKind(kind) and "IGUI_LWS_Msg_HorseNoFruit" or (kind == "deer" and "IGUI_LWS_Msg_DeerNoPlant" or "IGUI_LWS_Msg_PetNoFood")), iw, sf), ix, sy, c.textDim, 1, sf)
         else
             local fx, fy = ix, sy
             local fbh = lineH(sf) + 8

@@ -22,6 +22,7 @@ MIN = 60 * 1000
 
 # category id -> EN, TH (the tab's filter chips, in this order)
 CATEGORIES = [
+    ("gift", "Gift boxes", "กล่องของขวัญ"),
     ("medical", "Medical", "การแพทย์"),
     ("stat", "Body & food", "ร่างกาย / อาหาร"),
     ("capsule", "Capsules", "แคปซูล"),
@@ -73,6 +74,14 @@ ITEMS = []
 def item(iid, cat, icon, use, en, th, den, dth):
     ITEMS.append(dict(id=iid, cat=cat, icon=icon, use=use, en=en, th=th, den=den, dth=dth))
 
+# 1.8.0 (owner 2026-12-24): the event gift box and the glasses that look into it
+# (server/HARMONIELifeWithStyle/LWS_Gift.lua, client LWS_GiftUI.lua)
+item("GiftBox", "gift", "GiftBox", {"gift": "open"}, "Battered Gift Box", "กล่องของขวัญบู้บี้",
+     "Open it: three battered boxes, pick ONE and keep what is inside -- a costume piece as fashion, a red-glowing pet buck, or a lump of coal. Every box comes with a cookie.",
+     "เปิดแล้วมีกล่องบู้บี้ 3 ใบ เลือกได้ใบเดียว ได้ของในกล่องนั้น: ชิ้นชุดแฟนซีเป็นแฟชั่น กวางเรืองแสงแดง หรือถ่านก้อนเดียว ทุกกล่องแถมคุกกี้ 1 ชิ้น")
+item("PeekGlasses", "gift", "PeekGlasses", {"gift": "peek"}, "Peeking Glasses", "แว่นตาแอบดู",
+     "Look into a gift box before you pick. One pair works 2 times. Use it while the three boxes are in front of you.",
+     "แอบดูของในกล่องของขวัญก่อนเลือก แว่น 1 อันใช้ได้ 2 ครั้ง กดใช้ตอนที่มีกล่อง 3 ใบอยู่ตรงหน้า")
 item("AdvancedBandage", "medical", "AdvancedBandage", {"action": "AdvancedBandage"}, "Advanced Bandage", "ผ้าพันแผลขั้นสูง",
      "Bandages the wound that needs it most, and +5 overall health.", "พันแผลที่ต้องการที่สุด และเพิ่มพลังชีวิตรวม +5")
 item("AdvancedMedkit", "medical", "AdvancedMedkit", {"action": "AdvancedMedkit"}, "Advanced Medkit", "ชุดปฐมพยาบาลขั้นสูง",

@@ -1,5 +1,7 @@
 {
     "ContextMenu_EVT_Open": "%1: open",
     "ContextMenu_EVT_Remove": "%1: remove (admin)",
-    "ContextMenu_EVT_Place": "Event: place here (admin)"
+    "ContextMenu_EVT_Place": "Event: place here (admin)",
+    "ContextMenu_EVT_RemoveSure": "Yes, remove it (the admin tab can bring it back)",
+    "ContextMenu_EVT_PlaceFull": "Already complete"
 }

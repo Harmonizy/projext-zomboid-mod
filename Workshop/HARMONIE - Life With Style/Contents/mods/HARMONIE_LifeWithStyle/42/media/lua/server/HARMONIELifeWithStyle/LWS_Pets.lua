@@ -189,6 +189,7 @@ function P.spawn(player, want, why)
         if horse then a:transmitModData() end
     end)
     local rec = { animal = a, id = idOf(a), uid = want.uid, piece = want.piece, pathAt = 0, kind = want.pet.kind or "dog" }
+    rec.big = LWS.isBigKind(rec.kind)
     if horse then
         rec.horse = true
         -- its remembered gear goes back on at the first step (Horse Mod has seen it by then)
@@ -315,7 +316,7 @@ function P.catIdleTick(rec, d)
 end
 
 function P.idleTick(rec, d)
-    if rec.horse then return end   -- 1.3.0: Horse Mod plays a horse's idles itself
+    if rec.big then return end   -- 1.3.0: Horse Mod plays a horse's idles itself; 1.8.0: the game the buck's
     if rec.kind == "cat" then return P.catIdleTick(rec, d) end
     local t = now()
     if d.mode == "stay" then
@@ -348,7 +349,7 @@ local function setGait(rec, owner, dd)
     pcall(function()
         rec.animal:setVariable("animalRunning", run)
         -- our walk / run speeds are for the raccoon-rigged dogs and cats; a horse keeps Horse Mod's
-        if not rec.horse then rec.animal:setVariable("animalSpeed", run and LWS.PET_RUN_SPEED or LWS.PET_WALK_SPEED) end
+        if not rec.big then rec.animal:setVariable("animalSpeed", run and LWS.PET_RUN_SPEED or LWS.PET_WALK_SPEED) end
     end)
 end
 
@@ -537,8 +538,8 @@ P.STUCK_TRIES = 3          -- stuck this many checks in a row (and not close): b
 P.WAITING = { mode = "stay" }   -- a waiting pet idles like a staying one (sits, lies down)
 -- 1.3.0: a horse is big -- it waits farther off and follows later
 P.HORSE_REST_NEAR, P.HORSE_FOLLOW_FROM = 4, 7
-local function restNear(rec) return rec.horse and P.HORSE_REST_NEAR or P.REST_NEAR end
-local function followFrom(rec) return rec.horse and P.HORSE_FOLLOW_FROM or P.FOLLOW_FROM end
+local function restNear(rec) return rec.big and P.HORSE_REST_NEAR or P.REST_NEAR end
+local function followFrom(rec) return rec.big and P.HORSE_FOLLOW_FROM or P.FOLLOW_FROM end
 
 function P.stop(rec)
     local a = rec.animal
@@ -655,7 +656,7 @@ function P.flee(rec, A, owner)
             P.animTick(rec, true)
             pcall(function()
                 a:setVariable("animalRunning", true)
-                a:setVariable("animalSpeed", LWS.PET_RUN_SPEED)
+                if not rec.big then a:setVariable("animalSpeed", LWS.PET_RUN_SPEED) end
             end)
             rec.run = true
             P.pathToXY(rec, math.floor(tx), math.floor(ty), z)
@@ -1123,7 +1124,8 @@ function P.handle(player, command, args)
         local item, v = P.findFood(player, args.type and tostring(args.type) or nil, rec.kind)
         if not item then
             log("%s: no food the pet can eat%s", LWS.name(player), args.type and (" (" .. tostring(args.type) .. ")") or "")
-            LWS.toClient(player, "Msg", { key = LWS.isHorseKind(rec.kind) and "IGUI_LWS_Msg_HorseNoFruit" or "IGUI_LWS_Msg_PetNoFood" })
+            LWS.toClient(player, "Msg", { key = LWS.isHorseKind(rec.kind) and "IGUI_LWS_Msg_HorseNoFruit"
+                or (rec.kind == "deer" and "IGUI_LWS_Msg_DeerNoPlant" or "IGUI_LWS_Msg_PetNoFood") })
             return
         end
         local t = LWS.typeOf(item)

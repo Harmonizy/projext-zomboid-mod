@@ -215,6 +215,8 @@ LWS.PET_VOICE = {
     cat = { speak = "LWSPetMeow", hungry = "LWSPetMeow", eat = "LWSPetPurr", happy = "LWSPetPurr", scared = "LWSPetHiss" },
     -- 1.3.0: Horse Mod's own sounds (they exist only with Horse Mod)
     horse = { speak = "HorseIdleSnort", hungry = "HorseStressed", eat = "HorseEatingGrass", happy = "HorseMountSnort", scared = "HorseStressed" },
+    -- 1.8.0: the red-glowing buck -- the game's own buck voices
+    deer = { speak = "AnimalVoiceBuckIdle", hungry = "AnimalVoiceBuckStressed", eat = "AnimalVoiceBuckIdle", happy = "AnimalVoiceBuckIdle", scared = "AnimalVoiceBuckStressed" },
     foal = { speak = "HorseIdleSnort", hungry = "HorseStressed", eat = "HorseEatingGrass", happy = "HorseIdleSnort", scared = "HorseStressed" },
 }
 -- 1.3.0 (owner 2026-12-04): horse pets are REAL Horse Mod animals (its types,
@@ -223,6 +225,10 @@ LWS.PET_VOICE = {
 -- not an out pet, the menus / protection treat them as pets.
 LWS.HORSE_TYPES = { stallion = true, mare = true, filly = true }
 function LWS.isHorseKind(kind) return kind == "horse" or kind == "foal" end
+-- 1.8.0: a big animal (horse, buck) stands and follows farther off, and keeps
+-- its own walk / idle animations (ours are for the raccoon-rigged dogs / cats)
+function LWS.isBigKind(kind) return kind == "deer" or LWS.isHorseKind(kind) end
+LWS.BUCK_TYPE = "lwspet_buck"
 
 -- 1.5.4 (owner 2026-12-09: "a grown horse +5 percent per fruit, a foal +10"):
 -- a horse pet eats FRUIT only (vanilla FoodType Fruits / Berry), each one the
@@ -251,8 +257,17 @@ function LWS.horseFoodValue(item, kind)
     local pct = kind == "foal" and lwsSv("FoalFruitFood", 10) or lwsSv("HorseFruitFood", 5)
     return math.max(0, math.min(1, pct / 100))
 end
+-- 1.8.0: the buck eats plants -- fruit, berries, vegetables, greens
+LWS.DEER_FOOD = { Fruits = true, Berry = true, Vegetables = true, Greens = true }
+function LWS.deerFoodValue(item)
+    local v = LWS.petFoodValue(item)
+    if v <= 0 then return 0 end
+    local ok, ft = pcall(function() return item:getFoodType() end)
+    return ok and ft ~= nil and LWS.DEER_FOOD[tostring(ft)] == true and v or 0
+end
 -- what this pet (kind) gets from this item: horses fruit only, dogs / cats as before
 function LWS.petFoodFor(item, kind)
+    if kind == "deer" then return LWS.deerFoodValue(item) end
     if LWS.isHorseKind(kind) then return LWS.horseFoodValue(item, kind) end
     return LWS.petFoodValue(item)
 end
@@ -314,6 +329,11 @@ function LWS.isHorseAnimal(animal)
     if not LWS.isAnimal(animal) then return false end
     local ok, t = pcall(function() return animal:getAnimalType() end)
     return ok and t ~= nil and LWS.HORSE_TYPES[tostring(t)] == true
+end
+function LWS.isBuckAnimal(animal)
+    if not LWS.isAnimal(animal) then return false end
+    local ok, t = pcall(function() return animal:getAnimalType() end)
+    return ok and tostring(t) == LWS.BUCK_TYPE
 end
 -- the variables every copy of a pet needs (server, single player and each client)
 function LWS.petBaseVars(animal)

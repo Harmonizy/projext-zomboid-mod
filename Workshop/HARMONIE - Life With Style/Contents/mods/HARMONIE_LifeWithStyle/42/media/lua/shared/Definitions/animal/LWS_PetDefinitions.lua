@@ -93,3 +93,27 @@ pet("lwspet_cat", "cat", "Cat", 2.9, {
     { "Cow", "Cat_Cow", "Cat_Cow" },
     { "Tortie", "Cat_Tortie", "Cat_Tortie" },
 })
+-- 1.8.0: the red-glowing buck -- the game's own stag as a pet
+pet("lwspet_buck", "dog", "Buck", 1.0, { { "RedGlow", "RedBuck", "RedBuck" } })
+do
+    local b = AnimalDefinitions.animals["lwspet_buck"]
+    b.bodyModel, b.bodyModelSkel, b.bodyModelSkelNoHead = "DeerStag", "Deer_StagSkeleton", "DeerStag_Skeleton_NoHead"
+    b.textureSkeleton, b.textureSkeletonBloody = "DeerStag_Skeleton", "DeerStag_Skeleton_Butchered"
+    b.animset = "buck"
+    b.modelscript = "DeerStag"
+    b.feedByHandAnim = "AnimalLureHigh"
+    b.animalSize, b.collisionSize = 0.3, 0.32
+    b.shadoww, b.shadowfm, b.shadowbm = 0.7, 1.5, 1.5
+    b.minWeight, b.maxWeight, b.trailerBaseSize = 110, 110, 300
+    b.idleTypeNbr, b.wanderMul = 3, 600
+    local br = b.breeds["RedGlow"]
+    br.texture, br.textureMale, br.rottenTexture = "DeerStag", "DeerStag", "DeerStag_Rotting"
+    br.sounds = {
+        pain = { name = "AnimalVoiceBuckPain", slot = "voice", priority = 50 },
+        death = { name = "AnimalVoiceBuckDeath", slot = "voice", priority = 100 },
+        fallover = { name = "AnimalFoleyBuckBodyfall" },
+        run = { name = "AnimalFootstepsBuckRun" },
+        walkBack = { name = "AnimalFootstepsBuckWalkBack" },
+        walkFront = { name = "AnimalFootstepsBuckWalkFront" },
+    }
+end

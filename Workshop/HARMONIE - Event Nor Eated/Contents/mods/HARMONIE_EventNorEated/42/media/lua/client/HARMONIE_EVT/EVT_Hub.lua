@@ -27,12 +27,12 @@ HL.CARD = {
         local p = getSpecificPlayer and getSpecificPlayer(0)
         return E.openWindow ~= nil and p ~= nil and E.visibleTo(p)
     end,
-    open = function(p) E.openWindow(p, nil, "goals") end,
+    open = function(p) E.openWindow(p, nil, E.Window.firstTab()) end,
 }
 function HL.tabs()
     local out = {}
-    for _, id in ipairs({ "goals", "skins", "helpers", "guide" }) do
-        out[#out + 1] = { id = id, key = "IGUI_EVT_Tab_" .. id, icon = "media/textures/HARMONIE_EVT_UI/tab_" .. id .. ".png" }
+    for _, id in ipairs({ "mygift", "swap", "goals", "skins", "helpers", "guide" }) do
+        if E.Window and E.Window.tabOn and E.Window.tabOn(id) then out[#out + 1] = { id = id, key = "IGUI_EVT_Tab_" .. id, icon = "media/textures/HARMONIE_EVT_UI/tab_" .. id .. ".png" } end
     end
     return out
 end
@@ -41,12 +41,21 @@ end
 function HL.debug(add, player, target)
     if target then return end
     if not E.isAdmin(player) then return end
-    add(E.T("IGUI_EVT_Dbg_Open"), function(p) if E.openWindow then E.openWindow(p, nil, "goals") end end)
+    add(E.T("IGUI_EVT_Dbg_Open"), function(p) if E.openWindow then E.openWindow(p, nil, E.Window.firstTab()) end end)
     add(E.T("IGUI_EVT_Dbg_Give"), function(p) E.toServer(p, "testGive", {}) end)
     for _, def in ipairs(E.list()) do
         add(E.T("IGUI_EVT_Dbg_Place", E.T(def.name)), function(p)
             local x, y, z = math.floor(p:getX()) + 1, math.floor(p:getY()), math.floor(p:getZ())
             E.toServer(p, "place", { ev = def.id, variant = def.defaultVariant, x = x, y = y, z = z })
+        end)
+    end
+    -- 1.6.0: the gift box / peeking glasses (needs Life With Style)
+    for _, it in ipairs({ "GiftBox", "PeekGlasses" }) do
+        add(E.T("IGUI_EVT_Dbg_Gifts_" .. it), function(p)
+            if not E.openWindow then return end
+            E.openWindow(p, nil, "gifts")
+            local w = E.Window and E.Window.instance
+            if w and w.giftState then w:giftState().what = it end
         end)
     end
 end

@@ -364,7 +364,8 @@ module HARMONIE_TheWayToAttack
 		WeaponSprite 						= browning_outdoorsman_axe,
 		Tags 								= ChopTree;CutPlant;RemoveBarricade;Sharpenable;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
-        HeadCondition 						= 15,
+        HeadCondition 						= 18,
+        HeadConditionMax 						= 18,
         HeadConditionLowerChanceMultiplier 	= 1.5,
 		OnBreak = OnBreak.WoodAxe,
     }
@@ -465,7 +466,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.65,
 		WeaponSprite 						= ox_trade_sledgehammer,
 		Tags 								= Sledgehammer;HasToolHead;RepairWithGlue;RepairWithTape,
-        HeadCondition 						= 10,
+        HeadCondition 						= 12,
+        HeadConditionMax 						= 12,
         HeadConditionLowerChanceMultiplier 	= 1,
 	}
 
@@ -877,7 +879,8 @@ module HARMONIE_TheWayToAttack
 		WeaponSprite 						= mtech_stonewashed_tomahawk,
 		Tags 								= ChopTree;CutPlant;ButcherAnimal;Sharpenable;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
-        HeadCondition 						= 10,
+        HeadCondition 						= 12,
+        HeadConditionMax 						= 12,
         OnBreak 							= OnBreak.HandAxe,
         HeadConditionLowerChanceMultiplier 	= 1.5,
   	}
@@ -976,6 +979,7 @@ module HARMONIE_TheWayToAttack
 		WeaponSprite 						= stanley_fatmax_nailing_hammer,
 		Tags 								= Hammer;RemoveBarricade;HasToolHead;KillAnimal;RepairWithGlue;RepairWithTape;HasMetal,
         HeadCondition 						= 10,
+        HeadConditionMax 						= 10,
         OnBreak 							= OnBreak.Clawhammer,
         HeadConditionLowerChanceMultiplier	= 2,
     }

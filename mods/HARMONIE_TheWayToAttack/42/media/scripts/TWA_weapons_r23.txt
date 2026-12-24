@@ -551,7 +551,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= oxnailhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 15,
+        HeadConditionMax 						= 15,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}
@@ -648,7 +649,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= stanley_fatmax_nailing_hammer,
 		Tags 								= Hammer;RemoveBarricade;HasToolHead;KillAnimal;RepairWithGlue;RepairWithTape;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 12,
+        HeadConditionMax 						= 12,
         OnBreak 							= OnBreak.Clawhammer,
         HeadConditionLowerChanceMultiplier	= 2,
 	}
@@ -699,7 +701,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= fatmaxbrickhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 15,
+        HeadConditionMax 						= 15,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}
@@ -750,7 +753,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= m48tacticalwarhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 15,
+        HeadConditionMax 						= 15,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}
@@ -801,7 +805,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= m48tacticalwarhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 18,
+        HeadConditionMax 						= 18,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}
@@ -899,7 +904,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= oxnailhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 18,
+        HeadConditionMax 						= 18,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}
@@ -950,7 +956,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= m48tacticalwarhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 22,
+        HeadConditionMax 						= 22,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}
@@ -1485,7 +1492,8 @@ module HARMONIE_TheWayToAttack
 		WeaponSprite 						= browning_outdoorsman_axe,
 		Tags 								= ChopTree;CutPlant;RemoveBarricade;Sharpenable;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
-        HeadCondition 						= 15,
+        HeadCondition 						= 25,
+        HeadConditionMax 						= 25,
         HeadConditionLowerChanceMultiplier 	= 1.5,
 		OnBreak = OnBreak.WoodAxe,
 	}
@@ -1541,7 +1549,8 @@ module HARMONIE_TheWayToAttack
 		WeaponSprite 						= roughneckaxe,
 		Tags 								= ChopTree;CutPlant;RemoveBarricade;Sharpenable;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
-        HeadCondition 						= 13,
+        HeadCondition 						= 20,
+        HeadConditionMax 						= 20,
         HeadConditionLowerChanceMultiplier 	= 1.5,
 		OnBreak 							= OnBreak.FireAxe,
 	}
@@ -1652,7 +1661,8 @@ module HARMONIE_TheWayToAttack
 		WeaponSprite 						= browning_outdoorsman_axe,
 		Tags 								= ChopTree;CutPlant;RemoveBarricade;Sharpenable;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
-        HeadCondition 						= 15,
+        HeadCondition 						= 25,
+        HeadConditionMax 						= 25,
         HeadConditionLowerChanceMultiplier 	= 1.5,
 		OnBreak = OnBreak.WoodAxe,
 	}
@@ -1706,7 +1716,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.65,
 		WeaponSprite 						= ox_trade_sledgehammer,
 		Tags 								= Sledgehammer;HasToolHead;RepairWithGlue;RepairWithTape,
-        HeadCondition 						= 10,
+        HeadCondition 						= 18,
+        HeadConditionMax 						= 18,
         HeadConditionLowerChanceMultiplier 	= 1,
 	}
 
@@ -1759,7 +1770,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.65,
 		WeaponSprite 						= fiskarsplittingmaul,
 		Tags 								= Sledgehammer;ChopTree;RemoveBarricade;RepairWithTape;RepairWithGlue;HasToolHead,
-        HeadCondition 						= 10,
+        HeadCondition 						= 18,
+        HeadConditionMax 						= 18,
         HeadConditionLowerChanceMultiplier 	= 1,
 	}
 
@@ -1861,7 +1873,8 @@ module HARMONIE_TheWayToAttack
 		WeaponLength 						= 0.65,
 		WeaponSprite 						= fiskarsplittingmaul,
 		Tags 								= Sledgehammer;ChopTree;RemoveBarricade;RepairWithTape;RepairWithGlue;HasToolHead,
-        HeadCondition 						= 10,
+        HeadCondition 						= 22,
+        HeadConditionMax 						= 22,
         HeadConditionLowerChanceMultiplier 	= 1,
 	}
 

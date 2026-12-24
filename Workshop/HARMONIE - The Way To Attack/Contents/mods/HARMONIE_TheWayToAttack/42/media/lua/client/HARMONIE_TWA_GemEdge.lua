@@ -1,6 +1,9 @@
 -- TWA 1.8.1 (owner 2026-12-04): the Ragnarok Damascus edge is a GEM ability
 -- now -- a weapon in hand with a Jade gets back that share of each sharpness
 -- loss (TWAGemSocket "Edge": Refined 10 ... Pure 50 percent).
+-- 1.8.23: SINGLE PLAYER only. In MP the server wears the weapon down, so the
+-- share comes back there (TWAWeaponState.edge, once a second) and the client
+-- gets the real sharpness; this used to change the client's copy only.
 require "HARMONIE_TWA_GemSocket"
 
 local last, cache = {}, {}
@@ -38,7 +41,7 @@ local function isMine(player)
     return mine[player] == true
 end
 local function check(player)
-    if not player or not isMine(player) or player:isDead() then return end
+    if isClient() or not player or not isMine(player) or player:isDead() then return end
     local w = player:getPrimaryHandItem()
     if not w or not instanceof(w, "HandWeapon") or not w.getSharpness then return end
     local edge = edgeOf(w)
@@ -49,7 +52,6 @@ local function check(player)
     if prev and sh < prev - 0.00001 and sh > 0 then
         sh = math.min(prev, sh + (prev - sh) * edge)
         w:setSharpness(sh)
-        if isClient() and syncHandWeaponFields then pcall(syncHandWeaponFields, player, w) end
     end
     last[id] = sh
 end

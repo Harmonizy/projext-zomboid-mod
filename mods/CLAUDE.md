@@ -165,6 +165,19 @@
   after an admin picked one (owner 2026-12-18, LWS 1.6.3:
   `LWSV.propVal`). TWA's customNameOf still asks for Val (guarded: it just
   returns nil).
+- An item's ConditionMax is NEVER saved or sent by B42 (dropped / boxed /
+  loaded = a new object at the script's max, its condition cut to it). The
+  highest sharpness is condition / max (head / head max with a head) and
+  getSharpness() CUTS the sharpness to it for good -- the tooltip and
+  getCriticalChance() call it. Never raise a max without the amount.
+  There is NO setHeadConditionMax: the head's max is the item attribute
+  HeadConditionMax (item:getAttributes():putFromScript(Attribute
+  .HeadConditionMax, "70") -- an integer STRING). DoParam does not reach
+  attributes once the scripts are loaded: write the script's template
+  (getComponentScriptFor(ComponentType.Attributes):getTemplateContainer()).
+  An MP client's syncItemFields (hotbar) overwrites the SERVER's condition,
+  head and whole ModData. All in TWAWeaponState (TWA 1.8.23); a mock item
+  must behave like that (scratchpad test_wstate1823.py).
 - A Lua syntax error kills the whole file with one console line and no other
   sign (HM_Settings.lua, 2026-10-10 to 10-23: settings rows gone). Before a
   release, load every changed .lua once (lupa `load()` is enough).
@@ -989,7 +1002,8 @@
   and OnEquipPrimary raises an older spear item (max condition and head keep
   the same share, wear 1:N up). FoldDamascus line kept (non-Damascus <= 25).
   37 of 64 spears changed; 21 are vanilla. Rerunning fix_spears.py is safe.
-- TWA 1.8.3 (owner: "find the bugs of 138"): a vanilla spear script with a
+- TWA 1.8.3 (the head part never worked -- see 1.8.23; owner: "find the bugs
+  of 138"): a vanilla spear script with a
   head below its floor gets HeadConditionMax / HeadCondition by DoParam too
   (getter-guarded; heads were what broke our own spears). And (1.8.1's gem
   text) IGUI_TWA_Gem_WeldGem takes no argument: the "80%" is added in Lua --
@@ -1106,7 +1120,8 @@
   100 in all; Excellent: diamond 1.25, others 3.25 percent per smash. The
   gem chance by quality is unchanged (50 / 25 / 0). A world that already
   saved 1.8.8's 4 / 6.4 keeps them until an admin changes them.
-  Diamond also adds HEAD condition (owner: "the head too"; sharpness not):
+  Diamond also adds HEAD condition (never worked before 1.8.23: no such
+  Java setter; owner: "the head too"; sharpness not):
   G.GEMS TWA_Diamond = ConditionMax 50 + HeadConditionMax 50 (flat, by step).
   New G.FIELDS HeadConditionMax (get/setHeadConditionMax, label
   IGUI_TWA_Stat_HeadCondition, `head = true`): G.hasHead(weapon) = B42
@@ -2200,6 +2215,30 @@
     entry. Sandbox NoEventItemsInLoot (true) switches it off. This also
     takes the vanilla Santa hats out of the world while the mod is on.
 
+- 1.5.0 (owner 2026-12-24: "an admin pressed remove on the tree by mistake,
+  can it come back as it was?", then "let me spawn the tree already
+  complete"):
+  * shared EVT_Restore.lua (E.Restore, authority): store.bin = the last 10
+    removed instances + resets that had progress (whole records). Admin tab
+    left card "Bring back" (W:renderBin; C.bin = summaries, sent to admins
+    with "list" / after each change): Put back (same id, square, record;
+    refused while MaxPerEvent is reached or the place is unknown; a reset one
+    goes back INTO the standing instance) or Add to this (R.merge into the
+    chosen instance, two clicks).
+  * Lost before 1.5.0: R.readLog reads Zomboid/Lua/HARMONIE_EVT_Restore.txt
+    on the server (the "[HARMONIE_EVT][Server][server]" lines of
+    server-console.txt / Logs) and R.parse rebuilds instances: the running
+    total "(n / need)" gives the count and makes a gift line one of a kind
+    (a line in two files counts once), givers, place, look, skin.
+    KEEP the wording of the Server LOG lines (placed event / gave / goal
+    DONE / now looks like / admin <op> / removed) -- the parser reads them.
+    store.back[id]: put back once, never offered from the log again.
+  * Right-click remove is a submenu "Yes, remove it".
+  * place {full = true} (right-click > event > "Already complete" > look) and
+    admin op finishAll (admin tab "Finish all"): S.finishAll = every goal
+    done, all skins open, skin = E.lookKey (everything together), doneAt; no
+    allDone broadcast; the event does not run, so no drops.
+  * Mock test: scratchpad test_evt150.py. Not tried in the game yet.
 - Not checked in game: the tree's lights (the lit sprites have lightswitch
   properties, but an IsoObject.new object is not a light source), whether a
   B42 save gives a placed tree a container back from its sprite (the
@@ -4805,3 +4844,118 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   Parts of other groups keep SVU3's behaviour. Mock test: scratchpad
   test_cfcbreak220.py (runs SVU3's REAL Update.Protection from
   untrusted_cfc, first shows the old drop).
+- TWA 1.8.23 (owner 2026-12-24: "the condition differs between held and put
+  down; gems raise the capacity but not the amount -- sharpness, head and
+  handle low when made; after this update every weapon full again, once").
+  Causes, read from the 42.20.2 Java (Known traps has the rules):
+  (1) in MP the server put the gem in (condition + max), the client got only
+  the gem -> its max went up alone, the first tooltip cut its sharpness, and
+  taking the weapon off the hotbar pushed the low condition to the server;
+  (2) a dropped / boxed copy is at the script's max; (3) Diamond's head bonus
+  used a setter that does not exist; (4) 27 of our weapons were MADE with a
+  head below their ConditionMax (Damascus Rok Hatchet 13 of 26 = never
+  sharper than half) and vanilla spears kept their old head; (5) Jade in MP
+  changed only the client's copy.
+  * `shared/HARMONIE_TWA_WeaponState.lua` (TWAWeaponState = WS): settle
+    (max condition + head max + amounts together; `follow` = new amount: a
+    new copy -> the kept one minus what it lost while cut, a gem -> + the
+    same as the max, 0 stays 0), ensure (a new OBJECT with gems gets its
+    values: WS.applied by id + object + gems), seen (tooltip, before the
+    game's render), md.TWA_GemCond = { c, cm, h, hm, s } written by the
+    AUTHORITY only (G.snapshot; in hand every second, carried every 5 s in
+    TWABagUp.maintain's walk), guard (server: a drop of 3+ exactly onto the
+    script's max = a cut copy pushed by a client -> kept values back), push /
+    applyState ("weaponState" to the owner after a gem, re-grade, debug op,
+    login, restore), edge (Jade on the server, once a second; SP keeps
+    HARMONIE_TWA_GemEdge.lua).
+  * The free restore: WS.carried -> WS.fill once per weapon made in TWA
+    (grade / CraftedBy / our item type; broken ones too, never unfinished
+    or plain vanilla ones), mark md.TWA_Full1823 (Finish sets it on new
+    weapons; WS.done guards a mark lost with an old ModData copy). Weapons in
+    boxes get it when they are first carried. MP: only after that client said
+    "weaponReady". Halo IGUI_TWA_WeaponsFull (%1 count), log line per weapon.
+  * `client/HARMONIE_TWA_WeaponView.lua`: weapons in the inventory / loot
+    window (OnRefreshInventoryWindowContainers "end"), and syncItemFields
+    wrapped (varargs) so a cut copy is never sent.
+  * `tools/fix_heads.py`: every weapon script with a head has HeadCondition =
+    HeadConditionMax (35 changed, only up). Run it after gen_ragnarok.py /
+    fix_spears.py.
+  Mock test: scratchpad test_wstate1823.py (53 checks, Java-like items).
+- LWS 1.8.0 + ENE 1.6.0 (owner 2026-12-24): the BATTERED GIFT BOX ("กล่องของขวัญ
+  บู้บี้"), the Peeking Glasses, 71 vanilla costume pieces, the red-glow buck.
+  * Costumes: `tools/costumes.py` (id, set, slot, VANILLA ITEM, names; SETS =
+    tier). Model, pictures and colours are read from the game's scripts in
+    mods/scripts.zip -- a wrong vanilla name stops the generator (1.7.1's Santa
+    hats had a model name that does not exist: the game's is Hat_SantaHAt).
+    A piece has `like` + `costume`; its script has NO ClothingItem: the game
+    keeps one item type per model (last loaded wins) and would dress zombies
+    in our protect-nothing piece. `LWS_LookCheck.lua` puts the vanilla item's
+    loaded model on our scripts (setClothingItemAsset; DoParam does nothing
+    after OutfitManager.init) at boot / OnInitWorld / OnGameStart /
+    OnServerStarted and before S.ensure makes one. WorldGuard twin = `like`.
+  * Gacha items GiftBox / PeekGlasses (category "gift", use = { gift = ... };
+    G.use refuses them). Rules `shared/.../LWS_GiftRules.lua` (tiers coal 1,
+    common 50, rare 30, epic 14, legend = buck 5; sandbox GiftCoal / Common /
+    Rare / Epic / Buck = weights over their sum; tier > set > piece > colour).
+    Server `LWS_Gift.lua`: GiftOpen rolls 3 ONCE into o.gift (closing /
+    relog = the same three), GiftPeek uses one pair (GiftPeekBoxes 1),
+    GiftPick uses the box; contents are never sent before a pick / a peek.
+    Coal = a real Base.Charcoal. Admins: AdminGift { what, n, owner | all,
+    offline }, AdminGiftList.
+  * Window `client/.../LWS_GiftUI.lua` (LWSGiftUI): 960 x 600 virtual pixels on
+    a full-screen panel, phases wait / choose / lift / suspense / show; the
+    light climbs CLIMB[tier] steps; music muted per computer in
+    HARMONIE_LWS_Gift.txt. Art tools/gen_gift_art.py, sounds
+    tools/gen_gift_audio.py (public-domain carols + our own suspense track,
+    all synthesised) -- both with /usr/bin/python3 (numpy + Pillow). Texts
+    tools/texts_gift.py (IGUI_LWSGB_*).
+  * Buck: piece Pet_RedBuck, type lwspet_buck, kind "deer": the game's own
+    stag (animset "buck"); LWS.isBigKind = horse distances, no raccoon
+    animations / animalSpeed; the MP client's walk driver skips it (the game
+    sets bMoving on a client's copy itself). Eats plants. Red light:
+    `client/.../LWS_PetGlow.lua`, one IsoLightSource per buck near you, made
+    again when it changes square (sandbox DeerLight, DeerLightRadius 7).
+  * ENE admin tab "gifts" (`EVT_WindowGifts.lua`, WIN.ADMIN_TABS; also in the
+    HARMONIE debug menu): box / glasses, how many, everyone online, offline
+    too (second click), one player. Only the UI: LWS's server gives.
+  Mock tests: scratchpad test_gift180.py (50), test_evtgift160.py (42);
+  previews gift_shots.py + gift_preview.py. test_lwssanta171.py is replaced
+  by them (it wants a ClothingItem in the scripts). Not run in the game yet:
+  setClothingItemAsset from Lua, the buck's petting pose ("ram") and its light.
+- LWS 1.8.1 (owner 2026-12-24, after seeing 1.8.0): (1) the boxes NOT picked
+  are never revealed (GiftResult carries only { i, box, cookie }); (2) "no
+  other vanilla things as fashion than the ones I named": 18 generic pieces
+  out (aviators, sheriff, jeans, sandals, boots, leather gloves / coat,
+  coveralls, robes, amber, antlers...) -> 53; a costume piece must BE that
+  costume's own item in the game (the mummy, which has none, keeps the rag /
+  cotton wraps); (3) every box also gives 1 Base.CookieChocolateChip
+  (R.COOKIE); (4) the room moves: gen_gift_art.py room() saves layers (room
+  with a hole for the window, night, walker 0-3, tree 0-4, sock, flame) and
+  LWS_GiftArt.lua (positions, bulbs + their lean); tree, night and boxes
+  shift with the mouse; (5) the peek cloud shows ONE line (W:line1: smaller
+  font before cutting), tier = the line's colour.
+- LWS 1.8.2 (owner, same day): point (2) of 1.8.1 is TAKEN BACK -- the 18
+  generic pieces are in again (71), and a box rolls set > piece again.
+- LWS 1.8.3 (owner 2026-12-24): (1) the glasses are a PICTURE on the floor of
+  the gift room (W:glasses), no button; (2) one pair works 2 times (sandbox
+  GiftGlassesUses): putting a new pair on takes the item, its other looks
+  wait in o.giftLooks (sent as `spare`), GiftPeekBoxes default 2; (3) 12 box
+  designs (gen_gift_art.py BOXES: paper, pattern, `feat` drawn by features(),
+  `anim` idle pictures box<k>_2 / _2b / _2c): eyes, bloody hand, fingers,
+  mouth, bandage, pumpkin, bite + bone, biohazard slime, claws, spider,
+  stitched skin. The SERVER picks three different ones per session (g.looks),
+  not tied to the content. A new design: add it to BOXES, rerun, R.LOOKS.
+- ENE 1.7.0 + LWS 1.8.4 (owner 2026-12-24): player tab "mygift" ("Open
+  gifts", W:renderMyGift in EVT_WindowGifts.lua) in the event window: opens
+  LWSGiftUI directly, shows boxes / looks left / odds; hidden without LWS
+  1.8+ (E.giftsOn, WIN.tabOn). LWS's gacha tab still opens boxes too (the
+  event window may be hidden from players: PublicEvent). GachaState carries
+  `looks`. Debug menu: one line for boxes, one for glasses, each opens the
+  admin Gifts tab with that item picked; its buttons name the item.
+- ENE 1.8.0 (owner 2026-12-24): the window opens on "Open gifts"
+  (WIN.firstTab; the tree's own right-click still opens "goals"); second tab
+  "swap" = trade event items for Peeking Glasses: def.swaps of the event +
+  shared `EVT_Swap.lua` (server op "swap" { ev, id, n }): 20 garlands / 10
+  toys / 5 balls / 2 Santa hats = 1 pair, 1 star = 10 (sandbox SwapNeed* /
+  SwapStarGives, 0 = off). Same item rules as giving (E.carried: event drops
+  only, no favourites / worn); no tree or distance needed. Window 1120 wide.

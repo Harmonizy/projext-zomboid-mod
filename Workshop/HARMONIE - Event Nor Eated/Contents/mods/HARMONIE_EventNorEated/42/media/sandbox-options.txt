@@ -98,6 +98,56 @@ option HARMONIE_EVT.MaxPerEvent
     translation = EVT_MaxPerEvent,
 }
 
+option HARMONIE_EVT.SwapNeedGarland
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 20,
+    page = HARMONIE_EVT,
+    translation = EVT_SwapNeedGarland,
+}
+
+option HARMONIE_EVT.SwapNeedToys
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 10,
+    page = HARMONIE_EVT,
+    translation = EVT_SwapNeedToys,
+}
+
+option HARMONIE_EVT.SwapNeedBalls
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 5,
+    page = HARMONIE_EVT,
+    translation = EVT_SwapNeedBalls,
+}
+
+option HARMONIE_EVT.SwapNeedHat
+{
+    type = integer,
+    min = 0,
+    max = 1000,
+    default = 2,
+    page = HARMONIE_EVT,
+    translation = EVT_SwapNeedHat,
+}
+
+option HARMONIE_EVT.SwapStarGives
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 10,
+    page = HARMONIE_EVT,
+    translation = EVT_SwapStarGives,
+}
+
 option HARMONIE_EVT.XmasNeedGarland
 {
     type = integer,

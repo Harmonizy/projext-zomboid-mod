@@ -7,6 +7,7 @@
 --   * a spear made before (any of them) is raised when it is equipped: max
 --     condition and its head keep the same share of wear, the wear 1:N goes up.
 require "HARMONIE_TWA_SpearData"
+require "HARMONIE_TWA_WeaponState"
 
 local D = TWASpearDurability
 local function log(fmt, ...)
@@ -29,16 +30,16 @@ function D.applyScripts(why)
                 if type(curL) ~= "number" or curL < v[2] then
                     ok2 = pcall(function() it:DoParam("ConditionLowerChanceOneIn = " .. tostring(v[2])) end)
                 end
-                -- 1.8.3: its head too, when the script has one below the floor (a head
-                -- that stays at 10 breaks before the rest -- what broke our own spears)
+                -- its head too, when it has one below the floor (a head that stays
+                -- low breaks before the rest and caps the sharpness). 1.8.23: the
+                -- 1.8.3 way never worked -- the script has no getter for a head, and
+                -- DoParam does not reach the attributes once the scripts are loaded
                 local ok3 = true
-                local head = it.getHeadConditionMax and it:getHeadConditionMax() or nil
-                if type(head) == "number" and head > 0 and head < v[1] then
-                    ok3 = pcall(function()
-                        it:DoParam("HeadConditionMax = " .. tostring(v[1]))
-                        it:DoParam("HeadCondition = " .. tostring(v[1]))
-                    end)
-                    heads = heads + 1
+                TWAWeaponState.types[full] = nil
+                local p = TWAWeaponState.pristine(full)
+                if p and p.head and (p.h < v[1] or p.hm < v[1] or p.h < p.hm) then
+                    ok3 = TWAWeaponState.setScriptHead(full, math.max(v[1], p.hm))
+                    if ok3 then heads = heads + 1 end
                 end
                 if ok1 and ok2 and ok3 then n = n + 1 else failed = failed + 1 end
             end
@@ -64,9 +65,14 @@ function D.raise(item)
     if not v then return end
     local did = false
     local ok, err = pcall(function()
+        local head = item.hasHeadCondition and item:hasHeadCondition()
+        local hMax, hCur = head and item:getHeadConditionMax() or nil, head and item:getHeadCondition() or nil
         if raiseMax(item, "getConditionMax", "setConditionMax", "getCondition", "setCondition", v[1]) then did = true end
-        if item.getHeadConditionMax and item:getHeadConditionMax() and item:getHeadConditionMax() > 0 then
-            if raiseMax(item, "getHeadConditionMax", "setHeadConditionMax", "getHeadCondition", "setHeadCondition", v[1]) then did = true end
+        -- 1.8.23: read before the condition max goes up (without an attribute of
+        -- its own a head's max IS the condition max)
+        if hMax and hMax > 0 and hMax < v[1] and TWAWeaponState.setHeadMax(item, v[1]) then
+            item:setHeadCondition(math.min(v[1], math.ceil(hCur * v[1] / hMax)))
+            did = true
         end
         if item.getConditionLowerChance and item.setConditionLowerChance and item:getConditionLowerChance() < v[2] then
             item:setConditionLowerChance(v[2])
