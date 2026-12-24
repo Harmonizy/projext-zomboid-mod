@@ -212,7 +212,7 @@ if Events and Events.OnInitGlobalModData and not GF.registered then
         local parts = {}
         for _, t in ipairs(R.TIERS) do parts[#parts + 1] = t.id .. " " .. string.format("%.2f", R.percent(t.id)) end
         local pools, kinds = R.pools(), 0
-        for _, list in pairs(pools) do kinds = kinds + #list end
+        for _, list in pairs(pools) do for _, s in ipairs(list) do kinds = kinds + #s.pieces end end
         log("gift box odds in percent: %s; %d costume pieces in it", table.concat(parts, ", "), kinds)
     end)
 end

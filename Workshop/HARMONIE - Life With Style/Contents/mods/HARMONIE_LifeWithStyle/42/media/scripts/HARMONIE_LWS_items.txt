@@ -129,6 +129,46 @@ module HARMONIE_LWS
         DiscomfortModifier = 0,
     }
 
+    item Police_Shades
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = GlassesAviator,
+        BodyLocation = lws:eyes,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Police_Shades_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = GlassesAviator,
+        BodyLocation = lws:eyes_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
     item Police_Shirt
     {
         DisplayCategory = Fashion,
@@ -355,6 +395,166 @@ module HARMONIE_LWS
         ItemType = base:clothing,
         Weight = 0,
         Icon = TrousersPoliceGrey,
+        BodyLocation = lws:bottom_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Sheriff_Hat
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = HatSheriff,
+        BodyLocation = lws:hat,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Sheriff_Hat_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = HatSheriff,
+        BodyLocation = lws:hat_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Sheriff_Shirt
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = ShirtSheriff,
+        BodyLocation = lws:top,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Sheriff_Shirt_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = ShirtSheriff,
+        BodyLocation = lws:top_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Sheriff_Jacket
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = JacketSheriff,
+        BodyLocation = lws:outer,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Sheriff_Jacket_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = JacketSheriff,
+        BodyLocation = lws:outer_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Sheriff_Pants
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = TrousersSheriff,
+        BodyLocation = lws:bottom,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Sheriff_Pants_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = TrousersSheriff,
         BodyLocation = lws:bottom_over,
         CanHaveHoles = false,
         ChanceToFall = 0,
@@ -929,6 +1129,206 @@ module HARMONIE_LWS
         DiscomfortModifier = 0,
     }
 
+    item Hippie_Headband
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = RamboBandanna_Black,
+        BodyLocation = lws:hat,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Headband_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = RamboBandanna_Black,
+        BodyLocation = lws:hat_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Glasses
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Glasses_Lennon_Sun,
+        BodyLocation = lws:eyes,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Glasses_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Glasses_Lennon_Sun,
+        BodyLocation = lws:eyes_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Necklace
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Necklace_YinYang,
+        BodyLocation = lws:neck,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Necklace_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Necklace_YinYang,
+        BodyLocation = lws:neck_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Jeans
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = TrousersDenimBlue,
+        BodyLocation = lws:bottom,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Jeans_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = TrousersDenimBlue,
+        BodyLocation = lws:bottom_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Sandals
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Shoes_Sandals_Brown,
+        BodyLocation = lws:shoes,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Hippie_Sandals_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Shoes_Sandals_Brown,
+        BodyLocation = lws:shoes_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
     item Bunny_EarsWhite
     {
         DisplayCategory = Fashion,
@@ -1209,6 +1609,46 @@ module HARMONIE_LWS
         DiscomfortModifier = 0,
     }
 
+    item Witch_Robe
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Robe_Judge,
+        BodyLocation = lws:outer,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Witch_Robe_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Robe_Judge,
+        BodyLocation = lws:outer_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
     item Wizard_Hat
     {
         DisplayCategory = Fashion,
@@ -1236,6 +1676,86 @@ module HARMONIE_LWS
         Weight = 0,
         Icon = Hat_Wizard,
         BodyLocation = lws:hat_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Wizard_Robe
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Robe_Hide,
+        BodyLocation = lws:outer,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Wizard_Robe_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Robe_Hide,
+        BodyLocation = lws:outer_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Wizard_Amulet
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = NecklaceLong_Amber,
+        BodyLocation = lws:neck,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Wizard_Amulet_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = NecklaceLong_Amber,
+        BodyLocation = lws:neck_over,
         CanHaveHoles = false,
         ChanceToFall = 0,
         Insulation = 0,
@@ -1489,6 +2009,166 @@ module HARMONIE_LWS
         DiscomfortModifier = 0,
     }
 
+    item Killer_Coveralls
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = BoilerSuitBlue,
+        BodyLocation = lws:full,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Killer_Coveralls_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = BoilerSuitBlue,
+        BodyLocation = lws:full_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Killer_Coat
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = JacketLongBlack,
+        BodyLocation = lws:outer,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Killer_Coat_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = JacketLongBlack,
+        BodyLocation = lws:outer_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Killer_Gloves
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = GlovesLeatherBlackpng,
+        BodyLocation = lws:hands,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Killer_Gloves_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = GlovesLeatherBlackpng,
+        BodyLocation = lws:hands_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Killer_Boots
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = MotorcycleBoots,
+        BodyLocation = lws:shoes,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Killer_Boots_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = MotorcycleBoots,
+        BodyLocation = lws:shoes_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
     item Santa_HatRed
     {
         DisplayCategory = Fashion,
@@ -1716,6 +2396,46 @@ module HARMONIE_LWS
         Weight = 0,
         Icon = TrousersSantaGreen,
         BodyLocation = lws:bottom_over,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_Antlers
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Headband_Reindeer,
+        BodyLocation = lws:hat,
+        CanHaveHoles = false,
+        ChanceToFall = 0,
+        Insulation = 0,
+        WindResistance = 0,
+        WaterResistance = 0,
+        BiteDefense = 0,
+        ScratchDefense = 0,
+        BulletDefense = 0,
+        RunSpeedModifier = 1.0,
+        CombatSpeedModifier = 1.0,
+        DiscomfortModifier = 0,
+    }
+
+    item Santa_Antlers_Over
+    {
+        DisplayCategory = Fashion,
+        ItemType = base:clothing,
+        Weight = 0,
+        Icon = Headband_Reindeer,
+        BodyLocation = lws:hat_over,
         CanHaveHoles = false,
         ChanceToFall = 0,
         Insulation = 0,

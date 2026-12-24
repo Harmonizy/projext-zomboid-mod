@@ -4666,7 +4666,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
     fix_spears.py.
   Mock test: scratchpad test_wstate1823.py (53 checks, Java-like items).
 - LWS 1.8.0 + ENE 1.6.0 (owner 2026-12-24): the BATTERED GIFT BOX ("กล่องของขวัญ
-  บู้บี้"), the Peeking Glasses, 53 vanilla costume pieces, the red-glow buck.
+  บู้บี้"), the Peeking Glasses, 71 vanilla costume pieces, the red-glow buck.
   * Costumes: `tools/costumes.py` (id, set, slot, VANILLA ITEM, names; SETS =
     tier). Model, pictures and colours are read from the game's scripts in
     mods/scripts.zip -- a wrong vanilla name stops the generator (1.7.1's Santa
@@ -4680,7 +4680,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   * Gacha items GiftBox / PeekGlasses (category "gift", use = { gift = ... };
     G.use refuses them). Rules `shared/.../LWS_GiftRules.lua` (tiers coal 1,
     common 50, rare 30, epic 14, legend = buck 5; sandbox GiftCoal / Common /
-    Rare / Epic / Buck = weights over their sum; tier > piece > colour).
+    Rare / Epic / Buck = weights over their sum; tier > set > piece > colour).
     Server `LWS_Gift.lua`: GiftOpen rolls 3 ONCE into o.gift (closing /
     relog = the same three), GiftPeek uses one pair (GiftPeekBoxes 1),
     GiftPick uses the box; contents are never sent before a pick / a peek.
@@ -4718,3 +4718,5 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   LWS_GiftArt.lua (positions, bulbs + their lean); tree, night and boxes
   shift with the mouse; (5) the peek cloud shows ONE line (W:line1: smaller
   font before cutting), tier = the line's colour.
+- LWS 1.8.2 (owner, same day): point (2) of 1.8.1 is TAKEN BACK -- the 18
+  generic pieces are in again (71), and a box rolls set > piece again.
