@@ -17,6 +17,7 @@
   | ModernFirearmsSystemFix = "HARMONIE - Mercenary Is Life" | `[HARMONIE_MFSFix]` | local `log` / `logOnce` per file |
   | LifestyleAudioTune | `[HARMONIE_LAT]` | local `log` / `logOnce` per file |
   | LifeWithStyle = "HARMONIE - Life With Style" | `[HARMONIE_LWS]` | `LWS.log(tag, fmt, ...)`, `LWS.logOnce(key, tag, fmt, ...)` -- `shared/HARMONIELifeWithStyle/LWS_Core.lua` |
+  | RockNRole = "HARMONIE - ROCK N ROLE" | `[HARMONIE_RNR]` | `K.log(tag, fmt, ...)`, `K.logOnce(key, tag, fmt, ...)` (K = HARMONIE_RNR) -- `shared/HARMONIE_RNR/RNR_Core.lua` |
   | PerfProbe | `[PerfProbe` | the mod itself is a log |
 - A log line must never break the game: read item / player names through
   the safe helpers (`TWALogType(item)`, `HMLogName(p)`, ...), never
@@ -2204,6 +2205,221 @@
   B42 save gives a placed tree a container back from its sprite (the
   transfer guard covers it), the texture of a tile sprite drawn in the
   window by getTexture(sprite name). Mock test: scratchpad test_evt100.py.
+
+## ROCK N ROLE (HARMONIE_RockNRole, 2026-12-24)
+- Owner: "a new mod: a skill stops at the vanilla XP threshold and is raised
+  by pressing it in a skill tree window; full XP is condition 1, more may
+  come; the tree fills the screen, closes with a button and ESC, has a guide
+  tab, a tab for active abilities, one for the tree, one for the character; a
+  small movable icon always on the screen with a red number when XP is full."
+  It started as "Skills Limiter" and got its name before the first release.
+  For a NEW server: TWA, HTS, MIL and GTP are not used there any more; the old
+  skill limiter goes away. 1.0.0 = phase 1.
+- Phases: 1 = levels, tree, window, icon, opening abilities (1.0.0). 2 = the
+  active slots do something + 4 professions (01 lumberjack, 08 trapmaker, 18
+  traditional_healer, 33 rescue_specialist) = 20 abilities (1.1.0, below).
+  3 = the other 29 in batches: A = 8 fighters and runners (1.3.0, below), B =
+  nature + food (06 07 09 10 11 12 13 14 17), C = craft + repair (02 15 16 24
+  25 26 29 30 31 32), D = cars (27 28). An ability without an effect says so everywhere
+  (IGUI_RNR_NoEffectYet, shown when not K.works(id) = no FX.DEF entry): never
+  FX.def one whose effect does not work. Abilities need not follow the owner's
+  first list ("change them").
+- Files: shared/HARMONIE_RNR/RNR_Core.lua (HARMONIE_RNR = K: log
+  [HARMONIE_RNR][tag][side], pure rules), RNR_Data.lua (GENERATED), RNR_Server
+  .lua (decides; SP and the MP server), client/HARMONIE_RNR/RNR_Client.lua
+  (copy of the state, colours, messages), RNR_Window.lua (full screen window
+  + drawing kit), RNR_Tree.lua, RNR_Tabs.lua, RNR_Float.lua (the icon),
+  RNR_Hub.lua (joins the hub at runtime like Event Nor Eated; no hub copy).
+  K.VERSION in RNR_Core.lua is logged at start: raise it with modversion.
+- HOW A LEVEL IS HELD (IsoGameCharacter.XP.AddXP, decompiled 42.20): the game
+  levels a skill only on the AddXP call that CROSSES the threshold; at or
+  above it XP simply grows, up to the total of level 10. A level we did not
+  approve is put back after that call (AddXP event, else next tick) with
+  setPerkLevelDebug, which fires no event.
+  * NEVER put a level back inside the LevelPerk event: the game's loop reads
+    the level again and never ends -- the game HANGS.
+  * Parking: when the XP still missing to the line is small (no more than the
+    gain just made, and <= max(5, 5 percent of the level's need)) the XP is
+    put ON the line at once (setXPToLevel), so the call that would cross it
+    never comes. A large gain (TV, books) can still cross in one call: the
+    level is put back after it and the game's own "+1" may flash once.
+  * The game's LevelPerk handler (recipes / traits by level) is wrapped so a
+    held level gives nothing (S.wrapLevelPerk).
+  * Extra XP is kept (sandbox KeepExtraXP) up to the game's total for level 10.
+  * Known and left: a skill book can be read again while the XP is above the
+    book's last line, so its XP multiplier is not taken off at the crossing.
+- Store: global ModData "HARMONIE_RNR" (see the head of RNR_Server.lua), never
+  the player's modData (a client can send that over ours). An old character
+  starts again ONCE (ResetOldCharacters) at its trait + profession levels,
+  Strength / Fitness 5 + those; what it had is kept (e.old) for the admin's
+  Restore. A new character is taken as it is.
+- Abilities: both skills >= the ability's level and the one before is open
+  (AbilityInOrder). Opened stays open; a skill that falls below = "paused".
+- THE WHEEL (owner: "lines out per skill with 10 points, click the point =
+  raise it, the one before first, the line glows to it, grey to white; the
+  abilities come from both lines meeting half way; round = level 1-10 as a
+  symbol; abilities square / pentagon / hexagon / octagon / dodecagon", then
+  "Strength and Fitness as nodes outside, left and right", "use each
+  character's own colour"): places are parts of the radius in
+  tools/rnr_wheel.json -> K.WHEEL and the pictures, so both always agree.
+  Line i lies between profession i-1 and i (K.ORDER[i] = PROFS[i].left); its
+  colour is the mix of those two (C.rgbOf). The wheel at rest is ONE picture
+  (wheel_base 1024, wheel_big 2048); only raised / ready / open things are
+  drawn over it, grey points only when closer than the picture is sharp
+  (R > 1100). Glowing lines = one textured quad each (W:beam, line.png,
+  javaObject:DrawTexture with 4 corners like vanilla drawTextureAllPoint).
+  White = raised or ready; colours = professions; gold = window frame only;
+  the red dot = "press me". Level symbols are Roman numerals.
+  * Zoom x1..3.6 with the mouse wheel around the mouse, drag > 7 px = move
+    (then the click is dropped), buttons bottom right; the wheel over the
+    right panel = next profession. The places are worked out again only when
+    the view moves (place()).
+  * A click sends only the NEXT point of a skill whose XP is full; other
+    points say what is missing. Pictures <= 40 px use the "_s" twins.
+- 33 characters = the owner's own art (Project Ragnarok sheet, not in the
+  repo): tools/faces_rnr.py <survivors.webp> -> p_<id>.png (round, 96) and
+  pic_<id>.png (256). Name / age / story on hover, from tools/rnr_data.json
+  (English stories are our translation).
+- Generators (never edit their outputs): python3 tools/build_rnr.py (texts,
+  sandbox, RNR_Data.lua from rnr_data.json + rnr_wheel.json), node
+  tools/art_rnr.cjs (every other picture, Playwright). A percent sign in a text
+  is written {pc}.
+- Sandbox (page HARMONIE_RNR): Enabled, LockPassive, KeepExtraXP,
+  ResetOldCharacters, AbilityInOrder, ReadyNotice -- all on; AbilityEffects
+  (on), CooldownPercent (100, 0..500; 0 = no waiting).
+- UNVERIFIED in the game: when an MP server sends a new XP / level to the
+  client (we send our own state and correct the client's copy: the line "own
+  copy ... corrected here" in the client's console), names against 42.23
+  (read from 42.20 Java / 42.22 Lua), the look of the glowing lines, ESC.
+- Mock tests: scratchpad test_rnr100.py (rules, SP / MP, old characters,
+  admin), test_rnrui100.py (every one of the 330 + 20 points, 165 abilities,
+  33 faces clicked, zoom, drag, six screen sizes, EN / TH); previews
+  rnr_shots.py LANG W H tab.
+
+- ABILITY EFFECTS (1.1.0, phase 2). `shared/HARMONIE_RNR/RNR_Effects.lua` (K.FX)
+  + one file per profession `RNR_Job_<Name>.lua`: FX.def(abId, { cd seconds,
+  dur, use, tick, done, person = tiles, learn = {recipes}, window }) -- see
+  the head of RNR_Effects.lua. A new profession = a new job file + the
+  real wording in tools/rnr_data.json (den / dth) + build_rnr.py.
+  * Client sends only { slot, to }; the server looks up what is in the slot,
+    checks active / cooldown / distance and does it. Cooldowns are real ms in
+    the player's record (e.cd), "running" ones in memory (FX.on). K.has(p,
+    abId) = opened + both skills high enough + AbilityEffects on;
+    K.ownerHas(name, abId) also works for someone offline (traps).
+  * Anything done to another person asks that person first (RNR_Box ask, 30 s;
+    the distance is checked again when the answer comes). No = no cooldown.
+  * client RNR_Slots.lua = the 4 boxes on the screen (shown when a slot is
+    filled; click / number pad 1-4, changeable in Options > Mods; drag;
+    since 1.2.0 a 5th, bigger box for the ultimate), RNR_Box.lua = report / ask windows, RNR_Look.lua =
+    right-click facts, RNR_Herbs.lua = the herb table with its timing game.
+  * Lumberjack: wood_sense (right-click a tree; logs learned per tree size,
+    S.store().logs), efficient_chop (-20 percent endurance), clean_cut (25
+    percent for 1 log), timber_line (client queues ONE vanilla chop action at a
+    time, 5 trees, 10 tiles, -35 percent; nothing cut = no cooldown),
+    prime_timber (ultimate since 1.2.0; buildUtil.checkCorner wrap: health
+    x1.5 while it runs, +1 log a tree, chopping at half the endurance).
+  * Trapmaker: STrapGlobalObject wraps. checkDestroy: half the calls dropped
+    (knot_mastery); addAliveAnimal: animalAliveHour 0 during the call while
+    live_capture runs (ultimate since 1.2.0: pressing it also rolls 6 chances
+    on every baited empty trap of yours). trap_network = own traps within 150
+    tiles.
+  * Healer: elements report; massage 30 percent, once per 12 game hours per
+    PATIENT; herb table: 2 herbs per effect + mortar (kept), herbBegin ->
+    herbMake (minimum time), quality 0.6..1.25 is capped by the server. Remedy =
+    Base.RNR_HerbRemedy, effects in modData RNR_fx / RNR_q / RNR_for; the same
+    effect again within 2 game hours = a quarter. Item key OnEat =
+    HARMONIE_RNR_OnDrink, and ISEatFoodAction.complete is wrapped in case the
+    game does not call it (never twice).
+  * Rescue: breach (ISForceOpen attempt wrap, ISUnbarricadeAction duration),
+    rescue_swing (the attacker's OnWeaponSwingHitPoint -> "strike"; the SERVER
+    picks up to 5 zombies in front; each client moves the zombies it knows by
+    online id). Hits per swing (MaxHitCount) are NEVER changed: anti-cheat.
+    last_stand (3 zombies within reach, gives back 40 percent of the endurance
+    used), emergency_escort (never health).
+  * Changed from the owner's first list because the plain game cannot do it or
+    the old mods are gone; the list with reasons is in the PR of 1.1.0.
+  * Debug tab / HARMONIE debug menu: cooldowns off, herbs, "try: <profession>"
+    (both skills 10, all five open, the pressed ones in the slots).
+- ULTIMATES (1.2.0, owner: "ability node 5 must be the ultimate of that
+  profession, pressed, with a cooldown, a slot that holds only one and cannot
+  be changed while on cooldown"): all 33 abilities of level 10 are type "U"
+  (K.isUlt(a) = lv >= 10; the "masters" rule of 1.0 / 1.1 is gone). eq[5]
+  (K.ULT) is their only slot, S.ultHeld(p, e) = ms left while it runs or
+  cools down: S.equip refuses any change / take-out then (Why_ultHeld, with
+  the seconds). S.tidySlots moves an ultimate out of slots 1-4 once
+  (e.ultSlot). A new ultimate: FX.def with cd, and a real pressed effect.
+- PIXEL PICTURES (1.2.0, owner: "ability pictures as high resolution pixel
+  art, with a little of the profession's colour in the picture"): 165 of our
+  own, a_<profession>_<1-5>.png 128 px + _m 64 px (dot for dot) + _s 36 px.
+  tools/pixel_rnr.py = the painter (64 x 64, materials with 6 shades, 'P' =
+  the profession's colour; the frame keeps the step's shape: square, pentagon,
+  hexagon, octagon, 12 corners, gold for ultimates), tools/things_rnr.py = 154
+  things, tools/abilities_rnr.py = one composition per ability id. Order:
+  build_rnr.py, abilities_rnr.py, then art_rnr.cjs (it puts them, dim, into
+  the wheel). WIN.artOf(a) + WIN.tintOf(state); W:pic picks the size by width.
+  A picture never says what an ability does alone: the hover box has both.
+  The old shape badges (ab_on_ / ab_of_ / shapeOf) are gone.
+- PHASE 3 BATCH A (1.3.0): 03 security_guard, 04 assault, 05 gunner, 19
+  paramedic, 20 courier, 21 scout, 22 assassin, 23 blade_instructor = 40
+  abilities (60 work now). Two shared engines, then small job files:
+  * RNR_Body.lua (authority, once a second): FX.eachSecond(ab, fn), FX.saver
+    (ab, fn -> share of the endurance used that comes back; shares add up,
+    -0.5..0.7), FX.trait(ab, "GRACEFUL" | "INCONSPICUOUS", fn): the game's own
+    trait is ON only while fn says so (+4.5 s, so it does not flicker), ours
+    are marked in modData RNR_tr and taken off after a crash; a trait the
+    player chose is never touched; sent with sendSyncPlayerFields(p, 2) only
+    on change. FX.bleeding, FX.gun, FX.weaponIs, FX.num (a number for the
+    screen), FX.xp, FX.marksOf + "marks" (own way / seen zombies, own store).
+  * RNR_Fight.lua (authority): FX.onHit(ab, fn(p,e,z,w,c)) sets c.add (share
+    of the damage more), c.stagger / c.down (percent), c.kill, c.shove;
+    FX.onShove, FX.onKill, FX.hand("reload" | "equip", ab, fn -> speed). The
+    hit is judged at OnHitZombie (it comes BEFORE the damage and before the
+    zombie takes a target: z:getTarget() is still the state before the hit),
+    the damage measured a tick later; the server tells every player within 80
+    tiles ("zed") and each game does it to its own copy. A client never
+    decides. FX.forget = zombies that do not SEE the player drop their target.
+  * Client: RNR_Hud.lua (HU.add(ab, order, fn(p) -> text, colour): one line
+    only while there is something to say; gold bar = drag; button in the
+    active tab hides them), RNR_Gun.lua (aim / recoil / moving numbers of this
+    player's own shooter), RNR_Marks.lua (drawn over ISWorldMap.render, own
+    map only), RNR_Takedown.lua (timing game; the server started it and
+    checks time, distance and the zombie again).
+  * A gun is never made ready sooner than G.SHOT_MS 300 after a shot: the
+    server's AntiCheatHitWeapon counts single shots under 150 ms apart as
+    "attack rate is too high" (kick). MaxHitCount and range are never changed.
+  * Ability with a choice: FX.def picks = { {id, key}, ... } -> menu ->
+    use(p, e, args.pick) (combat_stance).
+  * Changed from the first descriptions (git show ea26917:mods/
+    HARMONIE_RockNRole/tools/rnr_data.json) because the plain game has no safe
+    way: Defensive Stance / Hold the Line = shoves knock down more often +
+    effort (were "stronger shoves, slower walk / lose balance less");
+    Trigger Discipline = 1 shot in 10 double damage (was +10 percent crit:
+    would change the gun); Mobile Assault = aim spoiled half by moving (was
+    reloading while moving); Rescue Carry = endurance back, less pain for a
+    hurt player beside you (was carrying); Delivery Contract = a place + XP
+    (was a parcel with a receiver and a fee); Noise Awareness = tiles in a
+    line (was a ring); Silent Running / Soft Step / Low Profile / Ghost
+    Route = the game's traits Graceful / Inconspicuous (were own percents);
+    Silent Blade = zombies that do not see you stop coming (was quieter);
+    Chain Execution = 15 s, 5 kills (was 3 in a row after a takedown);
+    Combat Stance = damage / effort / stagger and Blade Dance = damage +
+    effort (were attack speed); Golden Minute = 20 min cooldown (was once
+    a game day).
+  * Mock test: scratchpad test_rnrfx130.py (114 checks: SP EN / TH, a server
+    linked to two clients, forged messages), world rnr_world2.lua, pictures
+    rnr_shots3.py. UNVERIFIED in the game: setTarget(nil) as "forget", trait
+    sync, aim / recoil / moving numbers in MP, Kill / applyDamage from the
+    server, isDoShove on the server, zone names TownZone / TrailerPark / Nav,
+    addPlayerHomingPoint, drawing on the map, ReloadSpeed in MP.
+- UNVERIFIED in the game (1.1.0): the OnEat key of the item, isItemFresh on a
+  trap, knock-down of zombies seen by other MP players, the stat sync after a
+  server change (falls back when a sync function is missing), tree names from
+  the texture, forageSystem.getCategoryBonus in MP, number pad names.
+- Mock tests: test_rnrpics120.py (every picture exists, differs and shows its
+  profession's colour); scratchpad test_rnrfx110.py (113 checks, SP EN / TH and a server
+  linked to two clients; runs the game's own ISChopTreeAction, ISForceOpen,
+  ISUnbarricadeAction, ISEatFoodAction and trap functions, which are not in
+  the repo).
 
 ## Life With Style vending look (LWS 1.6.1, 2026-12-18)
 - Owner: "the placed vending machine looks like location_shop_accessories_01_16".
