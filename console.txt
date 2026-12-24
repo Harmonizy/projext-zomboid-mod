@@ -4892,7 +4892,7 @@ LOG  : Mod          f:0 st:0> mod "WaterpipesRemoved" overrides media/scripts/en
 LOG  : Mod          f:0 st:0> mod "WaterpipesRemoved" overrides media/scripts/entities/piping/entity_valve.txt
 LOG  : Mod          f:0 st:0> mod "WaterpipesRemoved" overrides media/scripts/timedactions_wp.txt
 LOG  : Mod          f:0 st:0> mod "WaterpipesRemoved" overrides media/waterpipes.tiles
-LOG  : Mod          f:0 st:0> loading RWZSecureDoor
+LOG  : Mod          f:0 st:0> loading RWZSecureDoor 
 LOG  : Mod          f:0 st:0> mod "RWZSecureDoor" overrides media/actiongroups/.keep
 LOG  : Mod          f:0 st:0> mod "RWZSecureDoor" overrides media/animsets/.keep
 LOG  : Mod          f:0 st:0> mod "RWZSecureDoor" overrides media/actiongroups/.keep
