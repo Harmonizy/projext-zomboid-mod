@@ -64,7 +64,7 @@ function G.stateOf(o)
     for key, b in pairs(o.gachaBuffs) do
         if type(b) == "table" and (tonumber(b.u) or 0) > t then buffs[key] = { rem = b.u - t, s = b.s } end
     end
-    return { items = items, set = set, buffs = buffs }
+    return { items = items, set = set, buffs = buffs, looks = tonumber(o.giftLooks) or 0 }
 end
 
 function G.sendState(player)
@@ -268,6 +268,7 @@ function G.use(player, id)
     if (o.gacha[id] or 0) <= 0 then log("REJECTED GachaUse from %s: has no %s", LWS.name(player), id); G.sendState(player); return end
     if player:isDead() then return end
     local u = g.use or {}
+    if u.gift then log("REJECTED GachaUse from %s: %s is used in the gift box window", LWS.name(player), id); return end   -- 1.8.0: LWS_Gift.lua
     if u.set then log("REJECTED GachaUse from %s: %s is equipped, not used", LWS.name(player), id); return end
     local ok, why
     local okCall, err = pcall(function()

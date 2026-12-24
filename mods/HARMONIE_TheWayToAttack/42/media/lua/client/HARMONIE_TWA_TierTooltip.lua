@@ -230,6 +230,10 @@ local function weaponTypeText(item, stats)
 end
 
 function ISToolTipInv:render()
+    -- 1.8.23: a weapon on the floor / in a box is a new copy at the script's
+    -- max: its gems' values go back BEFORE the game reads it (its sharpness bar
+    -- cuts the sharpness to condition / max)
+    if self.item and TWAWeaponState then pcall(TWAWeaponState.seen, self.item) end
     origRender(self)
     if not self.item then return end
     local item = self.item

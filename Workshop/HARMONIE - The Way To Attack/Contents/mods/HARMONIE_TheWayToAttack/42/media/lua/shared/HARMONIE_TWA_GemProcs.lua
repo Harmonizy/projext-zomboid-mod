@@ -239,6 +239,8 @@ function P.onHit(zed, attacker, bodyPart, weapon)
     if not okP or not isP then return end
     if mpServer() then pcall(P.serverMaxHit, weapon) end
     -- 1.8.9: the condition a relog puts back stays current (GemSocket.snapshot)
+    -- (1.8.23: ensure first -- never keep the cut values of a new copy)
+    if TWAWeaponState then pcall(TWAWeaponState.ensure, weapon) end
     if G.snapshot then pcall(G.snapshot, weapon) end
     local fireC, dblC = P.chance(weapon, "Ignite"), P.chance(weapon, "DoubleHit")
     if fireC <= 0 and dblC <= 0 then return end

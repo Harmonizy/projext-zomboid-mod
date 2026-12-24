@@ -1253,7 +1253,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= fatmaxbrickhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 12,
+        HeadConditionMax 						= 12,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}	
@@ -1303,7 +1304,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= oxnailhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 12,
+        HeadConditionMax 						= 12,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}
@@ -1352,7 +1354,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponLength 						= 0.23,
 		WeaponSprite 						= m48tacticalwarhammer,
 		Tags 								= Hammer;BallPeenHammer;SmithingHammer;HasToolHead;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
-        HeadCondition 						= 10,
+        HeadCondition 						= 12,
+        HeadConditionMax 						= 12,
         OnBreak 							= OnBreak.BallPeenHammer,
         HeadConditionLowerChanceMultiplier	= 2.0,
 	}
@@ -2192,7 +2195,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponLength 						= 0.65,
 		WeaponSprite 						= roughneckgorillasledgehammer,
 		Tags 								= Sledgehammer;HasToolHead;RepairWithGlue;RepairWithTape,
-        HeadCondition 						= 10,
+        HeadCondition 						= 12,
+        HeadConditionMax 						= 12,
         HeadConditionLowerChanceMultiplier 	= 1,
 	}
 	item TWA_fiskarsplittingmaul
@@ -2243,7 +2247,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponLength 						= 0.65,
 		WeaponSprite 						= fiskarsplittingmaul,
 		Tags 								= Sledgehammer;ChopTree;RemoveBarricade;RepairWithTape;RepairWithGlue;HasToolHead,
-        HeadCondition 						= 10,
+        HeadCondition 						= 12,
+        HeadConditionMax 						= 12,
         HeadConditionLowerChanceMultiplier 	= 1,
 	}
 	item TWA_coldsteelspear
@@ -2348,6 +2353,7 @@ module HARMONIE_TheWayToAttack {
 		Tags 								= ChopTree;CutPlant;RemoveBarricade;Sharpenable;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
         HeadCondition 						= 13,
+        HeadConditionMax 						= 13,
         HeadConditionLowerChanceMultiplier 	= 1.5,
 		OnBreak 							= OnBreak.FireAxe,
 	}		
@@ -2401,7 +2407,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponSprite 						= spydercohatchethawk,
 		Tags 								= ChopTree;CutPlant;RemoveBarricade;Sharpenable;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
-        HeadCondition 						= 13,
+        HeadCondition 						= 15,
+        HeadConditionMax 						= 15,
         HeadConditionLowerChanceMultiplier 	= 1.5,
 		OnBreak 							= OnBreak.FireAxe,
 	}	
@@ -2455,7 +2462,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponSprite 						= pythoncampaxe,
 		Tags 								= ChopTree;CutPlant;RemoveBarricade;Sharpenable;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
-        HeadCondition 						= 13,
+        HeadCondition 						= 14,
+        HeadConditionMax 						= 14,
         HeadConditionLowerChanceMultiplier 	= 1.5,
 		OnBreak 							= OnBreak.FireAxe,
 	}		
@@ -2509,7 +2517,8 @@ module HARMONIE_TheWayToAttack {
 		WeaponSprite 						= reavercleaver,
 		Tags 								= ChopTree;CutPlant;RemoveBarricade;Sharpenable;KillAnimal;RepairWithTape;RepairWithGlue;HasMetal,
         Sharpness 							= 1.0,
-        HeadCondition 						= 13,
+        HeadCondition 						= 14,
+        HeadConditionMax 						= 14,
         HeadConditionLowerChanceMultiplier 	= 1.5,
 		OnBreak 							= OnBreak.FireAxe,
 	}

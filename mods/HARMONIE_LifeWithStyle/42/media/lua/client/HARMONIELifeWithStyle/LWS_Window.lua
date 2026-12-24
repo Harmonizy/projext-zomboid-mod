@@ -62,7 +62,7 @@ H.COMPACT_MIN_W, H.COMPACT_MIN_H = 340, 480
 H.LEFT = { "hat", "ears", "neck", "outer", "top", "waist", "wrist", "bottom", "legs", "shoes" }
 H.RIGHT = { "extra", "eyes", "mask", "makeup", "back", "full", "hands", "rings", "tail", "pet" }
 H.TILE_W, H.TILE_H = 116, 128
-H.GUIDE = { "What", "Dress", "Show", "Pet", "Gacha", "Death", "Trade", "Vending", "Admin", "Soon" }
+H.GUIDE = { "What", "Dress", "Show", "Pet", "Gacha", "Gift", "Death", "Trade", "Vending", "Admin", "Soon" }
 
 -- white, ink and champagne gold
 H.C = {
@@ -1193,7 +1193,7 @@ function Win:renderGacha(x, y, w, h)
             local on = gc.equipped(g.id)
             self:button("gacha:equip", T(on and "IGUI_LWSG_Unequip" or "IGUI_LWSG_Equip"), dx, by, dw, bh, on, n > 0)
         else
-            self:button("gacha:use", T("IGUI_LWSG_Use"), dx, by, dw, bh, false, n > 0)
+            self:button("gacha:use", T(g.use and g.use.gift == "open" and "IGUI_LWSGB_OpenBtn" or "IGUI_LWSG_Use"), dx, by, dw, bh, false, n > 0)
         end
     end
     local bx2, by2, bw2, bh2 = self:drawCard(rx, y + half + 8, rightW, h - half - 8, T("IGUI_LWSG_Active"))

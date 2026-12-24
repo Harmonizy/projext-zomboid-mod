@@ -1,5 +1,7 @@
 {
     "ContextMenu_EVT_Open": "%1: เปิด",
     "ContextMenu_EVT_Remove": "%1: ลบ (แอดมิน)",
-    "ContextMenu_EVT_Place": "อีเวนต์: วางที่นี่ (แอดมิน)"
+    "ContextMenu_EVT_Place": "อีเวนต์: วางที่นี่ (แอดมิน)",
+    "ContextMenu_EVT_RemoveSure": "ยืนยันลบ (กู้คืนได้ในแท็บแอดมิน)",
+    "ContextMenu_EVT_PlaceFull": "แบบที่สำเร็จครบแล้ว"
 }

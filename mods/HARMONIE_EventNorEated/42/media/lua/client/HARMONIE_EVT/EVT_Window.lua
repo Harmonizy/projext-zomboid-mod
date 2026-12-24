@@ -23,8 +23,14 @@ local call = E.call
 local W = ISPanel:derive("HARMONIE_EVT_Window")
 E.Window = E.Window or {}
 local WIN = E.Window
-WIN.TABS = { "goals", "skins", "helpers", "guide", "admin" }
-local WW, WH = 860, 580
+WIN.TABS = { "mygift", "swap", "goals", "skins", "helpers", "guide", "admin", "gifts" }
+WIN.ADMIN_TABS = { admin = true, gifts = true }   -- 1.6.0: gifts = EVT_WindowGifts.lua
+WIN.class = W
+-- 1.7.0: a tab may need another mod (mygift = Life With Style)
+function WIN.tabOn(id) return (id ~= "mygift" and id ~= "swap") or (E.giftsOn ~= nil and E.giftsOn()) end
+-- 1.8.0 (owner): the window opens on "Open gifts"; the tree without that mod
+function WIN.firstTab() return WIN.tabOn("mygift") and "mygift" or "goals" end
+local WW, WH = 1120, 580
 local HEAD, TABH = 34, 30
 local DEFAULT_THEME = {
     bg = { 0.06, 0.07, 0.08 }, head = { 0.20, 0.22, 0.26 }, card = { 0.11, 0.12, 0.14 }, line = { 0.55, 0.55, 0.60 },
@@ -70,6 +76,7 @@ local function itemName(ft)
     return sc and tostring(call(sc, "getDisplayName") or ft) or tostring(ft)
 end
 WIN.itemName = itemName
+WIN.itemTex = itemTex
 
 -- ------------------------------------------------------------------ open / close
 function WIN.open(player, instId, tab)
@@ -80,9 +87,10 @@ function WIN.open(player, instId, tab)
     end
     local w = WIN.instance
     if not w then
-        local x = math.floor((getCore():getScreenWidth() - WW) / 2)
+        local ww = math.max(860, math.min(WW, getCore():getScreenWidth() - 20))
+        local x = math.max(0, math.floor((getCore():getScreenWidth() - ww) / 2))
         local y = math.floor((getCore():getScreenHeight() - WH) / 2)
-        w = W:new(x, y, WW, WH, player)
+        w = W:new(x, y, ww, WH, player)
         w:initialise()
         w:addToUIManager()
         WIN.instance = w
@@ -109,7 +117,7 @@ end
 function W:new(x, y, w, h, player)
     local o = ISPanel.new(self, x, y, w, h)
     o.player = player
-    o.tab = "goals"
+    o.tab = WIN.firstTab()
     o.scroll = {}
     o.hits = {}
     o.counts = {}
@@ -123,7 +131,8 @@ end
 function W:setTab(id)
     for _, t in ipairs(WIN.TABS) do
         if t == id then
-            if id == "admin" and not E.isAdmin(self.player) then return end
+            if not WIN.tabOn(id) then return end
+            if WIN.ADMIN_TABS[id] and not E.isAdmin(self.player) then return end
             self.tab = id
             E.log("Window", "tab %s", id)
             return
@@ -156,6 +165,7 @@ function W:lookAgain(why)
             self.counts[g.id] = { n = n, kept = kept, other = other }
         end
     end
+    if self.swapLook then self:swapLook() end
     self.lookGen = C.gen
 end
 function W:onData(why) self:lookAgain(why) end
@@ -267,13 +277,14 @@ function W:prerender()
     self:button(self.width - 132, 5, T("IGUI_EVT_Refresh"), function(win)
         C.ask(win.player, "Refresh")
         win:lookAgain("Refresh")
+        if win.tab == "gifts" and win.giftAsk then win:giftAsk("Refresh") end
     end, true, T("IGUI_EVT_RefreshTip"), 92)
     self:button(self.width - 32, 5, "X", function() WIN.close() end, true, nil, 24)
     -- tabs
     local x = 10
     local y = HEAD + 6
     for _, id in ipairs(WIN.TABS) do
-        if id ~= "admin" or E.isAdmin(self.player) then
+        if WIN.tabOn(id) and (not WIN.ADMIN_TABS[id] or E.isAdmin(self.player)) then
             local label = T("IGUI_EVT_Tab_" .. id)
             local icon = tex("media/textures/HARMONIE_EVT_UI/tab_" .. id .. ".png")
             local w = tw(label) + 24 + (icon and 22 or 0)
@@ -323,7 +334,10 @@ function W:render()
         elseif self.tab == "helpers" then self:renderHelpers(x, y, w, h)
         elseif self.tab == "skins" then self:renderSkins(x, y, w, h)
         elseif self.tab == "guide" then self:renderGuide(x, y, w, h)
-        elseif self.tab == "admin" then self:renderAdmin(x, y, w, h) end
+        elseif self.tab == "admin" then self:renderAdmin(x, y, w, h)
+        elseif self.tab == "gifts" and self.renderGifts then self:renderGifts(x, y, w, h)
+        elseif self.tab == "swap" and self.renderSwap then self:renderSwap(x, y, w, h)
+        elseif self.tab == "mygift" and self.renderMyGift then self:renderMyGift(x, y, w, h) end
     end)
     if not ok then E.logOnce("draw:" .. tostring(self.tab), "Window", "draw error on %s: %s", tostring(self.tab), tostring(err)) end
     -- a note from the last answer, 5 s
@@ -669,11 +683,60 @@ function W:renderGuide(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ admin tab
+-- 1.5.0: removed / reset objects, and those rebuilt from the server's log
+function W:renderBin(x, y, w, h)
+    local th = self.th
+    local yy = self:card(x, y, w, h, T("IGUI_EVT_BinTitle"))
+    local bh = fh() + 10
+    self:button(x + 6, y + h - bh - 6, T("IGUI_EVT_BinReadLog"), function(win)
+        E.log("Window", "read the restore file")
+        E.toServer(win.player, "readLog", {})
+    end, true, T("IGUI_EVT_BinReadLogTip"), w - 12)
+    local bottom = y + h - bh - 12
+    local bin = C.bin or {}
+    if #bin == 0 then self:wrap(T("IGUI_EVT_BinEmpty"), x + 10, yy + 2, w - 20, th.dim, bottom); return end
+    local rowH = fh() * 2 + bh + 14
+    local fits = math.max(1, math.floor((bottom - yy) / rowH))
+    local first = math.min(math.floor((self.scroll.admin or 0) / 36), math.max(0, #bin - fits))
+    self.scroll.admin = first * 36
+    local cur = self:inst()
+    for i = first + 1, math.min(#bin, first + fits) do
+        local e = bin[i]
+        local def = E.def(e.ev)
+        self:rect(x + 6, yy, w - 12, rowH - 4, 0.5, th.bg)
+        self:frame(x + 6, yy, w - 12, rowH - 4, 0.5, th.line)
+        local name = "#" .. tostring(e.id) .. " " .. (def and T(def.objectName or def.name) or tostring(e.ev))
+        self:txt(fit(name .. " - " .. T("IGUI_EVT_BinWhy_" .. tostring(e.why), tostring(e.by)), w - 24), x + 12, yy + 3, th.text)
+        self:txt(fit(T("IGUI_EVT_BinRow", tostring(e.have), tostring(e.want), tostring(e.helpers)), w - 24), x + 12, yy + 3 + fh(), th.dim)
+        local tip = e.x and T("IGUI_EVT_BinPlaceTip", tostring(e.x), tostring(e.y), tostring(e.z)) or T("IGUI_EVT_Why_binNoPlace")
+        if (tonumber(e.lost) or 0) > 0 then tip = tip .. " " .. T("IGUI_EVT_BinLostTip", tostring(e.lost)) end
+        self:hit(x + 6, yy, w - 12, fh() * 2 + 6, nil, tip)
+        local by, half = yy + fh() * 2 + 6, math.floor((w - 30) / 2)
+        self:button(x + 12, by, T("IGUI_EVT_BinBack"), function(win)
+            E.log("Window", "bring bin entry %s back", tostring(e.b))
+            E.toServer(win.player, "restore", { b = e.b, mode = "back" })
+        end, e.x ~= nil, e.x and T("IGUI_EVT_BinBackTip") or T("IGUI_EVT_Why_binNoPlace"), half)
+        -- adding can not be undone: a second click within 4 s
+        local ask = self.confirm and self.confirm.op == "merge" and self.confirm.id == e.b and E.nowMs() - self.confirm.at < 4000
+        self:button(x + 18 + half, by, T(ask and "IGUI_EVT_BinSure" or "IGUI_EVT_BinMerge"), function(win)
+            if ask then
+                win.confirm = nil
+                E.log("Window", "add bin entry %s to object %s", tostring(e.b), tostring(cur.id))
+                E.toServer(win.player, "restore", { b = e.b, mode = "merge", id = cur.id })
+            else
+                win.confirm = { op = "merge", id = e.b, at = E.nowMs() }
+            end
+        end, cur ~= nil and cur.ev == e.ev, T("IGUI_EVT_BinMergeTip"), half)
+        yy = yy + rowH
+    end
+end
 function W:renderAdmin(x, y, w, h)
     local th = self.th
     if not E.isAdmin(self.player) then self.tab = "goals"; return end
-    local lw = 250
-    local yy = self:card(x, y, lw, h, T("IGUI_EVT_AdminList"))
+    local lw = 270
+    local lh = math.floor(h * 0.34)
+    self:renderBin(x, y + lh + 8, lw, h - lh - 8)
+    local yy = self:card(x, y, lw, lh, T("IGUI_EVT_AdminList"))
     local list = C.list()
     if #list == 0 then yy = self:wrap(T("IGUI_EVT_NoObjectAdmin"), x + 10, yy + 2, lw - 20, th.dim) end
     for _, inst in ipairs(list) do
@@ -689,7 +752,7 @@ function W:renderAdmin(x, y, w, h)
         self:txt(fit(T("IGUI_EVT_AdminRow", tostring(inst.x), tostring(inst.y), tostring(inst.z), tostring(have), tostring(want)), lw - 24), x + 12, yy + 3 + fh(), th.dim)
         self:hit(x + 6, yy, lw - 12, rowH, function(win) win.instId = tostring(inst.id); win:lookAgain("admin pick") end, T("IGUI_EVT_AdminPickTip"))
         yy = yy + rowH + 4
-        if yy > y + h - rowH then break end
+        if yy > y + lh - rowH then break end
     end
     local rx, rw = x + lw + 10, w - lw - 10
     local ry = self:card(rx, y, rw, h, T("IGUI_EVT_AdminTitle"))
@@ -720,7 +783,9 @@ function W:renderAdmin(x, y, w, h)
     bx = bx + bw + 8
     bw = self:button(bx, ry, T("IGUI_EVT_AdminRemove"), twice("remove"), true, T("IGUI_EVT_AdminRemoveTip"))
     bx = bx + bw + 8
-    if self.confirm and E.nowMs() - self.confirm.at < 4000 then
+    bw = self:button(bx, ry, T("IGUI_EVT_AdminFinishAll"), twice("finishAll"), not E.allDone(def, inst), T("IGUI_EVT_AdminFinishAllTip"))
+    bx = bx + bw + 8
+    if self.confirm and self.confirm.op ~= "merge" and E.nowMs() - self.confirm.at < 4000 then
         self:txt(T("IGUI_EVT_AdminConfirm"), bx, ry + 5, th.bad)
     end
     ry = ry + fh() + 18

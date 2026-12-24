@@ -32,6 +32,8 @@ function C.handle(command, args)
     args = type(args) == "table" and args or {}
     -- the gacha items (LWS_GachaClient.lua)
     if LWS.GachaClient and LWS.GachaClient.handle(command, args) then return end
+    -- 1.8.0: the Battered Gift Box (LWS_GiftUI.lua)
+    if LWSGiftUI and LWSGiftUI.handle(command, args) then return end
     -- 1.6.0: player vending machines (LWS_VendingUI.lua)
     if LWSV and LWSV.onClient and LWSV.onClient(command, args) then return end
     if command == "State" then
@@ -291,7 +293,8 @@ function C.petGaitTick()
             local a = list:get(i)
             if a and LWS.isPetAnimal(a) then
                 seen[a] = true
-                if not C.petCopies[a] then
+                -- 1.8.0: the game walks the buck's copy itself (its own animations)
+                if not C.petCopies[a] and not LWS.isBuckAnimal(a) then
                     C.petCopies[a] = { x = a:getX(), y = a:getY(), at = t, holdUntil = 0 }
                     LWS.logOnce("petcopy", "Client", "a pet animal is near: its walk is driven here (multiplayer)")
                 end

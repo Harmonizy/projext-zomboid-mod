@@ -9,9 +9,11 @@
 -- Commands (module "HARMONIE_EVT", client -> server):
 --   list {}                             every instance (answer "insts")
 --   give {id, goal, n}                  hand n of the goal's items in
---   place {ev, variant, x, y, z}        (admin) a new object on that square
+--   place {ev, variant, x, y, z, full}  (admin) a new object on that square
+--                                       (full: every goal already done)
 --   admin {id, op, goal, n, variant}    (admin) reset / remove / finish /
---                                       set / variant / here
+--                                       finishAll / set / variant / here
+--   bin / readLog / restore             (admin) removed objects: EVT_Restore.lua
 -- Answers: "insts" {list}, "inst" {inst} (to everyone, after each change),
 --   "gone" {id}, "msg" {key, a1, a2, bad}, "goalDone" {id, goal, user}
 --   (everyone), "allDone" {id} (everyone).
@@ -21,6 +23,7 @@
 --============================================================================
 
 require "HARMONIE_EVT/EVT_Core"
+require "HARMONIE_EVT/EVT_Restore"
 local E = HARMONIE_EVT
 local call = E.call
 local userOf = E.userOf
@@ -139,6 +142,7 @@ function S.list(p)
     if not E.visibleTo(p) then E.toClient(p, "insts", { list = out }); return end
     for _, inst in pairs(E.instances()) do out[#out + 1] = E.copy(inst) end
     E.toClient(p, "insts", { list = out })
+    if E.isAdmin(p) then E.Restore.send(p) end
 end
 
 -- ------------------------------------------------------------------ place (admin)
@@ -146,6 +150,20 @@ local function countOf(evId)
     local n = 0
     for _, inst in pairs(E.instances()) do if inst.ev == evId then n = n + 1 end end
     return n
+end
+-- 1.5.0 (owner 2026-12-24: "let me spawn the tree already complete"): every
+-- goal done, every skin open, all the decorations shown together
+function S.finishAll(def, inst)
+    for _, g in ipairs(def.goals) do
+        inst.given[g.id] = math.max(E.given(inst, g), E.need(def, g))
+        inst.done[g.id] = true
+    end
+    if def.skins ~= false then
+        local key = E.lookKey(def, inst)
+        local byKey = def.looks and def.looks[inst.variant]
+        if byKey and byKey[key] then inst.skin = key end
+    end
+    inst.doneAt = inst.doneAt or E.nowMs()
 end
 function S.place(p, args)
     if not E.isAdmin(p) then LOG("%s is not an admin -- place refused", userOf(p)); say(p, "IGUI_EVT_Why_notAdmin", nil, nil, true); return end
@@ -167,6 +185,7 @@ function S.place(p, args)
     st.next = st.next + 1
     local inst = { id = id, ev = def.id, variant = variant, x = x, y = y, z = z, given = {}, done = {}, by = {}, total = {}, recent = {},
         placedBy = userOf(p), placedAt = E.nowMs() }
+    if args.full == true then S.finishAll(def, inst) end
     if not S.makeObject(inst, sq) then
         LOG("could not make the object of %s at %d,%d,%d", def.id, x, y, z)
         say(p, "IGUI_EVT_Why_square", nil, nil, true)
@@ -174,6 +193,7 @@ function S.place(p, args)
     end
     st.inst[id] = inst
     LOG("%s placed event %s (%s) as instance %s at %d,%d,%d", userOf(p), def.id, variant, id, x, y, z)
+    if args.full == true then LOG("%s: admin finishAll on instance %s (goal nil, n nil, variant %s)", userOf(p), id, variant) end
     say(p, "IGUI_EVT_Placed", E.T(def.objectName or def.name))
     sendInst(inst)
 end
@@ -243,6 +263,12 @@ local function removeItem(cont, it)
     if ok and isServer and isServer() and sendRemoveItemFromContainer then pcall(sendRemoveItemFromContainer, cont, it) end
     return ok
 end
+-- for the trades (EVT_Swap.lua)
+S.removeItem, S.say = removeItem, say
+function S.putBack(cont, it)
+    pcall(function() cont:AddItem(it) end)
+    if isServer and isServer() and sendAddItemToContainer then pcall(sendAddItemToContainer, cont, it) end
+end
 S.lastGive = S.lastGive or {}
 function S.give(p, args)
     if not E.on("Enabled") then say(p, "IGUI_EVT_Why_off", nil, nil, true); return end
@@ -308,11 +334,14 @@ function S.admin(p, args)
             pcall(function() sq:RemoveTileObject(obj) end)
         end
         E.instances()[tostring(inst.id)] = nil
+        E.Restore.put(inst, "removed", u)
         LOG("%s removed instance %s (%s) -- object %s", u, tostring(inst.id), def.id, obj and "taken away" or "not loaded / missing")
         say(p, "IGUI_EVT_Removed")
         E.toAll("gone", { id = inst.id })
+        E.Restore.send(p)
         return
     elseif op == "reset" then
+        if E.Restore.hasProgress(inst) then E.Restore.put(inst, "reset", u) end
         inst.given, inst.done, inst.by, inst.total, inst.recent, inst.doneAt = {}, {}, {}, {}, {}, nil
         inst.skin, inst.random, inst.nextRand = nil, nil, nil
     elseif op == "finish" then
@@ -321,6 +350,8 @@ function S.admin(p, args)
         inst.given[g.id] = math.max(E.given(inst, g), E.need(def, g))
         if not inst.done[g.id] and def.skins ~= false then inst.skin = E.goalSkin(def, g) end
         inst.done[g.id] = true
+    elseif op == "finishAll" then
+        S.finishAll(def, inst)
     elseif op == "set" then
         local g = def.goalById[tostring(args.goal or "")]
         if not g then say(p, "IGUI_EVT_Why_noGoal", nil, nil, true); return end
@@ -340,6 +371,7 @@ function S.admin(p, args)
     S.applyLook(inst, "admin " .. op)
     say(p, "IGUI_EVT_AdminDone")
     sendInst(inst)
+    if op == "reset" then E.Restore.send(p) end
 end
 
 -- admin test: 5 of every item the events use, in the admin's inventory
@@ -435,10 +467,12 @@ function S.handle(p, command, args)
         if command == "list" then S.list(p)
         elseif command == "give" then S.give(p, args)
         elseif command == "place" then S.place(p, args)
+        elseif command == "swap" and E.Swap then E.Swap.run(p, args)
         elseif command == "admin" then S.admin(p, args)
         elseif command == "testGive" then S.testGive(p)
         elseif command == "skin" then S.skin(p, args)
         elseif command == "random" then S.random(p, args)
+        elseif command == "bin" or command == "readLog" or command == "restore" then E.Restore.handle(p, command, args)
         else LOG("unknown command %s from %s", tostring(command), userOf(p)) end
     end)
     if not ok then LOG("command %s from %s FAILED: %s", tostring(command), userOf(p), tostring(err)) end

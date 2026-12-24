@@ -27,6 +27,7 @@
 require "HARMONIE_TWA_CraftState"
 require "HARMONIE_TWA_Display"
 require "HARMONIE_TWA_RecipeData"
+require "HARMONIE_TWA_WeaponState"
 
 TWAGemSocket = TWAGemSocket or {}
 local G = TWAGemSocket
@@ -102,7 +103,9 @@ G.FIELDS = {
     { key = "MaxHitCount", get = "getMaxHitCount", set = "setMaxHitCount", label = "IGUI_TWA_Debug_MaxHitCount", fmt = "%.0f", int = true },
     -- 1.8.9: a spear's head (B42 InventoryItem head condition); `head` = only
     -- on a weapon that has one (G.hasHead), never given to any other weapon
-    { key = "HeadConditionMax", get = "getHeadConditionMax", set = "setHeadConditionMax", label = "IGUI_TWA_Stat_HeadCondition", fmt = "%.0f", int = true, head = true },
+    -- 1.8.23: the game has NO setHeadConditionMax (the Diamond never gave a
+    -- head anything): TWAWeaponState.setHeadMax writes the item attribute
+    { key = "HeadConditionMax", get = "getHeadConditionMax", label = "IGUI_TWA_Stat_HeadCondition", fmt = "%.0f", int = true, head = true },
 }
 G.FIELD_BY_KEY = {}
 for _, f in ipairs(G.FIELDS) do G.FIELD_BY_KEY[f.key] = f end
@@ -138,6 +141,10 @@ function G.baseOf(weapon, key, capture)
     local md = weapon:getModData()
     local ov = md.TWA_StatOverride
     if ov and ov[key] ~= nil then return ov[key] end
+    if key == "HeadConditionMax" then
+        local hb = TWAWeaponState.headBase(weapon) -- 1.8.23: what a new item of this type has
+        if hb then return hb end
+    end
     local script = weapon.getScriptItem and weapon:getScriptItem()
     local m = script and script[f.get]
     if m then
@@ -471,17 +478,13 @@ function G.applyDamage(item)
     -- 1.8.1: a field is set only when a gem touches it or touched it
     -- (md.TWA_GemTouched), so weapons keep every value no gem ever changed;
     -- a field whose gem was replaced goes back to its base.
-    -- 1.8.9: what the item had before (a game just loaded = the script's max)
-    local hasHead = G.hasHead(item)
-    local preMax = item.getConditionMax and item:getConditionMax() or nil
-    local preCond = item.getCondition and item:getCondition() or nil
-    local preHMax = hasHead and item:getHeadConditionMax() or nil
-    local preHCond = hasHead and item.getHeadCondition and item:getHeadCondition() or nil
     local bonus = G.totalBonus(item, nil, true)
     local touched = md.TWA_GemTouched or {}
     for _, f in ipairs(G.FIELDS) do
-        local legacy = f.key == "MinDamage" or f.key == "MaxDamage" or f.key == "ConditionMax"
-        if (bonus[f.key] or touched[f.key] or legacy) and item[f.set] and not (f.head and not G.hasHead(item)) then
+        local legacy = f.key == "MinDamage" or f.key == "MaxDamage"
+        -- 1.8.23: the two maxima go with their amounts, in TWAWeaponState.settle
+        local state = f.key == "ConditionMax" or f.head
+        if not state and (bonus[f.key] or touched[f.key] or legacy) and item[f.set] then
             local base = G.baseOf(item, f.key, true)
             if base ~= nil then
                 local v = base + (bonus[f.key] or 0)
@@ -497,81 +500,33 @@ function G.applyDamage(item)
     if item.getMinDamage and item.getMaxDamage and item:getMinDamage() > item:getMaxDamage() then
         item:setMinDamage(item:getMaxDamage())
     end
-    -- never more condition than the (possibly lowered) maximum
-    if item.getCondition and item.getConditionMax and item.setCondition and item:getCondition() > item:getConditionMax() then
-        item:setCondition(item:getConditionMax())
-    end
-    -- 1.8.9: the same for the head (a Diamond taken out lowers its max)
-    if hasHead and item.getHeadCondition and item.setHeadCondition and item:getHeadCondition() > item:getHeadConditionMax() then
-        item:setHeadCondition(item:getHeadConditionMax())
-    end
-    G.restoreCondition(item, md, preMax, preCond, preHMax, preHCond)
+    -- 1.8.23: max condition / head max and what is left of them, together
+    if item.getCondition and item.setCondition and item.getConditionMax then TWAWeaponState.settle(item, md) end
+    TWAWeaponState.noteApplied(item, md)
     G.snapshot(item)
     -- 1.8.7: the server's copy of a Peridot weapon allows its extra target
     -- (the anti-cheat's attack-rate check, HARMONIE_TWA_GemProcs.lua)
     if TWAGemProcs and TWAGemProcs.serverMaxHit then pcall(TWAGemProcs.serverMaxHit, item) end
 end
 
--- 1.8.9 (owner 2026-12-08: "ออกเกมเข้าใหม่ ความคงทนของไดมอนหายไป"): the game
--- does not save an item's ConditionMax / HeadConditionMax (HandWeapon.save
--- writes damage, range... but no max), so a loaded weapon is back at the
--- script's max and its condition at most that (a condition equal to the max
--- is not even written: it loads as the script's max). md.TWA_GemCond keeps
--- the condition and head condition as last seen (every applyDamage, every
--- hit on the server); when applyDamage lifts a max that the condition sat
--- exactly on, the condition goes back to the kept one (never above the max).
+-- 1.8.9 (owner 2026-12-08: "ออกเกมเข้าใหม่ ความคงทนของไดมอนหายไป"), 1.8.23: the
+-- game does not save an item's ConditionMax, so a weapon that was loaded,
+-- dropped or taken out of a box is back at the script's max with its condition
+-- cut to it. md.TWA_GemCond keeps the true values: { c, cm = max at that time,
+-- h, hm = the head's, s = sharpness }; TWAWeaponState.settle puts them back.
+-- Written by the authority only (a client's guess must never reach the server:
+-- the game sends a client's ModData there).
 function G.snapshot(item)
-    if not item or not item.getModData then return end
+    if not item or not item.getModData or (isClient and isClient()) then return end
     local md = item:getModData()
-    if not md.TWA_Gems or md.TWA_Incomplete then return end
-    local snap = md.TWA_GemCond or {}
-    if item.getCondition then snap.c = item:getCondition() end
-    if G.hasHead(item) and item.getHeadCondition then snap.h = item:getHeadCondition() else snap.h = nil end
-    md.TWA_GemCond = snap
+    if not md.TWA_Gems or md.TWA_Incomplete or not item.getCondition then return end
+    md.TWA_GemCond = TWAWeaponState.stateOf(item)
 end
 
-function G.restoreCondition(item, md, preMax, preCond, preHMax, preHCond)
-    local snap = md.TWA_GemCond
-    if type(snap) ~= "table" then return end
-    local c, h = tonumber(snap.c), tonumber(snap.h)
-    if c and preMax and preCond and preCond == preMax and item.setCondition then
-        local mx = item:getConditionMax()
-        if mx > preMax and c > preCond then
-            local v = math.min(mx, c)
-            item:setCondition(v)
-            TWALog("Socket", "%s: condition %s -> %s (max %s -> %s, kept from before the game was saved)", TWALogType(item), tostring(preCond), tostring(v), tostring(preMax), tostring(mx))
-        end
-    end
-    if h and preHMax and preHCond and preHCond == preHMax and item.setHeadCondition and G.hasHead(item) then
-        local mx = item:getHeadConditionMax()
-        if mx > preHMax and h > preHCond then
-            local v = math.min(mx, h)
-            item:setHeadCondition(v)
-            TWALog("Socket", "%s: head condition %s -> %s (max %s -> %s, kept from before the game was saved)", TWALogType(item), tostring(preHCond), tostring(v), tostring(preHMax), tostring(mx))
-        end
-    end
-end
-
--- A change of ConditionMax from a gem also moves the current condition by
--- the same amount (a diamond set in makes the weapon that much tougher now).
+-- After the gems changed: the new values on the weapon; what is left moves
+-- with a max that went up (a Diamond makes the weapon that much tougher now).
 local function applyKeepingCondition(weapon)
-    local before = weapon.getConditionMax and weapon:getConditionMax()
-    local head = G.hasHead(weapon)
-    local hBefore = head and weapon:getHeadConditionMax() or nil
     G.applyDamage(weapon)
-    local after = weapon.getConditionMax and weapon:getConditionMax()
-    if before and after and after > before and weapon.setCondition then
-        weapon:setCondition(math.min(after, weapon:getCondition() + (after - before)))
-    end
-    -- 1.8.9: a Diamond set in makes the head that much tougher now too
-    if head and weapon.getHeadCondition and weapon.setHeadCondition then
-        local hAfter = weapon:getHeadConditionMax()
-        if hBefore and hAfter and hAfter > hBefore then
-            weapon:setHeadCondition(math.min(hAfter, weapon:getHeadCondition() + (hAfter - hBefore)))
-            TWALog("Socket", "%s: head condition max %s -> %s (gem)", TWALogType(weapon), tostring(hBefore), tostring(hAfter))
-        end
-    end
-    G.snapshot(weapon) -- 1.8.9: what a relog puts back
 end
 G.applyKeepingCondition = applyKeepingCondition -- 1.8.19: the admin debug menu uses it
 
@@ -609,6 +564,7 @@ function G.doInsert(player, weapon, key, gemId)
         TWALog("Socket", "insert REFUSED: %s already holds %s in socket %s (one of each gem type)", TWALogType(weapon), tostring(gemType), tostring(dk))
         return false
     end
+    TWAWeaponState.ensure(weapon) -- 1.8.23: a copy still at the script's max first gets its own values back
     local md = weapon:getModData()
     md.TWA_Gems = md.TWA_Gems or {}
     local oldType, oldState = G.gemIn(weapon, key)
@@ -633,6 +589,7 @@ function G.doRemove(player, weapon)
     local old, st = G.gemIn(weapon, "sp")
     if not old then TWALog("Socket", "remove REFUSED: special socket already empty"); return false end
     TWALog("Socket", "%s took %s (%s) out of %s", TWALogName(player), tostring(old), tostring(st), TWALogType(weapon))
+    TWAWeaponState.ensure(weapon)
     md.TWA_Gems.sp, md.TWA_Gems.spState = nil, nil
     G.giveGem(player, old, st)
     applyKeepingCondition(weapon)
@@ -690,7 +647,8 @@ if Events and Events.OnClientCommand then
         if not ok then TWALog("Socket", "%s: %s on weapon id %s did nothing", TWALogName(player), tostring(args.op), tostring(args.id)) end
         if ok and sendServerCommand then
             local wmd = weapon:getModData()
-            sendServerCommand(player, MODULE, "gemSocketSync", { id = args.id, gems = copy(wmd.TWA_Gems), base = copy(wmd.TWA_GemBase), touched = copy(wmd.TWA_GemTouched) })
+            sendServerCommand(player, MODULE, "gemSocketSync", { id = args.id, gems = copy(wmd.TWA_Gems), base = copy(wmd.TWA_GemBase), touched = copy(wmd.TWA_GemTouched),
+                state = TWAWeaponState.stateOf(weapon) }) -- 1.8.23: the amounts too, not only the new max
         end
     end)
 end
@@ -706,7 +664,7 @@ if Events and Events.OnServerCommand then
         wmd.TWA_Gems = copy(args.gems)
         if args.base then wmd.TWA_GemBase = copy(args.base) end
         if args.touched then wmd.TWA_GemTouched = copy(args.touched) end
-        G.applyDamage(weapon)
+        if type(args.state) == "table" then TWAWeaponState.applyState(weapon, args.state) else G.applyDamage(weapon) end
         if G.onSync then G.onSync(weapon) end
     end)
 end
@@ -759,15 +717,18 @@ if Events and Events.OnClientCommand then
         if G.reapplyAsked[key] and now - G.reapplyAsked[key] < 2000 then return end
         G.reapplyAsked[key] = now
         local n = 0
+        local done = {}
         for i, id in ipairs(args.ids) do
             if i > 200 then break end
             local w = findWeapon(player, tonumber(id))
             if w and w:getModData().TWA_Gems then
                 G.applyDamage(w)
-                if sendItemStats then pcall(sendItemStats, w) end
+                done[#done + 1] = w
                 n = n + 1
             end
         end
+        -- 1.8.23: condition, head and sharpness (sendItemStats had only the condition)
+        TWAWeaponState.push(player, done)
         TWALog("Socket", "%s: server copies of %d socketed weapon(s) re-applied after login", key, n)
     end)
 end

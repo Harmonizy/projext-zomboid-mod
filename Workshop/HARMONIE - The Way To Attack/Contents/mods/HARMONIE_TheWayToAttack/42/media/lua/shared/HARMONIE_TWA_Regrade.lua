@@ -210,6 +210,7 @@ function RG.doRegrade(player, weapon, token)
         log("%s: re-grade of %s FAILED -- could not take all of %s (everything given back)", TWALogName(player), TWALogType(weapon), tostring(short))
         return nil, "noItems"
     end
+    if TWAWeaponState then pcall(TWAWeaponState.ensure, weapon) end -- 1.8.23
     local md = weapon:getModData()
     local old = md.TWA_Grade
     local word = md.TWA_Quality or (TWACraftState and TWACraftState.LEGACY_WORD) or "Good"
@@ -252,6 +253,7 @@ if Events and Events.OnClientCommand then
             local md = weapon:getModData()
             sendServerCommand(player, MODULE, "regradeSync", { id = args.id, ok = grade ~= nil, why = why,
                 grade = md.TWA_Grade, gems = copy(md.TWA_Gems), token = md.TWA_CraftToken, n = md.TWA_Regrades })
+            if grade and TWAWeaponState then TWAWeaponState.push(player, { weapon }) end -- 1.8.23: a Diamond may have left
         end
     end)
 end

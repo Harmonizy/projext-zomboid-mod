@@ -13,6 +13,7 @@ E.Client = E.Client or {}
 local C = E.Client
 C.insts = C.insts or {}
 C.gen = C.gen or 0
+C.bin = C.bin or {}   -- admins: the removed objects (EVT_Restore.lua summaries)
 local function LOG(fmt, ...) E.log("Client", fmt, ...) end
 
 function C.bump(why)
@@ -65,6 +66,9 @@ function C.handle(command, args)
     elseif command == "gone" then
         C.insts[tostring(args.id)] = nil
         C.bump("gone")
+    elseif command == "bin" then
+        C.bin = type(args.list) == "table" and args.list or {}
+        C.bump("bin")
     elseif command == "msg" then
         local text = E.T(tostring(args.key or ""), tostring(args.a1 or ""), tostring(args.a2 or ""))
         note(text, args.bad == true)
@@ -128,7 +132,11 @@ function C.worldMenu(playerNum, context, worldObjects, test)
             if E.Window then E.Window.open(p, id, "goals") end
         end)
         if admin then
-            context:addOption(E.T("ContextMenu_EVT_Remove", E.T(def.objectName or def.name)), nil, function()
+            -- one step more than a click: it was pressed by mistake (owner 2026-12-24)
+            local top = context:addOption(E.T("ContextMenu_EVT_Remove", E.T(def.objectName or def.name)), nil, nil)
+            local sub = ISContextMenu:getNew(context)
+            context:addSubMenu(top, sub)
+            sub:addOption(E.T("ContextMenu_EVT_RemoveSure"), nil, function()
                 LOG("right-click (admin): remove event object %s", tostring(id))
                 E.toServer(p, "admin", { id = id, op = "remove" })
             end)
@@ -147,12 +155,20 @@ function C.worldMenu(playerNum, context, worldObjects, test)
         local o = sub:addOption(E.T(def.name), nil, nil)
         local vs = ISContextMenu:getNew(sub)
         sub:addSubMenu(o, vs)
-        for _, v in ipairs(def.variants) do
-            vs:addOption(E.T(v.name), nil, function()
-                LOG("right-click (admin): place %s (%s) at %d,%d,%d", def.id, v.id, sq:getX(), sq:getY(), sq:getZ())
-                E.toServer(p, "place", { ev = def.id, variant = v.id, x = sq:getX(), y = sq:getY(), z = sq:getZ() })
-            end)
+        local function looks(menu, full)
+            for _, v in ipairs(def.variants) do
+                menu:addOption(E.T(v.name), nil, function()
+                    LOG("right-click (admin): place %s (%s%s) at %d,%d,%d", def.id, v.id, full and ", complete" or "", sq:getX(), sq:getY(), sq:getZ())
+                    E.toServer(p, "place", { ev = def.id, variant = v.id, x = sq:getX(), y = sq:getY(), z = sq:getZ(), full = full })
+                end)
+            end
         end
+        looks(vs, nil)
+        -- 1.5.0: the same looks with every goal already done
+        local fo = vs:addOption(E.T("ContextMenu_EVT_PlaceFull"), nil, nil)
+        local fs = ISContextMenu:getNew(vs)
+        vs:addSubMenu(fo, fs)
+        looks(fs, true)
     end
 end
 if Events and Events.OnFillWorldObjectContextMenu then
