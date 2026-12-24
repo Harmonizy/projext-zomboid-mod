@@ -23,10 +23,12 @@ local call = E.call
 local W = ISPanel:derive("HARMONIE_EVT_Window")
 E.Window = E.Window or {}
 local WIN = E.Window
-WIN.TABS = { "goals", "skins", "helpers", "guide", "admin", "gifts" }
+WIN.TABS = { "goals", "mygift", "skins", "helpers", "guide", "admin", "gifts" }
 WIN.ADMIN_TABS = { admin = true, gifts = true }   -- 1.6.0: gifts = EVT_WindowGifts.lua
 WIN.class = W
-local WW, WH = 860, 580
+-- 1.7.0: a tab may need another mod (mygift = Life With Style)
+function WIN.tabOn(id) return id ~= "mygift" or (E.giftsOn ~= nil and E.giftsOn()) end
+local WW, WH = 980, 580
 local HEAD, TABH = 34, 30
 local DEFAULT_THEME = {
     bg = { 0.06, 0.07, 0.08 }, head = { 0.20, 0.22, 0.26 }, card = { 0.11, 0.12, 0.14 }, line = { 0.55, 0.55, 0.60 },
@@ -125,6 +127,7 @@ end
 function W:setTab(id)
     for _, t in ipairs(WIN.TABS) do
         if t == id then
+            if not WIN.tabOn(id) then return end
             if WIN.ADMIN_TABS[id] and not E.isAdmin(self.player) then return end
             self.tab = id
             E.log("Window", "tab %s", id)
@@ -276,7 +279,7 @@ function W:prerender()
     local x = 10
     local y = HEAD + 6
     for _, id in ipairs(WIN.TABS) do
-        if not WIN.ADMIN_TABS[id] or E.isAdmin(self.player) then
+        if WIN.tabOn(id) and (not WIN.ADMIN_TABS[id] or E.isAdmin(self.player)) then
             local label = T("IGUI_EVT_Tab_" .. id)
             local icon = tex("media/textures/HARMONIE_EVT_UI/tab_" .. id .. ".png")
             local w = tw(label) + 24 + (icon and 22 or 0)
@@ -327,7 +330,8 @@ function W:render()
         elseif self.tab == "skins" then self:renderSkins(x, y, w, h)
         elseif self.tab == "guide" then self:renderGuide(x, y, w, h)
         elseif self.tab == "admin" then self:renderAdmin(x, y, w, h)
-        elseif self.tab == "gifts" and self.renderGifts then self:renderGifts(x, y, w, h) end
+        elseif self.tab == "gifts" and self.renderGifts then self:renderGifts(x, y, w, h)
+        elseif self.tab == "mygift" and self.renderMyGift then self:renderMyGift(x, y, w, h) end
     end)
     if not ok then E.logOnce("draw:" .. tostring(self.tab), "Window", "draw error on %s: %s", tostring(self.tab), tostring(err)) end
     -- a note from the last answer, 5 s

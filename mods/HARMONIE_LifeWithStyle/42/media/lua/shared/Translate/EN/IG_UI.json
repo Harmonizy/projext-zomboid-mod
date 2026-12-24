@@ -858,7 +858,7 @@
     "IGUI_LWSGB_Where_buck": "Your new pet: it follows you and lights the dark red around it.",
     "IGUI_LWSGB_Where_coal": "Somebody was naughty this year. It is in your inventory.",
     "IGUI_LWSGB_YouGot": "From the gift box: %1",
-    "IGUI_LWSGB_Got": "You got %1 x %2 (Gacha items tab)",
+    "IGUI_LWSGB_Got": "You got %1 x %2 (event window > Open gifts)",
     "IGUI_LWSGB_NeedBox": "The glasses look into a gift box: you have no gift box to open.",
     "IGUI_LWSGB_No_NoBox": "You have no gift box.",
     "IGUI_LWSGB_No_NoGlasses": "You have no peeking glasses.",
@@ -888,5 +888,5 @@
     "IGUI_LWS_Msg_DeerNoPlant": "You carry no fruit or vegetable the buck can eat.",
     "IGUI_LWS_PetAbility_deer": "Glows red: it lights the dark around it for you and your friends.",
     "IGUI_LWS_Guide_Gift_Title": "Battered Gift Box",
-    "IGUI_LWS_Guide_Gift_Body": "A gacha item the admins give at events. Gacha items tab, pick it, Open: three battered boxes stand before you, already packed. Click the one you want, click it again (or Open this one) and it is yours. The other two are gone and nobody learns what was in them. Every box comes with a cookie. Close the window before that and the same three wait for you: nothing is used up.\nInside: costume pieces made from the game's own clothes, as fashion. Common: Police officer, Doctor, Football player, Hippie. Rare: Bunny, Witch, Wizard, Mummy, Hockey-mask killer. Epic: Santa, Spiffo, Chicken. Legendary: a pet buck that glows red. And now and then a lump of coal. The window shows the chance of each on this server. While the box shakes, its light tells how good it is: white, blue, purple, red. The same piece can come twice: trade it.\nPeeking Glasses (also given by admins) look into a box before you choose: click the glasses on the floor, then a box. One pair works twice (sandbox), also over two gift boxes."
+    "IGUI_LWS_Guide_Gift_Body": "A gacha item the admins give at events. Event window > Open gifts (or Gacha items tab, pick it, Open): three battered boxes stand before you, already packed. Click the one you want, click it again (or Open this one) and it is yours. The other two are gone and nobody learns what was in them. Every box comes with a cookie. Close the window before that and the same three wait for you: nothing is used up.\nInside: costume pieces made from the game's own clothes, as fashion. Common: Police officer, Doctor, Football player, Hippie. Rare: Bunny, Witch, Wizard, Mummy, Hockey-mask killer. Epic: Santa, Spiffo, Chicken. Legendary: a pet buck that glows red. And now and then a lump of coal. The window shows the chance of each on this server. While the box shakes, its light tells how good it is: white, blue, purple, red. The same piece can come twice: trade it.\nPeeking Glasses (also given by admins) look into a box before you choose: click the glasses on the floor, then a box. One pair works twice (sandbox), also over two gift boxes."
 }

@@ -1057,6 +1057,7 @@ def main():
     evt = os.path.join(os.path.dirname(HERE), "..", "HARMONIE_EventNorEated", "42", "media", "textures", "HARMONIE_EVT_UI")
     if os.path.isdir(evt):
         save("tab_gifts", box(BOXES[0], size=32, scale=0.34, off=(-1.8, -1.5)), evt)
+        save("tab_mygift", box(BOXES[3], size=32, scale=0.34, off=(-1.8, -1.5)), evt)
     tot = sum(os.path.getsize(os.path.join(UI, f)) for f in os.listdir(UI))
     print("pictures:", len(MADE), "UI folder %.0f KB" % (tot / 1024))
     if "--sheet" in sys.argv:

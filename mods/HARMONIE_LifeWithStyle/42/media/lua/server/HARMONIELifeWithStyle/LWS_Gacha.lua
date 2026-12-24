@@ -64,7 +64,7 @@ function G.stateOf(o)
     for key, b in pairs(o.gachaBuffs) do
         if type(b) == "table" and (tonumber(b.u) or 0) > t then buffs[key] = { rem = b.u - t, s = b.s } end
     end
-    return { items = items, set = set, buffs = buffs }
+    return { items = items, set = set, buffs = buffs, looks = tonumber(o.giftLooks) or 0 }
 end
 
 function G.sendState(player)

@@ -33,7 +33,7 @@ function GC.handle(command, args)
         local t = now()
         local buffs = {}
         for k, b in pairs(args.buffs or {}) do buffs[k] = { u = t + (tonumber(b.rem) or 0), s = tonumber(b.s) or t } end
-        C.gacha = { items = args.items or {}, set = args.set or {}, buffs = buffs }
+        C.gacha = { items = args.items or {}, set = args.set or {}, buffs = buffs, looks = tonumber(args.looks) or 0 }
         return true
     elseif command == "GachaJourney" then
         C.say(LWS.T("IGUI_LWSG_Msg_Journey", tostring(args.amount or "?"), tostring(args.perk or "?")))

@@ -29,7 +29,7 @@ T.update({
  "IGUI_LWSGB_Where_buck": ("Your new pet: it follows you and lights the dark red around it.", "สัตว์เลี้ยงตัวใหม่ของคุณ เดินตามและส่องแสงสีแดงรอบตัวในที่มืด"),
  "IGUI_LWSGB_Where_coal": ("Somebody was naughty this year. It is in your inventory.", "ปีนี้ใครดื้อกันนะ ถ่านอยู่ในตัวคุณแล้ว เอาไปใช้กับเตาหลอมได้"),
  "IGUI_LWSGB_YouGot": ("From the gift box: %1", "ได้จากกล่องของขวัญ: %1"),
- "IGUI_LWSGB_Got": ("You got %1 x %2 (Gacha items tab)", "ได้รับ %2 จำนวน %1 (แท็บไอเท็มกาชา)"),
+ "IGUI_LWSGB_Got": ("You got %1 x %2 (event window > Open gifts)", "ได้รับ %2 จำนวน %1 (หน้าต่างกิจกรรม > แท็บเปิดของขวัญ)"),
  "IGUI_LWSGB_NeedBox": ("The glasses look into a gift box: you have no gift box to open.", "แว่นนี้ไว้ส่องกล่องของขวัญ ตอนนี้คุณไม่มีกล่องให้เปิด"),
  "IGUI_LWSGB_No_NoBox": ("You have no gift box.", "คุณไม่มีกล่องของขวัญ"),
  "IGUI_LWSGB_No_NoGlasses": ("You have no peeking glasses.", "คุณไม่มีแว่นตาแอบดู"),
@@ -65,10 +65,10 @@ for _s, (_t, _en, _th) in _SETS.items():
 def _names(t, i): return ", ".join(x[i] for x in _by[t])
 T["IGUI_LWS_Guide_Gift_Title"] = ("Battered Gift Box", "กล่องของขวัญบู้บี้")
 T["IGUI_LWS_Guide_Gift_Body"] = (
- "A gacha item the admins give at events. Gacha items tab, pick it, Open: three battered boxes stand before you, already packed. Click the one you want, click it again (or Open this one) and it is yours. The other two are gone and nobody learns what was in them. Every box comes with a cookie. Close the window before that and the same three wait for you: nothing is used up.\n"
+ "A gacha item the admins give at events. Event window > Open gifts (or Gacha items tab, pick it, Open): three battered boxes stand before you, already packed. Click the one you want, click it again (or Open this one) and it is yours. The other two are gone and nobody learns what was in them. Every box comes with a cookie. Close the window before that and the same three wait for you: nothing is used up.\n"
  "Inside: costume pieces made from the game's own clothes, as fashion. Common: " + _names("common", 0) + ". Rare: " + _names("rare", 0) + ". Epic: " + _names("epic", 0) + ". Legendary: a pet buck that glows red. And now and then a lump of coal. The window shows the chance of each on this server. While the box shakes, its light tells how good it is: white, blue, purple, red. The same piece can come twice: trade it.\n"
  "Peeking Glasses (also given by admins) look into a box before you choose: click the glasses on the floor, then a box. One pair works twice (sandbox), also over two gift boxes.",
- "ไอเท็มกาชาที่แอดมินแจกตอนมีกิจกรรม ไปที่แท็บไอเท็มกาชา เลือกกล่อง แล้วกดเปิดกล่อง จะมีกล่องบู้บี้ 3 ใบที่ใส่ของไว้แล้วมาอยู่ตรงหน้า คลิกใบที่อยากได้ แล้วคลิกซ้ำ (หรือกดเปิดใบนี้) ของในใบนั้นเป็นของคุณ อีก 2 ใบหายไปโดยไม่บอกว่าข้างในคืออะไร ทุกกล่องแถมคุกกี้ 1 ชิ้น ถ้าปิดหน้าต่างก่อนเลือก กล่อง 3 ใบเดิมจะรออยู่ ไม่เสียกล่อง\n"
+ "ไอเท็มกาชาที่แอดมินแจกตอนมีกิจกรรม เปิดได้ที่หน้าต่างกิจกรรม > แท็บเปิดของขวัญ (หรือแท็บไอเท็มกาชา เลือกกล่อง แล้วกดเปิดกล่อง) จะมีกล่องบู้บี้ 3 ใบที่ใส่ของไว้แล้วมาอยู่ตรงหน้า คลิกใบที่อยากได้ แล้วคลิกซ้ำ (หรือกดเปิดใบนี้) ของในใบนั้นเป็นของคุณ อีก 2 ใบหายไปโดยไม่บอกว่าข้างในคืออะไร ทุกกล่องแถมคุกกี้ 1 ชิ้น ถ้าปิดหน้าต่างก่อนเลือก กล่อง 3 ใบเดิมจะรออยู่ ไม่เสียกล่อง\n"
  "ข้างในมี: ชิ้นส่วนชุดแฟนซีจากเสื้อผ้าของเกม เป็นแฟชั่น ธรรมดา: " + _names("common", 1) + " หายาก: " + _names("rare", 1) + " สุดหายาก: " + _names("epic", 1) + " ตำนาน: กวางตัวผู้เรืองแสงแดง และนานๆ ครั้งเป็นถ่าน 1 ก้อน ในหน้าต่างบอกโอกาสของเซิร์ฟเวอร์นี้ ระหว่างกล่องสั่น สีของแสงบอกระดับของ: ขาว ฟ้า ม่วง แดง ได้ชิ้นซ้ำได้ เอาไปแลกกับเพื่อนได้\n"
  "แว่นตาแอบดู (แอดมินแจกเช่นกัน) ใช้ดูของในกล่องก่อนเลือก คลิกรูปแว่นที่พื้น แล้วคลิกกล่อง แว่น 1 อันใช้ได้ 2 ครั้ง (ปรับใน sandbox) เก็บครั้งที่เหลือไว้ใช้กับกล่องชุดหน้าได้")
 

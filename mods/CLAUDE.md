@@ -4729,3 +4729,10 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   mouth, bandage, pumpkin, bite + bone, biohazard slime, claws, spider,
   stitched skin. The SERVER picks three different ones per session (g.looks),
   not tied to the content. A new design: add it to BOXES, rerun, R.LOOKS.
+- ENE 1.7.0 + LWS 1.8.4 (owner 2026-12-24): player tab "mygift" ("Open
+  gifts", W:renderMyGift in EVT_WindowGifts.lua) in the event window: opens
+  LWSGiftUI directly, shows boxes / looks left / odds; hidden without LWS
+  1.8+ (E.giftsOn, WIN.tabOn). LWS's gacha tab still opens boxes too (the
+  event window may be hidden from players: PublicEvent). GachaState carries
+  `looks`. Debug menu: one line for boxes, one for glasses, each opens the
+  admin Gifts tab with that item picked; its buttons name the item.

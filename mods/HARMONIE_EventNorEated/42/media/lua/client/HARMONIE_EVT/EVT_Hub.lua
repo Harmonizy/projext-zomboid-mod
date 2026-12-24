@@ -31,8 +31,8 @@ HL.CARD = {
 }
 function HL.tabs()
     local out = {}
-    for _, id in ipairs({ "goals", "skins", "helpers", "guide" }) do
-        out[#out + 1] = { id = id, key = "IGUI_EVT_Tab_" .. id, icon = "media/textures/HARMONIE_EVT_UI/tab_" .. id .. ".png" }
+    for _, id in ipairs({ "goals", "mygift", "skins", "helpers", "guide" }) do
+        if id ~= "mygift" or (E.giftsOn and E.giftsOn()) then out[#out + 1] = { id = id, key = "IGUI_EVT_Tab_" .. id, icon = "media/textures/HARMONIE_EVT_UI/tab_" .. id .. ".png" } end
     end
     return out
 end
@@ -50,7 +50,14 @@ function HL.debug(add, player, target)
         end)
     end
     -- 1.6.0: the gift box / peeking glasses (needs Life With Style)
-    add(E.T("IGUI_EVT_Dbg_Gifts"), function(p) if E.openWindow then E.openWindow(p, nil, "gifts") end end)
+    for _, it in ipairs({ "GiftBox", "PeekGlasses" }) do
+        add(E.T("IGUI_EVT_Dbg_Gifts_" .. it), function(p)
+            if not E.openWindow then return end
+            E.openWindow(p, nil, "gifts")
+            local w = E.Window and E.Window.instance
+            if w and w.giftState then w:giftState().what = it end
+        end)
+    end
 end
 
 function HL.link(why)
