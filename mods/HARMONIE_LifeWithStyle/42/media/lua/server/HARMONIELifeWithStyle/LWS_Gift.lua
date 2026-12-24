@@ -17,7 +17,8 @@
     Commands: GiftOpen {}, GiftPeek { i }, GiftPick { i };
     admins: AdminGiftList {}, AdminGift { what, n, owner | all, offline }.
     Replies: GiftOpen { seen, peeksLeft }, GiftPeeked { i, box },
-    GiftResult { i, boxes }, GiftNo { why }, GiftGot { id, n }, AdminGiftData.
+    GiftResult { i, box, cookie } (the two boxes left behind are never told --
+    owner: "do not reveal the boxes that were not opened"), GiftNo { why }, GiftGot { id, n }, AdminGiftData.
 ]]
 require "HARMONIELifeWithStyle/LWS_GiftRules"
 require "HARMONIELifeWithStyle/LWS_Gacha"
@@ -93,9 +94,9 @@ function GF.peek(player, o, i)
     LWS.Gacha.sendState(player)
 end
 
-local function giveCoal(player)
+local function giveItem(player, fullType)
     local inv = player:getInventory()
-    local item = inv and inv:AddItem(R.COAL)
+    local item = inv and inv:AddItem(fullType)
     if not item then return false end
     if isServer and isServer() and sendAddItemToContainer then pcall(sendAddItemToContainer, inv, item) end
     return true
@@ -107,7 +108,7 @@ function GF.pick(player, o, i)
     if count(o, R.BOX) <= 0 then no(player, "NoBox"); return end
     local b = g.boxes[i]
     if b.t == "coal" then
-        if not giveCoal(player) then no(player, "Failed", R.COAL); return end
+        if not giveItem(player, R.COAL) then no(player, "Failed", R.COAL); return end
     else
         local uid = tostring(o.nextId)
         o.nextId = o.nextId + 1
@@ -116,10 +117,9 @@ function GF.pick(player, o, i)
     end
     take(o, R.BOX)
     o.gift = nil
-    local all = {}
-    for k = 1, R.COUNT do all[k] = plain(g.boxes[k]) end
-    log("%s picked box %d and got %s (%d boxes left)", LWS.name(player), i, GF.say(b), count(o, R.BOX))
-    LWS.toClient(player, "GiftResult", { i = i, boxes = all })
+    local cookie = giveItem(player, R.COOKIE)
+    log("%s picked box %d and got %s + %s (%d boxes left)", LWS.name(player), i, GF.say(b), cookie and "a cookie" or "NO cookie (could not make " .. R.COOKIE .. ")", count(o, R.BOX))
+    LWS.toClient(player, "GiftResult", { i = i, box = plain(b), cookie = cookie })
     LWS.Gacha.sendState(player)
     if b.t ~= "coal" then LWS.Server.sendState(player, o) end
 end
@@ -212,7 +212,7 @@ if Events and Events.OnInitGlobalModData and not GF.registered then
         local parts = {}
         for _, t in ipairs(R.TIERS) do parts[#parts + 1] = t.id .. " " .. string.format("%.2f", R.percent(t.id)) end
         local pools, kinds = R.pools(), 0
-        for _, list in pairs(pools) do for _, s in ipairs(list) do kinds = kinds + #s.pieces end end
+        for _, list in pairs(pools) do kinds = kinds + #list end
         log("gift box odds in percent: %s; %d costume pieces in it", table.concat(parts, ", "), kinds)
     end)
 end

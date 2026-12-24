@@ -11,6 +11,11 @@ clothing model, the icon(s) and the number of colours are read from the game's
 own item scripts (mods/scripts.zip) by load(), so no name is guessed. Nothing of
 the game is copied: a piece names the game's model and picture.
 
+Owner, same day: "do not take OTHER vanilla things I did not name as fashion".
+So a piece must BE one of the named costumes in the game (its item is a police,
+Santa, Spiffo... item): no generic glasses, jeans, boots, gloves or coats. The
+game has no item called mummy: its rag / cotton wraps are the only exception.
+
 SETS: set id -> (tier, EN, TH). Tiers: common / rare / epic (the buck is
 "legend", coal is "coal" -- shared/HARMONIELifeWithStyle/LWS_GiftData.lua).
 """
@@ -38,17 +43,12 @@ COSTUMES = [  # id, set, slot, vanilla item, EN, TH
     ("Police_Hat", "police", "hat", "Hat_Police", "Deputy Hat", "หมวกตำรวจ"),
     ("Police_HatGrey", "police", "hat", "Hat_Police_Grey", "Trooper Hat", "หมวกตำรวจทางหลวง"),
     ("Police_Helmet", "police", "hat", "Hat_CrashHelmet_Police", "Police Crash Helmet", "หมวกกันน็อกตำรวจ"),
-    ("Police_Shades", "police", "eyes", "Glasses_Aviators", "Aviator Shades", "แว่นนักบิน"),
     ("Police_Shirt", "police", "top", "Shirt_PoliceBlue", "Deputy Shirt", "เสื้อเชิ้ตตำรวจ"),
     ("Police_ShirtGrey", "police", "top", "Shirt_PoliceGrey", "Trooper Shirt", "เสื้อเชิ้ตตำรวจทางหลวง"),
     ("Police_Jacket", "police", "outer", "Jacket_Police", "Police Jacket", "แจ็กเกตตำรวจ"),
     ("Police_Vest", "police", "outer", "Vest_BulletPolice", "Police Vest", "เสื้อเกราะตำรวจ"),
     ("Police_Pants", "police", "bottom", "Trousers_Police", "Deputy Pants", "กางเกงตำรวจ"),
     ("Police_PantsGrey", "police", "bottom", "Trousers_PoliceGrey", "Trooper Pants", "กางเกงตำรวจทางหลวง"),
-    ("Sheriff_Hat", "police", "hat", "Hat_Sheriff", "Sheriff Hat", "หมวกนายอำเภอ"),
-    ("Sheriff_Shirt", "police", "top", "Shirt_Sheriff", "Sheriff Shirt", "เสื้อเชิ้ตนายอำเภอ"),
-    ("Sheriff_Jacket", "police", "outer", "Jacket_Sheriff", "Sheriff Jacket", "แจ็กเกตนายอำเภอ"),
-    ("Sheriff_Pants", "police", "bottom", "Trousers_Sheriff", "Sheriff Pants", "กางเกงนายอำเภอ"),
 
     ("Doctor_Coat", "doctor", "outer", "JacketLong_Doctor", "Medical Coat", "เสื้อกาวน์"),
     ("Doctor_Scrubs", "doctor", "top", "Shirt_Scrubs", "Medical Scrubs", "เสื้อสครับ"),
@@ -66,11 +66,6 @@ COSTUMES = [  # id, set, slot, vanilla item, EN, TH
     ("Football_Paint", "football", "makeup", "MakeUp_Football", "Football Eye Black", "แต้มดำใต้ตานักกีฬา"),
 
     ("Hippie_Shirt", "hippie", "top", "Tshirt_TieDye", "Tie-Dye T-shirt", "เสื้อยืดมัดย้อม"),
-    ("Hippie_Headband", "hippie", "hat", "Hat_BandanaTied", "Tied Headband", "ผ้าคาดหัว"),
-    ("Hippie_Glasses", "hippie", "eyes", "Glasses_Round_Shades", "Round Shades", "แว่นกันแดดทรงกลม"),
-    ("Hippie_Necklace", "hippie", "neck", "Necklace_YingYang", "Yin and Yang Necklace", "สร้อยหยินหยาง"),
-    ("Hippie_Jeans", "hippie", "bottom", "Trousers_JeanBaggy", "Baggy Jeans", "ยีนส์ขากว้าง"),
-    ("Hippie_Sandals", "hippie", "shoes", "Shoes_Sandals", "Sandals", "รองเท้าแตะหนัง"),
 
     ("Bunny_EarsWhite", "bunny", "hat", "Hat_BunnyEarsWhite", "Bunny Ears, white", "หูกระต่าย สีขาว"),
     ("Bunny_EarsBlack", "bunny", "hat", "Hat_BunnyEarsBlack", "Bunny Ears, black", "หูกระต่าย สีดำ"),
@@ -80,11 +75,8 @@ COSTUMES = [  # id, set, slot, vanilla item, EN, TH
 
     ("Witch_Hat", "witch", "hat", "Hat_Witch", "Witch Hat", "หมวกแม่มด"),
     ("Witch_Mask", "witch", "mask", "Hat_HalloweenMaskWitch", "Witch Mask", "หน้ากากแม่มด"),
-    ("Witch_Robe", "witch", "outer", "BlackRobe", "Witch Robe", "เสื้อคลุมแม่มด"),
 
     ("Wizard_Hat", "wizard", "hat", "Hat_Wizard", "Wizard Hat", "หมวกพ่อมด"),
-    ("Wizard_Robe", "wizard", "outer", "LongCoat_Hide", "Wizard Robe", "เสื้อคลุมพ่อมด"),
-    ("Wizard_Amulet", "wizard", "neck", "NecklaceLong_Amber", "Amber Amulet", "เครื่องรางอำพัน"),
 
     ("Mummy_Head", "mummy", "hat", "Hat_ShemaghFull_Cotton", "Mummy Head Wraps", "ผ้าพันหัวมัมมี่"),
     ("Mummy_Neck", "mummy", "neck", "Gorget_Rag", "Mummy Neck Wraps", "ผ้าพันคอมัมมี่"),
@@ -93,10 +85,6 @@ COSTUMES = [  # id, set, slot, vanilla item, EN, TH
     ("Mummy_Feet", "mummy", "shoes", "Shoes_RagWrap", "Mummy Foot Wraps", "ผ้าพันเท้ามัมมี่"),
 
     ("Killer_Mask", "killer", "mask", "Hat_HockeyMask", "Killer's Hockey Mask", "หน้ากากฮอกกี้ฆาตกร"),
-    ("Killer_Coveralls", "killer", "full", "Boilersuit_BlueRed", "Killer's Coveralls", "ชุดหมีฆาตกร"),
-    ("Killer_Coat", "killer", "outer", "JacketLong_Black", "Killer's Leather Coat", "โค้ตหนังฆาตกร"),
-    ("Killer_Gloves", "killer", "hands", "Gloves_LeatherGlovesBlack", "Killer's Gloves", "ถุงมือหนังฆาตกร"),
-    ("Killer_Boots", "killer", "shoes", "Shoes_BlackBoots", "Killer's Boots", "บูตฆาตกร"),
 
     ("Santa_HatRed", "santa", "hat", "Hat_SantaHat", "Santa Hat, red", "หมวกซานตา สีแดง"),
     ("Santa_JacketRed", "santa", "outer", "JacketLong_Santa", "Santa Jacket, red", "เสื้อซานตา สีแดง"),
@@ -104,7 +92,6 @@ COSTUMES = [  # id, set, slot, vanilla item, EN, TH
     ("Santa_HatGreen", "santa", "hat", "Hat_SantaHatGreen", "Santa Hat, green", "หมวกซานตา สีเขียว"),
     ("Santa_JacketGreen", "santa", "outer", "JacketLong_SantaGreen", "Santa Jacket, green", "เสื้อซานตา สีเขียว"),
     ("Santa_PantsGreen", "santa", "bottom", "Trousers_SantaGreen", "Santa Pants, green", "กางเกงซานตา สีเขียว"),
-    ("Santa_Antlers", "santa", "hat", "Hat_Antlers", "Reindeer Antlers", "ที่คาดผมเขากวาง"),
 
     ("Spiffo_Head", "spiffo", "hat", "Hat_Spiffo", "Spiffo Head", "หัวสปิฟโฟ"),
     ("Spiffo_Suit", "spiffo", "full", "SpiffoSuit", "Spiffo Suit", "ชุดสปิฟโฟ"),

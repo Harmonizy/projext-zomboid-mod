@@ -232,6 +232,14 @@ def line(shape, pts, w):
 
 
 def room():
+    """the still room (its window is a hole), and the parts that move: the night
+    outside, the zombie, the tree, the stockings, the candle flames"""
+    LAY = {}
+    def mark(name, al, em):           # -> what changed since the last mark
+        now = np.concatenate([al, em], -1)
+        if name:
+            LAY[name] = (np.abs(now - LAY["_"]) > 1e-9).any(-1)
+        LAY["_"] = now
     sh = (H0, W0)
     x, y = grid(H0, W0)
     al = np.zeros((H0, W0, 3))
@@ -298,6 +306,7 @@ def room():
             em[t0] = hexc(c)
             em[t0 & (np.roll(~t0, 2, 0))] = hexc("9fb2dc")
     em[g & (y > wy1 - 9 + 2 * np.sin(x / 9))] = hexc("c8d6f4")
+    night = em.copy()
     # zombie outside
     z = np.zeros(sh, bool)
     for p in ([(250, 84), (257, 84), (258, 101), (249, 101)], [(250, 100), (253, 100), (252, 111), (249, 111)], [(255, 100), (258, 100), (260, 111), (257, 111)],
@@ -309,18 +318,23 @@ def room():
     em[g & (y > 76) & (y < 78.5) & (x > 249.5) & (x < 259.5)] = hexc("cdd6ea")
     em[g & (np.hypot(x - 247, y - 68) < 1.8)] = hexc("cdd6ea")
     em[79, 256] = em[79, 253] = hexc("ff5040")
+    em[g] = night[g]                  # he walks: zombie_frames()
+    hole = g.copy()
     # frost, mullions, boards
     fr = g & ((x - wx0 < 7 * noise(H0, W0, 5, 2)) | (wx1 - x < 7 * noise(H0, W0, 5, 3)) | (wy1 - y < 8 * noise(H0, W0, 5, 6)))
     em[fr] = hexc("a9bde6")
+    hole &= ~fr
     m = g & ((np.abs(x - 240) < 2) | (np.abs(y - 72) < 1.6))
     em[m] = 0
     al[m] = hexc("a87a4c")
+    hole &= ~m
     for (ax, ay), (bx, by) in (((186, 56), (296, 42)), ((184, 92), (297, 104))):
         d = np.array([bx - ax, by - ay], float)
         n = np.array([-d[1], d[0]]) / np.hypot(*d)
         b = poly(sh, [(ax - n[0] * 5, ay - n[1] * 5), (bx - n[0] * 5, by - n[1] * 5), (bx + n[0] * 5, by + n[1] * 5), (ax + n[0] * 5, ay + n[1] * 5)])
         em[b] = 0
         al[b] = hexc("8d6844")
+        hole &= ~b
         gr = ((x - ax) * n[0] + (y - ay) * n[1])
         al[b & (np.abs((gr + 1.5 * np.sin(x / 11)) % 3.3) < 0.8)] = hexc("6c4c30")
         sd[b & (gr > 3.6)] = 0.55
@@ -370,9 +384,6 @@ def room():
         m = (np.abs(x - cx) < 3) & (y > 112 - h) & (y <= 112)
         al[m] = hexc("f1e4c6")
         sd[m & (x > cx + 1)] = 0.7
-        f = np.hypot((x - cx) / 1.5, (y - (112 - h - 4)) / 3.4) < 1
-        em[f] = hexc("ffdc70")
-        em[np.hypot(x - cx, y - (112 - h - 3)) < 1.2] = hexc("fffbe0")
     m = np.hypot(x - 398, y - 98) < 13
     al[m] = hexc("7a4a2c")
     m = np.hypot(x - 398, y - 98) < 10.5
@@ -382,6 +393,8 @@ def room():
         an = i * math.pi / 6
         al[int(98 + 9 * math.sin(an)), int(398 + 9 * math.cos(an))] = hexc("2a1c18")
     # stockings
+    mark(None, al, em)
+    al0, sd0 = al.copy(), sd.copy()
     for cx, c in ((358, "b3202c"), (376, "1f6b45"), (421, "b3202c"), (439, "2b4a9a")):
         s = (np.abs(x - cx) < 4.5) & (y > 124) & (y < 142) | (((x - cx + 3) / 8.5) ** 2 + ((y - 143) / 4.6) ** 2 < 1)
         al[s] = hexc(c)
@@ -389,6 +402,8 @@ def room():
         al[s & (((x - cx + 9) / 4) ** 2 + ((y - 144) / 4.6) ** 2 < 1)] = hexc("f1ece2")
         al[(np.abs(x - cx) < 5.5) & (y > 122) & (y < 128)] = hexc("f5f1ea")
         al[(np.abs(x - cx) < 5.5) & (y > 122) & (y < 128) & ((x + y) % 3 < 1)] = hexc("d6cfc4")
+    mark("socks", al, em)
+    al1, sd1, em1 = al.copy(), sd.copy(), em.copy()
     # ---- the tree
     trunk = (np.abs(x - 88) < 7) & (y > 196) & (y < 216)
     al[trunk] = hexc("5d3b22")
@@ -442,6 +457,13 @@ def room():
     em[star] = hexc("ffd84e")
     em[star & (x > 89)] = hexc("eaa52c")
     em[np.hypot(x - 86, y - 28) < 2] = hexc("fff6c4")
+    mark("tree", al, em)
+    al2, sd2, em2 = al.copy(), sd.copy(), em.copy()
+    al, sd, em = al1, sd1, em1        # the room goes on without the tree ...
+    s_ = LAY["socks"]
+    al3, sd3 = al.copy(), sd.copy()
+    al[s_], sd[s_] = al0[s_], sd0[s_]   # ... and without the stockings
+    n_tree = len(BULBS)
     # garland along the ceiling
     for i in range(6):
         x0 = i * 80
@@ -456,8 +478,10 @@ def room():
         for j in range(5):
             tt = (j + 0.5) / 5
             BULBS.append((int(x0 + 80 * tt), int(3 + 17 * 4 * tt * (1 - tt) * 0.8 + 4), (i * 5 + j) % 4))
-    for bx, by, c in BULBS:
+    for bx, by, c in BULBS[n_tree:]:
         al[by - 1:by + 1, bx - 1:bx + 1] = BCOL[c] * 0.6
+    TREE_BULBS[:] = BULBS[:n_tree]
+    del BULBS[:n_tree]
     # ---- light: cool night + warm fire + tree glow
     df = np.hypot((x - 398) / 1.25, y - 190)
     fire = steps(np.clip(1.10 - df / 215, 0, 1) ** 1.7, 9)
@@ -472,12 +496,112 @@ def room():
     L += cn[..., None] * np.array([0.42, 0.28, 0.10])
     L += moon[..., None] * np.array([0.10, 0.13, 0.22])
     vig = 1 - 0.36 * steps(np.clip((np.hypot((x - 240) / 300, (y - 160) / 200) - 0.55) * 1.5, 0, 1), 6)
-    img = np.clip(al * L * sd[..., None] * vig[..., None], 0, 1)
-    e = em.sum(-1) > 0
-    img[e] = em[e]
-    out = np.ones((H0, W0, 4))
-    out[..., :3] = np.clip(img, 0, 1)
-    save("room", out, colors=200)
+    def lit(al, sd, em):
+        img = np.clip(al * L * sd[..., None] * vig[..., None], 0, 1)
+        e = em.sum(-1) > 0
+        img[e] = em[e]
+        o = np.ones((H0, W0, 4))
+        o[..., :3] = np.clip(img, 0, 1)
+        return o
+    out = lit(al, sd, em)
+    out[hole, 3] = 0
+    save("room", out)
+    # the night outside, a little wider than the glass so it can drift
+    n0 = np.ones((wy1 - wy0, wx1 - wx0 + 16, 4))
+    c0 = night[wy0:wy1, wx0 + 1:wx1 - 1]
+    c0 = np.where((c0.sum(-1) > 0)[..., None], c0, hexc("131b45"))
+    n0[:, 9:9 + c0.shape[1], :3] = c0
+    n0[:, :9, :3] = c0[:, 8::-1][:, :9]
+    k0 = n0.shape[1] - 9 - c0.shape[1]
+    n0[:, -k0:, :3] = c0[:, ::-1][:, :k0]
+    save("night", n0)
+    # the tree sways: its rows lean, more towards the top (5 frames)
+    o = lit(al2, sd2, em2)
+    o[~LAY["tree"], 3] = 0
+    x0, y0, x1, y1 = TREE_BOX
+    for f in range(5):
+        q = np.zeros((y1 - y0, x1 - x0, 4))
+        for r_ in range(y1 - y0):
+            q[r_] = np.roll(o[y0 + r_, x0:x1], lean(f, y0 + r_), 0)
+        save("tree%d" % f, q)
+    # stockings: swing from the mantel (3 frames)
+    o = lit(al3, sd3, em1)
+    o[~s_, 3] = 0
+    for i, cx in enumerate((358, 376, 421, 439)):
+        for f in range(3):
+            q = np.zeros((28, 30, 4))
+            for r_ in range(28):
+                q[r_] = np.roll(o[121 + r_, cx - 15:cx + 15], int(round((f - 1) * r_ / 10.0)), 0)
+            save("sock%d_%d" % (i, f), q)
+
+
+TREE_BULBS = []
+TREE_BOX = (10, 14, 172, 232)         # x0, y0, x1, y1 of the tree's picture
+
+
+def lean(f, y):
+    """how far a row of the tree leans in frame f (Lua uses the same for its bulbs)"""
+    return int(round((f - 2) * 1.6 * max(0.0, (205 - y) / 190.0) ** 1.4))
+
+
+def small_movers():
+    # candle flames, 4 frames
+    x, y = grid(14, 9)
+    for f in range(4):
+        o = np.zeros((14, 9, 4))
+        dx = (0, 0.7, 0, -0.7)[f]
+        h = (5.2, 4.6, 5.6, 4.8)[f]
+        cx = 4.5 + dx * (12 - y) / 5
+        m = (np.abs(x - cx) < 2.2 * np.clip((y - (12 - 2 * h)) / h, 0, 1)) & (y < 12.5)
+        o[m] = (*hexc("ffb43c"), 1)
+        o[m & (np.abs(x - cx) < 1.2) & (y > 7)] = (*hexc("fff3b8"), 1)
+        save("flame%d" % f, o)
+    # the zombie in the Santa hat shuffles by, 4 steps
+    for f in range(4):
+        sh = (50, 34)
+        x, y = grid(*sh)
+        o = np.zeros((*sh, 4))
+        a = (3, 0, -3, 0)[f]
+        b = (0, -1, 0, -1)[f]
+        z = np.zeros(sh, bool)
+        for p in ([(11, 18), (18, 18), (19, 35), (10, 35)], [(11, 34), (14, 34), (13 + a, 48), (10 + a, 48)], [(16, 34), (19, 34), (20 - a, 48), (17 - a, 48)],
+                  [(17, 20), (30, 17 - b), (30, 20 - b), (18, 24)], [(16, 24), (28, 25 + b), (28, 28 + b), (16, 28)]):
+            z |= poly(sh, [(px, py + b) for px, py in p])
+        z |= np.hypot(x - 15.5, y - 13 - b) < 4.8
+        o[z] = (*hexc("0d1428"), 1)
+        o[z & np.roll(~z, 1, 1)] = (*hexc("2a3a66"), 1)
+        o[poly(sh, [(11, 11 + b), (20, 11 + b), (8, 2 + b)])] = (*hexc("9a2430"), 1)
+        o[(np.abs(y - 11 - b) < 1) & (np.abs(x - 15.5) < 5.4)] = (*hexc("cdd6ea"), 1)
+        o[np.hypot(x - 8, y - 3 - b) < 1.9] = (*hexc("cdd6ea"), 1)
+        o[13 + b, 17] = o[13 + b, 14] = (*hexc("ff5040"), 1)
+        save("walker%d" % f, o)
+    # the cookie that comes with every box
+    x, y = grid(24, 24)
+    o = np.zeros((24, 24, 4))
+    d = np.hypot(x - 12, y - 12.5) + 0.9 * noise(24, 24, 4, 3)
+    m = (d < 10.6) & (np.hypot(x - 21.5, y - 5) > 4.6)
+    l = steps(np.clip(1.05 - ((x - 6) + (y - 5)) / 40 + 0.25 * (noise(24, 24, 3, 8) - 0.5), 0, 1), 6)
+    o[m, :3] = np.clip(hexc("d99a4e") * (0.5 + 0.6 * l)[..., None], 0, 1)[m]
+    for cx, cy in ((8, 8), (14, 7), (6.5, 14), (12.5, 13), (17.5, 14.5), (10.5, 18.5), (16, 19)):
+        o[m & (np.hypot(x - cx, y - cy) < 1.9), :3] = hexc("4a2616")
+        o[int(cy) - 1, int(cx) - 1, :3] = hexc("8a5236")
+    o[m, 3] = 1
+    outline(o, (0.22, 0.10, 0.05))
+    save("cookie", o)
+
+
+def positions():
+    """where the moving parts are, for the window (client/.../LWS_GiftArt.lua)"""
+    L = ["-- GENERATED by tools/gen_gift_art.py -- do not edit.",
+         "-- HARMONIE - Life With Style: the moving parts of the gift box room (window pixels).",
+         "LWS = LWS or {}", "LWS.GiftArt = {",
+         "    tree = { x = %d, y = %d, w = %d, h = %d }," % (TREE_BOX[0] * 2, TREE_BOX[1] * 2, (TREE_BOX[2] - TREE_BOX[0]) * 2, (TREE_BOX[3] - TREE_BOX[1]) * 2),
+         "    -- the tree's bulbs: x, y, colour 1..4, how far each leans per frame step",
+         "    bulbs = {"]
+    for x, y, c in TREE_BULBS:
+        L.append("        { %d, %d, %d, { %s } }," % (x * 2, y * 2, c + 1, ", ".join(str(lean(f, y) * 2) for f in range(5))))
+    L += ["    },", "    socks = { 358, 376, 421, 439 },", "    flames = { { 346, 16 }, { 354, 11 }, { 446, 14 } },", "}", "return LWS.GiftArt"]
+    open(os.path.join(MEDIA, "lua", "client", "HARMONIELifeWithStyle", "LWS_GiftArt.lua"), "w", newline="\n").write("\n".join(L) + "\n")
 
 
 def fire_frames():
@@ -716,7 +840,7 @@ def paint_icon():
 
 
 def main():
-    room(); fire_frames(); lights(); fx(); coal()
+    room(); small_movers(); positions(); fire_frames(); lights(); fx(); coal()
     for i, cfg in enumerate(BOXES, 1):
         for f, t in enumerate((-9, -4.5, 0, 4.5, 9)):
             save("box%d_%d" % (i, f), box(cfg, tilt=t))
@@ -736,7 +860,11 @@ def main():
     print("pictures:", len(MADE), "UI folder %.0f KB" % (tot / 1024))
     if "--sheet" in sys.argv:
         out = sys.argv[sys.argv.index("--sheet") + 1]
-        sh = MADE["room"].copy()
+        sh = Image.new("RGBA", MADE["room"].size)
+        sh.alpha_composite(MADE["night"], (WIN[0] * 2 - 16, WIN[1] * 2)); sh.alpha_composite(MADE["walker0"], (480, 134))
+        sh.alpha_composite(MADE["room"]); sh.alpha_composite(MADE["tree4"], (TREE_BOX[0] * 2, TREE_BOX[1] * 2))
+        for i_, cx in enumerate((358, 376, 421, 439)): sh.alpha_composite(MADE["sock%d_%d" % (i_, i_ % 3)], (cx * 2 - 30, 242))
+        sh.alpha_composite(MADE["cookie"], (700, 500))
         for n_, p in (("lights0", (0, 0)), ("fire0", (FIRE[0] * 2, FIRE[1] * 2))):
             sh.alpha_composite(MADE[n_], p)
         for i in (1, 2, 3):

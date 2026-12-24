@@ -4666,7 +4666,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
     fix_spears.py.
   Mock test: scratchpad test_wstate1823.py (53 checks, Java-like items).
 - LWS 1.8.0 + ENE 1.6.0 (owner 2026-12-24): the BATTERED GIFT BOX ("กล่องของขวัญ
-  บู้บี้"), the Peeking Glasses, 71 vanilla costume pieces, the red-glow buck.
+  บู้บี้"), the Peeking Glasses, 53 vanilla costume pieces, the red-glow buck.
   * Costumes: `tools/costumes.py` (id, set, slot, VANILLA ITEM, names; SETS =
     tier). Model, pictures and colours are read from the game's scripts in
     mods/scripts.zip -- a wrong vanilla name stops the generator (1.7.1's Santa
@@ -4680,7 +4680,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   * Gacha items GiftBox / PeekGlasses (category "gift", use = { gift = ... };
     G.use refuses them). Rules `shared/.../LWS_GiftRules.lua` (tiers coal 1,
     common 50, rare 30, epic 14, legend = buck 5; sandbox GiftCoal / Common /
-    Rare / Epic / Buck = weights over their sum; tier > set > piece > colour).
+    Rare / Epic / Buck = weights over their sum; tier > piece > colour).
     Server `LWS_Gift.lua`: GiftOpen rolls 3 ONCE into o.gift (closing /
     relog = the same three), GiftPeek uses one pair (GiftPeekBoxes 1),
     GiftPick uses the box; contents are never sent before a pick / a peek.
@@ -4706,3 +4706,15 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   previews gift_shots.py + gift_preview.py. test_lwssanta171.py is replaced
   by them (it wants a ClothingItem in the scripts). Not run in the game yet:
   setClothingItemAsset from Lua, the buck's petting pose ("ram") and its light.
+- LWS 1.8.1 (owner 2026-12-24, after seeing 1.8.0): (1) the boxes NOT picked
+  are never revealed (GiftResult carries only { i, box, cookie }); (2) "no
+  other vanilla things as fashion than the ones I named": 18 generic pieces
+  out (aviators, sheriff, jeans, sandals, boots, leather gloves / coat,
+  coveralls, robes, amber, antlers...) -> 53; a costume piece must BE that
+  costume's own item in the game (the mummy, which has none, keeps the rag /
+  cotton wraps); (3) every box also gives 1 Base.CookieChocolateChip
+  (R.COOKIE); (4) the room moves: gen_gift_art.py room() saves layers (room
+  with a hole for the window, night, walker 0-3, tree 0-4, sock, flame) and
+  LWS_GiftArt.lua (positions, bulbs + their lean); tree, night and boxes
+  shift with the mouse; (5) the peek cloud shows ONE line (W:line1: smaller
+  font before cutting), tier = the line's colour.

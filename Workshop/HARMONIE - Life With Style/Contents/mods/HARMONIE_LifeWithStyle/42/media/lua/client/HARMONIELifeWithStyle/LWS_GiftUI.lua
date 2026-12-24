@@ -11,7 +11,7 @@
     the glasses look into one) -> lift (the room goes dark, the box comes to the
     middle) -> suspense (it shakes; the light climbs white > blue > purple > red
     as far as the find goes, coal dies out) -> show (the lid flies, the find with
-    its rays, the two boxes left behind). What is inside comes from the server
+    its rays, a bonus cookie; the two boxes left behind stay shut). What is inside comes from the server
     only with GiftResult (a peeked box: GiftPeeked).
 
     Art: tools/gen_gift_art.py; sounds: tools/gen_gift_audio.py. The picture is
@@ -19,6 +19,7 @@
 ]]
 require "ISUI/ISPanel"
 require "HARMONIELifeWithStyle/LWS_GiftRules"
+require "HARMONIELifeWithStyle/LWS_GiftArt"
 require "HARMONIELifeWithStyle/LWS_Client"
 require "HARMONIELifeWithStyle/LWS_GachaClient"
 
@@ -197,7 +198,7 @@ function W.handle(command, args)
     if command ~= "GiftOpen" and command ~= "GiftPeeked" and command ~= "GiftResult" and command ~= "GiftNo" then return false end
     local w = W.window
     if not w then
-        if command == "GiftResult" and args.boxes and args.boxes[args.i] then C.say(T("IGUI_LWSGB_YouGot", R.nameOf(args.boxes[args.i]))) end
+        if command == "GiftResult" and args.box then C.say(T("IGUI_LWSGB_YouGot", R.nameOf(args.box))) end
         return true
     end
     if command == "GiftOpen" then
@@ -217,7 +218,7 @@ function W.handle(command, args)
         log("looked into box %s: %s", tostring(args.i), R.nameOf(args.box))
     elseif command == "GiftResult" then
         w.result = args
-        log("result: box %s, %s", tostring(args.i), R.nameOf(args.boxes and args.boxes[tonumber(args.i)]))
+        log("result: box %s, %s", tostring(args.i), R.nameOf(args.box))
     elseif command == "GiftNo" then
         log("the server said no: %s", tostring(args.why))
         w.peekBusy, w.peeking = nil, false
@@ -254,7 +255,7 @@ end
 
 function W:won()
     local r = self.result
-    return r and r.boxes and r.boxes[tonumber(r.i)] or nil
+    return r and r.box or nil
 end
 -- how many light steps a tier climbs (coal only looks like it will)
 local CLIMB = { coal = 2, common = 1, rare = 2, epic = 3, legend = 4 }
@@ -377,6 +378,16 @@ function W:fitted(s, w, font)
     local U = LWSWindow and LWSWindow.U
     return U and U.fit and U.fit(s, w * self.sc, font or self:font()) or s
 end
+-- one line, never more: the normal small print, a smaller one if that is too
+-- wide, and only then cut (the whole name shows on hover)
+function W:line1(s, x, y, w, c, a, centre)
+    local f = self:sf()
+    if getTextManager():MeasureStringX(f, s) > w * self.sc then
+        f = UIFont.Small
+        if getTextManager():MeasureStringX(f, s) > w * self.sc then f = UIFont.NewSmall or f end
+    end
+    self:words(self:fitted(s, w, f), x, y, c, f, centre, a)
+end
 -- a chunky pixel frame
 function W:plate(x, y, w, h, fill, edge, a)
     self:rect(x + 4, y, w - 8, h, a, fill[1], fill[2], fill[3])
@@ -409,21 +420,59 @@ end
 
 local COL = { green = { 0.12, 0.42, 0.24 }, red = { 0.58, 0.13, 0.16 }, night = { 0.09, 0.08, 0.16 }, teal = { 0.08, 0.36, 0.36 }, gold = { 0.55, 0.38, 0.08 } }
 
+-- the room is alive: the night drifts, a zombie in a Santa hat walks by, it
+-- snows, the tree and the stockings sway, the fire and the candles flicker, the
+-- clock ticks; tree, stockings and boxes shift a little with the mouse (depth)
 function W:room(t, dark)
+    local A = LWS.GiftArt
+    local mx, my = self:mouse()
+    local px = clamp((mx - 480) / 480, -1, 1)
+    self.par = (self.par or 0) + (px - (self.par or 0)) * 0.08
+    local par = self.par
+    -- outside, seen through the holes of the room's picture
+    self:img(pic("night"), 376 - par * 8 + 4 * math.sin(t / 5200), 68, 208, 164)
+    local walk = (t % 26000) / 26000
+    if walk < 0.72 then
+        self:img(pic("walker" .. (math.floor(t / 260) % 4)), 316 + (walk / 0.72) * 300 - par * 6, 132, 68, 100)
+    end
+    for i = 0, 33 do
+        local sy = (t * (0.016 + (i % 5) * 0.005) + i * 37) % 168
+        local sx = (i * 53 + 10 * math.sin(t / 800 + i) + t * 0.006) % 180
+        local s = i % 4 == 0 and 4 or 2
+        self:rect(390 + sx, 66 + sy, s, s, 0.85, 0.95, 0.97, 1)
+    end
     self:img(pic("room"), 0, 0, W.VW, W.VH)
     self:img(pic("fire" .. (math.floor(t / 110) % 6)), 732, 300, 128, 120)
+    -- the fire's glow breathes over the hearth
+    local fl = 0.10 + 0.04 * math.sin(t / 130) + 0.03 * math.sin(t / 47)
+    self:img(pic("glow"), 596, 250, 400, 300, fl, { 1, 0.55, 0.2 })
+    for i, f in ipairs(A.flames) do
+        self:img(pic("flame" .. (math.floor(t / 150 + i * 1.7) % 4)), f[1] * 2 - 9, (112 - f[2]) * 2 - 26, 18, 28)
+    end
+    for i, cx in ipairs(A.socks) do
+        self:img(pic("sock" .. (i - 1) .. "_" .. (math.floor(1.5 + 1.2 * math.sin(t / 700 + i * 1.3)))), cx * 2 - 30, 242, 60, 56)
+    end
+    -- the clock's second hand
+    local an = math.floor(t / 1000) % 60 * math.pi / 30 - math.pi / 2
+    for k = 1, 8 do self:rect(795 + math.cos(an) * k * 2, 195 + math.sin(an) * k * 2, 2, 2, 1, 0.75, 0.15, 0.12) end
     self:img(pic("lights" .. (math.floor(t / 620) % 4)), 0, 0, W.VW, W.VH)
-    -- snow behind the glass (between the boards)
-    for i = 0, 21 do
-        local sy = (t * (0.012 + (i % 5) * 0.003) + i * 37) % 156
-        local sx = (i * 53 + 8 * math.sin(t / 900 + i)) % 164
-        local y = 72 + sy
-        local x = 398 + sx
-        local onWood = math.abs(x - 480) < 6 or math.abs(y - 144) < 5 or math.abs(y - (111 - (x - 372) * 0.127)) < 13 or math.abs(y - (184 + (x - 368) * 0.106)) < 13
-        if not onWood then self:rect(x, y, 2, 2, 0.8, 0.95, 0.97, 1) end
+    -- the tree leans in a draught, its bulbs with it
+    local fr = math.floor(2.5 + 2.1 * math.sin(t / 1150) + 0.35 * math.sin(t / 410))
+    fr = clamp(fr, 0, 4)
+    local tx = -par * 7
+    self:img(pic("tree" .. fr), A.tree.x + tx, A.tree.y, A.tree.w, A.tree.h)
+    local tw = math.floor(t / 620) % 4
+    for _, b in ipairs(A.bulbs) do
+        if (b[3] - 1 + tw) % 4 ~= 3 then
+            local c = W.BULB[b[3]]
+            local x, y = b[1] + b[4][fr + 1] + tx, b[2]
+            self:img(pic("glow"), x - 17, y - 17, 34, 34, 0.55, c)
+            self:rect(x - 3, y - 3, 6, 6, 1, 0.5 + c[1] * 0.5, 0.5 + c[2] * 0.5, 0.5 + c[3] * 0.5)
+        end
     end
     if dark > 0 then self:rect(0, 0, W.VW, W.VH, dark, 0.02, 0.01, 0.05) end
 end
+W.BULB = { { 1, 0.29, 0.24 }, { 1, 0.78, 0.24 }, { 0.3, 0.88, 0.48 }, { 0.29, 0.7, 1 } }
 
 function W:boxAt(i, x, y, size, frame, a, c)
     self:img(pic("box" .. i .. "_" .. frame), x - size / 2, y, size, size, a, c)
@@ -434,7 +483,8 @@ function W:renderChoose(t, since)
     local hover = nil
     if self.phase == "choose" and since > 900 then
         for i = 1, 3 do
-            if mx > 240 * i - 78 and mx < 240 * i + 82 and my > FLOOR_Y + 20 and my < FLOOR_Y + 196 then hover = i end
+            local bx = (self.par or 0) * 5 + 240 * i
+            if mx > bx - 78 and mx < bx + 82 and my > FLOOR_Y + 20 and my < FLOOR_Y + 196 then hover = i end
         end
     end
     if hover ~= self.hoverBox then
@@ -442,7 +492,7 @@ function W:renderChoose(t, since)
         if hover then play("LWSGift_Hover"); self.swing[hover] = t end
     end
     for i = 1, 3 do
-        local x = 240 * i
+        local x = 240 * i + (self.par or 0) * 5
         local drop = clamp((since - 130 * (i - 1)) / 420, 0, 1)
         local y = FLOOR_Y
         if self.phase == "wait" then y = -260
@@ -472,10 +522,9 @@ function W:renderChoose(t, since)
                 local by = 236 + 3 * math.sin(t / 420 + i)
                 self:img(pic("bubble"), x - bw / 2 + 6, by + 152 - bh, bw, bh)
                 if u >= 1 then
-                    self:img(boxPic(s), x - 26, by + 10, 64, 64)
-                    local f = self:sf()
-                    self:words(self:fitted(R.nameOf(s), 150, f), x + 6, by + 78, R.TIER[s.t].c, f, true)
-                    self:words(T("IGUI_LWSGB_Tier_" .. s.t), x + 6, by + 96, { 0.6, 0.95, 0.9 }, f, true)
+                    -- one line only, inside the cloud; its colour is the tier
+                    self:img(boxPic(s), x - 26, by + 8, 64, 64)
+                    self:line1(R.nameOf(s), x + 6, by + 74, 146, R.TIER[s.t].c, 1, true)
                     if hover == i then self.tip = R.nameOf(s) end
                 end
             elseif self.sel == i then
@@ -607,19 +656,12 @@ function W:renderShow(t, since)
         self:words(self:fitted(T("IGUI_LWSGB_Where_" .. (b.t == "coal" and "coal" or (b.p == R.BUCK and "buck" or "piece"))), 540, self:sf()), 480, 74, { 0.9, 0.88, 0.86 }, self:sf(), true, a)
     end
     if since < 1000 then return end
-    -- what the other two held
-    local n = 0
-    for k = 1, 3 do
-        if k ~= i and self.result.boxes[k] then
-            local o = self.result.boxes[k]
-            local x = n == 0 and 22 or 762
-            n = n + 1
-            self:plate(x, 330, 176, 152, COL.night, { 0.45, 0.42, 0.6 }, 0.88)
-            self:words(self:fitted(T("IGUI_LWSGB_Other"), 164, self:sf()), x + 88, 336, { 0.75, 0.75, 0.85 }, self:sf(), true)
-            self:img(pic("box" .. k .. "_body"), x + 6, 372, 76, 76, 0.9)
-            self:img(boxPic(o), x + 92, 370, 64, 64, 0.95)
-            self:words(self:fitted(R.nameOf(o), 164, self:sf()), x + 88, 456, R.TIER[o.t].c, self:sf(), true)
-        end
+    -- the bonus: one cookie with every box
+    if self.result.cookie then
+        local q = ease((since - 1000) / 400)
+        self:plate(690, 440, 250, 60, COL.night, { 0.85, 0.6, 0.3 }, 0.9 * q)
+        self:img(pic("cookie"), 698, 446, 48, 48, q)
+        self:line1(T("IGUI_LWSGB_Cookie"), 754, 459, 178, { 1, 0.88, 0.65 }, q)
     end
     -- buttons
     local left = GC.count(R.BOX)

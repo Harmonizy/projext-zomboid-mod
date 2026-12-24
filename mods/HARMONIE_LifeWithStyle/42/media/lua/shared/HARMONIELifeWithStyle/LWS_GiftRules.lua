@@ -4,8 +4,8 @@
     Owner, 2026-12-24: costume pieces made from vanilla clothes, "coal 1 percent",
     "a pet buck ... 5 percent". The other 94 are split by how rare a costume is:
     common 50, rare 30, epic 14 (each a sandbox number; only their share of
-    the sum counts). A box = a tier, then a costume set of that tier, then a
-    piece of the set, then one of its colours -- every set of a tier is as likely.
+    the sum counts). A box = a tier, then a piece of that tier (each as likely),
+    then one of its colours. Every box also gives one cookie (R.COOKIE).
     Rules only (both sides read them); the server rolls (LWS_Gift.lua).
 ]]
 require "HARMONIELifeWithStyle/LWS_Core"
@@ -15,6 +15,7 @@ local R = LWS.GiftRules
 
 R.BUCK = "Pet_RedBuck"
 R.COAL = "Base.Charcoal"
+R.COOKIE = "Base.CookieChocolateChip"   -- owner: "every box: 1 cookie as a bonus"
 R.BOX, R.GLASSES = "GiftBox", "PeekGlasses"
 R.COUNT = 3
 R.TIERS = {   -- window order; sv = sandbox option, w = its default; c = the light
@@ -49,7 +50,7 @@ function R.peekLimit()
     return math.max(1, math.min(R.COUNT, math.floor(LWS.sv("GiftPeekBoxes", 1))))
 end
 
--- tier -> list of { id = set, pieces = { pieceId... } }
+-- tier -> list of { p = pieceId, s = set }
 function R.pools()
     if R.poolCache then return R.poolCache end
     local bySet, pools = {}, {}
@@ -62,7 +63,7 @@ function R.pools()
     for _, s in ipairs(LWS.COSTUME_SETS or {}) do
         if bySet[s.id] then
             pools[s.tier] = pools[s.tier] or {}
-            table.insert(pools[s.tier], { id = s.id, pieces = bySet[s.id] })
+            for _, p in ipairs(bySet[s.id]) do table.insert(pools[s.tier], { p = p, s = s.id }) end
         end
     end
     R.poolCache = pools
@@ -85,11 +86,11 @@ function R.roll(rnd)
     if tier == "legend" then return { t = "legend", p = R.BUCK } end
     local pool = R.pools()[tier]
     if not pool or #pool == 0 then return { t = "coal" } end
-    local set = pool[rnd(#pool) + 1]
-    local piece = set.pieces[rnd(#set.pieces) + 1]
+    local e = pool[rnd(#pool) + 1]
+    local piece = e.p
     local n = LWS.texCount(piece)
     local tex = n > 1 and rnd(n) or 0
-    return { t = tier, p = piece, tex = tex > 0 and tex or nil, s = set.id }
+    return { t = tier, p = piece, tex = tex > 0 and tex or nil, s = e.s }
 end
 
 -- what a box holds, in words

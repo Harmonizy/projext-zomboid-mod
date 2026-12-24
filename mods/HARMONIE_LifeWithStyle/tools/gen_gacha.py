@@ -77,8 +77,8 @@ def item(iid, cat, icon, use, en, th, den, dth):
 # 1.8.0 (owner 2026-12-24): the event gift box and the glasses that look into it
 # (server/HARMONIELifeWithStyle/LWS_Gift.lua, client LWS_GiftUI.lua)
 item("GiftBox", "gift", "GiftBox", {"gift": "open"}, "Battered Gift Box", "กล่องของขวัญบู้บี้",
-     "Open it: three battered boxes, pick ONE and keep what is inside -- a costume piece as fashion, a red-glowing pet buck, or a lump of coal.",
-     "เปิดแล้วมีกล่องบู้บี้ 3 ใบ เลือกได้ใบเดียว ได้ของในกล่องนั้น: ชิ้นชุดแฟนซีเป็นแฟชั่น กวางเรืองแสงแดง หรือถ่านก้อนเดียว")
+     "Open it: three battered boxes, pick ONE and keep what is inside -- a costume piece as fashion, a red-glowing pet buck, or a lump of coal. Every box comes with a cookie.",
+     "เปิดแล้วมีกล่องบู้บี้ 3 ใบ เลือกได้ใบเดียว ได้ของในกล่องนั้น: ชิ้นชุดแฟนซีเป็นแฟชั่น กวางเรืองแสงแดง หรือถ่านก้อนเดียว ทุกกล่องแถมคุกกี้ 1 ชิ้น")
 item("PeekGlasses", "gift", "PeekGlasses", {"gift": "peek"}, "Peeking Glasses", "แว่นตาแอบดู",
      "Look into one gift box before you pick. Used up by one look. Use it while the three boxes are in front of you.",
      "แอบดูของในกล่องของขวัญ 1 ใบก่อนเลือก ใช้ครั้งเดียวหมด กดใช้ตอนที่มีกล่อง 3 ใบอยู่ตรงหน้า")
