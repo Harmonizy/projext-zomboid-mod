@@ -1,8 +1,9 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.1.0: the four slots on the screen (client)
+-- HARMONIE - ROCK N ROLE 1.1.0: the four slots and the ultimate on the screen (client)
 --
 -- Shown when a slot has an ability in it. Click a box or press its key
--- (Options > Mods, first the number pad 1-4) = use; drag = move the bar.
+-- (Options > Mods, first the number pad 1-5) = use; drag = move the bar.
+-- The bigger box with the golden corners is the ultimate.
 -- Seconds on a box = cooldown, a gold frame = running. The server decides
 -- whether it works; this file also does the parts that need this player's
 -- own game: queueing trees, noticing the swing, moving a zombie it owns.
@@ -17,8 +18,8 @@ local fh, tw, fit, wrap, tex = WIN.fh, WIN.tw, WIN.fit, WIN.wrap, WIN.tex
 local S = WIN.S
 K.Slots = K.Slots or {}
 local SL = K.Slots
-SL.BOX, SL.GAP = 46, 5
-SL.KEYS = { 79, 80, 81, 75 }       -- number pad 1 2 3 4 (free in the game)
+SL.BOX, SL.GAP, SL.BIG = 50, 5, 64
+SL.KEYS = { 79, 80, 81, 75, 76 }   -- number pad 1 2 3 4 5 (free in the game)
 SL.cd, SL.on = {}, {}              -- [ability] = the time on this computer when it ends
 local function LOG(fmt, ...) K.log("Slots", fmt, ...) end
 
@@ -30,20 +31,25 @@ C.H.times = function(args)
     for ab, ms in pairs(args.on or {}) do SL.on[ab] = now + (tonumber(ms) or 0) end
 end
 function SL.left(t, ab) return math.max(0, (t[ab] or 0) - K.nowMs()) end
+-- the ultimate in its slot may not be changed yet: ms it must stay (the server checks the same)
+function C.ultHeld()
+    local ab = C.st and C.st.eq[K.ULT]
+    return ab and math.max(SL.left(SL.cd, ab), SL.left(SL.on, ab)) or 0
+end
 
 -- ------------------------------------------------------------------ keys (Options > Mods)
 if PZAPI and PZAPI.ModOptions and not SL.options then
     local ok, err = pcall(function()
         SL.options = PZAPI.ModOptions:create("HARMONIE_RockNRole", "HARMONIE - ROCK N ROLE")
         SL.opt = {}
-        for i = 1, K.SLOTS do
+        for i = 1, K.ULT do
             if SL.options.addKeyBind then
-                SL.opt[i] = SL.options:addKeyBind("slot" .. i, T("IGUI_RNR_Opt_Slot", tostring(i)), SL.KEYS[i], T("IGUI_RNR_Opt_SlotTip"))
+                SL.opt[i] = SL.options:addKeyBind("slot" .. i, i == K.ULT and T("IGUI_RNR_Opt_Ult") or T("IGUI_RNR_Opt_Slot", tostring(i)), SL.KEYS[i], T("IGUI_RNR_Opt_SlotTip"))
             end
         end
         if PZAPI.ModOptions.load then PZAPI.ModOptions:load() end
     end)
-    LOG(ok and "keys are in Options > Mods" or "the key options could NOT be made (%s): number pad 1-4", tostring(err))
+    LOG(ok and "keys are in Options > Mods" or "the key options could NOT be made (%s): number pad 1-5", tostring(err))
 end
 function SL.key(i)
     local o = SL.opt and SL.opt[i]
@@ -67,7 +73,7 @@ end
 function SL.onKey(key)
     if not key or key == 0 or not C.st or not C.me() then return end
     if K.Window.instance or SL.typing() then return end
-    for i = 1, K.SLOTS do if SL.key(i) == key and C.st.eq[i] then return SL.press(i) end end
+    for i = 1, K.ULT do if SL.key(i) == key and C.st.eq[i] then return SL.press(i) end end
 end
 -- a text box has the keyboard (chat)
 function SL.typing() return ISChat and ISChat.instance and ISChat.instance.textEntry and call(ISChat.instance.textEntry, "isFocused") == true end
@@ -109,7 +115,12 @@ end
 -- ------------------------------------------------------------------ the bar
 local P = ISPanel:derive("HARMONIE_RNR_Slots")
 SL.Panel = P
-function SL.size() return SL.BOX, K.SLOTS * (SL.BOX + SL.GAP) - SL.GAP end
+function SL.size() return SL.BIG, K.SLOTS * (SL.BOX + SL.GAP) + SL.GAP + SL.BIG end
+-- where box i is: x, y, side
+function SL.boxOf(i)
+    if i == K.ULT then return 0, K.SLOTS * (SL.BOX + SL.GAP) + SL.GAP, SL.BIG end
+    return math.floor((SL.BIG - SL.BOX) / 2), (i - 1) * (SL.BOX + SL.GAP), SL.BOX
+end
 function P:new()
     local w, h = SL.size()
     local o = ISPanel.new(self, 0, 0, w, h)
@@ -120,7 +131,7 @@ function P:new()
 end
 function SL.wanted()
     if not C.st or C.loadPrefs().bar == "0" or not C.me() or call(C.me(), "isDead") then return false end
-    for i = 1, K.SLOTS do if C.st.eq[i] then return true end end
+    for i = 1, K.ULT do if C.st.eq[i] then return true end end
     return false
 end
 function P:prerender()
@@ -134,56 +145,61 @@ function P:prerender()
     end
 end
 function P:at(y)
-    local i = math.floor(y / (SL.BOX + SL.GAP)) + 1
-    if y < 0 or i > K.SLOTS or y - (i - 1) * (SL.BOX + SL.GAP) >= SL.BOX then return nil end
-    return i
+    for i = 1, K.ULT do
+        local _, by, b = SL.boxOf(i)
+        if y >= by and y < by + b then return i end
+    end
+    return nil
 end
-local function drawBox(self, i, y, over)
-    local b = SL.BOX
+local function corners(self, x, y, b, a)
+    local n, c = 13, COL.gold
+    for _, q in ipairs({ { 0, 0, n, 3 }, { 0, 0, 3, n }, { b - n, 0, n, 3 }, { b - 3, 0, 3, n }, { 0, b - 3, n, 3 }, { 0, b - n, 3, n }, { b - n, b - 3, n, 3 }, { b - 3, b - n, 3, n } }) do
+        self:drawRect(x + q[1], y + q[2], q[3], q[4], a, c[1], c[2], c[3])
+    end
+end
+local function drawBox(self, i, over)
+    local x, y, b = SL.boxOf(i)
     local ab = C.st.eq[i]
-    self:drawRect(0, y, b, b, ab and 0.78 or 0.35, COL.dark[1], COL.dark[2], COL.dark[3])
+    self:drawRect(x, y, b, b, ab and 0.78 or 0.35, COL.dark[1], COL.dark[2], COL.dark[3])
     if not ab then
-        self:drawRectBorder(0, y, b, b, 0.5, COL.line[1], COL.line[2], COL.line[3])
+        self:drawRectBorder(x, y, b, b, 0.5, COL.line[1], COL.line[2], COL.line[3])
+        if i == K.ULT then corners(self, x, y, b, 0.30) end
         return
     end
     local a = K.ABILITY[ab]
     local pr = K.PROFS[a.prof]
     local ok = K.works(ab) and K.active(C.st, ab)
-    local t = tex("p_" .. pr.id)
-    if t then self:drawTextureScaled(t, 2, y + 2, b - 4, b - 4, ok and 1 or 0.4, 1, 1, 1) end
+    local t, q = tex(WIN.artOf(a) .. "_m"), ok and 1 or 0.42
+    if t then self:drawTextureScaled(t, x, y, b, b, 1, q, q, q) end
     local left, on = SL.left(SL.cd, ab), SL.left(SL.on, ab)
     local c = over and COL.white or pr.rgb
     if on > 0 then
         local p = 0.6 + 0.4 * math.sin(K.nowMs() / 200)
-        self:drawRectBorder(0, y, b, b, 1, COL.gold[1], COL.gold[2], COL.gold[3])
-        self:drawRectBorder(1, y + 1, b - 2, b - 2, p, COL.gold[1], COL.gold[2], COL.gold[3])
-        self:drawRect(3, y + b - 15, b - 6, 13, 0.75, COL.dark[1], COL.dark[2], COL.dark[3])
-        self:drawTextCentre(tostring(math.ceil(on / 1000)), b / 2, y + b - 3 - fh(S), COL.gold[1], COL.gold[2], COL.gold[3], 1, S)
+        self:drawRectBorder(x, y, b, b, 1, COL.gold[1], COL.gold[2], COL.gold[3])
+        self:drawRectBorder(x + 1, y + 1, b - 2, b - 2, p, COL.gold[1], COL.gold[2], COL.gold[3])
+        self:drawRect(x + 3, y + b - 15, b - 6, 13, 0.75, COL.dark[1], COL.dark[2], COL.dark[3])
+        self:drawTextCentre(tostring(math.ceil(on / 1000)), x + b / 2, y + b - 3 - fh(S), COL.gold[1], COL.gold[2], COL.gold[3], 1, S)
     else
-        self:drawRectBorder(0, y, b, b, 1, c[1], c[2], c[3])
+        self:drawRectBorder(x, y, b, b, 1, c[1], c[2], c[3])
         if left > 0 then
             local full = math.max(1, FX.cooldown(ab) * 1000)
             local h = math.floor((b - 2) * math.min(1, left / full))
-            self:drawRect(1, y + b - 1 - h, b - 2, h, 0.72, COL.dark[1], COL.dark[2], COL.dark[3])
-            self:drawTextCentre(tostring(math.ceil(left / 1000)), b / 2, y + (b - fh(WIN.M)) / 2, 1, 1, 1, 1, WIN.M)
+            self:drawRect(x + 1, y + b - 1 - h, b - 2, h, 0.72, COL.dark[1], COL.dark[2], COL.dark[3])
+            self:drawTextCentre(tostring(math.ceil(left / 1000)), x + b / 2, y + (b - fh(WIN.M)) / 2, 1, 1, 1, 1, WIN.M)
         end
     end
-    local sh = tex(WIN.shapeOf(a) .. "_s")
-    if sh then
-        self:drawRect(1, y + 1, 19, 19, 0.80, COL.dark[1], COL.dark[2], COL.dark[3])
-        self:drawTextureScaled(sh, 1, y + 1, 18, 18, 1, pr.rgb[1], pr.rgb[2], pr.rgb[3])
-    end
+    if i == K.ULT then corners(self, x, y, b, left > 0 and 0.45 or 1) end
     local k = SL.keyName(i)
     if k ~= "" and left <= 0 and on <= 0 then
         k = k:gsub("Num ", "")
-        self:drawRect(b - tw(k) - 7, y + 1, tw(k) + 6, fh(S), 0.75, COL.dark[1], COL.dark[2], COL.dark[3])
-        self:drawText(k, b - tw(k) - 4, y + 1, 1, 1, 1, 1, S)
+        self:drawRect(x + b - tw(k) - 7, y + 1, tw(k) + 6, fh(S), 0.75, COL.dark[1], COL.dark[2], COL.dark[3])
+        self:drawText(k, x + b - tw(k) - 4, y + 1, 1, 1, 1, 1, S)
     end
 end
 function SL.tip(i)
     local ab = C.st.eq[i]
-    if not ab then return T("IGUI_RNR_Slot_Empty", tostring(i)) end
-    local s = C.abilityName(ab) .. "|" .. T("IGUI_RNR_D_" .. ab:gsub("%.", "_"))
+    if not ab then return i == K.ULT and T("IGUI_RNR_Slot_EmptyUlt") or T("IGUI_RNR_Slot_Empty", tostring(i)) end
+    local s = C.abilityName(ab) .. (i == K.ULT and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.abilityFacts(K.ABILITY[ab]) .. "|" .. T("IGUI_RNR_D_" .. ab:gsub("%.", "_"))
     if not K.works(ab) then return s .. "|" .. T("IGUI_RNR_NoEffectYet") end
     if not K.active(C.st, ab) then return s .. "|" .. T("IGUI_RNR_Why_paused") end
     local left, on = SL.left(SL.cd, ab), SL.left(SL.on, ab)
@@ -195,7 +211,7 @@ end
 function P:render()
     if not C.st then return end
     local over = self:isMouseOver() and not self.drag and self:at(self:getMouseY()) or nil
-    for i = 1, K.SLOTS do drawBox(self, i, (i - 1) * (SL.BOX + SL.GAP), over == i) end
+    for i = 1, K.ULT do drawBox(self, i, over == i) end
     if not over then return end
     local ls = wrap(SL.tip(over), 300, S)
     local w, lh = 0, fh(S) + 1
@@ -203,7 +219,7 @@ function P:render()
     w = w + 18
     local h = #ls * lh + 12
     local x = self:getX() + self.width + w + 10 > (self.sw or 1920) and -w - 8 or self.width + 8
-    local y = (over - 1) * (SL.BOX + SL.GAP)
+    local _, y = SL.boxOf(over)
     y = math.min(y, (self.sh or 1080) - self:getY() - h - 6)
     self:drawRect(x, y, w, h, 0.97, COL.dark[1], COL.dark[2], COL.dark[3])
     self:drawRectBorder(x, y, w, h, 1, COL.gold[1], COL.gold[2], COL.gold[3])

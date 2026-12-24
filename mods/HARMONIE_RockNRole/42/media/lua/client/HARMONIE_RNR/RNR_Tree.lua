@@ -35,14 +35,10 @@ local WINGS = { { id = "Strength", side = -1 }, { id = "Fitness", side = 1 } }
 local function levelR(k) return Q.first + (k - 1) * Q.step end
 
 -- names made once, not per frame
-local ON, OF, ABON, ABOF, SKPIC, FACEPIC = {}, {}, {}, {}, {}, {}
+local ON, OF, SKPIC, FACEPIC = {}, {}, {}, {}
 for k = 1, 10 do ON[k], OF[k] = "on_" .. k, "of_" .. k end
 for i, pr in ipairs(K.PROFS) do
     FACEPIC[i], SKPIC[i] = "p_" .. pr.id, "sk_" .. K.ORDER[i]
-    for s, a in ipairs(pr.abilities) do
-        local t = s .. a.type:sub(1, 1)
-        ABON[a.id], ABOF[a.id] = "ab_on_" .. t, "ab_of_" .. t
-    end
 end
 
 -- ------------------------------------------------------------------ places
@@ -349,17 +345,19 @@ function W:drawWheel(g, st)
                 local state = self:abilityState(st, a.id)
                 local chosen = self.abil == a.id
                 local over = kind == "node" and what == a.id
-                local d = Q.abil[s] * R * ((over or chosen) and 1.25 or 1)
+                local d = Q.abil[s] * R * ((over or chosen) and 1.45 or 1.16)
                 if state == "on" or state == "paused" then
-                    if chosen or over then local o = d * 1.7; self:pic("glow", q[1] - o / 2, q[2] - o / 2, o, o, 0.8, COL.white) end
-                    self:pic(ABON[a.id], q[1] - d / 2, q[2] - d / 2, d, d, 1, state == "on" and p.rgb or GREY)
+                    local o = d * 1.5
+                    if chosen or over then self:pic("glow", q[1] - o / 2, q[2] - o / 2, o, o, 0.8, COL.white)
+                    elseif state == "on" then self:pic("glow", q[1] - o / 2, q[2] - o / 2, o, o, 0.6, p.rgb) end
+                    self:pic(WIN.artOf(a), q[1] - d / 2, q[2] - d / 2, d, d, 1, WIN.tintOf(state))
                 elseif state == "ready" then
                     local o = d * (1.8 + 0.5 * self.pulse)
                     self:pic("glow", q[1] - o / 2, q[2] - o / 2, o, o, 0.95, p.rgb)
                     d = d * 1.12
-                    self:pic(ABOF[a.id], q[1] - d / 2, q[2] - d / 2, d, d, 1, COL.white)
+                    self:pic(WIN.artOf(a), q[1] - d / 2, q[2] - d / 2, d, d, 1, COL.white)
                 elseif crisp or chosen or over then
-                    self:pic(ABOF[a.id], q[1] - d / 2, q[2] - d / 2, d, d, 1, p.rgb)
+                    self:pic(WIN.artOf(a), q[1] - d / 2, q[2] - d / 2, d, d, 1, WIN.tintOf((chosen or over) and "on" or state))
                 end
             end
         end
@@ -412,7 +410,7 @@ function W:drawWheel(g, st)
     elseif kind == "node" then
         local a = K.ABILITY[what]
         local state = self:abilityState(st, what)
-        tip = C.abilityName(what) .. "|" .. C.profName(a.prof) .. "  " .. T("IGUI_RNR_LvN", tostring(a.lv)) .. "  -  " .. T("IGUI_RNR_State_" .. state) .. "|" .. T("IGUI_RNR_D_" .. what:gsub("%.", "_"))
+        tip = C.abilityName(what) .. "|" .. C.profName(a.prof) .. "  " .. T("IGUI_RNR_LvN", tostring(a.lv)) .. "  -  " .. T("IGUI_RNR_State_" .. state) .. "|" .. C.abilityFacts(a) .. "|" .. T("IGUI_RNR_D_" .. what:gsub("%.", "_"))
         if not K.works(what) then tip = tip .. "|" .. T("IGUI_RNR_NoEffectYet") end
         if state == "ready" then tip = tip .. "|" .. T("IGUI_RNR_NodeOpen")
         elseif state == "locked" then
@@ -429,6 +427,7 @@ function W:drawWheel(g, st)
     end
     self:hit(g.ax, g.ay, g.aw, g.ah, fn, tip)
     self.hits[#self.hits].wheel = true
+    if kind == "node" then self.hits[#self.hits].art = WIN.artOf(K.ABILITY[what]) end
 end
 
 -- ------------------------------------------------------------------ the level button (one place for all of them)
@@ -633,11 +632,10 @@ function W:drawPanel(g, st)
         local mid = cy + (rh - 2 - fh(S)) / 2
         self:txt("Lv." .. a.lv, ix, mid, tc)
         local ax = ix + tw("Lv.10") + 8
-        -- the same shape as on the wheel
-        local sd = math.floor(math.min(rh - 3, fh(S) * 1.9))
-        local shape = (state == "on" or state == "paused") and ABON[a.id] or ABOF[a.id]
+        -- the same picture as on the wheel
+        local sd = math.floor(math.min(rh - 1, 40))
         if state == "ready" then self:pic("glow", ax - sd * 0.25, cy + (rh - 2) / 2 - sd * 0.75, sd * 1.5, sd * 1.5, 0.5 + 0.4 * self.pulse, c) end
-        self:pic(shape, ax, cy + (rh - 2 - sd) / 2, sd, sd, 1, state == "paused" and GREY or (state == "ready" and COL.white or c))
+        self:pic(WIN.artOf(a), ax, cy + (rh - 2 - sd) / 2, sd, sd, 1, WIN.tintOf(state))
         ax = ax + sd + 8
         local right = ix + iw
         local aid = a.id
@@ -651,8 +649,8 @@ function W:drawPanel(g, st)
             self:pic(state == "locked" and "lock" or "check", right - fh(S), mid, fh(S), fh(S), 1, state == "on" and COL.good or (state == "paused" and COL.bad or COL.line))
             right = right - fh(S) - 8
         end
-        self:txt(fit(C.abilityName(a.id), right - ax), ax, two and cy + pad or mid, state == "locked" and COL.dim or COL.text)
-        if two then self:txt(fit(T("IGUI_RNR_Type_" .. a.type:sub(1, 1)) .. (a.en ~= C.abilityName(a.id) and " - " .. a.en or ""), right - ax), ax, cy + pad + fh(S), COL.sub) end
+        self:txt(fit(C.abilityName(a.id), right - ax), ax, two and cy + pad or mid, state == "locked" and COL.dim or (K.isUlt(a) and COL.gold or COL.text))
+        if two then self:txt(fit(C.abilityFacts(a) .. (a.en ~= C.abilityName(a.id) and " - " .. a.en or ""), right - ax), ax, cy + pad + fh(S), COL.sub) end
         cy = cy + rh
     end
     -- the chosen ability
@@ -663,6 +661,12 @@ function W:drawPanel(g, st)
     self:rect(ix - 6, cy, iw + 12, dh, 0.6, COL.dark)
     self:frame(ix - 6, cy, iw + 12, dh, 1, state == "ready" and c or COL.line)
     local dy, bottom = cy + 6, cy + dh - 6
+    -- its picture, in the size it was drawn in or twice that
+    if iw >= 300 and dh >= 76 then
+        local pd = (iw >= 420 and dh >= 190) and 128 or 64
+        self:pic(WIN.artOf(a), ix - 2, cy + 6, pd, pd, 1, state == "paused" and WIN.tintOf(state) or COL.white)
+        ix, iw = ix + pd + 6, iw - pd - 6
+    end
     self:txt(fit(C.abilityName(a.id), iw * 0.62), ix, dy, COL.text)
     self:txtR(fit(T("IGUI_RNR_State_" .. state), iw * 0.36), ix + iw, dy, state == "on" and COL.good or (state == "ready" and c or (state == "paused" and COL.bad or COL.dim)))
     dy = dy + fh(S) + 3

@@ -112,6 +112,18 @@ function C.tell(text, bad)
     end
 end
 function C.abilityName(abId) return K.T("IGUI_RNR_A_" .. tostring(abId):gsub("%.", "_")) end
+local function span(sec) return sec >= 120 and K.T("IGUI_RNR_Fact_min", string.format("%.0f", sec / 60)) or K.T("IGUI_RNR_Fact_sec", string.format("%.0f", sec)) end
+-- "Active, lasts 15 s, cooldown 3 min"
+function C.abilityFacts(a)
+    local s = K.T("IGUI_RNR_Type_" .. a.type:sub(1, 1))
+    local d = K.FX.DEF[a.id]
+    if d and K.isHotbar(a) then
+        if (d.dur or 0) > 0 and not d.hideDur then s = s .. ", " .. K.T("IGUI_RNR_Fact_dur", span(d.dur)) end
+        local cd = K.FX.cooldown(a.id)
+        if cd > 0 then s = s .. ", " .. K.T("IGUI_RNR_Fact_cd", span(cd)) end
+    end
+    return s
+end
 -- the person of a profession: "Red, 46" and the line about them
 function C.whoName(i) return K.PROFS[i] and K.T("IGUI_RNR_WhoAge", K.T("IGUI_RNR_W_" .. K.PROFS[i].id), tostring(K.PROFS[i].age)) or "?" end
 function C.whoTip(i) return C.whoName(i) .. "|" .. K.T("IGUI_RNR_Y_" .. K.PROFS[i].id) end

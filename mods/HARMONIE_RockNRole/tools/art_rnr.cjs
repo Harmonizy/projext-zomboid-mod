@@ -45,6 +45,7 @@ const I={
  Fitness:'M12 20Q3 14 3 8.500 3 4 7.500 4 10.500 4 12 7q1.500-3 4.500-3Q21 4 21 8.500 21 14 12 20zM4 12h4l2-3 3 6 2-3h5',
  type_P:'M12 3l8 3v6q0 6-8 9-8-3-8-9V6zM8.500 12l2.500 2.500 4.500-5',
  type_A:'M13 2 5 14h6l-1 8 9-13h-7z',
+ type_U:'M12 2.500l2.800 6.300 6.700.700-5 4.600 1.400 6.700L12 17.300l-5.900 3.500 1.400-6.700-5-4.600 6.700-.700z',
  type_C:'M4 20 14 10M13 5l6 6 2-2-6-6zM11 7l6 6M4 13v7h7',
  type_S:'M3 12l4-4 5 2 5-2 4 4-7 7-2-1-2 1zM8 13l3 3M11 11l4 4',
  tab_tree:'M12 2a10 10 0 1 0 .01 0M12 8a4 4 0 1 0 .01 0M12 2v6M12 16v6M2 12h6M16 12h6',
@@ -73,9 +74,8 @@ function roman(k,cx,cy,d,c,o=1){
  for(const g of t){b+=GLYPH[g][1].map(p=>`<path d="${p}" transform="translate(${x.toFixed(2)} ${(cy-h/2).toFixed(2)}) scale(${h.toFixed(3)})"/>`).join('');x+=GLYPH[g][0]*h}
  return `<g fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width=".15" stroke-linecap="round" stroke-linejoin="round">${b}</g>`;
 }
-// abilities: 4, 5, 6, 8, 12 corners for level 2, 4, 6, 8, 10
-const SIDES=[4,5,6,8,12],TURN=[45,0,0,22.5,15];
-const poly=(n,cx,cy,r)=>{const m=[1.16,1.06,1.03,1.01,1][n];return Array.from({length:SIDES[n]},(_,i)=>{const a=(-90+TURN[n]+i*360/SIDES[n])*Math.PI/180;return (cx+r*m*Math.cos(a)).toFixed(2)+','+(cy+(n===1?r*.06:0)+r*m*Math.sin(a)).toFixed(2)}).join(' ')};
+// the pictures of the abilities come from tools/abilities_rnr.py (run it first)
+const pixel=(id,n)=>'data:image/png;base64,'+fs.readFileSync(path.join(OUT,`a_${id}_${n}.png`)).toString('base64');
 const mix=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.slice(i,i+2),16)+parseInt(b.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join('');
 // the wheel at rest: nothing raised, nothing open. What is raised is drawn over it by the game.
 function wheel(w){
@@ -91,8 +91,7 @@ function wheel(w){
  for(let i=0;i<N;i++){const c=mix(jobs[i].hex,jobs[(i+N-1)%N].hex);for(let k=1;k<=10;k++){const [x,y]=xy(rl(k),i),d=Q.node[k-1]*512;
   b+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(d/2-.8).toFixed(2)}" fill="#121924" stroke="#66738A" stroke-width="1.6"/>`+roman(k,x,y,d,'#8794AA')}}
  jobs.forEach((j,i)=>{for(let s=0;s<5;s++){const [x,y]=xy(rl(2*s+2.5),i+.5),d=Q.abil[s]*512,k=d*.50/24;
-  b+=`<polygon points="${poly(s,x,y,d/2-.9)}" fill="#0F151E" stroke="${j.hex}" stroke-opacity=".62" stroke-width="1.7" stroke-linejoin="round"/>
-  <path d="${I['type_'+j.abilities[s].type[0]]}" transform="translate(${(x-12*k).toFixed(2)} ${(y-12*k).toFixed(2)}) scale(${k.toFixed(3)})" fill="none" stroke="${j.hex}" stroke-opacity=".60" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`}});
+  const e=d*1.16;b+=`<image href="${pixel(j.id,s+1)}" x="${(x-e/2).toFixed(2)}" y="${(y-e/2).toFixed(2)}" width="${e.toFixed(2)}" height="${e.toFixed(2)}" opacity=".58"/>`}});
  jobs.forEach((j,i)=>{b+=`<path d="${sector(H-1,H+5,i+.04,i+.96)}" fill="${j.hex}" opacity=".95"/>`});
  b+=`<circle cx="512" cy="512" r="${H-3}" fill="url(#c)" stroke="#C6A56B" stroke-width="2.2"/><circle cx="512" cy="512" r="${H-10}" fill="none" stroke="#C6A56B" stroke-width="1" opacity=".5"/>`;
  for(let i=0;i<66;i++)b+=`<path d="M${pt(H-10,i/2)}L${pt(H-(i%2?14:17),i/2)}" stroke="#C6A56B" stroke-width="1" opacity=".45"/>`;
@@ -115,19 +114,14 @@ const files={
  'float':[96,svg(96,`<circle cx="48" cy="48" r="46" fill="#0D121B"/>${wheelMini(48,48,43,3)}${up(48,46,11,'#FFF4DD')}`)],
  'logo':[96,svg(96,`${wheelMini(48,48,45,2.5)}${up(48,46,11,'#FFF4DD')}`)],
 };
-for(const k in I)files[k.startsWith('type_')||k.startsWith('tab_')||/^[a-z]/.test(k)?k:'sk_'+k]=[96,svg(96,icon(I[k],'#fff',1.75),'0 0 24 24')];
-// a level that is raised (on_) or not (of_), an ability that is open (ab_on_) or not (ab_of_); white parts take the colour in the game
+for(const k in I)if(!/^type_[PACS]$/.test(k))files[k.startsWith('type_')||k.startsWith('tab_')||/^[a-z]/.test(k)?k:'sk_'+k]=[96,svg(96,icon(I[k],'#fff',1.75),'0 0 24 24')];
+// a level that is raised (on_) or not (of_); white parts take the colour in the game
 for(let k=1;k<=10;k++){
  files['on_'+k]=[96,svg(96,'<circle cx="48" cy="48" r="46" fill="#fff"/><circle cx="48" cy="48" r="41.500" fill="none" stroke="#000" stroke-width="3" opacity=".22"/>'+roman(k,48,48,96,'#0B1017'))];
  files['of_'+k]=[96,svg(96,'<circle cx="48" cy="48" r="44" fill="#121924" stroke="#fff" stroke-width="5"/>'+roman(k,48,48,96,'#fff'))];
 }
-for(let n=0;n<5;n++)for(const t of 'PACS'){
- const mark=c=>`<path d="${I['type_'+t]}" transform="translate(24 24) scale(2)" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`;
- files['ab_on_'+(n+1)+t]=[96,svg(96,`<polygon points="${poly(n,48,48,43)}" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><polygon points="${poly(n,48,48,38)}" fill="none" stroke="#000" stroke-width="3" opacity=".22" stroke-linejoin="round"/>${mark('#0B1017')}`)];
- files['ab_of_'+(n+1)+t]=[96,svg(96,`<polygon points="${poly(n,48,48,41)}" fill="#0F151E" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>${mark('#fff')}`)];
-}
 // small twins, drawn small on purpose: the game does not smooth a picture it shrinks a lot
-for(const k of Object.keys(files))if(/^(sk_|type_|on_|of_|ab_|cap|ring|disc|badge|glow|check|lock)/.test(k))files[k+'_s']=[32,files[k][1].replace('width="96" height="96"','width="32" height="32"').replace('width="64" height="64"','width="32" height="32"').replace(/viewBox="0 0 32 32"/,'viewBox="0 0 96 96"')];
+for(const k of Object.keys(files))if(/^(sk_|type_|on_|of_|cap|ring|disc|badge|glow|check|lock)/.test(k))files[k+'_s']=[32,files[k][1].replace('width="96" height="96"','width="32" height="32"').replace('width="64" height="64"','width="32" height="32"').replace(/viewBox="0 0 32 32"/,'viewBox="0 0 96 96"')];
 const poster=w=>svg(w,`<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17202C"/><stop offset="1" stop-color="#0A0E14"/></linearGradient></defs>
  <rect width="512" height="512" fill="url(#p)"/><rect x="8" y="8" width="496" height="496" fill="none" stroke="#C6A56B" stroke-width="3"/>${wheelMini(256,206,164,4)}${up(256,200,38,'#FFF4DD')}
  <text x="256" y="428" text-anchor="middle" font-family="Loma,Arial" font-weight="700" font-size="50" fill="#F2F4F8" letter-spacing="2">ROCK N ROLE</text>

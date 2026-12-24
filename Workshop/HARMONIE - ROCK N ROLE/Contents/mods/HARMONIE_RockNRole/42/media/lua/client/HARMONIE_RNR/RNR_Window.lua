@@ -112,7 +112,7 @@ end
 WIN.fit, WIN.wrap = fit, wrap
 -- pictures drawn small have a small twin ("_s", tools/art_rnr.cjs): the game
 -- does not smooth a picture that it shrinks a lot
-local texCache, smallOf = {}, {}
+local texCache, smallOf, sizeOf = {}, {}, {}
 local SMALL = { cap = true, ring = true, disc = true, badge = true, glow = true, check = true, lock = true }
 local function tex(name)
     local t = texCache[name]
@@ -253,11 +253,18 @@ function W:txt(s, x, y, c, f, a) self:drawText(tostring(s), x, y, c[1], c[2], c[
 function W:txtC(s, x, y, c, f) self:drawText(tostring(s), x - tw(s, f) / 2, y, c[1], c[2], c[3], 1, f or S) end
 function W:txtR(s, x, y, c, f) self:drawText(tostring(s), x - tw(s, f), y, c[1], c[2], c[3], 1, f or S) end
 function W:pic(name, x, y, w, h, a, c)
-    if w <= 40 then
+    if name:sub(1, 2) == "a_" then
+        -- a pixel picture: 36, 64 or 128 px big
+        if w <= 72 then
+            local q = sizeOf[name]
+            if not q then q = { name .. "_s", name .. "_m" }; sizeOf[name] = q end
+            name = w <= 40 and q[1] or q[2]
+        end
+    elseif w <= 40 then
         local s = smallOf[name]
         if s == nil then
             local p = name:match("^(%a%a%a?%a?)_")
-            s = (SMALL[name] or p == "sk" or p == "type" or p == "on" or p == "of" or p == "ab") and name .. "_s" or false
+            s = (SMALL[name] or p == "sk" or p == "type" or p == "on" or p == "of") and name .. "_s" or false
             smallOf[name] = s
         end
         name = s or name
@@ -266,13 +273,16 @@ function W:pic(name, x, y, w, h, a, c)
     c = c or COL.white
     if t then self:drawTextureScaled(t, x, y, w, h, a or 1, c[1], c[2], c[3]) end
 end
--- the shape of an ability as in the tree: tells two abilities of one person apart
-local shapeName = {}
-function WIN.shapeOf(a)
-    local s = shapeName[a.id]
-    if not s then s = "ab_on_" .. string.format("%d", math.floor(a.lv / 2)) .. a.type:sub(1, 1); shapeName[a.id] = s end
+-- the picture of an ability (made by tools/abilities_rnr.py) and how bright it
+-- is: open = as it is, paused = reddish, not open yet = in the dark
+local artName = {}
+function WIN.artOf(a)
+    local s = artName[a.id]
+    if not s then s = "a_" .. K.PROFS[a.prof].id .. "_" .. string.format("%d", math.floor(a.lv / 2)); artName[a.id] = s end
     return s
 end
+local TINT = { on = COL.white, ready = COL.white, paused = { 0.66, 0.40, 0.38 }, locked = { 0.44, 0.47, 0.54 } }
+function WIN.tintOf(state) return TINT[state] or COL.white end
 -- a filled quad (the window sits at 0, 0: screen and window places are the same)
 function W:quad(x1, y1, x2, y2, x3, y3, x4, y4, a, c)
     if self.javaObject then self.javaObject:DrawTexture(nil, x1, y1, x2, y2, x3, y3, x4, y4, c[1], c[2], c[3], a) end
@@ -405,11 +415,11 @@ function W:drawTop()
     end
 end
 function W:drawTip()
-    local tip
+    local tip, art
     for i = #self.hits, 1, -1 do
         local h = self.hits[i]
         if self:over(h.x, h.y, h.w, h.h) then
-            tip = type(h.tip) == "function" and h.tip() or h.tip
+            tip, art = type(h.tip) == "function" and h.tip() or h.tip, h.art
             if tip or h.solid then break end
         end
     end
@@ -417,15 +427,18 @@ function W:drawTip()
     local ls = wrap(tip, 380, S)
     local w, lh = 0, fh(S) + 1
     for _, l in ipairs(ls) do w = math.max(w, tw(l)) end
-    w = w + 18
-    local h = #ls * lh + 12
+    -- an ability shows its picture beside the words
+    local side = art and 134 or 0
+    w = w + 18 + side
+    local h = math.max(#ls * lh + 12, art and 140 or 0)
     local x, y = self.mx + 18, self.my + 18
     if x + w > self.width - 6 then x = self.mx - w - 8 end
     if y + h > self.height - 6 then y = self.my - h - 8 end
     x, y = math.max(4, x), math.max(4, y)
     self:rect(x, y, w, h, 0.98, COL.dark)
     self:frame(x, y, w, h, 1, COL.gold)
-    for i, l in ipairs(ls) do self:txt(l, x + 9, y + 6 + (i - 1) * lh, i == 1 and COL.gold or COL.text) end
+    if art then self:pic(art, x + 6, y + (h - 128) / 2, 128, 128) end
+    for i, l in ipairs(ls) do self:txt(l, x + 9 + side, y + 6 + (i - 1) * lh, i == 1 and COL.gold or COL.text) end
 end
 function W:drawMessage()
     local m = C.message

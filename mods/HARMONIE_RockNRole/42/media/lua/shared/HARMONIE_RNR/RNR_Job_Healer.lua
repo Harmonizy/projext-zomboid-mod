@@ -7,8 +7,9 @@
 --   Herbal Formulation     the herb table (client/RNR_Herbs.lua): one effect
 --   Therapeutic Treatment  massage: 30 percent off every stiff muscle, once
 --                          per 12 game hours and person
---   Grandmaster of Herbs   the same table: up to three effects, made for one
---                          named person, with a name of your own
+--   Grandmaster of Herbs   ULTIMATE: the same table for one remedy with up to
+--                          three effects, made for one named person, with a
+--                          name of your own; the cooldown starts when it is made
 --
 -- A remedy is a real item (Base.RNR_HerbRemedy, a drink). What it does is
 -- written on the item by the server when it is made and read by the server
@@ -155,16 +156,27 @@ FX.def("traditional_healer.therapeutic_treatment", {
 })
 
 -- ------------------------------------------------------------------ the herb table
-FX.def("traditional_healer.grandmaster_of_herbs", {
-    window = "herbs", cd = 0,
+local GRAND = "traditional_healer.grandmaster_of_herbs"
+FX.def(GRAND, {
+    window = "herbs", cd = 900,
     use = function(p)
         K.toClient(p, "herbs", {})
-        return true
+        return nil         -- S.herbMake starts the cooldown
     end,
 })
+-- the ultimate is in its slot and ready (both sides)
+function J.masterReady(p)
+    if not K.has(p, GRAND) then return false end
+    if K.authority() then
+        local e = S.entry(p)
+        return e ~= nil and e.eq[K.ULT] == GRAND and FX.left(e, GRAND) <= 0
+    end
+    local C = K.Client
+    return C.st.eq[K.ULT] == GRAND and C.ultHeld() <= 0
+end
 -- how many effects may this character put into one remedy?
 function J.maxEffects(p)
-    if K.has(p, "traditional_healer.grandmaster_of_herbs") then return 3 end
+    if J.masterReady(p) then return 3 end
     return K.has(p, "traditional_healer.herbal_formulation") and 1 or 0
 end
 -- usable herbs carried (bags too): { [effect] = { items } }, mortar?
@@ -230,7 +242,12 @@ S.H.herbMake = function(p, e, args)
     end
     local score = math.max(0, math.min(1, tonumber(args.score) or 0))
     local word, power = J.wordOf(score)
-    local master = max == 3
+    local master = max == 3 and (#list > 1 or (args.who and args.who ~= "") or (args.name and args.name ~= ""))
+    if master then
+        FX.startCd(e, GRAND)
+        FX.pushTimes(p, e)
+        LOG("%s used %s", S.key(p), GRAND)
+    end
     local md = call(item, "getModData")
     md.RNR_fx, md.RNR_q, md.RNR_word, md.RNR_by = table.concat(list, ";"), power, word, K.nameOf(p)
     if master and args.who and args.who ~= "" then md.RNR_for = clean(args.who, 60) end

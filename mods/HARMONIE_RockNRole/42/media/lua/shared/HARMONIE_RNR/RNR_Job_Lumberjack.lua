@@ -8,8 +8,9 @@
 --   Clean Cut       25 percent for one more log when the tree falls
 --   Timber Line     one press, the nearest trees one after another
 --                   (client/RNR_Slots.lua queues the game's own chop action)
---   Prime Timber    what this character builds with Woodwork is 30 percent
---                   stronger
+--   Prime Timber    ULTIMATE, three minutes: Woodwork buildings are 50 percent
+--                   stronger, every tree gives one more log, chopping
+--                   gives half its endurance back
 --
 -- All through the game's ISChopTreeAction (the right-click "Chop tree"):
 -- its animEvent and useEndurance run where the world lives.
@@ -22,13 +23,20 @@ local S, FX, call = K.Server, K.FX, K.call
 K.Lumber = K.Lumber or {}
 local J = K.Lumber
 local function LOG(fmt, ...) K.log("Lumberjack", fmt, ...) end
-J.SAVE, J.LINE_SAVE, J.EXTRA, J.HEALTH = 0.20, 0.35, 25, 1.30
+J.SAVE, J.LINE_SAVE, J.PRIME_SAVE, J.EXTRA, J.HEALTH = 0.20, 0.35, 0.50, 25, 1.50
+local PRIME = "lumberjack.prime_timber"
 J.TREES, J.RANGE = 5, 10       -- Timber Line
 
 FX.def("lumberjack.wood_sense", {})
 FX.def("lumberjack.efficient_chop", {})
 FX.def("lumberjack.clean_cut", {})
-FX.def("lumberjack.prime_timber", {})
+FX.def(PRIME, {
+    cd = 900, dur = 180,
+    use = function(p)
+        FX.start(p, PRIME)
+        return true, "IGUI_RNR_Msg_prime"
+    end,
+})
 FX.def("lumberjack.timber_line", {
     cd = 120, dur = 180,
     use = function(p)
@@ -68,10 +76,11 @@ end
 function J.fell(p, sq, size, before)
     local got = J.logsOn(sq) - before
     J.learn(size, got)
-    if K.has(p, "lumberjack.clean_cut") and FX.rand(100) < J.EXTRA and sq and sq.AddWorldInventoryItem then
-        call(sq, "AddWorldInventoryItem", "Base.Log", 0.5, 0.5, 0)
-        FX.tell(p, "IGUI_RNR_Msg_extraLog")
-        LOG("%s: one more log (the tree gave %d)", K.nameOf(p), got)
+    local more = (K.has(p, "lumberjack.clean_cut") and FX.rand(100) < J.EXTRA and 1 or 0) + (FX.running(p, PRIME) and 1 or 0)
+    if more > 0 and sq and sq.AddWorldInventoryItem then
+        for _ = 1, more do call(sq, "AddWorldInventoryItem", "Base.Log", 0.5, 0.5, 0) end
+        FX.tell(p, "IGUI_RNR_Msg_extraLog", tostring(more))
+        LOG("%s: %d more log(s) (the tree gave %d)", K.nameOf(p), more, got)
     end
 end
 
@@ -84,6 +93,7 @@ function J.wrap(why)
         local p = self.character
         local save = K.has(p, "lumberjack.efficient_chop") and J.SAVE or 0
         if FX.running(p, "lumberjack.timber_line") and K.authority() then save = math.max(save, J.LINE_SAVE) end
+        if K.authority() and FX.running(p, PRIME) then save = math.max(save, J.PRIME_SAVE) end
         if save == 0 then return use(self, ...) end
         local before = FX.stat(p, "ENDURANCE")
         use(self, ...)
@@ -123,7 +133,7 @@ end
 function J.stronger(thumpable, item)
     if not K.authority() or type(item) ~= "table" or not item.objectInfo or not thumpable then return end
     local p = item.character or (getSpecificPlayer and item.player and getSpecificPlayer(item.player))
-    if not K.has(p, "lumberjack.prime_timber") or not J.isWoodwork(item) then return end
+    if not p or not FX.running(p, PRIME) or not J.isWoodwork(item) then return end
     local max = tonumber(call(thumpable, "getMaxHealth")) or 0
     if max <= 0 then return end
     call(thumpable, "setMaxHealth", math.floor(max * J.HEALTH))

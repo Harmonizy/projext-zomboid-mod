@@ -181,7 +181,7 @@ end
 function FX.running(p, abId)
     local t = FX.on[S.key(p)]
     local o = t and t[abId]
-    if o and o.till > K.nowMs() then return o end
+    if o and o.till > K.nowMs() and K.on("AbilityEffects") then return o end
     return nil
 end
 function FX.start(p, abId, more)
@@ -371,10 +371,13 @@ S.ADMIN.job = function(p, e, id, n)
     S.ADMIN.setLevel(p, e, pr.left, 10)
     S.ADMIN.setLevel(p, e, pr.right, 10)
     for _, a in ipairs(pr.abilities) do if e.ab[a.id] == nil then e.ab[a.id] = K.worldHours() end end
-    -- its pressed ones into the slots
+    -- its pressed ones into the slots, the ultimate into its own
     local s = 0
     e.eq = {}
-    for _, a in ipairs(pr.abilities) do if K.isHotbar(a) and s < K.SLOTS then s = s + 1; e.eq[s] = a.id end end
+    for _, a in ipairs(pr.abilities) do
+        if K.isUlt(a) then e.eq[K.ULT] = a.id
+        elseif K.isHotbar(a) and s < K.SLOTS then s = s + 1; e.eq[s] = a.id end
+    end
     FX.teach(p, e)
     return true
 end

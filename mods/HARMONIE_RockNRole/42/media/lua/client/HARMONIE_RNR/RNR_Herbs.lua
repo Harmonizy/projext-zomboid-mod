@@ -1,8 +1,8 @@
 --============================================================================
 -- HARMONIE - ROCK N ROLE 1.1.0: the herb table (client)
 --
--- Herbal Formulation: one effect. Grandmaster of Herbs: up to three, for one
--- named person, with a name of its own. Pick -> grind (press when the pestle
+-- Herbal Formulation: one effect. Grandmaster of Herbs (ultimate, ready): up
+-- to three, for one named person, with a name of its own. Pick -> grind (press when the pestle
 -- is in the green, five times) -> the server takes the herbs and gives the
 -- remedy. The list of herbs is read on opening, after a remedy and with the
 -- Refresh button.
@@ -103,7 +103,8 @@ function H:strike(missed)
     if self.n < HB.HITS then return self:newSweep() end
     self.phase, self.score, self.sentAt = "wait", self.sum / HB.HITS, K.nowMs()
     local args = { fx = self:chosen(), score = self.score }
-    if self.max == 3 then args.who, args.name = self.who, self.name or self:autoName() end
+    -- one plain effect does not spend the ultimate
+    if self.max == 3 and (#args.fx > 1 or self.who or self.name) then args.who, args.name = self.who, self.name or self:autoName() end
     C.send("herbMake", args)
 end
 C.H.herbMade = function(args)

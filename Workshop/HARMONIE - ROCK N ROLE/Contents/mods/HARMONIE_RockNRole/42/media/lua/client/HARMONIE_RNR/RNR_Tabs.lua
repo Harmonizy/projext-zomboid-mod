@@ -1,6 +1,6 @@
 --============================================================================
 -- HARMONIE - ROCK N ROLE 1.1.0: the other tabs (client)
---   active  four slots for active abilities (at most two of level 10)
+--   active  four slots for active abilities and the one of the ultimate
 --   char    who this is, every skill with its level, XP and button
 --   guide   how it all works
 --   debug   (admins) test tools; the server checks the admin again
@@ -61,7 +61,7 @@ function W:drawActive(x, y, w, h)
     local ty = y + fh(M) + fh(S) + 24
     local rh = fh(S) * 2 + 10
     local slotOf = {}
-    for s = 1, K.SLOTS do if st.eq[s] then slotOf[st.eq[s]] = s end end
+    for s = 1, K.ULT do if st.eq[s] then slotOf[st.eq[s]] = s end end
     self:scrolled("active", x + 8, ty, lw - 16, y + h - ty - 8, function(cy)
         for _, a in ipairs(activeList(st)) do
             if cy + rh > ty - rh and cy < y + h then
@@ -73,62 +73,74 @@ function W:drawActive(x, y, w, h)
                 local tc = state == "on" and pr.rgb or COL.dim
                 self:rect(x + 8, cy, 3, rh - 3, 1, tc)
                 local fd = rh - 9
-                self:pic("p_" .. pr.id, x + 15, cy + 3, fd, fd, state == "on" and 1 or 0.55)
-                self:pic(WIN.shapeOf(a), x + 19 + fd, cy + (rh - 3 - 24) / 2, 24, 24, state == "on" and 1 or 0.6, tc)
-                local ax = x + 15 + fd + 34
+                self:pic(WIN.artOf(a), x + 15, cy + 3, fd, fd, 1, WIN.tintOf(state))
+                self:pic("p_" .. pr.id, x + 19 + fd, cy + 3, fd, fd, state == "on" and 1 or 0.45)
+                local ax = x + 27 + fd * 2
                 local s = T("IGUI_RNR_State_" .. state)
                 if not K.works(a.id) then s = T("IGUI_RNR_Act_NoEffect") end
-                if slotOf[a.id] then s = T("IGUI_RNR_Act_InSlot", tostring(slotOf[a.id])) end
+                if slotOf[a.id] then s = slotOf[a.id] == K.ULT and T("IGUI_RNR_Act_InUlt") or T("IGUI_RNR_Act_InSlot", tostring(slotOf[a.id])) end
                 self:txtR(s, x + lw - 28, cy + 4, slotOf[a.id] and COL.gold or (not K.works(a.id) and COL.sub or state == "on" and COL.good or (state == "ready" and COL.gold or COL.dim)))
                 local room = x + lw - 28 - tw(s) - 12 - ax
-                self:txt(fit(C.abilityName(a.id) .. (K.isMaster(a) and "  (" .. T("IGUI_RNR_Master") .. ")" or ""), room), ax, cy + 4, state == "on" and COL.text or COL.dim)
+                self:txt(fit(C.abilityName(a.id) .. (K.isUlt(a) and "  (" .. T("IGUI_RNR_Ult") .. ")" or ""), room), ax, cy + 4, K.isUlt(a) and state == "on" and COL.gold or (state == "on" and COL.text or COL.dim))
                 self:txt(fit(C.profName(a.prof) .. "  Lv." .. a.lv .. "  -  " .. T("IGUI_RNR_D_" .. a.id:gsub("%.", "_")), x + lw - 28 - ax), ax, cy + 4 + fh(S), COL.sub)
                 local aid = a.id
                 self:hit(x + 8, cy, lw - 24, rh - 3, function()
                     if state == "on" then self.pick = self.pick ~= aid and aid or nil
                     else self:selectJob(a.prof, aid); self:setTab("tree") end
                 end, state == "on" and T("IGUI_RNR_Act_PickTip") or T("IGUI_RNR_Act_GoTip"))
+                self.hits[#self.hits].art = WIN.artOf(a)
             end
             cy = cy + rh
         end
         return cy
     end)
-    -- the four slots
+    -- the four slots, then the ultimate's own
     local sx, sw = x + lw + 16, w - lw - 16
     self:card(sx, y, sw, h)
     self:txt(T("IGUI_RNR_Act_Slots"), sx + 14, y + 10, COL.gold, M)
-    local masters = 0
-    for s = 1, K.SLOTS do if st.eq[s] and K.isMaster(K.ABILITY[st.eq[s]]) then masters = masters + 1 end end
-    self:txtR(T("IGUI_RNR_Act_Masters", tostring(masters), tostring(K.MASTERS)), sx + sw - 14, y + 12, masters >= K.MASTERS and COL.gold or COL.dim)
     local cy = y + fh(M) + 22
     local note = fh(S) * 4 + 20
-    local bh = math.min(math.floor((h - fh(M) - 30 - note) / K.SLOTS) - 8, fh(M) + fh(S) * 3 + 34)
-    for s = 1, K.SLOTS do
+    local bh = math.min(math.floor((h - fh(M) * 2 - 38 - note) / K.ULT) - 8, fh(M) + fh(S) * 3 + 34)
+    local held = C.ultHeld and C.ultHeld() or 0
+    for s = 1, K.ULT do
+        if s == K.ULT then
+            self:txt(T("IGUI_RNR_Act_UltSlot"), sx + 14, cy, COL.gold, M)
+            if held > 0 then self:txtR(T("IGUI_RNR_Act_UltHeld", tostring(math.ceil(held / 1000))), sx + sw - 14, cy + (fh(M) - fh(S)) / 2, COL.bad) end
+            cy = cy + fh(M) + 6
+        end
         local slot, abId = s, st.eq[s]
         local a = abId and K.ABILITY[abId]
         local can, why = false, nil
         if self.pick then can, why = K.equipCheck(st, slot, self.pick) end
+        if can and s == K.ULT and held > 0 and abId ~= self.pick then can, why = false, "IGUI_RNR_Why_ultHeld" end
+        why = why and T(why, tostring(math.ceil(held / 1000)))
         local over = self:over(sx + 14, cy, sw - 28, bh)
         self:rect(sx + 14, cy, sw - 28, bh, over and 1 or 0.7, COL.gap)
-        self:frame(sx + 14, cy, sw - 28, bh, 1, self.pick and (can and COL.gold or COL.bad) or COL.line)
+        self:frame(sx + 14, cy, sw - 28, bh, 1, self.pick and (can and COL.gold or COL.bad) or (s == K.ULT and COL.gold or COL.line))
         self:hit(sx + 14, cy, sw - 28, bh, self.pick and function()
             if can then C.send("equip", { slot = slot, ab = self.pick }); self.pick = nil
-            else C.tell(T(why), true) end
-        end or nil, self.pick and (can and T("IGUI_RNR_Act_PutTip", C.abilityName(self.pick), tostring(slot)) or T(why)) or (not a and T("IGUI_RNR_Act_EmptyTip") or nil))
-        self:txt(tostring(slot), sx + 28, cy + (bh - fh(L)) / 2, COL.gold, L)
+            else C.tell(why, true) end
+        end or nil, self.pick and (can and (s == K.ULT and T("IGUI_RNR_Act_PutUltTip", C.abilityName(self.pick)) or T("IGUI_RNR_Act_PutTip", C.abilityName(self.pick), tostring(slot))) or why) or (not a and T(s == K.ULT and "IGUI_RNR_Act_EmptyUltTip" or "IGUI_RNR_Act_EmptyTip") or nil))
+        if s == K.ULT then self:pic("type_U", sx + 24, cy + (bh - 28) / 2, 28, 28, 1, COL.gold)
+        else self:txt(tostring(slot), sx + 28, cy + (bh - fh(L)) / 2, COL.gold, L) end
         local tx = sx + 28 + tw("4", L) + 18
         if a then
             local on = K.active(st, abId)
-            local fd = math.min(bh - 14, 84)
-            self:pic("p_" .. K.PROFS[a.prof].id, tx - 4, cy + (bh - fd) / 2, fd, fd, on and 1 or 0.55)
-            self:pic(WIN.shapeOf(a), tx + fd - 30, cy + (bh + fd) / 2 - 27, 28, 28, 1, on and K.PROFS[a.prof].rgb or COL.dim)
-            tx = tx + fd + 8
+            local fd = bh >= 136 and 128 or (bh >= 68 and 64 or bh - 6)
+            self:pic(WIN.artOf(a), tx - 6, cy + (bh - fd) / 2, fd, fd, 1, WIN.tintOf(on and "on" or "paused"))
+            tx = tx + fd + 4
+            if bh >= 54 and sw >= 480 then
+                local pd = math.min(bh - 14, 64)
+                self:pic("p_" .. K.PROFS[a.prof].id, tx - 4, cy + (bh - pd) / 2, pd, pd, on and 1 or 0.45)
+                tx = tx + pd + 4
+            end
             local lb = T("IGUI_RNR_Act_Clear")
             local bw = tw(lb) + 22
-            self:button(sx + sw - 26 - bw, cy + 8, lb, function() C.send("equip", { slot = slot }) end, { w = bw, tip = T("IGUI_RNR_Act_ClearTip") })
+            local stay = s == K.ULT and held > 0
+            self:button(sx + sw - 26 - bw, cy + 8, lb, not stay and function() C.send("equip", { slot = slot }) end or nil, { w = bw, tip = stay and T("IGUI_RNR_Why_ultHeld", tostring(math.ceil(held / 1000))) or T("IGUI_RNR_Act_ClearTip") })
             local room = sx + sw - 36 - bw - tx
             self:txt(fit(C.abilityName(abId), room, M), tx, cy + 8, on and COL.text or COL.dim, M)
-            self:txt(fit(C.profName(a.prof) .. "  Lv." .. a.lv .. (K.isMaster(a) and "  (" .. T("IGUI_RNR_Master") .. ")" or "") .. (on and "" or "  " .. T("IGUI_RNR_State_paused")), room), tx, cy + 9 + fh(M), on and K.PROFS[a.prof].rgb or COL.bad)
+            self:txt(fit(C.profName(a.prof) .. "  Lv." .. a.lv .. (on and "" or "  " .. T("IGUI_RNR_State_paused")), room), tx, cy + 9 + fh(M), on and K.PROFS[a.prof].rgb or COL.bad)
             local n = math.floor((bh - 14 - fh(M) - fh(S)) / (fh(S) + 1))
             if n > 0 then self:para(T("IGUI_RNR_D_" .. abId:gsub("%.", "_")), tx, cy + 11 + fh(M) + fh(S), sx + sw - 30 - tx, COL.dim, S, n) end
         else
@@ -138,7 +150,7 @@ function W:drawActive(x, y, w, h)
     end
     cy = self:para(T("IGUI_RNR_Act_Rule"), sx + 14, cy + 2, sw - 28, COL.dim, S, 2)
     local keys = {}
-    for i = 1, K.SLOTS do keys[i] = K.Slots and K.Slots.keyName(i) or tostring(i) end
+    for i = 1, K.ULT do keys[i] = K.Slots and K.Slots.keyName(i) or tostring(i) end
     local lb = T(C.loadPrefs().bar == "0" and "IGUI_RNR_Act_BarOn" or "IGUI_RNR_Act_BarOff")
     local bw = tw(lb) + 24
     if K.Slots then self:button(sx + sw - bw - 14, cy + 2, lb, K.Slots.toggle, { w = bw, tip = T("IGUI_RNR_Act_BarTip") }) end

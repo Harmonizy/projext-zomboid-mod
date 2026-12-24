@@ -61,11 +61,11 @@
    {
     "id": "lumberjack.prime_timber",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Prime Timber",
     "th": "ไม้คัดพิเศษ",
-    "den": "Everything you build with Carpentry has 30% more health.",
-    "dth": "สิ่งก่อสร้างที่ใช้สกิล Carpentry ที่คุณสร้าง แข็งแรงขึ้น 30%"
+    "den": "What you build with Carpentry has 50% more health, every tree gives 1 more log, and chopping costs half the endurance.",
+    "dth": "ของที่สร้างด้วยสกิล Carpentry แข็งแรงขึ้น 50% ต้นไม้ทุกต้นให้ไม้เพิ่ม 1 ท่อน และตัดไม้ใช้แรงแค่ครึ่งเดียว"
    }
   ]
  },
@@ -131,7 +131,7 @@
    {
     "id": "furniture_maker.masterwork_furniture",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Masterwork Furniture",
     "th": "เฟอร์นิเจอร์ชั้นครู",
     "den": "Build a bed that improves sleep, or a cabinet that holds 30% more (does not add to the level 6 ability).",
@@ -201,7 +201,7 @@
    {
     "id": "security_guard.hold_the_line",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Hold the Line",
     "th": "ยืนหยัดรักษาแนว",
     "den": "For 15 seconds you shove harder and lose balance less. Cooldown 180 seconds.",
@@ -271,7 +271,7 @@
    {
     "id": "assault.breach_and_clear",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Breach & Clear",
     "th": "เข้ากวาดพื้นที่",
     "den": "12 seconds: change weapons 40% faster, reload 35% faster, less movement penalty. Cooldown 180 seconds.",
@@ -341,7 +341,7 @@
    {
     "id": "gunner.deadeye",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Deadeye",
     "th": "สมาธิมือปืน",
     "den": "10 seconds: recoil 60% weaker, aiming 50% faster. Drains endurance and stops when you run out. Cooldown 180 seconds.",
@@ -411,7 +411,7 @@
    {
     "id": "hunter.trophy_hunt",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Trophy Hunt",
     "th": "ภารกิจล่าสัตว์พิเศษ",
     "den": "Read the signs to start a hunt for one special animal with trophy materials, once per target.",
@@ -481,7 +481,7 @@
    {
     "id": "tracker.hunting_ground",
     "lv": 10,
-    "type": "S",
+    "type": "U",
     "en": "Hunting Ground",
     "th": "เขตล่าสัตว์",
     "den": "Set one hunting ground of your own: traps inside catch 25% more often. One ground at a time.",
@@ -551,11 +551,11 @@
    {
     "id": "trapmaker.live_capture",
     "lv": 10,
-    "type": "P",
+    "type": "U",
     "en": "Live Capture",
     "th": "จับเป็น",
-    "den": "Animals you take alive from a trap have not suffered from the hours in it: ready to keep, breed or trade.",
-    "dth": "สัตว์ที่คุณเอาออกจากกับดักตอนยังเป็นจะไม่โทรมจากการติดกับนาน พร้อมเอาไปเลี้ยง เพาะพันธุ์ หรือซื้อขาย"
+    "den": "Calls animals to your traps: every baited trap of yours within 150 tiles gets 6 hours worth of chances at once. While it lasts, animals come out of a trap unharmed.",
+    "dth": "เรียกสัตว์เข้ากับดัก: กับดักของคุณที่ใส่เหยื่อไว้ในระยะ 150 ช่อง ได้ลุ้นจับทันทีเท่ากับ 6 ชั่วโมง ระหว่างที่ยังทำงาน เอาสัตว์ออกจากกับดักได้โดยไม่เจ็บ"
    }
   ]
  },
@@ -621,7 +621,7 @@
    {
     "id": "leatherworker.masterwork_backpack",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Masterwork Backpack",
     "th": "กระเป๋าชั้นครู",
     "den": "A backpack with one perk of your choice: more room, less weight, or longer life.",
@@ -691,7 +691,7 @@
    {
     "id": "livestock_producer.premium_meat",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Premium Meat",
     "th": "เนื้อเกรดสูง",
     "den": "Premium meat from well-kept animals, for fine recipes.",
@@ -761,7 +761,7 @@
    {
     "id": "rancher.pedigree_breeding",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Pedigree Breeding",
     "th": "พัฒนาสายพันธุ์",
     "den": "Keep a pedigree and pair animals for better yield or strength.",
@@ -831,7 +831,7 @@
    {
     "id": "garden_chef.perfect_diet",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Perfect Diet",
     "th": "อาหารเฉพาะบุคคล",
     "den": "A meal set for one chosen person: endurance recovery, or more Strength and Fitness XP.",
@@ -901,7 +901,7 @@
    {
     "id": "seafood_chef.ocean_feast",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Ocean Feast",
     "th": "สำรับริมน้ำ",
     "den": "A feast in portions: whoever eats regains endurance and feels less tired for a while.",
@@ -971,7 +971,7 @@
    {
     "id": "spearfisher.river_monster",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "River Monster",
     "th": "ยักษ์แห่งสายน้ำ",
     "den": "Track and catch an extra large fish in a small game; each water needs time to recover.",
@@ -1041,7 +1041,7 @@
    {
     "id": "spear_maker.legendary_spear",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Legendary Spear",
     "th": "หอกชั้นครู",
     "den": "Make a light, heavy or hunting spear, each with its own strength.",
@@ -1111,7 +1111,7 @@
    {
     "id": "toolmaker.master_toolkit",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Master Toolkit",
     "th": "ชุดเครื่องมือชั้นครู",
     "den": "Make a toolkit: crafting 20% faster and less wear when used.",
@@ -1181,7 +1181,7 @@
    {
     "id": "stone_knapper.geological_survey",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Geological Survey",
     "th": "สำรวจแหล่งแร่",
     "den": "Survey the area for stone and ore, shown as areas on the map. A used area needs time to recover.",
@@ -1251,11 +1251,11 @@
    {
     "id": "traditional_healer.grandmaster_of_herbs",
     "lv": 10,
-    "type": "A+C",
+    "type": "U",
     "en": "Grandmaster of Herbs",
     "th": "ปรมาจารย์สมุนไพร",
-    "den": "The herb table takes up to 3 effects in one remedy. Make it for one named person (25% stronger for them, half for others), name it, your name stays on it.",
-    "dth": "ปรุงยาได้สูงสุด 3 ผลในขวดเดียว ระบุคนกินได้ (คนนั้นได้ผลแรงขึ้น 25% คนอื่นได้ครึ่งเดียว) ตั้งชื่อยาได้ และมีชื่อคุณเป็นผู้ปรุง"
+    "den": "Opens the herb table for one master remedy: up to 3 effects, made for one named person (25% stronger for them, half for others), with a name of your own. The cooldown starts when it is made.",
+    "dth": "เปิดโต๊ะสมุนไพรเพื่อปรุงยาชั้นครู 1 ขวด: ใส่ได้สูงสุด 3 ผล เจาะจงให้คนเดียวได้ (แรงขึ้น 25% สำหรับคนนั้น คนอื่นได้ครึ่งเดียว) และตั้งชื่อเองได้ คูลดาวน์เริ่มเมื่อปรุงเสร็จ"
    }
   ]
  },
@@ -1321,7 +1321,7 @@
    {
     "id": "paramedic.golden_minute",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Golden Minute",
     "th": "นาทีชีวิต",
     "den": "Below 15% health: bleeding and pain stop for 60 seconds, on you or the player next to you. No health is given back. Once per game day.",
@@ -1391,7 +1391,7 @@
    {
     "id": "courier.second_wind",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Second Wind",
     "th": "แรงฮึด",
     "den": "When exhausted: regain 40% endurance (never above full) and save effort for 15 seconds. Cooldown 300 seconds.",
@@ -1461,7 +1461,7 @@
    {
     "id": "scout.ghost_route",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Ghost Route",
     "th": "เส้นทางเงา",
     "den": "60 seconds: walking and sneaking are 35% quieter. Ends when you run or attack. Cooldown 300 seconds.",
@@ -1531,7 +1531,7 @@
    {
     "id": "assassin.chain_execution",
     "lv": 10,
-    "type": "P",
+    "type": "U",
     "en": "Chain Execution",
     "th": "ต่อเนื่องไร้เสียง",
     "den": "After a silent takedown the next one starts faster, up to 3 in a row. Resets when you miss or are seen.",
@@ -1601,7 +1601,7 @@
    {
     "id": "blade_instructor.blade_dance",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Blade Dance",
     "th": "ระบำดาบ",
     "den": "Hits in a row build up to 25% more speed and 25% less effort. Lost when you miss, get hit or stop.",
@@ -1671,7 +1671,7 @@
    {
     "id": "bladesmith.master_edge",
     "lv": 10,
-    "type": "S",
+    "type": "U",
     "en": "Master Edge",
     "th": "คมระดับปรมาจารย์",
     "den": "+15% damage and 25% less wear for a number of hits, counted on the item.",
@@ -1741,7 +1741,7 @@
    {
     "id": "weaponsmith.reforge",
     "lv": 10,
-    "type": "S",
+    "type": "U",
     "en": "Reforge",
     "th": "ตีคืนสภาพ",
     "den": "Melt and restore a high-grade weapon with rare materials; it keeps its name and maker.",
@@ -1811,7 +1811,7 @@
    {
     "id": "metalsmith.master_alloy",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Master Alloy",
     "th": "โลหะชั้นครู",
     "den": "Make masterwork metal for the finest work, and for CFC car armor when it is installed.",
@@ -1881,7 +1881,7 @@
    {
     "id": "bodywork_mechanic.chassis_reinforcement",
     "lv": 10,
-    "type": "S",
+    "type": "U",
     "en": "Chassis Reinforcement",
     "th": "เสริมโครงรถ",
     "den": "25% less crash damage for more weight. Permanent, once per car.",
@@ -1951,7 +1951,7 @@
    {
     "id": "auto_electrician.mobile_power_station",
     "lv": 10,
-    "type": "S",
+    "type": "U",
     "en": "Mobile Power Station",
     "th": "สถานีไฟเคลื่อนที่",
     "den": "Turn a car into a power source for things nearby. Uses real charge and stops when empty.",
@@ -2021,7 +2021,7 @@
    {
     "id": "lighting_artisan.smart_lighting",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Smart Lighting",
     "th": "ระบบไฟอัจฉริยะ",
     "den": "A lighting network with zones, emergency light and motion sensors.",
@@ -2091,7 +2091,7 @@
    {
     "id": "vessel_artisan.master_preservation",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Master Preservation",
     "th": "ถนอมชั้นครู",
     "den": "Food spoils 50% slower while sealed. Shows maker and date; opening does not reset the age.",
@@ -2161,7 +2161,7 @@
    {
     "id": "kiln_builder.industrial_furnace",
     "lv": 10,
-    "type": "C",
+    "type": "U",
     "en": "Industrial Furnace",
     "th": "เตาอุตสาหกรรม",
     "den": "Process materials in batches; every batch uses real fuel and materials.",
@@ -2231,7 +2231,7 @@
    {
     "id": "demolition_worker.clean_demolition",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Clean Demolition",
     "th": "รื้อถอนประณีต",
     "den": "60% quieter and more material back, but slower. Only on what you may demolish.",
@@ -2301,11 +2301,11 @@
    {
     "id": "rescue_specialist.last_stand",
     "lv": 10,
-    "type": "A",
+    "type": "U",
     "en": "Last Stand",
     "th": "ยืนหยัดช่วยทีม",
-    "den": "Press with 3 zombies close to you: for 20 seconds you use 40% less endurance and every second shove knocks a zombie down.",
-    "dth": "กดใช้เมื่อมีซอมบี้ 3 ตัวประชิด: 20 วินาที เสีย Endurance น้อยลง 40% และการผลักมีโอกาสครึ่งหนึ่งที่ซอมบี้จะล้ม"
+    "den": "Press with 3 zombies close to you: you use 40% less endurance and half of your shoves knock a zombie down.",
+    "dth": "กดเมื่อมีซอมบี้ประชิด 3 ตัว: ใช้แรงน้อยลง 40% และการผลักมีโอกาสครึ่งหนึ่งที่ซอมบี้จะล้ม"
    }
   ]
  }

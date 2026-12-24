@@ -28,7 +28,7 @@ K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
 K.SLOTS = 4          -- slots for abilities that are pressed
-K.MASTERS = 2        -- level 10 actives among them
+K.ULT = 5            -- the one slot after them: only an ultimate (the level 10 ability) goes in
 
 -- ------------------------------------------------------------------ log
 local function side()
@@ -327,27 +327,24 @@ function K.nextGain(st, id)
     return out
 end
 
--- ------------------------------------------------------------------ hotbar
--- pressed ones: active, and support (done to somebody)
-function K.isHotbar(a) return a ~= nil and (a.type == "A" or a.type == "A+C" or a.type == "S") end
-function K.isMaster(a) return a ~= nil and a.lv >= K.MAX end
+-- ------------------------------------------------------------------ slots
+-- pressed ones: active, support (done to somebody), and the ultimates. The
+-- fifth ability of every profession is its ultimate: always pressed, always
+-- with a cooldown, and only the one slot K.ULT takes it.
+function K.isUlt(a) return a ~= nil and a.lv >= K.MAX end
+function K.isHotbar(a) return a ~= nil and (a.type == "A" or a.type == "A+C" or a.type == "S" or K.isUlt(a)) end
 -- -> ok, reason key. Moving an ability that is in another slot is allowed.
+-- (An ultimate that is cooling down stays where it is: S.equip, C.ultHeld)
 function K.equipCheck(st, slot, abId)
     slot = math.floor(tonumber(slot) or 0)
-    if slot < 1 or slot > K.SLOTS then return false, "IGUI_RNR_Why_slot" end
+    if slot < 1 or slot > K.ULT then return false, "IGUI_RNR_Why_slot" end
     local a = K.ABILITY[abId]
     if not a then return false, "IGUI_RNR_Why_unknown" end
     if not K.isHotbar(a) then return false, "IGUI_RNR_Why_notActive" end
+    if K.isUlt(a) and slot ~= K.ULT then return false, "IGUI_RNR_Why_ultOnly" end
+    if slot == K.ULT and not K.isUlt(a) then return false, "IGUI_RNR_Why_ultSlot" end
     if not K.opened(st, abId) then return false, "IGUI_RNR_Why_notOpen" end
     if not K.active(st, abId) then return false, "IGUI_RNR_Why_paused" end
-    if K.isMaster(a) then
-        local n = 0
-        for s = 1, K.SLOTS do
-            local x = st.eq and st.eq[s]
-            if s ~= slot and x and x ~= abId and K.isMaster(K.ABILITY[x]) then n = n + 1 end
-        end
-        if n >= K.MASTERS then return false, "IGUI_RNR_Why_masters" end
-    end
     return true
 end
 

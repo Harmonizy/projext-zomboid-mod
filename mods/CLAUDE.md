@@ -2306,18 +2306,20 @@
   * Anything done to another person asks that person first (RNR_Box ask, 30 s;
     the distance is checked again when the answer comes). No = no cooldown.
   * client RNR_Slots.lua = the 4 boxes on the screen (shown when a slot is
-    filled; click / number pad 1-4, changeable in Options > Mods; drag; the
-    shape badge of the tree tells two abilities of one person apart:
-    WIN.shapeOf), RNR_Box.lua = report / ask windows, RNR_Look.lua =
+    filled; click / number pad 1-4, changeable in Options > Mods; drag;
+    since 1.2.0 a 5th, bigger box for the ultimate), RNR_Box.lua = report / ask windows, RNR_Look.lua =
     right-click facts, RNR_Herbs.lua = the herb table with its timing game.
   * Lumberjack: wood_sense (right-click a tree; logs learned per tree size,
     S.store().logs), efficient_chop (-20 percent endurance), clean_cut (25
     percent for 1 log), timber_line (client queues ONE vanilla chop action at a
     time, 5 trees, 10 tiles, -35 percent; nothing cut = no cooldown),
-    prime_timber (buildUtil.checkCorner wrap: health x1.3, Woodwork recipes).
+    prime_timber (ultimate since 1.2.0; buildUtil.checkCorner wrap: health
+    x1.5 while it runs, +1 log a tree, chopping at half the endurance).
   * Trapmaker: STrapGlobalObject wraps. checkDestroy: half the calls dropped
-    (knot_mastery); addAliveAnimal: animalAliveHour 0 during the call
-    (live_capture). trap_network = own traps within 150 tiles.
+    (knot_mastery); addAliveAnimal: animalAliveHour 0 during the call while
+    live_capture runs (ultimate since 1.2.0: pressing it also rolls 6 chances
+    on every baited empty trap of yours). trap_network = own traps within 150
+    tiles.
   * Healer: elements report; massage 30 percent, once per 12 game hours per
     PATIENT; herb table: 2 herbs per effect + mortar (kept), herbBegin ->
     herbMake (minimum time), quality 0.6..1.25 is capped by the server. Remedy =
@@ -2335,11 +2337,31 @@
     the old mods are gone; the list with reasons is in the PR of 1.1.0.
   * Debug tab / HARMONIE debug menu: cooldowns off, herbs, "try: <profession>"
     (both skills 10, all five open, the pressed ones in the slots).
+- ULTIMATES (1.2.0, owner: "ability node 5 must be the ultimate of that
+  profession, pressed, with a cooldown, a slot that holds only one and cannot
+  be changed while on cooldown"): all 33 abilities of level 10 are type "U"
+  (K.isUlt(a) = lv >= 10; the "masters" rule of 1.0 / 1.1 is gone). eq[5]
+  (K.ULT) is their only slot, S.ultHeld(p, e) = ms left while it runs or
+  cools down: S.equip refuses any change / take-out then (Why_ultHeld, with
+  the seconds). S.tidySlots moves an ultimate out of slots 1-4 once
+  (e.ultSlot). A new ultimate: FX.def with cd, and a real pressed effect.
+- PIXEL PICTURES (1.2.0, owner: "ability pictures as high resolution pixel
+  art, with a little of the profession's colour in the picture"): 165 of our
+  own, a_<profession>_<1-5>.png 128 px + _m 64 px (dot for dot) + _s 36 px.
+  tools/pixel_rnr.py = the painter (64 x 64, materials with 6 shades, 'P' =
+  the profession's colour; the frame keeps the step's shape: square, pentagon,
+  hexagon, octagon, 12 corners, gold for ultimates), tools/things_rnr.py = 154
+  things, tools/abilities_rnr.py = one composition per ability id. Order:
+  build_rnr.py, abilities_rnr.py, then art_rnr.cjs (it puts them, dim, into
+  the wheel). WIN.artOf(a) + WIN.tintOf(state); W:pic picks the size by width.
+  A picture never says what an ability does alone: the hover box has both.
+  The old shape badges (ab_on_ / ab_of_ / shapeOf) are gone.
 - UNVERIFIED in the game (1.1.0): the OnEat key of the item, isItemFresh on a
   trap, knock-down of zombies seen by other MP players, the stat sync after a
   server change (falls back when a sync function is missing), tree names from
   the texture, forageSystem.getCategoryBonus in MP, number pad names.
-- Mock test: scratchpad test_rnrfx110.py (113 checks, SP EN / TH and a server
+- Mock tests: test_rnrpics120.py (every picture exists, differs and shows its
+  profession's colour); scratchpad test_rnrfx110.py (113 checks, SP EN / TH and a server
   linked to two clients; runs the game's own ISChopTreeAction, ISForceOpen,
   ISUnbarricadeAction, ISEatFoodAction and trap functions, which are not in
   the repo).

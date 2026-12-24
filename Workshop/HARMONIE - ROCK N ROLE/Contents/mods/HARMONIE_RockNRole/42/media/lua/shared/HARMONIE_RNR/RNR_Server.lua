@@ -179,6 +179,7 @@ function S.ensure(p, why)
     end
     if not e then return S.newEntry(p, why) end
     if e.dead then e.dead = nil end
+    if not e.ultSlot then e.ultSlot = true; S.tidySlots(e) end
     e.hours = math.max(e.hours or 0, hoursOf(p))
     return e
 end
@@ -342,16 +343,39 @@ function S.openAbility(p, e, abId)
     LOG("%s opened %s (%d of %d)", S.key(p), abId, K.countOf(e.ab), K.countOf(K.ABILITY))
     return true
 end
+-- how long the ultimate in its slot must stay there (ms): running or cooling down
+function S.ultHeld(p, e)
+    local ab, FX = e.eq[K.ULT], K.FX
+    if not ab or not FX or not FX.left then return 0 end
+    local o = FX.running(p, ab)
+    return math.max(FX.left(e, ab), o and o.till - K.nowMs() or 0)
+end
 function S.equip(p, e, slot, abId)
     slot = math.floor(tonumber(slot) or 0)
-    if slot < 1 or slot > K.SLOTS then return false, "IGUI_RNR_Why_slot" end
+    if slot < 1 or slot > K.ULT then return false, "IGUI_RNR_Why_slot" end
+    if slot == K.ULT and e.eq[slot] and e.eq[slot] ~= abId then
+        local held = S.ultHeld(p, e)
+        if held > 0 then return false, "IGUI_RNR_Why_ultHeld", math.ceil(held / 1000) end
+    end
     if abId == nil then e.eq[slot] = nil; return true end
     local ok, why = K.equipCheck({ lv = e.lv, ab = e.ab, eq = e.eq }, slot, abId)
     if not ok then return false, why end
-    for s = 1, K.SLOTS do if e.eq[s] == abId then e.eq[s] = nil end end
+    for s = 1, K.ULT do if e.eq[s] == abId then e.eq[s] = nil end end
     e.eq[slot] = abId
     LOG("%s: slot %d = %s", S.key(p), slot, abId)
     return true
+end
+-- records from 1.1.0 may hold level 10 abilities in the four small slots
+function S.tidySlots(e)
+    if not e.eq then e.eq = {} end
+    for s = 1, K.SLOTS do
+        local ab = e.eq[s]
+        if ab and (not K.ABILITY[ab] or K.isUlt(K.ABILITY[ab])) then
+            e.eq[s] = nil
+            if K.ABILITY[ab] and not e.eq[K.ULT] then e.eq[K.ULT] = ab end
+            LOG("%s: %s left slot %d (ultimates have their own slot)", tostring(e.name), tostring(ab), s)
+        end
+    end
 end
 
 -- ------------------------------------------------------------------ admin tools
@@ -470,9 +494,9 @@ function S.handle(p, command, args)
         S.push(p, e)
         if ok then K.toClient(p, "opened", { ab = args.ab }) else say(p, why, nil, nil, true) end
     elseif command == "equip" then
-        local ok, why = S.equip(p, e, args.slot, args.ab)
+        local ok, why, a1 = S.equip(p, e, args.slot, args.ab)
         S.push(p, e)
-        if not ok then say(p, why, nil, nil, true) end
+        if not ok then say(p, why, a1, nil, true) end
     elseif S.H and S.H[command] then
         S.H[command](p, e, args)
     end
