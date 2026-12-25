@@ -1,4 +1,5 @@
 version=1
+id=3862915832
 title=HARMONIE - THIS WORLD IS DIE
 description=Survival extraction for your server. The colony is home. Admins open parts of the map for a limited time; players travel there, search quietly between the zombies, and come back before the time is up.
 description=
@@ -22,4 +23,4 @@ description=EARLY VERSION: still being tried out on a real server.
 description=
 description=Mod ID: HARMONIE_ThisWorldIsDie
 tags=Build 42;Interface;Multiplayer
-visibility=private
+visibility=public
