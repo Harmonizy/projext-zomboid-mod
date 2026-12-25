@@ -2477,7 +2477,9 @@
 
 - ROCK N ROLE 1.10.1: negative `%` fixed (C.rgbOf, levelTip, selectJob,
   N.way). W:part(name, fn, ...) draws one part under its own pcall: a failing
-  part leaves the rest usable and shows IGUI_RNR_DrawError at the bottom left.
+  part leaves the rest usable, shows IGUI_RNR_DrawError at the bottom left and
+  is not called again before a new state or tab (the game prints caught errors
+  too: 671 in one console.txt).
 - ROCK N ROLE 1.10.0 (owner 2026-12-25: "log who raises and does what, for
   later buffs and nerfs; everything as flexible as possible"):
   - RNR_Log.lua (world side): `K.ev(event, player or account, what, level,
