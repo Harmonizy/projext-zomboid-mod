@@ -71,7 +71,7 @@ N.work(CUTS, {
 N.on("part", CUTS, function(p, new, carcass)
     local md = call(carcass, "getModData")
     if not md or not md.RNR_cuts then return end
-    for _, it in ipairs(new) do if N.isFood(it) then N.scale(it, J.CUT); N.sync(p, it) end end
+    for _, it in ipairs(new) do if N.isFood(it) then N.scale(it, 1 + K.capped("Yield", J.CUT - 1)); N.sync(p, it) end end
     K.logOnce("cuts:" .. K.nameOf(p), "Livestock", "%s cuts special pieces: x%.2f (logged once)", K.nameOf(p), J.CUT)
 end)
 

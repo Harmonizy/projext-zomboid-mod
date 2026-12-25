@@ -20,7 +20,7 @@ local function LOG(fmt, ...) K.log("Hunter", fmt, ...) end
 local ID = "hunter."
 local INSTINCT, MARK, CLEAN, TROPHY = ID .. "hunting_instinct", ID .. "mark_prey", ID .. "clean_kill", ID .. "trophy_hunt"
 J.NEAR, J.MARK_RANGE, J.TROPHY_RANGE = 30, 40, 60
-J.CLEAN_HITS, J.CLEAN_MEAT, J.TROPHY_MEAT = 2, 1.2, 1.5
+J.CLEAN_HITS, J.CLEAN_MEAT, J.TROPHY_MEAT = 2, 0.20, 0.30
 
 FX.def(ID .. "animal_knowledge", {})
 FX.def(INSTINCT, {})
@@ -73,7 +73,9 @@ FX.def(TROPHY, {
 })
 N.on("dead", CLEAN, function(p, died, md, hits)
     if hits > J.CLEAN_HITS or not tonumber(md.meatRatio) then return end
-    md.meatRatio = md.meatRatio * J.CLEAN_MEAT
+    local more = K.capped("Yield", J.CLEAN_MEAT)
+    md.meatRatio = md.meatRatio * (1 + more)
+    md.RNR_more = more        -- counted again when it is cut up (the limit for both together)
     LOG("%s: a clean kill (%s, %d hit(s))", K.nameOf(p), typeOf(died), hits)
     FX.tell(p, "IGUI_RNR_Msg_clean")
 end)
@@ -81,7 +83,7 @@ FX.def(CLEAN, {})
 N.on("dead", TROPHY, function(p, died, md)
     local o = FX.running(p, TROPHY)
     if not o or o.id ~= N.animalId(died) then return end
-    if tonumber(md.meatRatio) then md.meatRatio = md.meatRatio * J.TROPHY_MEAT end
+    if tonumber(md.meatRatio) then md.meatRatio = md.meatRatio * (1 + N.ultYield(md, J.TROPHY_MEAT)) end
     md.RNR_trophy = K.nameOf(p)
     FX.stop(p, TROPHY)
     FX.xp(p, "Aiming", 40)

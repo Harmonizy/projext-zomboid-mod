@@ -2470,6 +2470,27 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.5.0 (owner 2026-12-25): the new design document (33 names,
+  tiers, 165 abilities). Owner rules: the ban on other mods means OUR OWN
+  mods only (LWS TWA GTP HTS MIL CFC ...); outside mods (MoodleFramework,
+  NeatUI) are allowed. Done: 25 professions renamed (rnr_data.json en/th; the
+  IDS stay -- saves and pictures use them, so "garden_chef" is Nutritionist);
+  Ambush 30, Trophy meat 30. NOT done yet: the other numbers, 37 abilities of
+  the document that differ from ours, action points, 12 professions.
+  LIMITS: sandbox CapEndurance 40, CapWorkTime 40, CapDamage 40, CapYield 30,
+  UltimateAboveCaps. Every bonus goes through K.capped(what, everyday, ult)
+  (RNR_Core); savers / FX.hand / onHit / N.forage split everyday and ultimate
+  by K.isUlt themselves. A new kind of bonus (attack speed, wear, move speed)
+  gets its option TOGETHER with the ability, no switch without effect.
+  c.luck (gunner) = a rare double hit, its CHANCE is what the limit counts.
+  Meat: md.RNR_more on the carcass = the hunter's share, the butcher's stops
+  at the rest. Endurance given back on the spot (chopping) is noted in
+  mem.got / mem.gotUlt so that the look once a second counts it.
+  MOODLES: require=MoodleFramework. One moodle per buff, list in
+  tools/rnr_moodles.json -> K.MOODLES, Moodles.json; pictures by
+  tools/moodles_rnr.py (run after abilities_rnr.py / icons_rnr.py) into
+  media/ui + media/ui/Moodles/128. RNR_Moodles.lua (client) shows them,
+  RNR_Hud leaves those lines out; without the framework the lines stay.
 - ROCK N ROLE 1.4.0 (owner 2026-12-24/25): phase 3 batch B, nature and food:
   hunter, tracker, leatherworker, livestock_producer, rancher, garden_chef,
   seafood_chef, spearfisher, stone_knapper (45 abilities; 105 of 165 work).

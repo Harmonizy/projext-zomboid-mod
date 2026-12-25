@@ -206,6 +206,20 @@ local function share(what, p, ...)
     end
     return s
 end
+-- more meat off this carcass: a clean kill counts too, together never above the limit
+local function meatShare(p, carcass)
+    local md = call(carcass, "getModData")
+    local had = md and tonumber(md.RNR_more) or 0
+    return math.max(0, math.min(share("meat", p, carcass), (1 + K.cap("Yield")) / (1 + had) - 1))
+end
+-- what an ultimate may add to a carcass that already has "RNR_more"
+function N.ultYield(md, add)
+    if K.on("UltimateAboveCaps") then return add end
+    local had = tonumber(md.RNR_more) or 0
+    local n = math.max(0, math.min(add, (1 + K.cap("Yield")) / (1 + had) - 1))
+    md.RNR_more = (1 + had) * (1 + n) - 1
+    return n
+end
 -- things in the main inventory now: { [id] = true }
 local function ids(p)
     local t = {}
@@ -274,9 +288,14 @@ function N.wrap(why)
         return function(character, cat, ...)
             local v = orig(character, cat, ...)
             if type(cat) == "table" and tonumber(v) then
+                local f, ult = 1, 1
                 for _, q in ipairs(N.HOOK.forage) do
-                    if q.cats[cat.name] and K.has(character, q.ab) then v = v * (type(q.mult) == "function" and q.mult(character) or q.mult) end
+                    if q.cats[cat.name] and K.has(character, q.ab) then
+                        local m = type(q.mult) == "function" and q.mult(character) or q.mult
+                        if K.isUlt(K.ABILITY[q.ab]) then ult = ult * m else f = f * m end
+                    end
                 end
+                v = v * (1 + K.capped("Yield", f - 1, f * (ult - 1)))
             end
             return v
         end
@@ -295,7 +314,7 @@ function N.wrap(why)
     -- how much meat comes off one part
     wrap("meat", BU, "giveMeatModified", function(orig)
         return function(def, nb, player, ratio, carcass, ...)
-            local s = share("meat", player, carcass)
+            local s = meatShare(player, carcass)
             local before = ids(player)
             local r = orig(def, s ~= 0 and tonumber(nb) and nb * (1 + s) or nb, player, ratio, carcass, ...)
             local new = newOnes(player, before)
@@ -313,7 +332,7 @@ function N.wrap(why)
             local r = orig(part, player, carcass, ...)
             if small then
                 local new = newOnes(player, before)
-                local more = 1 + share("meat", player, carcass)
+                local more = 1 + meatShare(player, carcass)
                 if more ~= 1 then for _, it in ipairs(new) do if N.isFood(it) then N.scale(it, more); N.sync(player, it) end end end
                 if #new > 0 then run("part", player, new, carcass) end
             end

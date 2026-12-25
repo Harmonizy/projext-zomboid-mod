@@ -42,7 +42,8 @@ end
 function HU.look(p)
     local out = {}
     for _, q in ipairs(HU.LIST) do
-        if q.free or K.has(p, q.ab) then
+        local asMoodle = K.Moodles ~= nil and K.Moodles.has ~= nil and K.Moodles.has(q.ab)       -- a buff: in the game's own row
+        if not asMoodle and (q.free or K.has(p, q.ab)) then
             local ok, text, col, ics, tip = pcall(q.fn, p)
             if ok and text then
                 local a = K.ABILITY[q.ab]

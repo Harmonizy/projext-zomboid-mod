@@ -4,7 +4,8 @@
 --   FX.onHit(ability, fn(p, e, z, w, c, mem))   a hit of its owner on a zombie,
 --        before the damage. fn adds to c: add (0.2 = 20 percent more damage),
 --        stagger / down (percent chance), kill = true. c.seen = this zombie was
---        already after the player.
+--        already after the player. The sum of add stops at the sandbox limit
+--        (CapDamage); what an ultimate adds is counted on its own (K.capped).
 --   FX.onShove(ability, fn(p, e, mem) -> percent chance that it falls)
 --   FX.onKill(ability, fn(p, e, z, w, mem))
 --   FX.hand("reload" | "equip", ability, fn(p, item) -> speed)   1.15 = 15 percent faster
@@ -96,12 +97,16 @@ function FX.hitZombie(z, p, w)
     local mem = FX.memOf(p)
     local c = { add = 0, stagger = 0, down = 0, seen = FX.hunts(z, p), shove = call(p, "isDoShove") == true }
     mem.lastW = w
+    local ult = 0
     for _, q in ipairs(FX.HITS) do
         if K.has(p, q.ab) then
+            local was = c.add
             local ok, err = pcall(q.fn, p, e, z, w, c, mem)
             if not ok then K.logOnce("hit:" .. q.ab, "Fight", "%s FAILED: %s", q.ab, tostring(err)) end
+            if K.isUlt(K.ABILITY[q.ab]) then ult, c.add = ult + c.add - was, was end
         end
     end
+    c.add = K.capped("Damage", c.add, ult) + (c.luck or 0)
     if c.shove then c.add, c.kill = 0, nil end
     local down = c.down > 0 and FX.rand(100) < c.down
     local back = not down and c.stagger > 0 and FX.rand(100) < c.stagger
@@ -159,14 +164,19 @@ end
 
 -- ------------------------------------------------------------------ faster hands: reloading and taking a weapon in hand
 function FX.speed(what, p, item)
-    local f = 1
+    local f, ult = 1, 1
     for _, q in ipairs(FX.HANDS[what]) do
         if K.has(p, q.ab) then
             local ok, n = pcall(q.fn, p, item)
-            if ok and tonumber(n) and n > 0 then f = f * n end
+            if ok and tonumber(n) and n > 0 then
+                if K.isUlt(K.ABILITY[q.ab]) then ult = ult * n else f = f * n end
+            end
         end
     end
-    return math.min(3, f)
+    -- the limit is the time saved: 40 percent less time = 1.67 times as fast
+    local most = 1 / (1 - math.min(0.9, K.cap("WorkTime")))
+    if K.on("UltimateAboveCaps") then return math.min(3, math.min(most, f) * ult) end
+    return math.min(3, most, f * ult)
 end
 function FX.wrapHands(why)
     local R = ISReloadWeaponAction

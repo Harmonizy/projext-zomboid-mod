@@ -93,13 +93,22 @@ function J.wrap(why)
         local p = self.character
         local save = K.has(p, "lumberjack.efficient_chop") and J.SAVE or 0
         if FX.running(p, "lumberjack.timber_line") and K.authority() then save = math.max(save, J.LINE_SAVE) end
-        if K.authority() and FX.running(p, PRIME) then save = math.max(save, J.PRIME_SAVE) end
+        save = K.capped("Endurance", save)
+        local ult = 0
+        if K.authority() and FX.running(p, PRIME) then ult = math.max(0, K.capped("Endurance", 0, J.PRIME_SAVE) - save) end
+        local day = save
+        save = save + ult
         if save == 0 then return use(self, ...) end
         local before = FX.stat(p, "ENDURANCE")
         use(self, ...)
         local after = FX.stat(p, "ENDURANCE")
         if before and after and after < before then
             call(call(p, "getStats"), "add", CharacterStat.ENDURANCE, (before - after) * save)
+            if K.authority() then
+                local mem = FX.memOf(p)
+                mem.got = (mem.got or 0) + (before - after) * day
+                mem.gotUlt = (mem.gotUlt or 0) + (before - after) * ult
+            end
             K.logOnce("chopsave:" .. K.nameOf(p), "Lumberjack", "%s: %.0f percent of the chopping endurance given back (used %.4f)", K.nameOf(p), save * 100, before - after)
         end
     end

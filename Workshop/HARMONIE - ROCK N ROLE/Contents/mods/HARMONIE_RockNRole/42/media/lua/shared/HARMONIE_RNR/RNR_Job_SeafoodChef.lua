@@ -26,7 +26,7 @@ N.on("crafted", FILLET, function(p, recipe, new)
     if recipe ~= "SliceFillet" then return end
     local n = 0
     for _, it in ipairs(new) do
-        if call(it, "getFullType") == "Base.FishFillet" then N.scale(it, J.FILLET); N.sync(p, it); n = n + 1 end
+        if call(it, "getFullType") == "Base.FishFillet" then N.scale(it, 1 + K.capped("Yield", J.FILLET - 1)); N.sync(p, it); n = n + 1 end
     end
     if n > 0 then K.logOnce("fillet:" .. K.nameOf(p), "SeafoodChef", "%s cuts bigger fillets: %d x %.2f (logged once)", K.nameOf(p), n, J.FILLET) end
 end)

@@ -15,5 +15,15 @@
     "Sandbox_RNR_AbilityEffects": "Abilities have effects",
     "Sandbox_RNR_AbilityEffects_tooltip": "On: opened abilities do what they say. Off: they can be opened but do nothing.",
     "Sandbox_RNR_CooldownPercent": "Waiting time of abilities (percent)",
-    "Sandbox_RNR_CooldownPercent_tooltip": "100 = as written, 50 = half the wait, 200 = double, 0 = none."
+    "Sandbox_RNR_CooldownPercent_tooltip": "100 = as written, 50 = half the wait, 200 = double, 0 = none.",
+    "Sandbox_RNR_CapEndurance": "Limit: endurance saved (percent)",
+    "Sandbox_RNR_CapEndurance_tooltip": "The most that all everyday abilities of one character save together. 0 = none.",
+    "Sandbox_RNR_CapWorkTime": "Limit: time saved with the hands (percent)",
+    "Sandbox_RNR_CapWorkTime_tooltip": "Reloading and taking a weapon in hand: the most time all everyday abilities save together.",
+    "Sandbox_RNR_CapDamage": "Limit: extra damage (percent)",
+    "Sandbox_RNR_CapDamage_tooltip": "The most extra damage all everyday abilities give one hit together. A rare double hit counts with its chance.",
+    "Sandbox_RNR_CapYield": "Limit: extra yield (percent)",
+    "Sandbox_RNR_CapYield_tooltip": "Meat, fillets and what is found while foraging: the most everyday abilities add together, also when a hunter and a butcher work on the same animal.",
+    "Sandbox_RNR_UltimateAboveCaps": "Ultimates may go above the limits",
+    "Sandbox_RNR_UltimateAboveCaps_tooltip": "On: what a running ultimate gives is added on top of the limits. Off: it is counted in and stops there too."
 }

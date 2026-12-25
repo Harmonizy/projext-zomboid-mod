@@ -211,8 +211,8 @@
  },
  {
   "id": "assault",
-  "en": "Assault",
-  "th": "พลจู่โจม",
+  "en": "Assault Trooper",
+  "th": "ทหารจู่โจม",
   "hex": "#C9C521",
   "left": "Nimble",
   "right": "Reloading",
@@ -414,15 +414,15 @@
     "type": "U",
     "en": "Trophy Hunt",
     "th": "ภารกิจล่าสัตว์พิเศษ",
-    "den": "Names the largest wild animal within 60 tiles for 10 minutes. Bring it down: 50% more meat, a second hide when skinned, 40 XP for Aiming and Tracking.",
-    "dth": "ชี้สัตว์ป่าตัวใหญ่สุดในระยะ 60 ช่อง นาน 10 นาที ถ้าล้มได้: เนื้อเพิ่ม 50% ได้หนังผืนที่สองตอนเลาะ และ XP Aiming กับ Tracking อย่างละ 40"
+    "den": "Names the largest wild animal within 60 tiles for 10 minutes. Bring it down: 30% more meat, a second hide when skinned, 40 XP for Aiming and Tracking.",
+    "dth": "ชี้สัตว์ป่าตัวใหญ่สุดในระยะ 60 ช่อง นาน 10 นาที ถ้าล้มได้: เนื้อเพิ่ม 30% ได้หนังผืนที่สองตอนเลาะ และ XP Aiming กับ Tracking อย่างละ 40"
    }
   ]
  },
  {
   "id": "tracker",
   "en": "Tracker",
-  "th": "พรานแกะรอย",
+  "th": "นักแกะรอย",
   "hex": "#74CF59",
   "left": "Tracking",
   "right": "Trapping",
@@ -491,8 +491,8 @@
  },
  {
   "id": "trapmaker",
-  "en": "Trapmaker",
-  "th": "ช่างทำกับดัก",
+  "en": "Trapper",
+  "th": "ผู้วางกับดัก",
   "hex": "#5BD46F",
   "left": "Trapping",
   "right": "Tailoring",
@@ -561,8 +561,8 @@
  },
  {
   "id": "leatherworker",
-  "en": "Leatherworker",
-  "th": "ช่างเครื่องหนัง",
+  "en": "Tanner",
+  "th": "คนฟอกหนัง",
   "hex": "#38D985",
   "left": "Tailoring",
   "right": "Butchering",
@@ -631,8 +631,8 @@
  },
  {
   "id": "livestock_producer",
-  "en": "Livestock Producer",
-  "th": "ผู้ผลิตเนื้อสัตว์",
+  "en": "Butcher",
+  "th": "พ่อค้าเนื้อ",
   "hex": "#21DA9B",
   "left": "Butchering",
   "right": "Husbandry",
@@ -771,8 +771,8 @@
  },
  {
   "id": "garden_chef",
-  "en": "Garden Chef",
-  "th": "พ่อครัวสวนผัก",
+  "en": "Nutritionist",
+  "th": "นักโภชนาการ",
   "hex": "#21D0B8",
   "left": "Farming",
   "right": "Cooking",
@@ -841,8 +841,8 @@
  },
  {
   "id": "seafood_chef",
-  "en": "Seafood Chef",
-  "th": "พ่อครัวริมน้ำ",
+  "en": "Chef",
+  "th": "เชฟ",
   "hex": "#21C5C0",
   "left": "Cooking",
   "right": "Fishing",
@@ -911,8 +911,8 @@
  },
  {
   "id": "spearfisher",
-  "en": "Spearfisher",
-  "th": "พรานฉมวก",
+  "en": "Fisherman",
+  "th": "ชาวประมง",
   "hex": "#21B9C4",
   "left": "Fishing",
   "right": "Spear",
@@ -981,8 +981,8 @@
  },
  {
   "id": "spear_maker",
-  "en": "Spear Maker",
-  "th": "ช่างทำหอก",
+  "en": "Spearman",
+  "th": "พลหอก",
   "hex": "#21B0CD",
   "left": "Spear",
   "right": "Carving",
@@ -1051,8 +1051,8 @@
  },
  {
   "id": "toolmaker",
-  "en": "Toolmaker",
-  "th": "ช่างทำเครื่องมือ",
+  "en": "Inventor",
+  "th": "นักประดิษฐ์",
   "hex": "#21AEE0",
   "left": "Carving",
   "right": "FlintKnapping",
@@ -1121,8 +1121,8 @@
  },
  {
   "id": "stone_knapper",
-  "en": "Stone Knapper",
-  "th": "ช่างกะเทาะหิน",
+  "en": "Geologist",
+  "th": "นักธรณีวิทยา",
   "hex": "#21AEFA",
   "left": "FlintKnapping",
   "right": "PlantScavenging",
@@ -1261,8 +1261,8 @@
  },
  {
   "id": "paramedic",
-  "en": "Paramedic",
-  "th": "หน่วยกู้ชีพ",
+  "en": "Field Medic",
+  "th": "แพทย์สนาม",
   "hex": "#79AAFC",
   "left": "Doctor",
   "right": "Sprinting",
@@ -1331,8 +1331,8 @@
  },
  {
   "id": "courier",
-  "en": "Courier",
-  "th": "พลส่งสาร",
+  "en": "Postman",
+  "th": "บุรุษไปรษณีย์",
   "hex": "#8CA3FC",
   "left": "Sprinting",
   "right": "Lightfoot",
@@ -1472,7 +1472,7 @@
  {
   "id": "assassin",
   "en": "Assassin",
-  "th": "นักลอบสังหาร",
+  "th": "มือสังหาร",
   "hex": "#AE84FC",
   "left": "Sneak",
   "right": "SmallBlade",
@@ -1516,8 +1516,8 @@
     "type": "P",
     "en": "Ambush",
     "th": "ซุ่มโจมตี",
-    "den": "Hits by hand do 50% more damage to a zombie that is not after you.",
-    "dth": "โจมตีระยะประชิดแรงขึ้น 50% กับซอมบี้ที่ยังไม่รู้ตัว"
+    "den": "Hits by hand do 30% more damage to a zombie that is not after you.",
+    "dth": "โจมตีระยะประชิดแรงขึ้น 30% กับซอมบี้ที่ยังไม่รู้ตัว"
    },
    {
     "id": "assassin.silent_takedown",
@@ -1541,8 +1541,8 @@
  },
  {
   "id": "blade_instructor",
-  "en": "Blade Instructor",
-  "th": "ครูฝึกอาวุธมีคม",
+  "en": "Swordsman",
+  "th": "นักดาบ",
   "hex": "#C47DF1",
   "left": "SmallBlade",
   "right": "LongBlade",
@@ -1611,8 +1611,8 @@
  },
  {
   "id": "bladesmith",
-  "en": "Bladesmith",
-  "th": "ช่างลับดาบ",
+  "en": "Blade Sharpener",
+  "th": "ช่างลับคม",
   "hex": "#DB7BE4",
   "left": "LongBlade",
   "right": "Maintenance",
@@ -1681,8 +1681,8 @@
  },
  {
   "id": "weaponsmith",
-  "en": "Weaponsmith",
-  "th": "ช่างซ่อมอาวุธ",
+  "en": "Ordnance Specialist",
+  "th": "พลสรรพวุธ",
   "hex": "#F17BD2",
   "left": "Maintenance",
   "right": "Blacksmith",
@@ -1751,8 +1751,8 @@
  },
  {
   "id": "metalsmith",
-  "en": "Metalsmith",
-  "th": "ช่างโลหะ",
+  "en": "Blacksmith",
+  "th": "ช่างตีเหล็ก",
   "hex": "#FB76B9",
   "left": "Blacksmith",
   "right": "MetalWelding",
@@ -1814,15 +1814,15 @@
     "type": "U",
     "en": "Master Alloy",
     "th": "โลหะชั้นครู",
-    "den": "Make masterwork metal for the finest work, and for CFC car armor when it is installed.",
-    "dth": "ทำโลหะชั้นยอดสำหรับงานช่างชั้นสูง และเกราะรถ CFC ถ้าลงม็อดไว้"
+    "den": "Make masterwork metal for the finest work.",
+    "dth": "ทำโลหะชั้นยอดสำหรับงานช่างชั้นสูง"
    }
   ]
  },
  {
   "id": "bodywork_mechanic",
-  "en": "Bodywork Mechanic",
-  "th": "ช่างตัวถังรถ",
+  "en": "Mechanic",
+  "th": "ช่างยนต์",
   "hex": "#FB6E9A",
   "left": "MetalWelding",
   "right": "Mechanics",
@@ -1875,8 +1875,8 @@
     "type": "C",
     "en": "Custom Armor",
     "th": "เกราะสั่งทำ",
-    "den": "Make CFC car armor: light or strong.",
-    "dth": "ทำเกราะรถ CFC เลือกแบบเบาหรือแบบแข็งแรง"
+    "den": "Make armor for a car: light or strong.",
+    "dth": "ทำเกราะรถ เลือกแบบเบาหรือแบบแข็งแรง"
    },
    {
     "id": "bodywork_mechanic.chassis_reinforcement",
@@ -1891,8 +1891,8 @@
  },
  {
   "id": "auto_electrician",
-  "en": "Auto Electrician",
-  "th": "ช่างไฟรถยนต์",
+  "en": "Electrical Engineer",
+  "th": "วิศวกรไฟฟ้า",
   "hex": "#F7677C",
   "left": "Mechanics",
   "right": "Electricity",
@@ -1945,8 +1945,8 @@
     "type": "S",
     "en": "Smart Control",
     "th": "แผงควบคุมรถ",
-    "den": "Install a control panel for lights, neon and add-ons CFC supports.",
-    "dth": "ติดแผงควบคุมไฟรถ ไฟนีออน และอุปกรณ์เสริมของ CFC"
+    "den": "Install a control panel for the lights of a car.",
+    "dth": "ติดแผงควบคุมไฟรถ"
    },
    {
     "id": "auto_electrician.mobile_power_station",
@@ -1961,8 +1961,8 @@
  },
  {
   "id": "lighting_artisan",
-  "en": "Lighting Artisan",
-  "th": "ช่างทำโคมไฟ",
+  "en": "Electronics Technician",
+  "th": "ช่างอิเล็กทรอนิกส์",
   "hex": "#F56563",
   "left": "Electricity",
   "right": "Glassmaking",
@@ -2031,8 +2031,8 @@
  },
  {
   "id": "vessel_artisan",
-  "en": "Vessel Artisan",
-  "th": "ช่างทำภาชนะ",
+  "en": "Potter",
+  "th": "นักปั้นหม้อ",
   "hex": "#F76C4D",
   "left": "Glassmaking",
   "right": "Pottery",
@@ -2101,8 +2101,8 @@
  },
  {
   "id": "kiln_builder",
-  "en": "Kiln Builder",
-  "th": "ช่างก่อเตา",
+  "en": "Bricklayer",
+  "th": "ช่างก่ออิฐ",
   "hex": "#FC7B3D",
   "left": "Pottery",
   "right": "Masonry",
@@ -2171,8 +2171,8 @@
  },
  {
   "id": "demolition_worker",
-  "en": "Demolition Worker",
-  "th": "ช่างรื้อถอน",
+  "en": "Contractor",
+  "th": "ผู้รับเหมา",
   "hex": "#FC9546",
   "left": "Masonry",
   "right": "Blunt",
@@ -2241,8 +2241,8 @@
  },
  {
   "id": "rescue_specialist",
-  "en": "Rescue Specialist",
-  "th": "หน่วยกู้ภัย",
+  "en": "Firefighter",
+  "th": "นักดับเพลิง",
   "hex": "#FCAB52",
   "left": "Blunt",
   "right": "Axe",

@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.4.0"
+K.VERSION = "1.5.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -121,6 +121,7 @@ end
 K.svDefaults = {
     Enabled = true, LockPassive = true, KeepExtraXP = true, ResetOldCharacters = true,
     AbilityInOrder = true, ReadyNotice = true, AbilityEffects = true, CooldownPercent = 100,
+    CapEndurance = 40, CapWorkTime = 40, CapDamage = 40, CapYield = 30, UltimateAboveCaps = true,
 }
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]
@@ -131,6 +132,17 @@ end
 function K.num(name)
     local t = SandboxVars and SandboxVars[K.SV]
     return tonumber(t and t[name]) or K.svDefaults[name]
+end
+
+-- ------------------------------------------------------------------ the most our own bonuses give together
+-- what = Endurance | WorkTime | Damage | Yield. everyday = the sum of what is always
+-- on or pressed often, ult = the sum of ultimates that run now (both as shares, 0.4 =
+-- 40 percent). Only bonuses of this mod are counted; the game's traits stay as they are.
+function K.cap(what) return math.max(0, K.num("Cap" .. what)) / 100 end
+function K.capped(what, everyday, ult)
+    local cap = K.cap(what)
+    if K.on("UltimateAboveCaps") then return math.min(cap, everyday) + (ult or 0) end
+    return math.min(cap, everyday + (ult or 0))
 end
 
 -- ------------------------------------------------------------------ skills

@@ -301,8 +301,8 @@ function W:drawChar(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ guide: a picture for every topic, the words of the chosen one beside it
-WIN.GUIDE = { "lock", "press", "extra", "wheel", "ability", "active", "use", "lines", "works", "start", "passive", "icon", "next" }
-local TOPIC = { lock = "lock", press = "level", extra = "xp", wheel = "map", ability = "gem", active = "crown", use = "press", lines = "list", works = "yes", start = "baby", passive = "fist", icon = "aim", next = "skull" }
+WIN.GUIDE = { "lock", "press", "extra", "wheel", "ability", "active", "use", "lines", "caps", "works", "start", "passive", "icon", "next" }
+local TOPIC = { lock = "lock", press = "level", extra = "xp", wheel = "map", ability = "gem", active = "crown", use = "press", lines = "list", caps = "gauge", works = "yes", start = "baby", passive = "fist", icon = "aim", next = "skull" }
 -- the professions whose five abilities all work
 function WIN.working()
     local out = {}
@@ -331,6 +331,14 @@ function W:drawGuide(x, y, w, h)
     local jobs = WIN.working()
     local cy = iy + 116
     cy = self:para(T("IGUI_RNR_G_" .. topic .. "_t", topic == "works" and tostring(#jobs) or nil), ix + 4, cy, iw - 8, COL.text) + 10
+    if topic == "caps" then
+        local cols, cw = WIN.grid(iw, 200, 8)
+        for n, q in ipairs({ { "Endurance", "energy" }, { "WorkTime", "wait" }, { "Damage", "fist" }, { "Yield", "meat" } }) do
+            self:tile(ix + ((n - 1) % cols) * (cw + 8), cy + math.floor((n - 1) / cols) * 58, cw, 50, q[2], T("IGUI_RNR_Cap_" .. q[1]) .. "  " .. T("IGUI_RNR_Pc", string.format("%.0f", K.cap(q[1]) * 100)), {})
+        end
+        cy = cy + math.ceil(4 / cols) * 58
+        self:para(T(K.on("UltimateAboveCaps") and "IGUI_RNR_Cap_ultOn" or "IGUI_RNR_Cap_ultOff"), ix + 4, cy, iw - 8, COL.gold)
+    end
     if topic == "works" then
         local cols, cw = WIN.grid(iw, 52, 6)
         for n, i in ipairs(jobs) do

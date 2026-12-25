@@ -65,3 +65,51 @@ option HARMONIE_RNR.CooldownPercent
     page = HARMONIE_RNR,
     translation = RNR_CooldownPercent,
 }
+
+option HARMONIE_RNR.CapEndurance
+{
+    type = integer,
+    min = 0,
+    max = 90,
+    default = 40,
+    page = HARMONIE_RNR,
+    translation = RNR_CapEndurance,
+}
+
+option HARMONIE_RNR.CapWorkTime
+{
+    type = integer,
+    min = 0,
+    max = 90,
+    default = 40,
+    page = HARMONIE_RNR,
+    translation = RNR_CapWorkTime,
+}
+
+option HARMONIE_RNR.CapDamage
+{
+    type = integer,
+    min = 0,
+    max = 300,
+    default = 40,
+    page = HARMONIE_RNR,
+    translation = RNR_CapDamage,
+}
+
+option HARMONIE_RNR.CapYield
+{
+    type = integer,
+    min = 0,
+    max = 300,
+    default = 30,
+    page = HARMONIE_RNR,
+    translation = RNR_CapYield,
+}
+
+option HARMONIE_RNR.UltimateAboveCaps
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_UltimateAboveCaps,
+}

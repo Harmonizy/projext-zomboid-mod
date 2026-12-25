@@ -21,7 +21,7 @@ local J = K.Assassin
 local function LOG(fmt, ...) K.log("Assassin", fmt, ...) end
 local ID = "assassin."
 local SILENT, AMBUSH, DOWN, CHAIN = ID .. "silent_blade", ID .. "ambush", ID .. "silent_takedown", ID .. "chain_execution"
-J.AMBUSH, J.QUIET = 0.50, 12
+J.AMBUSH, J.QUIET = 0.30, 12
 J.REACH, J.BEHIND = 1.9, -0.25
 J.GAME_MS, J.WAIT_MS = 3500, 6000
 J.CHAIN = 5

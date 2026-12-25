@@ -590,6 +590,11 @@ function W:drawPanel(g, st)
     end
     local lvl = T("IGUI_RNR_ProfLevel", tostring(K.profLevel(st, i)))
     local num = string.format("%02d", i) .. (pr.en ~= C.profName(i) and "  " .. pr.en or "")
+    -- a long name gets smaller letters before it is cut
+    local function nameFont(room)
+        for _, f in ipairs({ L, M }) do if tw(C.profName(i), f) <= room then return f end end
+        return S
+    end
     local function buttons(bx, by, low)
         self:button(bx, by, "", function() self:goJob(i - 1) end, { w = bs, h = bs, icon = "left", tip = T("IGUI_RNR_PrevTip") })
         self:button(bx + bs + 4, by, "", function() self:goJob(i + 1) end, { w = bs, h = bs, icon = "right", tip = T("IGUI_RNR_NextTip") })
@@ -605,7 +610,8 @@ function W:drawPanel(g, st)
         local ty = y + 10
         self:txt(fit(num, room), x + 16, ty, c)
         ty = ty + fh(S) + 1
-        self:txt(fit(C.profName(i), room, L), x + 16, ty, COL.text, L)
+        local f, name = nameFont(room), C.profName(i)
+        self:txt(fit(name, room, f), x + 16, ty + (fh(L) - fh(f)) / 2, COL.text, f)
         ty = ty + fh(L) + 2
         self:txt(fit(lvl, room), x + 16, ty, c)
         if ty + fh(S) * 2 + 3 <= y + hh - bs - 12 then self:txt(fit(C.whoName(i), room), x + 16, ty + fh(S) + 2, COL.dim) end
@@ -616,7 +622,8 @@ function W:drawPanel(g, st)
         self:hit(x + 10, y + 7, p, p, nil, C.whoTip(i))
         local tx = x + 18 + p
         local bx = x + w - 2 * bs - 12
-        self:txt(fit(C.profName(i), bx - tx - 6, L), tx, y + 7, COL.text, L)
+        local f, name = nameFont(bx - tx - 6), C.profName(i)
+        self:txt(fit(name, bx - tx - 6, f), tx, y + 7 + (fh(L) - fh(f)) / 2, COL.text, f)
         self:txt(fit(lvl .. "  " .. num, bx - tx - 6), tx, y + 9 + fh(L), c)
         buttons(bx, y + math.max(3, math.floor((hh - 2 * bs - 3) / 2) + 1), true)
     end

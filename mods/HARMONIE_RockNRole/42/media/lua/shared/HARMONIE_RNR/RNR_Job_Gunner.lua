@@ -27,8 +27,9 @@ FX.def(ID .. "weapon_familiarity", {})
 FX.def(STEADY, {})
 FX.def(RECOIL, {})
 FX.def(TRIGGER, {})
+-- a double hit now and then: its average (the chance) is what the limit counts
 FX.onHit(TRIGGER, function(p, e, z, w, c)
-    if call(w, "isRanged") and call(p, "isAiming") and not call(p, "isPlayerMoving") and FX.rand(100) < J.CHANCE then c.add = c.add + 1 end
+    if call(w, "isRanged") and call(p, "isAiming") and not call(p, "isPlayerMoving") and FX.rand(100) < math.min(J.CHANCE, K.cap("Damage") * 100) then c.luck = (c.luck or 0) + 1 end
 end)
 FX.def(EYE, {
     cd = 240, dur = 10,

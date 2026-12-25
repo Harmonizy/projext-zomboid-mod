@@ -7,6 +7,7 @@ From tools/rnr_data.json (33 professions, 165 abilities) and the texts below:
   42/media/lua/shared/HARMONIE_RNR/RNR_Data.lua
   42/media/lua/shared/Translate/{EN,TH}/IG_UI.json + Sandbox.json
   42/media/lua/shared/Translate/{EN,TH}/ItemName.json + Tooltip.json
+  42/media/lua/shared/Translate/{EN,TH}/Moodles.json (tools/rnr_moodles.json)
   42/media/sandbox-options.txt
 The pictures come from tools/art_rnr.cjs. A percent sign is written {pc}
 (K.T puts it back): a bare one breaks the game's translation.
@@ -17,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MEDIA = os.path.join(HERE, '..', '42', 'media')
 DATA = json.load(open(os.path.join(HERE, 'rnr_data.json'), encoding='utf-8'))
 PAGE = 'HARMONIE_RNR'
+MOODLES = json.load(open(os.path.join(HERE, 'rnr_moodles.json'), encoding='utf-8'))
 
 # key (without IGUI_RNR_): (English, Thai)
 T = {
@@ -367,6 +369,10 @@ T = {
  'G_use_t': ("Passive ones work by themselves. Some open with a right-click on the thing itself (tree, trap, door, herb, blade, wound, animal, food, leather, water). Pressed ones go into your 4 slots: click the box on the screen or press its key. The number is the time until it is ready again, a gold frame means it is running. If it is done to another player, that player is asked first.", "แบบติดตัวทำงานเอง บางอันใช้โดยคลิกขวาที่ของชิ้นนั้น (ต้นไม้ กับดัก ประตู สมุนไพร มีดดาบ แผลของคน สัตว์ อาหาร เครื่องหนัง น้ำ) แบบกดใช้ให้ใส่ลง 4 ช่อง แล้วคลิกกล่องบนจอหรือกดปุ่มของช่องนั้น ตัวเลขคือเวลาที่ต้องรอ กรอบทองคือกำลังทำงาน ถ้าทำกับผู้เล่นคนอื่น เขาจะถูกถามก่อนเสมอ"),
  'G_lines': ("Lines and marks", "บรรทัดบนจอและจุดบนแผนที่"),
  'G_lines_t': ("Some passive ones write a short line on the screen, only while there is something to say: a zombie behind you, the rounds in your magazines, how far your steps are heard. Drag the gold bar on their left to move them; the active tab has a button to hide them. The Courier and the Scout draw on your own map: the way you came, zombies you saw, a delivery.", "ความสามารถติดตัวบางอันจะขึ้นบรรทัดสั้นๆ บนจอเฉพาะตอนที่มีเรื่องต้องบอก เช่น มีซอมบี้ข้างหลัง กระสุนที่เหลือในแม็กกาซีน เสียงฝีเท้าดังไปไกลแค่ไหน ลากแถบทองทางซ้ายเพื่อย้ายที่ และซ่อนได้ด้วยปุ่มในแท็บกดใช้ พลส่งสารกับหน่วยสอดแนมจะวาดบนแผนที่ของคุณเอง: ทางที่เดินมา ซอมบี้ที่เห็น และจุดส่งของ"),
+ 'G_caps': ("Buffs and limits", "บัฟและเพดาน"),
+ 'G_caps_t': ("A buff that runs stands with the game's own moodles, with the picture of its ability: point at it for what it does and how long it lasts. The bonuses of all your abilities add up, but only to the limits below. The game's own traits are not counted.", "บัฟที่กำลังทำงานจะอยู่ในแถว moodle ของเกม ใช้รูปของความสามารถนั้น ชี้เพื่อดูว่าได้อะไรและเหลือเวลาเท่าไร โบนัสจากทุกความสามารถรวมกันได้ แต่ไม่เกินเพดานด้านล่าง ไม่นับ trait เดิมของเกม"),
+ 'Cap_Endurance': ("Endurance saved", "ประหยัด Endurance"), 'Cap_WorkTime': ("Time saved: reload, draw", "ลดเวลา: บรรจุ หยิบอาวุธ"), 'Cap_Damage': ("Extra damage", "ดาเมจเพิ่ม"), 'Cap_Yield': ("Extra meat and finds", "เนื้อและของป่าเพิ่ม"),
+ 'Cap_ultOn': ("Ultimates add on top", "Ultimate บวกเกินได้"), 'Cap_ultOff': ("Ultimates stop there too", "Ultimate ก็หยุดที่เพดาน"),
  'G_works': ("What works now", "ตอนนี้อันไหนใช้ได้แล้ว"),
  'G_works_t': ("%1 professions have all five abilities working: their faces are below. The others can be opened but do nothing in the game yet, and their cards say so.", "ตอนนี้ %1 อาชีพใช้ได้ครบทั้งห้าความสามารถ ดูหน้าตัวละครด้านล่าง อาชีพอื่นกดเปิดได้แต่ยังไม่มีผลในเกม และจะบอกไว้บนการ์ดของมัน"),
  'Dbg_Cooldowns': ("Reset cooldowns", "ล้างเวลารอ"), 'Dbg_CooldownsTip': ("All abilities of this player are ready again, the massage too.", "ทุกความสามารถของผู้เล่นนี้ใช้ได้ทันที รวมถึงการนวด"),
@@ -530,6 +536,8 @@ T = {
  'Hud_wild': ("Nearest wild animal: %1, %2 tiles", "สัตว์ป่าที่ใกล้ที่สุด: %1 ห่าง %2 ช่อง"), 'Hud_prey': ("Marked: %1, %2 tiles, %3 left", "เป้าหมาย: %1 ห่าง %2 ช่อง เหลือ %3"), 'Hud_sign': ("Track: %1, towards %2", "ร่องรอย: %1 ไป%2"), 'Hud_patient': ("Patient Fisher: endurance comes back", "ยืนรอจังหวะ: Endurance กำลังฟื้น"),
  'Hud_stones0': ("No stone here", "ไม่มีหินแถวนี้"), 'Hud_stones1': ("Few stones here", "หินน้อย"), 'Hud_stones2': ("Some stones here", "หินพอมี"), 'Hud_stones3': ("Many stones here", "หินเยอะ"), 'Hud_stones4': ("Full of stone", "หินเต็มพื้นที่"), 'Hud_survey': ("Surveyed ground: stone found twice as often", "พื้นที่สำรวจแล้ว: พบหินบ่อยขึ้นสองเท่า"),
  'Hud_buff_vigor': ("Vigor: less effort", "อึด: เหนื่อยน้อยลง"), 'Hud_buff_fed': ("Premium meat: less effort", "เนื้อเกรดสูง: เหนื่อยน้อยลง"), 'Hud_buff_power': ("Power: more Strength and Fitness XP", "กล้ามเนื้อ: ได้ XP Strength และ Fitness เพิ่ม"),
+ # buffs as moodles
+ 'Mo_vigor': ("Vigor", "อึด"), 'Mo_fed': ("Premium meat", "เนื้อเกรดสูง"), 'Mo_power': ("Power", "กล้ามเนื้อ"), 'Mo_left': ("%1 left", "เหลือ %1"),
  # choices
  'Pick_vigor': ("Vigor", "อึด"), 'Pick_vigor_t': ("25{pc} less effort for 30 minutes", "เหนื่อยน้อยลง 25{pc} นาน 30 นาที"), 'Pick_power': ("Power", "กล้ามเนื้อ"), 'Pick_power_t': ("25{pc} more Strength and Fitness XP for 30 minutes", "XP Strength และ Fitness เพิ่ม 25{pc} นาน 30 นาที"),
  'Pick_room': ("More room", "จุมากขึ้น"), 'Pick_room_t': ("8 more room", "ความจุเพิ่ม 8"), 'Pick_light': ("Lighter", "เบาขึ้น"), 'Pick_light_t': ("10 more weight reduction", "ลดน้ำหนักเพิ่ม 10"),
@@ -605,6 +613,16 @@ OPTIONS = [
   ("On: opened abilities do what they say. Off: they can be opened but do nothing.", "เปิด: ความสามารถที่เปิดแล้วทำงานตามที่เขียน ปิด: กดเปิดได้แต่ไม่มีผล")),
  ('CooldownPercent', 100, ("Waiting time of abilities (percent)", "เวลารอของความสามารถ (เปอร์เซ็นต์)"),
   ("100 = as written, 50 = half the wait, 200 = double, 0 = none.", "100 = ตามปกติ, 50 = รอครึ่งเดียว, 200 = รอสองเท่า, 0 = ไม่ต้องรอ"), 0, 500),
+ ('CapEndurance', 40, ("Limit: endurance saved (percent)", "เพดาน: ประหยัด Endurance (เปอร์เซ็นต์)"),
+  ("The most that all everyday abilities of one character save together. 0 = none.", "ความสามารถทั่วไปทุกอันของตัวละครหนึ่งตัวรวมกันประหยัดแรงได้ไม่เกินเท่านี้ 0 = ไม่ได้เลย"), 0, 90),
+ ('CapWorkTime', 40, ("Limit: time saved with the hands (percent)", "เพดาน: ลดเวลาทำงานของมือ (เปอร์เซ็นต์)"),
+  ("Reloading and taking a weapon in hand: the most time all everyday abilities save together.", "บรรจุกระสุนและหยิบอาวุธ: ความสามารถทั่วไปรวมกันลดเวลาได้ไม่เกินเท่านี้"), 0, 90),
+ ('CapDamage', 40, ("Limit: extra damage (percent)", "เพดาน: ดาเมจเพิ่ม (เปอร์เซ็นต์)"),
+  ("The most extra damage all everyday abilities give one hit together. A rare double hit counts with its chance.", "ความสามารถทั่วไปรวมกันเพิ่มดาเมจต่อการโจมตีได้ไม่เกินเท่านี้ การโจมตีแรงสองเท่าที่สุ่มได้ นับตามโอกาสที่เกิด"), 0, 300),
+ ('CapYield', 30, ("Limit: extra yield (percent)", "เพดาน: ผลผลิตเพิ่ม (เปอร์เซ็นต์)"),
+  ("Meat, fillets and what is found while foraging: the most everyday abilities add together, also when a hunter and a butcher work on the same animal.", "เนื้อสัตว์ เนื้อปลา และของที่พบตอนหาของป่า: ความสามารถทั่วไปรวมกันเพิ่มได้ไม่เกินเท่านี้ แม้นายพรานกับพ่อค้าเนื้อทำสัตว์ตัวเดียวกัน"), 0, 300),
+ ('UltimateAboveCaps', True, ("Ultimates may go above the limits", "Ultimate เกินเพดานได้"),
+  ("On: what a running ultimate gives is added on top of the limits. Off: it is counted in and stops there too.", "เปิด: ผลของ Ultimate ที่กำลังทำงานบวกเพิ่มจากเพดาน ปิด: นับรวมและหยุดที่เพดานเหมือนกัน")),
 ]
 
 
@@ -637,7 +655,11 @@ def main():
             lua.append('        { id = "%s", lv = %d, type = "%s", en = "%s" },' % (a['id'], a['lv'], a['type'], a['en'].replace('"', '\\"')))
         lua.append('    } },')
     q = json.load(open(os.path.join(HERE, 'rnr_wheel.json'), encoding='utf-8'))
-    lua += ["}", "-- the wheel's places as parts of its radius (tools/rnr_wheel.json; the pictures use the same)", "K.WHEEL = { " + ", ".join('%s = %s' % (k, '{ %s }' % ', '.join(map(str, v)) if isinstance(v, list) else v) for k, v in q.items()) + " }", "", "return K", ""]
+    lua += ["}", "-- the wheel's places as parts of its radius (tools/rnr_wheel.json; the pictures use the same)", "K.WHEEL = { " + ", ".join('%s = %s' % (k, '{ %s }' % ', '.join(map(str, v)) if isinstance(v, list) else v) for k, v in q.items()) + " }",
+            "-- a buff that runs is a moodle: its picture is media/ui/<id>.png, good = how strong its background is (1 - 4)", "K.MOODLES = {"]
+    for m in MOODLES:
+        lua.append('    { id = "%s", %s = "%s", good = %d%s },' % (m['id'], 'ab' if 'ab' in m else 'meal', m.get('ab') or m['meal'], m['good'], ', num = true' if m.get('num') else ''))
+    lua += ["}", "", "return K", ""]
     for i, p in enumerate(DATA):
         if p['right'] != DATA[(i + 1) % len(DATA)]['left']:
             sys.exit('the wheel does not close at ' + p['id'])
@@ -655,10 +677,18 @@ def main():
     open(os.path.join(MEDIA, 'sandbox-options.txt'), 'w', encoding='utf-8', newline='\n').write("\n".join(opt))
     items = [{'Base.' + k: v[i] for k, v in ITEMS.items()} for i in (0, 1)]
     tips = [{k: check(v[i]) for k, v in TIPS.items()} for i in (0, 1)]
+    # the words MoodleFramework looks up by itself; RNR_Moodles.lua puts the full ones over them
+    mood = [{}, {}]
+    for m in MOODLES:
+        for i, lang in enumerate(('EN', 'TH')):
+            name = out[lang]['IGUI_RNR_A_' + m['ab'].replace('.', '_')] if 'ab' in m else T['Mo_' + m['meal']][i]
+            for n in range(1, 5):
+                mood[i]['Moodles_%s_Good_lvl%d' % (m['id'], n)] = name
+                mood[i]['Moodles_%s_Good_desc_lvl%d' % (m['id'], n)] = 'HARMONIE - ROCK N ROLE'
     for i, lang in enumerate(('EN', 'TH')):
         d = os.path.join(MEDIA, 'lua/shared/Translate', lang)
         os.makedirs(d, exist_ok=True)
-        for fname, data in (('IG_UI.json', out[lang]), ('Sandbox.json', sb[lang]), ('ItemName.json', items[i]), ('Tooltip.json', tips[i])):
+        for fname, data in (('IG_UI.json', out[lang]), ('Sandbox.json', sb[lang]), ('ItemName.json', items[i]), ('Tooltip.json', tips[i]), ('Moodles.json', mood[i])):
             json.dump(data, open(os.path.join(d, fname), 'w', encoding='utf-8'), ensure_ascii=False, indent=4)
     print('texts %d per language, %d professions, %d abilities, %d options' % (len(out['EN']), len(DATA), sum(len(p['abilities']) for p in DATA), len(OPTIONS)))
 

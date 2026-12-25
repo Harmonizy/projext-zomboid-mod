@@ -15,5 +15,15 @@
     "Sandbox_RNR_AbilityEffects": "ความสามารถมีผลในเกม",
     "Sandbox_RNR_AbilityEffects_tooltip": "เปิด: ความสามารถที่เปิดแล้วทำงานตามที่เขียน ปิด: กดเปิดได้แต่ไม่มีผล",
     "Sandbox_RNR_CooldownPercent": "เวลารอของความสามารถ (เปอร์เซ็นต์)",
-    "Sandbox_RNR_CooldownPercent_tooltip": "100 = ตามปกติ, 50 = รอครึ่งเดียว, 200 = รอสองเท่า, 0 = ไม่ต้องรอ"
+    "Sandbox_RNR_CooldownPercent_tooltip": "100 = ตามปกติ, 50 = รอครึ่งเดียว, 200 = รอสองเท่า, 0 = ไม่ต้องรอ",
+    "Sandbox_RNR_CapEndurance": "เพดาน: ประหยัด Endurance (เปอร์เซ็นต์)",
+    "Sandbox_RNR_CapEndurance_tooltip": "ความสามารถทั่วไปทุกอันของตัวละครหนึ่งตัวรวมกันประหยัดแรงได้ไม่เกินเท่านี้ 0 = ไม่ได้เลย",
+    "Sandbox_RNR_CapWorkTime": "เพดาน: ลดเวลาทำงานของมือ (เปอร์เซ็นต์)",
+    "Sandbox_RNR_CapWorkTime_tooltip": "บรรจุกระสุนและหยิบอาวุธ: ความสามารถทั่วไปรวมกันลดเวลาได้ไม่เกินเท่านี้",
+    "Sandbox_RNR_CapDamage": "เพดาน: ดาเมจเพิ่ม (เปอร์เซ็นต์)",
+    "Sandbox_RNR_CapDamage_tooltip": "ความสามารถทั่วไปรวมกันเพิ่มดาเมจต่อการโจมตีได้ไม่เกินเท่านี้ การโจมตีแรงสองเท่าที่สุ่มได้ นับตามโอกาสที่เกิด",
+    "Sandbox_RNR_CapYield": "เพดาน: ผลผลิตเพิ่ม (เปอร์เซ็นต์)",
+    "Sandbox_RNR_CapYield_tooltip": "เนื้อสัตว์ เนื้อปลา และของที่พบตอนหาของป่า: ความสามารถทั่วไปรวมกันเพิ่มได้ไม่เกินเท่านี้ แม้นายพรานกับพ่อค้าเนื้อทำสัตว์ตัวเดียวกัน",
+    "Sandbox_RNR_UltimateAboveCaps": "Ultimate เกินเพดานได้",
+    "Sandbox_RNR_UltimateAboveCaps_tooltip": "เปิด: ผลของ Ultimate ที่กำลังทำงานบวกเพิ่มจากเพดาน ปิด: นับรวมและหยุดที่เพดานเหมือนกัน"
 }
