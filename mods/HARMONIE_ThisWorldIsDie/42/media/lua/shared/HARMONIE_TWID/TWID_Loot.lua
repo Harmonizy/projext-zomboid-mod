@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: things to find in an open area
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: things to find in an open area
 -- (shared file; acts only where the world lives)
 --
 -- The game's own loot tables decide WHAT is in a cupboard; the area decides
@@ -188,7 +188,7 @@ end
 local function nextJob(store, players)
     local best, far
     for id, a in pairs(store.areas) do
-        if not a.over then
+        if not a.over and not a.bk then
             for _, p in ipairs(players) do
                 if K.inArea(a, p.x, p.y, L.REACH) then
                     around(a, p.x, p.y, L.REACH, function(sx, sy, d)

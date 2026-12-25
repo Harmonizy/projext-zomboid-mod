@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: the map inside our window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: the map inside our window (client)
 --
 -- A part of the window that shows the game's own world map (UIWorldMap, the
 -- same Java part as the map of the M key) with our areas drawn over it.
@@ -18,6 +18,7 @@ K.Map = M
 local function LOG(fmt, ...) K.log("Map", fmt, ...) end
 local KIND = { normal = { 0.45, 0.80, 0.52 }, contaminated = { 0.95, 0.74, 0.28 }, danger = { 0.95, 0.36, 0.30 } }
 M.KIND = KIND
+M.GATE = { soon = { 0.62, 0.84, 1 }, open = { 0.52, 0.86, 0.46 }, shut = { 1, 0.47, 0.38 } }
 
 function M:new(x, y, w, h)
     local o = ISPanel.new(self, x, y, w, h)
@@ -218,7 +219,8 @@ function M:draw()
             self:shape(a.x, a.y, a.cfg.shape, a.cfg.w, a.cfg.h, col, a.id == self.picked and 0.40 or 0.22, a.id == self.picked and 3 or 1.5)
             for _, q in ipairs(a.hots or {}) do self:shape(q.x, q.y, "circle", q.r * 2, q.r * 2, KIND.danger, 0.35, 1) end
             local x, y = self:ui(a.x, a.y)
-            self:label(x, y - 9, a.name .. "  " .. (a.over and K.T("IGUI_TWID_TimeUp") or K.clock(C.left(a.left))), { 1, 1, 1 })
+            self:label(x, y - 9, a.name .. "  " .. (a.over and K.T("IGUI_TWID_TimeUp") or a.gate == "soon" and K.T("IGUI_TWID_Gate_soon", K.clock(C.left(a.gateLeft))) or K.clock(C.left(a.left))), a.gate == "soon" and M.GATE.soon or { 1, 1, 1 })
+            if a.bk then self:label(x, y + 12 + getTextManager():getFontHeight(UIFont.Small) - 9, K.T("IGUI_TWID_Bk_label"), { 0.96, 0.78, 0.30 }) end
             for _, e in ipairs(a.exits or {}) do
                 local ex, ey = self:ui(e.x, e.y)
                 self:drawRect(ex - 6, ey - 6, 13, 13, 1, 0.03, 0.04, 0.04)

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -11,7 +11,10 @@
 -- PHASE 2: dark sky, radiation, masks and filters, ways out,
 -- the last minutes after the time is up.
 -- PHASE 3: containers filled again, vehicles.
--- PHASE 4 (this version): missions, rewards, a fuller log.
+-- PHASE 4: missions, rewards, a fuller log.
+-- 0.5.0: bunkers under the ground (TWID_Bunker), ready made settings with a
+-- story (TWID_Templates), travelling opens and closes by the clock, burns
+-- without a suit, cancel, teleport for admins.
 --
 -- This file has only pure rules: fields, random, geometry, checks.
 -- TWID_Server.lua decides, TWID_Zombies.lua fills, the client files draw.
@@ -19,7 +22,7 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.4.1"
+K.VERSION = "0.5.0"
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12
@@ -116,7 +119,7 @@ function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
 K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20,
-    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadiationPercent = 100, RecoverSeconds = 30, RadiationHurtPerMinute = 10, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
+    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadiationPercent = 100, RecoverSeconds = 30, BurnMinutes = 3, Burns = true, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
     AreaLoot = true, ContainersPerSecond = 60, AreaCars = true,
     Missions = true, MissionHours = 12, MissionOffers = 6, MissionsActive = 3,
     MissionReward1 = "Base.TinnedBeans 2/Base.AlcoholBandage 2/Base.RespiratorFilters 1",
@@ -144,6 +147,9 @@ K.FIELDS = {
     { id = "w", g = "size", min = 40, max = 1200, step = 20, def = 300, r = { 160, 500 } },
     { id = "h", g = "size", min = 40, max = 1200, step = 20, def = 300, r = { 160, 500 } },
     { id = "minutes", g = "time", min = 5, max = 720, step = 5, def = 60, r = { 30, 120 } },
+    -- the gate: opens after "delay" minutes, stays open for "entry" minutes (0 = the whole time)
+    { id = "delay", g = "time", min = 0, max = 1440, step = 5, def = 0, nodice = true },
+    { id = "entry", g = "time", min = 0, max = 720, step = 5, def = 0, nodice = true },
     { id = "warn", g = "time", min = 1, max = 30, step = 1, def = 5, r = { 3, 10 } },
     -- ways out; 0 = return from anywhere
     { id = "exits", g = "time", min = 0, max = 8, step = 1, def = 3, r = { 2, 4 } },
@@ -156,6 +162,8 @@ K.FIELDS = {
     { id = "zsprint", g = "zombies", min = 0, max = 100, step = 5, def = 5, r = { 0, 25 }, unit = "pc" },
     { id = "zback", g = "zombies", opts = { "off", "on" }, def = "off" },
     { id = "zbackmin", g = "zombies", min = 5, max = 120, step = 5, def = 20, r = { 10, 40 } },
+    { id = "mode", g = "type", opts = { "field", "bunker" }, def = "field", nodice = true },
+    { id = "floors", g = "type", min = 1, max = 5, step = 1, def = 2, nodice = true },
     { id = "kind", g = "type", opts = { "normal", "contaminated", "danger" }, def = "normal" },
     { id = "hot", g = "type", min = 0, max = 10, step = 1, def = 0, r = { 0, 4 } },
     { id = "loot", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
@@ -188,6 +196,8 @@ function K.cleanCfg(c)
     c = type(c) == "table" and c or {}
     local o = {}
     for _, f in ipairs(K.FIELDS) do o[f.id] = K.cleanValue(f, c[f.id]) end
+    -- a bunker is always one square block of rooms, without a street for cars
+    if o.mode == "bunker" then o.shape, o.w, o.h, o.cars, o.hot = "box", 40, 40, 0, 0 end
     if o.shape == "circle" then o.h = o.w end
     o.party = math.min(o.party, o.people)
     o.warn = math.min(o.warn, math.max(1, math.floor(o.minutes / 2)))
@@ -216,7 +226,7 @@ function K.roll(cfg, locks, ranges)
     ranges = K.cleanRanges(ranges)
     locks = type(locks) == "table" and locks or {}
     for _, f in ipairs(K.FIELDS) do
-        if not locks[f.id] then
+        if not locks[f.id] and not f.nodice then
             if f.opts then o[f.id] = f.opts[K.rand(1, #f.opts)]
             else
                 local q = ranges[f.id]
@@ -231,8 +241,34 @@ end
 -- a name: no control letters, at most 40
 function K.cleanName(s)
     s = tostring(s or ""):gsub("[%c|]", " "):gsub("^%s+", ""):gsub("%s+$", "")
-    if #s > 120 then s = s:sub(1, 120) end
+    return K.cutText(s, 120)
+end
+-- not longer than n. The game counts letters, plain Lua (tests) counts
+-- UTF-8 bytes: there a letter must not be cut in half
+function K.cutText(s, n)
+    if #s <= n then return s end
+    s = s:sub(1, n)
+    while #s > 0 and s:byte(#s) >= 128 and s:byte(#s) < 192 do s = s:sub(1, #s - 1) end
+    if #s > 0 and s:byte(#s) >= 192 and s:byte(#s) < 256 then s = s:sub(1, #s - 1) end
     return s
+end
+-- the story of a place: one line of text
+function K.cleanDesc(s)
+    s = tostring(s or ""):gsub("[%c|]", " "):gsub("^%s+", ""):gsub("%s+$", "")
+    return K.cutText(s, 900)
+end
+
+-- ------------------------------------------------------------------ the gate: may people travel there now?
+-- a.set = "open" | "shut" by hand, otherwise by the clock
+-- -> "soon" | "open" | "shut", ms until that changes (nil = it does not)
+function K.gate(a, now)
+    if a.set == "shut" then return "shut", nil end
+    local opens = a.opensAt or a.openedAt
+    if now < opens then return "soon", opens - now end
+    if a.set == "open" or (a.cfg.entry or 0) == 0 then return "open", nil end
+    local left = opens + a.cfg.entry * 60000 - now
+    if left > 0 then return "open", left end
+    return "shut", nil
 end
 
 -- ------------------------------------------------------------------ geometry (x, y = centre in tiles)
@@ -259,7 +295,16 @@ function K.tiles(cfg)
     return cfg.w * cfg.h
 end
 -- how many zombies the whole area gets
-function K.zombieBudget(cfg) return math.min(cfg.zmax, math.floor(K.tiles(cfg) / 10000 * cfg.zdens + 0.5)) end
+function K.zombieBudget(cfg)
+    if cfg.mode == "bunker" then
+        local n = 0
+        for i = 1, cfg.floors do n = n + K.floorZombies(cfg, i) end
+        return n
+    end
+    return math.min(cfg.zmax, math.floor(K.tiles(cfg) / 10000 * cfg.zdens + 0.5))
+end
+-- a floor of a bunker: 20 = 8 zombies on the first one, a quarter more on every deeper one
+function K.floorZombies(cfg, i) return math.min(math.floor(cfg.zmax / cfg.floors), math.floor(cfg.zdens * 0.4 * (0.75 + 0.25 * i) + 0.5)) end
 -- a random tile inside, not on the very edge
 function K.randomTile(a)
     local hw, hh = math.max(4, a.cfg.w / 2 - 8), math.max(4, a.cfg.h / 2 - 8)
@@ -286,10 +331,11 @@ function K.spread(a, n)
 end
 -- the way out next to x, y -> it, tiles to go
 K.EXIT_REACH = 5
-function K.nearExit(a, x, y)
+function K.nearExit(a, x, y, z)
     local e, best = nil, 99999
     for _, q in ipairs(a.exits or {}) do
-        local d = K.dist(x, y, q.x + 0.5, q.y + 0.5)
+        -- another floor of a bunker is not near, however close it looks from above
+        local d = q.z and z and math.abs(q.z - z) > 0.6 and 99999 or K.dist(x, y, q.x + 0.5, q.y + 0.5)
         if d < best then e, best = q, d end
     end
     return e, best

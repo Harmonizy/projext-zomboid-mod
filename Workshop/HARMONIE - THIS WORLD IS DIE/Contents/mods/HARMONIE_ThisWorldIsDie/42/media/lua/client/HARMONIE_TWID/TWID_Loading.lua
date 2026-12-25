@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -59,7 +59,12 @@ function P:onRightMouseDown(x, y) return true end
 function P:onRightMouseUp(x, y) return true end
 function P:onMouseWheel(d) return true end
 function P:onMouseMove(dx, dy) end
-function P:onMouseUp(x, y) C.enter(); return true end
+-- the button first, everything else is "enter"
+function P:onMouseUp(x, y)
+    local b = self.cancelBox
+    if b and x >= b.x and x < b.x + b.w and y >= b.y and y < b.y + b.h then C.cancel() else C.enter() end
+    return true
+end
 
 function P:mid(s, y, f, r, g, b, a) self:drawText(s, (self.width - tw(s, f)) / 2, y, r, g, b, a or 1, f) end
 -- a strip that repeats and moves: speed in picture dots a second
@@ -117,6 +122,7 @@ end
 function P:draw()
     local l = C.load
     if not l then return end
+    C.unpause()
     local sw, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
     if sw ~= self.width or sh ~= self.height then self:setWidth(sw); self:setHeight(sh) end
     local now = K.nowMs()
@@ -153,6 +159,31 @@ function P:draw()
         dots = dots - math.floor(dots / 4) * 4
         self:mid(T(at == 1 and "IGUI_TWID_Load_going" or "IGUI_TWID_Load_prep") .. string.rep(".", dots), y, M, 0.90, 0.90, 0.84, a)
         if now - self.at > 20000 then self:mid(T("IGUI_TWID_Load_long", K.clock(now - l.at)), y + fh(M) + 8, S, 0.72, 0.76, 0.70, a) end
+    end
+    -- what people tell about the place
+    local st = C.st
+    local ar = not back and st and st.me and C.area(st.me.area) or nil
+    local story = ar and K.Templates.storyOf(ar) or ""
+    if story ~= "" and K.Window and K.Window.wrap then
+        local sy = y + fh(L) + fh(S) * 2 + 24
+        for i, s in ipairs(K.Window.wrap(story, math.min(820, self.width - 520), S)) do
+            if sy + fh(S) > self.height - fh(S) * 2 - 30 or i > 6 then break end
+            self:mid(s, sy, S, 0.80, 0.82, 0.74, a)
+            sy = sy + fh(S) + 3
+        end
+    end
+    -- out of here again
+    self.cancelBox = nil
+    if not back then
+        local s = T("IGUI_TWID_Cancel")
+        local bw, bh = tw(s, S) + 40, fh(S) + 18
+        local bx, by = self.width - bw - 28, self.height - bh - 24
+        local mx, my = self:getMouseX(), self:getMouseY()
+        local over = mx >= bx and mx < bx + bw and my >= by and my < by + bh
+        self:drawRect(bx, by, bw, bh, a, over and 0.62 or 0.16, over and 0.20 or 0.10, over and 0.16 or 0.09)
+        self:drawRectBorder(bx, by, bw, bh, a, 1, 0.47, 0.38)
+        self:drawText(s, bx + 20, by + 9, 1, over and 0.95 or 0.62, over and 0.90 or 0.52, a, S)
+        self.cancelBox = { x = bx, y = by, w = bw, h = bh }
     end
     -- the others of the party
     local q = C.st and C.st.party
@@ -200,7 +231,9 @@ function LO.lines()
             else out[#out + 1] = { T("IGUI_TWID_Hud_area", a.name, K.clock(left)), late and 1 or 0.92, late and 0.45 or 0.93, late and 0.36 or 0.88 } end
             local p = C.me()
             local e, far = nil, 0
-            if p then e, far = K.nearExit(a, p:getX(), p:getY()) end
+            if p then e, far = K.nearExit(a, p:getX(), p:getY(), p:getZ()) end
+            if far >= 99999 then e = nil end
+            for _, q in ipairs(a.bk and K.Raid and K.Raid.lines(a, p) or {}) do out[#out + 1] = q end
             if e and far <= K.EXIT_REACH then out[#out + 1] = { T("IGUI_TWID_Hud_atexit"), 0.52, 0.86, 0.46 }
             elseif e then out[#out + 1] = { T("IGUI_TWID_Hud_exit", string.format("%.0f", far), T("IGUI_TWID_Dir_" .. K.compass(e.x - p:getX(), e.y - p:getY()))), 0.62, 0.84, 1 } end
             -- missions that can move on here
@@ -226,8 +259,9 @@ function LO.lines()
     if r and not C.load and r.raw > 0 then
         if not r.mask then out[#out + 1] = { T("IGUI_TWID_Hud_nomask"), 1, 0.55, 0.42 }
         elseif r.left <= 0 then out[#out + 1] = { T("IGUI_TWID_Hud_nofilter"), 1, 0.45, 0.36 }
-        else local low = r.left <= 0.25; out[#out + 1] = { T("IGUI_TWID_Hud_filter", string.format("%.0f", math.ceil(r.left * 100 - 0.001))), low and 1 or 0.72, low and 0.55 or 0.76, low and 0.42 or 0.70 } end
+        elseif r.zone ~= "none" then local low = r.left <= 0.25; out[#out + 1] = { T("IGUI_TWID_Hud_filter", string.format("%.0f", math.ceil(r.left * 100 - 0.001))), low and 1 or 0.72, low and 0.55 or 0.76, low and 0.42 or 0.70 } end
     end
+    if r and not C.load and r.skin then out[#out + 1] = { T("IGUI_TWID_Hud_skin"), 1, 0.45, 0.36 } end
     return out
 end
 function H:render()

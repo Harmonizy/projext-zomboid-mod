@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -21,18 +21,34 @@ local LEVEL = { COL.good, COL.good, COL.gold, COL.bad, COL.bad }
 
 -- ------------------------------------------------------------------ map
 function W:areaCard(a, x, y, w)
-    local h = fh(M) + fh(S) * 5 + 72
+    local sel = self.map.picked == a.id
+    -- the story: a few lines, all of it on the chosen card
+    local story = WIN.wrap(K.Templates.storyOf(a), w - 24)
+    if story[1] == "" then story = {} end
+    local lines = math.min(#story, sel and 12 or 3)
+    local h = fh(M) + fh(S) * 6 + 77 + lines * (fh(S) + 2) + (lines > 0 and 6 or 0)
     local st, me = C.st, C.st.me
     local here = me and me.dir == "out" and me.area == a.id
-    local sel = self.map.picked == a.id
     self:card(x, y, w, h, (here or sel) and COL.gold or COL.line)
     self:hit(x, y, w, h, function() self.map.picked = a.id; self.map:show(a.x, a.y, a.cfg.w * 1.5) end, nil, true)
     local left = C.left(a.left)
     local late = left < a.cfg.warn * 60000
-    local clock = a.over and T("IGUI_TWID_TimeUp") or K.clock(left)
+    local gate, gl = a.gate, a.gateLeft and C.left(a.gateLeft) or nil
+    local clock = a.over and T("IGUI_TWID_TimeUp") or K.clock(gate == "soon" and a.cfg.minutes * 60000 or left)
     self:txtR(clock, x + w - 12, y + 10, late and COL.bad or COL.text, M)
     self:txt(fit(a.name, w - tw(clock, M) - 36, M), x + 12, y + 10, COL.text, M)
-    local yy = y + fh(M) + 18
+    local yy = y + fh(M) + 16
+    -- may one travel there, and for how long
+    if not a.over then
+        local s = gate == "soon" and T("IGUI_TWID_Gate_soon", K.clock(gl)) or gate == "open" and (gl and T("IGUI_TWID_Gate_openleft", K.clock(gl)) or T("IGUI_TWID_Gate_open")) or T("IGUI_TWID_Gate_shut")
+        self:txt(fit(s, w - 24), x + 12, yy, K.Map.GATE[gate] or COL.dim)
+    end
+    yy = yy + fh(S) + 5
+    for i = 1, lines do
+        self:txt(i == lines and #story > lines and fit(story[i] .. " ...", w - 24) or story[i], x + 12, yy, COL.dim)
+        yy = yy + fh(S) + 2
+    end
+    if lines > 0 then yy = yy + 6 end
     local lv = WIN.level(a.cfg)
     self:pic("ic_zombie", x + 12, yy, fh(S), fh(S), 1, LEVEL[lv + 1])
     self:txt(T("IGUI_TWID_Zlevel_" .. lv), x + 18 + fh(S), yy, LEVEL[lv + 1])
@@ -44,7 +60,7 @@ function W:areaCard(a, x, y, w)
     self:pic("ic_rad", x + 12, yy, fh(S), fh(S), 1, kc)
     self:txt(fit(T("IGUI_TWID_Opt_kind_" .. a.cfg.kind), w / 2 - 30), x + 18 + fh(S), yy, kc)
     self:hit(x, yy, w / 2, fh(S), nil, T("IGUI_TWID_Opt_kind_" .. a.cfg.kind) .. "|" .. WIN.kindTip(a.cfg.kind), false)
-    local ne = #(a.exits or {})
+    local ne = math.max(#(a.exits or {}), a.bk and 1 or 0)
     self:pic("ic_exit", x + w / 2, yy, fh(S), fh(S), 1, COL.dim)
     self:txt(fit(ne > 0 and T("IGUI_TWID_CardExits", tostring(ne)) or T("IGUI_TWID_CardAnywhere"), w / 2 - fh(S) - 18), x + w / 2 + 6 + fh(S), yy, COL.text)
     yy = yy + fh(S) + 5
@@ -52,16 +68,17 @@ function W:areaCard(a, x, y, w)
     self:pic("g_loot", x + 12, yy, fh(S), fh(S), 1, COL.dim)
     self:txt(fit(T("IGUI_TWID_Loot_" .. lv2), w / 2 - 30), x + 18 + fh(S), yy, lv2 == 3 and COL.good or COL.text)
     self:pic("g_cars", x + w / 2, yy, fh(S), fh(S), 1, COL.dim)
-    self:txt(fit(T("IGUI_TWID_CardCars", string.format("%.0f", K.on("AreaCars") and a.cfg.cars or 0)), w / 2 - fh(S) - 18), x + w / 2 + 6 + fh(S), yy, COL.text)
+    self:txt(fit(a.bk and T("IGUI_TWID_Bk_card", tostring(a.bk.n)) or T("IGUI_TWID_CardCars", string.format("%.0f", K.on("AreaCars") and a.cfg.cars or 0)), w / 2 - fh(S) - 18), x + w / 2 + 6 + fh(S), yy, COL.text)
     yy = yy + fh(S) + 5
     self:txt(fit(T("IGUI_TWID_CardParty", tostring(a.cfg.party)), w - 24), x + 12, yy, COL.dim)
     yy = yy + fh(S) + 8
     if here then
         local p = C.me()
         local e, far = nil, 0
-        if p then e, far = K.nearExit(a, p:getX(), p:getY()) end
-        local no = e ~= nil and far > K.EXIT_REACH and not C.admin()
-        self:button(x + 12, yy, no and T("IGUI_TWID_ToExit", string.format("%.0f", far)) or T("IGUI_TWID_GoHome"), not no and function() C.send("home") end or nil, { w = w - 24, gold = true, off = no, tip = T(e and "IGUI_TWID_GoExitTip" or "IGUI_TWID_GoHomeTip") })
+        if p then e, far = K.nearExit(a, p:getX(), p:getY(), p:getZ()) end
+        local floor = far >= 99999 and #(a.exits or {}) > 0
+        local no = (floor or e ~= nil and far > K.EXIT_REACH) and not C.admin()
+        self:button(x + 12, yy, no and floor and T("IGUI_TWID_Why_bkexit") or no and T("IGUI_TWID_ToExit", string.format("%.0f", far)) or T("IGUI_TWID_GoHome"), not no and function() C.send("home") end or nil, { w = w - 24, gold = true, off = no, tip = T(e and "IGUI_TWID_GoExitTip" or "IGUI_TWID_GoHomeTip") })
     else
         local why = WIN.whyNot(a)
         self:button(x + 12, yy, why or T(st.party and #st.party.list > 1 and "IGUI_TWID_TravelParty" or "IGUI_TWID_Travel"), not why and function() C.send("travel", { area = a.id }) end or nil,
@@ -85,6 +102,8 @@ function WIN.whyNot(a)
     local st = C.st
     if st.me then return T("IGUI_TWID_Why_away", K.nameOf(C.me())) end
     local n = st.party and #st.party.list or 1
+    if a.bk and a.bk.bad then return T("IGUI_TWID_Why_nobunker") end
+    if a.gate == "soon" then return T("IGUI_TWID_Why_soon") elseif a.gate == "shut" then return T("IGUI_TWID_Why_shut") end
     if C.left(a.left) < 60000 then return T("IGUI_TWID_Why_late") end
     if n > a.cfg.party then return T("IGUI_TWID_Why_partybig", tostring(a.cfg.party)) end
     if a.seats + n > a.cfg.people then return T("IGUI_TWID_Why_full", tostring(math.max(0, a.cfg.people - a.seats))) end
@@ -334,7 +353,7 @@ function W:page_body(x, y, w, h)
     self:rect(x + 16, yy, lw - 32, 14, 1, COL.gap)
     self:rect(x + 16, yy, (lw - 32) * r.v / 100, 14, 1, vc)
     yy = yy + 24
-    self:txt(fit(T("IGUI_TWID_Body_cap", string.format("%.0f", 100 - v)), lw - 32), x + 16, yy, COL.text)
+    self:txt(fit(T("IGUI_TWID_Body_cap", string.format("%.0f", 100 - math.floor(v / 2))), lw - 32), x + 16, yy, COL.text)
     yy = yy + fh(S) + 6
     self:para(T(v >= 100 and "IGUI_TWID_Body_full" or "IGUI_TWID_Body_help"), x + 16, yy, lw - 32, v >= 100 and COL.bad or COL.dim, nil, math.max(1, math.floor((y + top - yy - 6) / (fh(S) + 2))))
     -- now, and the mask
@@ -358,6 +377,7 @@ function W:page_body(x, y, w, h)
         yy = yy + 18
     else yy = yy + fh(S) + 6 end
     self:para(T(r.mask and r.left > 0 and "IGUI_TWID_Mask_help" or "IGUI_TWID_Mask_need"), rx + 16, yy, lw - 32, COL.dim, nil, math.max(1, math.floor((y + top - yy - 6) / (fh(S) + 2))))
+    if r.skin or (r.burns or 0) > 0 then self:txt(fit(T("IGUI_TWID_Body_skin", tostring(r.burns or 0)), lw - 32), rx + 16, y + top - fh(S) - 10, COL.bad) end
     -- the table
     local ty = y + top + 14
     local th = h - top - 14
@@ -420,7 +440,7 @@ function W:page_log(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ guide: one card a step
-WIN.GUIDE = { { "open", "tab_map" }, { "travel", "tab_party" }, { "load", "ic_clock" }, { "guard", "ic_shield" }, { "search", "ic_zombie" }, { "mask", "ic_mask" }, { "missions", "tab_missions" }, { "home", "ic_exit" }, { "body", "ic_house" } }
+WIN.GUIDE = { { "open", "tab_map" }, { "travel", "tab_party" }, { "load", "ic_clock" }, { "guard", "ic_shield" }, { "search", "ic_zombie" }, { "mask", "ic_mask" }, { "missions", "tab_missions" }, { "home", "ic_exit" }, { "body", "ic_house" }, { "suit", "ic_mask" }, { "bunker", "ic_exit" } }
 function W:page_guide(x, y, w, h)
     self:scrolled("guide", x, y, w, h, function(top)
         local cols = w > 1150 and 3 or 2

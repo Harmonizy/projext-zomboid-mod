@@ -1,9 +1,9 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: radiation, masks and filters (shared;
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: radiation, masks and filters (shared;
 -- it counts only where the world lives, like TWID_Server)
 --
--- Owner 2026-12-25: 0 - 100, one point takes one percent off the top of the
--- endurance. How strong it is now has three levels: 1 light (+1 in 2 min),
+-- Owner 2026-12-25: 0 - 100, TWO points take one percent off the top of the
+-- endurance (100 = half of it); it never takes health. How strong it is now has three levels: 1 light (+1 in 2 min),
 -- 2 dense (+1 in 30 s), 3 severe (+1 in 5 s). The place decides, and
 -- whether a mask with a filter (or a suit with a tank) is worn:
 --
@@ -17,7 +17,14 @@
 --   time is up        3           3
 --   hot spot          one level more, 3 at most
 --
--- Store: d.rad[user] = { v }. Client gets "rad" when something it shows
+-- Burns: where the air is dense or severe (without a mask: the skin does not
+-- wear one) and no protective suit is worn, the skin burns: after
+-- BurnMinutes the first wound (half of it where it is severe), then one more
+-- in ever shorter time, each deeper than the last. r.b = seconds of exposure,
+-- r.n = wounds so far. A wound is the game's own burn: bandage and time.
+-- The suit protects the skin only, the mask the lungs only.
+--
+-- Store: d.rad[user] = { v, b, n }. Client gets "rad" when something it shows
 -- changed. Nobody is harmed on the loading screen, while protected, or as an
 -- admin in god mode.
 --============================================================================
@@ -40,7 +47,7 @@ R.QUALITY = { gasmask = 1, respirator = 0.75, rag = 0.25, tank = 1.5 }
 R.live = R.live or {}
 
 function R.on() return K.on("Enabled") and K.on("Radiation") end
-function R.cap(v) return 1 - K.clamp(v, 0, 100) / 100 end
+function R.cap(v) return 1 - math.floor(K.clamp(v, 0, 100) / 2) / 100 end
 
 -- ------------------------------------------------------------------ where: -> place, on a hot spot, the area
 function R.zoneAt(d, x, y, away)
@@ -48,6 +55,8 @@ function R.zoneAt(d, x, y, away)
     for _, a in pairs(d.areas) do
         if K.inArea(a, x, y) then
             if a.over then return "expired", false, a end
+            -- the gas machine of this bunker is off
+            if a.bk and a.bk.done then return "none", false, a end
             local hot = false
             for _, h in ipairs(a.hots or {}) do if K.dist(x, y, h.x, h.y) <= h.r then hot = true end end
             return a.cfg.kind or "normal", hot, a
@@ -86,6 +95,15 @@ function R.kindOf(it)
     if kind then return kind end
     if hasTag(it, "gasmasknofilter") or hasTag(it, "respiratornofilter") then return "empty" end
     return nil
+end
+-- a suit over the whole body, with or without a tank
+function R.suit(p)
+    local worn = call(p, "getWornItems")
+    for i = 0, (tonumber(call(worn, "size")) or 0) - 1 do
+        local it = call(worn, "getItemByIndex", i)
+        if it and (tostring(call(it, "getType") or ""):find("HazmatSuit", 1, true) or hasTag(it, "hazmatsuit")) then return true end
+    end
+    return false
 end
 -- the best one worn: { item, kind, left = 0 .. 1, ok } or nil
 function R.mask(p)
@@ -130,13 +148,59 @@ function R.capEndurance(p, v, slack)
     call(stats, "set", CharacterStat.ENDURANCE, top)
     return true
 end
-local function harm(p, dt)
-    local n = K.num("RadiationHurtPerMinute") * dt / 60
-    if n > 0 then call(call(p, "getBodyDamage"), "ReduceGeneralHealth", n) end
+-- ------------------------------------------------------------------ burns
+R.BURN_BITS = 2147483648 + 4294967296 + 8589934592      -- the game's bits "burn time", "needs washing", "last washed"
+-- one more wound: a part without a burn first, later the old ones get worse
+function R.burnOne(p, n)
+    local parts = call(call(p, "getBodyDamage"), "getBodyParts")
+    local free, burnt = {}, {}
+    for i = 0, (parts and parts:size() or 0) - 1 do
+        local q = parts:get(i)
+        if (tonumber(call(q, "getBurnTime")) or 0) > 0 then burnt[#burnt + 1] = q else free[#free + 1] = q end
+    end
+    -- from the sixth wound on every second one makes an old one deeper
+    local list = #free > 0 and (#burnt < 6 or K.rand(1, 2) == 1) and free or burnt
+    if #list == 0 then list = free end
+    if #list == 0 then return nil end
+    local q = list[K.rand(1, #list)]
+    local time = math.max(tonumber(call(q, "getBurnTime")) or 0, 0) + math.min(60, 12 + n * 6)
+    call(q, "setBurnTime", math.min(100, time))
+    call(q, "setNeedBurnWash", true)
+    if isServer and isServer() and syncBodyPart then pcall(syncBodyPart, q, R.BURN_BITS) end
+    return q, time
+end
+-- seconds of exposure until wound number n + 1
+function R.burnAt(n)
+    local first, sum = K.num("BurnMinutes") * 60, 0
+    for i = 0, n do sum = sum + first * math.max(0.35, 1 - i * 0.15) end
+    return sum
+end
+-- raw = how strong the air is here -> is the skin in danger now
+function R.burn(r, name, p, raw, safe, dt)
+    local open = K.on("Burns") and raw >= 2 and not safe and not R.suit(p)
+    local was = r.b or 0
+    if not open then
+        -- the skin calms down twice as fast; after that it starts from the beginning
+        if was > 0 then
+            r.b = math.max(0, was - dt * 2)
+            if r.b == 0 then r.b, r.n = nil, nil end
+        end
+        return false
+    end
+    r.b = was + dt * (raw >= 3 and 2 or 1)
+    local at = R.burnAt(r.n or 0)
+    if was < at * 0.4 and r.b >= at * 0.4 and (r.n or 0) == 0 then R.tell(p, "IGUI_TWID_Msg_burnsoon", nil, true) end
+    if r.b >= at then
+        r.n = (r.n or 0) + 1
+        local q, time = R.burnOne(p, r.n)
+        LOG("%s: burn %d (%s, %.0f), level %d without a suit", name, r.n, tostring(call(q, "getType")), time or 0, raw)
+        R.tell(p, r.n >= 4 and "IGUI_TWID_Msg_burnbad" or "IGUI_TWID_Msg_burn", nil, true)
+    end
+    return true
 end
 
 -- ------------------------------------------------------------------ once a second, for everybody online
-local function tell(p, key, a1, bad) K.toClient(p, "msg", { key = key, a1 = a1, bad = bad }) end
+function R.tell(p, key, a1, bad) K.toClient(p, "msg", { key = key, a1 = a1, bad = bad }) end
 function R.stepOne(d, name, p, dt, now)
     local r = d.rad[name] or { v = 0 }
     d.rad[name] = r
@@ -155,7 +219,7 @@ function R.stepOne(d, name, p, dt, now)
     elseif zone == "colony" or zone == "none" then r.v = r.v - dt / K.num("RecoverSeconds") end
     r.v = K.clamp(r.v, 0, 100)
     for _, n in ipairs({ 25, 50, 75, 100 }) do
-        if before < n and r.v >= n then tell(p, "IGUI_TWID_Msg_rad_" .. n, nil, true); LOG("%s has %d radiation (%s, level %d)", name, n, zone, lv) end
+        if before < n and r.v >= n then R.tell(p, "IGUI_TWID_Msg_rad_" .. n, nil, true); LOG("%s has %d radiation (%s, level %d)", name, n, zone, lv) end
     end
     -- the filter
     if m and m.ok and raw > 0 and not safe then
@@ -164,20 +228,20 @@ function R.stepOne(d, name, p, dt, now)
         if m.left < 0.0005 then m.left = 0 end
         R.setLeft(p, m.item, m.left, math.floor(was * 50) ~= math.floor(m.left * 50) or m.left == 0)
         for _, n in ipairs({ 25, 10 }) do
-            if was > n / 100 and m.left <= n / 100 then tell(p, "IGUI_TWID_Msg_filter", tostring(n), true) end
+            if was > n / 100 and m.left <= n / 100 then R.tell(p, "IGUI_TWID_Msg_filter", tostring(n), true) end
         end
-        if m.left == 0 then m.ok = false; tell(p, "IGUI_TWID_Msg_filterEmpty", nil, true); LOG("%s: filter used up (%s)", name, m.kind) end
+        if m.left == 0 then m.ok = false; R.tell(p, "IGUI_TWID_Msg_filterEmpty", nil, true); LOG("%s: filter used up (%s)", name, m.kind) end
     end
     -- the body
     if R.capEndurance(p, r.v, 0.01) and isServer and isServer() and syncPlayerStats then pcall(syncPlayerStats, p, bit()) end
-    if r.v >= 100 and lv > 0 then harm(p, dt) end
+    local skin = R.burn(r, name, p, raw, safe, dt)
     -- the player's screen
     local pct = m and math.ceil(m.left * 100 - 0.001) or -1
-    local sig = table.concat({ math.floor(r.v), lv, zone, tostring(hot), m and m.kind or "-", pct, tostring(safe) }, "|")
+    local sig = table.concat({ math.floor(r.v), lv, zone, tostring(hot), m and m.kind or "-", pct, tostring(safe), tostring(skin), r.n or 0 }, "|")
     if sig ~= l.sig or now - (l.at or 0) >= 15000 then
         l.sig, l.at = sig, now
         K.toClient(p, "rad", {
-            v = r.v, lv = lv, raw = raw, zone = zone, hot = hot, safe = safe == true,
+            v = r.v, lv = lv, raw = raw, zone = zone, hot = hot, safe = safe == true, skin = skin, burns = r.n or 0,
             mask = m and m.kind or nil, left = m and m.left or nil, item = m and tonumber(call(m.item, "getID")) or nil,
         })
     end

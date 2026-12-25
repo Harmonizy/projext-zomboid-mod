@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: missions of the colony
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: missions of the colony
 -- (shared file; decides only where the world lives)
 --
 -- One board for everybody, new every MissionHours real hours. A player takes
