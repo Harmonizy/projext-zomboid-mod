@@ -166,6 +166,7 @@ function W:setTab(id)
     if WIN.ADMIN[id] and not C.admin() then id = "tree" end
     for _, t in ipairs(WIN.TABS) do
         if t == id and self.tab ~= id then
+            self.keyFor = nil
             self.tab, WIN.lastTab = id, not WIN.ADMIN[id] and id or "tree"
             LOG("tab %s", id)
             if id == "debug" then C.send("admin", { op = "players" }) end
@@ -189,9 +190,19 @@ function W:focusSkill(id)
 end
 
 -- ------------------------------------------------------------------ keys and mouse
-function W:isKeyConsumed(key) return key == Keyboard.KEY_ESCAPE end
+-- while a slot waits for its new key every key belongs to this window
+function W:isKeyConsumed(key) return key == Keyboard.KEY_ESCAPE or self.keyFor ~= nil or K.nowMs() < (self.keyQuiet or 0) end
 function W:onKeyRelease(key)
+    if self:takeKey(key) then return true end
     if key == Keyboard.KEY_ESCAPE then K.closeWindow(); return true end
+end
+function W:takeKey(key)
+    if K.nowMs() < (self.keyQuiet or 0) then return true end
+    if not self.keyFor or not key or key == 0 then return false end
+    local slot = self.keyFor
+    self.keyFor, self.keyQuiet = nil, K.nowMs() + 400
+    if key == Keyboard.KEY_ESCAPE then C.tell(T("IGUI_RNR_Key_same")) else K.Slots.setKey(slot, key) end
+    return true
 end
 -- the skill tree can be dragged when it is closer than its place
 function W:onMouseDown(x, y)
@@ -446,7 +457,11 @@ function W:drawTip()
         end
     end
     if not tip or tip == "" then return end
-    local ls = wrap(tip, 380, S)
+    -- what somebody says ("..." - name) has its own colour
+    local ls, said = {}, {}
+    for part in tostring(tip):gmatch("[^|]+") do
+        for _, l in ipairs(wrap(part, 380, S)) do ls[#ls + 1] = l; said[#ls] = part:sub(1, 1) == '"' end
+    end
     local w, lh = 0, fh(S) + 1
     for _, l in ipairs(ls) do w = math.max(w, tw(l)) end
     -- an ability shows its picture beside the words
@@ -460,7 +475,9 @@ function W:drawTip()
     self:rect(x, y, w, h, 0.98, COL.dark)
     self:frame(x, y, w, h, 1, COL.gold)
     if art then self:pic(art, x + 6, y + (h - 128) / 2, 128, 128) end
-    for i, l in ipairs(ls) do self:txt(l, x + 9 + side, y + 6 + (i - 1) * lh, i == 1 and COL.gold or COL.text) end
+    for i, l in ipairs(ls) do
+        self:txt(l, x + 9 + side, y + 6 + (i - 1) * lh, i == 1 and COL.gold or said[i] and COL.extra or COL.text)
+    end
 end
 function W:drawMessage()
     local m = C.message

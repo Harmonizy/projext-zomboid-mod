@@ -4,45 +4,11 @@
 const fs=require('fs'),path=require('path');
 const {chromium}=require('playwright');
 const MOD=path.join(__dirname,'..','42'),OUT=path.join(MOD,'media/textures/HARMONIE_RNR'),UI=path.join(MOD,'media/ui');
+const SK=require('./skills_rnr.cjs');      // the symbols of the skills
 const jobs=JSON.parse(fs.readFileSync(path.join(__dirname,'rnr_data.json'),'utf8'));
 [OUT,UI].forEach(d=>fs.mkdirSync(d,{recursive:true}));
 // 24 x 24 line icons (stroke). "|" separates a filled part.
 const I={
- Axe:'M6 21 15 7M12 5q4-4 8-1-1 6-6 6zM12 5l3 5',
- Woodwork:'M3 17 14 6l2 2L5 19zM13 5l3-2 5 5-2 3zM5 21h14',
- SmallBlunt:'M4 20 13 11M12 8l4 4M14 4l6 6-3 3-6-6zM3 21l2-2',
- Nimble:'M13 4a2 2 0 1 0 .01 0M12 9l-4 3 3 3-2 6M12 9l4 3 3-1M11 15l4 2 1 4M3 9h3M2 13h3',
- Reloading:'M8 3h8v14l-2 4h-4l-2-4zM8 7h8M10.500 10h3M10.500 13h3',
- Aiming:'M12 5a7 7 0 1 0 .01 0M12 2v6M12 16v6M2 12h6M16 12h6',
- Tracking:'M12 12q-5 1-5 5 0 3 5 2 5 1 5-2 0-4-5-5zM6 8a1.600 2 0 1 0 .01 0M10 4a1.600 2 0 1 0 .01 0M14.500 4a1.600 2 0 1 0 .01 0M18.500 8a1.600 2 0 1 0 .01 0',
- Trapping:'M3 13a9 7 0 0 1 18 0M3 13h18M5 13l1.500 3L8 13l2 3 2-3 2 3 2-3 1.500 3L19 13M12 13v7M9 20h6',
- Tailoring:'M20 4 8 16M20 4l-2 4M8 16q-4 1-4 4 4 0 5-3 1-4 6-3t3 5M17.500 4.500l2 2',
- Butchering:'M3 5h13q3 4 1 8H3zM17 13l4 6M6 8h.01M3 13h14',
- Husbandry:'M6 9Q3 9 3 5q4 0 5 3h8q1-3 5-3 0 4-3 4v4q0 6-6 6t-6-6zM9.500 11h.01M14.500 11h.01M10 16h4',
- Farming:'M12 21V8M12 9q-4 0-4-4 4 0 4 4zM12 9q4 0 4-4-4 0-4 4zM12 15q-4 0-4-4 4 0 4 4zM12 15q4 0 4-4-4 0-4 4zM6 21h12',
- Cooking:'M4 10h16v6q0 4-4 4H8q-4 0-4-4zM2 10h20M8 7q-1-2 0-4M12 7q-1-2 0-4M16 7q-1-2 0-4',
- Fishing:'M3 12q6-7 13 0-7 7-13 0zM16 12l5-4v8zM7 11.500h.01M11 9q2 3 0 6',
- Spear:'M4 20 15 9M13 7l7-4-3 8zM5 16l3 3',
- Carving:'M4 20 14 10M14 10l3-6q4 3 2 7l-5 3zM4 20l3-1M9 19q5 1 10-2',
- FlintKnapping:'M12 3l6 7-3 10-6 1-4-9zM12 3l-1 9 4 8M11 12l-6 0M11 12l7-2',
- PlantScavenging:'M4 20Q4 6 20 4q0 15-13 14M4 20 14 10M9 15v-4M12 12h4',
- Doctor:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
- Sprinting:'M14 4a2 2 0 1 0 .01 0M13 9l-5 1-2 3M13 9l-2 6 4 2 0 4M11 15l-3 4H4M13 9l3 3h4M2 6h5M2 9h3',
- Lightfoot:'M4 13q3 0 4-6h4q0 5 7 6 2 1 2 4H4zM4 17v3h17v-3M8 7V4h4v3',
- Sneak:'M3 10q9-5 18 0 0 8-5 8-3 0-4-3-1 3-4 3-5 0-5-8zM7 11.500q2-1 3 1M17 11.500q-2-1-3 1',
- SmallBlade:'M5 19l4-4M8 12l4 4M10 14 20 3q1 6-7 14M4 20l1 1',
- LongBlade:'M4 20l4-4M6 13l5 5M8.500 15.500 20 3l1 1L9.500 17M3 21l1-1',
- Maintenance:'M14 6q2-4 6-3l-3 3 1 2 3 0q0 4-5 4L7 21l-4-4 9-9q-1-1 2-2z',
- Blacksmith:'M3 8h13q1 3 5 3 0 3-5 3l1 3h1v3H7v-3h1l1-3q-5 0-6-6zM10 4h4',
- MetalWelding:'M12 3q6 0 6 7v5l-3 5H9l-3-5v-5q0-7 6-7zM8.500 9h7v4h-7zM10 17h4',
- Mechanics:'M3 14l2-6h14l2 6v4H3zM7 18v2M17 18v2M3 14h18M7 16h.01M17 16h.01M8 8l1-3h6l1 3',
- Electricity:'M13 2 5 14h6l-1 8 9-13h-7z',
- Glassmaking:'M9 3h6M10 3v6l-5 9q-1 3 2 3h10q3 0 2-3l-5-9V3M7.500 15h9',
- Pottery:'M9 3h6M10 3v3q-5 3-5 8 0 7 7 7t7-7q0-5-5-8V3M6 12h12M6.500 16h11',
- Masonry:'M3 5h18v14H3zM3 9.700h18M3 14.300h18M9 5v4.700M15 5v4.700M6 9.700v4.600M12 9.700v4.600M18 9.700v4.600M9 14.300V19M15 14.300V19',
- Blunt:'M4 21l5-7M9 14q0-8 8-11 4 0 4 4-3 8-11 8M3 20l2 2',
- Strength:'M2 12h2M4 8v8M7 5v14M7 12h10M17 5v14M20 8v8M20 12h2',
- Fitness:'M12 20Q3 14 3 8.500 3 4 7.500 4 10.500 4 12 7q1.500-3 4.500-3Q21 4 21 8.500 21 14 12 20zM4 12h4l2-3 3 6 2-3h5',
  type_P:'M12 3l8 3v6q0 6-8 9-8-3-8-9V6zM8.500 12l2.500 2.500 4.500-5',
  type_A:'M13 2 5 14h6l-1 8 9-13h-7z',
  type_U:'M12 2.500l2.800 6.300 6.700.700-5 4.600 1.400 6.700L12 17.300l-5.900 3.500 1.400-6.700-5-4.600 6.700-.700z',
@@ -115,7 +81,10 @@ const files={
  'float':[96,svg(96,`<circle cx="48" cy="48" r="46" fill="#0D121B"/>${wheelMini(48,48,43,3)}${up(48,46,11,'#FFF4DD')}`)],
  'logo':[96,svg(96,`${wheelMini(48,48,45,2.5)}${up(48,46,11,'#FFF4DD')}`)],
 };
-for(const k in I)if(!/^type_[PACS]$/.test(k))files[k.startsWith('type_')||k.startsWith('tab_')||/^[a-z]/.test(k)?k:'sk_'+k]=[96,svg(96,icon(I[k],'#fff',1.75),'0 0 24 24')];
+for(const k in I)if(!/^type_[PACS]$/.test(k))files[k]=[96,svg(96,icon(I[k],'#fff',1.75),'0 0 24 24')];
+// cut to the round frame: what is square may reach under it, never over it
+for(const k in SK)SK[k]=`<clipPath id="r"><circle cx="24" cy="24" r="24.2"/></clipPath><g clip-path="url(#r)">${SK[k]}</g>`;
+for(const k in SK)files['sk_'+k]=[128,svg(128,SK[k],'0 0 48 48')];
 // a level that is raised (on_) or not (of_); white parts take the colour in the game
 for(let k=1;k<=10;k++){
  files['on_'+k]=[96,svg(96,'<circle cx="48" cy="48" r="46" fill="#fff"/><circle cx="48" cy="48" r="41.500" fill="none" stroke="#000" stroke-width="3" opacity=".22"/>'+roman(k,48,48,96,'#0B1017'))];
@@ -123,6 +92,7 @@ for(let k=1;k<=10;k++){
 }
 // small twins, drawn small on purpose: the game does not smooth a picture it shrinks a lot
 for(const k of Object.keys(files))if(/^(sk_|type_|on_|of_|cap|ring|disc|badge|glow|check|lock)/.test(k))files[k+'_s']=[32,files[k][1].replace('width="96" height="96"','width="32" height="32"').replace('width="64" height="64"','width="32" height="32"').replace(/viewBox="0 0 32 32"/,'viewBox="0 0 96 96"')];
+for(const k in SK)files['sk_'+k+'_s']=[40,svg(40,SK[k],'0 0 48 48')];
 const poster=w=>svg(w,`<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17202C"/><stop offset="1" stop-color="#0A0E14"/></linearGradient></defs>
  <rect width="512" height="512" fill="url(#p)"/><rect x="8" y="8" width="496" height="496" fill="none" stroke="#C6A56B" stroke-width="3"/>${wheelMini(256,206,164,4)}${up(256,200,38,'#FFF4DD')}
  <text x="256" y="428" text-anchor="middle" font-family="Loma,Arial" font-weight="700" font-size="50" fill="#F2F4F8" letter-spacing="2">ROCK N ROLE</text>
@@ -130,8 +100,8 @@ const poster=w=>svg(w,`<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1">
 (async()=>{
  const b=await chromium.launch(),p=await b.newPage({deviceScaleFactor:1});
  async function shot(s,w,file){await p.setViewportSize({width:w,height:w});await p.setContent(`<style>*{margin:0}svg{display:block}</style>${s}`);await p.screenshot({path:file,omitBackground:true,clip:{x:0,y:0,width:w,height:w}})}
- // node art_rnr.cjs tab_balance = only that picture
- const only=process.argv[2];if(only){await shot(files[only][1],files[only][0],path.join(OUT,only+'.png'));await b.close();return}
+ // node art_rnr.cjs tab_balance = only that picture, sk_* = all that begin so
+ const only=process.argv[2];if(only){for(const k in files)if(k===only||only.endsWith('*')&&k.startsWith(only.slice(0,-1)))await shot(files[k][1],files[k][0],path.join(OUT,k+'.png'));await b.close();return}
  for(const k in files)await shot(files[k][1],files[k][0],path.join(OUT,k+'.png'));
  await shot(poster(512),512,path.join(MOD,'poster.png'));
  await shot(svg(128,`<circle cx="64" cy="64" r="62" fill="#0D121B"/>${wheelMini(64,64,58,3)}${up(64,61,15,'#FFF4DD')}`),128,path.join(MOD,'icon.png'));

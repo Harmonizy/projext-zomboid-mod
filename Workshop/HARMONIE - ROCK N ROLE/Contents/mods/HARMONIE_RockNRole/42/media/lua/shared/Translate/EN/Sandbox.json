@@ -16,6 +16,8 @@
     "Sandbox_RNR_AbilityEffects_tooltip": "On: opened abilities do what they say. Off: they can be opened but do nothing.",
     "Sandbox_RNR_CooldownPercent": "Waiting time of abilities (percent)",
     "Sandbox_RNR_CooldownPercent_tooltip": "100 = as written, 50 = half the wait, 200 = double, 0 = none.",
+    "Sandbox_RNR_UseCaps": "Use the limits below",
+    "Sandbox_RNR_UseCaps_tooltip": "Off: all bonuses add up in full; savings of endurance, time and wear still stop at 90 percent. On: the limits below count.",
     "Sandbox_RNR_CapEndurance": "Limit: endurance saved (percent)",
     "Sandbox_RNR_CapEndurance_tooltip": "The most that all everyday abilities of one character save together. 0 = none.",
     "Sandbox_RNR_CapWorkTime": "Limit: time saved with the hands (percent)",

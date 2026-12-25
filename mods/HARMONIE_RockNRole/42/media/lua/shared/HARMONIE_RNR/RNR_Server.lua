@@ -225,7 +225,7 @@ function S.newJobs(e)
     end
     for id, at in pairs(e.cd or {}) do if K.ABILITY[to[id] or id] then cd[to[id] or id] = at end end
     e.ab, e.cd = ab, cd
-    for s = 1, K.ULT do if e.eq and e.eq[s] then e.eq[s] = to[e.eq[s]] or e.eq[s] end end
+    for s = 1, S.OLDSLOTS do if e.eq and e.eq[s] then e.eq[s] = to[e.eq[s]] or e.eq[s] end end
     S.tidySlots(e)
     if n > 0 then LOG("%s: %d opened abilities became the new ones of their step (1.7.0)", tostring(e.name), n) end
 end
@@ -237,7 +237,7 @@ function S.ensure(p, why)
     end
     if not e then return S.newEntry(p, why) end
     if e.dead then e.dead = nil end
-    if not e.ultSlot then e.ultSlot = true; S.tidySlots(e) end
+    if not e.slots4 then e.slots4 = true; S.tidySlots(e) end
     if e.jobs ~= S.JOBS then S.newJobs(e) end
     e.hours = math.max(e.hours or 0, hoursOf(p))
     return e
@@ -430,38 +430,32 @@ function S.openAbility(p, e, abId)
     K.ev("open", p, abId, a.lv, K.countOf(e.ab))
     return true
 end
--- how long the ultimate in its slot must stay there (ms): running or cooling down
-function S.ultHeld(p, e)
-    local ab, FX = e.eq[K.ULT], K.FX
-    if not ab or not FX or not FX.left then return 0 end
-    local o = FX.running(p, ab)
-    return math.max(FX.left(e, ab), o and o.till - K.nowMs() or 0)
-end
 function S.equip(p, e, slot, abId)
     slot = math.floor(tonumber(slot) or 0)
-    if slot < 1 or slot > K.ULT then return false, "IGUI_RNR_Why_slot" end
-    if slot == K.ULT and e.eq[slot] and e.eq[slot] ~= abId then
-        local held = S.ultHeld(p, e)
-        if held > 0 then return false, "IGUI_RNR_Why_ultHeld", math.ceil(held / 1000) end
-    end
+    if slot < 1 or slot > K.SLOTS then return false, "IGUI_RNR_Why_slot" end
     if abId == nil then e.eq[slot] = nil; return true end
     local ok, why = K.equipCheck({ lv = e.lv, ab = e.ab, eq = e.eq }, slot, abId)
     if not ok then return false, why end
-    for s = 1, K.ULT do if e.eq[s] == abId then e.eq[s] = nil end end
+    for s = 1, K.SLOTS do if e.eq[s] == abId then e.eq[s] = nil end end
     e.eq[slot] = abId
     LOG("%s: slot %d = %s", S.key(p), slot, abId)
     K.ev("slot", p, abId, nil, slot)
     return true
 end
--- records from 1.1.0 may hold level 10 abilities in the four small slots
+-- until 1.11.0 the ultimate had a fifth slot: it moves to a free one of the
+-- four, or leaves (it stays opened). What can not be pressed leaves as well
+S.OLDSLOTS = 5
 function S.tidySlots(e)
     if not e.eq then e.eq = {} end
-    for s = 1, K.SLOTS do
+    for s = 1, S.OLDSLOTS do
         local ab = e.eq[s]
-        if ab and (not K.ABILITY[ab] or K.isUlt(K.ABILITY[ab]) or not K.isHotbar(K.ABILITY[ab])) then
+        local ok = ab and K.isHotbar(K.ABILITY[ab])
+        if ab and (not ok or s > K.SLOTS) then
             e.eq[s] = nil
-            if K.ABILITY[ab] and K.isUlt(K.ABILITY[ab]) and not e.eq[K.ULT] then e.eq[K.ULT] = ab end
-            LOG("%s: %s left slot %d (it has another slot or needs none)", tostring(e.name), tostring(ab), s)
+            local to = nil
+            if ok then for i = K.SLOTS, 1, -1 do if not e.eq[i] then to = i end end end
+            if to then e.eq[to] = ab end
+            LOG("%s: %s left slot %d%s", tostring(e.name), tostring(ab), s, to and " for slot " .. to or "")
         end
     end
 end
