@@ -27,7 +27,7 @@ local SKIN, TAN, LINE, MASTER = ID .. "careful_skinning", ID .. "fine_tanning", 
 J.SECOND, J.ROOM, J.LIGHT, J.WR_TOP, J.CAP_TOP = 15, 0.15, 5, 95, 50
 J.FINE, J.BITE, J.SCRATCH, J.DEF_TOP = "Base.RNR_FineLeather", 8, 15, 100
 local STRIPS = N.set({ "LeatherStrips" })
-local THREAD = N.set({ "Thread" })
+local THREAD = N.THREAD
 local TOOL = { types = N.NEEDLE, ic = "ic_needle", key = "IGUI_RNR_Need_needle" }
 
 FX.def(ID .. "leather_grading", {})
@@ -56,11 +56,11 @@ function J.worn(it)
     return c, m, c ~= nil and m ~= nil and c < m
 end
 -- ------------------------------------------------------------------ fine leather
-local FAT = { types = N.set({ "Lard", "Butter" }), n = 1, ic = "ic_fat", key = "IGUI_RNR_Need_fat" }
-local function hide(size) return { types = N.set({ "Leather_Crude_" .. size .. "_Tan" }), n = 1, ic = "ic_hide", key = "IGUI_RNR_Need_hide_" .. size } end
+local FAT = { types = N.tag(N.set({ "Lard", "Butter" }), { "base:bakingfat" }), n = 1, ic = "ic_fat", key = "IGUI_RNR_Need_fat" }
+local function hide(size, n) return { types = N.tag(N.set({ "Leather_Crude_" .. size .. "_Tan" }), { "base:leathercrudetanned" .. size:lower() }), n = n or 1, ic = "ic_hide", key = "IGUI_RNR_Need_hide_" .. size } end
 FX.def(TAN, {})
 N.craft(TAN, {
-    { id = "small", out = J.FINE, ic = "ic_hide", sec = 5, needs = { { types = N.set({ "Leather_Crude_Small_Tan" }), n = 2, ic = "ic_hide", key = "IGUI_RNR_Need_hide_Small" }, FAT }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" }, xp = { "Tailoring", 10 } },
+    { id = "small", out = J.FINE, ic = "ic_hide", sec = 5, needs = { hide("Small", 2), FAT }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" }, xp = { "Tailoring", 10 } },
     { id = "medium", out = J.FINE, n = 2, ic = "ic_hide", sec = 6, needs = { hide("Medium"), FAT }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" }, xp = { "Tailoring", 15 } },
     { id = "large", out = J.FINE, n = 4, ic = "ic_hide", sec = 7, needs = { hide("Large"), FAT }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" }, xp = { "Tailoring", 25 } },
     { id = "strips", out = "Base.LeatherStrips", n = 8, ic = "ic_strong", sec = 3, needs = { { types = N.set({ "RNR_FineLeather" }), n = 1, ic = "ic_hide", key = "IGUI_RNR_Need_fine" } }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" } },
@@ -154,7 +154,7 @@ local MASTER_NEEDS = { { types = STRIPS, n = 6, ic = "ic_strong", key = "IGUI_RN
 J.MASTER = { needs = MASTER_NEEDS, tool = TOOL }
 FX.def(MASTER, {
     cd = 1800,
-    picks = { "room", "light" },
+    picks = { "room", "light" }, lack = N.lacks(J.MASTER, { { "ic_bag", "bag", function(p) local n = J.bag(p); n = n and call(n, "getModData"); return n ~= nil and not (type(n.RNR_bag) == "table" and n.RNR_bag.perk) end } }),
     use = function(p, e, args)
         local it = J.bag(p)
         if not it then return false, "IGUI_RNR_Why_noBag" end

@@ -33,8 +33,8 @@ FX.work({ "ISHandcraftAction" }, FAST, function(p, a) return K.RECIPES.tools[rec
 
 local STICK = M.need("stick", "wood", { "TreeBranch2", "WoodenStick2", "Handle", "LongStick" }, 1)
 STICK.ic = "ic_log"
-local STONE, TWINE = M.need("stone", "stone", { "Stone2", "FlatStone" }, 1), M.need("twine", "needle", "Twine", 1, true)
-local SCRAP, FLINT = M.need("scrap", "gear", "ScrapMetal", 1), M.need("flint", "flint", { "FlintNodule", "SharpedStone" }, 1)
+local STONE, TWINE = M.need("stone", "stone", { "Stone2", "FlatStone" }, 1), M.need("twine", "needle", "Twine", 1, true, { "base:twine" })
+local SCRAP, FLINT = M.need("scrap", "gear", "ScrapMetal", 1), M.need("flint", "flint", { "FlintNodule", "SharpedStone" }, 1, nil, { "base:flintpiece" })
 local KNIFE = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" }
 FX.def(SHIFT, {})
 N.craft(SHIFT, {
@@ -46,15 +46,21 @@ N.craft(SHIFT, {
 })
 
 FX.def(MULTI, {})
-local function used(k) return { types = (function() local t = {}; for x in pairs(M.TOOLS[k]) do if x ~= "Base.RNR_MultiTool" and x ~= M.KIT and x ~= "Base.Multitool" and x ~= "Base.Handiknife" then t[x] = true end end return t end)(), n = 1, ic = "ic_tool", key = "IGUI_RNR_Need_t_" .. k } end
+-- a tool that is used up: not one that does several jobs
+local MANY = N.set({ "RNR_MultiTool", "RNR_ToolKit", "Multitool", "Handiknife" })
+local function used(k)
+    local t = {}
+    for x in pairs(M.TOOLS[k]) do if not MANY[x] then t[x] = true end end
+    return { types = N.tag(t, M.TOOLTAGS[k], MANY), n = 1, ic = "ic_tool", key = "IGUI_RNR_Need_t_" .. k }
+end
 N.craft(MULTI, {
-    { id = "multi", out = "Base.RNR_MultiTool", ic = "ic_tool", sec = 8, needs = { used("hammer"), used("saw"), used("screwdriver"), used("pliers"), M.need("tape", "needle", "DuctTape", 2, true) }, xp = { "Carving", 25 } },
+    { id = "multi", out = "Base.RNR_MultiTool", ic = "ic_tool", sec = 8, needs = { used("hammer"), used("saw"), used("screwdriver"), used("pliers"), M.need("tape", "needle", "DuctTape", 2, true, { "base:tape" }) }, xp = { "Carving", 25 } },
 })
 
 -- ------------------------------------------------------------------ the kit: a job is counted when nothing else you carry does it
 J.KIT = { needs = { M.need("toolbox", "bag", { "Toolbox", "Toolbox_Wooden", "Toolbox_Farming", "Toolbox_Fishing", "Toolbox_Gardening", "Toolbox_Mechanic" }, 1), M.need("scrap", "gear", "ScrapMetal", 5), M.need("screws", "pin", "Screws", 10) }, tool = M.tool("hammer") }
 FX.def(KIT, {
-    cd = 1800,
+    cd = 1800, lack = N.lacks(J.KIT),
     use = function(p)
         if N.has(p, { [M.KIT] = true }) then return false, "IGUI_RNR_Why_kitHave" end
         local ok = N.stock(p, J.KIT)
@@ -73,7 +79,7 @@ N.LOOK_RECIPES[#N.LOOK_RECIPES + 1] = function(p, name, look)
     if not kit then return end
     for _, k in ipairs(wants) do
         local other = false
-        N.walk(p, function(it, t) if t ~= M.KIT and M.TOOLS[k][t] and call(it, "isBroken") ~= true then other = true; return false end end)
+        N.walk(p, function(it, t) if t ~= M.KIT and (M.TOOLS[k][t] or N.hasTag(it, M.TOOLTAGS[k][1])) and call(it, "isBroken") ~= true then other = true; return false end end)
         if not other then look.kit = kit end
     end
 end

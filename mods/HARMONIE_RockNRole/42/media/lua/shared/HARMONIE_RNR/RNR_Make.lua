@@ -28,7 +28,7 @@ local function LOG(fmt, ...) K.log("Make", fmt, ...) end
 local function mp() return isServer ~= nil and isServer() == true end
 M.REACH = 2
 
--- the game's tags (tags_index.txt), for the lists on the client too
+-- by name (the lists of the tool card, our own things) and by the game's tag (tags_index.txt): tools of other mods
 M.TOOLS = {
     hammer = N.set({ "BallPeenHammer", "BallPeenHammerForged", "Hammer", "HammerForged", "HammerStone", "SmithingHammer", "RNR_MultiTool" }),
     saw = N.set({ "CrudeSaw", "GardenSaw", "Saw", "RNR_MultiTool" }),
@@ -40,13 +40,23 @@ M.TOOLS = {
     tongs = N.set({ "Tongs", "CrudeWoodenTongs", "KitchenTongs" }),
     torch = N.set({ "BlowTorch" }),
 }
+-- the first tag is the one the game's recipes ask for; the blowtorch has none
+M.TOOLTAGS = {
+    hammer = { "base:hammer", "base:smithinghammer", "base:clubhammer" }, saw = { "base:saw", "base:crudesaw", "base:smallsaw" }, screwdriver = { "base:screwdriver" },
+    wrench = { "base:wrench" }, pliers = { "base:pliers", "base:metalworkingpliers" }, sledge = { "base:sledgehammer" }, whetstone = { "base:whetstone" }, tongs = { "base:tongs", "base:crudetongs" },
+}
+for k, tags in pairs(M.TOOLTAGS) do N.tag(M.TOOLS[k], tags) end
 M.KINDS = { "hammer", "saw", "screwdriver", "wrench", "pliers" }
 M.KIT = "Base.RNR_ToolKit"
 for _, k in ipairs(M.KINDS) do M.TOOLS[k][M.KIT] = true end
 function M.tool(k) return { types = M.TOOLS[k], ic = k == "whetstone" and "ic_whet" or k == "torch" and "ic_fire" or "ic_tool", key = "IGUI_RNR_Need_t_" .. k } end
--- one thing that is used up; uses = so many uses of it
-function M.need(key, ic, types, n, uses) return { types = type(types) == "string" and N.set({ types }) or N.set(types), n = n, uses = uses, ic = "ic_" .. ic, key = "IGUI_RNR_Need_" .. key } end
-M.COAL = N.set({ "Charcoal", "CharcoalCrafted", "Coke" })
+-- one thing that is used up; uses = so many uses of it; tags = what else counts, by the game's tag
+function M.need(key, ic, types, n, uses, tags)
+    local set = N.set(type(types) == "string" and { types } or types)
+    if tags then N.tag(set, tags) end
+    return { types = set, n = n, uses = uses, ic = "ic_" .. ic, key = "IGUI_RNR_Need_" .. key }
+end
+M.COAL = N.tag(N.set({ "Charcoal", "CharcoalCrafted", "Coke" }), { "base:charcoal" })
 
 -- ------------------------------------------------------------------ standing things
 function M.prop(o, name)
@@ -443,7 +453,7 @@ function M.fuelBack(p, used, share, key, types)
     local n = 0
     for _, u in ipairs(used) do
         local t = tostring(call(u, "getFullType"))
-        if (types or M.COAL)[t] and FX.rand(100) < share * 100 and N.give(p, t) then n = n + 1 end
+        if N.fits(types or M.COAL, u, t) and FX.rand(100) < share * 100 and N.give(p, t) then n = n + 1 end
     end
     if n > 0 then
         LOG("%s: %d fuel left over (%s)", K.nameOf(p), n, key)
@@ -473,6 +483,7 @@ function M.partState(part)
     return { part = part, id = id, item = item, gone = takes and item == nil, c = num(part, "getCondition") or 0 }
 end
 M.CELLS = N.set({ "CarBattery1", "CarBattery2", "CarBattery3", "RNR_BatteryPack" })
+N.tag(M.CELLS, { "base:carbattery" })
 function M.charge(it) return math.max(0, math.min(1, num(it, "getCurrentUsesFloat") or 0)) end
 function M.setCharge(p, it, v)
     call(it, "setUsedDelta", math.max(0, math.min(1, v)))

@@ -37,7 +37,7 @@ local function placeOf(t) return tostring(t.x) .. "," .. tostring(t.y) .. "," ..
 FX.def(ALARM, {})
 J.ITEM, J.ALARMS, J.HEAR, J.QUIET = "Base.RNR_TrapAlarm", 6, 3, 20000
 N.craft(ALARM, {
-    { id = "alarm", out = J.ITEM, ic = "ic_warn", sec = 5, needs = { { types = N.set({ "TinCanEmpty" }), n = 2, ic = "ic_jar", key = "IGUI_RNR_Need_can" }, { types = N.set({ "Twine" }), n = 1, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_twine" } }, xp = { "Trapping", 10 } },
+    { id = "alarm", out = J.ITEM, ic = "ic_warn", sec = 5, needs = { { types = N.set({ "TinCanEmpty" }), n = 2, ic = "ic_jar", key = "IGUI_RNR_Need_can" }, { types = N.tag(N.set({ "Twine" }), { "base:twine" }), n = 1, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_twine" } }, xp = { "Trapping", 10 } },
 })
 local function lying(sq)
     local list = call(sq, "getWorldObjects")

@@ -74,10 +74,10 @@ function J.dish(p, test)
     return best
 end
 -- ------------------------------------------------------------------ light or rich
+local function new(it) local md = call(it, "getModData"); return md ~= nil and not md.RNR_cal end
 FX.def(COOK, {
-    cd = 60, picks = { "light_meal", "rich_meal" },
+    cd = 60, picks = { "light_meal", "rich_meal" }, lack = N.lacks(nil, { { "ic_dish", "dish", function(p) return J.dish(p, new) ~= nil end } }),
     use = function(p, e, args)
-        local new = function(it) local md = call(it, "getModData"); return md ~= nil and not md.RNR_cal end
         local it = J.dish(p, new)
         if not it then return false, "IGUI_RNR_Why_noDish" end
         if call(it, "isRotten") == true then return false, "IGUI_RNR_Why_rottenDish" end
@@ -96,7 +96,7 @@ FX.def(COOK, {
     end,
 })
 FX.def(DIET, {
-    cd = 1800,
+    cd = 1800, lack = N.lacks(nil, { { "ic_dish", "dish", function(p) return J.dish(p) ~= nil end } }),
     use = function(p)
         local it = J.dish(p)
         if not it then return false, "IGUI_RNR_Why_noDish" end

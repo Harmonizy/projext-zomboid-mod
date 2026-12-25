@@ -67,7 +67,7 @@ end)
 
 -- ------------------------------------------------------------------ dance
 FX.def(DANCE, {
-    cd = 300, dur = 12,
+    cd = 300, dur = 12, lack = function(p) return held(p) and {} or { { ic = "ic_sword", key = "IGUI_RNR_Need_blade" } } end,
     use = function(p)
         if not held(p) then return false, "IGUI_RNR_Why_noBlade" end
         FX.start(p, DANCE, { from = K.nowMs() })

@@ -2475,6 +2475,24 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.16.0 (owner: "an Active that needs things must not be
+  pressable, grey it; hover says what is MISSING, not everything; tools by
+  tag, not only by name"):
+  - ONE question for screen and server: `FX.lack(p, ability, pick)` -> list
+    of { ic, key, n }. An ability gets it with `lack = N.lacks(q, things)` in
+    its FX.def (q = needs / tool / tools as for crafts; things = { ic, Need_
+    key, test }). FX.use asks it before d.use and answers Why_lack; the client
+    (SL.lack, looked up at most every 0.7 s) greys the slot, the tile in the
+    Ability tab, a choice in the menu, the right-click option and the work
+    window. A new Active that takes things MUST have `lack`. Its test runs on
+    the client too: use nothing only the server knows (sensors stay a refusal).
+  - Tags: `N.tag(set, { "base:hammer" }, never)` beside the names, and
+    `N.fits(set, item, type)` in place of `set[type]`. Asked once per full
+    type. hasTag takes an ItemTag, never a string: only through N.hasTag.
+    The game has NO tag for blowtorch, candle, nails, screws, scrap, plank,
+    clay, bricks, toolbox, engine parts, electronics: names only. A radio
+    counts by getDeviceData():getIsTwoWay().
+  - UNVERIFIED in the game: everything of 1.16.0 (mock tests only).
 - ROCK N ROLE 1.15.2: the owner's own portraits of the five Lifestyle
   professions, cut from his sheet (34 - 38, 1536 x 1024, not in the repo) with
   `tools/faces_life.py <sheet>`, same two pictures as `faces_rnr.py`. The card

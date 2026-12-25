@@ -231,6 +231,22 @@ def spearfish(p):
 
 
 @thing
+def lance(p):
+    p.line([(-20, 21), (9, -10)], 4, 'wood')
+    p.line([(3, -9), (10, -3)], 3.4, 'leather')
+    p.poly([(5, -9), (8, -19), (21, -22), (18, -9), (9, -5)], 'steel', b=2)
+
+
+@thing
+def radio(p):
+    p.line([(8, -12), (8, -24)], 3.4, 'dark', add=.2)
+    p.rect(-12, -13, 24, 36, 'iron', b=2)
+    p.rect(-8, -9, 16, 9, 'gold', add=.1, **FL)
+    for y in (5, 10, 15):
+        p.rect(-8, y, 16, 2.4, 'dark', **FL)
+
+
+@thing
 def fishrack(p):
     p.line([(-20, 22), (-20, -18)], 3.4, 'wood')
     p.line([(20, 22), (20, -18)], 3.4, 'wood')
@@ -334,6 +350,8 @@ IC = {
     'shield': (GOLD, lambda p: shield(p, 0, 0, 1.0)),
     'tool': (GOLD, lambda p: hammer(p, 0, 0, 1.0, 35)),
     'axe': (GOLD, lambda p: axe(p, 0, 0, 1.0, 30)),
+    'lance': (GOLD, lambda p: lance(p, 0, 0, 1.0)),
+    'radio': (GOLD, lambda p: radio(p, 0, 0, 1.0)),
     'sword': (GOLD, lambda p: sword(p, 0, 0, 1.0, 40)),
     'key': (GOLD, lambda p: switch(p, 0, 0, 1.0)),
     'door': (GOLD, lambda p: door(p, 0, 0, 1.0)),

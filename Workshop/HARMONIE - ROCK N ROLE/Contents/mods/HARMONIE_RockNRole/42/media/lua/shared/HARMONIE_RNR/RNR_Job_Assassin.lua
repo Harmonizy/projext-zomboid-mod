@@ -45,7 +45,7 @@ FX.SWING[QUICK] = function() return K.Hud and (K.Hud.num[QUICK] or 0) > 0 and J.
 
 -- ------------------------------------------------------------------ chain
 FX.def(CHAIN, {
-    cd = 300, dur = 15,
+    cd = 300, dur = 15, lack = function(p) return FX.holds(p, "SMALL_BLADE") and {} or { { ic = "ic_knife", key = "IGUI_RNR_Need_shortblade" } } end,
     use = function(p, e)
         if not FX.holds(p, "SMALL_BLADE") then return false, "IGUI_RNR_Why_noShortBlade" end
         FX.start(p, CHAIN, { left = J.CHAIN })

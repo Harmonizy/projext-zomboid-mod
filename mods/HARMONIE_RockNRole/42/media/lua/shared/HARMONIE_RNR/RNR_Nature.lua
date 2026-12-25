@@ -33,10 +33,50 @@ function N.set(list)
     for _, x in ipairs(list) do t["Base." .. x] = true end
     return t
 end
+-- ------------------------------------------------------------------ tags
+-- A set takes a thing by its type, or by one of the game's tags: a hammer of
+-- another mod that says "I am a base:hammer" is a hammer here too.
+-- N.tag(set, { "base:hammer" }, { types that never count }) -> the set
+N.TAGS = N.TAGS or {}
+function N.tag(types, tags, no) N.TAGS[types] = { tags = tags, no = no, seen = {} }; return types end
+local tagObj = {}
+local function tagOf(name)
+    if tagObj[name] == nil then
+        local ok, v = pcall(function() return ItemTag.get(ResourceLocation.of(name)) end)
+        tagObj[name] = ok and v or false
+        if not tagObj[name] then K.logOnce("tag:" .. name, "Nature", "the game does not know the tag %s: names only", name) end
+    end
+    return tagObj[name]
+end
+function N.hasTag(it, name)
+    if not it or not it.hasTag or not ItemTag or not ItemTag.get or not ResourceLocation or not ResourceLocation.of then return false end
+    local tag = tagOf(name)
+    if not tag then return false end
+    local ok, v = pcall(it.hasTag, it, tag)
+    return ok and v == true
+end
+-- does this thing belong to the set? The tags are asked once per type of thing
+function N.fits(types, it, t)
+    t = t or tostring(call(it, "getFullType"))
+    if types[t] then return true end
+    local q = N.TAGS[types]
+    if not q or q.no and q.no[t] then return false end
+    if q.seen[t] == nil and it and ItemTag then
+        local hit = false
+        for _, name in ipairs(q.tags) do hit = hit or N.hasTag(it, name) end
+        q.seen[t] = hit
+        if hit then K.logOnce("fits:" .. t .. q.tags[1], "Nature", "%s counts as %s (by its tag)", t, q.tags[1]) end
+    end
+    return q.seen[t] == true
+end
 -- the game's own groups of things (tags_index.txt)
 N.KNIFE = N.set({ "CrudeKnife", "FightingKnife", "FlintKnife", "Handiknife", "HuntingKnife", "HuntingKnifeForged", "KitchenKnife", "KitchenKnifeForged", "KnifeButterfly", "KnifeFillet", "KnifeParing", "KnifePocket", "KnifeSushi", "LargeKnife", "LargeKnife_Scrap", "LongCrudeKnife", "Machete", "Machete_Crude", "MacheteForged", "Multitool", "SharpedStone", "SmallKnife", "SteakKnife", "StoneKnifeLong", "StraightRazor", "SwitchKnife", "MeatCleaver", "MeatCleaver_Scrap", "MeatCleaverForged" })
+N.tag(N.KNIFE, { "base:sharpknife" })
 N.HAMMER = N.set({ "HammerStone", "BallPeenHammer", "Hammer", "ClubHammer", "SmithingHammer" })
+N.tag(N.HAMMER, { "base:hammer", "base:hammerstone", "base:clubhammer" })
 N.NEEDLE = N.set({ "Needle", "Needle_Bone", "Needle_Brass", "Needle_Forged" })
+N.tag(N.NEEDLE, { "base:sewingneedle" })
+N.THREAD = N.tag(N.set({ "Thread" }), { "base:thread" })
 N.FISH = N.set({ "AligatorGar", "BlackCrappie", "BlueCatfish", "Bluegill", "ChannelCatfish", "FlatheadCatfish", "FreshwaterDrum", "GreenSunfish", "LargemouthBass", "Muskellunge", "Paddlefish", "RedearSunfish", "Salmon", "Sauger", "SmallmouthBass", "SpottedBass", "StripedBass", "Walleye", "WhiteBass", "WhiteCrappie", "YellowPerch" })
 N.SEA = N.set({ "FishFillet", "BaitFish", "FishFried", "FishFingers", "SushiFish", "FishRoe", "Crayfish", "Shrimp", "ShrimpFried", "ShrimpFriedCraft", "ShrimpDumpling", "Mussels", "Squid", "SquidCalamari", "Lobster", "Oysters", "OystersFried", "TunaTinOpen", "RNR_DriedFish", "RNR_SmokedFish", "RNR_PickledFish" })
 for t in pairs(N.FISH) do N.SEA[t] = true end
@@ -66,7 +106,7 @@ local function busy(p, it) return it == call(p, "getPrimaryHandItem") or it == c
 -- carried things of these types; ones in hand, worn or marked with a star are left alone
 function N.find(p, types, any)
     local out = {}
-    N.walk(p, function(it, t) if types[t] and (any or not busy(p, it)) then out[#out + 1] = it end end)
+    N.walk(p, function(it, t) if N.fits(types, it, t) and (any or not busy(p, it)) then out[#out + 1] = it end end)
     return out
 end
 function N.has(p, types) return #N.find(p, types, true) > 0 end
@@ -500,17 +540,38 @@ function N.craft(abId, list)
     for _, q in ipairs(list) do q.sec, q.n = q.sec or 4, q.n or 1 end
 end
 local function usesOf(it) return tonumber(call(it, "getCurrentUses")) or 1 end
--- have we got it? -> ok, { have }, tool there
+-- have we got it? -> ok, { have }, tools there, { what is missing: ic, key, n = how many more }
+-- q = { needs = { ... }, tool = one, tools = { several } }; the bags are walked once
 function N.stock(p, q)
-    local ok, have = true, {}
-    for i, w in ipairs(q.needs) do
-        local n = 0
-        for _, it in ipairs(N.find(p, w.types)) do n = n + (w.uses and usesOf(it) or 1) end
-        have[i] = n
-        if n < w.n then ok = false end
+    local needs, tools, have, there = q.needs or {}, {}, {}, {}
+    for _, x in ipairs(q.tools or {}) do tools[#tools + 1] = x end
+    if q.tool then tools[#tools + 1] = q.tool end
+    for i = 1, #needs do have[i] = 0 end
+    if #needs + #tools > 0 then
+        N.walk(p, function(it, t)
+            for i, w in ipairs(needs) do if N.fits(w.types, it, t) and not busy(p, it) then have[i] = have[i] + (w.uses and usesOf(it) or 1) end end
+            for i, x in ipairs(tools) do if not there[i] and N.fits(x.types, it, t) then there[i] = true end end
+        end)
     end
-    local tool = q.tool == nil or N.has(p, q.tool.types)
-    return ok and tool, have, tool
+    local out, tool = {}, true
+    for i, w in ipairs(needs) do if have[i] < w.n then out[#out + 1] = { ic = w.ic, key = w.key, n = w.n > 1 and w.n - have[i] or nil } end end
+    for i, x in ipairs(tools) do if not there[i] then tool = false; out[#out + 1] = { ic = x.ic, key = x.key } end end
+    return #out == 0, have, tool, out
+end
+-- for FX.def(ability, { lack = N.lacks(q, { { ic, key, fn(p, pick) -> there? } }) }): what keeps a slot grey.
+-- q = as above, or a function (p, pick) -> q
+function N.lacks(q, things)
+    return function(p, pick)
+        local out = {}
+        for _, x in ipairs(things or {}) do if not x[3](p, pick) then out[#out + 1] = { ic = x[1], key = "IGUI_RNR_Need_" .. x[2] } end end
+        local w = q
+        if type(q) == "function" then w = q(p, pick) end
+        if w then
+            local _, _, _, more = N.stock(p, w)
+            for _, m in ipairs(more) do out[#out + 1] = m end
+        end
+        return out
+    end
 end
 local function takeOne(p, w)
     local left = w.n
@@ -538,15 +599,15 @@ S.H.craft = function(p, e, args)
     local list = N.CRAFT[tostring(args.ab)]
     local q
     for _, x in ipairs(list or {}) do if x.id == args.id then q = x end end
-    local function no(key)
-        LOG("%s: nothing made (%s)", S.key(p), key)
+    local function no(key, a1)
+        LOG("%s: nothing made (%s %s)", S.key(p), key, tostring(a1 or ""))
         K.toClient(p, "crafted", { ok = false, ab = args.ab })
-        return FX.tell(p, key, nil, nil, true)
+        return FX.tell(p, key, a1, nil, true)
     end
     if not q or not K.has(p, args.ab) then return no("IGUI_RNR_Why_notOpen") end
     if not b or b.id ~= q.id or b.ab ~= args.ab or K.nowMs() - b.at < q.sec * 1000 - 400 or K.nowMs() - b.at > 120000 then return no("IGUI_RNR_Why_craftTime") end
-    local ok = N.stock(p, q)
-    if not ok then return no("IGUI_RNR_Why_craftNeeds") end
+    local ok, _, _, out = N.stock(p, q)
+    if not ok then return no("IGUI_RNR_Why_lack", FX.lackWord(out)) end
     N.pay(p, q)
     local made, new = 0, {}
     for _ = 1, q.n do
@@ -610,7 +671,8 @@ S.H.work = function(p, e, args)
     local it, pick
     if q.find then it, pick = q.find(p, args.id) else it = args.id and N.byId(p, args.id) or nil end
     local w = q.sub and q.sub[pick] or q           -- what this choice takes
-    if not N.stock(p, w) then return done(false, "IGUI_RNR_Why_craftNeeds") end
+    local enough, _, _, out = N.stock(p, w)
+    if not enough then return done(false, "IGUI_RNR_Why_lack", FX.lackWord(out)) end
     if (q.item or q.find) and not it then return done(false, "IGUI_RNR_Why_craftNeeds") end
     if q.test then
         local ok, why = q.test(p, it, pick)

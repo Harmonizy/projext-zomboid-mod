@@ -62,7 +62,7 @@ J.ITEM = "Base.RNR_TrailMap"
 N.work(MAP, {
     sec = 5, name = J.ITEM, ic = "ic_map", none = "IGUI_RNR_Why_noSigns",
     needs = { { types = N.set({ "SheetPaper2" }), n = 1, ic = "ic_book", key = "IGUI_RNR_Need_paper" } },
-    tool = { types = N.set({ "Pencil", "Pen", "BluePen", "RedPen" }), ic = "ic_list", key = "IGUI_RNR_Need_pen" },
+    tool = { types = N.tag(N.set({ "Pencil", "Pen", "BluePen", "RedPen" }), { "base:write" }), ic = "ic_list", key = "IGUI_RNR_Need_pen" },
     test = function(p, it)
         -- a client does not know the list: the server says no
         if not K.authority() then return true end

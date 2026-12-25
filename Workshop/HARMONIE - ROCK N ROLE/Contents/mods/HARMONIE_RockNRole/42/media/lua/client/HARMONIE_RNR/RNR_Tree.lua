@@ -764,6 +764,7 @@ function W:abilityAct(st, a, state)
         local cost = K.apOn() and not K.abPaid(st, a.id) and K.abPrice(a) or 0
         return { T("IGUI_RNR_Open") .. (cost > 0 and "  " .. T("IGUI_RNR_Ap_n", tostring(cost)) or ""), function() C.send("open", { ab = a.id }) end, "ic_unlock",
             T("IGUI_RNR_OpenTip") .. (cost > 0 and "|" .. T("IGUI_RNR_Ap_tipPay", tostring(cost), tostring(K.apHave(st) - cost)) or "") }
+    elseif open and #C.lackOf(a.id, state) > 0 then return { T("IGUI_RNR_Hb_Open"), nil, "ic_tool", C.lackTip(C.lackOf(a.id, state)) }
     elseif open then return { T(K.FX.DEF[a.id].window == "herbs" and "IGUI_RNR_Hb_Open" or "IGUI_RNR_OpenWindow"), open, "ic_tool", T("IGUI_RNR_OpenWindowTip") }
     elseif state == "on" and K.isHotbar(a) and K.works(a.id) then
         for s = 1, K.SLOTS do if st.eq[s] == a.id then return nil end end
@@ -930,6 +931,7 @@ function W:drawAbility(x, y, w, h, st, a, c)
         for _, q in ipairs(conds) do list[#list + 1] = { q.ok and "yes" or "lock", self:condShort(q), { c = q.ok and COL.good or COL.text, tip = self:condWords({ q }, st):sub(6) } } end
     else
         for _, q in ipairs(C.factChips(a)) do list[#list + 1] = q end
+        for _, m in ipairs(C.lackOf(a.id, state)) do list[#list + 1] = { m.ic:sub(4), T(m.key) .. (m.n and " x " .. m.n or ""), { c = COL.bad, tip = C.lackTip({ m }) } } end
         if state == "paused" then list[#list + 1] = { "wait", T("IGUI_RNR_State_paused"), { c = COL.bad, tip = WIN.pausedWhy(a) } } end
     end
     if not K.works(a.id) then list[#list + 1] = { "warn", T("IGUI_RNR_Act_NoEffect"), { c = COL.extra, tip = T("IGUI_RNR_NoEffectYet") } } end

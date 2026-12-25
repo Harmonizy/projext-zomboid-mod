@@ -74,7 +74,7 @@ function V:read(itemId)
     self.sel = 1
     local found = false
     for i, e in ipairs(self.list) do
-        e.ok, e.have, e.tool = N.stock(p, e.q)
+        e.ok, e.have, e.tool, e.lack = N.stock(p, e.q)
         if keep and (e.id == keep or not found and tostring(e.id):sub(1, #tostring(keep) + 1) == tostring(keep) .. ":") then self.sel, found = i, true end
     end
     -- first one that can be made
@@ -131,7 +131,7 @@ function V:body(x, y, w, h)
         for i, q in ipairs(self.list) do
             local tx, ty = ix + ((i - 1) % per) * (cw + 6), cy + math.floor((i - 1) / per) * 88
             local pick = i
-            self:tile(tx, ty, cw, 82, q.ic, (q.n or 1) > 1 and "x" .. q.n or q.name, { tex = q.tex, sel = i == self.sel, badge = not q.ok and "no" or nil, bar = q.bar, c = q.ok and COL.text or COL.dim, sub = q.say, tip = q.name .. (q.say and "|" .. q.say or ""),
+            self:tile(tx, ty, cw, 82, q.ic, (q.n or 1) > 1 and "x" .. q.n or q.name, { tex = q.tex, sel = i == self.sel, badge = not q.ok and "no" or nil, bar = q.bar, c = q.ok and COL.text or COL.dim, sub = q.say, tip = q.name .. (q.say and "|" .. q.say or "") .. (not q.ok and "|" .. C.lackTip(q.lack) or ""), dim = not q.ok,
                 fn = self.phase == "pick" and function() self.sel = pick end or nil })
         end
         return cy + math.ceil(n / per) * 88
@@ -166,34 +166,55 @@ function V:body(x, y, w, h)
     if self.doneAt and K.nowMs() - self.doneAt < 1600 then self:icon("yes", x + w / 2 - 28, y + top / 2 - 28, 56, 1) end
     local rw2 = bh + 4
     if self.phase == "pick" then
-        local why = not e and T("IGUI_RNR_Bn_nothing") or not e.ok and T("IGUI_RNR_Why_craftNeeds") or nil
+        local why = not e and T("IGUI_RNR_Bn_nothing") or not e.ok and C.lackTip(e.lack) or nil
         self:button(x, by, C.abilityName(self.ab), not why and function() self:begin() end or nil, { w = w - rw2 - 6, h = bh, gold = true, col = self.accent, icon = "ic_tool", off = why ~= nil, tip = why or T("IGUI_RNR_Bn_start") })
     else self:button(x, by, T("IGUI_RNR_Bn_stop"), self.phase == "work" and function() self:stop() end or nil, { w = w - rw2 - 6, h = bh, icon = "ic_ban" }) end
     self:button(x + w - rw2, by, "", self.phase == "pick" and function() self:read() end or nil, { w = rw2, h = bh, icon = "refresh", tip = T("IGUI_RNR_RefreshTip2") })
 end
 
 -- ------------------------------------------------------------------ right-click
+-- what a work misses now. With choices: nothing as long as one of them can be done.
+-- A list of things to make is never closed: it shows what each of them takes.
+function BN.lack(abId, itemId)
+    local q, p = N.WORK[abId], C.me()
+    if not q or not p then return {} end
+    -- the thing clicked on: only the choices it has now
+    local list, best = {}, nil
+    if itemId and q.sub and q.list then
+        local id = tostring(itemId)
+        for _, o in ipairs(q.list(p)) do if o.id == id or o.id:sub(1, #id + 1) == id .. ":" then list[#list + 1] = q.sub[o.pick] end end
+    end
+    if #list == 0 then for _, w in pairs(q.sub or { q }) do list[#list + 1] = w end end
+    for _, w in ipairs(list) do
+        local _, _, _, out = N.stock(p, w)
+        if not best or #out < #best then best = out end
+    end
+    return best or {}
+end
 function BN.option(context, abId, itemId, world, fn)
     local opt = context:addOption(C.abilityName(abId), nil, fn or function() BN.open(abId, itemId) end)
     local menu = world and ISWorldObjectContextMenu or ISInventoryPaneContextMenu
     local tt = menu and menu.addToolTip and menu.addToolTip()
-    if tt and opt then tt.description = K.desc(abId); opt.toolTip = tt end
+    -- work on a thing: grey while something is missing, and then only that is said
+    local lack = BN.lack(abId, itemId)
+    if opt and #lack > 0 then opt.notAvailable, opt.onSelect = true, nil end
+    if tt and opt then tt.description = #lack > 0 and T("IGUI_RNR_Why_lack", BX.lackText(lack)) or K.desc(abId); opt.toolTip = tt end
     return opt
 end
-function BN.uses(abId, t)
+function BN.uses(abId, item, t)
     for _, q in ipairs(N.CRAFT[abId]) do
-        for _, w in ipairs(q.needs) do if w.types[t] then return true end end
-        if q.tool and q.tool.types[t] then return true end
+        for _, w in ipairs(q.needs) do if N.fits(w.types, item, t) then return true end end
+        if q.tool and N.fits(q.tool.types, item, t) then return true end
     end
     return false
 end
 function BN.items(context, p, item, t)
-    for abId in pairs(N.CRAFT) do if K.has(p, abId) and BN.uses(abId, t) then BN.option(context, abId, nil, false) end end
+    for abId in pairs(N.CRAFT) do if K.has(p, abId) and BN.uses(abId, item, t) then BN.option(context, abId, nil, false) end end
     for abId, q in pairs(N.WORK) do
         if q.item and K.has(p, abId) and q.test(p, item) then BN.option(context, abId, tonumber(call(item, "getID")), false)
         elseif not q.item and K.has(p, abId) then
             local hit = false
-            for _, u in pairs(q.sub or { q }) do for _, w in ipairs(u.needs) do hit = hit or w.types[t] == true end end
+            for _, u in pairs(q.sub or { q }) do for _, w in ipairs(u.needs) do hit = hit or N.fits(w.types, item, t) end end
             if hit then BN.option(context, abId, nil, false) end
         end
     end

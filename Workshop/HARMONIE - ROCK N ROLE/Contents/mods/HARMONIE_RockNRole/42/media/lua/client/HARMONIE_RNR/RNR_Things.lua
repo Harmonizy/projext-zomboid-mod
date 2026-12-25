@@ -103,8 +103,9 @@ local TOOL = "toolmaker.tool_inspection"
 function TH.tool(p, it, t)
     local zones = {}
     for _, k in ipairs(M.KINDS) do
-        if M.TOOLS[k][t] then
+        if N.fits(M.TOOLS[k], it, t) then
             local list = {}
+            if not M.TOOLS[k][t] then list[1] = thing(t, "", { badge = "yes", say = T("IGUI_RNR_Ca_have"), have = 1 }) end
             for _, x in ipairs(FX.keys(M.TOOLS[k])) do
                 local have = N.has(p, { [x] = true })
                 list[#list + 1] = thing(x, "", { badge = have and "yes" or nil, dim = not have, say = have and T("IGUI_RNR_Ca_have") or nil, have = have and 1 or 0 })
@@ -291,11 +292,8 @@ TH.OUT = { ["Base.PowerBar"] = { "Base.ElectricWire" }, ["Base.Lighter_Battery"]
 function TH.takesApart(it, t)
     if TH.OUT[t] then return TH.OUT[t] end
     if TH.DEVICES[t] then return { "Base.ElectronicsScrap" } end
-    if ItemTag and ItemTag.get and ResourceLocation and ResourceLocation.of then
-        for _, tag in ipairs({ "base:miscelectronic", "base:digital", "base:camera", "base:flashlight" }) do
-            local ok, has = pcall(function() return it:hasTag(ItemTag.get(ResourceLocation.of(tag))) end)
-            if ok and has == true then return { "Base.ElectronicsScrap" } end
-        end
+    for _, tag in ipairs({ "base:miscelectronic", "base:digital", "base:camera", "base:flashlight" }) do
+        if N.hasTag(it, tag) then return { "Base.ElectronicsScrap" } end
     end
     return nil
 end

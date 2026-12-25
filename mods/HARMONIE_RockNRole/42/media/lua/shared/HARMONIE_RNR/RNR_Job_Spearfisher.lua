@@ -143,8 +143,9 @@ function J.start(p, e, x, y, cfg, big, goes)
     offer(p, e, q)
     return true
 end
+local pole = N.lacks(nil, { { "ic_lance", "spear", function(p) return FX.holds(p, "SPEAR") end } })
 FX.def(SPEAR, {
-    cd = 45,
+    cd = 45, lack = pole,
     use = function(p, e)
         local ok, list, x, y = begin(p, e)
         if not ok then return false, list, x end
@@ -153,7 +154,7 @@ FX.def(SPEAR, {
     end,
 })
 FX.def(MONSTER, {
-    cd = 1200,
+    cd = 1200, lack = pole,
     use = function(p, e)
         local ok, list, x, y = begin(p, e, true)
         if not ok then return false, list, x end

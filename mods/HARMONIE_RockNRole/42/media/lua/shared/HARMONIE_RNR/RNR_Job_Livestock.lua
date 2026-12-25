@@ -95,22 +95,25 @@ N.on("hide", ALL, function(p, body, how)
 end)
 
 -- ------------------------------------------------------------------ one carcass, all prime
+local function body(p)
+    for _, q in ipairs(N.carcasses(p, J.REACH)) do
+        local md = call(q.b, "getModData")
+        if md and not md.RNR_prime and not md.RNR_cut then return q.b, md end
+    end
+    return nil
+end
 FX.def(PREM, {
-    cd = 1200,
+    cd = 1200, lack = N.lacks({ tool = TOOL }, { { "ic_paw", "carcass", function(p) return body(p) ~= nil end } }),
     use = function(p)
         if not N.has(p, N.KNIFE) then return false, "IGUI_RNR_Why_noKnife" end
-        for _, q in ipairs(N.carcasses(p, J.REACH)) do
-            local md = call(q.b, "getModData")
-            if md and not md.RNR_prime and not md.RNR_cut then
-                md.RNR_prime = K.nameOf(p)
-                -- the game's own number for how much meat it gives
-                md.meatRatio = (tonumber(md.meatRatio) or 1) * (1 + N.ultYield(md, J.PRIME))
-                if isServer and isServer() then call(q.b, "transmitModData") end
-                LOG("%s: prime cut on a carcass (%s)", K.nameOf(p), tostring(call(q.b, "getCarcassName")))
-                return true, "IGUI_RNR_Msg_premium"
-            end
-        end
-        return false, "IGUI_RNR_Why_noCarcass"
+        local b, md = body(p)
+        if not b then return false, "IGUI_RNR_Why_noCarcass" end
+        md.RNR_prime = K.nameOf(p)
+        -- the game's own number for how much meat it gives
+        md.meatRatio = (tonumber(md.meatRatio) or 1) * (1 + N.ultYield(md, J.PRIME))
+        if isServer and isServer() then call(b, "transmitModData") end
+        LOG("%s: prime cut on a carcass (%s)", K.nameOf(p), tostring(call(b, "getCarcassName")))
+        return true, "IGUI_RNR_Msg_premium"
     end,
 })
 N.on("part", PREM, function(p, new, carcass)
