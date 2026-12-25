@@ -44,6 +44,11 @@
   from `tags_index.txt`), or use `ItemTag[...]` / `ItemTag.get(ResourceLocation.of(...))`.
 - `getText(key, ...)` with fewer arguments than the text's `%N` ("Missing
   arguments"). No bare `%` in translations.
+- `%` on a NEGATIVE number: Kahlua cuts toward zero, `-1 % 33` is -1 (plain
+  Lua and lupa say 32), so `list[(i - 2) % n + 1]` is nil for i = 1. This
+  stopped the whole skill tree of ROCK N ROLE 1.0 - 1.10.0 from drawing and
+  taking clicks (owner's screenshot 2026-12-25). Add n first, or write
+  `i == 1 and n or i - 1`. The test harness (rnr_harness.py) emulates it now.
 - `next()` does not exist in Kahlua (the game's Lua): "Object tried to
   call nil" every tick (Life With Style 0.2.0). Test emptiness with
   `for _ in pairs(t) do ... end`. The lupa mock tests set `next = nil`.
@@ -2470,6 +2475,11 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.10.1: negative `%` fixed (C.rgbOf, levelTip, selectJob,
+  N.way). W:part(name, fn, ...) draws one part under its own pcall: a failing
+  part leaves the rest usable, shows IGUI_RNR_DrawError at the bottom left and
+  is not called again before a new state or tab (the game prints caught errors
+  too: 671 in one console.txt).
 - ROCK N ROLE 1.10.0 (owner 2026-12-25: "log who raises and does what, for
   later buffs and nerfs; everything as flexible as possible"):
   - RNR_Log.lua (world side): `K.ev(event, player or account, what, level,

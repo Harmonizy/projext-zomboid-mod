@@ -174,7 +174,7 @@ function W:setTab(id)
 end
 function W:selectJob(i, abId)
     local n = #K.PROFS
-    self.job = (math.floor(i) - 1) % n + 1
+    self.job = (math.floor(i) - 1 + n) % n + 1       -- 0 = the last one; % must not see a negative number
     WIN.lastJob = self.job
     self.abil = abId
     self.sel = nil      -- the whole profession on the right
@@ -476,23 +476,40 @@ function W:drawAll()
     self.hits = {}
     self.mx, self.my = self:getMouseX(), self:getMouseY()
     self.pulse = 0.5 + 0.5 * math.sin(K.nowMs() / 260)
-    self:drawTop()
+    self:part("top", self.drawTop)
     local x, y = 14, self.topH + 12
     local w, h = self.width - 28, self.height - y - 14
     if not C.st then
         self:txtC(T("IGUI_RNR_Wait"), self.width / 2, self.height / 2, COL.dim, M)
-    elseif self.tab == "tree" then self:drawTree(x, y, w, h)
-    elseif self.tab == "active" then self:drawActive(x, y, w, h)
-    elseif self.tab == "char" then self:drawChar(x, y, w, h)
-    elseif self.tab == "guide" then self:drawGuide(x, y, w, h)
-    elseif self.tab == "balance" then self:drawBalance(x, y, w, h)
-    elseif self.tab == "debug" then self:drawDebug(x, y, w, h) end
+    elseif self.tab == "tree" then self:part("tree", self.drawTree, x, y, w, h)
+    elseif self.tab == "active" then self:part("active", self.drawActive, x, y, w, h)
+    elseif self.tab == "char" then self:part("char", self.drawChar, x, y, w, h)
+    elseif self.tab == "guide" then self:part("guide", self.drawGuide, x, y, w, h)
+    elseif self.tab == "balance" then self:part("balance", self.drawBalance, x, y, w, h)
+    elseif self.tab == "debug" then self:part("debug", self.drawDebug, x, y, w, h) end
     self:drawMessage()
     self:drawTip()
 end
+-- one part of a page: when it fails the others are still drawn and can be
+-- pressed, and the screen says so (the reason is in console.txt)
+function W:part(name, fn, ...)
+    -- the game prints every error, a caught one too: a broken part would fill
+    -- console.txt at every frame. It is tried again after a new state or tab.
+    local now = tostring(self.tab) .. ":" .. tostring(C.gen)
+    self.broken = self.broken or {}
+    if self.broken[name] == now then self.failed = name; return false end
+    local ok, err = pcall(fn, self, ...)
+    if ok then return true end
+    self.broken[name] = now
+    pcall(self.clearStencilRect, self)
+    self.failed = name
+    K.logOnce("draw:" .. name, "Window", "DRAW ERROR in %s: %s", name, tostring(err))
+    return false
+end
 function W:render()
-    local ok, err = pcall(self.drawAll, self)
-    if not ok then K.logOnce("draw:" .. tostring(self.tab), "Window", "DRAW ERROR on tab %s: %s", tostring(self.tab), tostring(err)) end
+    self.failed = nil
+    self:part("window", self.drawAll)
+    if self.failed then pcall(self.txt, self, T("IGUI_RNR_DrawError", self.failed), 16, self.height - fh(S) - 8, COL.bad) end
 end
 
 return WIN

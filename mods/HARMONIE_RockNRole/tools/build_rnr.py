@@ -30,6 +30,7 @@ T = {
  'TabTip_balance': ("What the abilities do on this server, and their numbers. Admins only.", "ดูว่าความสามารถถูกใช้แค่ไหน และปรับตัวเลขได้ เฉพาะแอดมิน"),
  'Cond_off': ("Switched off by the server", "เซิร์ฟเวอร์ปิดความสามารถนี้อยู่"),
  'Msg_report': ("Written: Zomboid/Lua/%1", "เขียนแล้ว: Zomboid/Lua/%1"),
+ 'DrawError': ("A part of this page failed (%1). The reason is in console.txt: search DRAW ERROR", "วาดบางส่วนไม่สำเร็จ (%1) สาเหตุอยู่ใน console.txt ค้นคำว่า DRAW ERROR"),
  'Ba_jobs': ("Professions", "อาชีพ"),
  'Ba_log': ("Play log", "บันทึกการเล่น"),
  'Ba_logTip': ("Everything players raise, open, take back and use is written to this file on the machine that runs the world. It opens in Excel.", "ทุกอย่างที่ผู้เล่นอัพ ปลดล็อก ขอคืน และกดใช้ ถูกเขียนลงไฟล์นี้ในเครื่องที่รันโลก เปิดด้วย Excel ได้"),

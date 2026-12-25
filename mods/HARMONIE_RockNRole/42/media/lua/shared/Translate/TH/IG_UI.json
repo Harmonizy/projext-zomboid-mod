@@ -7,6 +7,7 @@
     "IGUI_RNR_TabTip_balance": "ดูว่าความสามารถถูกใช้แค่ไหน และปรับตัวเลขได้ เฉพาะแอดมิน",
     "IGUI_RNR_Cond_off": "เซิร์ฟเวอร์ปิดความสามารถนี้อยู่",
     "IGUI_RNR_Msg_report": "เขียนแล้ว: Zomboid/Lua/%1",
+    "IGUI_RNR_DrawError": "วาดบางส่วนไม่สำเร็จ (%1) สาเหตุอยู่ใน console.txt ค้นคำว่า DRAW ERROR",
     "IGUI_RNR_Ba_jobs": "อาชีพ",
     "IGUI_RNR_Ba_log": "บันทึกการเล่น",
     "IGUI_RNR_Ba_logTip": "ทุกอย่างที่ผู้เล่นอัพ ปลดล็อก ขอคืน และกดใช้ ถูกเขียนลงไฟล์นี้ในเครื่องที่รันโลก เปิดด้วย Excel ได้",

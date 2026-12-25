@@ -235,7 +235,7 @@ function W:levelTip(st, id, k)
     end
     local at = K.INDEX[id]
     if at and k % 2 == 0 then
-        local before = (at - 2) % N + 1
+        local before = at == 1 and N or at - 1
         s = s .. "|" .. T("IGUI_RNR_LvOpens", C.abilityName(K.PROFS[before].abilities[k / 2].id) .. ", " .. C.abilityName(K.PROFS[at].abilities[k / 2].id))
     end
     return s
@@ -922,9 +922,9 @@ end
 function W:drawTree(x, y, w, h)
     local st = C.st
     local g = geometry(self, x, y, w, h)
-    self:drawWheel(g, st)
+    self:part("wheel", self.drawWheel, g, st)
     local close = self.view.z > 1
-    for _, q in ipairs(WINGS) do self:wingWords(g, st, q) end
+    for _, q in ipairs(WINGS) do self:part("wing", self.wingWords, g, st, q) end
     -- what the points mean, bottom left; how to use it and the zoom, bottom right
     local list = { { "locked", OF[2], GREY }, { "ready", OF[2], COL.white }, { "on", ON[2] } }
     if K.apOn() then table.insert(list, 3, { "paid", OF[2], COL.gold }) end
@@ -954,7 +954,7 @@ function W:drawTree(x, y, w, h)
     self:button(bx + bs + 4, by, "", z < ZMAX and function() self:zoom(z * 1.45) end or nil, { w = bs, h = bs, icon = "plus", tip = T("IGUI_RNR_ZoomIn") })
     self:button(bx + 2 * (bs + 4), by, "", function() self:look(self.job, math.max(2.4, z)) end, { w = bs, h = bs, icon = "aim", tip = T("IGUI_RNR_ZoomAim") })
     self:button(bx + 3 * (bs + 4), by, "", z > 1 and function() self:zoom(1) end or nil, { w = bs, h = bs, icon = "fit", tip = T("IGUI_RNR_ZoomFit") })
-    self:drawPanel(g, st)
+    self:part("panel", self.drawPanel, g, st)
 end
 
 return W
