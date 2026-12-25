@@ -38,6 +38,16 @@ option HARMONIE_TWID.ProtectSeconds
     translation = TWID_ProtectSeconds,
 }
 
+option HARMONIE_TWID.ReturnSeconds
+{
+    type = integer,
+    min = 1,
+    max = 120,
+    default = 10,
+    page = HARMONIE_TWID,
+    translation = TWID_ReturnSeconds,
+}
+
 option HARMONIE_TWID.TravelFromColonyOnly
 {
     type = boolean,
@@ -82,24 +92,84 @@ option HARMONIE_TWID.RadiationOutside
     translation = TWID_RadiationOutside,
 }
 
-option HARMONIE_TWID.RadiationPercent
+option HARMONIE_TWID.RadRecover
 {
     type = integer,
-    min = 10,
-    max = 500,
-    default = 100,
+    min = 0,
+    max = 100,
+    default = 1,
     page = HARMONIE_TWID,
-    translation = TWID_RadiationPercent,
+    translation = TWID_RadRecover,
 }
 
-option HARMONIE_TWID.RecoverSeconds
+option HARMONIE_TWID.RadLight
 {
     type = integer,
-    min = 1,
-    max = 600,
-    default = 30,
+    min = 0,
+    max = 100,
+    default = 1,
     page = HARMONIE_TWID,
-    translation = TWID_RecoverSeconds,
+    translation = TWID_RadLight,
+}
+
+option HARMONIE_TWID.RadDense
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 5,
+    page = HARMONIE_TWID,
+    translation = TWID_RadDense,
+}
+
+option HARMONIE_TWID.RadSevere
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 20,
+    page = HARMONIE_TWID,
+    translation = TWID_RadSevere,
+}
+
+option HARMONIE_TWID.SoundTravel
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = HARMONIE_TWID,
+    translation = TWID_SoundTravel,
+}
+
+option HARMONIE_TWID.SoundRadiation
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = HARMONIE_TWID,
+    translation = TWID_SoundRadiation,
+}
+
+option HARMONIE_TWID.SoundEffects
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = HARMONIE_TWID,
+    translation = TWID_SoundEffects,
+}
+
+option HARMONIE_TWID.ScreenEffects
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = HARMONIE_TWID,
+    translation = TWID_ScreenEffects,
 }
 
 option HARMONIE_TWID.Burns
@@ -234,28 +304,4 @@ option HARMONIE_TWID.MissionReward3
     default = Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2,
     page = HARMONIE_TWID,
     translation = TWID_MissionReward3,
-}
-
-option HARMONIE_TWID.MissionWanted1
-{
-    type = string,
-    default = Base.TinnedSoup 4/Base.CannedCorn 4/Base.Soap2 2/Base.Battery 4/Base.Thread 3/Base.Matches 3,
-    page = HARMONIE_TWID,
-    translation = TWID_MissionWanted1,
-}
-
-option HARMONIE_TWID.MissionWanted2
-{
-    type = string,
-    default = Base.Disinfectant 3/Base.ElectricWire 4/Base.DuctTape 2/Base.NailsBox 1/Base.ScrapMetal 8/Base.WaterPurificationTablets 1,
-    page = HARMONIE_TWID,
-    translation = TWID_MissionWanted2,
-}
-
-option HARMONIE_TWID.MissionWanted3
-{
-    type = string,
-    default = Base.Antibiotics 3/Base.CarBattery1 1/Base.PropaneTank 1/Base.BlowTorch 2,
-    page = HARMONIE_TWID,
-    translation = TWID_MissionWanted3,
 }

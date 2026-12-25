@@ -1,9 +1,10 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: the ways out in the world (client)
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: the ways out in the world (client)
 --
 -- A green ring on the ground and the game's arrow towards the nearest way
--- out while in an area. Right-click there -> return to the colony (the same
--- as the button of the Map page; the server checks the place again).
+-- out while in an area. Nothing to press: who stands in the ring goes home
+-- when the server has counted to the end (S.homing, C.H.homing, the line at
+-- the top of the screen).
 --============================================================================
 
 require "HARMONIE_TWID/TWID_Client"
@@ -44,18 +45,8 @@ function X.tick()
         if X.ring then call(X.ring, "remove"); X.ring = nil end
     elseif not X.ring then X.ring = call(wm, "addGridSquareMarker", sq, 0.52, 0.86, 0.46, true, K.EXIT_REACH) end
 end
-function X.menu(player, context, objects, test)
-    if test or (tonumber(player) or 0) ~= 0 then return end
-    local a, e, far = X.now()
-    if not a or e == false or (e and far > K.EXIT_REACH) then return end
-    context:addOption(K.T("IGUI_TWID_GoHome"), nil, function() C.send("home") end)
-end
 if Events then
     if Events.OnTick then Events.OnTick.Add(function() X.tick() end) end
-    if Events.OnFillWorldObjectContextMenu then
-        local ours = HARMONIE_Ours or function(f) return f end
-        Events.OnFillWorldObjectContextMenu.Add(ours(function(...) return X.menu(...) end, "TWID"))
-    end
 end
 
 return X

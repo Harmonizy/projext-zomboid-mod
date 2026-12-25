@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: the full screen window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: the full screen window (client)
 --
 -- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), admin
 -- (TWID_Admin.lua). Closed with the button or ESC. The map and the name box
@@ -18,7 +18,11 @@ local W = ISPanel:derive("HARMONIE_TWID_Window")
 K.Window = K.Window or {}
 local WIN = K.Window
 WIN.Class = W
-WIN.TABS = { "map", "party", "missions", "body", "log", "guide", "admin" }
+WIN.TABS = { "map", "party", "missions", "body", "log", "guide", "sound", "admin", "make", "balance" }
+WIN.ADMIN = { admin = true, make = true, balance = true }
+WIN.BOXES = { "box", "box2", "mbox", "mbox2", "ibox" }
+WIN.PARTS = { "map" }
+for _, k in ipairs(WIN.BOXES) do WIN.PARTS[#WIN.PARTS + 1] = k end
 local function LOG(fmt, ...) K.log("Window", fmt, ...) end
 
 -- an old warning sign in green fog
@@ -129,7 +133,7 @@ function K.openWindow(tab)
         WIN.instance = w
         LOG("opened (%s)", tostring(tab or w.tab))
         C.send("state")
-        if C.admin() then C.send("admin", { op = "presets" }) end
+        if C.admin() then C.send("admin", { op = "presets" }); C.send("admin", { op = "missions" }) end
     end
     if tab then w:setTab(tab) end
     w:setVisible(true)
@@ -140,6 +144,7 @@ function K.closeWindow()
     local w = WIN.instance
     if not w then return end
     if K.AdminPage and w.box then K.AdminPage.pack() end
+    if K.MissionPage and w.mbox then K.MissionPage.pack() end
     WIN.instance = nil
     w:dropBox()
     w:setVisible(false)
@@ -152,7 +157,7 @@ function W:new(x, y, w, h)
     local o = ISPanel.new(self, x, y, w, h)
     o.background, o.moveWithMouse = false, false
     o.tab, o.scroll, o.hits, o.wheels = WIN.lastTab or "map", {}, {}, {}
-    if o.tab == "admin" and not C.admin() then o.tab = "map" end
+    if WIN.ADMIN[o.tab] and not C.admin() then o.tab = "map" end
     return o
 end
 function W:createChildren()
@@ -165,20 +170,21 @@ function W:createChildren()
     self.map:setVisible(false)
     local p = C.me()
     if p then self.map:show(p:getX(), p:getY(), 900) end
-    self.box = ISTextEntryBox:new(K.AdminPage and K.AdminPage.get().name or "", 0, 0, 200, 24)
-    self.box:initialise()
-    self.box:instantiate()
-    self:addChild(self.box)
-    self.box:setVisible(false)
-    self.box2 = ISTextEntryBox:new(K.AdminPage and K.AdminPage.storyText() or "", 0, 0, 200, 24)
-    self.box2:initialise()
-    self.box2:instantiate()
-    self:addChild(self.box2)
-    self.box2:setVisible(false)
+    local A, Q = K.AdminPage, K.MissionPage
+    local start = { box = A and A.get().name, box2 = A and A.storyText(), mbox = Q and Q.get().title, mbox2 = Q and Q.get().story }
+    for _, k in ipairs(WIN.BOXES) do
+        local b = ISTextEntryBox:new(start[k] or "", 0, 0, 200, 24)
+        b:initialise()
+        b:instantiate()
+        self:addChild(b)
+        b:setVisible(false)
+        self[k] = b
+    end
 end
 -- a text box that keeps the keyboard after it is gone swallows every key
 function W:dropBox()
-    for _, b in ipairs({ self.box or false, self.box2 or false }) do
+    for _, k in ipairs(WIN.BOXES) do
+        local b = self[k]
         if b then
             if b.unfocus then b:unfocus() end
             b:setVisible(false)
@@ -186,11 +192,11 @@ function W:dropBox()
     end
 end
 function W:setTab(id)
-    if id == "admin" and not C.admin() then id = "map" end
+    if WIN.ADMIN[id] and not C.admin() then id = "map" end
     for _, t in ipairs(WIN.TABS) do
         if t == id and self.tab ~= id then
             self.tab, WIN.lastTab = id, id
-            if id ~= "admin" then self:dropBox() end
+            self:dropBox()
             LOG("tab %s", id)
         end
     end
@@ -209,7 +215,7 @@ end
 function W:isKeyConsumed(key) return key == Keyboard.KEY_ESCAPE end
 function W:onKeyRelease(key) if key == Keyboard.KEY_ESCAPE then K.closeWindow(); return true end end
 function W:onMouseDown(x, y)
-    for _, b in ipairs({ self.box or false, self.box2 or false }) do if b and b.unfocus and b:isVisible() then b:unfocus() end end
+    for _, k in ipairs(WIN.BOXES) do local b = self[k]; if b and b.unfocus and b:isVisible() then b:unfocus() end end
     return true
 end
 function W:onRightMouseDown(x, y) return true end
@@ -270,13 +276,22 @@ function W:over(x, y, w, h)
     if self.clip and (my < self.clip.y or my >= self.clip.y + self.clip.h) then return false end
     return mx >= x and mx < x + w and my >= y and my < y + h
 end
-function W:card(x, y, w, h, c)
-    self:rect(x, y, w, h, 0.97, COL.panel)
+-- holes = places of text boxes, from top to bottom: they lie under what we
+-- draw, so the ground of the card leaves them out
+function W:card(x, y, w, h, c, holes)
+    local at = y
+    for _, q in ipairs(holes or {}) do
+        self:rect(x, at, w, q.y - at, 0.97, COL.panel)
+        self:rect(x, q.y, q.x - x, q.h, 0.97, COL.panel)
+        self:rect(q.x + q.w, q.y, x + w - q.x - q.w, q.h, 0.97, COL.panel)
+        at = q.y + q.h
+    end
+    self:rect(x, at, w, y + h - at, 0.97, COL.panel)
     self:frame(x, y, w, h, 1, c or COL.line)
 end
 -- a part of a page with its heading -> y of what comes next
-function W:zone(x, y, w, h, title, icon)
-    self:card(x, y, w, h)
+function W:zone(x, y, w, h, title, icon, holes)
+    self:card(x, y, w, h, nil, holes)
     if icon then self:pic(icon, x + 10, y + 7, fh(M), fh(M), 1, COL.gold) end
     self:txt(fit(title, w - 24 - (icon and fh(M) + 8 or 0), M), x + 12 + (icon and fh(M) + 8 or 0), y + 7, COL.gold, M)
     return y + fh(M) + 18
@@ -302,6 +317,15 @@ function W:button(x, y, label, fn, opt)
     if s ~= "" then self:txt(s, tx + iw, y + (h - fh(S)) / 2, tc) end
     self:hit(x, y, w, h, on and fn or nil, opt.tip, true, opt.quick)
     return w, h
+end
+-- a row of small switches: list = { { id, label } }, one is on
+function W:chips(x, y, w, list, on, fn)
+    local cw = math.floor((w - (#list - 1) * 4) / #list)
+    for i, q in ipairs(list) do
+        local id = q[1]
+        self:button(x + (i - 1) * (cw + 4), y, q[2], function() fn(id) end, { w = cw, gold = id == on, tip = q[3] })
+    end
+    return y + fh(S) + 18
 end
 function W:para(s, x, y, w, c, f, max)
     local ls = wrap(s, w, f)
@@ -337,7 +361,7 @@ function W:prerender()
     if sw ~= self.width or sh ~= self.height then self:setWidth(sw); self:setHeight(sh) end
     self:drawRect(0, 0, self.width, self.height, 1, COL.bg[1], COL.bg[2], COL.bg[3])
     -- the parts of the last frame stay; a page that does not use one hides it
-    for _, k in ipairs({ "map", "box", "box2" }) do
+    for _, k in ipairs(WIN.PARTS) do
         local c = self[k]
         if c then
             local show = c.used == true
@@ -358,15 +382,16 @@ function W:drawTop()
     local cw = tw(lc) + 34
     self:button(self.width - cw - 14, (h - bh) / 2, lc, K.closeWindow, { w = cw, h = bh, tip = T("IGUI_TWID_CloseTip") })
     local list = {}
-    for _, id in ipairs(WIN.TABS) do if id ~= "admin" or C.admin() then list[#list + 1] = id end end
+    for _, id in ipairs(WIN.TABS) do if not WIN.ADMIN[id] or C.admin() then list[#list + 1] = id end end
     local room = self.width - cw - 30 - x
     local need = 0
     for _, id in ipairs(list) do need = need + tw(T("IGUI_TWID_Tab_" .. id)) + fh(S) + 32 end
     local icons = need <= room
+    local bare = need - #list * (fh(S) + 6) <= room
     for _, id in ipairs(list) do
         local label = T("IGUI_TWID_Tab_" .. id)
         local iw = icons and fh(S) + 6 or 0
-        local w = math.min(tw(label) + iw + 26, icons and 999 or room / #list)
+        local w = math.min(tw(label) + iw + 26, (icons or bare) and 999 or room / #list)
         local sel, over = self.tab == id, self:over(x, 0, w, h)
         local c = sel and COL.gold or (over and COL.text or COL.dim)
         if icons then self:pic("tab_" .. id, x + 12, (h - fh(S)) / 2, fh(S), fh(S), 1, c) end

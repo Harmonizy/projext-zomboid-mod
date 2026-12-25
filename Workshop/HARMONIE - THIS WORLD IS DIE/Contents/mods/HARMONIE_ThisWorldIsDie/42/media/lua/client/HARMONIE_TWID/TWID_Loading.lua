@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -234,7 +234,8 @@ function LO.lines()
             if p then e, far = K.nearExit(a, p:getX(), p:getY(), p:getZ()) end
             if far >= 99999 then e = nil end
             for _, q in ipairs(a.bk and K.Raid and K.Raid.lines(a, p) or {}) do out[#out + 1] = q end
-            if e and far <= K.EXIT_REACH then out[#out + 1] = { T("IGUI_TWID_Hud_atexit"), 0.52, 0.86, 0.46 }
+            if C.homeUntil then out[#out + 1] = { T("IGUI_TWID_Hud_homing", string.format("%.0f", math.max(0, math.ceil((C.homeUntil - now) / 1000)))), 0.52, 0.86, 0.46, (C.homeUntil - now) / math.max(1, C.homeMs or 10000) }
+            elseif e and far <= K.EXIT_REACH then out[#out + 1] = { T(me.arm and "IGUI_TWID_Hud_atexit" or "IGUI_TWID_Hud_justhere"), 0.52, 0.86, 0.46 }
             elseif e then out[#out + 1] = { T("IGUI_TWID_Hud_exit", string.format("%.0f", far), T("IGUI_TWID_Dir_" .. K.compass(e.x - p:getX(), e.y - p:getY()))), 0.62, 0.84, 1 } end
             -- missions that can move on here
             for _, m in ipairs(C.st.mis and K.Window and K.Window.misProgress and C.st.mis.active or {}) do
@@ -254,7 +255,7 @@ function LO.lines()
     local r = C.rad
     if r and not C.load and (r.lv > 0 or r.v >= 1) then
         local c = LO.LEVEL[r.lv + 1]
-        out[#out + 1] = { T("IGUI_TWID_Hud_rad", string.format("%.0f", math.floor(r.v)), T("IGUI_TWID_Level_" .. r.lv)), c[1], c[2], c[3], r.v / 100 }
+        out[#out + 1] = { T("IGUI_TWID_Hud_rad", string.format("%.0f", math.floor(r.v)), T("IGUI_TWID_Level_" .. r.lv)) .. (r.inside and "   " .. T("IGUI_TWID_Hud_inside") or ""), c[1], c[2], c[3], r.v / 100 }
     end
     if r and not C.load and r.raw > 0 then
         if not r.mask then out[#out + 1] = { T("IGUI_TWID_Hud_nomask"), 1, 0.55, 0.42 }

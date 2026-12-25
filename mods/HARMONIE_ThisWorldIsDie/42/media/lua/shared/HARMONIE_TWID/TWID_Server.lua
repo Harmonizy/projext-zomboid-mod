@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -10,6 +10,8 @@
 --   rad     = { [user] = { v } }, sky     (TWID_Radiation, TWID_Sky)
 --   board, mis, stat                      (TWID_Missions)
 --   bunkers = { every block built under the ground and not yet taken away }
+--   log, bal                              (TWID_Balance)
+--   own, moff                             (missions made by admins, TWID_Missions)
 --   people  = { [user] = trip }, hist = { [user] = { ... } } }
 --
 -- A trip: { dir = "out" | "back", stage, area, to = {x,y,z}, from = {x,y,z}, n }
@@ -26,17 +28,20 @@
 -- a.opensAt: before it nobody can travel there (cfg.delay); cfg.entry = how
 -- long the gate stays open; a.set = "open" | "shut" by an admin (K.gate).
 -- a.desc / a.tpl = the story of the place (own words / of a ready made one).
--- a.exits = { { x, y, ok } }: one can only leave there (cfg.exits 0 = anywhere)
+-- a.exits = { { x, y, ok } }: one can only leave there (cfg.exits 0 = anywhere).
+--   Standing there for ReturnSeconds brings home (S.homing), nothing to press.
+--   Who arrives on one has to walk away first, or asks for it ("home").
 -- a.hots  = { { x, y, r } }: hot spots, shown to admins only
 --
 -- Client -> server: hello, state, travel {area}, cancel, hatch {dir}, core, home, loaded {n}, enter,
 --   attacked, invite {who}, accept {id}, decline {id}, leave, kick {who},
 --   ready {on}, mTake / mDrop / mGive / mClaim {id}, admin {op, ...}
--- Server -> client: state, presets, go, ready, entered, freed, shield, msg, note, rad, jump
+-- Server -> client: state, presets, missions, balance, homing {ms}, go, ready, entered, freed, shield, msg, note, rad, jump
 --============================================================================
 
 require "HARMONIE_TWID/TWID_Core"
 require "HARMONIE_TWID/TWID_Zombies"
+require "HARMONIE_TWID/TWID_Balance"
 require "HARMONIE_TWID/TWID_Radiation"
 require "HARMONIE_TWID/TWID_Sky"
 require "HARMONIE_TWID/TWID_Loot"
@@ -63,7 +68,7 @@ function S.store()
     local d
     if ModData then d = ModData.getOrCreate("HARMONIE_TWID") else S.mem = S.mem or {}; d = S.mem end
     if not d.v then d.v = 2 end
-    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad", "mis", "stat", "bunkers" }) do if type(d[k]) ~= "table" then d[k] = {} end end
+    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad", "mis", "stat", "bunkers", "log", "own", "moff" }) do if type(d[k]) ~= "table" then d[k] = {} end end
     if d.v < 2 then
         -- areas from 0.1.0 had no ways out and no hot spots
         for _, a in pairs(d.areas) do a.cfg = K.cleanCfg(a.cfg); a.cfg.exits, a.cfg.hot, a.exits, a.hots = 0, 0, {}, {} end
@@ -159,6 +164,8 @@ end
 local function history(name, t, why)
     local h, r = S.store().hist, S.store().rad[name]
     K.Missions.stat(S.store(), name, t, why)
+    K.Balance.trip(S.store(), name, t, why)
+    K.Missions.endTrip(S.store(), name)
     h[name] = h[name] or {}
     local l = h[name]
     table.insert(l, 1, { name = t.areaName, at = K.nowMs(), ms = t.inAt and K.nowMs() - t.inAt or 0, why = why, k = t.kills or 0, m = t.mis or 0, r = r and math.floor(r.v) or 0 })
@@ -190,6 +197,7 @@ function S.sendBack(name, t, why, origin)
     LOG("%s goes back (%s) from %s, stage %s, to %d,%d", name, tostring(why), tostring(t.areaName), tostring(t.stage), x, y)
     if why == "home" then K.Missions.onHome(S.store(), name, t) end
     if why ~= "cancel" then history(name, t, why) end
+    t.homeAt = nil
     t.dir, t.why, t.seat, t.inAt, t.guardUntil, t.fix, t.landOk = "back", why, false, nil, nil, 0, nil
     t.at, t.readyAt = K.nowMs(), nil
     S.shield(name, t, true)
@@ -297,6 +305,7 @@ function S.arrived(p, t)
 end
 -- back online: the time away does not count as time inside
 function S.cameBack(t)
+    if t.off then t.homeAt = nil end
     if t.off and t.inAt then t.inAt = t.inAt + K.nowMs() - t.off end
     t.off = nil
 end
@@ -362,7 +371,26 @@ function S.step(name, t, p, now)
             if t.dir == "out" then return S.sendBack(name, t, "idle") end
             return S.finish(name, t)
         end
-    elseif t.stage == "guard" and now >= (t.guardUntil or 0) then S.endGuard(name, t, "time") end
+    else
+        if t.stage == "guard" and now >= (t.guardUntil or 0) then S.endGuard(name, t, "time") end
+        S.homing(name, t, p, now, a)
+    end
+end
+-- standing at a way out: the clock runs, and at its end the way home begins
+function S.homing(name, t, p, now, a)
+    if not a or #(a.exits or {}) == 0 then return end
+    local _, far = K.nearExit(a, p:getX(), p:getY(), p:getZ())
+    if far > K.EXIT_REACH + 1.5 and not t.homeArm then t.homeArm = true; S.dirty = true end
+    if far > K.EXIT_REACH or not t.homeArm or t.stage ~= "in" then
+        if t.homeAt then t.homeAt = nil; K.toClient(p, "homing", {}) end
+        return
+    end
+    local ms = K.num("ReturnSeconds") * 1000
+    if not t.homeAt then
+        t.homeAt = now + ms
+        K.toClient(p, "homing", { ms = ms })
+    end
+    if now >= t.homeAt then return S.sendBack(name, t, "home") end
 end
 function S.endGuard(name, t, why)
     if t.stage ~= "guard" then return end
@@ -377,6 +405,7 @@ function S.enter(p, name)
     if t.dir == "back" then return S.finish(name, t, "IGUI_TWID_Msg_home") end
     local ms = K.num("ProtectSeconds") * 1000
     t.stage, t.inAt, t.guardUntil = "guard", K.nowMs(), K.nowMs() + ms
+    K.Balance.entered(S.store(), name, t, p)
     K.toClient(p, "entered", { ms = ms })
     if ms <= 0 then S.endGuard(name, t, "none set") end
     S.dirty = true
@@ -437,6 +466,7 @@ function S.openArea(by, args)
     K.Bunker.start(a)
     if not a.bk then K.Cars.plan(a) end
     LOG("area %s \"%s\" opened by %s at %d,%d (%s %dx%d, %d min, %d people, up to %d zombies, %s, %d ways out, %d hot spots)", a.id, a.name, tostring(by), a.x, a.y, a.cfg.shape, a.cfg.w, a.cfg.h, a.cfg.minutes, a.cfg.people, K.zombieBudget(a.cfg), a.cfg.kind, #a.exits, #a.hots)
+    K.Balance.add("open", by, { x = a.name, n = a.cfg.minutes, z = a.cfg.kind })
     if a.cfg.delay > 0 then S.note("IGUI_TWID_Note_soon", a.name, a.cfg.delay) else S.note("IGUI_TWID_Note_open", a.name, a.cfg.minutes) end
     S.dirty = true
     return a
@@ -448,6 +478,7 @@ function S.closeArea(id, why)
     d.areas[id] = nil
     d.cleanup[id] = { id = id, x = a.x, y = a.y, cfg = { shape = a.cfg.shape, w = a.cfg.w, h = a.cfg.h }, outfits = a.outfits or {}, at = K.nowMs() }
     LOG("area %s \"%s\" closed (%s), %d zombie(s) made in all", id, a.name, tostring(why), a.spawned or 0)
+    K.Balance.add("close", nil, { x = a.name, n = a.nt or 0, k = a.nk or 0, d = a.nd or 0, zm = a.spawned or 0, ms = K.nowMs() - (a.opensAt or a.openedAt) })
     S.note("IGUI_TWID_Note_closed", a.name, nil, true)
     local inside = {}
     for name, t in pairs(d.people) do if t.dir == "out" and t.area == id then inside[#inside + 1] = name end end
@@ -524,7 +555,7 @@ function S.skip(gap)
         shift(a, { "openedAt", "opensAt", "endsAt" })
         for _, k in ipairs(K.keys(a.done)) do a.done[k] = a.done[k] + gap end
     end
-    for _, t in pairs(d.people) do shift(t, { "at", "readyAt", "sentAt", "prepAt", "inAt", "guardUntil", "off" }) end
+    for _, t in pairs(d.people) do shift(t, { "at", "readyAt", "sentAt", "prepAt", "inAt", "guardUntil", "off", "homeAt" }) end
     S.dirty = true
 end
 -- may this person leave the area here? -> true, or false and the tiles to go
@@ -710,6 +741,8 @@ function S.ADMIN.rad(p, args)
 end
 -- for trying things out: a new board; my missions done
 function S.ADMIN.missionRoll(p) K.Missions.roll(S.store(), K.nowMs()); return true end
+for _, op in ipairs({ "mSave", "mDelete", "mToggle", "mPut", "mPull" }) do S.ADMIN[op] = function(p, args) return K.Missions.ADMIN[op](S.store(), p, args) end end
+function S.ADMIN.balReset(p) K.Balance.reset(S.store()); return true end
 function S.ADMIN.missionDone(p)
     local name = K.nameOf(p)
     for _, m in ipairs(K.Missions.of(S.store(), name).active) do K.Missions.finish(name, m) end
@@ -739,7 +772,7 @@ function S.stateFor(p, name)
             exits = a.exits, hots = K.isAdmin(p) and a.hots or nil, over = a.over, overLeft = a.over and a.endsAt + K.num("OvertimeMinutes") * 60000 - now or nil }
     end
     local t = d.people[name]
-    if t then st.me = { dir = t.dir, stage = t.stage, area = t.area, name = t.areaName, guard = t.guardUntil and t.guardUntil - now or nil } end
+    if t then st.me = { dir = t.dir, stage = t.stage, area = t.area, name = t.areaName, guard = t.guardUntil and t.guardUntil - now or nil, arm = t.homeArm } end
     local map = S.online()
     for m in pairs(map) do st.online[#st.online + 1] = { m, S.partyOf(m) ~= nil, d.people[m] ~= nil } end
     local q = S.partyOf(name)
@@ -785,10 +818,16 @@ function S.admin(p, args)
         return say(p, "IGUI_TWID_Why_admin", nil, nil, true)
     end
     if args.op == "presets" then return S.sendPresets(p) end
+    if args.op == "missions" then return K.Missions.sendOwn(p) end
+    if args.op == "balance" then return K.Balance.send(S.store(), p, args) end
     local fn = S.ADMIN[args.op]
     if not fn then return say(p, "IGUI_TWID_Why_unknown", nil, nil, true) end
+    -- the name of an area, before it is gone
+    local what = type(args.id) == "string" and S.store().areas[args.id]
+    what = what and what.name
     local ok, good, why, a1 = pcall(fn, p, args)
     LOG("admin %s: %s %s -> %s", K.nameOf(p), tostring(args.op), tostring(args.id or args.name or args.who or ""), ok and tostring(good) .. " " .. tostring(why or "") or "ERROR " .. tostring(good))
+    if ok and good and args.op ~= "open" then K.Balance.add("admin", K.nameOf(p), { op = args.op, x = K.cleanName(args.name or args.who or args.title or what or "") }) end
     if ok and good then say(p, "IGUI_TWID_Msg_adminOk") else say(p, ok and why or "IGUI_TWID_Why_unknown", a1, nil, true) end
     S.dirty = true
 end
@@ -807,6 +846,8 @@ function S.handle(p, command, args)
         local ok, far = S.atExit(p, t)
         if not ok and far >= 99999 then return say(p, "IGUI_TWID_Why_bkexit", nil, nil, true) end
         if not ok then return say(p, "IGUI_TWID_Why_noexit", math.ceil(far), nil, true) end
+        local a = S.store().areas[t.area]
+        if not K.isAdmin(p) and a and #(a.exits or {}) > 0 then t.homeArm = true; return end      -- the clock begins (S.homing)
         return S.sendBack(name, t, "home")
     elseif command == "cancel" then
         -- only on the way there, before the last press

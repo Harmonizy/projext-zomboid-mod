@@ -1,11 +1,13 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: radiation, masks and filters (shared;
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: radiation, masks and filters (shared;
 -- it counts only where the world lives, like TWID_Server)
 --
 -- Owner 2026-12-25: 0 - 100, TWO points take one percent off the top of the
--- endurance (100 = half of it); it never takes health. How strong it is now has three levels: 1 light (+1 in 2 min),
--- 2 dense (+1 in 30 s), 3 severe (+1 in 5 s). The place decides, and
--- whether a mask with a filter (or a suit with a tank) is worn:
+-- endurance (100 = half of it); it never takes health. It moves once every
+-- 30 s, by how dense the air was in that time: 0 none -1, 1 light +1,
+-- 2 dense +5, 3 severe +20 (sandbox). Who walks between two levels gets the
+-- middle of both. The place decides, and whether a mask with a filter (or a
+-- suit with a tank) is worn:
 --
 --   place          with mask   without
 --   colony            0           0      the body recovers here
@@ -16,6 +18,9 @@
 --   outside           2           3      away from the colony and every area
 --   time is up        3           3
 --   hot spot          one level more, 3 at most
+--   in a building     one level less, for lungs, filter and skin. A room of the
+--                     map or one built by players; not our own bunkers: there
+--                     the gas comes from inside.
 --
 -- Burns: where the air is dense or severe (without a mask: the skin does not
 -- wear one) and no protective suit is worn, the skin burns: after
@@ -24,7 +29,7 @@
 -- r.n = wounds so far. A wound is the game's own burn: bandage and time.
 -- The suit protects the skin only, the mask the lungs only.
 --
--- Store: d.rad[user] = { v, b, n }. Client gets "rad" when something it shows
+-- Store: d.rad[user] = { v, b, n, t, sum }: t = seconds of this half minute. Client gets "rad" when something it shows
 -- changed. Nobody is harmed on the loading screen, while protected, or as an
 -- admin in god mode.
 --============================================================================
@@ -36,7 +41,8 @@ K.Rad = K.Rad or {}
 local R = K.Rad
 local function LOG(fmt, ...) K.log("Radiation", fmt, ...) end
 
-R.SECONDS = { 120, 30, 5 }          -- for one point, by level
+R.PERIOD = 30                       -- seconds between two steps
+R.STEPS = { "RadLight", "RadDense", "RadSevere" }
 R.TABLE = {                         -- { with mask, without }
     colony = { 0, 0 }, none = { 0, 0 }, travel = { 0, 0 },
     normal = { 0, 1 }, contaminated = { 1, 2 }, danger = { 2, 3 }, outside = { 2, 3 }, expired = { 3, 3 },
@@ -66,9 +72,18 @@ function R.zoneAt(d, x, y, away)
     if d.colony and K.on("RadiationOutside") then return "outside", false, nil end
     return "none", false, nil
 end
-function R.level(zone, hot, protected)
+function R.level(zone, hot, protected, inside)
     local q = R.TABLE[zone] or R.TABLE.none
-    return math.min(3, q[protected and 1 or 2] + (hot and 1 or 0))
+    return math.max(0, math.min(3, q[protected and 1 or 2] + (hot and 1 or 0)) - (inside and 1 or 0))
+end
+-- points for one period at this level
+function R.step(lv) return lv <= 0 and -K.num("RadRecover") or K.num(R.STEPS[lv]) end
+-- under a roof with walls around: a room of the map, or one that players built
+function R.inside(p, a)
+    local z = math.floor(p:getZ() + 0.01)
+    if a and a.bk and z < 0 then return false end
+    local sq = K.Zombies.square(math.floor(p:getX()), math.floor(p:getY()), z)
+    return sq ~= nil and (call(sq, "isInARoom") == true or call(sq, "getRoom") ~= nil)
 end
 
 -- ------------------------------------------------------------------ what is worn
@@ -192,6 +207,7 @@ function R.burn(r, name, p, raw, safe, dt)
     if was < at * 0.4 and r.b >= at * 0.4 and (r.n or 0) == 0 then R.tell(p, "IGUI_TWID_Msg_burnsoon", nil, true) end
     if r.b >= at then
         r.n = (r.n or 0) + 1
+        K.Balance.count("burns", 1)
         local q, time = R.burnOne(p, r.n)
         LOG("%s: burn %d (%s, %.0f), level %d without a suit", name, r.n, tostring(call(q, "getType")), time or 0, raw)
         R.tell(p, r.n >= 4 and "IGUI_TWID_Msg_burnbad" or "IGUI_TWID_Msg_burn", nil, true)
@@ -207,17 +223,24 @@ function R.stepOne(d, name, p, dt, now)
     local l = R.live[name] or {}
     R.live[name] = l
     local t = d.people[name]
-    local zone, hot = "travel", false
-    if not t or t.stage == "in" or t.stage == "guard" then zone, hot = R.zoneAt(d, p:getX(), p:getY(), t ~= nil and t.dir == "out") end
-    local raw = R.level(zone, hot, false)
+    local zone, hot, inside, a = "travel", false, false, nil
+    if not t or t.stage == "in" or t.stage == "guard" then
+        zone, hot, a = R.zoneAt(d, p:getX(), p:getY(), t ~= nil and t.dir == "out")
+        inside = R.inside(p, a)
+    end
+    local raw = R.level(zone, hot, false, inside)
     local m = R.mask(p)
     local safe = (t and t.shield) or call(p, "isGodMod") == true
-    local lv = R.level(zone, hot, m ~= nil and m.ok)
+    local lv = R.level(zone, hot, m ~= nil and m.ok, inside)
+    -- protected in bad air, or on the loading screen: it stands still
+    local step = (zone == "travel" or safe and lv > 0) and 0 or R.step(lv)
     if safe then lv = 0 end
     local before = r.v
-    if lv > 0 then r.v = r.v + dt / R.SECONDS[lv] * K.num("RadiationPercent") / 100
-    elseif zone == "colony" or zone == "none" then r.v = r.v - dt / K.num("RecoverSeconds") end
-    r.v = K.clamp(r.v, 0, 100)
+    r.t, r.sum = (r.t or 0) + dt, (r.sum or 0) + dt * step
+    if r.t >= R.PERIOD then
+        r.v = K.clamp(r.v + math.floor(r.sum / r.t * 100 + 0.5) / 100, 0, 100)
+        r.t, r.sum = 0, 0
+    end
     for _, n in ipairs({ 25, 50, 75, 100 }) do
         if before < n and r.v >= n then R.tell(p, "IGUI_TWID_Msg_rad_" .. n, nil, true); LOG("%s has %d radiation (%s, level %d)", name, n, zone, lv) end
     end
@@ -230,18 +253,18 @@ function R.stepOne(d, name, p, dt, now)
         for _, n in ipairs({ 25, 10 }) do
             if was > n / 100 and m.left <= n / 100 then R.tell(p, "IGUI_TWID_Msg_filter", tostring(n), true) end
         end
-        if m.left == 0 then m.ok = false; R.tell(p, "IGUI_TWID_Msg_filterEmpty", nil, true); LOG("%s: filter used up (%s)", name, m.kind) end
+        if m.left == 0 then m.ok = false; K.Balance.count("filters", 1); R.tell(p, "IGUI_TWID_Msg_filterEmpty", nil, true); LOG("%s: filter used up (%s)", name, m.kind) end
     end
     -- the body
     if R.capEndurance(p, r.v, 0.01) and isServer and isServer() and syncPlayerStats then pcall(syncPlayerStats, p, bit()) end
     local skin = R.burn(r, name, p, raw, safe, dt)
     -- the player's screen
     local pct = m and math.ceil(m.left * 100 - 0.001) or -1
-    local sig = table.concat({ math.floor(r.v), lv, zone, tostring(hot), m and m.kind or "-", pct, tostring(safe), tostring(skin), r.n or 0 }, "|")
+    local sig = table.concat({ math.floor(r.v), lv, zone, tostring(hot), m and m.kind or "-", pct, tostring(safe), tostring(skin), r.n or 0, tostring(inside), step }, "|")
     if sig ~= l.sig or now - (l.at or 0) >= 15000 then
         l.sig, l.at = sig, now
         K.toClient(p, "rad", {
-            v = r.v, lv = lv, raw = raw, zone = zone, hot = hot, safe = safe == true, skin = skin, burns = r.n or 0,
+            v = r.v, lv = lv, raw = raw, zone = zone, hot = hot, safe = safe == true, inside = inside, step = step, next = R.PERIOD - r.t, skin = skin, burns = r.n or 0,
             mask = m and m.kind or nil, left = m and m.left or nil, item = m and tonumber(call(m.item, "getID")) or nil,
         })
     end

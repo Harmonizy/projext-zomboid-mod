@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: bunkers under the ground (shared; it
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: bunkers under the ground (shared; it
 -- builds only where the world lives)
 --
 -- Owner 2026-12-25: "the dungeon mode of the original mod interests me, make
@@ -540,6 +540,7 @@ function B.hold(store, a, map, dt)
     a.exits[#a.exits + 1] = { x = x, y = y, z = z, ok = true }
     B.fillVault(a, #B.people(store, a, map))
     LOG("area %s: the machine is off", a.id)
+    K.Missions.onCore(store, a, B.people(store, a, map))
     K.Server.note("IGUI_TWID_Note_core", a.name)
     K.Server.dirty = true
 end

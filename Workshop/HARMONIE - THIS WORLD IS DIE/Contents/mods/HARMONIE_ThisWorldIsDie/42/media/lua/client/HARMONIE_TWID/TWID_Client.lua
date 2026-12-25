@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -59,7 +59,7 @@ function C.setPref(k, v)
     if not getFileWriter then return end
     local ok, w = pcall(getFileWriter, C.PREFS_FILE, true, false)
     if not ok or not w then return end
-    for _, key in ipairs({ "fx", "fy" }) do if C.prefs[key] then w:write(key .. "=" .. C.prefs[key] .. "\n") end end
+    for _, key in ipairs({ "fx", "fy", "vtravel", "vrad", "vfx", "vscreen" }) do if C.prefs[key] then w:write(key .. "=" .. C.prefs[key] .. "\n") end end
     pcall(function() w:close() end)
 end
 
@@ -150,7 +150,12 @@ function C.H.presets(a)
     C.presetGen = (C.presetGen or 0) + 1
     if a.chosen and K.AdminPage then K.AdminPage.chosen(a.chosen) end
 end
+function C.H.missions(a) if K.MissionPage then K.MissionPage.got(a) end end
+function C.H.balance(a) if K.BalancePage then K.BalancePage.got(a) end end
+-- standing at a way out: C.homeUntil = when the way home begins
+function C.H.homing(a) C.homeUntil, C.homeMs = a.ms and K.nowMs() + a.ms or nil, a.ms end
 function C.H.go(a)
+    C.homeUntil = nil
     local l = C.load
     local now = K.nowMs()
     if not l or l.dir ~= a.dir then
@@ -204,10 +209,19 @@ function C.H.ready(a)
     if l and l.n == a.n then l.ready, l.readyAt, l.heard = true, K.nowMs(), K.nowMs() end
 end
 function C.H.entered(a)
+    if K.FX then K.FX.add("open", 900) end
     C.freeNow("entered")
     if (a.ms or 0) > 0 then C.guardUntil, C.guardMs = K.nowMs() + a.ms, a.ms end
 end
-function C.H.freed(a) if C.load or C.locked or C.guardUntil then C.freeNow(a.dead and "dead" or "trip over") end end
+function C.H.freed(a)
+    C.homeUntil = nil
+    -- the end of the way home
+    if C.load and C.load.dir == "back" and C.load.ready and not a.dead then
+        if K.FX then K.FX.add("open", 900) end
+        if K.Sound then K.Sound.play("Home", "travel") end
+    end
+    if C.load or C.locked or C.guardUntil then C.freeNow(a.dead and "dead" or "trip over") end
+end
 function C.H.shield(a)
     local p = C.me()
     if p and a.who == K.nameOf(p) then
@@ -222,7 +236,9 @@ function C.H.shield(a)
 end
 function C.H.rad(a)
     if a.off then C.rad = nil; return end
+    if K.FX then K.FX.rad(C.rad, a) end
     C.rad = a
+    a.at = K.nowMs()
     -- the filter in our own bag shows the same as on the server
     local p = C.me()
     if a.item and a.left and isClient and isClient() then
@@ -231,8 +247,13 @@ function C.H.rad(a)
     end
 end
 function C.H.drop() K.dropShield(C.me()) end
-function C.H.msg(a) C.tell(K.T(a.key, a.a1, a.a2), a.bad) end
-function C.H.note(a) C.tell(K.T(a.key, a.a1, a.a2), a.bad) end
+function C.H.msg(a)
+    local text = K.T(a.key, a.a1, a.a2)
+    C.tell(text, a.bad)
+    if K.Sound then K.Sound.message(a.key) end
+    if K.FX then K.FX.message(a.key, text) end
+end
+C.H.note = C.H.msg
 function C.handle(command, args)
     local fn = C.H[command]
     if fn then fn(type(args) == "table" and args or {}) end

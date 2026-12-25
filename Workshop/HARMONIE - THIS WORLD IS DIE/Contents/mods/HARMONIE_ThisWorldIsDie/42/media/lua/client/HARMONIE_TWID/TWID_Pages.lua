@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -221,27 +221,57 @@ function WIN.itemName(ft)
     return names[ft]
 end
 local function num(n) return string.format("%.0f", n or 0) end
+-- what to do, in one line
 function WIN.misTitle(m)
     if m.kind == "bring" then return T("IGUI_TWID_Mis_bring", num(m.n), WIN.itemName(m.item)) end
-    if m.kind == "zone" then return T("IGUI_TWID_Mis_zone_" .. m.zone, num(m.n)) end
+    if m.kind == "clean" then return T("IGUI_TWID_Mis_clean", num(m.n), num(m.max)) end
     return T("IGUI_TWID_Mis_" .. m.kind, num(m.n))
 end
+-- the name and the story: of the book in everybody's own language, or an admin's own words
+function WIN.misName(m)
+    if m.tpl and K.Missions.BY[m.tpl] then return T("IGUI_TWID_Book_" .. m.tpl) end
+    return m.title and m.title ~= "" and m.title or T("IGUI_TWID_Mshort_" .. m.kind)
+end
+function WIN.misStory(m)
+    if m.tpl and K.Missions.BY[m.tpl] then return T("IGUI_TWID_Book_" .. m.tpl .. "_t") end
+    return m.story or ""
+end
+-- under which conditions, or nil
+function WIN.misCond(m)
+    local l = {}
+    if m.zone then l[#l + 1] = T("IGUI_TWID_Opt_kind_" .. m.zone) end
+    if m.place then l[#l + 1] = T("IGUI_TWID_Cond_bunker") end
+    if m.night then l[#l + 1] = T("IGUI_TWID_Cond_night") end
+    if m.solo then l[#l + 1] = T("IGUI_TWID_Cond_solo") end
+    return #l > 0 and T("IGUI_TWID_Cond", table.concat(l, ", ")) or nil
+end
 -- how far it is: a share, and in words
+WIN.COUNTED = { hunt = true, spree = true, scout = true, bring = true, trips = true, core = true, deep = true }
 function WIN.misProgress(m)
     if m.done then return 1, T("IGUI_TWID_Mis_done") end
-    if m.kind == "hunt" or m.kind == "scout" or m.kind == "bring" then return (m.p or 0) / m.n, num(m.p) .. " / " .. num(m.n) end
     local me = C.st.me
-    if not me or me.dir ~= "out" or not me.ms then return 0, T("IGUI_TWID_Mis_trip") end
-    if m.kind == "quiet" and (me.kills or 0) > 0 then return 0, T("IGUI_TWID_Mis_loud"), true end
-    local a = C.area(me.area)
-    if m.kind == "zone" and (not a or a.cfg.kind ~= m.zone) then return 0, T("IGUI_TWID_Mis_wrongzone"), true end
-    local ms = me.ms + K.nowMs() - (C.stAt or K.nowMs())
+    local on = me ~= nil and me.dir == "out" and me.ms ~= nil
+    local a = on and C.area(me.area) or nil
+    -- this trip cannot count
+    local bad
+    if on then
+        if m.zone and (not a or a.cfg.kind ~= m.zone) then bad = "zone"
+        elseif K.Missions.below(m) and not (a and a.bk) then bad = "bunker"
+        elseif m.solo and me.comp then bad = "comp"
+        elseif m.kind == "quiet" and (me.kills or 0) > 0 then bad = "loud"
+        elseif m.kind == "clean" and C.rad and math.floor(C.rad.v) > m.max then bad = "rad" end
+    end
+    if bad then return WIN.COUNTED[m.kind] and (m.p or 0) / m.n or 0, T("IGUI_TWID_Mbad_" .. bad), true end
+    if WIN.COUNTED[m.kind] then return (m.p or 0) / m.n, num(m.p) .. " / " .. num(m.n) .. (on and m.night and not me.night and "   " .. T("IGUI_TWID_Mis_waitnight") or "") end
+    if not on then return 0, T("IGUI_TWID_Mis_trip") end
+    local add = K.nowMs() - (C.stAt or K.nowMs())
+    local ms = m.night and (me.nms or 0) + (me.night and add or 0) or me.ms + add
     if ms >= m.n * 60000 then return 1, T("IGUI_TWID_Mis_gohome") end
-    return ms / (m.n * 60000), K.clock(ms) .. " / " .. K.clock(m.n * 60000)
+    return ms / (m.n * 60000), K.clock(ms) .. " / " .. K.clock(m.n * 60000) .. (m.night and not me.night and "   " .. T("IGUI_TWID_Mis_waitnight") or "")
 end
-function WIN.misReward(lv)
+function WIN.misReward(m)
     local l = {}
-    for _, q in ipairs(K.Missions.reward(lv)) do l[#l + 1] = num(q[2]) .. " " .. WIN.itemName(q[1]) end
+    for _, q in ipairs(K.Missions.rewardOf(m)) do l[#l + 1] = num(q[2]) .. " " .. WIN.itemName(q[1]) end
     return #l > 0 and table.concat(l, ", ") or "-"
 end
 -- why nothing can be pressed (the server checks everything again)
@@ -251,20 +281,29 @@ function WIN.misWhy()
     if st.colony and not C.admin() and p and not K.inColony(st.colony, p:getX(), p:getY()) then return T("IGUI_TWID_Mis_incolony") end
     return nil
 end
-function W:misCard(m, x, y, w, mine, why)
-    local tl, rl = WIN.wrap(WIN.misTitle(m), w - 36), WIN.wrap(T("IGUI_TWID_Mis_reward", WIN.misReward(m.lv)), w - 36)
+-- show: only to look at (the form of the admins)
+function W:misCard(m, x, y, w, mine, why, show)
+    local tl, rl = WIN.wrap(WIN.misTitle(m), w - 36), WIN.wrap(T("IGUI_TWID_Mis_reward", WIN.misReward(m)), w - 36)
+    local story, cond = WIN.misStory(m), WIN.misCond(m)
+    local sl, cl = story ~= "" and WIN.wrap(story, w - 36) or {}, cond and WIN.wrap(cond, w - 36) or {}
     local lh, bh = fh(S) + 2, fh(S) + 10
-    local h = 14 + (#tl + #rl + 1) * lh + 10 + bh + 12 + (mine and lh + 14 or 0)
+    local h = 14 + (#tl + #rl + #sl + #cl) * lh + fh(M) + 14 + (show and 4 or bh + 12) + (mine and lh + 14 or 0)
     self:rect(x, y, w, h, 1, COL.gap)
     self:rect(x, y, 4, h, 1, MLV[m.lv] or COL.gold)
     self:hit(x, y, w, h, nil, WIN.misTitle(m) .. "|" .. T("IGUI_TWID_Mis_" .. m.kind .. "_t"), false)
     local yy = y + 10
-    self:txt(T("IGUI_TWID_Mlevel_" .. num(m.lv)), x + 18, yy, MLV[m.lv] or COL.gold)
-    yy = yy + lh
-    for _, l in ipairs(tl) do self:txt(l, x + 18, yy, COL.text); yy = yy + lh end
+    local lv = T("IGUI_TWID_Mlevel_" .. num(m.lv))
+    self:txt(fit(WIN.misName(m), w - 48 - tw(lv), M), x + 18, yy, COL.text, M)
+    self:txtR(lv, x + w - 14, yy + 4, MLV[m.lv] or COL.gold)
+    yy = yy + fh(M) + 4
+    for _, l in ipairs(sl) do self:txt(l, x + 18, yy, COL.dim); yy = yy + lh end
+    yy = yy + 4
+    for _, l in ipairs(tl) do self:txt(l, x + 18, yy, COL.gold); yy = yy + lh end
+    for _, l in ipairs(cl) do self:txt(l, x + 18, yy, COL.text); yy = yy + lh end
     yy = yy + 4
     for _, l in ipairs(rl) do self:txt(l, x + 18, yy, COL.dim); yy = yy + lh end
     yy = yy + 6
+    if show then return y + h + 10 end
     if mine then
         local part, s, bad = WIN.misProgress(m)
         self:txt(fit(s, w - 36), x + 18, yy, m.done and COL.good or bad and COL.bad or COL.gold)
@@ -305,8 +344,9 @@ function W:page_missions(x, y, w, h)
     else self:scrolled("mine", x + 8, yy, lw - 16, h - (yy - y) - 10, function(ly) for _, m in ipairs(q.active) do ly = self:misCard(m, x + 12, ly, lw - 32, true, why) end return ly end) end
     local rx, rw = x + lw + 14, w - lw - 14
     yy = self:zone(rx, y, rw, h, T("IGUI_TWID_Mis_board"), "ic_house")
-    self:txt(fit(T("IGUI_TWID_Mis_next", K.clock(C.left(q.left))), rw - (C.admin() and 320 or 28)), rx + 14, yy, COL.dim)
+    self:txt(fit(T("IGUI_TWID_Mis_next", K.clock(C.left(q.left))), rw - (C.admin() and 470 or 28)), rx + 14, yy, COL.dim)
     if C.admin() then
+        self:button(rx + rw - 452, yy - 5, T("IGUI_TWID_Mis_make"), function() self:setTab("make") end, { w = 142, gold = true, tip = T("IGUI_TWID_Mis_makeTip") })
         self:button(rx + rw - 304, yy - 5, T("IGUI_TWID_Mis_roll"), function() C.send("admin", { op = "missionRoll" }) end, { w = 142, tip = T("IGUI_TWID_Mis_rollTip") })
         self:button(rx + rw - 156, yy - 5, T("IGUI_TWID_Mis_test"), function() C.send("admin", { op = "missionDone" }) end, { w = 142, tip = T("IGUI_TWID_Mis_testTip") })
     end
@@ -326,12 +366,11 @@ end
 -- ------------------------------------------------------------------ body: radiation, mask, what is where
 local ZONES = { "colony", "normal", "contaminated", "danger", "outside", "expired" }
 function WIN.levelText(lv) return T("IGUI_TWID_Level_" .. lv) end
--- "+1 in 2 min"
-function WIN.rate(lv)
-    if lv == 0 then return T("IGUI_TWID_Rate_0") end
-    local s = K.Rad.SECONDS[lv] * 100 / math.max(1, K.num("RadiationPercent"))
-    if s >= 60 then return T("IGUI_TWID_Rate_min", (string.format("%.1f", s / 60):gsub("%.0$", ""))) end
-    return T("IGUI_TWID_Rate_s", (string.format("%.1f", s):gsub("%.0$", "")))
+-- "+5 every 30 s"
+function WIN.signed(n) return (n > 0 and "+" or "") .. string.format("%.0f", n) end
+function WIN.rate(n)
+    if n == 0 then return T("IGUI_TWID_Rate_0") end
+    return T("IGUI_TWID_Rate", WIN.signed(n), num(K.Rad.PERIOD))
 end
 function W:page_body(x, y, w, h)
     local r = C.rad
@@ -362,10 +401,15 @@ function W:page_body(x, y, w, h)
     local lc = LV[r.lv + 1]
     self:rect(rx + 16, yy + 6, 12, 12, 1, lc)
     self:txt(fit(WIN.levelText(r.lv), lw * 0.5, M), rx + 38, yy, lc, M)
-    self:txtR(WIN.rate(r.lv), rx + lw - 16, yy + 4, COL.dim)
+    -- the step comes on the clock of the server
+    local wait = (r.next or 0) - (K.nowMs() - (r.at or K.nowMs())) / 1000
+    wait = wait - math.floor(wait / K.Rad.PERIOD) * K.Rad.PERIOD
+    self:txtR(WIN.rate(r.step or 0) .. ((r.step or 0) ~= 0 and "   " .. T("IGUI_TWID_Rate_next", num(math.ceil(wait))) or ""), rx + lw - 16, yy + 4, COL.dim)
     yy = yy + fh(M) + 6
     self:txt(fit(T("IGUI_TWID_Body_place", T("IGUI_TWID_Zone_" .. r.zone)) .. (r.hot and "  " .. T("IGUI_TWID_Body_hot") or ""), lw - 32), rx + 16, yy, r.hot and COL.bad or COL.text)
-    yy = yy + fh(S) + 14
+    yy = yy + fh(S) + 4
+    self:txt(fit(T(r.inside and "IGUI_TWID_Body_inside" or "IGUI_TWID_Body_outside"), lw - 32), rx + 16, yy, r.inside and COL.good or COL.dim)
+    yy = yy + fh(S) + 10
     local mask = r.mask and T("IGUI_TWID_Mask_" .. r.mask) or T("IGUI_TWID_Mask_none")
     self:txt(fit(mask, lw - 100), rx + 16, yy, r.mask and COL.text or COL.bad)
     if r.mask then
@@ -396,7 +440,7 @@ function W:page_body(x, y, w, h)
             for i, cx in ipairs({ c1, c2 }) do
                 local lv = K.Rad.level(z, false, i == 1)
                 self:rect(cx, ly + rh / 2 - 5, 10, 10, 1, LV[lv + 1])
-                self:txt(fit(WIN.levelText(lv) .. "  " .. (lv > 0 and WIN.rate(lv) or ""), w * 0.27), cx + 18, ly + 5, LV[lv + 1])
+                self:txt(fit(WIN.levelText(lv) .. "  " .. WIN.rate(K.Rad.step(lv)), w * 0.27), cx + 18, ly + 5, LV[lv + 1])
             end
             ly = ly + rh + 4
         end
