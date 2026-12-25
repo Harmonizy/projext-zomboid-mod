@@ -15,7 +15,10 @@ local W = ISPanel:derive("HARMONIE_RNR_Window")
 K.Window = K.Window or {}
 local WIN = K.Window
 WIN.Class = W
-WIN.TABS = { "tree", "active", "char", "guide", "balance", "debug" }
+WIN.TABS = { "tree", "active", "char", "trade", "guide", "balance", "debug" }
+-- pages that are not there now
+WIN.HIDDEN = { trade = function() return not K.exchangeOn() end }
+function WIN.shows(id) return not (WIN.ADMIN[id] and not C.admin()) and not (WIN.HIDDEN[id] and WIN.HIDDEN[id]()) end
 WIN.ADMIN = { balance = true, debug = true }       -- pages only an admin sees
 local T = K.T
 local function LOG(fmt, ...) K.log("Window", fmt, ...) end
@@ -159,17 +162,19 @@ function W:new(w, h)
     local o = ISPanel.new(self, 0, 0, w, h)
     o.background = false
     o.moveWithMouse = false
+    if WIN.lastTab and not WIN.shows(WIN.lastTab) then WIN.lastTab = nil end
     o.tab, o.job, o.scroll, o.hits = WIN.lastTab or "tree", WIN.lastJob or C.pin() or 1, {}, {}
     return o
 end
 function W:setTab(id)
-    if WIN.ADMIN[id] and not C.admin() then id = "tree" end
+    if not WIN.shows(id) then id = "tree" end
     for _, t in ipairs(WIN.TABS) do
         if t == id and self.tab ~= id then
             self.keyFor = nil
             self.tab, WIN.lastTab = id, not WIN.ADMIN[id] and id or "tree"
             LOG("tab %s", id)
             if id == "debug" then C.send("admin", { op = "players" }) end
+            if id == "trade" then self.exAsked = nil end
         end
     end
 end
@@ -179,8 +184,10 @@ function W:selectJob(i, abId)
     WIN.lastJob = self.job
     self.abil = abId
     self.sel = nil      -- the whole profession on the right
+    self.circle = nil   -- the professions are on the large wheel
 end
 function W:focusSkill(id)
+    self.circle = K.circleOf[id] and K.circleOf[id].on and K.circleOf[id].id or nil
     if K.INDEX[id] then
         self:selectJob(K.INDEX[id])
         if self.look then self:look(self.job) end
@@ -257,6 +264,7 @@ function W:onMouseWheel(del)
         local g = self.geo
         local x, y = self:getMouseX(), self:getMouseY()
         if g and x < g.px - 8 then self:zoom(self.goal.z * (del > 0 and 1 / 1.22 or 1.22), x, y)
+        elseif self.circle then self.scroll.circle = math.max(0, (self.scroll.circle or 0) + del * 60)
         else self:goJob(self.job + (del > 0 and 1 or -1)) end
     else
         -- the Balance page has two parts that scroll
@@ -404,7 +412,12 @@ function W:drawTop()
     self:rect(0, 0, self.width, h, 1, COL.dark)
     self:rect(0, h - 1, self.width, 1, 1, COL.line)
     self:pic("logo", 14, (h - 40) / 2, 40, 40)
-    self:txt("ROCK N ROLE", 62, (h - fh(M)) / 2, COL.text, M)
+    local beta = K.on("BetaTest")
+    self:txt("ROCK N ROLE", 62, (h - fh(M)) / 2 - (beta and 7 or 0), COL.text, M)
+    if beta then
+        self:txt("BETA TEST", 62, h / 2 + 6, COL.gold)
+        self:hit(62, 4, tw("ROCK N ROLE", M), h - 8, nil, T("IGUI_RNR_Beta_t", tostring(K.num("BetaAP"))))
+    end
     local x = 62 + tw("ROCK N ROLE", M) + 26
     -- right side first: close, refresh
     local bh = fh(S) + 14
@@ -414,7 +427,7 @@ function W:drawTop()
     self:button(self.width - cw - 14, by, lc, K.closeWindow, { w = cw, h = bh, icon = "close", tip = T("IGUI_RNR_CloseTip") })
     local lr = T("IGUI_RNR_Refresh")
     local rw = tw(lr) + fh(S) + 34
-    self:button(self.width - cw - rw - 22, by, lr, function() C.ask("refresh"); C.tell(T("IGUI_RNR_Refreshed")) end, { w = rw, h = bh, icon = "refresh", tip = T("IGUI_RNR_RefreshTip") })
+    self:button(self.width - cw - rw - 22, by, lr, function() C.ask("refresh"); if self.tab == "trade" then C.send("exAsk") end; C.tell(T("IGUI_RNR_Refreshed")) end, { w = rw, h = bh, icon = "refresh", tip = T("IGUI_RNR_RefreshTip") })
     local right = self.width - cw - rw - 30
     if K.apOn() and C.st then
         -- the AP of the account: in sight on every page
@@ -429,7 +442,7 @@ function W:drawTop()
     end
     local room = right - 10 - x
     local list = {}
-    for _, id in ipairs(WIN.TABS) do if not WIN.ADMIN[id] or C.admin() then list[#list + 1] = id end end
+    for _, id in ipairs(WIN.TABS) do if WIN.shows(id) then list[#list + 1] = id end end
     local need = 0
     for _, id in ipairs(list) do need = need + tw(T("IGUI_RNR_Tab_" .. id)) + fh(S) + 32 end
     local icons = need <= room
@@ -501,6 +514,7 @@ function W:drawAll()
     elseif self.tab == "tree" then self:part("tree", self.drawTree, x, y, w, h)
     elseif self.tab == "active" then self:part("active", self.drawActive, x, y, w, h)
     elseif self.tab == "char" then self:part("char", self.drawChar, x, y, w, h)
+    elseif self.tab == "trade" then self:part("trade", self.drawTrade, x, y, w, h)
     elseif self.tab == "guide" then self:part("guide", self.drawGuide, x, y, w, h)
     elseif self.tab == "balance" then self:part("balance", self.drawBalance, x, y, w, h)
     elseif self.tab == "debug" then self:part("debug", self.drawDebug, x, y, w, h) end

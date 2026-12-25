@@ -2475,6 +2475,33 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.14.1: sandbox BetaTest (off by default): K.isAdmin is true for
+  EVERYONE (tabs Debug and Balance, all tools, also on others; logged) and the
+  Money offer is 1 Money = BetaAP (100) instead of ExchangeMoney/ExchangeAP.
+  "BETA TEST" stands under the title of the window while it is on.
+- ROCK N ROLE 1.14.0 (owner's six points):
+  * Strength/Fitness cost AP (sandbox PassiveAP). K.apFree(st,id,lv): levels
+    up to e.start[id] never cost AP; e.passAp = one-time flag, what was raised
+    before the update stays free. K.apFor/apFree/apSettled everywhere, never
+    "not passive" by hand.
+  * Fitness is a vertical mirror of Strength: I on top, X, symbol at the bottom.
+  * XP full: RNR_Notice.lua (card, once per level, also when only AP is
+    missing: "ready" carries short/have; a click opens the tree on the skill),
+    words beside the float icon until the window was opened. The card replaces
+    the line over the head (that is only the fallback).
+  * Bar of the 4 boxes upright or side by side: pref "barh", SL.turn().
+    C.setPref writes only its fixed list of keys: key1..key4 were missing
+    there, add every new one.
+  * Exchange: shared RNR_Exchange.lua. addExchangeKind(id, {have,take,back,
+    name,icon,tex}) + addExchange({id, needs={..}, ap}). Needs of several kinds
+    in one offer: all or nothing. Only "money" (Base.Money, not MoneyBundle)
+    now. Sandbox ExchangeOn/Money/AP/Day (AP per account in 24 h real time,
+    0 = no limit). Client tab RNR_Trade.lua.
+  * Skills of other mods: K.CIRCLES (RNR_Core), K.findCircles() looks for
+    Perks[root] late (create player, state, S.ensure), RNR_Circle.lua draws.
+    They are in K.ALL/K.KNOWN, NOT in K.ORDER/K.INDEX (the wheel of 33).
+    Lifestyle: Hobbies B42 id LifestyleHobbies, perks Art, Cleaning, Dancing,
+    Meditation, Music. NOT confirmed in the game yet.
 - ROCK N ROLE 1.13.0: no kind "Special" any more: WIN.kindOf is P 99, A 40
   (all that go into a slot), C 26.
 - ROCK N ROLE 1.12.1: C.quote = "line" - name. The Thai lines in rnr_quotes.py

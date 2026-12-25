@@ -37,7 +37,11 @@ function F:recount()
     if self.gen == C.gen then return end
     self.gen = C.gen
     local o = C.calc()
-    self.ready, self.abil = o.readyN, o.canN
+    self.ready, self.abil, self.full = o.readyN, o.canN, o.fullN
+    -- words beside the icon until the window was opened: only when more came
+    local n = o.readyN + o.fullN
+    if n > (self.told or 0) then self.call = true elseif n == 0 then self.call = nil end
+    self.told = n
 end
 function F:tooltipLines()
     local out = { K.T("IGUI_RNR_Float_Title") }
@@ -46,6 +50,7 @@ function F:tooltipLines()
         return out
     end
     out[#out + 1] = self.ready > 0 and K.T("IGUI_RNR_Float_Ready", tostring(self.ready)) or K.T("IGUI_RNR_Float_None")
+    if self.full > 0 then out[#out + 1] = K.T("IGUI_RNR_Float_Full", tostring(self.full)) end
     if self.abil > 0 then out[#out + 1] = K.T("IGUI_RNR_Float_Abil", tostring(self.abil)) end
     local i = C.pin()
     if i then
@@ -92,6 +97,17 @@ function F:render()
         local pulse = 0.85 + 0.15 * math.sin(K.nowMs() / 260)
         if self.red then self:drawTextureScaled(self.red, s - d + 5, -5, d, d, 1, 0.93 * pulse, 0.18, 0.18) else self:drawRect(s - d + 5, -5, d, d, 1, 0.9, 0.15, 0.15) end
         self:drawTextCentre(n, s - d / 2 + 5, -5 + (d - tm:getFontHeight(f)) / 2, 1, 1, 1, 1, f)
+    end
+    if K.Window and K.Window.instance then self.call = nil end
+    if self.call and C.st and not over then
+        local f, tm = UIFont.Small, getTextManager()
+        local text = ready and K.T("IGUI_RNR_Float_Call") or K.T("IGUI_RNR_Float_CallAp")
+        local w, h = tm:MeasureStringX(f, text) + 16, tm:getFontHeight(f) + 8
+        local x = self:getX() + s + w + 8 > (self.sw or 1920) and -w - 6 or s + 8
+        local p = 0.55 + 0.45 * math.sin(K.nowMs() / 300)
+        self:drawRect(x, (s - h) / 2, w, h, 0.90, 0.05, 0.07, 0.10)
+        self:drawRectBorder(x, (s - h) / 2, w, h, p, 0.99, 0.75, 0.34)
+        self:drawText(text, x + 8, (s - h) / 2 + 4, 0.99, 0.80, 0.42, 1, f)
     end
     if over and not self.drag then
         local lines, f, tm = self:tooltipLines(), UIFont.Small, getTextManager()

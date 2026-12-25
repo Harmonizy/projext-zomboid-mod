@@ -94,7 +94,7 @@ function C.factChips(a)
 end
 
 -- ------------------------------------------------------------------ the page
-local EV = { level = "level", open = "unlock", fill = "ap", back = "apback", ap = "gift", slot = "press", use = "yes", death = "skull", admin = "gear", balance = "gauge" }
+local EV = { level = "level", open = "unlock", fill = "ap", back = "apback", ap = "gift", slot = "press", use = "yes", death = "skull", admin = "gear", trade = "trade", balance = "gauge" }
 local function eventWord(q)
     if q.a and K.ABILITY[q.a] then return C.abilityName(q.a) end
     if q.a and K.KNOWN[q.a] then return K.skillName(q.a) .. (q.l and " " .. tostring(q.l) or "") end

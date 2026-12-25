@@ -416,6 +416,9 @@ IC = {
     'copper': (GOLD, lambda p: ore(p, 0, 0, 1.0, vein='copper')),
     'ap': (GOLD, lambda p: apcoin(p, 0, 0, 1.0)),
     'apback': ('#EE6A55', lambda p: (coin(p, 8, -9, .72), p.poly([(-23, 7), (-6, -8), (-6, 0), (21, 0), (21, 14), (-6, 14), (-6, 22)], 'red', b=3))),
+    'trade': (GOLD, lambda p: (p.poly([(-20, -14), (4, -14), (4, -21), (21, -9), (4, 3), (4, -4), (-20, -4)], 'green', b=2.4), p.poly([(20, 4), (-4, 4), (-4, -3), (-21, 9), (-4, 21), (-4, 14), (20, 14)], 'gold', b=2.4))),
+    'bar_v': (GOLD, lambda p: [p.rect(-6, -23 + i * 12, 12, 10, m, b=2) for i, m in enumerate(('gold', 'steel', 'steel', 'steel'))]),
+    'bar_h': (GOLD, lambda p: [p.rect(-23 + i * 12, -6, 10, 12, m, b=2) for i, m in enumerate(('gold', 'steel', 'steel', 'steel'))]),
     'gem': ('#58B8E8', lambda p: gem(p, 0, 0, 1.0)),
     'rock': (GOLD, lambda p: mountain(p, 0, 0, 1.0)),
     # leather

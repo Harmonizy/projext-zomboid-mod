@@ -78,6 +78,16 @@ module.exports={
  Masonry:b('M2 29h44v16H2z')+t('M2 37h44M16 29v8M32 29v8M9 37v8M24 37v8M39 37v8')+b('M4 25Q15 8 31 12l3 5Q28 27 4 25z')+l('M32 14l5-3')+b('M36 13 44 8q3-1 2-4t-5-2l-8 5z'),
  // a bat with nails
  Blunt:rot(42,b('M20 2q4-3 8 0 4 8 2 18l-3 17h-6l-3-17Q16 10 20 2z')+b('M20 37h8v7q-4 3-8 0z')+l('M17 8h-6M31 12h6M17 18h-6M31 22h5')+t('M22 7q-1 8 1 16')),
+ // Lifestyle: Hobbies (a circle of their own): two notes
+ Music:l('M17 34V10l22-6v24')+b('M17 9l22-6v7l-22 6z')+c(11,36,6.4)+c(33,30,6.4)+t('M5 14l4 3M4 22h5M43 38l-4-3'),
+ // a dancer with both arms out
+ Dancing:c(25,7,5)+l('M25 14 23 26M25 17 11 12 6 19M25 17l13-2 5-9')+b('M22 22l5 1 10 11-23-3z')+l('M19 32l-3 13M29 33l9 5-2 7')+t('M4 32q-1 6 4 9M44 24q2 5-1 9'),
+ // a bucket and a broom
+ Cleaning:rot(32,b('M22 0h4v24h-4z')+b('M16 24h16l4 15H12z')+t('M19 30l-2 8M24 30v8M29 30l2 8'))+b('M25 27h18l-3 18H28z')+l('M25 27q9-13 18 0')+t('M29 34h10')+d([8,12,2],[13,5,1.6]),
+ // someone who sits with crossed legs
+ Meditation:c(24,8,5.6)+b('M24 15q8 0 9 8l1 10H14l1-10q1-8 9-8z')+b('M4 38q0-6 9-6 6 0 11 5 5-5 11-5 9 0 9 6 0 5-8 5H12q-8 0-8-5z')+l('M15 20 8 33M33 20l7 13')+t('M8 12q-3-5 0-9M40 12q3-5 0-9M4 20h4M40 20h4'),
+ // a palette with its brush
+ Art:b('M23 5q19 0 20 15 0 8-9 8-6 0-6 4 0 3 1 5 1 6-7 6Q3 42 3 25 4 6 23 5z')+c(13,18,3)+c(23,12.5,3)+c(34,17,3)+c(11,29,3)+rot(38,b('M27 22h4v18h-4z')+b('M26 12h6l-1 10h-4z')),
  // a dumbbell
  Strength:rot(-35,b('M14 21h20v6H14z')+b('M8 9h7v30H8zM33 9h7v30h-7z')+b('M2 15h6v18H2zM40 15h6v18h-6z')+t('M11.500 14v20M36.500 14v20')),
  // a heart and its beat
