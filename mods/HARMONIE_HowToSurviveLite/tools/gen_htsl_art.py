@@ -30,7 +30,91 @@ def garlic(d):
     d.line(P(50, 6, 50, 34), fill=edge, width=int(N * .16)); d.ellipse(P(12, 28, 88, 94), fill=edge)
     d.line(P(50, 9, 50, 40), fill=skin, width=int(N * .09)); d.ellipse(P(16, 32, 84, 90), fill=skin)
     d.arc(P(32, 24, 60, 98), 110, 250, fill=shade, width=int(N * .035)); d.arc(P(40, 24, 68, 98), -70, 70, fill=shade, width=int(N * .035))
-for name, f in (("HTSL_Respiratory", lungs), ("HTSL_Course_antibiotic", pill), ("HTSL_Course_garlic", garlic)):
+INK = (45, 38, 48, 255)
+def blob(d, pts, fill, w=5, edge=INK):
+    q = [v * N / 100 for p in pts for v in p]
+    d.polygon(q, fill=fill); d.line(q + q[:4], fill=edge, width=int(N * w / 100), joint="curve")
+def oval(d, a, b, c, e, fill, w=5, edge=INK): d.ellipse(P(a, b, c, e), fill=fill, outline=edge, width=int(N * w / 100))
+def ln(d, pts, fill=INK, w=5): d.line([v * N / 100 for p in pts for v in p], fill=fill, width=int(N * w / 100), joint="curve")
+SKIN, BONE, RED, GREEN = (236, 184, 150, 255), (244, 240, 226, 255), (214, 52, 56, 255), (124, 196, 72, 255)
+def wound(d):
+    d.rounded_rectangle(P(8, 28, 92, 74), radius=N * .16, fill=SKIN, outline=INK, width=int(N * .05))
+    oval(d, 24, 36, 76, 66, (240, 120, 110, 255), 0)
+    ln(d, [(28, 56), (42, 46), (56, 54), (72, 44)], (150, 20, 30, 255), 8)
+    for x, y in ((34, 46), (50, 56), (64, 44)): ln(d, [(x - 3, y - 8), (x + 5, y + 10)], INK, 3)
+    for x, y in ((30, 38), (68, 62)): oval(d, x - 4, y - 4, x + 4, y + 4, GREEN, 0)
+def gut(d):
+    blob(d, [(40, 8), (54, 8), (54, 28), (74, 26), (88, 44), (84, 70), (62, 88), (36, 84), (22, 70), (14, 80), (8, 70), (22, 56), (36, 58), (44, 44)], (238, 150, 140, 255))
+    ln(d, [(44, 66), (54, 58), (62, 68), (74, 56)], (170, 50, 60, 255), 6)
+    for x, y in ((60, 40), (74, 44)): oval(d, x - 5, y - 5, x + 5, y + 5, GREEN, 2)
+def toxin(d):
+    oval(d, 14, 8, 86, 72, BONE); d.rounded_rectangle(P(32, 58, 68, 92), radius=N * .06, fill=BONE, outline=INK, width=int(N * .05))
+    d.rectangle(P(36, 54, 64, 70), fill=BONE)
+    for x in (24, 54): oval(d, x, 32, x + 22, 54, (70, 160, 60, 255), 4)
+    blob(d, [(50, 56), (45, 66), (55, 66)], INK, 1)
+    for x in (42, 50, 58): ln(d, [(x, 76), (x, 90)], INK, 3)
+def corpse(d):
+    blob(d, [(30, 94), (30, 60), (22, 44), (28, 40), (36, 52), (34, 22), (41, 20), (45, 46), (47, 14), (54, 14), (55, 46), (62, 20), (69, 22), (64, 52), (76, 44), (80, 50), (68, 70), (66, 94)], (136, 160, 122, 255), 4)
+    for x in (10, 84): ln(d, [(x, 46), (x + 6, 36), (x, 26), (x + 6, 16)], GREEN, 5)
+def worm(d):
+    p = [(16, 78), (16, 56), (34, 50), (40, 66), (54, 76), (66, 62), (56, 46), (60, 28), (78, 22)]
+    for c, w in ((INK, 22), ((240, 168, 176, 255), 14)):
+        ln(d, p, c, w); r = w / 2
+        for x, y in p: d.ellipse(P(x - r, y - r, x + r, y + r), fill=c)
+    for x in (74, 81): oval(d, x - 2, 18, x + 2, 22, INK, 0)
+def mite(d):
+    for y in (36, 50, 64):
+        ln(d, [(50, y), (18, y - 12), (10, y)], INK, 5); ln(d, [(50, y), (82, y - 12), (90, y)], INK, 5)
+    oval(d, 26, 22, 74, 86, (206, 120, 74, 255)); oval(d, 38, 10, 62, 32, (170, 86, 56, 255))
+    for x, y in ((40, 46), (60, 46), (50, 62), (40, 74), (60, 74)): oval(d, x - 4, y - 4, x + 4, y + 4, (120, 54, 40, 255), 0)
+def tetanus(d):
+    blob(d, [(44, 6), (92, 12), (86, 26), (72, 26), (26, 92), (14, 96), (18, 82), (54, 22), (42, 18)], (176, 110, 66, 255))
+    for x, y in ((58, 38), (46, 54), (34, 74), (70, 18)): oval(d, x - 3, y - 3, x + 4, y + 4, (120, 62, 34, 255), 0)
+    ln(d, [(70, 50), (62, 66), (78, 66), (68, 88)], (255, 214, 60, 255), 7)
+def head(d, fill=SKIN):
+    blob(d, [(30, 94), (30, 76), (18, 60), (18, 34), (34, 14), (60, 12), (78, 28), (80, 46), (90, 60), (80, 64), (78, 80), (60, 82), (60, 94)], fill)
+def star(d, x, y, r, c=(255, 214, 60, 255)):
+    import math
+    blob(d, [(x + (r if k % 2 == 0 else r * .45) * math.sin(k * math.pi / 5), y - (r if k % 2 == 0 else r * .45) * math.cos(k * math.pi / 5)) for k in range(10)], c, 2.5)
+def concussion(d):
+    head(d); ln(d, [(38, 14), (46, 28), (38, 38), (50, 50)], RED, 6)
+    star(d, 16, 16, 13); star(d, 84, 16, 13); star(d, 50, 9, 9)
+def delirium(d):
+    head(d, (150, 130, 196, 255))
+    import math
+    ln(d, [(48 + (a / 22) * math.cos(math.radians(a)), 44 + (a / 22) * math.sin(math.radians(a))) for a in range(0, 520, 12)], (250, 240, 255, 255), 5)
+def insomnia(d):
+    oval(d, 8, 6, 60, 58, (250, 222, 110, 255)); oval(d, 24, 0, 68, 44, (0, 0, 0, 0), 5)
+    blob(d, [(8, 72), (30, 54), (70, 54), (92, 72), (70, 90), (30, 90)], BONE)
+    oval(d, 36, 57, 64, 87, (90, 140, 200, 255), 4); oval(d, 44, 65, 56, 79, INK, 0)
+    for a in ((16, 72, 32, 66), (18, 78, 32, 78), (84, 72, 68, 66), (82, 78, 68, 78)): ln(d, [(a[0], a[1]), (a[2], a[3])], RED, 2.5)
+def bottle(d, cap=(240, 240, 236, 255), body=(236, 130, 40, 255), label=None):
+    d.rounded_rectangle(P(22, 26, 78, 94), radius=N * .1, fill=body, outline=INK, width=int(N * .05))
+    d.rounded_rectangle(P(18, 6, 82, 30), radius=N * .05, fill=cap, outline=INK, width=int(N * .05))
+    d.rectangle(P(25, 44, 75, 80), fill=BONE)
+    if label: label(d)
+def painkiller(d):
+    def skull(d):
+        oval(d, 36, 46, 64, 70, INK, 0); d.rectangle(P(43, 64, 57, 77), fill=INK)
+        for x in (42, 52): oval(d, x, 54, x + 7, 62, BONE, 0)
+    bottle(d, label=skull)
+def antidep(d):
+    def smile(d):
+        oval(d, 34, 45, 66, 79, (255, 214, 60, 255), 3); d.arc(P(41, 52, 59, 73), 20, 160, fill=INK, width=int(N * .035))
+        for x in (44, 53): oval(d, x, 55, x + 4, 60, INK, 0)
+    bottle(d, body=(120, 190, 90, 255), label=smile)
+def sleeping(d):
+    def z(d): ln(d, [(38, 50), (62, 50), (38, 74), (62, 74)], (60, 80, 160, 255), 6)
+    bottle(d, body=(90, 110, 200, 255), label=z)
+def beta(d):
+    def heart(d): d.polygon(P(50, 78, 32, 60, 34, 50, 44, 48, 50, 54, 56, 48, 66, 50, 68, 60), fill=RED)
+    bottle(d, body=(80, 180, 190, 255), label=heart)
+LIST = (("HTSL_Respiratory", lungs), ("HTSL_Wound", wound), ("HTSL_Gut", gut), ("HTSL_Toxin", toxin), ("HTSL_Corpse", corpse),
+        ("HTSL_Parasite", worm), ("HTSL_Scabies", mite), ("HTSL_Tetanus", tetanus), ("HTSL_Concussion", concussion),
+        ("HTSL_Delirium", delirium), ("HTSL_Insomnia", insomnia), ("HTSL_Painkiller", painkiller),
+        ("HTSL_Course_antibiotic", pill), ("HTSL_Course_garlic", garlic), ("HTSL_Course_antidep", antidep),
+        ("HTSL_Course_sleeping", sleeping), ("HTSL_Course_beta", beta))
+for name, f in LIST:
     im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); im = f(ImageDraw.Draw(im)) or im
     os.makedirs(os.path.join(UI, "Moodles", "128"), exist_ok=True)
     im.resize((30, 30), Image.LANCZOS).save(os.path.join(UI, name + ".png"))

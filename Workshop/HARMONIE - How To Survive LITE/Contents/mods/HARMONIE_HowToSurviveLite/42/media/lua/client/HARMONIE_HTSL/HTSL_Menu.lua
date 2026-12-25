@@ -5,19 +5,26 @@
 require "HARMONIE_HTSL/HTSL_Client"
 require "TimedActions/HTSL_UseMedicineAction"
 local H = HARMONIE_HTSL
-local E, C, T, call = H.Engine, H.Client, H.T, H.call
+local E, C, T = H.Engine, H.Client, H.T
 H.Menu = H.Menu or {}
 local N = H.Menu
 
 -- why this medicine is no use now (text) | nil = go ahead
 function N.whyNot(st, g, item)
-    if not st then return T("IGUI_HTSL_No_wait") end
-    if call(item, "isRotten") then return T("IGUI_HTSL_No_rotten") end
-    if st.done[g] then return T("IGUI_HTSL_No_done") end
-    local c, course = st.course[g], H.MEDS[g].course
-    if c and c.t < course.every then return T("IGUI_HTSL_NextIn", string.format("%.0f", math.ceil(course.every - c.t))) end
-    if not E.useful(st, g) then return T("IGUI_HTSL_No_well") end
-    return nil
+    if not st then return T("IGUI_HTSL_No_server") end
+    local why = H.unfit(item) or E.refuse(st, g)
+    if why == "early" then return T("IGUI_HTSL_NextIn", string.format("%.0f", math.ceil(H.MEDS[g].course.every - st.course[g].t))) end
+    return why and T("IGUI_HTSL_No_" .. why)
+end
+-- "Heals: ..." / "Helps: ..." for the illnesses you have now
+function N.treats(st, g)
+    local L = {}
+    for _, id in ipairs(H.ILL_ORDER) do
+        local stage, ill = E.stage(st, id)
+        local how = stage and (stage.cure[g] and (H.MEDS[g].course and "Course" or "Heals") or stage.aid and stage.aid[g] and "Helps")
+        if how then L[#L + 1] = T("IGUI_HTSL_Tip_" .. how, T("IGUI_HTSL_Ill_" .. id .. "_" .. ill.s)) end
+    end
+    return table.concat(L, "\n")
 end
 function N.use(p, item)
     ISInventoryPaneContextMenu.transferIfNeeded(p, item)
@@ -34,12 +41,16 @@ function N.onItems(playerNum, context, items)
         local g = item and H.medOf[H.typeOf(item) or ""]
         if g and H.MEDS[g].menu and not done[g] then
             done[g] = true
-            local why = N.whyNot(C.state(p), g, item)
-            local opt = context:addOption(T("ContextMenu_HTSL_Use"), p, N.use, item)
-            local tip = ISInventoryPaneContextMenu.addToolTip()
-            tip.description = why or T("IGUI_HTSL_Menu_" .. g)
-            opt.toolTip = tip
-            if why then opt.notAvailable = true end
+            local st = C.state(p)
+            local why = N.whyNot(st, g, item)
+            -- everyday things (soap, milk, rice...) only when they would help
+            if not why or not H.MEDS[g].everyday then
+                local opt = context:addOption(T("ContextMenu_HTSL_Use"), p, N.use, item)
+                local tip = ISInventoryPaneContextMenu.addToolTip()
+                tip.description = why or N.treats(st, g)
+                opt.toolTip = tip
+                if why then opt.notAvailable = true end
+            end
         end
     end
 end
@@ -51,7 +62,6 @@ function N.debug(add, player, target)
         for s = 1, #H.ILLS[id].stages do
             add("HTS LITE: " .. T("IGUI_HTSL_Ill_" .. id .. "_" .. s), op({ op = "ill", id = id, stage = s }))
         end
-        add("HTS LITE: gauge 95 (" .. id .. ")", op({ op = "gauge", id = id }))
     end
     add("HTS LITE: +8 h", op({ op = "skip", hours = 8 }))
     add("HTS LITE: +24 h", op({ op = "skip", hours = 24 }))

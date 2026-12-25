@@ -8,14 +8,6 @@ option HARMONIE_HTSL.Enabled
     translation = HTSL_Enabled,
 }
 
-option HARMONIE_HTSL.Respiratory
-{
-    type = boolean,
-    default = true,
-    page = HARMONIE_HTSL,
-    translation = HTSL_Respiratory,
-}
-
 option HARMONIE_HTSL.HealthFloor
 {
     type = integer,
@@ -54,4 +46,100 @@ option HARMONIE_HTSL.DoseCount
     default = 100,
     page = HARMONIE_HTSL,
     translation = HTSL_DoseCount,
+}
+
+option HARMONIE_HTSL.Respiratory
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Respiratory,
+}
+
+option HARMONIE_HTSL.Wound
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Wound,
+}
+
+option HARMONIE_HTSL.Gut
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Gut,
+}
+
+option HARMONIE_HTSL.Toxin
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Toxin,
+}
+
+option HARMONIE_HTSL.Corpse
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Corpse,
+}
+
+option HARMONIE_HTSL.Parasite
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Parasite,
+}
+
+option HARMONIE_HTSL.Scabies
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Scabies,
+}
+
+option HARMONIE_HTSL.Tetanus
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Tetanus,
+}
+
+option HARMONIE_HTSL.Concussion
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Concussion,
+}
+
+option HARMONIE_HTSL.Delirium
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Delirium,
+}
+
+option HARMONIE_HTSL.Insomnia
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Insomnia,
+}
+
+option HARMONIE_HTSL.Painkiller
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Painkiller,
 }

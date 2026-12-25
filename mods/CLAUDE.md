@@ -5378,9 +5378,22 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   "treat with vanilla items"; "many herbs to choose from, some illnesses need
   no herb, use other things in the game". Never together with the full mod
   (incompatible= + H.on() is false while EHR exists).
-- 0.1.0 = the core + ONE illness (respiratory: cold -> pneumonia). The owner
-  tests it in the game before the other 11 (wound, gut, toxin, corpse,
-  parasite, scabies, tetanus, concussion, delirium, insomnia, painkiller).
+- 0.2.0 = all 12 illnesses, by the treatment table the owner approved the same
+  day (cure / home remedy "aid" / no item needed = `rest` + `how`). Nothing of
+  it had run in the game when it was written.
+- Where a cause comes from: per minute `look()` + S.CAUSE (wet + cold, open
+  wounds, corpses within 5 tiles every 5 game minutes x mask, skin dirt,
+  generator fumes building:isToxic, stress, tiredness); eaten things S.intake
+  (rotten, raw, poison, coffee, Base.Pills); falls / crashes S.watchFalls
+  (500 ms: floor or speed lost AND health lost). FOOD_SICKNESS / POISON of
+  the game -> gut or toxin at once (bad food in the last 12 h decides which).
+- S.CURED clears the game's own wound infection / food sickness / poison with
+  ours; the ZOMBIE infection is never touched. A wound disinfected in the
+  game's health window counts as treatment (S.dressing, alcohol / garlic up).
+- E.refuse(st, group) = why using it would be a waste; the right-click and the
+  action both ask it, so nothing is used up for no effect. MEDS flags: menu,
+  everyday (shown only while it helps), noEat, keep. Bottles: H.SIP litres,
+  refused when refilled with water (H.unfit).
 - `HTSL_Data.lua` H.MEDS / H.ILLS = everything about an illness or medicine;
   a new illness also needs a cause in `HTSL_Server.lua` S.CAUSE[id] (-> gauge
   per hour, ill at once?), a sandbox switch (H.DEFAULTS + texts_htsl.py SB),
@@ -5397,6 +5410,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   "state" on change + every 10 game minutes while ill; "say"; "noCold".
 - The game's own cold is taken over (ours at once, the vanilla one cleared).
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_htsl.py (72 checks: SP EN / TH, MP server,
-  client). NOT run in the real game yet: the wetness / temperature scales in
-  the cause, the health ceiling, both dose hooks in MP, the moodle pictures.
+- Mock test: scratchpad test_htsl.py (144 checks: SP EN / TH, MP server,
+  client). NOT run in the real game yet: stat scales, the health ceiling, both
+  dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
+  MP, whether PAIN set by us holds, fluid type names.

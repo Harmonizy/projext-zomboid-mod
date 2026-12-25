@@ -64,6 +64,18 @@ function E.fallIll(st, id, ev)
     st.sick[id] = { s = 1, w = 0, r = 0, a = 0, n = 0 }
     add(ev, "ill", id)
 end
+-- a one-off cause (bad food, a crash, a pill): x points on the gauge; when ill
+-- already it undoes the rest so far and brings the next stage nearer
+function E.bump(st, id, x, ev)
+    if H.sv(H.ILLS[id].option) ~= true or x <= 0 then return end
+    local ill = st.sick[id]
+    if ill then ill.r, ill.w = 0, ill.w + x / 20; return end
+    if st.guard[id] then return end
+    local v = (st.gauge[id] or 0) + x * (tonumber(H.sv("CauseSpeed")) or 100) / 100
+    if v >= 100 then E.fallIll(st, id, ev) return end
+    if v >= 60 and (st.gauge[id] or 0) < 60 then add(ev, "warn", id) end
+    st.gauge[id] = v
+end
 local function useDone(st, ev)
     for _, id in ipairs(H.ILL_ORDER) do
         local stage = E.stage(st, id)
@@ -131,6 +143,26 @@ function E.useful(st, g)
     return false
 end
 
+-- why using it now would be a waste: done, early, well, weak, wait | nil = use
+-- it. The right-click asks this, so nothing is used up for no effect.
+function E.refuse(st, g)
+    local med = H.MEDS[g]
+    if st.done[g] then return "done" end
+    local c = st.course[g]
+    if c and c.t < med.course.every then return "early" end
+    if not E.useful(st, g) then return "well" end
+    local waiting = false
+    for id in pairs(st.sick) do
+        local stage, ill = E.stage(st, id)
+        if stage.cure[g] then return nil end
+        if stage.aid and stage.aid[g] then
+            if (ill.a or 0) <= 0 then return nil end
+            waiting = true
+        end
+    end
+    return waiting and "wait" or "weak"
+end
+
 local function countDown(t, dt)
     local gone = {}
     for k, v in pairs(t) do
@@ -142,7 +174,7 @@ local function countDown(t, dt)
 end
 
 -- dt hours pass. env = { cause = { [ill] = gauge per hour }, now = { [ill] =
--- true: ill at once }, rest = 0..1 }. Returns the list of what happened.
+-- true: ill at once }, rest = { [ill] = 0..1 } }. Returns the list of what happened.
 function E.step(st, dt, env)
     local ev = {}
     useDone(st, ev)
@@ -171,7 +203,7 @@ function E.step(st, dt, env)
         if H.sv(def.option) ~= true then
             st.sick[id], st.gauge[id] = nil, nil
         elseif stage then
-            local rest = cause > 0 and 0 or (env.rest or 0)
+            local rest = (cause > 0 or stage.how == "aid") and 0 or (env.rest and env.rest[id] or 0)
             ill.a = math.max(0, (ill.a or 0) - dt)
             ill.r = ill.r + rest * dt
             if stage.rest and ill.r >= stage.rest then
@@ -200,7 +232,7 @@ function E.step(st, dt, env)
             local before = v
             if env.now and env.now[id] then v = 100
             elseif cause > 0 then v = v + cause * dt * (tonumber(H.sv("CauseSpeed")) or 100) / 100
-            else v = v - H.GAUGE_DOWN * dt end
+            else v = v - (def.down or H.GAUGE_DOWN) * dt end
             if v >= 100 then
                 E.fallIll(st, id, ev)
             else
@@ -215,11 +247,13 @@ end
 
 -- all illnesses together: the STRONGEST of each kind, never the sum
 function E.effects(st)
-    local fx = { stamina = 1, tired = 0, cap = 100 }
+    local fx = { stamina = 1, cap = 100, more = {}, least = {} }
     for id in pairs(st.sick) do
         local stage, ill = E.stage(st, id)
         fx.stamina = math.min(fx.stamina, stage.fx.stamina or 1)
-        fx.tired = math.max(fx.tired, stage.fx.tired or 0)
+        for _, k in ipairs({ "more", "least" }) do
+            for stat, v in pairs(stage.fx[k] or {}) do fx[k][stat] = math.max(fx[k][stat] or 0, v) end
+        end
         fx.cap = math.min(fx.cap, ill.cap or 100)
     end
     return fx

@@ -13,7 +13,7 @@
 --============================================================================
 HARMONIE_HTSL = HARMONIE_HTSL or {}
 local H = HARMONIE_HTSL
-H.VERSION = "0.1.0"
+H.VERSION = "0.2.0"
 H.NET = "HARMONIE_HTSL"
 H.KEY = "HARMONIE_HTSL"     -- player modData
 
@@ -46,11 +46,23 @@ function H.T(key, ...)
     local ok, s = pcall(getText, key, ...)
     return ok and s or key
 end
+-- a bottle: litres for one use; empty or refilled with water = no medicine
+H.SIP = 0.1
+function H.unfit(item)
+    if H.call(item, "isRotten") then return "rotten" end
+    local fc = H.call(item, "getFluidContainer")
+    if not fc then return nil end
+    if (tonumber(H.call(fc, "getAmount")) or 0) < H.SIP * 0.9 then return "empty" end
+    if tostring(H.call(H.call(fc, "getPrimaryFluid"), "getFluidTypeString") or ""):find("Water", 1, true) then return "empty" end
+    return nil
+end
 -- true where the state is decided: single player or the MP server
 function H.authority() return not (isClient and isClient()) end
 
 -- keep in step with sandbox-options.txt
-H.DEFAULTS = { Enabled = true, Respiratory = true, HealthFloor = 40, CauseSpeed = 100, WorsenSpeed = 100, DoseCount = 100 }
+H.DEFAULTS = { Enabled = true, HealthFloor = 40, CauseSpeed = 100, WorsenSpeed = 100, DoseCount = 100,
+    Respiratory = true, Wound = true, Gut = true, Toxin = true, Corpse = true, Parasite = true, Scabies = true, Tetanus = true,
+    Concussion = true, Delirium = true, Insomnia = true, Painkiller = true }
 function H.sv(name)
     local t = SandboxVars and SandboxVars.HARMONIE_HTSL
     local v = t and t[name]

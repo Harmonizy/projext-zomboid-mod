@@ -29,8 +29,10 @@ function M.ill(st, id)
     local stage, ill = E.stage(st, id)
     if not stage then return nil end
     local key = "IGUI_HTSL_Ill_" .. id .. "_" .. ill.s
-    local L = { T(key .. "_desc"), "", T("IGUI_HTSL_Cure", names(stage.cure)) }
-    if stage.rest then L[#L + 1] = T("IGUI_HTSL_Rest", whole(stage.rest - ill.r)) end
+    local L = { T(key .. "_desc"), "" }
+    local cure = names(stage.cure)
+    if cure ~= "" then L[#L + 1] = T("IGUI_HTSL_Cure", cure) end
+    if stage.rest then L[#L + 1] = T("IGUI_HTSL_Rest_" .. (stage.how or "sleep"), whole(stage.rest - ill.r)) end
     if stage.aid then L[#L + 1] = T("IGUI_HTSL_Aid", names(stage.aid)) end
     local held = E.heldBy(st, id)
     if held then L[#L + 1] = T("IGUI_HTSL_Held", T("IGUI_HTSL_Med_" .. held))

@@ -1,4 +1,4 @@
--- How to Survive LITE: use a herb as medicine. complete() runs in single
+-- How to Survive LITE: use a herb, a bottle, a soap... as medicine. complete() runs in single
 -- player and on the MP server: the item goes there, the dose is counted there.
 require "TimedActions/ISBaseTimedAction"
 require "HARMONIE_HTSL/HTSL_Server"
@@ -19,6 +19,20 @@ function HTSL_UseMedicineAction:start()
 end
 function HTSL_UseMedicineAction:stop() ISBaseTimedAction.stop(self) end
 function HTSL_UseMedicineAction:perform() ISBaseTimedAction.perform(self) end
+-- one use: a sip of a bottle, one use of a drainable, else the whole item
+local function useUp(inv, item, med)
+    if med.keep then return end
+    local fc = H.call(item, "getFluidContainer")
+    if fc then
+        H.call(fc, "adjustAmount", math.max(0, (tonumber(H.call(fc, "getAmount")) or 0) - H.SIP))
+        if isServer and isServer() and sendItemStats then pcall(sendItemStats, item) end
+    elseif H.call(item, "IsDrainable") then
+        if item.UseAndSync then H.call(item, "UseAndSync") else H.call(item, "Use") end
+    else
+        inv:Remove(item)
+        if isServer and isServer() then sendRemoveItemFromContainer(inv, item) end
+    end
+end
 function HTSL_UseMedicineAction:complete()
     local inv, ft = self.character:getInventory(), H.typeOf(self.item)
     local g = ft and H.medOf[ft]
@@ -26,15 +40,13 @@ function HTSL_UseMedicineAction:complete()
         H.log("Action", "%s: %s is not usable -- nothing taken", H.nameOf(self.character), tostring(ft))
         return false
     end
-    -- too early or nothing to treat: keep the herb
-    local st = H.Server.stateOf(self.character)
-    local c, course = st.course[g], H.MEDS[g].course
-    if H.on() and not st.done[g] and not (c and c.t < course.every) and H.Engine.useful(st, g) then
-        inv:Remove(self.item)
-        if isServer and isServer() then sendRemoveItemFromContainer(inv, self.item) end
-        H.Server.take(self.character, ft, "medicine menu")
+    -- too early or nothing to treat: keep it
+    local why = not H.on() and "off" or H.unfit(self.item) or H.Engine.refuse(H.Server.stateOf(self.character), g)
+    if why then
+        H.log("Action", "%s: %s kept (%s)", H.nameOf(self.character), ft, why)
     else
-        H.log("Action", "%s: %s not needed now -- kept", H.nameOf(self.character), ft)
+        useUp(inv, self.item, H.MEDS[g])
+        H.Server.dose(self.character, g, "medicine menu")
     end
     return true
 end
