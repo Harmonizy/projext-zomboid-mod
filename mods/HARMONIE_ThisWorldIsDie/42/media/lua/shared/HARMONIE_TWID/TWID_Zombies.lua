@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.2.0: the zombies of an open area
+-- HARMONIE - THIS WORLD IS DIE 0.3.0: the zombies of an open area
 -- (shared file; acts only where the world lives)
 --
 -- Owner: "zombies come only from opening an area and are deleted when its

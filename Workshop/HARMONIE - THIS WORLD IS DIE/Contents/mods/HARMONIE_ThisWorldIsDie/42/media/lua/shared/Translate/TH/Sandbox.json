@@ -29,5 +29,11 @@
     "Sandbox_TWID_DarkSky": "ท้องฟ้ามืดตลอดเวลา",
     "Sandbox_TWID_DarkSky_tooltip": "กลางวันเหมือนตอนเย็น กลางคืนมืดสนิท",
     "Sandbox_TWID_DayDarkness": "กลางวันมืดแค่ไหน",
-    "Sandbox_TWID_DayDarkness_tooltip": "0 = สว่างปกติ, 100 = มืดเท่ากลางคืน"
+    "Sandbox_TWID_DayDarkness_tooltip": "0 = สว่างปกติ, 100 = มืดเท่ากลางคืน",
+    "Sandbox_TWID_AreaLoot": "เติมของในตู้เมื่อเปิดพื้นที่",
+    "Sandbox_TWID_AreaLoot_tooltip": "ปิด: ตู้เป็นไปตามเกมปกติ",
+    "Sandbox_TWID_ContainersPerSecond": "เติมตู้ต่อวินาที",
+    "Sandbox_TWID_ContainersPerSecond_tooltip": "ลดลงถ้าเซิร์ฟเวอร์กระตุก",
+    "Sandbox_TWID_AreaCars": "มีรถในพื้นที่",
+    "Sandbox_TWID_AreaCars_tooltip": "ม็อดจะลบเฉพาะรถที่สร้างให้พื้นที่เท่านั้น"
 }

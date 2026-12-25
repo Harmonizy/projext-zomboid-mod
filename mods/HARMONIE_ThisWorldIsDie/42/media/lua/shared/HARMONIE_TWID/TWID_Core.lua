@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.2.0: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.3.0: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -8,9 +8,9 @@
 -- PHASE 1: window, admin page with presets and random, areas that open and
 -- close, people limit, party, random landing, loading screen both ways, 10 s
 -- protection, our zombies appear and are taken away again.
--- PHASE 2 (this version): dark sky, radiation, masks and filters, ways out,
+-- PHASE 2: dark sky, radiation, masks and filters, ways out,
 -- the last minutes after the time is up.
--- Fields with live = false are kept and shown, but do nothing yet.
+-- PHASE 3 (this version): containers filled again, vehicles.
 --
 -- This file has only pure rules: fields, random, geometry, checks.
 -- TWID_Server.lua decides, TWID_Zombies.lua fills, the client files draw.
@@ -18,7 +18,7 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.2.0"
+K.VERSION = "0.3.0"
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12
@@ -115,7 +115,8 @@ function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
 K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20,
-    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadiationPercent = 100, RecoverSeconds = 30, RadiationHurtPerMinute = 10, FilterMinutes = 30, DarkSky = true, DayDarkness = 55 }
+    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadiationPercent = 100, RecoverSeconds = 30, RadiationHurtPerMinute = 10, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
+    AreaLoot = true, ContainersPerSecond = 60, AreaCars = true }
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]
     local v = t and t[name]
@@ -128,39 +129,38 @@ function K.num(name)
 end
 
 -- ------------------------------------------------------------------ the settings of one area
--- min / max = what may be set at all, r = the range the dice use at first,
--- live = false: saved, but has no effect before its phase
+-- min / max = what may be set at all, r = the range the dice use at first
 K.GROUPS = { "size", "time", "people", "zombies", "type", "loot", "cars" }
 K.FIELDS = {
-    { id = "shape", g = "size", opts = { "circle", "box" }, def = "circle", live = true },
-    { id = "w", g = "size", min = 40, max = 1200, step = 20, def = 300, r = { 160, 500 }, live = true },
-    { id = "h", g = "size", min = 40, max = 1200, step = 20, def = 300, r = { 160, 500 }, live = true },
-    { id = "minutes", g = "time", min = 5, max = 720, step = 5, def = 60, r = { 30, 120 }, live = true },
-    { id = "warn", g = "time", min = 1, max = 30, step = 1, def = 5, r = { 3, 10 }, live = true },
+    { id = "shape", g = "size", opts = { "circle", "box" }, def = "circle" },
+    { id = "w", g = "size", min = 40, max = 1200, step = 20, def = 300, r = { 160, 500 } },
+    { id = "h", g = "size", min = 40, max = 1200, step = 20, def = 300, r = { 160, 500 } },
+    { id = "minutes", g = "time", min = 5, max = 720, step = 5, def = 60, r = { 30, 120 } },
+    { id = "warn", g = "time", min = 1, max = 30, step = 1, def = 5, r = { 3, 10 } },
     -- ways out; 0 = return from anywhere
-    { id = "exits", g = "time", min = 0, max = 8, step = 1, def = 3, r = { 2, 4 }, live = true },
-    { id = "people", g = "people", min = 1, max = 200, step = 1, def = 20, r = { 8, 30 }, live = true },
-    { id = "party", g = "people", min = 1, max = 20, step = 1, def = 4, r = { 2, 6 }, live = true },
+    { id = "exits", g = "time", min = 0, max = 8, step = 1, def = 3, r = { 2, 4 } },
+    { id = "people", g = "people", min = 1, max = 200, step = 1, def = 20, r = { 8, 30 } },
+    { id = "party", g = "people", min = 1, max = 20, step = 1, def = 4, r = { 2, 6 } },
     -- zombies on 100 x 100 tiles
-    { id = "zdens", g = "zombies", min = 0, max = 200, step = 5, def = 20, r = { 10, 60 }, live = true },
-    { id = "zmax", g = "zombies", min = 0, max = 1500, step = 25, def = 300, r = { 150, 500 }, live = true },
-    { id = "zhealth", g = "zombies", min = 25, max = 500, step = 25, def = 100, r = { 75, 200 }, live = true, unit = "pc" },
-    { id = "zsprint", g = "zombies", min = 0, max = 100, step = 5, def = 5, r = { 0, 25 }, live = true, unit = "pc" },
-    { id = "zback", g = "zombies", opts = { "off", "on" }, def = "off", live = true },
-    { id = "zbackmin", g = "zombies", min = 5, max = 120, step = 5, def = 20, r = { 10, 40 }, live = true },
-    { id = "kind", g = "type", opts = { "normal", "contaminated", "danger" }, def = "normal", live = true },
-    { id = "hot", g = "type", min = 0, max = 10, step = 1, def = 0, r = { 0, 4 }, live = true },
-    { id = "loot", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
-    { id = "lfood", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
-    { id = "lmed", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
-    { id = "lweapon", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
-    { id = "lammo", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
-    { id = "ltool", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
-    { id = "lwear", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
-    { id = "lother", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
-    { id = "cars", g = "cars", min = 0, max = 60, step = 1, def = 10, r = { 0, 20 }, live = false },
-    { id = "ccond", g = "cars", min = 0, max = 100, step = 5, def = 40, r = { 10, 70 }, live = false, unit = "pc" },
-    { id = "cfuel", g = "cars", min = 0, max = 100, step = 5, def = 20, r = { 0, 50 }, live = false, unit = "pc" },
+    { id = "zdens", g = "zombies", min = 0, max = 200, step = 5, def = 20, r = { 10, 60 } },
+    { id = "zmax", g = "zombies", min = 0, max = 1500, step = 25, def = 300, r = { 150, 500 } },
+    { id = "zhealth", g = "zombies", min = 25, max = 500, step = 25, def = 100, r = { 75, 200 }, unit = "pc" },
+    { id = "zsprint", g = "zombies", min = 0, max = 100, step = 5, def = 5, r = { 0, 25 }, unit = "pc" },
+    { id = "zback", g = "zombies", opts = { "off", "on" }, def = "off" },
+    { id = "zbackmin", g = "zombies", min = 5, max = 120, step = 5, def = 20, r = { 10, 40 } },
+    { id = "kind", g = "type", opts = { "normal", "contaminated", "danger" }, def = "normal" },
+    { id = "hot", g = "type", min = 0, max = 10, step = 1, def = 0, r = { 0, 4 } },
+    { id = "loot", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
+    { id = "lfood", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
+    { id = "lmed", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
+    { id = "lweapon", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
+    { id = "lammo", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
+    { id = "ltool", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
+    { id = "lwear", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
+    { id = "lother", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, unit = "pc" },
+    { id = "cars", g = "cars", min = 0, max = 60, step = 1, def = 10, r = { 0, 20 } },
+    { id = "ccond", g = "cars", min = 0, max = 100, step = 5, def = 40, r = { 10, 70 }, unit = "pc" },
+    { id = "cfuel", g = "cars", min = 0, max = 100, step = 5, def = 20, r = { 0, 50 }, unit = "pc" },
 }
 K.FIELD = {}
 for _, f in ipairs(K.FIELDS) do K.FIELD[f.id] = f end

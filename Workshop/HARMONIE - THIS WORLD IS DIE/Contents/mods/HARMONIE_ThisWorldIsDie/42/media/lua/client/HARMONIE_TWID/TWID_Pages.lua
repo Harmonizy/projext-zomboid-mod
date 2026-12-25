@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.2.0: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.3.0: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -21,7 +21,7 @@ local LEVEL = { COL.good, COL.good, COL.gold, COL.bad, COL.bad }
 
 -- ------------------------------------------------------------------ map
 function W:areaCard(a, x, y, w)
-    local h = fh(M) + fh(S) * 4 + 67
+    local h = fh(M) + fh(S) * 5 + 72
     local st, me = C.st, C.st.me
     local here = me and me.dir == "out" and me.area == a.id
     local sel = self.map.picked == a.id
@@ -48,6 +48,12 @@ function W:areaCard(a, x, y, w)
     self:pic("ic_exit", x + w / 2, yy, fh(S), fh(S), 1, COL.dim)
     self:txt(fit(ne > 0 and T("IGUI_TWID_CardExits", tostring(ne)) or T("IGUI_TWID_CardAnywhere"), w / 2 - fh(S) - 18), x + w / 2 + 6 + fh(S), yy, COL.text)
     yy = yy + fh(S) + 5
+    local lv2 = WIN.lootLevel(a.cfg)
+    self:pic("g_loot", x + 12, yy, fh(S), fh(S), 1, COL.dim)
+    self:txt(fit(T("IGUI_TWID_Loot_" .. lv2), w / 2 - 30), x + 18 + fh(S), yy, lv2 == 3 and COL.good or COL.text)
+    self:pic("g_cars", x + w / 2, yy, fh(S), fh(S), 1, COL.dim)
+    self:txt(fit(T("IGUI_TWID_CardCars", string.format("%.0f", K.on("AreaCars") and a.cfg.cars or 0)), w / 2 - fh(S) - 18), x + w / 2 + 6 + fh(S), yy, COL.text)
+    yy = yy + fh(S) + 5
     self:txt(fit(T("IGUI_TWID_CardParty", tostring(a.cfg.party)), w - 24), x + 12, yy, COL.dim)
     yy = yy + fh(S) + 8
     if here then
@@ -62,6 +68,13 @@ function W:areaCard(a, x, y, w)
             { w = w - 24, gold = true, off = why ~= nil, tip = why and nil or T("IGUI_TWID_TravelTip") })
     end
     return y + h + 10
+end
+-- 0 nothing, 1 little, 2 as usual, 3 plenty: the middle of all kinds
+function WIN.lootLevel(cfg)
+    if not K.on("AreaLoot") then return 2 end
+    local n = 0
+    for _, cat in ipairs(K.Loot.CATS) do n = n + K.Loot.times(cfg, cat) / #K.Loot.CATS end
+    return n == 0 and 0 or n < 0.65 and 1 or n <= 1.4 and 2 or 3
 end
 -- "with a mask: light, without: dense"
 function WIN.kindTip(zone)

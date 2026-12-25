@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.2.0: the admin page (client)
+-- HARMONIE - THIS WORLD IS DIE 0.3.0: the admin page (client)
 --
 -- Three parts: saved settings and what is open now (left), the settings of a
 -- new area (middle), the map to choose its place (right). The draft lives
@@ -76,8 +76,7 @@ end
 function W:field(f, x, y, w)
     local d = A.get()
     local h = fh(S) + 10
-    local dim = not f.live
-    local tip = T("IGUI_TWID_F_" .. f.id) .. "|" .. T("IGUI_TWID_F_" .. f.id .. "_t") .. (dim and "|" .. T("IGUI_TWID_NotYet") or "")
+    local tip = T("IGUI_TWID_F_" .. f.id) .. "|" .. T("IGUI_TWID_F_" .. f.id .. "_t")
     if self:over(x, y, w, h) then self:rect(x, y, w, h, 0.6, COL.gap) end
     self:hit(x, y, w, h, nil, tip, false)
     -- lock
@@ -86,12 +85,12 @@ function W:field(f, x, y, w)
     self:hit(x, y, 24, h, function() d.locks[f.id] = not lk or nil end, T(lk and "IGUI_TWID_Locked" or "IGUI_TWID_Unlocked"), true)
     local range = A.look == "range"
     local vw = range and math.min(196, w * 0.56) or math.min(150, w * 0.46)
-    self:txt(fit(T("IGUI_TWID_F_" .. f.id), w - vw - 32), x + 28, y + 5, dim and COL.off or COL.text)
+    self:txt(fit(T("IGUI_TWID_F_" .. f.id), w - vw - 32), x + 28, y + 5, COL.text)
     local vx = x + w - vw
     local function stepper(sx, sw, value, which)
         self:button(sx, y + 1, "-", function() A.step(f, -1, which) end, { w = 22, h = h - 2, quick = true })
         self:button(sx + sw - 22, y + 1, "+", function() A.step(f, 1, which) end, { w = 22, h = h - 2, quick = true })
-        self:txtC(fit(value, sw - 46), sx + sw / 2, y + 5, dim and COL.off or COL.gold)
+        self:txtC(fit(value, sw - 46), sx + sw / 2, y + 5, COL.gold)
         self:wheel(sx, y, sw, h, function(del) A.step(f, del > 0 and -1 or 1, which) end)
     end
     if not range then
@@ -106,15 +105,9 @@ function W:field(f, x, y, w)
 end
 function W:fieldGroup(g, x, y, w)
     local list = {}
-    local live = false
-    for _, f in ipairs(K.FIELDS) do if f.g == g then list[#list + 1] = f; live = live or f.live end end
+    for _, f in ipairs(K.FIELDS) do if f.g == g then list[#list + 1] = f; end end
     local h = fh(M) + 24 + #list * (fh(S) + 12)
     local yy = self:zone(x, y, w, h, T("IGUI_TWID_G_" .. g), "g_" .. g)
-    if not live then
-        local s = T("IGUI_TWID_Phase_" .. g)
-        if tw(s) + tw(T("IGUI_TWID_G_" .. g), M) + fh(M) + 44 > w then s = T("IGUI_TWID_Phase_short_" .. g) end
-        self:txtR(s, x + w - 12, y + 10, COL.off)
-    end
     for _, f in ipairs(list) do yy = self:field(f, x + 8, yy, w - 16) end
     return y + h + 10
 end
@@ -158,7 +151,7 @@ function W:adminLeft(x, y, w, h)
             local n = st.alive and st.alive[a.id] or { 0, 0 }
             local rh = fh(S) * 3 + 32
             self:rect(x + 10, ly, w - 24, rh, 1, COL.gap)
-            self:hit(x + 10, ly, w - 24, rh, function() self.map:show(a.x, a.y, a.cfg.w * 1.5) end, a.name .. "|" .. T("IGUI_TWID_OpenLineTip"), true)
+            self:hit(x + 10, ly, w - 24, rh, function() self.map:show(a.x, a.y, a.cfg.w * 1.5) end, a.name .. "|" .. T("IGUI_TWID_OpenLineTip") .. "|" .. T("IGUI_TWID_OpenLineMore", string.format("%.0f", n[3] or 0), string.format("%.0f", n[4] or 0), string.format("%.0f", n[5] or 0)), true)
             local cl = a.over and T("IGUI_TWID_TimeUp") or K.clock(C.left(a.left))
             self:txtR(cl, x + w - 22, ly + 6, COL.gold)
             self:txt(fit(a.name, w - 60 - tw(cl)), x + 18, ly + 6, COL.text)

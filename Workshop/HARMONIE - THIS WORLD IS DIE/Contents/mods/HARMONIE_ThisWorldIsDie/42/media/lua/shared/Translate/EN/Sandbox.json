@@ -29,5 +29,11 @@
     "Sandbox_TWID_DarkSky": "Dark sky",
     "Sandbox_TWID_DarkSky_tooltip": "Day like evening, night black.",
     "Sandbox_TWID_DayDarkness": "How dark the day is",
-    "Sandbox_TWID_DayDarkness_tooltip": "0 = a normal day, 100 = as black as the night."
+    "Sandbox_TWID_DayDarkness_tooltip": "0 = a normal day, 100 = as black as the night.",
+    "Sandbox_TWID_AreaLoot": "Fill containers when an area opens",
+    "Sandbox_TWID_AreaLoot_tooltip": "Off: containers stay as the game has them.",
+    "Sandbox_TWID_ContainersPerSecond": "Containers filled in a second",
+    "Sandbox_TWID_ContainersPerSecond_tooltip": "Lower it when the server stutters.",
+    "Sandbox_TWID_AreaCars": "Vehicles in areas",
+    "Sandbox_TWID_AreaCars_tooltip": "Only vehicles made for an area are ever taken away."
 }

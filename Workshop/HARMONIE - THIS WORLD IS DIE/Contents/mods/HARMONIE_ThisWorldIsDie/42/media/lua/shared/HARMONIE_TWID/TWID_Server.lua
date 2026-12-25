@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.2.0: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.3.0: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -34,6 +34,8 @@ require "HARMONIE_TWID/TWID_Core"
 require "HARMONIE_TWID/TWID_Zombies"
 require "HARMONIE_TWID/TWID_Radiation"
 require "HARMONIE_TWID/TWID_Sky"
+require "HARMONIE_TWID/TWID_Loot"
+require "HARMONIE_TWID/TWID_Cars"
 local K = HARMONIE_TWID
 local call = K.call
 local Z = K.Zombies
@@ -318,7 +320,7 @@ function S.step(name, t, p, now)
         end
         if not S.arrived(p, t) then t.stage = "go"; return end
         local spent = now - t.prepAt
-        local zombies = not a or Z.ready(a, t.to.x, t.to.y) or spent > S.PREP_MAX_MS
+        local zombies = not a or (Z.ready(a, t.to.x, t.to.y) and K.Loot.ready(a, t.to.x, t.to.y)) or spent > S.PREP_MAX_MS
         if t.loaded and spent >= S.PREP_MIN_MS and zombies then
             t.stage, t.readyAt = "ready", now
             K.toClient(p, "ready", { n = t.n })
@@ -401,6 +403,7 @@ function S.openArea(by, args)
     a.exits, a.hots = K.spread(a, a.cfg.exits), K.spread(a, a.cfg.hot)
     for _, h in ipairs(a.hots) do h.r = K.rand(8, 16) end
     d.areas[a.id] = a
+    K.Cars.plan(a)
     LOG("area %s \"%s\" opened by %s at %d,%d (%s %dx%d, %d min, %d people, up to %d zombies, %s, %d ways out, %d hot spots)", a.id, a.name, tostring(by), a.x, a.y, a.cfg.shape, a.cfg.w, a.cfg.h, a.cfg.minutes, a.cfg.people, K.zombieBudget(a.cfg), a.cfg.kind, #a.exits, #a.hots)
     S.note("IGUI_TWID_Note_open", a.name, a.cfg.minutes)
     S.dirty = true
@@ -628,7 +631,7 @@ function S.ADMIN.rad(p, args)
 end
 function S.ADMIN.dump(p)
     local d = S.store()
-    for id, a in pairs(d.areas) do LOG("dump area %s \"%s\" %d,%d left %s seats %d zombies made %d loaded %d", id, a.name, a.x, a.y, K.clock(a.endsAt - K.nowMs()), S.seats(id), a.spawned or 0, a.alive or 0) end
+    for id, a in pairs(d.areas) do LOG("dump area %s \"%s\" %d,%d left %s seats %d zombies made %d loaded %d, containers %d things %d, vehicles %d", id, a.name, a.x, a.y, K.clock(a.endsAt - K.nowMs()), S.seats(id), a.spawned or 0, a.alive or 0, a.lootBoxes or 0, a.lootItems or 0, a.carsMade or 0) end
     for id, c in pairs(d.cleanup) do LOG("dump clean-up %s: %d kinds left", id, K.countOf(c.outfits)) end
     for n, t in pairs(d.people) do LOG("dump trip %s: %s %s area %s to %d,%d shield %s", n, t.dir, t.stage, tostring(t.area), t.to.x, t.to.y, tostring(t.shield)) end
     for n, r in pairs(d.rad) do LOG("dump radiation %s: %.1f", n, r.v) end
@@ -661,7 +664,7 @@ function S.stateFor(p, name)
         st.trips = {}
         for n, o in pairs(d.people) do st.trips[#st.trips + 1] = { n, o.dir, o.stage, o.areaName, o.off ~= nil } end
         st.alive = {}
-        for id, a in pairs(d.areas) do st.alive[id] = { a.spawned or 0, a.alive or 0 } end
+        for id, a in pairs(d.areas) do st.alive[id] = { a.spawned or 0, a.alive or 0, a.lootBoxes or 0, a.lootItems or 0, a.carsMade or 0 } end
     end
     return st
 end
@@ -748,13 +751,15 @@ function S.onTick()
         if t then S.step(name, t, map[name], now) end
     end
     S.partyTick(map, now)
+    local players = {}
+    for name, p in pairs(map) do
+        local t = d.people[name]
+        players[#players + 1] = { x = p:getX(), y = p:getY(), hidden = t ~= nil and t.stage ~= "in" and t.stage ~= "guard" }
+    end
+    K.Loot.tick(d, players)
     if now - (S.zombieAt or 0) >= 1000 then
         S.zombieAt = now
-        local players = {}
-        for name, p in pairs(map) do
-            local t = d.people[name]
-            players[#players + 1] = { x = p:getX(), y = p:getY(), hidden = t ~= nil and t.stage ~= "in" and t.stage ~= "guard" }
-        end
+        K.Cars.tick(d, now, players)
         Z.tick(d, now, players)
         for _, a in pairs(d.areas) do S.checkExits(a) end
         K.Rad.tick(d, now, map)
@@ -770,6 +775,6 @@ if Events then
         Events.OnClientCommand.Add(function(module, command, p, args) if module == K.NET then S.handle(p, command, args) end end)
     end
 end
-LOG("THIS WORLD IS DIE %s loaded (phase 2)", K.VERSION)
+LOG("THIS WORLD IS DIE %s loaded (phase 3)", K.VERSION)
 
 return S

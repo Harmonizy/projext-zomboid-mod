@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.2.0: the map inside our window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.3.0: the map inside our window (client)
 --
 -- A part of the window that shows the game's own world map (UIWorldMap, the
 -- same Java part as the map of the M key) with our areas drawn over it.

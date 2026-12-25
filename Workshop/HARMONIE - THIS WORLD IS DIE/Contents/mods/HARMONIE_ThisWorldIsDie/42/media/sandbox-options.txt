@@ -139,3 +139,29 @@ option HARMONIE_TWID.DayDarkness
     page = HARMONIE_TWID,
     translation = TWID_DayDarkness,
 }
+
+option HARMONIE_TWID.AreaLoot
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_AreaLoot,
+}
+
+option HARMONIE_TWID.ContainersPerSecond
+{
+    type = integer,
+    min = 4,
+    max = 400,
+    default = 60,
+    page = HARMONIE_TWID,
+    translation = TWID_ContainersPerSecond,
+}
+
+option HARMONIE_TWID.AreaCars
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_AreaCars,
+}
