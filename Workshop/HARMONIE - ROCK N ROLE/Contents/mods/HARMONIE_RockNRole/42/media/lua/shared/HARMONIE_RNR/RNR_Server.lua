@@ -285,6 +285,9 @@ end
 function S.stateOf(p, e)
     local st = { lv = K.copy(e.lv), xp = {}, ab = K.copy(e.ab), eq = K.copy(e.eq), start = K.copy(e.start), wasReset = e.wasReset == true, hasOld = e.old ~= nil }
     for _, id in ipairs(K.ALL) do st.xp[id] = S.realXp(p, id) end
+    -- an ability of a mod that is not there now stays in the record, but nobody can show it
+    for s = 1, K.SLOTS do if st.eq and st.eq[s] and not K.ABILITY[st.eq[s]] then st.eq[s] = nil end end
+    for abId in pairs(e.ab or {}) do if not K.ABILITY[abId] then st.ab[abId] = nil end end
     st.tune = K.copy(K.tune)
     if S.apState then st.ap = S.apState(p) end
     if K.FX and K.FX.state then K.FX.state(p, e, st) end

@@ -164,6 +164,8 @@ function W:new(w, h)
     o.moveWithMouse = false
     if WIN.lastTab and not WIN.shows(WIN.lastTab) then WIN.lastTab = nil end
     o.tab, o.job, o.scroll, o.hits = WIN.lastTab or "tree", WIN.lastJob or C.pin() or 1, {}, {}
+    local q = K.PROFS[o.job] and K.PROFS[o.job].circle
+    if q then o.circle = q.id end
     return o
 end
 function W:setTab(id)
@@ -179,15 +181,27 @@ function W:setTab(id)
     end
 end
 function W:selectJob(i, abId)
-    local n = #K.PROFS
-    self.job = (math.floor(i) - 1 + n) % n + 1       -- 0 = the last one; % must not see a negative number
+    local n = #K.ORDER
+    i = math.floor(i)
+    local own = i > n and K.PROFS[i] and K.PROFS[i].circle or nil      -- a profession of a circle
+    self.job = own and i or (i - 1 + n) % n + 1       -- 0 = the last one; % must not see a negative number
+    if not own then self.wheelJob = self.job end
     WIN.lastJob = self.job
     self.abil = abId
     self.sel = nil      -- the whole profession on the right
-    self.circle = nil   -- the professions are on the large wheel
+    self.circle = own and own.id or nil
+end
+-- a circle without one of its professions: the wheel's own stays chosen behind it
+function W:noJob()
+    if self.job > #K.ORDER then
+        self.job, self.abil = self.wheelJob or 1, nil
+        WIN.lastJob = self.job
+    end
 end
 function W:focusSkill(id)
     self.circle = K.circleOf[id] and K.circleOf[id].on and K.circleOf[id].id or nil
+    local mine = K.PROFS[self.job]
+    if mine.left ~= id and mine.right ~= id then self:noJob() end
     if K.INDEX[id] then
         self:selectJob(K.INDEX[id])
         if self.look then self:look(self.job) end
@@ -264,7 +278,7 @@ function W:onMouseWheel(del)
         local g = self.geo
         local x, y = self:getMouseX(), self:getMouseY()
         if g and x < g.px - 8 then self:zoom(self.goal.z * (del > 0 and 1 / 1.22 or 1.22), x, y)
-        elseif self.circle then self.scroll.circle = math.max(0, (self.scroll.circle or 0) + del * 60)
+        elseif self.circle and self.job <= #K.ORDER then self.scroll.circle = math.max(0, (self.scroll.circle or 0) + del * 60)
         else self:goJob(self.job + (del > 0 and 1 or -1)) end
     else
         -- the Balance page has two parts that scroll

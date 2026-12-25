@@ -201,4 +201,40 @@ Q = {
  ("Yeah, it's hot. It's really hot. But there's someone in there, so I'm going in.", "ร้อนสิ ร้อนมากด้วย แต่มีคนติดอยู่ข้างใน ผมต้องเข้าไป"),
  ("Get away from the door! I'm breaking it down!", "ถอยห่างประตูหน่อย! ผมจะพังเข้าไปแล้ว!"),
  ("I promised my family I'd come back. And you're coming with me. Get up!", "ผมสัญญากับที่บ้านไว้แล้วว่าจะกลับ ไปด้วยกันนี่แหละ ลุก!")],
+# the five of the Lifestyle circle (tools/rnr_life.json)
+'performer': [
+ ("Sing along! Nobody left alive to complain about your voice anyway.", "ร้องตามมาเลย! เพี้ยนก็ร้องไป ไม่มีใครเหลือมาด่าแล้ว"),
+ ("Three shows a night in heels, honey. This is nothing.", "เมื่อก่อนเต้นคืนละสามรอบบนส้นสูงนะ แค่นี้จิ๊บๆ"),
+ ("Come closer, don't be shy. Front row is free tonight.", "ขยับมาใกล้ๆ สิ อายอะไร คืนนี้แถวหน้าฟรีนะ"),
+ ("On your feet! I can't hear you! Louder!", "ลุกๆๆ! ไม่ได้ยินเลย ขอเสียงหน่อย!"),
+ ("Last song, everybody. Don't you dare sit down!", "เพลงสุดท้ายแล้วทุกคน ห้ามใครนั่งเด็ดขาด!"),
+],
+'housekeeper': [
+ ("Shoes off! I just did that floor.", "ถอดรองเท้าก่อน! พื้นเพิ่งถูเสร็จ"),
+ ("Bend your knees, not your back. Thirty years of this, and look, still straight.", "ย่อเข่าสิ อย่าก้มหลัง ป้าทำมาสามสิบปี หลังยังตรงอยู่เลย"),
+ ("Put the radio on and give me a mop. That's a holiday for me.", "เปิดวิทยุ แล้วส่งไม้ถูพื้นมา แค่นี้ป้าก็เหมือนได้พักร้อนแล้ว"),
+ ("Guests at three! Come on, don't just stand there!", "แขกเข้าบ่ายสามนะ! เร็วเข้าๆ อย่ามัวยืน!"),
+ ("Blood? Cold water, never hot. Now get out of my way.", "เลือดเหรอ ใช้น้ำเย็น อย่าใช้น้ำร้อน เอ้า หลบไป ป้าจัดการเอง"),
+],
+'temple_kid': [
+ ("The old monk says sweep the yard and you sweep your head too. I just sweep. It works, though.", "หลวงพ่อบอกกวาดลานวัดก็เหมือนกวาดใจ ผมก็กวาดไปงั้นแหละ แต่มันโล่งจริงนะพี่"),
+ ("Breathe in... breathe out... hey, no sleeping! That's what I always do.", "หายใจเข้า... หายใจออก... อ้าว อย่าหลับสิพี่ ผมก็หลับประจำ"),
+ ("Forty temple dogs, all barking at once, every morning. This? This is quiet.", "หมาที่วัดสี่สิบตัว เห่าพร้อมกันทุกเช้า ผมชินแล้ว แค่นี้เงียบจะตาย"),
+ ("Wait, wait. One breath first. Okay. Now we run.", "เดี๋ยวๆ ขอหายใจทีนึงก่อน โอเค วิ่งได้"),
+ ("Yeah, I know they're behind the door. Let them knock.", "รู้แล้วว่าอยู่หลังประตู ปล่อยมันเคาะไปเถอะพี่"),
+],
+'therapist': [
+ ("That's three times you've said you're fine. So how are you, really?", "บอกว่าไม่เป็นไรมาสามรอบแล้วนะคะ ตกลงเป็นยังไงกันแน่"),
+ ("It doesn't have to be pretty. Just draw.", "ไม่ต้องวาดให้สวยค่ะ วาดไปเลย"),
+ ("Sit with me a minute. You don't have to say anything.", "มานั่งด้วยกันก่อนค่ะ ไม่ต้องเล่าอะไรก็ได้"),
+ ("Same corner tomorrow, same time. Bring your own pillow.", "พรุ่งนี้เวลาเดิม มุมเดิมนะคะ เอาหมอนมาเองด้วย"),
+ ("Everybody here lost somebody. Let's say their names, and then we eat.", "ทุกคนเสียใครไปกันทั้งนั้น คืนนี้มาพูดชื่อเขากันค่ะ แล้วค่อยกินข้าว"),
+],
+'artist': [
+ ("Hungry, broke and dumped. But I got a chorus out of it, so, worth it.", "ทั้งหิว ทั้งจน ทั้งโดนทิ้ง แต่ได้ท่อนฮุคมาท่อนนึง คุ้มว่ะ"),
+ ("Shh, wait, wait, I've got something! Who has a pen?", "ชู่ว! เดี๋ยวๆ มาแล้ว! ใครมีปากกาบ้าง"),
+ ("Done! Don't touch it, it's still wet. Is it good? Tell me it's good.", "เสร็จแล้ว! อย่าเพิ่งจับ สียังไม่แห้ง สวยปะ บอกว่าสวยหน่อย"),
+ ("My mom used to sing this one. I only know half of it, so I hum the rest.", "เพลงนี้แม่เคยร้องให้ฟัง จำได้ครึ่งเดียว ที่เหลือฮัมเอานะ"),
+ ("If I die tomorrow, play this one. Yeah. This one.", "ถ้าพรุ่งนี้ตาย เปิดเพลงนี้ให้ด้วยนะ เพลงนี้แหละ"),
+],
 }

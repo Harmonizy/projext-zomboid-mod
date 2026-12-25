@@ -12,7 +12,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 MEDIA = os.path.join(HERE, '..', '42', 'media')
 TEX = os.path.join(MEDIA, 'textures', 'HARMONIE_RNR')
-STEP = {a['id']: (p['id'], i + 1) for p in json.load(open(os.path.join(HERE, 'rnr_data.json'), encoding='utf-8')) for i, a in enumerate(p['abilities'])}
+STEP = {a['id']: (p['id'], i + 1) for f in ('rnr_data.json', 'rnr_life.json') for p in json.load(open(os.path.join(HERE, f), encoding='utf-8')) for i, a in enumerate(p['abilities'])}
 
 
 def square(im, n, room):

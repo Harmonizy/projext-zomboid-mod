@@ -3,7 +3,8 @@
 
     python3 mods/HARMONIE_RockNRole/tools/build_rnr.py
 
-From tools/rnr_data.json (33 professions, 165 abilities) and the texts below:
+From tools/rnr_data.json (33 professions, 165 abilities), tools/rnr_life.json
+(the 5 professions of the Lifestyle circle) and the texts below:
   42/media/lua/shared/HARMONIE_RNR/RNR_Data.lua
   42/media/lua/shared/Translate/{EN,TH}/IG_UI.json + Sandbox.json
   42/media/lua/shared/Translate/{EN,TH}/ItemName.json + Tooltip.json
@@ -17,6 +18,7 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 MEDIA = os.path.join(HERE, '..', '42', 'media')
 DATA = json.load(open(os.path.join(HERE, 'rnr_data.json'), encoding='utf-8'))
+LIFE = json.load(open(os.path.join(HERE, 'rnr_life.json'), encoding='utf-8'))
 PAGE = 'HARMONIE_RNR'
 sys.path.insert(0, HERE)
 from rnr_quotes import Q as QUOTES
@@ -56,13 +58,37 @@ T = {
  'G_trade': ("AP exchange", "แลกเปลี่ยน AP"),
  'G_trade_t': ("In the tab AP exchange you give things you carry and get AP for them. For now that is Money. The server counts what you have and takes it; the rate and a limit for each day are set by the admin.", "ที่แท็บแลกเปลี่ยน AP เอาของที่ถืออยู่มาแลกเป็น AP ได้ ตอนนี้ใช้ Money เซิร์ฟเวอร์เป็นคนนับและหักของ อัตราแลกและโควตาต่อวันแอดมินเป็นคนตั้ง"),
  'Ci_lifestyle': ("Lifestyle", "Lifestyle"),
- 'Ci_lifestyle_t': ("The skills of the mod Lifestyle: Hobbies on a circle of their own.", "สกิลของม็อด Lifestyle: Hobbies แยกเป็นวงของตัวเอง"),
+ 'Ci_lifestyle_t': ("Five skills of the mod Lifestyle: Hobbies and five professions between them.", "ห้าสกิลของม็อด Lifestyle: Hobbies กับห้าอาชีพที่อยู่ระหว่างสกิล"),
+ 'Ci_over': ("Click: all five skills", "คลิกเพื่อดูห้าสกิลรวมกัน"),
+ 'Dl_calm': ("Taken away", "ลดลงเท่าไร"),
+ 'Dl_calmPanic': ("Panic taken away", "ตื่นตระหนกลดลง"),
+ 'Dl_calmStress': ("Stress taken away", "เครียดลดลง"),
+ 'Dl_calmSad': ("Unhappiness taken away", "เศร้าลดลง"),
+ 'Dl_stress': ("Stress rises slower", "เครียดขึ้นช้าลง"),
+ 'Dl_xp': ("More XP", "XP เพิ่ม"),
+ 'Hud_mood': ("Stress %1  Boredom %2  Unhappy %3", "เครียด %1  เบื่อ %2  เศร้า %3"),
+ 'Hud_mood_t': ("How you feel, from 0 to 100. Lower is better.", "ความรู้สึกของคุณตอนนี้ 0 ถึง 100 ยิ่งน้อยยิ่งดี"),
+ 'Msg_lfNear': ("Worked on %1 people, you included", "ได้ผลกับ %1 คน รวมตัวคุณ"),
+ 'Msg_lfRally': ("%1 cheers you on: endurance back", "%1 ปลุกใจคุณ: Endurance กลับมาแล้ว"),
+ 'Msg_lfShow': ("%1 puts on a show: less endurance used near them", "%1 เปิดโชว์ใหญ่: อยู่ใกล้ๆ แล้วเสีย Endurance น้อยลง"),
+ 'Msg_lfLullaby': ("%1 sings for you: calmer now", "%1 ร้องเพลงกล่อม: ใจเย็นลงแล้ว"),
+ 'Msg_lfGroup': ("%1 brought everybody together: your mind is clear", "%1 ชวนทุกคนมาคุยกัน: ใจโล่งแล้ว"),
+ 'Msg_lfWork': ("%1 plays a masterwork: more XP near them", "%1 เล่นเพลงเอก: อยู่ใกล้ๆ แล้วได้ XP เพิ่ม"),
+ 'Msg_lfKind': ("%1 talked with you: that helped", "%1 มาคุยด้วย: ค่อยยังชั่ว"),
+ 'Msg_lfKindDone': ("%1 feels better", "%1 รู้สึกดีขึ้นแล้ว"),
+ 'Msg_lfHurry': ("Hurry up: hand work is faster now", "เร่งมือ: งานมือเร็วขึ้นแล้ว"),
+ 'Msg_lfStorm': ("Clean: blood gone from %1 tiles", "สะอาดแล้ว: เช็ดคราบเลือดไป %1 ช่อง"),
+ 'Msg_lfCalm': ("Deep breath: calmer now", "ตั้งสติแล้ว ใจเย็นลง"),
+ 'Msg_lfStill': ("Still mind: no panic, no stress", "ใจนิ่ง: ไม่ตื่นตระหนก ไม่เครียด"),
+ 'Msg_lfPiece': ("Finished! Boredom is gone", "งานเสร็จแล้ว! หายเบื่อเลย"),
+ 'Why_lfNoBlood': ("No blood on the floor near you", "แถวนี้ไม่มีคราบเลือดบนพื้น"),
+ 'Why_lfFine': ("Nothing to calm down right now", "ตอนนี้ยังไม่มีอะไรให้ต้องสงบ"),
  'Ci_wheel': ("33 professions", "33 อาชีพ"),
  'Ci_wheel_t': ("The large wheel with the skills of the game.", "วงล้อใหญ่ สกิลหลักของเกม"),
- 'Ci_count': ("%1 skills", "%1 สกิล"),
- 'CircleHint': ("Mouse wheel: zoom|Drag: move|Click a point: see it, raise it|Round buttons on the left: other circle", "ลูกกลิ้งเมาส์: ซูม|ลาก: เลื่อนภาพ|คลิกจุด: ดูและอัพ|ปุ่มกลมทางซ้าย: เปลี่ยนวง"),
+ 'Ci_count': ("%1 skills, %2 professions", "%1 สกิล %2 อาชีพ"),
+ 'CircleHint': ("Mouse wheel: zoom|Drag: move|Click a point: see it, raise it|Click a face: overview|Round buttons on the left: other circle", "ลูกกลิ้งเมาส์: ซูม|ลาก: เลื่อนภาพ|คลิกจุด: ดูและอัพ|คลิกรูปอาชีพ: ดูภาพรวม|ปุ่มกลมทางซ้าย: เปลี่ยนวง"),
  'G_circle': ("More circles", "วงอื่น"),
- 'G_circle_t': ("Skills of another mod get a circle of their own. With Lifestyle: Hobbies on the server two round buttons stand on the left of the skill tree: the large wheel and the Lifestyle circle with Music, Dancing, Cleaning, Meditation and Art. They need XP and AP like every other skill.", "สกิลของม็อดอื่นแยกเป็นวงของตัวเอง ถ้าเซิร์ฟเวอร์มี Lifestyle: Hobbies จะมีปุ่มกลมสองปุ่มทางซ้ายของผังสกิล คือวงล้อใหญ่ กับวง Lifestyle ที่มีดนตรี เต้นรำ ทำความสะอาด สมาธิ และศิลปะ ใช้ XP และ AP เหมือนสกิลอื่น"),
+ 'G_circle_t': ("Skills of another mod get a circle of their own. With Lifestyle: Hobbies on the server two round buttons stand on the left of the skill tree: the large wheel and the Lifestyle circle with Music, Dancing, Cleaning, Meditation and Art. They need XP and AP like every other skill. Between them stand five professions with five abilities each: Performer, Housekeeper, Temple Kid, Therapist and Artist.", "สกิลของม็อดอื่นแยกเป็นวงของตัวเอง ถ้าเซิร์ฟเวอร์มี Lifestyle: Hobbies จะมีปุ่มกลมสองปุ่มทางซ้ายของผังสกิล คือวงล้อใหญ่ กับวง Lifestyle ที่มีดนตรี เต้นรำ ทำความสะอาด สมาธิ และศิลปะ ใช้ XP และ AP เหมือนสกิลอื่น ระหว่างสกิลมีห้าอาชีพ อาชีพละห้าอบิลิตี้ คือ นักแสดง แม่บ้าน เด็กวัด นักบำบัด และศิลปิน"),
  'Msg_readyAp': ("%1: XP full. Level %2 costs %3 AP (you have %4)", "%1: XP เต็มแล้ว อัพเป็นเลเวล %2 ใช้ %3 AP (มีอยู่ %4)"),
  'No_full': ("%1: XP full", "%1: XP เต็มแล้ว"),
  'No_up': ("Click here to raise it to level %1", "คลิกตรงนี้เพื่ออัพเป็นเลเวล %1"),
@@ -84,7 +110,7 @@ T = {
  'Cond_off': ("Switched off by the server", "เซิร์ฟเวอร์ปิดความสามารถนี้อยู่"),
  'Msg_report': ("Written: Zomboid/Lua/%1", "เขียนแล้ว: Zomboid/Lua/%1"),
  'Kd_all': ("All", "ทั้งหมด"),
- 'Kd_all_t': ("Every ability of all 33 professions.", "อบิลิตี้ของทั้ง 33 อาชีพ"),
+ 'Kd_all_t': ("Every ability of every profession.", "อบิลิตี้ของทุกอาชีพ"),
  'Kd_P': ("Passive", "Passive"),
  'Kd_P_t': ("Works by itself once it is open.", "เปิดแล้วทำงานเอง ไม่ต้องกด"),
  'Kd_A': ("Active", "Active"),
@@ -123,7 +149,7 @@ T = {
  'Ba_ClearTip': ("Sets all counters to 0. The log file stays. Press twice.", "ตั้งตัวนับทั้งหมดเป็น 0 ไฟล์บันทึกยังอยู่ ต้องกดสองครั้ง"),
  'Ba_sure': ("Press again to set all counters to 0", "กดอีกครั้งเพื่อตั้งตัวนับทั้งหมดเป็น 0"),
  'Ba_rank': ("Ranking: %1", "อันดับ: %1"),
- 'Ba_rankTip': ("All 165 abilities by one counter. Press a symbol to choose it.", "เรียงความสามารถทั้ง 165 อันตามตัวนับที่เลือก กดสัญลักษณ์เพื่อเลือก"),
+ 'Ba_rankTip': ("All abilities by one counter. Press a symbol to choose it.", "เรียงความสามารถทั้งหมดตามตัวนับที่เลือก กดสัญลักษณ์เพื่อเลือก"),
  'Ba_down': ("Most first", "มากไปน้อย"),
  'Ba_up': ("Least first", "น้อยไปมาก"),
  'Ba_turn': ("Turns the order around.", "สลับลำดับ"),
@@ -311,7 +337,7 @@ T = {
  'Zd_give': ("Give AP and XP", "แจก AP และ XP"),
  'Dbg_Ap100': ("+100 AP", "+100 AP"), 'Dbg_Ap100Tip': ("Like one small quest.", "เท่ากับเควสเล็กหนึ่งอัน"),
  'Dbg_Xp5000': ("+5000 XP", "+5000 XP"), 'Dbg_Xp5000Tip': ("For the chosen skill.", "ให้สกิลที่เลือก"),
- 'Dbg_XpAll500': ("+500 XP all skills", "+500 XP ทุกสกิล"), 'Dbg_XpAll500Tip': ("500 XP for each of the 35 skills.", "ให้ทั้ง 35 สกิล สกิลละ 500 XP"),
+ 'Dbg_XpAll500': ("+500 XP all skills", "+500 XP ทุกสกิล"), 'Dbg_XpAll500Tip': ("500 XP for every skill.", "ให้ทุกสกิล สกิลละ 500 XP"),
  'Dbg_Ap500': ("+500 AP", "+500 AP"), 'Dbg_Ap500Tip': ("Gives AP to this account, as a quest would.", "แจก AP ให้บัญชีนี้ เหมือนได้จากเควส"),
  'Dbg_Ap5000': ("+5000 AP", "+5000 AP"), 'Dbg_Ap5000Tip': ("Enough for the first 20 points: one ultimate.", "พอสำหรับ 20 จุดแรก เท่ากับ Ultimate หนึ่งอัน"),
  'Dbg_ApClear': ("Clear AP", "ล้าง AP"), 'Dbg_ApClearTip': ("AP and all filled points of this account are gone. Levels stay as they are.", "AP และจุดที่เติมไว้ของบัญชีนี้หายหมด เลเวลยังเท่าเดิม"),
@@ -386,7 +412,7 @@ T = {
  'Char_Best': ("Best professions", "อาชีพที่สูงสุด"),
  'Char_Traits': ("Traits", "Trait"),
  'Char_NoTraits': ("none", "ไม่มี"),
- 'Char_Skills': ("All 35 skills", "สกิลทั้งหมด 35 สกิล"),
+ 'Char_Skills': ("All skills", "สกิลทั้งหมด"),
  'Char_GoTip': ("Show in the skill tree", "ดูในผังสกิล"),
  'Char_SkillTip': ("%1|Began at level %2 (profession and traits). Click: show in the skill tree.", "%1|เริ่มต้นที่เลเวล %2 (จากอาชีพและ Trait) คลิกเพื่อดูในผังสกิล"),
 
@@ -470,7 +496,7 @@ T = {
  'Dbg_FillAll': ("Fill XP of all skills", "เติม XP ทุกสกิล"),
  'Dbg_FillAllTip': ("Every skill reaches its next level line.", "ทุกสกิลมี XP ถึงเลเวลถัดไป"),
  'Dbg_OpenAll': ("Open all abilities", "เปิดความสามารถทั้งหมด"),
- 'Dbg_OpenAllTip': ("All 165, without conditions. They stay paused while the skills are too low.", "ทั้ง 165 อันโดยไม่ดูเงื่อนไข ถ้าสกิลยังต่ำจะเป็นสถานะหยุดชั่วคราว"),
+ 'Dbg_OpenAllTip': ("All of them, without conditions. They stay paused while the skills are too low.", "ทุกอันโดยไม่ดูเงื่อนไข ถ้าสกิลยังต่ำจะเป็นสถานะหยุดชั่วคราว"),
  'Dbg_ClearAb': ("Close all abilities", "ปิดความสามารถทั้งหมด"),
  'Dbg_ClearAbTip': ("Closes all abilities and empties the slots.", "ปิดความสามารถทั้งหมดและทำให้ช่องว่าง"),
  'Dbg_Restart': ("Start again", "เริ่มใหม่"),
@@ -1324,7 +1350,7 @@ def main():
     lua = ["-- GENERATED by tools/build_rnr.py from tools/rnr_data.json -- do not edit here",
            "HARMONIE_RNR = HARMONIE_RNR or {}", "local K = HARMONIE_RNR",
            "K.ORDER = { " + ", ".join('"%s"' % p['left'] for p in DATA) + " }", "K.PROFS = {"]
-    for p in DATA:
+    def prof(p):
         out['EN']['IGUI_RNR_P_' + p['id']], out['TH']['IGUI_RNR_P_' + p['id']] = pc(p['en']), pc(p['th'])
         out['EN']['IGUI_RNR_W_' + p['id']], out['TH']['IGUI_RNR_W_' + p['id']] = pc(p['who']), pc('%s (%s)' % (p['whoth'], p['who']))
         out['EN']['IGUI_RNR_Y_' + p['id']], out['TH']['IGUI_RNR_Y_' + p['id']] = pc(p['sen']), pc(p['sth'])
@@ -1338,11 +1364,22 @@ def main():
                 out[lang]['IGUI_RNR_Q_' + key] = check(QUOTES[p['id']][a['step'] - 1 if 'step' in a else a['lv'] // 2 - 1][i])
             lua.append('        { id = "%s", lv = %d, type = "%s", en = "%s" },' % (a['id'], a['lv'], a['type'], a['en'].replace('"', '\\"')))
         lua.append('    } },')
+    for p in DATA:
+        prof(p)
     q = json.load(open(os.path.join(HERE, 'rnr_wheel.json'), encoding='utf-8'))
     lua += ["}", "-- the wheel's places as parts of its radius (tools/rnr_wheel.json; the pictures use the same)", "K.WHEEL = { " + ", ".join('%s = %s' % (k, '{ %s }' % ', '.join(map(str, v)) if isinstance(v, list) else v) for k, v in q.items()) + " }",
             "-- a buff that runs is a moodle: its picture is media/ui/<id>.png, good = how strong its background is (1 - 4)", "K.MOODLES = {"]
     for m in MOODLES:
         lua.append('    { id = "%s", %s = "%s", good = %d%s },' % (m['id'], 'ab' if 'ab' in m else 'meal', m.get('ab') or m['meal'], m['good'], ', num = true' if m.get('num') else ''))
+    lua += ["}", "-- professions of the circles of other mods (tools/rnr_life.json); K.findCircles adds them once the mod is there", "K.CIRCLE_PROFS = {"]
+    for c in dict.fromkeys(p['circle'] for p in LIFE):
+        lua.append('  %s = {' % c)
+        ring = [p for p in LIFE if p['circle'] == c]
+        for i, p in enumerate(ring):
+            if p['right'] != ring[(i + 1) % len(ring)]['left']:
+                sys.exit('the circle does not close at ' + p['id'])
+            prof(p)
+        lua.append('  },')
     lua += ["}", "", "return K", ""]
     for i, p in enumerate(DATA):
         if p['right'] != DATA[(i + 1) % len(DATA)]['left']:
@@ -1374,7 +1411,7 @@ def main():
         os.makedirs(d, exist_ok=True)
         for fname, data in (('IG_UI.json', out[lang]), ('Sandbox.json', sb[lang]), ('ItemName.json', items[i]), ('Tooltip.json', tips[i]), ('Moodles.json', mood[i])):
             json.dump(data, open(os.path.join(d, fname), 'w', encoding='utf-8'), ensure_ascii=False, indent=4)
-    print('texts %d per language, %d professions, %d abilities, %d options' % (len(out['EN']), len(DATA), sum(len(p['abilities']) for p in DATA), len(OPTIONS)))
+    print('texts %d per language, %d professions, %d abilities, %d options' % (len(out['EN']), len(DATA + LIFE), sum(len(p['abilities']) for p in DATA + LIFE), len(OPTIONS)))
 
 
 if __name__ == '__main__':
