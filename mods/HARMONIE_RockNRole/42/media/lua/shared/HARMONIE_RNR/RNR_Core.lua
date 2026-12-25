@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.14.0"
+K.VERSION = "1.14.1"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -85,6 +85,8 @@ function K.nameOf(p)
 end
 function K.isAdmin(p)
     if not p then return false end
+    -- the beta test: the test tools are for everyone (called later, K.on stands below)
+    if K.on("BetaTest") then return true end
     if isDebugEnabled then
         local ok, d = pcall(isDebugEnabled)
         if ok and d then return true end
@@ -125,7 +127,7 @@ K.svDefaults = {
     APSystem = true, APFirst = 100, APStep = 10, APStepLate = 30, APMost = 500, APRefund = 50,
     APAbility1 = 100, APAbility2 = 200, APAbility3 = 400, APAbility4 = 800, APAbility5 = 2000,
     PassiveAP = true, LifestyleWheel = true,
-    ExchangeOn = true, ExchangeMoney = 10, ExchangeAP = 1, ExchangeDay = 0,
+    ExchangeOn = true, ExchangeMoney = 10, ExchangeAP = 1, ExchangeDay = 0, BetaTest = false, BetaAP = 100,
     PlayLog = true, PlayStats = true,
 }
 -- the play log and the counters (RNR_Log.lua puts the real ones here)

@@ -1,5 +1,9 @@
 {
     "Sandbox_HARMONIE_RNR": "HARMONIE - ROCK N ROLE",
+    "Sandbox_RNR_BetaTest": "BETA TEST: ทุกคนใช้ดีบักได้",
+    "Sandbox_RNR_BetaTest_tooltip": "เปิด: ผู้เล่นทุกคนมีแท็บดีบักและปรับสมดุล ใช้เครื่องมือได้ทั้งหมด รวมถึงใช้กับคนอื่น และ 1 Money แลก AP ได้ตามช่องถัดไป ทุกครั้งที่ใช้มีใน log ทดสอบเสร็จแล้วให้ปิด",
+    "Sandbox_RNR_BetaAP": "BETA TEST: 1 Money ได้กี่ AP",
+    "Sandbox_RNR_BetaAP_tooltip": "ใช้เฉพาะตอนเปิด beta test แทนอัตราแลกปกติทั้งสองช่อง",
     "Sandbox_RNR_Enabled": "เลเวลต้องกดอัพเอง",
     "Sandbox_RNR_Enabled_tooltip": "เปิด: สกิลจะหยุดที่เส้น XP จนกว่าผู้เล่นกดอัพในผังสกิล ปิด: เลเวลขึ้นเองตามเกม",
     "Sandbox_RNR_LockPassive": "ล็อก Strength และ Fitness ด้วย",

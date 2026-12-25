@@ -86,8 +86,9 @@ K.addExchangeKind("item", {
 })
 -- the first offer: loose Money (Base.Money, items_index.txt). A bundle has to be opened first
 K.addExchange({ id = "money", order = 1, name = "IGUI_RNR_Ex_money", tip = "IGUI_RNR_Ex_money_t",
-    needs = { { kind = "item", type = "Base.Money", n = function() return K.num("ExchangeMoney") end } },
-    ap = function() return K.num("ExchangeAP") end })
+    needs = { { kind = "item", type = "Base.Money", n = function() return K.on("BetaTest") and 1 or K.num("ExchangeMoney") end } },
+    -- while the beta test is on: one Money, BetaAP
+    ap = function() return K.num(K.on("BetaTest") and "BetaAP" or "ExchangeAP") end })
 
 -- ------------------------------------------------------------------ the server decides
 -- AP this account may still get by exchange (nil: no limit)

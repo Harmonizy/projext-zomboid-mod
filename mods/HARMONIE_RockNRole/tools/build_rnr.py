@@ -24,6 +24,7 @@ MOODLES = json.load(open(os.path.join(HERE, 'rnr_moodles.json'), encoding='utf-8
 
 # key (without IGUI_RNR_): (English, Thai)
 T = {
+ 'Beta_t': ("Beta test: the test tools (Debug, Balance) are open to everyone.|1 Money gives %1 AP.", "ช่วงทดสอบ: ทุกคนใช้เครื่องมือทดสอบได้ (แท็บดีบัก, ปรับสมดุล)|1 Money แลกได้ %1 AP"),
  'Tab_trade': ("AP exchange", "แลกเปลี่ยน AP"),
  'TabTip_trade': ("Give things you carry and get AP.", "เอาของที่ถืออยู่มาแลกเป็น AP"),
  'Ex_offers': ("What can be exchanged", "แลกอะไรได้บ้าง"),
@@ -79,7 +80,7 @@ T = {
  'Tab_char': ("Character", "ตัวละคร"),
  'Tab_guide': ("Guide", "คู่มือ"),
  'Tab_balance': ("Balance", "ปรับสมดุล"),
- 'TabTip_balance': ("What the abilities do on this server, and their numbers. Admins only.", "ดูว่าความสามารถถูกใช้แค่ไหน และปรับตัวเลขได้ เฉพาะแอดมิน"),
+ 'TabTip_balance': ("What the abilities do on this server, and their numbers. For admins, or for everyone during the beta test.", "ดูว่าความสามารถถูกใช้แค่ไหน และปรับตัวเลขได้ สำหรับแอดมิน หรือทุกคนในช่วง beta test"),
  'Cond_off': ("Switched off by the server", "เซิร์ฟเวอร์ปิดความสามารถนี้อยู่"),
  'Msg_report': ("Written: Zomboid/Lua/%1", "เขียนแล้ว: Zomboid/Lua/%1"),
  'Kd_all': ("All", "ทั้งหมด"),
@@ -236,7 +237,7 @@ T = {
  'TabTip_active': ("Every ability by kind: passive, active and craft. Your slots and their keys are on the right.", "อบิลิตี้ทั้งหมดแยกตามแบบ: Passive, Active, Craft ทางขวาคือช่องและปุ่มลัด"),
  'TabTip_char': ("Every skill of your character with its level and XP.", "ดูทุกสกิลของตัวละคร ทั้งเลเวลและ XP"),
  'TabTip_guide': ("How levels and abilities work.", "วิธีการทำงานของเลเวลและความสามารถ"),
- 'TabTip_debug': ("Test tools, admins only.", "เครื่องมือทดสอบ เฉพาะแอดมิน"),
+ 'TabTip_debug': ("Test tools. For admins, or for everyone during the beta test.", "เครื่องมือทดสอบ สำหรับแอดมิน หรือทุกคนในช่วง beta test"),
  'Close': ("Close (ESC)", "ปิด (ESC)"),
  'CloseTip': ("Close this window. The ESC key does the same.", "ปิดหน้าต่างนี้ กดปุ่ม ESC ก็ได้"),
  'Refresh': ("Refresh", "รีเฟรช"),
@@ -1228,6 +1229,10 @@ TIPS = {'Tooltip_RNR_MultiTool': ("Hammer, saw, screwdriver and pliers for recip
 
 # option, default, (EN, TH), (EN tooltip, TH tooltip): keep in step with K.svDefaults in RNR_Core.lua
 OPTIONS = [
+ ('BetaTest', False, ("BETA TEST: test tools for everyone", "BETA TEST: ทุกคนใช้ดีบักได้"),
+  ("On: every player has the tabs Debug and Balance with all tools, also for other players, and 1 Money gives the AP set below. Every use is in the log. Turn it off when the test is over.", "เปิด: ผู้เล่นทุกคนมีแท็บดีบักและปรับสมดุล ใช้เครื่องมือได้ทั้งหมด รวมถึงใช้กับคนอื่น และ 1 Money แลก AP ได้ตามช่องถัดไป ทุกครั้งที่ใช้มีใน log ทดสอบเสร็จแล้วให้ปิด")),
+ ('BetaAP', 100, ("BETA TEST: AP for 1 Money", "BETA TEST: 1 Money ได้กี่ AP"),
+  ("Only while the beta test is on. It takes the place of the two rates of the AP exchange.", "ใช้เฉพาะตอนเปิด beta test แทนอัตราแลกปกติทั้งสองช่อง"), 1, 100000),
  ('Enabled', True, ("Levels wait for the button", "เลเวลต้องกดอัพเอง"),
   ("On: a skill stops at the XP line until the player raises it in the skill tree. Off: levels go up by themselves as in the game.", "เปิด: สกิลจะหยุดที่เส้น XP จนกว่าผู้เล่นกดอัพในผังสกิล ปิด: เลเวลขึ้นเองตามเกม")),
  ('LockPassive', True, ("Strength and Fitness too", "ล็อก Strength และ Fitness ด้วย"),

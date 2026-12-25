@@ -674,7 +674,10 @@ if Events then
         Events.OnClientCommand.Add(function(module, command, p, args) if module == K.NET then S.handle(p, command, args) end end)
     end
     if Events.OnGameStart then Events.OnGameStart.Add(function() S.wrapLevelPerk("game start") end) end
-    if Events.OnServerStarted then Events.OnServerStarted.Add(function() S.wrapLevelPerk("server started") end) end
+    if Events.OnServerStarted then Events.OnServerStarted.Add(function()
+        S.wrapLevelPerk("server started")
+        if K.on("BetaTest") then LOG("BETA TEST is on: everyone may use the test tools") end
+    end) end
 end
 LOG("ROCK N ROLE %s ready: %d skills, %d professions, %d abilities", K.VERSION, #K.ALL, #K.PROFS, K.countOf(K.ABILITY))
 

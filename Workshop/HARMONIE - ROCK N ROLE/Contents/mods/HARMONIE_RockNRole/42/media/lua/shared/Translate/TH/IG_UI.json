@@ -1,4 +1,5 @@
 {
+    "IGUI_RNR_Beta_t": "ช่วงทดสอบ: ทุกคนใช้เครื่องมือทดสอบได้ (แท็บดีบัก, ปรับสมดุล)|1 Money แลกได้ %1 AP",
     "IGUI_RNR_Tab_trade": "แลกเปลี่ยน AP",
     "IGUI_RNR_TabTip_trade": "เอาของที่ถืออยู่มาแลกเป็น AP",
     "IGUI_RNR_Ex_offers": "แลกอะไรได้บ้าง",
@@ -54,7 +55,7 @@
     "IGUI_RNR_Tab_char": "ตัวละคร",
     "IGUI_RNR_Tab_guide": "คู่มือ",
     "IGUI_RNR_Tab_balance": "ปรับสมดุล",
-    "IGUI_RNR_TabTip_balance": "ดูว่าความสามารถถูกใช้แค่ไหน และปรับตัวเลขได้ เฉพาะแอดมิน",
+    "IGUI_RNR_TabTip_balance": "ดูว่าความสามารถถูกใช้แค่ไหน และปรับตัวเลขได้ สำหรับแอดมิน หรือทุกคนในช่วง beta test",
     "IGUI_RNR_Cond_off": "เซิร์ฟเวอร์ปิดความสามารถนี้อยู่",
     "IGUI_RNR_Msg_report": "เขียนแล้ว: Zomboid/Lua/%1",
     "IGUI_RNR_Kd_all": "ทั้งหมด",
@@ -211,7 +212,7 @@
     "IGUI_RNR_TabTip_active": "อบิลิตี้ทั้งหมดแยกตามแบบ: Passive, Active, Craft ทางขวาคือช่องและปุ่มลัด",
     "IGUI_RNR_TabTip_char": "ดูทุกสกิลของตัวละคร ทั้งเลเวลและ XP",
     "IGUI_RNR_TabTip_guide": "วิธีการทำงานของเลเวลและความสามารถ",
-    "IGUI_RNR_TabTip_debug": "เครื่องมือทดสอบ เฉพาะแอดมิน",
+    "IGUI_RNR_TabTip_debug": "เครื่องมือทดสอบ สำหรับแอดมิน หรือทุกคนในช่วง beta test",
     "IGUI_RNR_Close": "ปิด (ESC)",
     "IGUI_RNR_CloseTip": "ปิดหน้าต่างนี้ กดปุ่ม ESC ก็ได้",
     "IGUI_RNR_Refresh": "รีเฟรช",

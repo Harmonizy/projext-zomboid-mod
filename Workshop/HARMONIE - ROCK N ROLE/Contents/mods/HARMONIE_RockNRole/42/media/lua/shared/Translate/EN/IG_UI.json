@@ -1,4 +1,5 @@
 {
+    "IGUI_RNR_Beta_t": "Beta test: the test tools (Debug, Balance) are open to everyone.|1 Money gives %1 AP.",
     "IGUI_RNR_Tab_trade": "AP exchange",
     "IGUI_RNR_TabTip_trade": "Give things you carry and get AP.",
     "IGUI_RNR_Ex_offers": "What can be exchanged",
@@ -54,7 +55,7 @@
     "IGUI_RNR_Tab_char": "Character",
     "IGUI_RNR_Tab_guide": "Guide",
     "IGUI_RNR_Tab_balance": "Balance",
-    "IGUI_RNR_TabTip_balance": "What the abilities do on this server, and their numbers. Admins only.",
+    "IGUI_RNR_TabTip_balance": "What the abilities do on this server, and their numbers. For admins, or for everyone during the beta test.",
     "IGUI_RNR_Cond_off": "Switched off by the server",
     "IGUI_RNR_Msg_report": "Written: Zomboid/Lua/%1",
     "IGUI_RNR_Kd_all": "All",
@@ -211,7 +212,7 @@
     "IGUI_RNR_TabTip_active": "Every ability by kind: passive, active and craft. Your slots and their keys are on the right.",
     "IGUI_RNR_TabTip_char": "Every skill of your character with its level and XP.",
     "IGUI_RNR_TabTip_guide": "How levels and abilities work.",
-    "IGUI_RNR_TabTip_debug": "Test tools, admins only.",
+    "IGUI_RNR_TabTip_debug": "Test tools. For admins, or for everyone during the beta test.",
     "IGUI_RNR_Close": "Close (ESC)",
     "IGUI_RNR_CloseTip": "Close this window. The ESC key does the same.",
     "IGUI_RNR_Refresh": "Refresh",

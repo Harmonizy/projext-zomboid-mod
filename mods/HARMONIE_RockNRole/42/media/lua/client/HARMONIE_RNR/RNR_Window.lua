@@ -412,7 +412,12 @@ function W:drawTop()
     self:rect(0, 0, self.width, h, 1, COL.dark)
     self:rect(0, h - 1, self.width, 1, 1, COL.line)
     self:pic("logo", 14, (h - 40) / 2, 40, 40)
-    self:txt("ROCK N ROLE", 62, (h - fh(M)) / 2, COL.text, M)
+    local beta = K.on("BetaTest")
+    self:txt("ROCK N ROLE", 62, (h - fh(M)) / 2 - (beta and 7 or 0), COL.text, M)
+    if beta then
+        self:txt("BETA TEST", 62, h / 2 + 6, COL.gold)
+        self:hit(62, 4, tw("ROCK N ROLE", M), h - 8, nil, T("IGUI_RNR_Beta_t", tostring(K.num("BetaAP"))))
+    end
     local x = 62 + tw("ROCK N ROLE", M) + 26
     -- right side first: close, refresh
     local bh = fh(S) + 14

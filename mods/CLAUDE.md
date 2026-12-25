@@ -2475,6 +2475,10 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.14.1: sandbox BetaTest (off by default): K.isAdmin is true for
+  EVERYONE (tabs Debug and Balance, all tools, also on others; logged) and the
+  Money offer is 1 Money = BetaAP (100) instead of ExchangeMoney/ExchangeAP.
+  "BETA TEST" stands under the title of the window while it is on.
 - ROCK N ROLE 1.14.0 (owner's six points):
   * Strength/Fitness cost AP (sandbox PassiveAP). K.apFree(st,id,lv): levels
     up to e.start[id] never cost AP; e.passAp = one-time flag, what was raised

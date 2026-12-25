@@ -1,5 +1,9 @@
 {
     "Sandbox_HARMONIE_RNR": "HARMONIE - ROCK N ROLE",
+    "Sandbox_RNR_BetaTest": "BETA TEST: test tools for everyone",
+    "Sandbox_RNR_BetaTest_tooltip": "On: every player has the tabs Debug and Balance with all tools, also for other players, and 1 Money gives the AP set below. Every use is in the log. Turn it off when the test is over.",
+    "Sandbox_RNR_BetaAP": "BETA TEST: AP for 1 Money",
+    "Sandbox_RNR_BetaAP_tooltip": "Only while the beta test is on. It takes the place of the two rates of the AP exchange.",
     "Sandbox_RNR_Enabled": "Levels wait for the button",
     "Sandbox_RNR_Enabled_tooltip": "On: a skill stops at the XP line until the player raises it in the skill tree. Off: levels go up by themselves as in the game.",
     "Sandbox_RNR_LockPassive": "Strength and Fitness too",

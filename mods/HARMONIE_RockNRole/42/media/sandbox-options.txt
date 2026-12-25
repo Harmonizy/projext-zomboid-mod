@@ -1,5 +1,23 @@
 VERSION = 1,
 
+option HARMONIE_RNR.BetaTest
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_RNR,
+    translation = RNR_BetaTest,
+}
+
+option HARMONIE_RNR.BetaAP
+{
+    type = integer,
+    min = 1,
+    max = 100000,
+    default = 100,
+    page = HARMONIE_RNR,
+    translation = RNR_BetaAP,
+}
+
 option HARMONIE_RNR.Enabled
 {
     type = boolean,
