@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.3.0: the dark sky (shared, world side)
+-- HARMONIE - THIS WORLD IS DIE 0.4.0: the dark sky (shared, world side)
 --
 -- Owner 2026-12-25: the sky is always dark. By day like the evening, at
 -- night really black. Done with the admin values of the climate manager,

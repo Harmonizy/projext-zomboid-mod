@@ -165,3 +165,89 @@ option HARMONIE_TWID.AreaCars
     page = HARMONIE_TWID,
     translation = TWID_AreaCars,
 }
+
+option HARMONIE_TWID.Missions
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_Missions,
+}
+
+option HARMONIE_TWID.MissionHours
+{
+    type = integer,
+    min = 1,
+    max = 168,
+    default = 12,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionHours,
+}
+
+option HARMONIE_TWID.MissionOffers
+{
+    type = integer,
+    min = 1,
+    max = 20,
+    default = 6,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionOffers,
+}
+
+option HARMONIE_TWID.MissionsActive
+{
+    type = integer,
+    min = 1,
+    max = 6,
+    default = 3,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionsActive,
+}
+
+option HARMONIE_TWID.MissionReward1
+{
+    type = string,
+    default = Base.TinnedBeans 2/Base.AlcoholBandage 2/Base.RespiratorFilters 1,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionReward1,
+}
+
+option HARMONIE_TWID.MissionReward2
+{
+    type = string,
+    default = Base.GasmaskFilter 1/Base.Disinfectant 1/Base.CannedChili 2/Base.Bullets9mmBox 1,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionReward2,
+}
+
+option HARMONIE_TWID.MissionReward3
+{
+    type = string,
+    default = Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionReward3,
+}
+
+option HARMONIE_TWID.MissionWanted1
+{
+    type = string,
+    default = Base.TinnedSoup 4/Base.CannedCorn 4/Base.Soap2 2/Base.Battery 4/Base.Thread 3/Base.Matches 3,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionWanted1,
+}
+
+option HARMONIE_TWID.MissionWanted2
+{
+    type = string,
+    default = Base.Disinfectant 3/Base.ElectricWire 4/Base.DuctTape 2/Base.NailsBox 1/Base.ScrapMetal 8/Base.WaterPurificationTablets 1,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionWanted2,
+}
+
+option HARMONIE_TWID.MissionWanted3
+{
+    type = string,
+    default = Base.Antibiotics 3/Base.CarBattery1 1/Base.PropaneTank 1/Base.BlowTorch 2,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionWanted3,
+}

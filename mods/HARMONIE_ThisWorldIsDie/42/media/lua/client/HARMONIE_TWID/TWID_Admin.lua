@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.3.0: the admin page (client)
+-- HARMONIE - THIS WORLD IS DIE 0.4.0: the admin page (client)
 --
 -- Three parts: saved settings and what is open now (left), the settings of a
 -- new area (middle), the map to choose its place (right). The draft lives

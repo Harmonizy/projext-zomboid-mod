@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.3.0: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.4.0: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -203,6 +203,18 @@ function LO.lines()
             if p then e, far = K.nearExit(a, p:getX(), p:getY()) end
             if e and far <= K.EXIT_REACH then out[#out + 1] = { T("IGUI_TWID_Hud_atexit"), 0.52, 0.86, 0.46 }
             elseif e then out[#out + 1] = { T("IGUI_TWID_Hud_exit", string.format("%.0f", far), T("IGUI_TWID_Dir_" .. K.compass(e.x - p:getX(), e.y - p:getY()))), 0.62, 0.84, 1 } end
+            -- missions that can move on here
+            for _, m in ipairs(C.st.mis and K.Window and K.Window.misProgress and C.st.mis.active or {}) do
+                if m.kind ~= "bring" then
+                    local _, s, bad = K.Window.misProgress(m)
+                    local more = ""
+                    if m.kind == "scout" and not m.done and p then
+                        local q, d = K.nearExit({ exits = a.marks }, p:getX(), p:getY())
+                        if q then more = "   " .. T("IGUI_TWID_Hud_mark", string.format("%.0f", d), T("IGUI_TWID_Dir_" .. K.compass(q.x - p:getX(), q.y - p:getY()))) end
+                    end
+                    out[#out + 1] = { T("IGUI_TWID_Hud_mis", T("IGUI_TWID_Mshort_" .. m.kind), s) .. more, bad and 1 or m.done and 0.52 or 0.96, bad and 0.55 or m.done and 0.86 or 0.78, bad and 0.42 or m.done and 0.46 or 0.30 }
+                end
+            end
             if p and not K.inArea(a, p:getX(), p:getY()) then out[#out + 1] = { T("IGUI_TWID_Hud_outside"), 1, 0.55, 0.42 } end
         end
     end
@@ -236,7 +248,7 @@ for _, m in ipairs({ "onMouseDown", "onMouseUp", "onRightMouseDown", "onRightMou
 function LO.showLines()
     if LO.hud then LO.hud:removeFromUIManager() end
     local w = 600
-    local h = H:new((getCore():getScreenWidth() - w) / 2, 64, w, 220)
+    local h = H:new((getCore():getScreenWidth() - w) / 2, 64, w, 400)
     h.background, h.moveWithMouse = false, false
     h:initialise()
     h:addToUIManager()

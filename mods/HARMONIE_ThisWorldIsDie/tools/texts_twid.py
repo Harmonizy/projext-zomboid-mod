@@ -37,9 +37,36 @@ t("Party_ready", "ready", "พร้อมแล้ว"); t("Party_loading", "lo
 t("Accept", "Accept", "รับ"); t("Decline", "Decline", "ปฏิเสธ"); t("Kick", "Remove", "เอาออก"); t("Leave", "Leave the party", "ออกจากปาร์ตี้")
 t("Ready", "I am ready", "พร้อมแล้ว"); t("NotReady", "Not ready yet", "ยังไม่พร้อม"); t("Invite", "Invite", "เชิญ"); t("InParty", "In a party", "มีปาร์ตี้แล้ว")
 # later
-t("Soon", "Comes in phase %1", "มาในเฟส %1")
-t("Soon_missions", "Missions given by the colony, with rewards when you return.", "ภารกิจจาก colony พร้อมรางวัลเมื่อกลับมา")
 # log
+# missions
+t("Mis_mine", "My missions: %1", "ภารกิจของฉัน: %1"); t("Mis_board", "Board of the colony", "กระดานงานของ colony"); t("Mis_next", "New board in %1", "งานชุดใหม่ใน %1")
+t("Mis_count", "Finished so far: %1", "ทำสำเร็จแล้ว: %1 งาน"); t("Mis_none", "Nothing taken yet. Take one from the board on the right.", "ยังไม่ได้รับงาน เลือกจากกระดานทางขวา")
+t("Mis_off", "Missions are switched off on this server.", "เซิร์ฟเวอร์นี้ปิดระบบภารกิจ")
+t("Mis_hunt", "Kill %1 zombies", "กำจัดซอมบี้ %1 ตัว"); t("Mis_scout", "Scout %1 marked points", "สำรวจจุดที่กำหนด %1 จุด")
+t("Mis_bring", "Bring %1 x %2", "นำ %2 มาส่ง %1 ชิ้น"); t("Mis_time", "Stay inside for %1 min on one trip and come home", "อยู่ในพื้นที่ให้ครบ %1 นาทีในรอบเดียว แล้วกลับบ้าน")
+t("Mis_quiet", "Stay inside for %1 min without killing and come home", "อยู่ในพื้นที่ %1 นาทีโดยไม่ฆ่าซอมบี้ แล้วกลับบ้าน")
+t("Mis_zone_contaminated", "Come home from a contaminated area after %1 min", "กลับจากพื้นที่ปนเปื้อน หลังอยู่ครบ %1 นาที")
+t("Mis_zone_danger", "Come home from a high danger area after %1 min", "กลับจากพื้นที่อันตรายสูง หลังอยู่ครบ %1 นาที")
+t("Mis_hunt_t", "In any open area, on as many trips as you need. Kills of your party in the same area count too.", "ในพื้นที่ไหนก็ได้ กี่รอบก็ได้ ซอมบี้ที่ปาร์ตี้ในพื้นที่เดียวกันฆ่าก็นับ")
+t("Mis_scout_t", "Blue points on the map, three in every open area. It is enough that one of the party gets there.", "จุดสีฟ้าบนแผนที่ มีพื้นที่ละ 3 จุด คนในปาร์ตี้ไปถึงคนเดียวก็นับให้ทุกคนที่มีงานนี้")
+t("Mis_bring_t", "Hand them over here while you carry them. Favourites, things you wear and things more than half used up are never taken.", "พกติดตัวแล้วกดส่งที่นี่ จะไม่หยิบของที่กดถูกใจ สวมอยู่ หรือใช้ไปเกินครึ่ง")
+t("Mis_time_t", "Leave through a way out. Being brought back or dying does not count.", "ต้องกลับทางจุดถอนตัว ถ้าถูกพากลับหรือตายจะไม่นับ")
+t("Mis_quiet_t", "Only your own kills count against you. Leave through a way out.", "นับเฉพาะซอมบี้ที่คุณฆ่าเอง และต้องกลับทางจุดถอนตัว")
+t("Mis_zone_t", "Mind the mask and the filter. Leave through a way out.", "เตรียมหน้ากากกับฟิลเตอร์ให้พร้อม และต้องกลับทางจุดถอนตัว")
+for k, a, b in [("hunt", "Zombies", "ซอมบี้"), ("scout", "Scouting", "สำรวจ"), ("time", "Time inside", "อยู่ให้ครบ"), ("quiet", "Quiet", "ลอบเร้น"), ("zone", "Danger zone", "พื้นที่เสี่ยง")]: t("Mshort_" + k, a, b)
+for i, (a, b) in enumerate([("Easy", "ง่าย"), ("Medium", "ปานกลาง"), ("Hard", "ยาก")]): t(f"Mlevel_{i + 1}", a, b)
+t("Mis_reward", "Reward: %1", "รางวัล: %1"); t("Mis_done", "Done! Get your reward in the colony", "สำเร็จ! รับรางวัลที่ colony"); t("Mis_trip", "Not on a trip", "ยังไม่ได้ออกเดินทาง")
+t("Mis_loud", "You have killed: try again on the next trip", "ฆ่าซอมบี้ไปแล้ว: ลองใหม่รอบหน้า"); t("Mis_wrongzone", "Not this kind of area", "ไม่ใช่พื้นที่ประเภทนี้"); t("Mis_gohome", "Long enough: go to a way out", "ครบเวลาแล้ว: ไปจุดถอนตัว")
+t("Mis_incolony", "Only in the colony", "ทำได้ใน colony เท่านั้น"); t("Mis_take", "Take it", "รับงาน"); t("Mis_taken", "Taken", "รับไปแล้ว"); t("Mis_claim", "Get the reward", "รับรางวัล")
+t("Mis_give", "Hand over", "ส่งของ"); t("Mis_giveTip", "Takes what you carry, in several goes if you like.", "หยิบของที่พกอยู่ ทยอยส่งได้")
+t("Mis_drop", "Give up", "ยกเลิกงาน"); t("Mis_dropSure", "Really?", "แน่ใจ?"); t("Mis_dropTip", "It cannot be taken again, and what you handed over is gone.", "รับงานนี้ซ้ำไม่ได้ และของที่ส่งไปแล้วไม่คืน")
+t("Mis_roll", "New board", "สุ่มงานใหม่"); t("Mis_rollTip", "Admin: other missions for everybody. Taken ones stay.", "แอดมิน: เปลี่ยนกระดานของทุกคน งานที่รับไปแล้วไม่หาย")
+t("Mis_test", "Finish mine", "ทำของฉันให้เสร็จ"); t("Mis_testTip", "Admin, for trying it out: my missions are done at once.", "แอดมิน สำหรับทดสอบ: งานของฉันสำเร็จทันที")
+t("Msg_misdone", "Mission done! The reward waits in the colony.", "ภารกิจสำเร็จ! รอรับรางวัลที่ colony"); t("Msg_mispaid", "The reward is in your bag.", "ได้รับรางวัลเข้ากระเป๋าแล้ว")
+t("Why_misgone", "This mission is not there any more", "ไม่มีงานนี้แล้ว"); t("Why_mismany", "At most %1 missions at once", "รับได้ไม่เกิน %1 งานพร้อมกัน"); t("Why_misnone", "You carry nothing of that (favourites, worn and used up things do not count)", "ไม่มีของที่ต้องการติดตัว (ไม่นับของที่กดถูกใจ สวมอยู่ หรือใช้ไปเกินครึ่ง)")
+t("Hud_mis", "Mission, %1: %2", "งาน %1: %2"); t("Hud_mark", "nearest %1 tiles, %2", "ใกล้สุด %1 ช่อง ทาง%2")
+for k, a, b in [("trips", "Trips", "ออกเดินทาง"), ("home", "Came home", "กลับเองได้"), ("dead", "Died", "เสียชีวิต"), ("kills", "Zombies killed", "ฆ่าซอมบี้"), ("time", "Time inside", "เวลาในพื้นที่"), ("missions", "Missions", "ภารกิจ")]: t("Stat_" + k, a, b)
+t("Log_more", "Zombies killed: %1   radiation: %2   missions done on return: %3", "ฆ่าซอมบี้: %1   กัมมันตรังสี: %2   ภารกิจที่สำเร็จตอนกลับ: %3")
 t("Log_title", "My trips", "การเดินทางของฉัน"); t("Log_none", "No trips yet.", "ยังไม่เคยเดินทาง")
 t("Log_inside", "%1 inside", "อยู่ในพื้นที่ %1"); t("Log_never", "never got in", "ไม่ได้เข้าพื้นที่")
 t("Log_minago", "%1 min ago", "%1 นาทีที่แล้ว"); t("Log_hourago", "%1 hours ago", "%1 ชั่วโมงที่แล้ว")
@@ -52,8 +79,9 @@ G = [("open", "1. An area opens", "1. พื้นที่เปิด", "An ad
      ("guard", "4. Protection", "4. ช่วงป้องกัน", "After pressing, nothing can hurt or see you for some seconds. The line at the top counts down. Attacking ends it at once.", "หลังกดออกจากหน้าโหลด คุณจะเป็นอมตะและซอมบี้มองไม่เห็นไม่กี่วินาที มีตัวนับถอยหลังด้านบน ถ้าโจมตีจะหมดทันที"),
      ("search", "5. Search quietly", "5. ค้นหาอย่างเงียบๆ", "Take what you can carry and avoid the zombies. They stand everywhere in the area and do not come in waves. Vehicles of the area disappear with it: leave nothing in them.", "เก็บของเท่าที่ถือไหวและหลบซอมบี้ ซอมบี้กระจายอยู่ทั่วพื้นที่ ไม่ได้บุกมาเป็นระลอก รถของพื้นที่จะหายไปเมื่อพื้นที่ปิด อย่าทิ้งของไว้ในรถ"),
      ("mask", "6. Wear a mask", "6. ใส่หน้ากาก", "The air outside is radioactive. A mask with a filter makes it one step weaker, and the filter is used up while you breathe. Take a spare one. Some places inside an area are stronger than the rest.", "อากาศข้างนอกมีกัมมันตรังสี หน้ากากที่มีฟิลเตอร์ช่วยลดความแรงลงหนึ่งระดับ แต่ฟิลเตอร์หมดไปเรื่อยๆ ระหว่างหายใจ ควรพกสำรองไว้ บางจุดในพื้นที่แรงกว่าที่อื่น"),
-     ("home", "7. Reach a way out", "7. ไปที่จุดถอนตัว", "The green squares on the map and the green arrow show the ways out. Stand there and right-click, or press Return on the Map tab. After the time is up you have a few minutes, but the radiation is severe and no mask helps.", "จุดเขียวบนแผนที่และลูกศรเขียวบอกจุดถอนตัว ไปยืนตรงนั้นแล้วคลิกขวา หรือกดกลับ colony ในแท็บแผนที่ เมื่อหมดเวลาจะเหลืออีกไม่กี่นาที แต่รังสีจะรุนแรงและหน้ากากช่วยไม่ได้"),
-     ("body", "8. Recover at home", "8. พักฟื้นที่บ้าน", "Every point of radiation takes one percent off your highest endurance. At 100 you cannot run and lose health. It goes down again only in the colony.", "รังสี 1 แต้ม ลดเพดาน endurance ลง 1{pc} เมื่อครบ 100 จะวิ่งไม่ได้และเลือดลดเรื่อยๆ ค่ารังสีจะลดลงเมื่ออยู่ใน colony")]
+     ("home", "8. Reach a way out", "8. ไปที่จุดถอนตัว", "The green squares on the map and the green arrow show the ways out. Stand there and right-click, or press Return on the Map tab. After the time is up you have a few minutes, but the radiation is severe and no mask helps.", "จุดเขียวบนแผนที่และลูกศรเขียวบอกจุดถอนตัว ไปยืนตรงนั้นแล้วคลิกขวา หรือกดกลับ colony ในแท็บแผนที่ เมื่อหมดเวลาจะเหลืออีกไม่กี่นาที แต่รังสีจะรุนแรงและหน้ากากช่วยไม่ได้"),
+     ("body", "9. Recover at home", "9. พักฟื้นที่บ้าน", "Every point of radiation takes one percent off your highest endurance. At 100 you cannot run and lose health. It goes down again only in the colony.", "รังสี 1 แต้ม ลดเพดาน endurance ลง 1{pc} เมื่อครบ 100 จะวิ่งไม่ได้และเลือดลดเรื่อยๆ ค่ารังสีจะลดลงเมื่ออยู่ใน colony")]
+G.append(("missions", "7. Missions", "7. ภารกิจ", "Take missions in the colony: hunting, scouting, bringing things, or getting home from a bad place. The reward is paid in the colony.", "รับงานที่ colony เช่น ล่าซอมบี้ สำรวจ หาของมาส่ง หรือเอาตัวรอดกลับจากที่อันตราย รับรางวัลเมื่อกลับมาที่ colony"))
 for k, a, b, c, d in G: t("Guide_" + k, a, b); t("Guide_" + k + "_t", c, d)
 # loading screen
 t("Load_out", "To: %1", "ไปที่: %1"); t("Load_back", "Back from: %1", "กลับจาก: %1")
@@ -165,7 +193,17 @@ SB = [("Enabled", "boolean", True, None, "Mod on", "เปิดใช้ม็�
       ("DayDarkness", "integer", 55, (0, 100), "How dark the day is", "กลางวันมืดแค่ไหน", "0 = a normal day, 100 = as black as the night.", "0 = สว่างปกติ, 100 = มืดเท่ากลางคืน"),
       ("AreaLoot", "boolean", True, None, "Fill containers when an area opens", "เติมของในตู้เมื่อเปิดพื้นที่", "Off: containers stay as the game has them.", "ปิด: ตู้เป็นไปตามเกมปกติ"),
       ("ContainersPerSecond", "integer", 60, (4, 400), "Containers filled in a second", "เติมตู้ต่อวินาที", "Lower it when the server stutters.", "ลดลงถ้าเซิร์ฟเวอร์กระตุก"),
-      ("AreaCars", "boolean", True, None, "Vehicles in areas", "มีรถในพื้นที่", "Only vehicles made for an area are ever taken away.", "ม็อดจะลบเฉพาะรถที่สร้างให้พื้นที่เท่านั้น")]
+      ("AreaCars", "boolean", True, None, "Vehicles in areas", "มีรถในพื้นที่", "Only vehicles made for an area are ever taken away.", "ม็อดจะลบเฉพาะรถที่สร้างให้พื้นที่เท่านั้น"),
+      ("Missions", "boolean", True, None, "Missions", "ระบบภารกิจ", "A board of missions with rewards.", "กระดานงานพร้อมรางวัล"),
+      ("MissionHours", "integer", 12, (1, 168), "New board every (real hours)", "เปลี่ยนงานทุกกี่ชั่วโมงจริง", "Missions already taken stay.", "งานที่รับไปแล้วไม่หาย"),
+      ("MissionOffers", "integer", 6, (1, 20), "Missions on the board", "จำนวนงานบนกระดาน", "Easy, medium and hard ones mixed.", "ผสมระดับง่าย ปานกลาง ยาก"),
+      ("MissionsActive", "integer", 3, (1, 6), "Missions a player may have at once", "รับงานพร้อมกันได้กี่งาน", "Finished ones count until the reward is taken.", "งานที่เสร็จแล้วยังนับจนกว่าจะรับรางวัล"),
+      ("MissionReward1", "string", "Base.TinnedBeans 2/Base.AlcoholBandage 2/Base.RespiratorFilters 1", None, "Reward: easy", "รางวัลงานระดับง่าย", "Item type and how many, with / between: Base.TinnedBeans 2/Base.GasmaskFilter 1. Items of other mods work too.", "ชื่อไอเทมกับจำนวน คั่นด้วย / เช่น Base.TinnedBeans 2/Base.GasmaskFilter 1 ใช้ไอเทมจากม็อดอื่นได้"),
+      ("MissionReward2", "string", "Base.GasmaskFilter 1/Base.Disinfectant 1/Base.CannedChili 2/Base.Bullets9mmBox 1", None, "Reward: medium", "รางวัลงานระดับปานกลาง", "Item type and how many, with / between: Base.TinnedBeans 2/Base.GasmaskFilter 1. Items of other mods work too.", "ชื่อไอเทมกับจำนวน คั่นด้วย / เช่น Base.TinnedBeans 2/Base.GasmaskFilter 1 ใช้ไอเทมจากม็อดอื่นได้"),
+      ("MissionReward3", "string", "Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2", None, "Reward: hard", "รางวัลงานระดับยาก", "Item type and how many, with / between: Base.TinnedBeans 2/Base.GasmaskFilter 1. Items of other mods work too.", "ชื่อไอเทมกับจำนวน คั่นด้วย / เช่น Base.TinnedBeans 2/Base.GasmaskFilter 1 ใช้ไอเทมจากม็อดอื่นได้"),
+      ("MissionWanted1", "string", "Base.TinnedSoup 4/Base.CannedCorn 4/Base.Soap2 2/Base.Battery 4/Base.Thread 3/Base.Matches 3", None, "Wanted things: easy", "ของที่ต้องหามาส่ง ระดับง่าย", "The board picks one of them. Item type and how many, with / between.", "กระดานจะสุ่มมา 1 อย่าง ใส่ชื่อไอเทมกับจำนวน คั่นด้วย /"),
+      ("MissionWanted2", "string", "Base.Disinfectant 3/Base.ElectricWire 4/Base.DuctTape 2/Base.NailsBox 1/Base.ScrapMetal 8/Base.WaterPurificationTablets 1", None, "Wanted things: medium", "ของที่ต้องหามาส่ง ระดับปานกลาง", "The board picks one of them. Item type and how many, with / between.", "กระดานจะสุ่มมา 1 อย่าง ใส่ชื่อไอเทมกับจำนวน คั่นด้วย /"),
+      ("MissionWanted3", "string", "Base.Antibiotics 3/Base.CarBattery1 1/Base.PropaneTank 1/Base.BlowTorch 2", None, "Wanted things: hard", "ของที่ต้องหามาส่ง ระดับยาก", "The board picks one of them. Item type and how many, with / between.", "กระดานจะสุ่มมา 1 อย่าง ใส่ชื่อไอเทมกับจำนวน คั่นด้วย /")]
 
 def dump(path, d):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -185,6 +223,6 @@ for i, lang in enumerate(("EN", "TH")):
     dump(os.path.join(base, "Moodles.json"), m)
 o = "VERSION = 1,\n"
 for n, ty, d, r, *_ in SB:
-    o += f"\noption HARMONIE_TWID.{n}\n{{\n    type = {ty},\n" + (f"    min = {r[0]},\n    max = {r[1]},\n" if r else "") + f"    default = {str(d).lower()},\n    page = HARMONIE_TWID,\n    translation = TWID_{n},\n}}\n"
+    o += f"\noption HARMONIE_TWID.{n}\n{{\n    type = {ty},\n" + (f"    min = {r[0]},\n    max = {r[1]},\n" if r else "") + f"    default = {str(d).lower() if isinstance(d, bool) else d},\n    page = HARMONIE_TWID,\n    translation = TWID_{n},\n}}\n"
 open(os.path.join(MEDIA, "sandbox-options.txt"), "w").write(o)
 print(len(X), "texts,", len(SB), "sandbox options")

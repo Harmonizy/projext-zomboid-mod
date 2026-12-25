@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.3.0: the full screen window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.4.0: the full screen window (client)
 --
 -- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), admin
 -- (TWID_Admin.lua). Closed with the button or ESC. The map and the name box
@@ -365,6 +365,11 @@ function W:drawTop()
         self:txt(fit(label, w - iw - 14), x + 12 + iw, (h - fh(S)) / 2, c)
         if sel then self:rect(x + 4, h - 6, w - 8, 4, 1, COL.gold) end
         if id == "party" and C.st and #C.st.invites > 0 then self:rect(x + w - 12, 10, 8, 8, 1, COL.bad) end
+        if id == "missions" and C.st and C.st.mis then
+            local done = false
+            for _, m in ipairs(C.st.mis.active) do if m.done then done = true end end
+            if done then self:rect(x + w - 12, 10, 8, 8, 1, COL.good) end
+        end
         local tid = id
         self:hit(x, 0, w, h, function() self:setTab(tid) end)
         x = x + w

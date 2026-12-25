@@ -2640,7 +2640,19 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   screen, zombies. 2 (0.2.0, done) dark sky, radiation (Modern Status bar
   for the amount, Moodle Framework for the 3 exposure levels), masks /
   filters, HUD, extraction points. 3 (0.3.0, done) containers filled again +
-  vehicles (tagged ones only). 4 missions, rewards, balance.
+  vehicles (tagged ones only). 4 (0.4.0, done) missions, rewards, fuller
+  log. Balance numbers are first guesses: change them after a real test.
+- MISSIONS (TWID_Missions): one board for all (d.board, new every
+  MissionHours), d.mis[user].active keeps COPIES with progress, so a new board
+  or a death never touches a taken one. Taking, handing over and the reward
+  only in the colony, decided on the server; a finished one is taken off the
+  list BEFORE its reward is made. hunt / scout count for the party in the same
+  area; time / quiet / zone are judged in M.onHome (why == "home" only).
+  Kills: OnZombieDead + getAttackedBy on the server. Points to scout =
+  a.marks, sent only to who has the job. Rewards and wanted things are
+  sandbox STRINGS ("Base.X 2/Base.Y 1"), an unknown type is skipped + logged.
+  Small steps are pushed to that one player every 2 s (M.touched).
+  d.stat[user] = totals of the Log page. Admin: "New board", "Finish mine".
 - LOOT (TWID_Loot): the game's own ItemPickerJava.fillContainer decides WHAT,
   cfg.loot x the kind how much (whole rounds + chance, max 10). modData
   TWID_loot on the object = ids WE made: at the next opening only those go.
@@ -2682,7 +2694,8 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   side only; d.sky = ours, given back when the option goes off.
 - mod.info requires MoodleFramework and ModernStatus; the Lua also runs
   without them (TWID_Status).
-- NOT tried in the real game: fillContainer with a nil player on the server and
+- NOT tried in the real game: getAttackedBy at OnZombieDead on an MP server
+  (fire, cars), adding / removing carried items there; fillContainer with a nil player on the server and
   what the client sees (sendAddItemToContainer), item ids across a restart,
   addVehicleDebug on the server, part modData after a restart,
   permanentlyRemove in MP, the vehicle zones; masks' getUsedDelta / hasFilter and their sync,

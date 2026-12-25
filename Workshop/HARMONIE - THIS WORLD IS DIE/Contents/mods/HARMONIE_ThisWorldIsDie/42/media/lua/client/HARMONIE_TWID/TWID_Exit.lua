@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.3.0: the ways out in the world (client)
+-- HARMONIE - THIS WORLD IS DIE 0.4.0: the ways out in the world (client)
 --
 -- A green ring on the ground and the game's arrow towards the nearest way
 -- out while in an area. Right-click there -> return to the colony (the same
