@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.3.1"
+K.VERSION = "1.4.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -78,7 +78,8 @@ end
 -- where the world lives: single player here, MP the server
 function K.authority() return not (isClient and isClient()) end
 function K.mp() return (isClient and isClient()) or (isServer and isServer()) end
-function K.isPlayer(p) return p ~= nil and instanceof ~= nil and instanceof(p, "IsoPlayer") end
+-- (an animal is a kind of IsoPlayer inside the game)
+function K.isPlayer(p) return p ~= nil and instanceof ~= nil and instanceof(p, "IsoPlayer") and not instanceof(p, "IsoAnimal") end
 function K.nameOf(p)
     local n = call(p, "getUsername")
     return n and tostring(n) ~= "" and tostring(n) or "player"

@@ -147,6 +147,7 @@ function FX.saveLook(p, e, mem)
                 else K.logOnce("saver:" .. q.ab, "Body", "%s FAILED: %s", q.ab, tostring(n)) end
             end
         end
+        if FX.guestSaver then share = share + FX.guestSaver(p, mem) end      -- a good meal (RNR_Nature)
         share = math.max(FX.SAVE_MIN, math.min(FX.SAVE_MAX, share))
         if share ~= 0 then
             FX.stats(p, { ENDURANCE = drop * share })

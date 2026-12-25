@@ -1,3 +1,6 @@
 {
-    "Base.RNR_HerbRemedy": "Herbal Remedy"
+    "Base.RNR_HerbRemedy": "Herbal Remedy",
+    "Base.RNR_DriedFish": "Dried Fish",
+    "Base.RNR_SmokedFish": "Smoked Fish",
+    "Base.RNR_PickledFish": "Jar of Pickled Fish"
 }

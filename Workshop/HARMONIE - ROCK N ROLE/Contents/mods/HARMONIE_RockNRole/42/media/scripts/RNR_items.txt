@@ -21,4 +21,59 @@ module Base
         Medical = true,
         OnEat = HARMONIE_RNR_OnDrink,
     }
+
+    /* preserved fish of the Seafood Chef: only the server makes them */
+    item RNR_DriedFish
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Icon = RNR_DriedFish,
+        Weight = 0.15,
+        FoodType = Fish,
+        HungerChange = -22.0,
+        ThirstChange = 5.0,
+        Calories = 205.0,
+        Carbohydrates = 1.0,
+        Lipids = 12.0,
+        Proteins = 28.5,
+        DaysFresh = 120,
+        DaysTotallyRotten = 240,
+        EvolvedRecipe = Soup:15;Stew:15;Stir fry:15;Rice:15;Pasta:15;Salad:10;Sandwich:5,
+        EvolvedRecipeName = Fish,
+    }
+    item RNR_SmokedFish
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Icon = RNR_SmokedFish,
+        Weight = 0.2,
+        FoodType = Fish,
+        HungerChange = -25.0,
+        UnhappyChange = -5,
+        Calories = 215.0,
+        Carbohydrates = 1.0,
+        Lipids = 12.5,
+        Proteins = 28.5,
+        DaysFresh = 60,
+        DaysTotallyRotten = 120,
+        EvolvedRecipe = Pizza:15;Soup:15;Stew:15;Pie:15;Rice:15;Pasta:15;Salad:10;Sandwich:5;Burger:10,
+        EvolvedRecipeName = Fish,
+    }
+    item RNR_PickledFish
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Icon = RNR_PickledFish,
+        Weight = 0.6,
+        FoodType = Fish,
+        HungerChange = -48.0,
+        Calories = 420.0,
+        Carbohydrates = 4.0,
+        Lipids = 24.0,
+        Proteins = 57.0,
+        DaysFresh = 180,
+        DaysTotallyRotten = 360,
+        ReplaceOnUse = Base.EmptyJar,
+        WorldStaticModel = JarGlass_Ground,
+    }
 }

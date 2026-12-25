@@ -1,3 +1,6 @@
 {
-    "Base.RNR_HerbRemedy": "ยาสมุนไพร"
+    "Base.RNR_HerbRemedy": "ยาสมุนไพร",
+    "Base.RNR_DriedFish": "ปลาแห้ง",
+    "Base.RNR_SmokedFish": "ปลารมควัน",
+    "Base.RNR_PickledFish": "ปลาดองในโหล"
 }

@@ -23,6 +23,15 @@ require "HARMONIE_RNR/RNR_Job_Courier"
 require "HARMONIE_RNR/RNR_Job_Scout"
 require "HARMONIE_RNR/RNR_Job_Assassin"
 require "HARMONIE_RNR/RNR_Job_Blade"
+require "HARMONIE_RNR/RNR_Job_Hunter"
+require "HARMONIE_RNR/RNR_Job_Tracker"
+require "HARMONIE_RNR/RNR_Job_Leather"
+require "HARMONIE_RNR/RNR_Job_Livestock"
+require "HARMONIE_RNR/RNR_Job_Rancher"
+require "HARMONIE_RNR/RNR_Job_GardenChef"
+require "HARMONIE_RNR/RNR_Job_SeafoodChef"
+require "HARMONIE_RNR/RNR_Job_Spearfisher"
+require "HARMONIE_RNR/RNR_Job_StoneKnapper"
 local K = HARMONIE_RNR
 local call = K.call
 K.Client = K.Client or {}
@@ -132,6 +141,17 @@ function C.abilityFacts(a)
     end
     return s
 end
+-- the same facts, one symbol each: { icon, short text, { tip } }
+function C.factChips(a)
+    local out = { { K.isUlt(a) and "crown" or K.isHotbar(a) and "press" or a.type:sub(1, 1) == "C" and "tool" or "eye", K.T("IGUI_RNR_Type_" .. a.type:sub(1, 1)), { tip = K.T("IGUI_RNR_Type_" .. a.type:sub(1, 1) .. "_t") } } }
+    local d = K.FX.DEF[a.id]
+    if d and K.isHotbar(a) then
+        if (d.dur or 0) > 0 and not d.hideDur then out[#out + 1] = { "clock", span(d.dur), { tip = K.T("IGUI_RNR_Fact_dur", span(d.dur)) } } end
+        local cd = K.FX.cooldown(a.id)
+        if cd > 0 then out[#out + 1] = { "wait", span(cd), { tip = K.T("IGUI_RNR_Fact_cd", span(cd)) } } end
+    end
+    return out
+end
 -- the person of a profession: "Red, 46" and the line about them
 function C.whoName(i) return K.PROFS[i] and K.T("IGUI_RNR_WhoAge", K.T("IGUI_RNR_W_" .. K.PROFS[i].id), tostring(K.PROFS[i].age)) or "?" end
 function C.whoTip(i) return C.whoName(i) .. "|" .. K.T("IGUI_RNR_Y_" .. K.PROFS[i].id) end
@@ -176,7 +196,9 @@ function C.handle(command, args)
         local p = C.me()
         if p and p.playGainExperienceLevelSound then call(p, "playGainExperienceLevelSound") end
     elseif command == "msg" then
-        C.tell(K.T(tostring(args.key), args.a1, args.a2), args.bad)
+        -- an argument may be a key of ours or "item:<type>"
+        local word = K.Box and K.Box.word or tostring
+        C.tell(K.T(tostring(args.key), args.a1 ~= nil and word(args.a1) or nil, args.a2 ~= nil and word(args.a2) or nil), args.bad)
     elseif command == "players" then
         C.players = args.list or {}
         C.gen = C.gen + 1

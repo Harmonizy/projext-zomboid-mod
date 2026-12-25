@@ -2470,6 +2470,32 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.4.0 (owner 2026-12-24/25): phase 3 batch B, nature and food:
+  hunter, tracker, leatherworker, livestock_producer, rancher, garden_chef,
+  seafood_chef, spearfisher, stone_knapper (45 abilities; 105 of 165 work).
+  * Owner: "many pixel pictures and symbols, little text, long text only on
+    hover, several well-proportioned zones" -- for every page and window of
+    THIS mod. Kit = `client/RNR_Kit.lua` (W:zone / tile / chip / meter; tips:
+    first line gold, "|" = new line). A new window = zones of tiles; words go
+    into `tip`. HUD lines carry pictures, their words are in `.tip`.
+  * `shared/RNR_Nature.lua` (K.Nature) = the one place that wraps the game's
+    foraging, butchering, skinning, eating, cooking and crafting functions;
+    abilities hook in with N.on(what, abId, fn). Log line names what it found.
+    Nine `RNR_Job_*.lua`, windows `client/RNR_Cards / Bench / Farm / Spear.lua`.
+  * Vanilla facts read from the game's Lua: ButcheringUtil gives small animals
+    (hen, rabbit, mouse, rat, turkey: parts not in AnimalPartsDefinitions.meat)
+    in addAnimalPart, not giveMeatModified; a fish weighs kg x 2.2 in item
+    weight; a bag's weight reduction is saved but its room is not (put back
+    from modData RNR_bag every 10 s); HandWeapon / clothes keep ConditionMax
+    from the script.
+  * Text keys are also looked up by a short name (rk("Lk_size"),
+    "IGUI_RNR_" .. key): search for the short name before deleting a key.
+  * Not run in the real game: meat / hide counts on MP servers, bag room and
+    food values in MP, setMaleGenome / setFertilized / setPregnancyTime,
+    createFish on the server, animal / trough / plant numbers on MP clients.
+  Mock tests: scratchpad test_rnrfx140.py (103; real vanilla butchering and
+  fishing files under it), test_rnrui100.py (86).
+  Left: batch C (craft + repair: 02 15 16 24 25 26 29 30 31 32), D (27 28).
 ## Life With Style vending look (LWS 1.6.1, 2026-12-18)
 - Owner: "the placed vending machine looks like location_shop_accessories_01_16".
   LWS_Vending V.DEFAULT_SPRITE; V.findSprite order: an admin's saved choice

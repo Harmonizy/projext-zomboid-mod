@@ -268,7 +268,7 @@ function W:pic(name, x, y, w, h, a, c)
         local s = smallOf[name]
         if s == nil then
             local p = name:match("^(%a%a%a?%a?)_")
-            s = (SMALL[name] or p == "sk" or p == "type" or p == "on" or p == "of") and name .. "_s" or false
+            s = (SMALL[name] or p == "sk" or p == "type" or p == "on" or p == "of" or p == "ic") and name .. "_s" or false
             smallOf[name] = s
         end
         name = s or name

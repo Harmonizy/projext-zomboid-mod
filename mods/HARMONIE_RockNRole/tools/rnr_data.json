@@ -378,8 +378,8 @@
     "type": "P",
     "en": "Animal Knowledge",
     "th": "รู้จักสัตว์ป่า",
-    "den": "See the kind, rough age and condition of wild animals in view.",
-    "dth": "เห็นประเภท อายุโดยประมาณ และสภาพของสัตว์ป่าที่มองเห็น"
+    "den": "Right-click a living animal: kind, sex, age, health, weight, stress, size, and whether it is wild.",
+    "dth": "คลิกขวาที่สัตว์เป็น จะเห็นชนิด เพศ อายุ สุขภาพ น้ำหนัก ความเครียด ขนาด และเป็นสัตว์ป่าหรือไม่"
    },
    {
     "id": "hunter.hunting_instinct",
@@ -387,8 +387,8 @@
     "type": "P",
     "en": "Hunting Instinct",
     "th": "สัญชาตญาณพราน",
-    "den": "You notice animal signs from 25% further away.",
-    "dth": "เพิ่มระยะตรวจร่องรอยสัตว์ 25%"
+    "den": "Tracks and animal remains are found 25% more often while searching. The nearest wild animal within 30 tiles is shown on the screen.",
+    "dth": "พบร่องรอยและซากสัตว์จากการค้นหาบ่อยขึ้น 25% และบอกสัตว์ป่าที่ใกล้ที่สุดในระยะ 30 ช่องบนจอ"
    },
    {
     "id": "hunter.mark_prey",
@@ -396,8 +396,8 @@
     "type": "A",
     "en": "Mark Prey",
     "th": "หมายเป้าหมาย",
-    "den": "Marks an animal you can see and keeps its last position on your own map.",
-    "dth": "ทำเครื่องหมายสัตว์ที่มองเห็น และจำตำแหน่งล่าสุดไว้บนแผนที่ของตัวเอง"
+    "den": "Marks the wild animal you face, up to 40 tiles away. Its direction and distance stay on the screen for 3 minutes.",
+    "dth": "ทำเครื่องหมายสัตว์ป่าที่คุณหันหา ไกลสุด 40 ช่อง บอกทิศและระยะบนจอนาน 3 นาที"
    },
    {
     "id": "hunter.clean_kill",
@@ -405,8 +405,8 @@
     "type": "P",
     "en": "Clean Kill",
     "th": "ล่าอย่างประณีต",
-    "den": "Accurate kills keep the meat and hide in better shape until you butcher.",
-    "dth": "การล่าที่แม่นยำช่วยรักษาคุณภาพเนื้อและหนัง บันทึกคุณภาพไว้กับซากจนชำแหละ"
+    "den": "An animal you bring down with at most 2 hits gives 20% more meat.",
+    "dth": "สัตว์ที่คุณล้มได้ภายใน 2 ครั้ง ให้เนื้อเพิ่ม 20%"
    },
    {
     "id": "hunter.trophy_hunt",
@@ -414,8 +414,8 @@
     "type": "U",
     "en": "Trophy Hunt",
     "th": "ภารกิจล่าสัตว์พิเศษ",
-    "den": "Read the signs to start a hunt for one special animal with trophy materials, once per target.",
-    "dth": "วิเคราะห์ร่องรอยเพื่อเริ่มภารกิจสัตว์คุณภาพพิเศษและรับวัตถุดิบ Trophy หนึ่งครั้งต่อเป้าหมาย"
+    "den": "Names the largest wild animal within 60 tiles for 10 minutes. Bring it down: 50% more meat, a second hide when skinned, 40 XP for Aiming and Tracking.",
+    "dth": "ชี้สัตว์ป่าตัวใหญ่สุดในระยะ 60 ช่อง นาน 10 นาที ถ้าล้มได้: เนื้อเพิ่ม 50% ได้หนังผืนที่สองตอนเลาะ และ XP Aiming กับ Tracking อย่างละ 40"
    }
   ]
  },
@@ -448,8 +448,8 @@
     "type": "P",
     "en": "Footprint Reading",
     "th": "อ่านรอยเท้า",
-    "den": "Read the age and direction of animal tracks in more detail.",
-    "dth": "ดูอายุและทิศทางรอยเท้าสัตว์ละเอียดขึ้น"
+    "den": "Tracks found while searching show the animal, how old they are and where it went.",
+    "dth": "ร่องรอยที่พบจากการค้นหาจะบอกชนิดสัตว์ ความเก่า และทิศที่มันไป"
    },
    {
     "id": "tracker.trail_memory",
@@ -457,8 +457,8 @@
     "type": "P",
     "en": "Trail Memory",
     "th": "จดจำร่องรอย",
-    "den": "Signs you find stay on your own map for a while.",
-    "dth": "บันทึกร่องรอยที่พบลงแผนที่ส่วนตัวชั่วคราว"
+    "den": "Tracks you find stay on your map for 72 hours (the last 60).",
+    "dth": "ร่องรอยที่พบจะอยู่บนแผนที่ของคุณ 72 ชั่วโมง (60 จุดล่าสุด)"
    },
    {
     "id": "tracker.trail_analysis",
@@ -466,8 +466,8 @@
     "type": "A",
     "en": "Trail Analysis",
     "th": "วิเคราะห์เส้นทาง",
-    "den": "Rates how good a spot is for a trap.",
-    "dth": "ประเมินความเหมาะสมของพื้นที่สำหรับวางกับดัก"
+    "den": "Shows for every animal how good this place is for a trap.",
+    "dth": "บอกว่าที่ตรงนี้เหมาะวางกับดักสัตว์แต่ละชนิดแค่ไหน"
    },
    {
     "id": "tracker.predict_movement",
@@ -475,8 +475,8 @@
     "type": "A",
     "en": "Predict Movement",
     "th": "คาดทางเดิน",
-    "den": "Estimates where animals will pass from several signs, shown as an area.",
-    "dth": "ประเมินบริเวณที่สัตว์น่าจะผ่านจากร่องรอยหลายจุด แสดงเป็นพื้นที่คาดการณ์"
+    "den": "Shows the areas where wild animals are now, within 120 tiles, on your map for 10 minutes.",
+    "dth": "แสดงบริเวณที่มีสัตว์ป่าในระยะ 120 ช่องบนแผนที่ นาน 10 นาที"
    },
    {
     "id": "tracker.hunting_ground",
@@ -484,8 +484,8 @@
     "type": "U",
     "en": "Hunting Ground",
     "th": "เขตล่าสัตว์",
-    "den": "Set one hunting ground of your own: traps inside catch 25% more often. One ground at a time.",
-    "dth": "กำหนดเขตล่าสัตว์ของตัวเอง กับดักในเขตจับสัตว์ได้บ่อยขึ้น 25% มีได้ครั้งละหนึ่งเขต"
+    "den": "Makes 50 tiles around you your hunting ground: your traps in it get a second try every hour, 25% of the time. Until you choose a new one.",
+    "dth": "กำหนดพื้นที่ 50 ช่องรอบตัวเป็นเขตล่าสัตว์ กับดักของคุณในเขตมีโอกาส 25% ทุกชั่วโมงที่จะได้ลองจับอีกครั้ง อยู่จนกว่าจะเลือกเขตใหม่"
    }
   ]
  },
@@ -588,8 +588,8 @@
     "type": "P",
     "en": "Leather Grading",
     "th": "ประเมินหนัง",
-    "den": "Shows the quality and usable area of a hide.",
-    "dth": "แสดงคุณภาพและพื้นที่ใช้งานของหนังสัตว์"
+    "den": "Right-click leather, leather clothes or a bag: size, strips it gives, condition, protection, room.",
+    "dth": "คลิกขวาที่หนัง เสื้อผ้าหนัง หรือกระเป๋า จะเห็นขนาด จำนวนแถบหนัง สภาพ การป้องกัน และความจุ"
    },
    {
     "id": "leatherworker.careful_skinning",
@@ -597,8 +597,8 @@
     "type": "P",
     "en": "Careful Skinning",
     "th": "เลาะหนังอย่างประณีต",
-    "den": "20% more whole hides from butchering.",
-    "dth": "เพิ่มผลผลิตหนังสมบูรณ์จากการชำแหละ 20%"
+    "den": "20% chance of a second hide when you skin an animal.",
+    "dth": "มีโอกาส 20% ได้หนังเพิ่มอีกผืนเมื่อเลาะหนังสัตว์"
    },
    {
     "id": "leatherworker.reinforced_leather",
@@ -606,8 +606,8 @@
     "type": "C",
     "en": "Reinforced Leather",
     "th": "หนังเสริมแรง",
-    "den": "Make reinforced leather that strengthens clothes and gear.",
-    "dth": "ผลิตหนังเพิ่มความแข็งแรงให้เสื้อผ้าและอุปกรณ์"
+    "den": "Gives worn leather things half of their lost condition back: 4 leather strips, thread and a needle.",
+    "dth": "ซ่อมของหนังที่สึก คืนสภาพครึ่งหนึ่งของที่เสียไป ใช้แถบหนัง 4 ชิ้น ด้าย และเข็ม"
    },
    {
     "id": "leatherworker.custom_fitting",
@@ -615,8 +615,8 @@
     "type": "S",
     "en": "Custom Fitting",
     "th": "ปรับให้พอดี",
-    "den": "Adjust bags, shoes and supported saddles so they work better.",
-    "dth": "ปรับกระเป๋า รองเท้า และอานม้าบางชนิดให้ใช้งานได้ดีขึ้น"
+    "den": "Fits the bag on your back to you: 5 more weight reduction, once per bag. Uses 2 leather strips and thread.",
+    "dth": "ปรับกระเป๋าที่สะพายให้พอดีตัว ลดน้ำหนักเพิ่ม 5 ทำได้ครั้งเดียวต่อใบ ใช้แถบหนัง 2 ชิ้นและด้าย"
    },
    {
     "id": "leatherworker.masterwork_backpack",
@@ -624,8 +624,8 @@
     "type": "U",
     "en": "Masterwork Backpack",
     "th": "กระเป๋าชั้นครู",
-    "den": "A backpack with one perk of your choice: more room, less weight, or longer life.",
-    "dth": "กระเป๋าที่เลือกคุณสมบัติได้หนึ่งอย่าง เพิ่มความจุ ลดน้ำหนักบรรทุก หรือเพิ่มความทนทาน"
+    "den": "Turns the bag on your back into a masterwork, once per bag: 8 more room or 10 more weight reduction. Uses 6 leather strips and thread.",
+    "dth": "ทำกระเป๋าที่สะพายเป็นชั้นครู ครั้งเดียวต่อใบ เลือกความจุเพิ่ม 8 หรือลดน้ำหนักเพิ่ม 10 ใช้แถบหนัง 6 ชิ้นและด้าย"
    }
   ]
  },
@@ -658,8 +658,8 @@
     "type": "P",
     "en": "Meat Estimation",
     "th": "ประเมินผลผลิต",
-    "den": "Estimate the meat and fat you will get from an animal.",
-    "dth": "คาดปริมาณเนื้อและไขมันจากสัตว์"
+    "den": "Right-click an animal, alive or dead: how much meat, hide, bone and feathers it gives.",
+    "dth": "คลิกขวาที่สัตว์เป็นหรือซาก จะเห็นปริมาณเนื้อ หนัง กระดูก และขนที่จะได้"
    },
    {
     "id": "livestock_producer.efficient_butchering",
@@ -667,8 +667,8 @@
     "type": "P",
     "en": "Efficient Butchering",
     "th": "ชำแหละคุ้มค่า",
-    "den": "15% more meat.",
-    "dth": "เพิ่มปริมาณเนื้อที่ได้ 15%"
+    "den": "15% more meat when you butcher. The piece of a small animal gets 15% bigger.",
+    "dth": "ได้เนื้อเพิ่ม 15% เมื่อชำแหละ ส่วนสัตว์เล็กได้ชิ้นใหญ่ขึ้น 15%"
    },
    {
     "id": "livestock_producer.special_cuts",
@@ -676,8 +676,8 @@
     "type": "C",
     "en": "Special Cuts",
     "th": "แยกชิ้นส่วนพิเศษ",
-    "den": "Sort meat by cut and grade without losing weight or nutrition.",
-    "dth": "แยกเนื้อเป็นประเภทและเกรด รักษามวลรวมและคุณค่าของวัตถุดิบ"
+    "den": "Prepare a dead animal beside you with a knife: its meat fills 25% more.",
+    "dth": "ใช้มีดเตรียมซากสัตว์ข้างตัว เนื้อที่ได้จะอิ่มขึ้น 25%"
    },
    {
     "id": "livestock_producer.complete_harvest",
@@ -685,8 +685,8 @@
     "type": "P",
     "en": "Complete Harvest",
     "th": "ใช้ประโยชน์ครบส่วน",
-    "den": "More bone, hide, fat and offal from butchering.",
-    "dth": "เพิ่มผลผลิตกระดูก หนัง ไขมัน และเครื่องในจากการชำแหละ"
+    "den": "40% chance each for more sinew, bone, large bone and lard when you butcher.",
+    "dth": "มีโอกาส 40% ต่ออย่าง ที่จะได้เอ็น กระดูก กระดูกใหญ่ และไขมันเพิ่มเมื่อชำแหละ"
    },
    {
     "id": "livestock_producer.premium_meat",
@@ -694,8 +694,8 @@
     "type": "U",
     "en": "Premium Meat",
     "th": "เนื้อเกรดสูง",
-    "den": "Premium meat from well-kept animals, for fine recipes.",
-    "dth": "ผลิตเนื้อ Premium จากสัตว์ที่เลี้ยงดูดี ใช้ในสูตรอาหารชั้นสูง"
+    "den": "For 5 minutes the meat you cut is premium: whoever eats it gets endurance back and tires 15% less for 10 minutes.",
+    "dth": "5 นาทีนี้เนื้อที่คุณชำแหละเป็นเกรดสูง ใครกินได้ Endurance คืนและเหนื่อยน้อยลง 15% นาน 10 นาที"
    }
   ]
  },
@@ -728,8 +728,8 @@
     "type": "P",
     "en": "Farm Management",
     "th": "ดูแลฟาร์ม",
-    "den": "One window for the health of the animals and crops you look after.",
-    "dth": "หน้าต่างรวมสถานะสุขภาพสัตว์และพืชในฟาร์มที่ดูแล"
+    "den": "One window for your farm: animals, troughs and plants within 40 tiles, those in need first. Open it here or with a right-click on an animal, trough or plant.",
+    "dth": "หน้าต่างเดียวเห็นทั้งฟาร์ม: สัตว์ ราง และพืชในระยะ 40 ช่อง อันที่ต้องดูแลขึ้นก่อน เปิดจากที่นี่หรือคลิกขวาที่สัตว์ ราง หรือพืช"
    },
    {
     "id": "rancher.efficient_feeding",
@@ -737,8 +737,8 @@
     "type": "P",
     "en": "Efficient Feeding",
     "th": "จัดสรรอาหารสัตว์",
-    "den": "Animals need 15% less feed for the same effect.",
-    "dth": "ลดปริมาณอาหารสัตว์ที่ใช้ 15% โดยคงผลการให้อาหาร"
+    "den": "Feed you put into a trough counts 15% more.",
+    "dth": "อาหารที่คุณใส่รางนับเพิ่ม 15%"
    },
    {
     "id": "rancher.organic_fertilizer",
@@ -746,8 +746,8 @@
     "type": "C",
     "en": "Organic Fertilizer",
     "th": "ปุ๋ยอินทรีย์",
-    "den": "Turn animal waste into good fertilizer.",
-    "dth": "แปรรูปของเสียจากสัตว์เป็นปุ๋ยคุณภาพสูง"
+    "den": "Makes fertilizer from 6 dung, or a bag of compost from 4, with an empty sandbag.",
+    "dth": "ทำปุ๋ยจากมูลสัตว์ 6 ก้อน หรือปุ๋ยหมักหนึ่งถุงจาก 4 ก้อน ใช้ถุงทรายเปล่า"
    },
    {
     "id": "rancher.selective_breeding",
@@ -755,8 +755,8 @@
     "type": "P",
     "en": "Selective Breeding",
     "th": "คัดเลือกพ่อแม่พันธุ์",
-    "den": "See the traits the young can take from their parents.",
-    "dth": "แสดงคุณลักษณะที่ลูกมีโอกาสได้รับจากพ่อแม่"
+    "den": "Right-click an animal: all its genes and the best partner within reach.",
+    "dth": "คลิกขวาที่สัตว์ จะเห็นพันธุกรรมทั้งหมดและคู่ที่ดีที่สุดในระยะ"
    },
    {
     "id": "rancher.pedigree_breeding",
@@ -764,8 +764,8 @@
     "type": "U",
     "en": "Pedigree Breeding",
     "th": "พัฒนาสายพันธุ์",
-    "den": "Keep a pedigree and pair animals for better yield or strength.",
-    "dth": "บันทึกสายเลือดและจับคู่สัตว์ เพื่อให้ผลผลิตหรือความแข็งแรงดีขึ้น"
+    "den": "A tame female within 5 tiles gets young from the best male within 20 tiles. If one is pregnant already, a quarter of the time is saved.",
+    "dth": "ตัวเมียในระยะ 5 ช่องจะมีลูกจากพ่อพันธุ์ที่ดีที่สุดในระยะ 20 ช่อง ถ้ามีตัวที่ท้องอยู่แล้ว เวลาตั้งท้องลดลงหนึ่งในสี่"
    }
   ]
  },
@@ -798,8 +798,8 @@
     "type": "P",
     "en": "Nutrition Insight",
     "th": "อ่านโภชนาการ",
-    "den": "Shows calories, protein, fat and carbohydrates before you eat.",
-    "dth": "แสดงแคลอรี โปรตีน ไขมัน และคาร์โบไฮเดรตก่อนกิน"
+    "den": "Right-click food: how filling, energy, protein, carbohydrates, fat, ingredients and freshness.",
+    "dth": "คลิกขวาที่อาหาร จะเห็นความอิ่ม พลังงาน โปรตีน คาร์โบไฮเดรต ไขมัน วัตถุดิบ และความสด"
    },
    {
     "id": "garden_chef.zero_waste",
@@ -807,8 +807,8 @@
     "type": "P",
     "en": "Zero Waste",
     "th": "ใช้ทุกส่วน",
-    "den": "15% less waste of ingredients when cooking.",
-    "dth": "ลดการสูญเสียวัตถุดิบจากการปรุง 15%"
+    "den": "15% chance that some of an ingredient is left when you cook with it.",
+    "dth": "มีโอกาส 15% ที่วัตถุดิบจะเหลือเมื่อใส่ลงในอาหาร"
    },
    {
     "id": "garden_chef.fresh_recipe",
@@ -816,8 +816,8 @@
     "type": "C",
     "en": "Fresh Recipe",
     "th": "เมนูจากสวน",
-    "den": "Unlocks fresh-harvest dishes that raise happiness and nutrition.",
-    "dth": "ปลดล็อกอาหารผลผลิตสดที่เพิ่มความสุขและคุณค่าทางอาหาร"
+    "den": "A dish you cook with at least 3 different fresh ingredients is a fresh dish: better mood and some endurance for whoever eats it.",
+    "dth": "อาหารที่คุณปรุงด้วยวัตถุดิบสดอย่างน้อย 3 ชนิดเป็นจานสด คนกินอารมณ์ดีขึ้นและได้ Endurance คืนบางส่วน"
    },
    {
     "id": "garden_chef.meal_planning",
@@ -825,8 +825,8 @@
     "type": "A",
     "en": "Meal Planning",
     "th": "วางแผนมื้ออาหาร",
-    "den": "Plan a meal for a nutrition goal and see what you have and what is missing.",
-    "dth": "ออกแบบเมนูตามเป้าหมายโภชนาการ ดูวัตถุดิบที่มีและที่ขาด"
+    "den": "Shows the food you carry: what to eat first, what it adds up to, and how your body stands.",
+    "dth": "แสดงอาหารที่ถือ: ควรกินอะไรก่อน รวมแล้วได้เท่าไร และร่างกายเป็นอย่างไร"
    },
    {
     "id": "garden_chef.perfect_diet",
@@ -834,8 +834,8 @@
     "type": "U",
     "en": "Perfect Diet",
     "th": "อาหารเฉพาะบุคคล",
-    "den": "A meal set for one chosen person: endurance recovery, or more Strength and Fitness XP.",
-    "dth": "ผลิตชุดอาหารสำหรับผู้รับที่เลือก เน้นฟื้น Endurance หรือเพิ่ม XP Strength และ Fitness"
+    "den": "Marks a cooked dish you carry. Whoever eats half of it gets, for 30 minutes, 25% less effort or 25% more Strength and Fitness XP. You choose.",
+    "dth": "ทำเครื่องหมายอาหารปรุงที่ถืออยู่ คนที่กินอย่างน้อยครึ่งจานจะเหนื่อยน้อยลง 25% หรือได้ XP Strength และ Fitness เพิ่ม 25% นาน 30 นาที คุณเลือกได้"
    }
   ]
  },
@@ -868,8 +868,8 @@
     "type": "P",
     "en": "Freshness Check",
     "th": "ตรวจความสด",
-    "den": "Shows the age of a fish and how long it stays fresh.",
-    "dth": "แสดงอายุและความสดที่เหลือของปลาอย่างละเอียด"
+    "den": "Right-click fish or seafood: days it stays fresh, days until it is rotten, raw or safe.",
+    "dth": "คลิกขวาที่ปลาหรืออาหารทะเล จะเห็นจำนวนวันที่ยังสด วันที่จะเน่า และดิบหรือปลอดภัย"
    },
    {
     "id": "seafood_chef.clean_fillet",
@@ -877,8 +877,8 @@
     "type": "P",
     "en": "Clean Fillet",
     "th": "แล่ปลาอย่างประณีต",
-    "den": "15% more meat from filleting fish.",
-    "dth": "เพิ่มปริมาณเนื้อปลาจากการแล่ 15%"
+    "den": "Fillets you cut are 15% larger.",
+    "dth": "เนื้อปลาที่คุณแล่ใหญ่ขึ้น 15%"
    },
    {
     "id": "seafood_chef.seafood_preservation",
@@ -886,8 +886,8 @@
     "type": "C",
     "en": "Seafood Preservation",
     "th": "ถนอมปลา",
-    "den": "Unlocks dried, smoked and pickled fish.",
-    "dth": "ปลดล็อกปลาแห้ง ปลารมควัน และปลาหมัก"
+    "den": "Makes dried, smoked and pickled fish that keep for months.",
+    "dth": "ทำปลาแห้ง ปลารมควัน และปลาดองที่เก็บได้หลายเดือน"
    },
    {
     "id": "seafood_chef.seafood_cuisine",
@@ -895,8 +895,8 @@
     "type": "C",
     "en": "Seafood Cuisine",
     "th": "เมนูปลาชั้นดี",
-    "den": "Fine fish dishes with more happiness and nutrition than usual.",
-    "dth": "ปรุงอาหารปลาคุณภาพสูง ให้ความสุขและคุณค่าทางอาหารมากกว่าเมนูปลาทั่วไป"
+    "den": "A dish you cook with fish or seafood and one more ingredient calms whoever eats it and gives some endurance back.",
+    "dth": "อาหารที่คุณปรุงด้วยปลาหรืออาหารทะเลกับวัตถุดิบอื่นอีกชนิด ทำให้คนกินคลายเครียดและได้ Endurance คืนบางส่วน"
    },
    {
     "id": "seafood_chef.ocean_feast",
@@ -904,8 +904,8 @@
     "type": "U",
     "en": "Ocean Feast",
     "th": "สำรับริมน้ำ",
-    "den": "A feast in portions: whoever eats regains endurance and feels less tired for a while.",
-    "dth": "ผลิตอาหารแบ่งเสิร์ฟ ใครกินก็ฟื้น Endurance และลดความเหนื่อยล้าชั่วคราว จำกัดจำนวนเสิร์ฟจริง"
+    "den": "Shares one fish or seafood dish you carry with up to 8 people within 6 tiles: less hunger, and 15 minutes of less effort.",
+    "dth": "แบ่งจานปลาหรืออาหารทะเลหนึ่งจานให้คนในระยะ 6 ช่อง ไม่เกิน 8 คน หายหิวบางส่วนและเหนื่อยน้อยลง 15 นาที"
    }
   ]
  },
@@ -938,8 +938,8 @@
     "type": "P",
     "en": "Water Reading",
     "th": "อ่านแหล่งน้ำ",
-    "den": "See how rich in fish the water is.",
-    "dth": "ดูระดับความอุดมสมบูรณ์ของปลา"
+    "den": "Right-click water: how many fish, which kinds, and how hour and weather change it.",
+    "dth": "คลิกขวาที่น้ำ จะเห็นจำนวนปลา ชนิดปลา และผลของเวลากับอากาศ"
    },
    {
     "id": "spearfisher.patient_fisher",
@@ -947,8 +947,8 @@
     "type": "P",
     "en": "Patient Fisher",
     "th": "ยืนรอจังหวะ",
-    "den": "Spear fishing uses 25% less endurance.",
-    "dth": "ลดการใช้ Endurance ขณะจับปลาด้วยหอก 25%"
+    "den": "Standing still by the water with a spear or rod gives endurance back and calms you. Spear fishing costs no endurance.",
+    "dth": "ยืนนิ่งริมน้ำพร้อมหอกหรือเบ็ดจะได้ Endurance คืนและคลายเครียด การแทงปลาไม่เสีย Endurance"
    },
    {
     "id": "spearfisher.spearfishing",
@@ -956,8 +956,8 @@
     "type": "A",
     "en": "Spearfishing",
     "th": "แทงปลา",
-    "den": "A small game: pick a fish shadow and time your strike.",
-    "dth": "เปิดมินิเกมเลือกเงาปลาและกะจังหวะในแหล่งน้ำที่จับปลาได้"
+    "den": "With a spear in hand within 4 tiles of water: strike while the fish is in the light. Larger fish need more hits.",
+    "dth": "ถือหอกและอยู่ห่างน้ำไม่เกิน 4 ช่อง แทงตอนปลาอยู่ในแถบแสง ปลาตัวใหญ่ต้องแทงโดนหลายครั้ง"
    },
    {
     "id": "spearfisher.selective_catch",
@@ -965,8 +965,8 @@
     "type": "P",
     "en": "Selective Catch",
     "th": "เลือกขนาดปลา",
-    "den": "Judge the size and kind of the fish before you strike. No free re-roll.",
-    "dth": "ประเมินขนาดและชนิดปลาก่อนลงมือในมินิเกม ห้ามยกเลิกเพื่อสุ่มเป้าหมายใหม่ฟรี"
+    "den": "Spear fishing shows the kind and size of the fish, and you can let it go and wait for another, twice.",
+    "dth": "ตอนแทงปลาจะเห็นชนิดและขนาด และปล่อยตัวนั้นเพื่อรอตัวใหม่ได้ 2 ครั้ง"
    },
    {
     "id": "spearfisher.river_monster",
@@ -974,8 +974,8 @@
     "type": "U",
     "en": "River Monster",
     "th": "ยักษ์แห่งสายน้ำ",
-    "den": "Track and catch an extra large fish in a small game; each water needs time to recover.",
-    "dth": "ติดตามและจับปลาขนาดพิเศษผ่านมินิเกม จำกัดจำนวนและเวลาฟื้นตัวต่อแหล่งน้ำ"
+    "den": "Calls the largest kind of this water, 60% bigger: 5 hits in 8 strikes. The place then rests for 72 hours.",
+    "dth": "เรียกปลาชนิดใหญ่สุดของน้ำนี้ ตัวใหญ่กว่าปกติ 60% ต้องแทงโดน 5 จาก 8 ครั้ง แล้วที่นั้นต้องพัก 72 ชั่วโมง"
    }
   ]
  },
@@ -1148,8 +1148,8 @@
     "type": "P",
     "en": "Mineral Sense",
     "th": "สัมผัสแร่",
-    "den": "See the quality of a stone before you use it.",
-    "dth": "ดูคุณภาพหินก่อนใช้งาน"
+    "den": "While searching, the screen shows how much stone there is where you stand.",
+    "dth": "ขณะค้นหา จอจะบอกว่าตรงที่ยืนมีหินมากแค่ไหน"
    },
    {
     "id": "stone_knapper.stone_seeker",
@@ -1157,8 +1157,8 @@
     "type": "P",
     "en": "Stone Seeker",
     "th": "ค้นหาหิน",
-    "den": "25% better chance to forage stone and ore.",
-    "dth": "เพิ่มโอกาสพบหินและแร่จาก Foraging 25%"
+    "den": "Stones are found 25% more often while searching.",
+    "dth": "พบหินจากการค้นหาบ่อยขึ้น 25%"
    },
    {
     "id": "stone_knapper.stone_refinement",
@@ -1166,8 +1166,8 @@
     "type": "C",
     "en": "Stone Refinement",
     "th": "คัดหินคุณภาพ",
-    "den": "Turn several poor stones into good ones by recipe.",
-    "dth": "แลกหินคุณภาพต่ำหลายชิ้นเป็นหินคุณภาพสูงโดยใช้สูตรที่กำหนด"
+    "den": "Works stone into flakes, blades, flat stones and whetstones.",
+    "dth": "แปรหินเป็นสะเก็ดหิน ใบมีดหิน หินแบน และหินลับมีด"
    },
    {
     "id": "stone_knapper.gem_prospecting",
@@ -1175,8 +1175,8 @@
     "type": "P",
     "en": "Gem Prospecting",
     "th": "ค้นหาหินมณี",
-    "den": "Better chance to forage high-grade stone and rare ore.",
-    "dth": "มีโอกาสพบหินคุณภาพสูงและแร่หายากจากการหาของป่าเพิ่มขึ้น"
+    "den": "10% chance to find flint, a flake or a gem besides, whenever you pick up a stone while searching.",
+    "dth": "มีโอกาส 10% ที่จะได้หินเหล็กไฟ สะเก็ดหิน หรืออัญมณีเพิ่ม เมื่อเก็บหินจากการค้นหา"
    },
    {
     "id": "stone_knapper.geological_survey",
@@ -1184,8 +1184,8 @@
     "type": "U",
     "en": "Geological Survey",
     "th": "สำรวจแหล่งแร่",
-    "den": "Survey the area for stone and ore, shown as areas on the map. A used area needs time to recover.",
-    "dth": "สำรวจหาแหล่งหินและแร่รอบตัว แสดงเป็นพื้นที่บนแผนที่ แหล่งที่ใช้แล้วต้องรอฟื้นตัว"
+    "den": "For 24 hours stones within 40 tiles are found twice as often, with twice the luck for gems. The place then rests for a week.",
+    "dth": "24 ชั่วโมงนี้พบหินในระยะ 40 ช่องบ่อยขึ้นสองเท่า และโชคอัญมณีเป็นสองเท่า แล้วที่นั้นต้องพักหนึ่งสัปดาห์"
    }
   ]
  },

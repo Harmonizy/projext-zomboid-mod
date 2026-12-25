@@ -6,10 +6,13 @@
 -- ability's own picture. Nothing to say = nothing on the screen.
 -- Drag the gold bar on its left to move it; the switch is in the tab
 -- "Active abilities". Looked up a few times a second, drawn from memory.
---   HU.add(ability, order, fn(p) -> text, colour)   nil = no line
+--   HU.add(ability, order, fn(p) -> text, colour, icons, tip)   nil = no line
+--   icons = { "an_deer", "to_NW" } before the text; tip = the long words,
+--   shown while the mouse is on the line. Pictures first, few words.
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Slots"
+require "HARMONIE_RNR/RNR_Kit"
 local K = HARMONIE_RNR
 local C, FX, WIN = K.Client, K.FX, K.Window
 local COL, T, call = WIN.COL, K.T, K.call
@@ -22,9 +25,10 @@ HU.num = HU.num or {}           -- numbers the server sent: [ability] = n
 HU.EVERY, HU.GRIP = 300, 7
 local function LOG(fmt, ...) K.log("Hud", fmt, ...) end
 
-function HU.add(abId, order, fn)
+-- free = icon: a line that needs no ability (a meal somebody made for you)
+function HU.add(abId, order, fn, free)
     for _, q in ipairs(HU.LIST) do if q.ab == abId then q.fn, q.order = fn, order; return end end
-    HU.LIST[#HU.LIST + 1] = { ab = abId, order = order, fn = fn }
+    HU.LIST[#HU.LIST + 1] = { ab = abId, order = order, fn = fn, free = free }
     table.sort(HU.LIST, function(a, b) return a.order < b.order end)
 end
 C.H.num = function(args) if args.ab then HU.num[args.ab] = tonumber(args.n) or 0 end; HU.at = 0 end
@@ -38,11 +42,11 @@ end
 function HU.look(p)
     local out = {}
     for _, q in ipairs(HU.LIST) do
-        if K.has(p, q.ab) then
-            local ok, text, col = pcall(q.fn, p)
+        if q.free or K.has(p, q.ab) then
+            local ok, text, col, ics, tip = pcall(q.fn, p)
             if ok and text then
                 local a = K.ABILITY[q.ab]
-                out[#out + 1] = { ab = q.ab, text = tostring(text), c = col or COL.text, art = a and WIN.artOf(a) }
+                out[#out + 1] = { ab = q.ab, text = tostring(text), c = col or COL.text, art = a and WIN.artOf(a) or q.free, ics = ics or {}, tip = tip, name = a and C.abilityName(q.ab) or nil }
             elseif not ok then K.logOnce("hud:" .. q.ab, "Hud", "%s FAILED: %s", q.ab, tostring(text)) end
         end
     end
@@ -69,7 +73,7 @@ function P:prerender()
     if self.drag then return end
     local lines, w = HU.lines or {}, 60
     local rh = math.max(22, fh(S) + 4)
-    for _, l in ipairs(lines) do w = math.max(w, tw(l.text) + 44) end
+    for _, l in ipairs(lines) do w = math.max(w, tw(l.text) + 44 + #l.ics * 23) end
     if w ~= self.width or #lines * rh + 4 ~= self.height or getCore():getScreenWidth() ~= self.sw or getCore():getScreenHeight() ~= self.sh or self.replace then
         self.replace = nil
         self:setWidth(w)
@@ -86,7 +90,28 @@ function P:render()
         local y = 2 + (i - 1) * rh
         local t = l.art and tex(l.art .. "_s")
         if t then self:drawTextureScaled(t, 10, y + (rh - 20) / 2, 20, 20, 1, 1, 1, 1) end
-        self:drawText(l.text, 35, y + (rh - fh(S)) / 2, l.c[1], l.c[2], l.c[3], 1, S)
+        local x = 35
+        for _, ic in ipairs(l.ics) do
+            local k = tex("ic_" .. tostring(ic):gsub("^ic_", "") .. "_s")
+            if k then self:drawTextureScaled(k, x, y + (rh - 20) / 2, 20, 20, 1, 1, 1, 1) end
+            x = x + 23
+        end
+        self:drawText(l.text, x, y + (rh - fh(S)) / 2, l.c[1], l.c[2], l.c[3], 1, S)
+    end
+    -- the long words, beside the line
+    if self.drag or not self:isMouseOver() then return end
+    local l = (HU.lines or {})[math.floor((self:getMouseY() - 2) / rh) + 1]
+    if not l or not (l.tip or l.name) then return end
+    local ls = WIN.wrap((l.name or "") .. (l.tip and (l.name and "|" or "") .. l.tip or ""), 320, S)
+    local w, lh = 0, fh(S) + 1
+    for _, s in ipairs(ls) do w = math.max(w, tw(s)) end
+    local x = self:getX() + self.width + w + 24 < (self.sw or 1920) and self.width + 6 or -w - 22
+    local y = math.min(0, (self.sh or 1080) - self:getY() - #ls * lh - 14)
+    self:drawRect(x, y, w + 16, #ls * lh + 10, 0.95, COL.dark[1], COL.dark[2], COL.dark[3])
+    self:drawRectBorder(x, y, w + 16, #ls * lh + 10, 1, COL.gold[1], COL.gold[2], COL.gold[3])
+    for i, s in ipairs(ls) do
+        local c = i == 1 and COL.gold or COL.text
+        self:drawText(s, x + 8, y + 5 + (i - 1) * lh, c[1], c[2], c[3], 1, S)
     end
 end
 -- only the bar on the left takes the mouse; a click on a line goes to the game
@@ -152,7 +177,8 @@ HU.add(GUARD, 1, function(p)
     end
     HU.behind = now
     if not best then HU.warned = nil; return nil end
-    return T("IGUI_RNR_Hud_behind", string.format("%.0f", math.max(1, best.d))), COL.bad
+    local d = string.format("%.0f", math.max(1, best.d))
+    return "! " .. d, COL.bad, { "skull", "warn" }, T("IGUI_RNR_Hud_behind", d)
 end)
 
 -- ------------------------------------------------------------------ 04 Magazine Awareness, 05 Weapon Familiarity
@@ -182,11 +208,11 @@ HU.add("assault.magazine_awareness", 4, function(p)
     kind = tostring(kind)
     if not kind:find(".", 1, true) then kind = "Base." .. kind end
     local list = HU.mags(p, kind)
-    if #list == 0 then return T("IGUI_RNR_Hud_noMags"), COL.bad end
+    if #list == 0 then return "0", COL.bad, { "ban" }, T("IGUI_RNR_Hud_noMags") end
     local s = {}
     for i = 1, math.min(6, #list) do s[i] = tostring(list[i]) end
     if #list > 6 then s[7] = "+" .. (#list - 6) end
-    return T("IGUI_RNR_Hud_mags", table.concat(s, "  ")), list[1] > 0 and COL.text or COL.bad
+    return table.concat(s, "  "), list[1] > 0 and COL.text or COL.bad, nil, T("IGUI_RNR_Hud_mags", table.concat(s, "  "))
 end)
 HU.add("gunner.weapon_familiarity", 3, function(p)
     local gun = FX.gun(p)
@@ -196,7 +222,7 @@ HU.add("gunner.weapon_familiarity", 3, function(p)
     local jam = call(gun, "isJammed") == true
     local empty = n <= 0 and call(gun, "isRoundChambered") ~= true
     local word = T(jam and "IGUI_RNR_Hud_jammed" or (empty and "IGUI_RNR_Hud_empty" or "IGUI_RNR_Hud_gunReady"))
-    return T("IGUI_RNR_Hud_gun", word, n .. "/" .. max, string.format("%.0f", cond)), (jam or empty) and COL.bad or (cond < 30 and COL.gold or COL.text)
+    return n .. "/" .. max, (jam or empty) and COL.bad or (cond < 30 and COL.gold or COL.text), { jam and "lock" or empty and "no" or "yes", cond < 30 and "warn" or nil }, T("IGUI_RNR_Hud_gun", word, n .. "/" .. max, string.format("%.0f", cond))
 end)
 
 -- ------------------------------------------------------------------ 21 Noise Awareness: the game's own calculation of a step
@@ -220,16 +246,16 @@ end
 HU.add("scout.noise_awareness", 5, function(p)
     local r = HU.noise(p)
     if r <= 0 then return nil end
-    return T("IGUI_RNR_Hud_noise", tostring(r)), r <= 3 and COL.good or (r <= 6 and COL.text or COL.bad)
+    return tostring(r), r <= 3 and COL.good or (r <= 6 and COL.text or COL.bad), { "steps" }, T("IGUI_RNR_Hud_noise", tostring(r))
 end)
 
 -- ------------------------------------------------------------------ 22 Blind Spot: the nearest zombie in front
 HU.add("assassin.blind_spot", 2, function(p)
     for _, q in ipairs(FX.zombies(p, 10)) do
         if q.front > 0.5 and call(p, "CanSee", q.z) then
-            if FX.hunts(q.z, p) then return T("IGUI_RNR_Hud_seen"), COL.bad end
+            if FX.hunts(q.z, p) then return "!", COL.bad, { "skull", "eye" }, T("IGUI_RNR_Hud_seen") end
             local back = FX.faces(q.z, p) < K.Assassin.BEHIND
-            return T(back and "IGUI_RNR_Hud_back" or "IGUI_RNR_Hud_unseen"), COL.good
+            return "", COL.good, { "skull", back and "yes" or "wait" }, T(back and "IGUI_RNR_Hud_back" or "IGUI_RNR_Hud_unseen")
         end
     end
     return nil
@@ -239,29 +265,98 @@ end)
 HU.add("paramedic.emergency_sense", 1, function(p)
     local n = 0
     for _, w in ipairs(FX.bleeding(p)) do if not call(w.part, "bandaged") then n = n + 1 end end
-    return n > 0 and T("IGUI_RNR_Hud_bleed", tostring(n)) or nil, COL.bad
+    return n > 0 and tostring(n) or nil, COL.bad, { "health", "warn" }, T("IGUI_RNR_Hud_bleed", tostring(n))
 end)
 
 -- ------------------------------------------------------------------ numbers the server sends
-local function number(abId, order, key, runs)
+local function number(abId, order, key, runs, ic, form)
     HU.add(abId, order, function(p)
         local n = HU.num[abId] or 0
         if n <= 0 or (runs and not K.runs(p, abId)) then return nil end
-        return T(key, string.format("%.0f", n)), COL.gold
+        n = string.format("%.0f", n)
+        return string.format(form, n), COL.gold, { ic }, T(key, n)
     end)
 end
-number("courier.travel_rhythm", 6, "IGUI_RNR_Hud_rhythm")
-number("blade_instructor.blade_dance", 6, "IGUI_RNR_Hud_dance", true)
-number("assassin.chain_execution", 6, "IGUI_RNR_Hud_chain", true)
+number("courier.travel_rhythm", 6, "IGUI_RNR_Hud_rhythm", false, "run", "%s%%")
+number("blade_instructor.blade_dance", 6, "IGUI_RNR_Hud_dance", true, "sword", "+%s%%")
+number("assassin.chain_execution", 6, "IGUI_RNR_Hud_chain", true, "skull", "%s")
 HU.add("blade_instructor.combat_stance", 6, function(p)
     local id = K.Blade.PICKS[HU.num["blade_instructor.combat_stance"] or 0]
     if not id or not K.runs(p, "blade_instructor.combat_stance") then return nil end
-    return T("IGUI_RNR_Pick_" .. id), COL.gold
+    return T("IGUI_RNR_Pick_" .. id), COL.gold, nil, T("IGUI_RNR_Pick_" .. id .. "_t")
 end)
+
+-- ------------------------------------------------------------------ 06 Hunter: the nearest wild animal, the followed one
+local function clock(sec) sec = math.max(0, sec); return string.format("%d:%02d", math.floor(sec / 60), math.floor(sec % 60)) end
+HU.add("hunter.hunting_instinct", 7, function(p)
+    if K.nowMs() > (HU.preyAt or 0) then HU.preyAt = K.nowMs() + 1500; HU.wild, HU.wildWay = K.Hunter.nearest(p) end
+    if not HU.wild then return nil end
+    local kind = K.Nature.kind(call(HU.wild.a, "getAnimalType"))
+    local d = string.format("%.0f", HU.wild.d)
+    return d, COL.text, { kind and "an_" .. kind or "paw", "to_" .. HU.wildWay }, T("IGUI_RNR_Hud_wild", T("IGUI_RNR_An_" .. (kind or "other")), d)
+end)
+HU.prey = HU.prey or {}
+C.H.prey = function(args)
+    if not args.ab then return end
+    HU.prey[args.ab] = args.x and { x = tonumber(args.x), y = tonumber(args.y), t = args.t, till = K.nowMs() + (tonumber(args.left) or 0) } or nil
+    HU.at = 0
+end
+for _, ab in ipairs({ "hunter.mark_prey", "hunter.trophy_hunt" }) do
+    HU.add(ab, 2, function(p)
+        local q = HU.prey[ab]
+        if not q or K.nowMs() > q.till + 3000 then HU.prey[ab] = nil; return nil end
+        local x, y = FX.pos(p)
+        local dx, dy = q.x - x, q.y - y
+        local kind = K.Nature.kind(q.t)
+        local d, left = string.format("%.0f", math.sqrt(dx * dx + dy * dy)), clock((q.till - K.nowMs()) / 1000)
+        return d .. "   " .. left, COL.gold, { kind and "an_" .. kind or "paw", "to_" .. K.Nature.way(dx, dy) }, T("IGUI_RNR_Hud_prey", T("IGUI_RNR_An_" .. (kind or "other")), d, left)
+    end)
+end
+-- 07 the last sign you found
+HU.add("tracker.footprint_reading", 7, function()
+    local q = K.Cards and K.Cards.last
+    if not q or K.nowMs() - q.at > K.Cards.SHOW_MS then return nil end
+    local ics = { "trail", q.ic }
+    if q.way ~= "" then ics[3] = "to_" .. q.way end
+    return q.age, COL.text, ics, T("IGUI_RNR_Hud_sign", T("IGUI_RNR_An_" .. (q.kind or "other")), q.way ~= "" and T("IGUI_RNR_Way_" .. q.way) or "?")
+end)
+-- 14 calm by the water
+HU.add("spearfisher.patient_fisher", 8, function()
+    if (HU.num["spearfisher.patient_fisher"] or 0) <= 0 then return nil end
+    return "+", COL.good, { "water", "energy" }, T("IGUI_RNR_Hud_patient")
+end)
+-- 17 stones here, only while searching; the surveyed place
+HU.add("stone_knapper.mineral_sense", 7, function(p)
+    local m = ISSearchManager and ISSearchManager.getManager and ISSearchManager.getManager(p)
+    if not m or not m.isSearchMode then return nil end
+    local x, y = FX.pos(p)
+    local n = K.StoneKnapper.rich(x, y)
+    local g = n >= 60 and 4 or n >= 25 and 3 or n >= 12 and 2 or n > 0 and 1 or 0
+    local ics = {}
+    for i = 1, math.max(1, g) do ics[i] = g == 0 and "ban" or "stone" end
+    return "", g >= 3 and COL.good or COL.text, ics, T("IGUI_RNR_Hud_stones" .. g)
+end)
+HU.add("stone_knapper.geological_survey", 8, function()
+    if (HU.num["stone_knapper.geological_survey"] or 0) <= 0 then return nil end
+    return "x2", COL.good, { "rock", "gem" }, T("IGUI_RNR_Hud_survey")
+end)
+-- a good meal: yours or one a cook made for you
+HU.buffs = HU.buffs or {}
+C.H.buff = function(args)
+    if args.kind then HU.buffs[args.kind] = K.nowMs() + (tonumber(args.ms) or 0) end
+    HU.at = 0
+end
+for kind, ic in pairs({ vigor = "energy", fed = "steak", power = "fist" }) do
+    HU.add("buff:" .. kind, 9, function()
+        local left = ((HU.buffs[kind] or 0) - K.nowMs()) / 1000
+        if left <= 0 then return nil end
+        return clock(left), COL.good, { ic }, T("IGUI_RNR_Hud_buff_" .. kind)
+    end, "ic_dish")
+end
 
 if Events then
     if Events.OnTick then Events.OnTick.Add(function() HU.tick() end) end
-    if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then HU.num, HU.lines = {}, {}; HU.sync() end end) end
+    if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then HU.num, HU.lines, HU.prey, HU.buffs, HU.wild = {}, {}, {}, {}, nil; HU.sync() end end) end
     if Events.OnPlayerDeath then Events.OnPlayerDeath.Add(function(p) if p == C.me() then HU.lines = {}; HU.sync() end end) end
 end
 

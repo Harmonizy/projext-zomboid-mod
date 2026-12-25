@@ -3,6 +3,8 @@
 --
 --   Route Memory       a dotted line where you ran
 --   Recon Report       zombies you saw, and how long ago
+--   Trail Memory, Predict Movement, Hunting Ground, Geological Survey
+--                      pictures and rings; the words when the mouse is on one
 --   Delivery Contract  a flag, an arrow on the ground and the time left
 -- Only this player sees them. Asked for when the map opens, not all the time.
 --============================================================================
@@ -19,7 +21,7 @@ local DEAL = "courier.delivery_contract"
 local function LOG(fmt, ...) K.log("Marks", fmt, ...) end
 
 C.H.marks = function(args)
-    MK.r, MK.z, MK.ago, MK.agoAt = args.r, args.z, tonumber(args.ago) or 0, K.worldHours()
+    MK.r, MK.z, MK.m, MK.ago, MK.agoAt = args.r, args.z, args.m, tonumber(args.ago) or 0, K.worldHours()
 end
 
 -- ------------------------------------------------------------------ recon: what this player sees at this moment
@@ -39,6 +41,41 @@ end
 
 -- ------------------------------------------------------------------ the map
 local function dot(map, x, y, n, c, a) map:drawRect(math.floor(x - n / 2), math.floor(y - n / 2), n, n, a or 1, c[1], c[2], c[3]) end
+-- a picture on the map: ring (r tiles), symbol, the way it went, how many
+local function mark(map, at, q, W, H)
+    local x, y = at(q.x + 0.5, q.y + 0.5)
+    local a = K.ABILITY[q.ab]
+    local c = a and K.PROFS[a.prof].rgb or COL.gold
+    if q.r then
+        local ex = at(q.x + 0.5 + q.r, q.y + 0.5)
+        local rad = math.abs(ex - x)
+        local n = math.max(12, math.min(72, math.floor(rad / 2)))
+        for i = 1, n do
+            local w = i / n * math.pi * 2
+            local px, py = x + math.cos(w) * rad, y + math.sin(w) * rad
+            if px > 0 and py > 0 and px < W and py < H then dot(map, px, py, 3, c, 0.95) end
+        end
+    end
+    if x < 0 or y < 0 or x > W or y > H then return nil end
+    local t = WIN.tex(tostring(q.ic) .. "_s")
+    local d = 22
+    map:drawRect(math.floor(x - d / 2) - 2, math.floor(y - d / 2) - 2, d + 4, d + 4, 0.80, COL.dark[1], COL.dark[2], COL.dark[3])
+    local al = q.ago and not q.r and math.max(0.45, 1 - q.ago / 100) or 1
+    if t then map:drawTextureScaled(t, math.floor(x - d / 2), math.floor(y - d / 2), d, d, al, 1, 1, 1) end
+    local kt = q.k and q.ic == "ic_trail" and WIN.tex(K.Nature.icon(q.k) .. "_s")
+    if kt then map:drawTextureScaled(kt, math.floor(x + d / 2) + 2, math.floor(y - d / 2), 16, 16, al, 1, 1, 1) end
+    local wt = q.way and WIN.tex("ic_to_" .. q.way .. "_s")
+    if wt then map:drawTextureScaled(wt, math.floor(x + d / 2) + 2, math.floor(y - d / 2) + 14, 14, 14, al, 1, 1, 1) end
+    if (tonumber(q.n) or 0) > 1 then map:drawText("x" .. q.n, x + d / 2 + 4, y - fh(S) / 2, COL.dark[1], COL.dark[2], COL.dark[3], 1, S) end
+    local mx, my = call(map, "getMouseX") or -99, call(map, "getMouseY") or -99
+    if math.abs(mx - x) <= d / 2 + 2 and math.abs(my - y) <= d / 2 + 2 then
+        local s = C.abilityName(q.ab)
+        if q.k then s = s .. ": " .. T("IGUI_RNR_An_" .. (K.Nature.kind(q.k) or "other")) .. ((tonumber(q.n) or 0) > 1 and " x" .. q.n or "") end
+        if q.way then s = s .. ", " .. T("IGUI_RNR_Way_" .. q.way) end
+        if q.ago then s = s .. ", " .. T("IGUI_RNR_Map_hour", string.format("%.0f", q.ago)) end
+        return s, x, y
+    end
+end
 function MK.draw(map)
     local api = map.mapAPI
     if not api or not C.st then return end
@@ -72,6 +109,17 @@ function MK.draw(map)
         local s = T("IGUI_RNR_Map_recon", tostring(#MK.z), h < 1 and T("IGUI_RNR_Map_min", string.format("%.0f", h * 60)) or T("IGUI_RNR_Map_hour", string.format("%.0f", h)))
         map:drawRect(18, 18, tw(s) + 20, fh(S) + 10, 0.85, COL.dark[1], COL.dark[2], COL.dark[3])
         map:drawText(s, 28, 23, 0.98, 0.62, 0.56, 1, S)
+    end
+    local s, sx, sy
+    for _, q in ipairs(MK.m or {}) do
+        local a, b, c = mark(map, at, q, W, H)
+        if a then s, sx, sy = a, b, c end
+    end
+    if s then
+        local bw = tw(s) + 16
+        sx = math.min(sx + 18, W - bw - 6)
+        map:drawRect(sx, sy + 16, bw, fh(S) + 8, 0.95, COL.dark[1], COL.dark[2], COL.dark[3])
+        map:drawText(s, sx + 8, sy + 20, COL.gold[1], COL.gold[2], COL.gold[3], 1, S)
     end
     local d = MK.deal
     if d then
@@ -118,13 +166,15 @@ HU.add(DEAL, 2, function(p)
     if left <= -3 then C.H.deal({}); return nil end
     local x, y = FX.pos(p)
     left = math.max(0, left)
-    return T("IGUI_RNR_Hud_deal", string.format("%.0f", math.sqrt((x - d.x) ^ 2 + (y - d.y) ^ 2)), string.format("%d:%02d", math.floor(left / 60), math.floor(left % 60))), left < 60 and COL.bad or COL.gold
+    local tiles, time = string.format("%.0f", math.sqrt((x - d.x) ^ 2 + (y - d.y) ^ 2)), string.format("%d:%02d", math.floor(left / 60), math.floor(left % 60))
+    local dx, dy = d.x - x, d.y - y
+    return tiles .. "   " .. time, left < 60 and COL.bad or COL.gold, { "gift", "to_" .. K.Nature.way(dx, dy) }, T("IGUI_RNR_Hud_deal", tiles, time)
 end)
 
 MK.wrap("loading")
 if Events then
     if Events.OnGameStart then Events.OnGameStart.Add(function() MK.wrap("game start") end) end
-    if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then MK.r, MK.z = nil, nil; MK.deal = nil; MK.arrow(nil) end end) end
+    if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then MK.r, MK.z, MK.m = nil, nil, nil; MK.deal = nil; MK.arrow(nil) end end) end
 end
 
 return MK
