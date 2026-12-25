@@ -2741,6 +2741,9 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
     machine of a bunker (TWID_Bunker addSound, part of the raid).
   * FX (TWID_FX): one 1 x 1 panel that draws outside itself, so it takes no
     click. Own strength + sandbox ScreenEffects.
+  * HUD (TWID_Hud, owner): the lines of LO.lines in a small window: drag, fold,
+    background 0-100, kept with C.setPref. Only the bar is a panel; the lines
+    are drawn below it, outside, so clicks go through to the world.
   * Text boxes lie UNDER render(): a card behind one needs holes (W:card).
 - MISSIONS (TWID_Missions): one board for all (d.board, new every
   MissionHours), d.mis[user].active keeps COPIES with progress, so a new board

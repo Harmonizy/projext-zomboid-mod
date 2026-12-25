@@ -3,8 +3,8 @@
 --
 -- A green ring on the ground and the game's arrow towards the nearest way
 -- out while in an area. Nothing to press: who stands in the ring goes home
--- when the server has counted to the end (S.homing, C.H.homing, the line at
--- the top of the screen).
+-- when the server has counted to the end (S.homing, C.H.homing, the small
+-- window of the trip).
 --============================================================================
 
 require "HARMONIE_TWID/TWID_Client"

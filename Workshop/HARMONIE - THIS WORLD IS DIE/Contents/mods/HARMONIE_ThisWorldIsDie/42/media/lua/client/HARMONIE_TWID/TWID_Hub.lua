@@ -6,6 +6,7 @@
 
 require "HARMONIE_TWID/TWID_Client"
 require "HARMONIE_TWID/TWID_Loading"
+require "HARMONIE_TWID/TWID_Hud"
 require "HARMONIE_TWID/TWID_Pages"
 require "HARMONIE_TWID/TWID_Admin"
 require "HARMONIE_TWID/TWID_MissionPage"
