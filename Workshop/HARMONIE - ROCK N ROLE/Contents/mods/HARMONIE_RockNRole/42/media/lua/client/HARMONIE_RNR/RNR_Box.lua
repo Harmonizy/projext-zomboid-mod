@@ -100,6 +100,7 @@ function BX.word(v)
         local ok, name = pcall(function() return BodyPartType.getDisplayName(BodyPartType.FromIndex(tonumber(v:sub(6)))) end)
         return ok and name and tostring(name) or v
     end
+    if v:sub(1, 6) == "skill:" then return K.skillName(v:sub(7)) end
     if v:sub(1, 5) == "IGUI_" then return T(v) end
     return v
 end

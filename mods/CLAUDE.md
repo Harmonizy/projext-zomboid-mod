@@ -2470,6 +2470,23 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.8.0 (owner 2026-12-25): AP. A level = its XP (vanilla, new for
+  every character) AND AP put into its round point (K.addLevelCondition "ap").
+  shared RNR_AP.lua. AP and filled points belong to the ACCOUNT and stay after
+  death: ModData HARMONIE_RNR.ap[user] = { have, n, got, paid, seen }.
+  Price = the n-th point over ALL skills together: 100, +10 up to the 10th, +30
+  from the 11th, highest 500 (first 20 = 5000 = the fewest for one ultimate).
+  Points can be filled before the XP. Giving one back pays APRefund (50) percent
+  of the price of the LAST point (not of what that point cost), so any order of
+  filling and giving back loses AP, never makes it; a raised level goes down by
+  one, never below the trait level. Abilities, Strength, Fitness: no AP.
+  "Raise all" only takes filled points: it never spends AP.
+  FOR THE QUEST MOD (server side): HARMONIE_RNR.addAP(player or username, amount,
+  "quest", id) -> true, AP now / false, "client"|"who"|"amount"|"again". The
+  owner wants R1 100-200 AP, 7 quests in 24 h; the quest mod counts those.
+  NOT connected yet: until then AP only comes from the debug tab, so with
+  APSystem on (default) nobody can raise a skill without the admin.
+  Old rnr tests run with AP off (rnr_harness), test_rnrap180 with it on.
 - ROCK N ROLE 1.7.0 (owner 2026-12-25): the last 12 professions (02 15 16 24-32,
   60 abilities) after the design document: all 165 abilities work. Old records:
   S.STEPS16 (step N -> the new step N). Shared engine RNR_Make.lua (K.Make):

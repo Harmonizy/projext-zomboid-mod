@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.7.0"
+K.VERSION = "1.8.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -123,6 +123,7 @@ K.svDefaults = {
     AbilityInOrder = true, ReadyNotice = true, AbilityEffects = true, CooldownPercent = 100,
     CapEndurance = 40, CapWorkTime = 40, CapDamage = 40, CapYield = 30,
     CapAttackSpeed = 20, CapMoveSpeed = 15, CapWear = 40, UltimateAboveCaps = true,
+    APSystem = true, APFirst = 100, APStep = 10, APStepLate = 30, APMost = 500, APRefund = 50,
 }
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]

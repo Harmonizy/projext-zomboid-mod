@@ -264,7 +264,7 @@ function W:drawChar(x, y, w, h)
 
     -- all 35 skills
     local tx, tw2 = x + lw + 10, w - lw - 10
-    local ready = C.calc().readyN
+    local ready = C.calc().allN
     local lb = T("IGUI_RNR_LevelAll", tostring(ready))
     local bh = fh(S) + 12
     ix, iy, iw = self:zone(tx, y, tw2, h, "level", T("IGUI_RNR_Char_Skills"), { tip = T("IGUI_RNR_Char_Skills_t"), right = ready > 0 and T("IGUI_RNR_ReadyN", tostring(ready)) or nil, rcol = COL.gold })
@@ -301,8 +301,8 @@ function W:drawChar(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ guide: a picture for every topic, the words of the chosen one beside it
-WIN.GUIDE = { "lock", "press", "extra", "wheel", "ability", "active", "use", "lines", "caps", "works", "start", "passive", "icon", "next" }
-local TOPIC = { lock = "lock", press = "level", extra = "xp", wheel = "map", ability = "gem", active = "crown", use = "press", lines = "list", caps = "gauge", works = "yes", start = "baby", passive = "fist", icon = "aim", next = "skull" }
+WIN.GUIDE = { "lock", "press", "ap", "extra", "wheel", "ability", "active", "use", "lines", "caps", "works", "start", "passive", "icon", "next" }
+local TOPIC = { ap = "ap", lock = "lock", press = "level", extra = "xp", wheel = "map", ability = "gem", active = "crown", use = "press", lines = "list", caps = "gauge", works = "yes", start = "baby", passive = "fist", icon = "aim", next = "skull" }
 -- the professions whose five abilities all work
 function WIN.working()
     local out = {}
@@ -330,7 +330,26 @@ function W:drawGuide(x, y, w, h)
     self:icon(TOPIC[topic], ix + (iw - 96) / 2, iy + 6, 96)
     local jobs = WIN.working()
     local cy = iy + 116
-    cy = self:para(T("IGUI_RNR_G_" .. topic .. "_t", topic == "works" and tostring(#jobs) or nil), ix + 4, cy, iw - 8, COL.text) + 10
+    local a1 = topic == "works" and tostring(#jobs) or topic == "ap" and T("IGUI_RNR_Pc", string.format("%.0f", K.num("APRefund"))) or nil
+    cy = self:para(T("IGUI_RNR_G_" .. topic .. "_t", a1), ix + 4, cy, iw - 8, COL.text) + 10
+    if topic == "ap" and not K.apOn() then self:para(T("IGUI_RNR_Ap_off"), ix + 4, cy, iw - 8, COL.bad)
+    elseif topic == "ap" then
+        -- the price of every point up to the highest price; gold = the next one
+        local cols, cw = WIN.grid(iw, 74, 6)
+        local n0, sum = K.apCount(C.st), 0
+        for n = 1, 24 do
+            local price = K.apPrice(n)
+            sum = sum + price
+            local tx, ty = ix + ((n - 1) % cols) * (cw + 6), cy + math.floor((n - 1) / cols) * (fh(S) * 2 + 14)
+            if ty + fh(S) * 2 + 8 < y + h - 6 then
+                self:rect(tx, ty, cw, fh(S) * 2 + 8, n <= n0 and 0.9 or 0.45, n <= n0 and COL.line or COL.gap)
+                self:frame(tx, ty, cw, fh(S) * 2 + 8, 1, n == n0 + 1 and COL.gold or COL.line)
+                self:txtC(tostring(n), tx + cw / 2, ty + 2, COL.sub)
+                self:txtC(tostring(price), tx + cw / 2, ty + fh(S) + 3, n == n0 + 1 and COL.gold or COL.text)
+                self:hit(tx, ty, cw, fh(S) * 2 + 8, nil, T("IGUI_RNR_Ap_sum", tostring(n), tostring(price), tostring(sum)), true)
+            end
+        end
+    end
     if topic == "caps" then
         local cols, cw = WIN.grid(iw, 200, 8)
         local CAPS = { { "Endurance", "energy" }, { "WorkTime", "wait" }, { "Damage", "fist" }, { "Yield", "meat" }, { "AttackSpeed", "sword" }, { "MoveSpeed", "run" }, { "Wear", "whet" } }
@@ -354,7 +373,7 @@ function W:drawGuide(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ debug (admins)
-local TOOL = { Fill = "xp", Xp10 = "more", Xp500 = "more", Up = "level", Down = "to_S", Lv0 = "ban", Lv10 = "crown", FillAll = "xp", OpenAll = "unlock", ClearAb = "lock", Restart = "baby", Restore = "gift", Dump = "list", IconPlace = "aim", BarPlace = "press", Cooldowns = "wait", Herbs = "leaf" }
+local TOOL = { Fill = "xp", Xp10 = "more", Xp500 = "more", Up = "level", Down = "to_S", Lv0 = "ban", Lv10 = "crown", FillAll = "xp", OpenAll = "unlock", ClearAb = "lock", Restart = "baby", Restore = "gift", Dump = "list", IconPlace = "aim", BarPlace = "press", Ap500 = "ap", Ap5000 = "ap", ApClear = "apback", Cooldowns = "wait", Herbs = "leaf" }
 function W:drawDebug(x, y, w, h)
     local me = K.nameOf(C.me())
     local target = self.target or me
@@ -398,7 +417,7 @@ function W:drawDebug(x, y, w, h)
         local half = math.floor((w - 8) / 2)
         local n = WIN.grid(half - 18, 150, 6)
         local one = { { "Fill", op("fill") }, { "Xp10", op("addXp", { n = 10 }) }, { "Xp500", op("addXp", { n = 500 }) }, { "Up", op("setLevel", { n = lv + 1 }) }, { "Down", op("setLevel", { n = lv - 1 }) }, { "Lv0", op("setLevel", { n = 0 }) }, { "Lv10", op("setLevel", { n = 10 }) } }
-        local all = { { "FillAll", op("fillAll") }, { "OpenAll", op("openAll") }, { "ClearAb", op("clearAbilities") }, { "Restart", op("restart") }, { "Restore", op("restore") }, { "Dump", op("dump") }, { "Cooldowns", op("cooldowns") }, { "Herbs", op("herbs") }, { "IconPlace", function() K.Float.resetPlace() end }, { "BarPlace", function() K.Slots.resetPlace() end } }
+        local all = { { "FillAll", op("fillAll") }, { "Ap500", op("addAp", { n = 500 }) }, { "Ap5000", op("addAp", { n = 5000 }) }, { "ApClear", op("clearAp") }, { "OpenAll", op("openAll") }, { "ClearAb", op("clearAbilities") }, { "Restart", op("restart") }, { "Restore", op("restore") }, { "Dump", op("dump") }, { "Cooldowns", op("cooldowns") }, { "Herbs", op("herbs") }, { "IconPlace", function() K.Float.resetPlace() end }, { "BarPlace", function() K.Slots.resetPlace() end } }
         local zh = WIN.ZONE() + math.ceil(#all / n) * (bh + 6) - 6
         tools(x, cy, half, zh, "tool", "skill", one)
         tools(x + w - half, cy, half, zh, "person", "char", all)
@@ -418,7 +437,7 @@ function W:drawDebug(x, y, w, h)
         cy = cy + WIN.ZONE() + math.ceil(#jobs / cols) * (cw + 5) + 3
         -- sandbox
         local sv = {}
-        for _, k in ipairs({ "Enabled", "LockPassive", "KeepExtraXP", "ResetOldCharacters", "AbilityInOrder", "ReadyNotice", "AbilityEffects" }) do local on = K.on(k) == true; sv[#sv + 1] = { on and "yes" or "no", k, { c = on and COL.good or COL.dim } } end
+        for _, k in ipairs({ "Enabled", "LockPassive", "KeepExtraXP", "ResetOldCharacters", "AbilityInOrder", "ReadyNotice", "AbilityEffects", "APSystem" }) do local on = K.on(k) == true; sv[#sv + 1] = { on and "yes" or "no", k, { c = on and COL.good or COL.dim } } end
         sv[#sv + 1] = { "wait", "CooldownPercent " .. tostring(K.num("CooldownPercent")), {} }
         ix, iy, iw = self:zone(x, cy, w, WIN.ZONE() + (bh + 4) * 2, "gear", T("IGUI_RNR_Dbg_Sandbox"), {})
         self:chips(ix, iy, iw, sv)

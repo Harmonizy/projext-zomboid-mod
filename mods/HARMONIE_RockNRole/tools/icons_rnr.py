@@ -166,6 +166,14 @@ def sprout(p):
     leaf(p, 10, -13, .60, 48)
 
 
+# an AP coin: the two letters are cut into it
+@thing
+def apcoin(p):
+    coin(p, 0, 0, 1.22)
+    for q in ([(-13, 9), (-7.5, -9), (-2, 9)], [(-10.6, 4), (-4.4, 4)], [(3, 9), (3, -9), (9, -9), (12, -6), (12, -2.5), (9, 0.5), (3, 0.5)]):
+        p.line(q, 3.4, 'dark', v='flat', shadow=False)
+
+
 @thing
 def calendar(p):
     p.rect(-19, -16, 38, 36, 'paper', r=3)
@@ -406,6 +414,8 @@ IC = {
     'whet': (GOLD, lambda p: whetstone(p, 0, 0, 1.0)),
     'iron': (GOLD, lambda p: ore(p, 0, 0, 1.0, vein='brick')),
     'copper': (GOLD, lambda p: ore(p, 0, 0, 1.0, vein='copper')),
+    'ap': (GOLD, lambda p: apcoin(p, 0, 0, 1.0)),
+    'apback': ('#EE6A55', lambda p: (coin(p, 8, -9, .72), p.poly([(-23, 7), (-6, -8), (-6, 0), (21, 0), (21, 14), (-6, 14), (-6, 22)], 'red', b=3))),
     'gem': ('#58B8E8', lambda p: gem(p, 0, 0, 1.0)),
     'rock': (GOLD, lambda p: mountain(p, 0, 0, 1.0)),
     # leather

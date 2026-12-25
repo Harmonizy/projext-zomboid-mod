@@ -342,8 +342,8 @@ function W:para(s, x, y, w, c, f, max)
     end
     return y
 end
--- ten level boxes
-function W:pips(x, y, w, h, lv, c, ready)
+-- ten level boxes; paid = { [level] = true }: filled with AP, waits for its XP
+function W:pips(x, y, w, h, lv, c, ready, paid)
     local g = 3
     local bw = math.floor((w - g * 9) / 10)
     for i = 1, 10 do
@@ -351,6 +351,7 @@ function W:pips(x, y, w, h, lv, c, ready)
         if i <= lv then self:rect(bx, y, bw, h, 1, c)
         elseif i == lv + 1 and ready then self:rect(bx, y, bw, h, 0.45 + 0.45 * self.pulse, COL.white)
         else self:rect(bx, y, bw, h, 1, COL.gap) end
+        if i > lv and paid and paid[i] then self:frame(bx, y, bw, h, 1, COL.gold); self:rect(bx + 2, y + h - 3, bw - 4, 2, 1, COL.gold) end
     end
 end
 -- the XP bar of the running level + its words
@@ -398,7 +399,19 @@ function W:drawTop()
     local lr = T("IGUI_RNR_Refresh")
     local rw = tw(lr) + fh(S) + 34
     self:button(self.width - cw - rw - 22, by, lr, function() C.ask("refresh"); C.tell(T("IGUI_RNR_Refreshed")) end, { w = rw, h = bh, icon = "refresh", tip = T("IGUI_RNR_RefreshTip") })
-    local room = self.width - cw - rw - 40 - x
+    local right = self.width - cw - rw - 30
+    if K.apOn() and C.st then
+        -- the AP of the account: in sight on every page
+        local s = T("IGUI_RNR_Ap_n", tostring(K.apHave(C.st)))
+        local aw = tw(s, M) + 46
+        right = right - aw
+        self:rect(right, by, aw, bh, 1, COL.gap)
+        self:frame(right, by, aw, bh, 1, COL.gold)
+        self:icon("ap", right + 6, (h - 26) / 2, 26)
+        self:txt(s, right + 38, (h - fh(M)) / 2, COL.gold, M)
+        self:hit(right, by, aw, bh, nil, T("IGUI_RNR_Ap_have", tostring(K.apHave(C.st))) .. "|" .. T("IGUI_RNR_Ap_next", tostring(K.apCount(C.st) + 1), tostring(K.apNext(C.st))) .. "|" .. T("IGUI_RNR_Ap_stays"), true)
+    end
+    local room = right - 10 - x
     local list = {}
     for _, id in ipairs(WIN.TABS) do if id ~= "debug" or C.admin() then list[#list + 1] = id end end
     local need = 0

@@ -10,6 +10,7 @@
 require "HARMONIE_RNR/RNR_Core"
 require "HARMONIE_RNR/RNR_Data"
 require "HARMONIE_RNR/RNR_Server"
+require "HARMONIE_RNR/RNR_AP"
 require "HARMONIE_RNR/RNR_Effects"
 require "HARMONIE_RNR/RNR_Job_Lumberjack"
 require "HARMONIE_RNR/RNR_Job_Trapmaker"
@@ -97,9 +98,9 @@ function C.abilityState(st, abId)
 end
 function C.calc()
     if C.calcOf and C.calcGen == C.gen then return C.calcOf end
-    local o = { ready = {}, readyN = 0, state = {}, job = {}, openN = K.openedCount(C.st), canN = 0 }
+    local o = { ready = {}, readyN = 0, allN = 0, state = {}, job = {}, openN = K.openedCount(C.st), canN = 0 }
     if C.st then
-        for _, id in ipairs(K.readyList(C.st)) do o.ready[id] = true; o.readyN = o.readyN + 1 end
+        for _, id in ipairs(K.readyList(C.st)) do o.ready[id] = true; o.readyN = o.readyN + 1; if K.apSettled(C.st, id) then o.allN = o.allN + 1 end end
         for abId in pairs(K.ABILITY) do
             local s = C.abilityState(C.st, abId)
             o.state[abId] = s

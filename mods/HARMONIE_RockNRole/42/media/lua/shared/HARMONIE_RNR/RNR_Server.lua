@@ -10,7 +10,7 @@
 --   start = { [skill] = level },     what the character began with
 --   old = { lv, xp },                before "old characters start again"
 --   cd = { [ability] = ms },         real time when it can be used again
---   dead } } }
+--   dead } } }, ap = { [user] = ... }  (RNR_AP.lua: stays when a character dies)
 -- Never the player's own modData: a client can send that table over ours.
 --
 -- Commands (module "HARMONIE_RNR", client -> server):
@@ -266,16 +266,19 @@ end
 function S.stateOf(p, e)
     local st = { lv = K.copy(e.lv), xp = {}, ab = K.copy(e.ab), eq = K.copy(e.eq), start = K.copy(e.start), wasReset = e.wasReset == true, hasOld = e.old ~= nil }
     for _, id in ipairs(K.ALL) do st.xp[id] = S.realXp(p, id) end
+    if S.apState then st.ap = S.apState(p) end
     if K.FX and K.FX.state then K.FX.state(p, e, st) end
     return st
 end
+-- what the conditions of a level look at (one skill)
+function S.condState(p, e, id) return { lv = e.lv, xp = { [id] = S.realXp(p, id) }, ab = e.ab, ap = S.apOf and S.apOf(p) or nil } end
 function S.push(p, e) K.toClient(p, "state", { st = S.stateOf(p, e) }) end
 -- told once per level
 function S.checkReady(p, e, id)
     if not K.locked(id) then return end
     local lv = e.lv[id] or 0
     if lv >= K.MAX or e.note[id] == lv + 1 then return end
-    local st = { lv = e.lv, xp = { [id] = S.realXp(p, id) } }
+    local st = S.condState(p, e, id)
     if not K.ready(st, id) then return end
     e.note[id] = lv + 1
     LOG("%s: %s can go to %d (XP %.0f)", S.key(p), id, lv + 1, st.xp[id])
@@ -363,7 +366,7 @@ function S.onDeath(p)
     local e = S.entry(p)
     if e and not e.dead then
         e.dead = true
-        LOG("%s (%s) died after %.1f hours -- the next character starts new", S.key(p), tostring(e.name), hoursOf(p))
+        LOG("%s (%s) died after %.1f hours -- the next character starts new (AP stay with the account)", S.key(p), tostring(e.name), hoursOf(p))
     end
 end
 
@@ -375,8 +378,15 @@ function S.levelUp(p, e, id, to)
     local lv = e.lv[id] or 0
     if lv >= K.MAX then return false, "IGUI_RNR_Why_max" end
     if to ~= nil and math.floor(tonumber(to) or -1) ~= lv + 1 then return false, "IGUI_RNR_Why_stale" end
-    local ok = K.levelCheck({ lv = e.lv, xp = { [id] = S.realXp(p, id) }, ab = e.ab }, id)
-    if not ok then return false, "IGUI_RNR_Why_xp" end
+    local ok, conds = K.levelCheck(S.condState(p, e, id), id)
+    if not ok then
+        for _, c in ipairs(conds) do if c.id == "ap" and not c.ok then return false, "IGUI_RNR_Why_ap", c.need end end
+        return false, "IGUI_RNR_Why_xp"
+    end
+    if S.apForLevel then
+        local paid, why, need = S.apForLevel(p, id, lv + 1)
+        if not paid then return false, why, need end
+    end
     e.lv[id] = lv + 1      -- approved first: the event below passes our gate
     e.note[id] = nil
     call(p, "LevelPerk", K.perk(id))
@@ -387,7 +397,7 @@ function S.levelUp(p, e, id, to)
         return false, "IGUI_RNR_Why_failed"
     end
     -- extra XP can make the next level ready at once: no second message for it
-    if K.ready({ lv = e.lv, xp = { [id] = S.realXp(p, id) } }, id) then e.note[id] = lv + 2 end
+    if K.ready(S.condState(p, e, id), id) then e.note[id] = lv + 2 end
     S.nudge(p, id)
     LOG("%s: %s %d -> %d (pressed)", S.key(p), id, lv, lv + 1)
     return true
@@ -495,7 +505,7 @@ S.ADMIN = {
         LOG("dump %s: %s, %.1f hours, fresh %s, dead %s, %d abilities open", S.key(p), tostring(e.name), e.hours or 0, tostring(e.fresh), tostring(e.dead), K.countOf(e.ab))
         for _, id in ipairs(K.ALL) do
             local lv, xp = e.lv[id] or 0, S.realXp(p, id)
-            LOG("  %-15s approved %d, game %d, XP %.1f, next at %.0f%s", id, lv, S.realLevel(p, id), xp, K.total(id, math.min(10, lv + 1)), K.ready({ lv = e.lv, xp = { [id] = xp } }, id) and "  READY" or "")
+            LOG("  %-15s approved %d, game %d, XP %.1f, next at %.0f%s", id, lv, S.realLevel(p, id), xp, K.total(id, math.min(10, lv + 1)), K.ready(S.condState(p, e, id), id) and "  READY" or "")
         end
         return true
     end,
@@ -536,14 +546,16 @@ function S.handle(p, command, args)
             say(p, "IGUI_RNR_Msg_reset")
         end
     elseif command == "level" then
-        local ok, why = S.levelUp(p, e, args.id, args.to)
+        local ok, why, a1 = S.levelUp(p, e, args.id, args.to)
         S.push(p, e)
         if ok then K.toClient(p, "levelled", { list = { args.id } })
-        else say(p, why, nil, nil, true) end
+        else say(p, why, a1, nil, true) end
     elseif command == "levelAll" then
         local done = {}
         for _, id in ipairs(K.ALL) do
-            if K.locked(id) and K.ready({ lv = e.lv, xp = { [id] = S.realXp(p, id) }, ab = e.ab }, id) and S.levelUp(p, e, id) then done[#done + 1] = id end
+            -- never spends AP by itself: only points that are filled
+            local st = S.condState(p, e, id)
+            if K.locked(id) and K.ready(st, id) and (not K.apSettled or K.apSettled(st, id)) and S.levelUp(p, e, id) then done[#done + 1] = id end
         end
         S.push(p, e)
         if #done > 0 then K.toClient(p, "levelled", { list = done }) else say(p, "IGUI_RNR_Why_xp", nil, nil, true) end

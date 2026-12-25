@@ -143,3 +143,61 @@ option HARMONIE_RNR.UltimateAboveCaps
     page = HARMONIE_RNR,
     translation = RNR_UltimateAboveCaps,
 }
+
+option HARMONIE_RNR.APSystem
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_APSystem,
+}
+
+option HARMONIE_RNR.APFirst
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 100,
+    page = HARMONIE_RNR,
+    translation = RNR_APFirst,
+}
+
+option HARMONIE_RNR.APStep
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 10,
+    page = HARMONIE_RNR,
+    translation = RNR_APStep,
+}
+
+option HARMONIE_RNR.APStepLate
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 30,
+    page = HARMONIE_RNR,
+    translation = RNR_APStepLate,
+}
+
+option HARMONIE_RNR.APMost
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 500,
+    page = HARMONIE_RNR,
+    translation = RNR_APMost,
+}
+
+option HARMONIE_RNR.APRefund
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 50,
+    page = HARMONIE_RNR,
+    translation = RNR_APRefund,
+}
