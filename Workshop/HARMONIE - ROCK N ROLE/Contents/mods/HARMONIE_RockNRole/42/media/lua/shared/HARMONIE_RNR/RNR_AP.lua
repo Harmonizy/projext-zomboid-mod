@@ -175,11 +175,12 @@ function S.apBackAbility(p, e, abId)
     if not b.ab[abId] then return false, "IGUI_RNR_Why_apNone" end
     -- one that runs or an ultimate that cools down stays where it is
     if K.FX and K.FX.running and K.FX.running(p, abId) then return false, "IGUI_RNR_Why_apRuns" end
-    if e.eq[K.ULT] == abId and S.ultHeld(p, e) > 0 then return false, "IGUI_RNR_Why_ultHeld", math.ceil(S.ultHeld(p, e) / 1000) end
+    local wait = K.isUlt(a) and K.FX and K.FX.left and K.FX.left(e, abId) or 0
+    if wait > 0 then return false, "IGUI_RNR_Why_ultHeld", math.ceil(wait / 1000) end
     local back = K.abBack(a, { ap = b })
     b.have = b.have + back
     b.ab[abId], e.ab[abId] = nil, nil
-    for s = 1, K.ULT do if e.eq[s] == abId then e.eq[s] = nil end end
+    for s = 1, K.SLOTS do if e.eq[s] == abId then e.eq[s] = nil end end
     LOG("%s: %s given back for %d AP (%d AP)", S.key(p), abId, back, b.have)
     K.tally(abId, "back")
     K.ev("back", p, abId, a.lv, back)

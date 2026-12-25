@@ -167,7 +167,7 @@ function W:artTile(x, y, d, a, state, o)
     if o.slot then
         self:rect(x + d - b - 1, y + 1, b, b, 0.92, COL.dark)
         self:frame(x + d - b - 1, y + 1, b, b, 1, COL.gold)
-        if o.slot == K.ULT then self:icon("crown", x + d - b, y + 2, b - 2) else self:txtC(tostring(o.slot), x + d - b / 2 - 1, y + 1 + (b - fh(S)) / 2, COL.gold) end
+        self:txtC(tostring(o.slot), x + d - b / 2 - 1, y + 1 + (b - fh(S)) / 2, COL.gold)
     elseif MARK[state] and not (state == "on" and o.quiet) then self:icon(MARK[state], x + d - b - 1, y + 1, b) end
     if o.type then self:icon(WIN.typeIcon(a), x + d - b - 1, y + d - b - 1, b) end
     self:hit(x, y, d, d, o.fn, o.tip or function() return C.abilityTip(a.id, state) end, true)

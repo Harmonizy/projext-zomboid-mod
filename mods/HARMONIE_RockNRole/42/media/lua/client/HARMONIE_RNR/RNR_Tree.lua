@@ -756,7 +756,7 @@ function W:abilityAct(st, a, state)
             T("IGUI_RNR_OpenTip") .. (cost > 0 and "|" .. T("IGUI_RNR_Ap_tipPay", tostring(cost), tostring(K.apHave(st) - cost)) or "") }
     elseif open then return { T(K.FX.DEF[a.id].window == "herbs" and "IGUI_RNR_Hb_Open" or "IGUI_RNR_OpenWindow"), open, "ic_tool", T("IGUI_RNR_OpenWindowTip") }
     elseif state == "on" and K.isHotbar(a) and K.works(a.id) then
-        for s = 1, K.ULT do if st.eq[s] == a.id then return nil end end
+        for s = 1, K.SLOTS do if st.eq[s] == a.id then return nil end end
         return { T("IGUI_RNR_ToSlot"), function() self.pick = a.id; self:setTab("active") end, "ic_press", T("IGUI_RNR_ToSlotTip") }
     end
     return nil

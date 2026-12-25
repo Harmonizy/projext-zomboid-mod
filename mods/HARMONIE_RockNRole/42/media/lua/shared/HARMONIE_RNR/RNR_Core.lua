@@ -23,12 +23,11 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.11.0"
+K.VERSION = "1.12.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
 K.SLOTS = 4          -- slots for abilities that are pressed
-K.ULT = 5            -- the one slot after them: only an ultimate (the level 10 ability) goes in
 
 -- ------------------------------------------------------------------ log
 local function side()
@@ -361,19 +360,17 @@ end
 -- ------------------------------------------------------------------ slots
 -- pressed ones: active, support (done to somebody), and the ultimates. The
 -- fifth ability of every profession is its ultimate: always pressed, always
--- with a cooldown, and only the one slot K.ULT takes it.
+-- with a long cooldown. It goes into the slots like every other one (1.12.0).
 function K.isUlt(a) return a ~= nil and a.lv >= K.MAX end
 function K.isHotbar(a) return a ~= nil and (a.type == "A" or a.type == "A+C" or a.type == "S" or K.isUlt(a)) end
 -- -> ok, reason key. Moving an ability that is in another slot is allowed.
--- (An ultimate that is cooling down stays where it is: S.equip, C.ultHeld)
+-- The cooldown belongs to the ability, not to the slot: changing slots saves no time.
 function K.equipCheck(st, slot, abId)
     slot = math.floor(tonumber(slot) or 0)
-    if slot < 1 or slot > K.ULT then return false, "IGUI_RNR_Why_slot" end
+    if slot < 1 or slot > K.SLOTS then return false, "IGUI_RNR_Why_slot" end
     local a = K.ABILITY[abId]
     if not a then return false, "IGUI_RNR_Why_unknown" end
     if not K.isHotbar(a) then return false, "IGUI_RNR_Why_notActive" end
-    if K.isUlt(a) and slot ~= K.ULT then return false, "IGUI_RNR_Why_ultOnly" end
-    if slot == K.ULT and not K.isUlt(a) then return false, "IGUI_RNR_Why_ultSlot" end
     if not K.opened(st, abId) then return false, "IGUI_RNR_Why_notOpen" end
     if not K.active(st, abId) then return false, "IGUI_RNR_Why_paused" end
     return true

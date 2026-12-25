@@ -2475,6 +2475,12 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.12.0 (owner 2026-12-25; replaces the rule "one slot for the
+  ultimate"): an ultimate is an Active ability and goes into any of the 4
+  slots, as many as fit. K.ULT, slot 5 and its key are gone; S.tidySlots
+  (e.slots4) moves an old slot 5 to a free slot. The cooldown is per ability
+  (e.cd), so changing slots saves no time. AP of an ultimate is still not given
+  back while it cools down. Special = only what is done to a person (1).
 - ROCK N ROLE 1.11.0 (owner 2026-12-25): tab "active" is now "Abilities" /
   "อบิลิตี้": all 165 by kind (WIN.kindOf: P, A, C, S = ultimates + support),
   filters self.abKind / self.abShow, the picked one (self.abSel) on the right.

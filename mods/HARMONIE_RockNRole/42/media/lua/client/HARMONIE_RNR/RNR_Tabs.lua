@@ -1,6 +1,6 @@
 --============================================================================
 -- HARMONIE - ROCK N ROLE 1.1.0: the other tabs (client)
---   active  every ability by kind, four slots and the one of the ultimate, their keys
+--   active  every ability by kind, the four slots, their keys
 --   char    who this is, every skill with its level, XP and button
 --   guide   how it all works
 --   debug   (admins) test tools; the server checks the admin again
@@ -42,10 +42,10 @@ function W:scrolled(id, x, y, w, h, draw)
 end
 
 -- ------------------------------------------------------------------ abilities: all 165 by kind, the slots, the switches
--- P = works by itself, A = pressed, C = made or worked with, S = special (every ultimate and what is done to a person)
-local KINDS = { { "P", "eye", COL.good }, { "A", "press", COL.extra }, { "C", "tool", COL.sub }, { "S", "crown", COL.gold } }
+-- P = works by itself, A = pressed (ultimates too), C = made or worked with, S = special (done to a person)
+local KINDS = { { "P", "eye", COL.good }, { "A", "press", COL.extra }, { "C", "tool", COL.sub }, { "S", "people", COL.gold } }
 function WIN.kindOf(a)
-    if K.isUlt(a) then return "S" end
+    if K.isUlt(a) then return "A" end
     return a.type:sub(1, 1)
 end
 local ORDER = { on = 0, paused = 1, ready = 2, locked = 3 }
@@ -73,7 +73,7 @@ function W:drawActive(x, y, w, h)
     local g = abilityGroups(st)
     local lw = math.floor(w * 0.52)
     local slotOf = {}
-    for s = 1, K.ULT do if st.eq[s] then slotOf[st.eq[s]] = s end end
+    for s = 1, K.SLOTS do if st.eq[s] then slotOf[st.eq[s]] = s end end
     -- what is shown: the kind, then all / opened / can be opened
     self.abKind, self.abShow = self.abKind or "all", self.abShow or "all"
     local bh = fh(S) + 14
@@ -130,17 +130,14 @@ function W:drawActive(x, y, w, h)
     if self.pick and not K.active(st, self.pick) then self.pick = nil end
     -- right: four slots side by side
     local sx, sw = x + lw + 6, w - lw - 6
-    local held = C.ultHeld and C.ultHeld() or 0
     local function slot(s, tx, ty, d)
         local abId = st.eq[s]
         local a = abId and K.ABILITY[abId]
-        local ult = s == K.ULT
         local can, why = false, nil
         if self.pick then can, why = K.equipCheck(st, s, self.pick) end
-        if can and ult and held > 0 and abId ~= self.pick then can, why = false, "IGUI_RNR_Why_ultHeld" end
-        why = why and T(why, tostring(math.ceil(held / 1000)))
-        local tip = self.pick and (can and (ult and T("IGUI_RNR_Act_PutUltTip", C.abilityName(self.pick)) or T("IGUI_RNR_Act_PutTip", C.abilityName(self.pick), tostring(s))) or why)
-            or not a and T(ult and "IGUI_RNR_Act_EmptyUltTip" or "IGUI_RNR_Act_EmptyTip") or nil
+        why = why and T(why)
+        local tip = self.pick and (can and T("IGUI_RNR_Act_PutTip", C.abilityName(self.pick), tostring(s)) or why)
+            or not a and T("IGUI_RNR_Act_EmptyTip") or nil
         local fn = self.pick and function()
             if can then C.send("equip", { slot = s, ab = self.pick }); self.pick = nil
             else C.tell(why, true) end
@@ -148,18 +145,17 @@ function W:drawActive(x, y, w, h)
         if a then self:artTile(tx, ty, d, a, K.active(st, abId) and "on" or "paused", { slot = s, face = true, fn = fn, tip = tip })
         else
             self:rect(tx, ty, d, d, self:over(tx, ty, d, d) and 1 or 0.7, COL.dark)
-            self:icon(ult and "crown" or "press", tx + d * 0.25, ty + d * 0.25, d * 0.5, 0.35)
+            self:icon("press", tx + d * 0.25, ty + d * 0.25, d * 0.5, 0.35)
             self:hit(tx, ty, d, d, fn, tip, true)
         end
         if self.pick then
             local c = can and COL.gold or COL.bad
             self:frame(tx - 2, ty - 2, d + 4, d + 4, 1, c)
             if can then self:frame(tx - 3, ty - 3, d + 6, d + 6, 0.4 + 0.6 * self.pulse, c) end
-        elseif ult then self:frame(tx - 2, ty - 2, d + 4, d + 4, 1, COL.gold) end
+        elseif a and K.isUlt(a) then self:frame(tx - 2, ty - 2, d + 4, d + 4, 1, COL.gold) end
         if a then
             local b = math.max(20, math.floor(d * 0.26))
-            local stay = ult and held > 0
-            self:iconButton(tx + d - b, ty + d - b, b, stay and "lock" or "ban", not stay and function() C.send("equip", { slot = s }) end or nil, stay and T("IGUI_RNR_Why_ultHeld", tostring(math.ceil(held / 1000))) or T("IGUI_RNR_Act_ClearTip"))
+            self:iconButton(tx + d - b, ty + d - b, b, "ban", function() C.send("equip", { slot = s }) end, T("IGUI_RNR_Act_ClearTip"))
         end
         return a
     end
@@ -175,31 +171,16 @@ function W:drawActive(x, y, w, h)
         end, { w = tw3, h = kh, icon = "ic_key", tip = T("IGUI_RNR_Key_tip") })
         if wait then self:frame(tx - 1, ty - 1, tw3 + 2, kh + 2, 0.4 + 0.6 * self.pulse, COL.gold) end
     end
-    local d = math.floor(math.min(118, (sw - 18 - 30) / 4))
+    local d = math.floor(math.min(150, (sw - 18 - 30) / 4, h * 0.2))
     local zh = WIN.ZONE() + d + kh + 6
     local ix, iy, iw = self:zone(sx, y, sw, zh, "press", T("IGUI_RNR_Act_Slots"), { tip = T("IGUI_RNR_Act_Rule") })
     local gap = math.min(16, math.floor((iw - d * 4) / 3))
-    for s = 1, 4 do
+    for s = 1, K.SLOTS do
         local tx = ix + (s - 1) * (d + gap)
         slot(s, tx, iy, d)
         keyButton(s, tx, iy + d + 6, d)
     end
-    -- the ultimate's own
     local cy = y + zh + 10
-    local ud = math.floor(math.min(140, math.max(84, h * 0.17)))
-    zh = WIN.ZONE() + ud + 4
-    ix, iy, iw = self:zone(sx, cy, sw, zh, "crown", T("IGUI_RNR_Act_UltSlot"), { tip = T("IGUI_RNR_G_active_t"), right = held > 0 and math.ceil(held / 1000) .. " s" or nil, ricon = "wait", rcol = COL.bad })
-    local u = slot(K.ULT, ix + 3, iy + 2, ud)
-    local tx, tw2 = ix + ud + 16, iw - ud - 18
-    local kw = math.min(118, math.floor(tw2 * 0.4))
-    keyButton(K.ULT, ix + iw - kw, iy, kw)
-    if u then
-        self:txt(fit(C.abilityName(u.id), tw2 - kw - 8, M), tx, iy + 2, COL.gold, M)
-        local ty = self:chips(tx, iy + math.max(fh(M), kh) + 6, tw2, C.factChips(u))
-        self:para(K.desc(u.id), tx, ty + 2, tw2, COL.dim, S, math.max(1, math.floor((iy + ud - ty) / (fh(S) + 1))))
-        if held > 0 then self:meter(tx, iy + ud - 6, tw2, 7, held / math.max(1, K.FX.cooldown(u.id) * 1000), COL.bad) end
-    else self:para(T("IGUI_RNR_Act_EmptyUltTip"), tx, iy + kh + 6, tw2, COL.sub, S, 3) end
-    cy = cy + zh + 10
     -- the switches at the bottom
     local sh = WIN.ZONE() + 40
     local by = y + h - sh
@@ -213,7 +194,7 @@ function W:drawActive(x, y, w, h)
         bx = bx + 48
     end
     local keys = {}
-    for i = 1, K.ULT do keys[i] = tostring(ks(i)) end
+    for i = 1, K.SLOTS do keys[i] = tostring(ks(i)) end
     if K.Slots then self:iconButton(bx, iy, 40, "key", K.Slots.resetKeys, T("IGUI_RNR_Key_back") .. "|" .. T("IGUI_RNR_Act_Keys", table.concat(keys, ", "))) end
     -- between: the one picked, or how it works in three pictures
     local mh = by - cy - 10
