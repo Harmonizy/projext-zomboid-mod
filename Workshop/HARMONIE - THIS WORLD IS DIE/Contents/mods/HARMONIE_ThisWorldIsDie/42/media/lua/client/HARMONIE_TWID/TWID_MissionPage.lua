@@ -30,14 +30,14 @@ local function show()
 end
 -- into the form; one of the book becomes an own one, in the words of this admin's language
 function Q.load(m, id)
-    Q.draft = { id = id, title = WIN.misName(m), story = WIN.misStory(m), kind = m.kind, n = m.n, zone = m.zone or "any", place = m.place, night = m.night, solo = m.solo,
+    Q.draft = { id = id, title = WIN.misName(m), story = WIN.misStory(m), kind = m.kind, n = m.n, zone = m.zone or "any", place = m.place, night = m.night, team = m.team, limit = m.limit, melee = m.melee, bare = m.bare,
         max = m.max or 30, item = m.item, pts = MM.points(m) }
     show()
 end
 function Q.pack()
     local d, w = Q.get(), WIN.instance
     if w and w.mbox then d.title, d.story = K.cleanName(w.mbox:getInternalText()), K.cleanDesc(w.mbox2:getInternalText()) end
-    return { title = d.title, story = d.story, kind = d.kind, n = d.n, lv = MM.level(d), zone = d.zone, place = d.place, night = d.night == true, solo = d.solo == true, max = d.max, item = d.item, pts = d.pts }
+    return { title = d.title, story = d.story, kind = d.kind, n = d.n, lv = MM.level(d), zone = d.zone, place = d.place, night = d.night == true, team = d.team, limit = d.limit, melee = d.melee == true, bare = d.bare == true, max = d.max, item = d.item, pts = d.pts }
 end
 function Q.got(a)
     Q.own, Q.off = a.own or {}, {}
@@ -220,10 +220,20 @@ function W:makeForm(x, y, w, h)
         end)
         if f.zone then ly = self:makeStep(fx, ly, fw, T("IGUI_TWID_Make_zone"), T("IGUI_TWID_Opt_kind_" .. d.zone), Q.setZone) end
         if f.max then ly = self:makeStep(fx, ly, fw, T("IGUI_TWID_Make_max"), num(d.max), function(dir) d.max = K.clamp(d.max + dir * 5, 0, 100) end) end
+        -- 0 = any
+        if f.team then ly = self:makeStep(fx, ly, fw, T("IGUI_TWID_Make_team"), d.team and num(d.team) or T("IGUI_TWID_Make_any"), function(dir)
+            local v = K.clamp((d.team or 0) + dir, 0, MM.MAX_TEAM)
+            d.team = v > 0 and v or nil
+        end, nil, T("IGUI_TWID_Make_teamTip")) end
+        if f.limit then ly = self:makeStep(fx, ly, fw, T("IGUI_TWID_Make_limit"), d.limit and num(d.limit) or T("IGUI_TWID_Make_any"), function(dir)
+            local v = K.clamp((d.limit or 0) + dir * (shift() and 5 or 1), 0, MM.MAX_LIMIT)
+            d.limit = v > 0 and v or nil
+        end, nil, T("IGUI_TWID_Make_limitTip")) end
         local marks = {}
         if f.place then marks[#marks + 1] = { "place", T("IGUI_TWID_Make_place"), d.place == "bunker" } end
         if f.night then marks[#marks + 1] = { "night", T("IGUI_TWID_Make_night"), d.night == true } end
-        if f.solo then marks[#marks + 1] = { "solo", T("IGUI_TWID_Make_solo"), d.solo == true } end
+        if f.melee then marks[#marks + 1] = { "melee", T("IGUI_TWID_Make_melee"), d.melee == true } end
+        if f.bare then marks[#marks + 1] = { "bare", T("IGUI_TWID_Make_bare"), d.bare == true } end
         if #marks > 0 then
             local cw = math.floor((fw - (#marks - 1) * 6) / #marks)
             for i, e in ipairs(marks) do
@@ -317,7 +327,7 @@ function W:makeRight(x, y, w, h)
     if not MM.FORM[card.kind].zone then card.zone = nil end
     if not MM.FORM[card.kind].place then card.place = nil end
     if not MM.FORM[card.kind].night then card.night = nil end
-    if not MM.FORM[card.kind].solo then card.solo = nil end
+    for _, k in ipairs({ "team", "limit", "melee", "bare" }) do if not MM.FORM[card.kind][k] or card[k] == false then card[k] = nil end end
     card.item = card.item or "?"
     -- the search only for a mission that wants a thing
     local ch, cy = h, y

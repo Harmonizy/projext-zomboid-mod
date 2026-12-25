@@ -36,7 +36,7 @@
 --
 -- Client -> server: hello, state, travel {area}, cancel, hatch {dir}, core, home, loaded {n}, enter,
 --   attacked, invite {who}, accept {id}, decline {id}, leave, kick {who},
---   ready {on}, mTake / mDrop / mGive / mClaim {id},
+--   ready {on}, mTake / mDrop / mGive / mClaim {id}, mMode {mode},
 --   shop, sBuy {id}, admin {op, ...}
 -- Server -> client: state, presets, missions, balance, homing {ms}, go, ready, entered, freed, shield, msg, note, rad, jump
 --============================================================================

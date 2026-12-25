@@ -272,22 +272,48 @@ option HARMONIE_TWID.Missions
     translation = TWID_Missions,
 }
 
+option HARMONIE_TWID.MissionSlots
+{
+    type = integer,
+    min = 1,
+    max = 10,
+    default = 5,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionSlots,
+}
+
 option HARMONIE_TWID.MissionDaily
 {
     type = integer,
     min = 0,
-    max = 5,
-    default = 2,
+    max = 10,
+    default = 5,
     page = HARMONIE_TWID,
     translation = TWID_MissionDaily,
 }
 
-option HARMONIE_TWID.MissionDailyFirst
+option HARMONIE_TWID.MissionChance
 {
-    type = boolean,
-    default = true,
+    type = string,
+    default = 35/30/20/10/5,
     page = HARMONIE_TWID,
-    translation = TWID_MissionDailyFirst,
+    translation = TWID_MissionChance,
+}
+
+option HARMONIE_TWID.MissionChanceLow
+{
+    type = string,
+    default = 50/30/13/5/2,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionChanceLow,
+}
+
+option HARMONIE_TWID.MissionChanceHigh
+{
+    type = string,
+    default = 5/10/20/30/35,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionChanceHigh,
 }
 
 option HARMONIE_TWID.MissionBoard
@@ -308,16 +334,6 @@ option HARMONIE_TWID.MissionCooldown
     default = 60,
     page = HARMONIE_TWID,
     translation = TWID_MissionCooldown,
-}
-
-option HARMONIE_TWID.MissionsActive
-{
-    type = integer,
-    min = 1,
-    max = 6,
-    default = 3,
-    page = HARMONIE_TWID,
-    translation = TWID_MissionsActive,
 }
 
 option HARMONIE_TWID.MissionHour

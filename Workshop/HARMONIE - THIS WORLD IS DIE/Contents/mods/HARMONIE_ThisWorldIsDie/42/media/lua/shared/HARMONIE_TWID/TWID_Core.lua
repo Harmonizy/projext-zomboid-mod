@@ -21,7 +21,7 @@
 -- 0.7.0: no place is free of radiation (a roof makes light air safe), a suit
 -- counts every 30 s, burns by chance over 50; a tab to open areas, another
 -- one for everything else of the admins.
--- 0.8.0: missions of the day for every player, a board whose cards go to one
+-- 0.8.0: five places for missions, filled every day; a board whose cards go to one
 -- player each, everything new at 6:00; levels are counted (skulls), not set. Rewards are
 -- points, to be spent on the exchange tab.
 --
@@ -130,7 +130,8 @@ function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, ReturnSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20,
     OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadRecover = 1, RadLight = 1, RadDense = 5, RadSevere = 20, RadNoSuit = 1, SoundTravel = 100, SoundRadiation = 100, SoundEffects = 100, ScreenEffects = 100, BurnRadiation = 50, BurnChance = 20, Burns = true, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
     AreaLoot = true, ContainersPerSecond = 60, AreaCars = true,
-    Missions = true, MissionDaily = 2, MissionDailyFirst = true, MissionBoard = 8, MissionCooldown = 60, MissionsActive = 3,
+    Missions = true, MissionSlots = 5, MissionDaily = 5, MissionBoard = 8, MissionCooldown = 60,
+    MissionChance = "35/30/20/10/5", MissionChanceLow = "50/30/13/5/2", MissionChanceHigh = "5/10/20/30/35",
     MissionHour = 6, MissionZone = 7, MissionGameDay = false,
     MissionPoints = 40,
     BunkerReward = "Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2" }
