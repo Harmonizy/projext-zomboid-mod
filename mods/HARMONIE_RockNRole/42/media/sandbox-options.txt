@@ -106,6 +106,36 @@ option HARMONIE_RNR.CapYield
     translation = RNR_CapYield,
 }
 
+option HARMONIE_RNR.CapAttackSpeed
+{
+    type = integer,
+    min = 0,
+    max = 60,
+    default = 20,
+    page = HARMONIE_RNR,
+    translation = RNR_CapAttackSpeed,
+}
+
+option HARMONIE_RNR.CapMoveSpeed
+{
+    type = integer,
+    min = 0,
+    max = 60,
+    default = 15,
+    page = HARMONIE_RNR,
+    translation = RNR_CapMoveSpeed,
+}
+
+option HARMONIE_RNR.CapWear
+{
+    type = integer,
+    min = 0,
+    max = 90,
+    default = 40,
+    page = HARMONIE_RNR,
+    translation = RNR_CapWear,
+}
+
 option HARMONIE_RNR.UltimateAboveCaps
 {
     type = boolean,

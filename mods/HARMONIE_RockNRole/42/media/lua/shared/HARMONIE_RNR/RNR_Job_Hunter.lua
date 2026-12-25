@@ -1,30 +1,30 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.4.0: 06 Hunter (Aiming + Tracking)
+-- HARMONIE - ROCK N ROLE 1.6.0: 06 Hunter (Aiming + Tracking)
 --
---   Animal Knowledge   right-click an animal: a card with what it is, how big,
---                      how much meat (client/RNR_Cards.lua)
---   Hunting Instinct   a quarter more animal signs while foraging; the way to
---                      the nearest wild animal within 30 tiles on the screen
---   Mark Prey          the wild animal in front of you, followed for 3 minutes
---   Clean Kill         down with one or two hits: 20 percent more meat
---   Trophy Hunt        one animal for 10 minutes; if you bring it down, half as
---                      much meat again, a second hide and XP
+--   Sign Reading  a sign found while searching tells which animal left it and
+--                 how old it is (client/RNR_Cards.lua)
+--   Held Breath   standing still, aiming at an animal: full aim in 15 percent
+--                 less time (client/RNR_Gun.lua)
+--   Vital Spot    25 percent more damage to wild animals
+--   Clean Kill    down with one or two hits: 20 percent more meat
+--   Trophy Hunt   ULTIMATE: the animal in front of you, followed for 10
+--                 minutes; if you bring it down, 30 percent more meat, a second
+--                 hide, fine leather and XP
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Nature"
+require "HARMONIE_RNR/RNR_Job_Assault"
 local K = HARMONIE_RNR
 local S, FX, N, call = K.Server, K.FX, K.Nature, K.call
 K.Hunter = K.Hunter or {}
 local J = K.Hunter
 local function LOG(fmt, ...) K.log("Hunter", fmt, ...) end
 local ID = "hunter."
-local INSTINCT, MARK, CLEAN, TROPHY = ID .. "hunting_instinct", ID .. "mark_prey", ID .. "clean_kill", ID .. "trophy_hunt"
-J.NEAR, J.MARK_RANGE, J.TROPHY_RANGE = 30, 40, 60
+local BREATH, VITAL, CLEAN, TROPHY = ID .. "held_breath", ID .. "vital_spot", ID .. "clean_kill", ID .. "trophy_hunt"
+J.AIM_RANGE, J.TROPHY_RANGE, J.VITAL, J.WAIT = 30, 60, 0.25, 5
 J.CLEAN_HITS, J.CLEAN_MEAT, J.TROPHY_MEAT = 2, 0.20, 0.30
 
-FX.def(ID .. "animal_knowledge", {})
-FX.def(INSTINCT, {})
-N.forage(INSTINCT, { Tracks = true, Animals = true, DeadAnimals = true }, 1.25)
+FX.def(ID .. "sign_reading", {})
 
 -- the wild animal the character looks at (nearest in front, else the nearest)
 function J.aim(p, range)
@@ -37,31 +37,53 @@ function J.aim(p, range)
     return list[1] and list[1].a or nil, list[1]
 end
 local function typeOf(a) return tostring(call(a, "getAnimalType") or "") end
-FX.def(MARK, {
-    cd = 240, dur = 180,
-    use = function(p)
-        local a, q = J.aim(p, J.MARK_RANGE)
-        if not a then return false, "IGUI_RNR_Why_noWild", J.MARK_RANGE end
-        local o = FX.start(p, MARK, { a = a, t = typeOf(a) })
-        N.follow(p, MARK, o)
-        return true, "IGUI_RNR_Msg_prey", "IGUI_RNR_An_" .. (N.kind(o.t) or "other"), tostring(math.floor(q.d + 0.5))
-    end,
-    tick = function(p, e, o)
-        if not N.follow(p, MARK, o) then FX.stop(p, MARK); FX.pushTimes(p, e) end
-    end,
-    done = function(p) K.toClient(p, "prey", { ab = MARK }) end,
-})
-FX.def(TROPHY, {
-    cd = 1800, dur = 600,
-    use = function(p)
-        local x, y = FX.pos(p)
-        local best, size
-        for _, q in ipairs(N.animals(x, y, J.TROPHY_RANGE, function(a) return N.wild(a) and call(a, "isBaby") ~= true end)) do
-            local s = tonumber(call(q.a, "getAnimalSize")) or 0
-            if not best or s > size then best, size = q, s end
+-- an animal really in front, or nil
+function J.front(p, range)
+    local x, y = FX.pos(p)
+    local a, q = J.aim(p, range)
+    if not a then return nil end
+    local fx, fy = tonumber(call(p, "getForwardDirectionX")) or 0, tonumber(call(p, "getForwardDirectionY")) or 0
+    return (q.d < 0.1 or ((q.x - x) * fx + (q.y - y) * fy) / q.d > 0.7) and a or nil
+end
+FX.def(BREATH, {})
+FX.GUN[BREATH] = { aim = 0.15, when = function(p)
+    return call(p, "isAiming") == true and call(p, "isPlayerMoving") ~= true and J.front(p, J.AIM_RANGE) ~= nil
+end }
+
+-- ------------------------------------------------------------------ vital spot: a share of the harm the hit did, once more
+FX.def(VITAL, {})
+J.pending = J.pending or {}
+function J.hit(p, a)
+    if not K.authority() or not K.isPlayer(p) or not a or not instanceof(a, "IsoAnimal") then return end
+    if not K.has(p, VITAL) or not N.wild(a) or call(a, "isDead") == true then return end
+    J.pending[#J.pending + 1] = { p = p, a = a, before = tonumber(call(a, "getHealth")) or 0, ticks = 0 }
+end
+function J.tick()
+    if #J.pending == 0 then return end
+    local list = J.pending
+    J.pending = {}
+    for _, q in ipairs(list) do
+        local now = tonumber(call(q.a, "getHealth")) or 0
+        if call(q.a, "isDead") ~= true then
+            local d = q.before - now
+            if d <= 0 and q.ticks < J.WAIT then
+                q.ticks = q.ticks + 1
+                J.pending[#J.pending + 1] = q
+            elseif d > 0 then
+                local left = now - d * K.capped("Damage", J.VITAL)
+                call(q.a, "setHealth", math.max(0, left))
+                if left <= 0 then call(q.a, "killed", q.p) end
+                K.logOnce("vital:" .. K.nameOf(q.p), "Hunter", "%s hits a vital spot: %.2f and %.2f more (logged once)", K.nameOf(q.p), d, d * K.capped("Damage", J.VITAL))
+            end
         end
-        if not best then return false, "IGUI_RNR_Why_noWild", J.TROPHY_RANGE end
-        local o = FX.start(p, TROPHY, { a = best.a, t = typeOf(best.a), id = N.animalId(best.a) })
+    end
+end
+FX.def(TROPHY, {
+    cd = 1200, dur = 600,
+    use = function(p)
+        local a, best = J.aim(p, J.TROPHY_RANGE)
+        if not a then return false, "IGUI_RNR_Why_noWild", J.TROPHY_RANGE end
+        local o = FX.start(p, TROPHY, { a = a, t = typeOf(a), id = N.animalId(a) })
         N.follow(p, TROPHY, o)
         LOG("%s hunts a trophy: %s, %.0f tiles away", K.nameOf(p), o.t, best.d)
         return true, "IGUI_RNR_Msg_trophy", "IGUI_RNR_An_" .. (N.kind(o.t) or "other"), tostring(math.floor(best.d + 0.5))
@@ -98,14 +120,12 @@ N.on("hide", TROPHY, function(p, body, how)
     if not md or not md.RNR_trophy or (how == "cut" and not md.babyLeather) then return end
     md.RNR_trophy = nil
     local t = N.hideOf(body, how)
+    N.give(p, "Base.RNR_FineLeather")
     if t and N.give(p, t) then FX.tell(p, "IGUI_RNR_Msg_secondHide") end
 end)
--- the nearest wild animal for the line on the screen (this player's own game sees it)
-function J.nearest(p)
-    local x, y = FX.pos(p)
-    local q = N.animals(x, y, J.NEAR, N.wild)[1]
-    if not q then return nil end
-    return q, N.way(q.x - x, q.y - y)
+if Events then
+    if Events.OnWeaponHitCharacter then Events.OnWeaponHitCharacter.Add(function(p, a) J.hit(p, a) end) end
+    if Events.OnTick then Events.OnTick.Add(function() J.tick() end) end
 end
 
 return J

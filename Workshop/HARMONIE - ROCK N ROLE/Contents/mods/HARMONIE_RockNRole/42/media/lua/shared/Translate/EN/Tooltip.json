@@ -1,3 +1,6 @@
 {
-    "Tooltip_RNR_HerbRemedy": "Made at the herb table. Right-click: what it does and how strong it is for you."
+    "Tooltip_RNR_HerbRemedy": "Made at the herb table. Right-click: what it does and how strong it is for you.",
+    "Tooltip_RNR_FineLeather": "For Leather Lining, or cut it into 8 leather strips.",
+    "Tooltip_RNR_TrailMap": "Tracks of animals. Right-click to put them on your own map.",
+    "Tooltip_RNR_TrapAlarm": "Right-click to set it. Its maker is told when a zombie comes near."
 }

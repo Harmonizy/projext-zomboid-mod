@@ -1,30 +1,32 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.3.0: 19 Paramedic (First Aid + Sprinting)
+-- HARMONIE - ROCK N ROLE 1.6.0: 19 Field Medic (First Aid + Sprinting)
 --
---   Emergency Sense     right-click: which wounds bleed, how bad, what first --
---                       on you and on a player next to you
---   Emergency Response  running uses 30 percent less endurance while you bleed
---                       or are badly hurt
---   Stabilize           the worst bleeding stops for a minute: time to bandage
---   Rescue Carry        40 seconds next to a badly hurt player: they get
---                       endurance back, feel less pain and panic
---   Golden Minute       below 15 percent health: all bleeding stops and pain
---                       is numbed for a minute
+--   Emergency Sense   right-click: which wounds bleed, how bad, what first --
+--                     on you and on a player next to you
+--   Swift Aid         bandages, stitches, splints and the rest take 20 percent
+--                     less time
+--   Pressure Bandage  a bandage you put on halves the bleeding under it
+--   Calm Medic        panic rises 30 percent slower; aid for someone badly
+--                     hurt (below half health) takes 20 percent less time again
+--   Golden Minute     ULTIMATE: you or one living player: for a minute 95
+--                     percent of the bleeding stops
 --
 -- No ability here gives health back. A wound that is still open when the
 -- minute is over bleeds on as before; a bandaged one stays quiet.
 --============================================================================
 
-require "HARMONIE_RNR/RNR_Fight"
+require "HARMONIE_RNR/RNR_Work"
+require "HARMONIE_RNR/RNR_Job_Guard"
 local K = HARMONIE_RNR
 local S, FX, call = K.Server, K.FX, K.call
 K.Paramedic = K.Paramedic or {}
 local J = K.Paramedic
 local function LOG(fmt, ...) K.log("Paramedic", fmt, ...) end
 local ID = "paramedic."
-local SENSE, RESPOND, STAB, CARRY, GOLD = ID .. "emergency_sense", ID .. "emergency_response", ID .. "stabilize", ID .. "rescue_carry", ID .. "golden_minute"
-J.REACH, J.HOLD, J.HURT, J.GOLD = 3, 60, 60, 15
-J.SAVE = 0.30
+local SENSE, SWIFT, PRESS, CALM, GOLD = ID .. "emergency_sense", ID .. "swift_aid", ID .. "pressure_bandage", ID .. "calm_medic", ID .. "golden_minute"
+J.REACH, J.HOLD, J.HURT = 3, 60, 50
+J.STOPS = 0.95           -- the share of the minute without any blood
+J.FASTER, J.CALM, J.PRESS = 0.20, 0.30, 0.50
 local BITS = 8 + 131072          -- the game's bits "bleeding" and "bleeding time" in syncBodyPart
 
 -- ------------------------------------------------------------------ what bleeds
@@ -53,8 +55,13 @@ S.H.sense = function(p, e, args)
     J.report(p, target)
 end
 
-FX.def(RESPOND, {})
-FX.saver(RESPOND, function(p) return FX.fast(p) and (FX.health(p) < J.HURT or #FX.bleeding(p) > 0) and J.SAVE or 0 end)
+-- ------------------------------------------------------------------ quick hands
+J.AID = { "ISApplyBandage", "ISStitch", "ISDisinfect", "ISSplint", "ISRemoveBullet", "ISRemoveGlass", "ISCleanBurn", "ISPlantainCataplasm", "ISGarlicCataplasm", "ISComfreyCataplasm" }
+FX.def(SWIFT, {})
+FX.work(J.AID, SWIFT, function() return J.FASTER end)
+FX.def(CALM, {})
+FX.work(J.AID, CALM, function(p, action) return FX.health(action.otherPlayer or p) < J.HURT and J.FASTER or 0 end)
+FX.eachSecond(CALM, function(p, e, mem) FX.calmer(p, mem, "medicPanic", J.CALM, function() return true end) end)
 
 -- ------------------------------------------------------------------ holding the blood back
 local function setBleed(part, t)
@@ -78,49 +85,23 @@ function J.hold(target, list, sec)
     end
     return n
 end
-FX.def(STAB, {
-    cd = 90, dur = J.HOLD, person = J.REACH,
-    use = function(p, e, args, abId)
-        return FX.person(p, e, args, abId, J.REACH, function(_, _, target)
-            local worst
-            for _, w in ipairs(FX.bleeding(target)) do if not worst and not call(w.part, "bandaged") then worst = w end end
-            if not worst then return false, "IGUI_RNR_Why_noBlood" end
-            J.hold(target, { worst }, J.HOLD)
-            FX.start(p, STAB)
-            if target ~= p then FX.tell(target, "IGUI_RNR_Msg_stabilized", K.nameOf(p)) end
-            LOG("%s stabilized %s (part %d, %.1f)", K.nameOf(p), K.nameOf(target), worst.i, worst.t)
-            return true, "IGUI_RNR_Msg_stabilize", tostring(J.HOLD)
-        end)
-    end,
-})
-
--- ------------------------------------------------------------------ carry: a shoulder to lean on
-FX.def(CARRY, {
-    cd = 240, dur = 40, person = J.REACH,
-    use = function(p, e, args, abId)
-        return FX.person(p, e, args, abId, J.REACH, function(_, _, target)
-            if FX.health(target) >= J.HURT and #FX.bleeding(target) == 0 then return false, "IGUI_RNR_Why_notHurt", K.nameOf(target) end
-            FX.start(p, CARRY, { to = target })
-            if target ~= p then FX.tell(target, "IGUI_RNR_Msg_carried", K.nameOf(p)) end
-            return true, target ~= p and "IGUI_RNR_Msg_carry" or "IGUI_RNR_Msg_carrySelf", K.nameOf(target)
-        end)
-    end,
-    tick = function(p, e, on)
-        local t = on.to
-        if t == p then return FX.stats(p, { ENDURANCE = 0.005, PAIN = -1.5, PANIC = -1.5 }) end
-        if not t or call(t, "isDead") or FX.dist(p, t) > J.REACH + 2 then return end
-        FX.stats(t, { ENDURANCE = 0.012, PAIN = -3, PANIC = -3 })
-        FX.stats(p, { ENDURANCE = -0.002 })
-    end,
-})
+-- ------------------------------------------------------------------ a bandage that presses
+FX.def(PRESS, {})
+FX.finished("ISApplyBandage", PRESS, function(action)
+    local part = action.bodyPart
+    local t = action.doIt and tonumber(call(part, "getBleedingTime")) or 0
+    if t <= 0 or call(part, "bandaged") ~= true then return end
+    setBleed(part, t * (1 - J.PRESS))
+    LOG("%s: a bandage that presses, bleeding %.1f -> %.1f", K.nameOf(action.character), t, t * (1 - J.PRESS))
+end)
 
 -- ------------------------------------------------------------------ the golden minute
 FX.def(GOLD, {
-    cd = 1200, dur = J.HOLD, person = J.REACH,
+    cd = 900, dur = J.HOLD, person = J.REACH,
     use = function(p, e, args, abId)
         return FX.person(p, e, args, abId, J.REACH, function(_, _, target)
-            if FX.health(target) >= J.GOLD then return false, "IGUI_RNR_Why_notDying", tostring(J.GOLD) end
-            local n = J.hold(target, FX.bleeding(target), J.HOLD)
+            if #FX.bleeding(target) == 0 then return false, "IGUI_RNR_Why_noBlood" end
+            local n = J.hold(target, FX.bleeding(target), J.HOLD * J.STOPS)
             FX.start(p, GOLD, { to = target })
             if target ~= p then FX.tell(target, "IGUI_RNR_Msg_goldenFor", K.nameOf(p)) end
             LOG("%s: golden minute for %s, %d wound(s) held", K.nameOf(p), K.nameOf(target), n)
@@ -130,10 +111,10 @@ FX.def(GOLD, {
     tick = function(p, e, on)
         local t = on.to
         if not t or call(t, "isDead") then return end
-        FX.stats(t, { PAIN = -100, PANIC = -10 })
         -- a new wound in that minute is held too
+        local left = (on.till - K.nowMs()) / 1000 - J.HOLD * (1 - J.STOPS)
         local new = FX.bleeding(t)
-        if #new > 0 then J.hold(t, new, math.max(1, (on.till - K.nowMs()) / 1000)) end
+        if #new > 0 and left >= 1 then J.hold(t, new, left) end
     end,
 })
 

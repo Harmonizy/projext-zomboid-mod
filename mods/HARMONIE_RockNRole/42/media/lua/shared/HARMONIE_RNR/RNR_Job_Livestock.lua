@@ -1,29 +1,30 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.4.0: 10 Livestock Producer (Butchering + Husbandry)
+-- HARMONIE - ROCK N ROLE 1.6.0: 10 Butcher (Butchering + Husbandry)
 --
---   Meat Estimation      a living or dead animal's card says how much meat it
---                        gives, on the ground and on a hook (client/RNR_Cards.lua)
---   Efficient Butchering 15 percent more meat out of every cut
---   Special Cuts         prepare a carcass (right-click it): its meat fills a
---                        quarter more
---   Complete Harvest     bones, sinew and lard that would be thrown away
---   Premium Meat         5 minutes: every piece you cut is premium; food with
---                        it gives endurance back and saves endurance after
+--   Meat Estimation   a living or dead animal's card says how much meat it
+--                     gives, on the ground and on a hook (client/RNR_Cards.lua)
+--   Swift Butchering  all work on a carcass takes 20 percent less time
+--   Complete Harvest  bones, sinew and lard that would be thrown away
+--   Special Cuts      prepare a carcass (right-click it): its meat fills a
+--                     quarter more
+--   Premium Meat      ULTIMATE: the carcass next to you gives 30 percent more
+--                     meat, and every piece of it is prime
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Nature"
+require "HARMONIE_RNR/RNR_Work"
 local K = HARMONIE_RNR
 local S, FX, N, call = K.Server, K.FX, K.Nature, K.call
 K.Livestock = K.Livestock or {}
 local J = K.Livestock
 local function LOG(fmt, ...) K.log("Livestock", fmt, ...) end
 local ID = "livestock_producer."
-local EST, MORE, CUTS, ALL, PREM = ID .. "meat_estimation", ID .. "efficient_butchering", ID .. "special_cuts", ID .. "complete_harvest", ID .. "premium_meat"
-J.MORE, J.CUT, J.ALL_CHANCE = 0.15, 1.25, 40
+local EST, SWIFT, CUTS, ALL, PREM = ID .. "meat_estimation", ID .. "swift_butchering", ID .. "special_cuts", ID .. "complete_harvest", ID .. "premium_meat"
+J.FASTER, J.CUT, J.ALL_CHANCE, J.PRIME, J.REACH = 0.20, 1.25, 40, 0.30, 3
 
 FX.def(EST, {})
-FX.def(MORE, {})
-N.on("meat", MORE, function() return J.MORE end)
+FX.def(SWIFT, {})
+FX.work({ "ISButcherAnimal", "ISCutAnimalOnHook", "ISRemoveMeatFromAnimal", "ISRemoveLeatherFromAnimal", "ISRemoveHeadFromAnimal", "ISGetAnimalBones", "ISGatherBloodFromAnimal" }, SWIFT, function() return J.FASTER end)
 
 -- the game's own sum (ButcheringUtil.addAnimalPart): pieces of meat, least - most
 -- full = type + breed, size = the animal's size, ratio = its meat gene, skill = Butchering
@@ -57,7 +58,7 @@ local function near(p)
 end
 J.near = near
 N.work(CUTS, {
-    sec = 5, tool = TOOL,
+    sec = 5, tool = TOOL, ic = "paw", title = "IGUI_RNR_Bn_carcass",
     test = function(p) if near(p) then return true end return false, "IGUI_RNR_Why_noCarcass" end,
     run = function(p)
         local b, md = near(p)
@@ -93,27 +94,36 @@ N.on("hide", ALL, function(p, body, how)
     end
 end)
 
--- ------------------------------------------------------------------ premium
+-- ------------------------------------------------------------------ one carcass, all prime
 FX.def(PREM, {
-    cd = 1800, dur = 300,
+    cd = 1200,
     use = function(p)
         if not N.has(p, N.KNIFE) then return false, "IGUI_RNR_Why_noKnife" end
-        FX.start(p, PREM)
-        return true, "IGUI_RNR_Msg_premium"
+        for _, q in ipairs(N.carcasses(p, J.REACH)) do
+            local md = call(q.b, "getModData")
+            if md and not md.RNR_prime and not md.RNR_cut then
+                md.RNR_prime = K.nameOf(p)
+                -- the game's own number for how much meat it gives
+                md.meatRatio = (tonumber(md.meatRatio) or 1) * (1 + N.ultYield(md, J.PRIME))
+                if isServer and isServer() then call(q.b, "transmitModData") end
+                LOG("%s: prime cut on a carcass (%s)", K.nameOf(p), tostring(call(q.b, "getCarcassName")))
+                return true, "IGUI_RNR_Msg_premium"
+            end
+        end
+        return false, "IGUI_RNR_Why_noCarcass"
     end,
 })
-N.on("part", PREM, function(p, new)
-    if not FX.running(p, PREM) then return end
-    local n = 0
+N.on("part", PREM, function(p, new, carcass)
+    local md = call(carcass, "getModData")
+    if not md or not md.RNR_prime then return end
     for _, it in ipairs(new) do
         if N.isFood(it) then
-            local md = call(it, "getModData")
-            md.RNR_prem, md.RNR_by = true, K.nameOf(p)
+            local m = call(it, "getModData")
+            m.RNR_prem, m.RNR_by = true, md.RNR_prime
             N.sync(p, it)
-            n = n + 1
         end
     end
-    if n > 0 then LOG("%s: %d premium piece(s)", K.nameOf(p), n) end
+    K.logOnce("prime:" .. K.nameOf(p), "Livestock", "%s cuts prime pieces (logged once)", K.nameOf(p))
 end)
 
 return J

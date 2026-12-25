@@ -1,40 +1,37 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.1.0: 01 Lumberjack (Axe + Woodwork)
+-- HARMONIE - ROCK N ROLE 1.6.0: 01 Lumberjack (Axe + Carpentry)
 --
---   Wood Sense      right-click a tree: kind, health, hits left, logs seen
---                   (client/RNR_Look.lua; the log numbers are COUNTED here
---                   whenever a tree falls -- the game has no list to read)
---   Efficient Chop  20 percent of the endurance of every chop comes back
---   Clean Cut       25 percent for one more log when the tree falls
---   Timber Line     one press, the nearest trees one after another
---                   (client/RNR_Slots.lua queues the game's own chop action)
---   Prime Timber    ULTIMATE, three minutes: Woodwork buildings are 50 percent
---                   stronger, every tree gives one more log, chopping
---                   gives half its endurance back
+--   Wood Sense      right-click a tree: size, strikes, logs (client/RNR_Look.lua)
+--   Efficient Chop  chopping uses 15 percent less endurance
+--   Clean Cut       a felled tree gives one more log, 1 time in 5
+--   Timber Line     five trees one after another; while you own it the axe
+--                   wears 20 percent less when chopping
+--   Timber Rush     ULTIMATE, 60 seconds: every strike counts twice, and
+--                   chopping uses 60 percent less endurance
 --
 -- All through the game's ISChopTreeAction (the right-click "Chop tree"):
 -- its animEvent and useEndurance run where the world lives.
 --============================================================================
 
-require "HARMONIE_RNR/RNR_Effects"
+require "HARMONIE_RNR/RNR_Nature"
 pcall(require, "TimedActions/ISChopTreeAction")
 local K = HARMONIE_RNR
-local S, FX, call = K.Server, K.FX, K.call
+local S, FX, N, call = K.Server, K.FX, K.Nature, K.call
 K.Lumber = K.Lumber or {}
 local J = K.Lumber
 local function LOG(fmt, ...) K.log("Lumberjack", fmt, ...) end
-J.SAVE, J.LINE_SAVE, J.PRIME_SAVE, J.EXTRA, J.HEALTH = 0.20, 0.35, 0.50, 25, 1.50
-local PRIME = "lumberjack.prime_timber"
+J.SAVE, J.RUSH_SAVE, J.EXTRA, J.WEAR = 0.15, 0.60, 20, 0.20
+local RUSH, LINE = "lumberjack.timber_rush", "lumberjack.timber_line"
 J.TREES, J.RANGE = 5, 10       -- Timber Line
 
 FX.def("lumberjack.wood_sense", {})
 FX.def("lumberjack.efficient_chop", {})
 FX.def("lumberjack.clean_cut", {})
-FX.def(PRIME, {
-    cd = 900, dur = 180,
+FX.def(RUSH, {
+    cd = 600, dur = 60,
     use = function(p)
-        FX.start(p, PRIME)
-        return true, "IGUI_RNR_Msg_prime"
+        FX.start(p, RUSH)
+        return true, "IGUI_RNR_Msg_rush"
     end,
 })
 FX.def("lumberjack.timber_line", {
@@ -76,12 +73,22 @@ end
 function J.fell(p, sq, size, before)
     local got = J.logsOn(sq) - before
     J.learn(size, got)
-    local more = (K.has(p, "lumberjack.clean_cut") and FX.rand(100) < J.EXTRA and 1 or 0) + (FX.running(p, PRIME) and 1 or 0)
+    local more = K.has(p, "lumberjack.clean_cut") and FX.rand(100) < J.EXTRA and 1 or 0
     if more > 0 and sq and sq.AddWorldInventoryItem then
         for _ = 1, more do call(sq, "AddWorldInventoryItem", "Base.Log", 0.5, 0.5, 0) end
         FX.tell(p, "IGUI_RNR_Msg_extraLog", tostring(more))
         LOG("%s: %d more log(s) (the tree gave %d)", K.nameOf(p), more, got)
     end
+end
+
+-- the axe lost condition in this strike: now and then it did not
+function J.wear(p, axe, before)
+    local now = before and tonumber(call(axe, "getCondition"))
+    if not now or now >= before or now <= 0 or not K.has(p, LINE) then return end
+    if FX.rand(100) >= K.capped("Wear", J.WEAR) * 100 then return end
+    call(axe, "setCondition", before)
+    N.sync(p, axe)
+    K.logOnce("wear:" .. K.nameOf(p), "Lumberjack", "%s: the axe of a master wears less (logged once)", K.nameOf(p))
 end
 
 function J.wrap(why)
@@ -92,10 +99,9 @@ function J.wrap(why)
     A.useEndurance = function(self, ...)
         local p = self.character
         local save = K.has(p, "lumberjack.efficient_chop") and J.SAVE or 0
-        if FX.running(p, "lumberjack.timber_line") and K.authority() then save = math.max(save, J.LINE_SAVE) end
         save = K.capped("Endurance", save)
         local ult = 0
-        if K.authority() and FX.running(p, PRIME) then ult = math.max(0, K.capped("Endurance", 0, J.PRIME_SAVE) - save) end
+        if K.authority() and FX.running(p, RUSH) then ult = math.max(0, K.capped("Endurance", 0, J.RUSH_SAVE) - save) end
         local day = save
         save = save + ult
         if save == 0 then return use(self, ...) end
@@ -119,7 +125,11 @@ function J.wrap(why)
             sq, size = call(tree, "getSquare"), tonumber(call(tree, "getSize"))
             before = sq and J.logsOn(sq)
         end
+        local axe, cond = self.axe, sq and tonumber(call(self.axe, "getCondition")) or nil
         local r = anim(self, event, ...)
+        -- Timber Rush: the same strike once more, if the tree still stands
+        if sq and FX.running(self.character, RUSH) and (tonumber(call(tree, "getObjectIndex")) or -1) >= 0 then r = anim(self, event, ...) end
+        J.wear(self.character, axe, cond)
         if sq and tonumber(call(tree, "getObjectIndex")) == -1 then
             local ok, err = pcall(J.fell, self.character, sq, size, before)
             if not ok then K.logOnce("fell", "Lumberjack", "after a tree fell: %s", tostring(err)) end
@@ -129,39 +139,9 @@ function J.wrap(why)
     LOG("tree chopping is watched (%s)", why)
 end
 
--- a building made with Woodwork: buildUtil.checkCorner is called with the new
--- object after its health is set and before it goes to the players
-function J.isWoodwork(item)
-    local r = call(call(item.objectInfo, "getRecipe"), "getCraftRecipe")
-    for i = 0, (tonumber(call(r, "getRequiredSkillCount")) or 0) - 1 do
-        local q = call(r, "getRequiredSkill", i)
-        if q and K.idOf(call(q, "getPerk")) == "Woodwork" then return true end
-    end
-    return false
-end
-function J.stronger(thumpable, item)
-    if not K.authority() or type(item) ~= "table" or not item.objectInfo or not thumpable then return end
-    local p = item.character or (getSpecificPlayer and item.player and getSpecificPlayer(item.player))
-    if not p or not FX.running(p, PRIME) or not J.isWoodwork(item) then return end
-    local max = tonumber(call(thumpable, "getMaxHealth")) or 0
-    if max <= 0 then return end
-    call(thumpable, "setMaxHealth", math.floor(max * J.HEALTH))
-    call(thumpable, "setHealth", math.floor(max * J.HEALTH))
-    LOG("%s built something stronger: health %d -> %d", K.nameOf(p), max, math.floor(max * J.HEALTH))
-end
-function J.wrapBuild(why)
-    if J.built or type(buildUtil) ~= "table" or type(buildUtil.checkCorner) ~= "function" then return end
-    J.built = true
-    local orig = buildUtil.checkCorner
-    buildUtil.checkCorner = function(x, y, z, north, thumpable, item, ...)
-        pcall(J.stronger, thumpable, item)
-        return orig(x, y, z, north, thumpable, item, ...)
-    end
-    LOG("buildings are watched (%s)", why)
-end
 J.wrap("loading")
 if Events then
-    local function all(why) J.wrap(why); J.wrapBuild(why) end
+    local function all(why) J.wrap(why) end
     if Events.OnGameStart then Events.OnGameStart.Add(function() all("game start") end) end
     if Events.OnServerStarted then Events.OnServerStarted.Add(function() all("server started") end) end
 end

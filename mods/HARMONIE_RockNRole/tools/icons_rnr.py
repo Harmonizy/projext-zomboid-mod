@@ -419,11 +419,15 @@ IC = {
 }
 
 
-# the three things only our seafood chef makes: item pictures of the bags
+# the things only our professions make: item pictures of the bags
 ITEMS = {
     'RNR_DriedFish': lambda p: (fish(p, 0, -8, .92, mat='pale'), fish(p, 0, 12, .80, 0, -1, mat='hay')),
     'RNR_SmokedFish': lambda p: (fish(p, 0, 0, 1.05, mat='copper'), smoke(p, 8, -16, .42)),
     'RNR_PickledFish': lambda p: (jar(p, 0, 0, 1.0), fish(p, 0, 7, .48, 90)),
+    'RNR_FineLeather': lambda p: (hide(p, 0, 0, 1.0, 0, mat='hay'), star(p, 11, 11, .40)),
+    'RNR_TrailMap': lambda p: (map_(p, 0, 0, 1.05, mark=False), paw(p, -6, 5, .40), paw(p, 7, -5, .40)),
+    'RNR_TrapAlarm': lambda p: (p.line([(-22, -12), (22, -12)], 2, 'hay'), jar(p, -9, 5, .56, fill='steel', lid='steel'), jar(p, 10, 5, .56, fill='steel', lid='steel')),
+    'RNR_FeastPlate': lambda p: (plate(p, 0, 7, 1.0), steak(p, -5, 2, .56), carrot(p, 8, -2, .50, 20)),
 }
 
 

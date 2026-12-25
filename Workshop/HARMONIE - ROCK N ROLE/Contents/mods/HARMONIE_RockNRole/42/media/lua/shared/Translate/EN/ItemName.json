@@ -2,5 +2,9 @@
     "Base.RNR_HerbRemedy": "Herbal Remedy",
     "Base.RNR_DriedFish": "Dried Fish",
     "Base.RNR_SmokedFish": "Smoked Fish",
-    "Base.RNR_PickledFish": "Jar of Pickled Fish"
+    "Base.RNR_PickledFish": "Jar of Pickled Fish",
+    "Base.RNR_FineLeather": "Fine Leather",
+    "Base.RNR_TrailMap": "Trail Map",
+    "Base.RNR_TrapAlarm": "String Alarm",
+    "Base.RNR_FeastPlate": "Feast Plate"
 }

@@ -2470,6 +2470,27 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.6.0 (owner 2026-12-25): 40 abilities that differed from the
+  design document were cut and made again after it (21 professions, 105 of 165
+  abilities work). Old records: S.newJobs maps step N -> the new step N
+  (S.STEPS15); ids of steps that stayed are the same. RNR_Takedown.lua is gone.
+  New files: shared RNR_Work.lua (hand work times, wraps getDuration/complete),
+  client RNR_Move.lua (attack speed + steps). New limits, each with abilities
+  behind it: CapAttackSpeed 20, CapMoveSpeed 15, CapWear 40.
+  HOW, because the game has no direct way:
+  attack speed = setCombatSpeed once at the start of an attack (own player only,
+  never hits or range: anti-cheat); steps = displacement setNextX/Y, own player,
+  not in a car; door strikes = client says "smash", the SERVER looks for the
+  door in front and strikes it once more (OnWeaponSwingHitPoint, one a swing);
+  shove force is fixed in Java, so zombies fall more often instead; fire harm =
+  setFireKillRate, put back when it is over; leather lining = bite/scratch
+  defence kept in modData and set again after loading (not saved by the game);
+  Double Trigger = the trap baits itself again once; Trap Alarm = a placed item
+  looked at only while its square is loaded; reload walking = steps 10 percent
+  faster while reloading. None of these was tried in the real game yet.
+  NEW TRAP: `a and f() or nil` (also `not a and f()`) keeps only the FIRST value
+  of f; a HUD line lost its pictures and hover text that way. Use if/return.
+  run functions of N.work may return ok, key, a1, a2 (a2 was lost before).
 - ROCK N ROLE 1.5.0 (owner 2026-12-25): the new design document (33 names,
   tiers, 165 abilities). Owner rules: the ban on other mods means OUR OWN
   mods only (LWS TWA GTP HTS MIL CFC ...); outside mods (MoodleFramework,

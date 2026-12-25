@@ -61,7 +61,10 @@ function V:read(itemId)
                     self.list[#self.list + 1] = { id = tonumber(call(it, "getID")), q = q, send = "work", ic = "shield", tex = WIN.itemTex(t), name = N.name(it), bar = c and m and m > 0 and c / m or nil }
                 end
             end)
-        elseif q.test(p) then self.list[1] = { q = q, send = "work", ic = "paw", name = T("IGUI_RNR_Bn_carcass"), n = 1 } end
+        elseif q.test(p) then
+            local thing = q.name ~= nil           -- a new item comes out, or something here is worked on
+            self.list[1] = { q = q, send = "work", ic = q.ic or "paw", tex = thing and WIN.itemTex(q.name) or nil, name = thing and BX.itemName(q.name) or T(q.title or "IGUI_RNR_Bn_carcass"), n = 1 }
+        end
     end
     self.sel = 1
     for i, e in ipairs(self.list) do
@@ -114,7 +117,8 @@ function V:body(x, y, w, h)
     local ix, iy, iw, ih = self:zone(x, y, lw, top, "tool", T(N.CRAFT[self.ab] and "IGUI_RNR_Z_make" or "IGUI_RNR_Z_work"), { col = self.accent, right = tostring(n) })
     if n == 0 then
         self:icon("ban", ix + iw / 2 - 24, iy + 20, 48, 0.8)
-        self:para(T("IGUI_RNR_Bn_none_" .. (N.WORK[self.ab] and N.WORK[self.ab].item and "item" or "body")), ix + 8, iy + 78, iw - 16, COL.dim, S, 4)
+        local w = N.WORK[self.ab]
+        self:para(T(w and w.none or "IGUI_RNR_Bn_none_" .. (w and w.item and "item" or "body")), ix + 8, iy + 78, iw - 16, COL.dim, S, 4)
     end
     self:scrolled("bench", ix, iy, iw, ih, function(cy)
         local per, cw = WIN.grid(iw - 8, 84, 6)
@@ -179,8 +183,12 @@ function BN.uses(abId, t)
 end
 function BN.items(context, p, item, t)
     for abId in pairs(N.CRAFT) do if K.has(p, abId) and BN.uses(abId, t) then BN.option(context, abId, nil, false) end end
-    local re = "leatherworker.reinforced_leather"
-    if N.WORK[re] and K.has(p, re) and N.WORK[re].test(p, item) then BN.option(context, re, tonumber(call(item, "getID")), false) end
+    for abId, q in pairs(N.WORK) do
+        if q.item and K.has(p, abId) and q.test(p, item) then BN.option(context, abId, tonumber(call(item, "getID")), false)
+        elseif not q.item and K.has(p, abId) then
+            for _, w in ipairs(q.needs) do if w.types[t] then BN.option(context, abId, nil, false); break end end
+        end
+    end
 end
 
 return BN

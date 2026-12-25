@@ -1,11 +1,11 @@
 --============================================================================
 -- HARMONIE - ROCK N ROLE 1.3.0: the player's own map and the way to a place (client)
 --
---   Route Memory       a dotted line where you ran
+--   Route Memory       a dotted line where you ran; from you to the mouse: how
+--                      far, and how long at the pace you really run
 --   Recon Report       zombies you saw, and how long ago
---   Trail Memory, Predict Movement, Hunting Ground, Geological Survey
+--   Wildlife Map, Hunting Ground, Alarm System, Geological Survey
 --                      pictures and rings; the words when the mouse is on one
---   Delivery Contract  a flag, an arrow on the ground and the time left
 -- Only this player sees them. Asked for when the map opens, not all the time.
 --============================================================================
 
@@ -17,7 +17,7 @@ local fh, tw = WIN.fh, WIN.tw
 local S = WIN.S
 K.Marks = K.Marks or {}
 local MK = K.Marks
-local DEAL = "courier.delivery_contract"
+local ROUTE = "courier.route_memory"
 local function LOG(fmt, ...) K.log("Marks", fmt, ...) end
 
 C.H.marks = function(args)
@@ -121,15 +121,38 @@ function MK.draw(map)
         map:drawRect(sx, sy + 16, bw, fh(S) + 8, 0.95, COL.dark[1], COL.dark[2], COL.dark[3])
         map:drawText(s, sx + 8, sy + 20, COL.gold[1], COL.gold[2], COL.gold[3], 1, S)
     end
-    local d = MK.deal
-    if d then
-        local x, y = at(d.x, d.y)
-        if x > 0 and y > 0 and x < W and y < H then
-            map:drawRect(x - 1, y - 18, 3, 19, 1, 0.1, 0.1, 0.1)
-            map:drawRect(x + 2, y - 18, 14, 10, 1, COL.gold[1], COL.gold[2], COL.gold[3])
-            map:drawText(T("IGUI_RNR_Map_deal"), x + 20, y - 22, 0.15, 0.10, 0.05, 1, S)
-        end
+    MK.way(map, api, at, W, H)
+end
+-- from here to the mouse: tiles in a straight line, and the time at your own running pace
+function MK.way(map, api, at, W, H)
+    local p = C.me()
+    if not p or not K.has(p, ROUTE) or not api.uiToWorldX then return end
+    local mx, my = call(map, "getMouseX") or -1, call(map, "getMouseY") or -1
+    if mx < 0 or my < 0 or mx > W or my > H then return end
+    local wx, wy = api:uiToWorldX(mx, my), api:uiToWorldY(mx, my)
+    local x, y = FX.pos(p)
+    if not wx or not wy then return end
+    local d = math.sqrt((wx - x) ^ 2 + (wy - y) ^ 2)
+    local s = T("IGUI_RNR_Map_way", string.format("%.0f", d))
+    if MK.pace then s = s .. "  " .. T("IGUI_RNR_Map_time", string.format("%d:%02d", math.floor(d / MK.pace / 60), math.floor(d / MK.pace % 60))) end
+    local w = tw(s) + 20
+    map:drawRect(W - w - 18, 18, w, fh(S) + 10, 0.85, COL.dark[1], COL.dark[2], COL.dark[3])
+    map:drawText(s, W - w - 8, 23, COL.gold[1], COL.gold[2], COL.gold[3], 1, S)
+end
+-- once a second: how fast this player really runs (tiles in a second)
+function MK.measure()
+    local now, p = K.nowMs(), C.me()
+    if now - (MK.paceAt or 0) < 1000 then return end
+    local sec = (now - (MK.paceAt or now)) / 1000
+    MK.paceAt = now
+    if not p or not C.st or not K.has(p, ROUTE) then MK.px = nil; return end
+    local x, y = FX.pos(p)
+    local run = FX.fast(p) and FX.onFoot(p)
+    if run and MK.px and sec > 0 and sec < 3 then
+        local v = math.sqrt((x - MK.px) ^ 2 + (y - MK.py) ^ 2) / sec
+        if v > 1 and v < 20 then MK.pace = MK.pace and MK.pace * 0.8 + v * 0.2 or v end
     end
+    MK.px, MK.py = run and x or nil, y
 end
 function MK.wrap(why)
     if MK.wrapped or type(ISWorldMap) ~= "table" or type(ISWorldMap.render) ~= "function" then return end
@@ -144,37 +167,11 @@ function MK.wrap(why)
     LOG("the map shows this player's marks (%s)", why)
 end
 
--- ------------------------------------------------------------------ the contract
-function MK.arrow(on)
-    if MK.pointer then pcall(function() MK.pointer:remove() end); MK.pointer = nil end
-    if not on or not getWorldMarkers then return end
-    local m = getWorldMarkers()
-    if m and m.addPlayerHomingPoint then
-        local ok, q = pcall(function() return m:addPlayerHomingPoint(C.me(), on.x, on.y, COL.gold[1], COL.gold[2], COL.gold[3], 1) end)
-        if ok then MK.pointer = q end
-    end
-end
-C.H.deal = function(args)
-    MK.deal = args.x and { x = tonumber(args.x), y = tonumber(args.y), till = K.nowMs() + (tonumber(args.ms) or 0) } or nil
-    MK.arrow(MK.deal)
-    LOG(MK.deal and "a delivery to %d, %d" or "no delivery any more", args.x or 0, args.y or 0)
-end
-HU.add(DEAL, 2, function(p)
-    local d = MK.deal
-    if not d then return nil end
-    local left = (d.till - K.nowMs()) / 1000
-    if left <= -3 then C.H.deal({}); return nil end
-    local x, y = FX.pos(p)
-    left = math.max(0, left)
-    local tiles, time = string.format("%.0f", math.sqrt((x - d.x) ^ 2 + (y - d.y) ^ 2)), string.format("%d:%02d", math.floor(left / 60), math.floor(left % 60))
-    local dx, dy = d.x - x, d.y - y
-    return tiles .. "   " .. time, left < 60 and COL.bad or COL.gold, { "gift", "to_" .. K.Nature.way(dx, dy) }, T("IGUI_RNR_Hud_deal", tiles, time)
-end)
-
 MK.wrap("loading")
 if Events then
     if Events.OnGameStart then Events.OnGameStart.Add(function() MK.wrap("game start") end) end
-    if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then MK.r, MK.z, MK.m = nil, nil, nil; MK.deal = nil; MK.arrow(nil) end end) end
+    if Events.OnTick then Events.OnTick.Add(function() MK.measure() end) end
+    if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then MK.r, MK.z, MK.m, MK.px, MK.pace = nil, nil, nil, nil, nil end end) end
 end
 
 return MK

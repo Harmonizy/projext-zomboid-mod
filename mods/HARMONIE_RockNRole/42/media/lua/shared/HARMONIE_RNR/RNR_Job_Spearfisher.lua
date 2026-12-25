@@ -1,14 +1,15 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.4.0: 14 Spearfisher (Fishing + Spear)
+-- HARMONIE - ROCK N ROLE 1.6.0: 14 Fisherman (Fishing + Spear)
 --
 --   Water Reading    right-click water: a card with fish, shore, time, weather
 --                    (client/RNR_Cards.lua)
---   Patient Fisher   standing still by the water gives endurance back; spear
---                    fishing costs none
+--   Patient Fisher   everything with a rod or spear by the water uses 15
+--                    percent less endurance
 --   Spearfishing     with a spear by the water: a small game, strike when the
 --                    fish swims through the ring (client/RNR_Spear.lua)
 --   Selective Catch  kind and size are shown before you strike, and you may
---                    let a fish go and wait for the next (2 times)
+--                    let a fish go and wait for the next (2 times); 1 time in
+--                    5 the heavier of two fish comes
 --   River Monster    the biggest fish of this water, bigger than any other;
 --                    the place needs 3 days before the next one
 --
@@ -29,6 +30,7 @@ J.REACH, J.COST, J.GOES, J.MIN_SEC, J.MAX_SEC = 4, 0.06, 2, 1.5, 90
 J.NEED, J.TRIES = { 1, 2, 3 }, 6
 J.MONSTER_NEED, J.MONSTER_TRIES, J.MONSTER_SIZE = 5, 8, 1.6
 J.SPOT, J.SPOT_HOURS = 40, 72
+J.SAVE, J.BIGGER = 0.15, 20
 J.POUND = 2.2          -- the game gives a fish of 1 kg the weight 2.2
 
 FX.def(ID .. "water_reading", {})
@@ -61,12 +63,8 @@ FX.eachSecond(PATIENT, function(p, e, mem)
     if call(p, "isPlayerMoving") == true or not FX.onFoot(p) or not (FX.holds(p, "SPEAR") or rod(p)) then mem.shore = nil; return FX.num(p, PATIENT, 0) end
     if mem.shore == nil then mem.shore = J.water(p, J.REACH) ~= nil end
     FX.num(p, PATIENT, mem.shore and 1 or 0)
-    if not mem.shore then return end
-    mem.calm = (mem.calm or 0) + 1
-    if mem.calm < 5 then return end
-    mem.calm = 0
-    FX.stats(p, { ENDURANCE = 0.02, STRESS = -0.01, BOREDOM = -1 })
 end)
+FX.saver(PATIENT, function(p, e, mem) return mem.shore and J.SAVE or 0 end)
 
 -- ------------------------------------------------------------------ which fish
 -- the game's own list, for a river or a lake
@@ -121,6 +119,11 @@ end
 function J.start(p, e, x, y, cfg, big, goes)
     local it = make(p, x, y, cfg, big and 10 or nil)
     if not it then return false end
+    -- Selective Catch: now and then the heavier of two
+    if not big and K.has(p, SELECT) and FX.rand(100) < J.BIGGER then
+        local o = make(p, x, y, cfg)
+        if o and (tonumber(call(o, "getActualWeight")) or 0) > (tonumber(call(it, "getActualWeight")) or 0) then it = o end
+    end
     -- a monster is never a small one: the heaviest of six
     for _ = 1, big and 5 or 0 do
         local o = make(p, x, y, cfg, 10)
@@ -150,7 +153,7 @@ FX.def(SPEAR, {
     end,
 })
 FX.def(MONSTER, {
-    cd = 3600,
+    cd = 1200,
     use = function(p, e)
         local ok, list, x, y = begin(p, e, true)
         if not ok then return false, list, x end
@@ -188,7 +191,11 @@ S.H.spearDone = function(p, e, args)
         return K.toClient(p, "spearEnd", {})
     end
     FX.startCd(e, ab)
-    if not K.has(p, PATIENT) then FX.stats(p, { ENDURANCE = -J.COST * (q.big and 2 or 1) }) end
+    local cost = J.COST * (q.big and 2 or 1) * (K.has(p, PATIENT) and 1 - K.capped("Endurance", J.SAVE) or 1)
+    FX.stats(p, { ENDURANCE = -cost })
+    -- already less: not counted again by the look at the body
+    local mem2 = FX.memOf(p)
+    if mem2.en then mem2.en = mem2.en - cost end
     local x, y = FX.pos(p)
     local got = hits >= q.need and math.abs(x - q.x) < 12 and math.abs(y - q.y) < 12 and FX.holds(p, "SPEAR")
     if got then

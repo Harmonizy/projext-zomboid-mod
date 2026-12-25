@@ -419,8 +419,8 @@ function N.wrap(why)
 end
 
 -- ------------------------------------------------------------------ a good meal
--- the kinds: endurance saved, extra XP in Strength and Fitness, for some real minutes
-N.BUFF = { vigor = { save = 0.25 }, fed = { save = 0.15 }, power = { xp = 0.25 } }
+-- the kinds: save = endurance saved, regen = endurance comes back faster, hunger = hunger comes slower; for some real minutes
+N.BUFF = { fed = { save = 0.15 }, balance = { regen = 0.25, hunger = 0.50 }, feast = { regen = 0.25 } }
 function N.buff(p, kind, sec)
     local mem = FX.memOf(p)
     mem.buff = mem.buff or {}
@@ -438,10 +438,27 @@ FX.guestSaver = function(p, mem)
     for kind, q in pairs(N.BUFF) do if q.save and (b[kind] or 0) > K.nowMs() then s = math.max(s, q.save) end end
     return s
 end
+-- once a second, before the endurance is looked at (RNR_Body)
+FX.guestLook = function(p, mem)
+    local b = mem.buff
+    local regen, less = 0, 0
+    for kind, q in pairs(b and N.BUFF or {}) do
+        if (b[kind] or 0) > K.nowMs() then regen, less = math.max(regen, q.regen or 0), math.max(less, q.hunger or 0) end
+    end
+    local en, hu = FX.stat(p, "ENDURANCE"), regen + less > 0 and FX.stat(p, "HUNGER") or nil
+    -- a big jump is an ability or a drink, not rest
+    local up = regen > 0 and en and mem.en and en - mem.en or 0
+    local c = {}
+    if up > 0 and up < 0.05 then c.ENDURANCE = up * regen end
+    local more = less > 0 and hu and mem.hu and hu - mem.hu or 0
+    if more > 0 and more < 0.05 then c.HUNGER = -more * less end
+    if c.ENDURANCE or c.HUNGER then FX.stats(p, c) end
+    mem.hu = hu and (c.HUNGER and hu + c.HUNGER or hu) or nil
+end
 -- a dish with a mark of one of our cooks was eaten (part = 0 .. 1 of what was left)
 N.DISH = {
-    fresh = { stats = { UNHAPPINESS = -15, BOREDOM = -15, ENDURANCE = 0.15 } },
-    sea = { stats = { STRESS = -0.15, UNHAPPINESS = -10, ENDURANCE = 0.20 } },
+    joy = { stats = { UNHAPPINESS = -20, BOREDOM = -10 } },
+    feast = { stats = { STRESS = -0.20 }, buff = "feast", sec = 600 },
     prem = { stats = { UNHAPPINESS = -10, ENDURANCE = 0.15 }, buff = "fed", sec = 600 },
 }
 function N.ate(p, d, part)
@@ -456,21 +473,11 @@ function N.ate(p, d, part)
         FX.tell(p, "IGUI_RNR_Msg_dish_" .. id, d.by)
     end
     if d.diet and part >= 0.5 and N.BUFF[d.diet] then
-        N.buff(p, d.diet, 1800)
+        N.buff(p, d.diet, 900)
         FX.tell(p, "IGUI_RNR_Msg_diet_" .. d.diet, d.by)
     end
     LOG("%s ate food of a cook (%s%s): %.0f percent", K.nameOf(p), table.concat(list, " "), d.diet and " diet " .. d.diet or "", part * 100)
 end
--- more XP in Strength and Fitness: a share of every gain once more
-function N.moreXp(p, perk, amount)
-    if N.inXp or not K.authority() or not K.isPlayer(p) or (tonumber(amount) or 0) <= 0 then return end
-    local id = K.idOf(perk)
-    if (id ~= "Strength" and id ~= "Fitness") or not N.buffed(p, "power") then return end
-    N.inXp = true
-    pcall(FX.xp, p, id, amount * N.BUFF.power.xp)
-    N.inXp = nil
-end
-
 -- ------------------------------------------------------------------ making things from a list
 -- N.craft(ability, { { id, out = type, n = 1, ic, needs = { { types, n, ic, key, uses } }, tool = { types, ic, key }, sec, xp = { skill, n }, made = fn(p, item) } })
 N.CRAFT = N.CRAFT or {}
@@ -527,8 +534,12 @@ S.H.craft = function(p, e, args)
     local ok = N.stock(p, q)
     if not ok then return no("IGUI_RNR_Why_craftNeeds") end
     N.pay(p, q)
-    local made = 0
-    for _ = 1, q.n do if N.give(p, q.out, q.made and function(it) q.made(p, it) end or nil) then made = made + 1 end end
+    local made, new = 0, {}
+    for _ = 1, q.n do
+        local it = N.give(p, q.out, q.made and function(it) q.made(p, it) end or nil)
+        if it then made = made + 1; new[#new + 1] = it end
+    end
+    if made > 0 then N.run("crafted", p, "RNR:" .. q.id, new) end
     if q.xp then FX.xp(p, q.xp[1], q.xp[2]) end
     LOG("%s made %d x %s", S.key(p), made, q.out)
     K.toClient(p, "crafted", { ok = made > 0, ab = args.ab, id = q.id, n = made })
@@ -573,10 +584,10 @@ S.H.work = function(p, e, args)
     local ab = tostring(args.ab)
     local q, b = N.WORK[ab], N.began[S.key(p)]
     N.began[S.key(p)] = nil
-    local function done(ok, key, a1)
+    local function done(ok, key, a1, a2)
         LOG("%s: %s %s (%s)", S.key(p), ab, ok and "done" or "not done", tostring(key))
         K.toClient(p, "crafted", { ok = ok == true, ab = ab })
-        return FX.tell(p, key, a1, nil, not ok)
+        return FX.tell(p, key, a1, a2, not ok)
     end
     if not q or not K.has(p, ab) then return done(false, "IGUI_RNR_Why_notOpen") end
     local gone = b and K.nowMs() - b.at or 0
@@ -588,15 +599,14 @@ S.H.work = function(p, e, args)
         local ok, why = q.test(p, it)
         if not ok then return done(false, why or "IGUI_RNR_Why_craftNeeds") end
     end
-    local ok, key, a1 = q.run(p, e, it)
+    local ok, key, a1, a2 = q.run(p, e, it)
     if ok then N.pay(p, q) end
-    return done(ok, key, a1)
+    return done(ok, key, a1, a2)
 end
 
--- the XP share, and the wraps when the game's files are there
+-- the hits, and the wraps when the game's files are there
 if Events then
     if Events.OnWeaponHitCharacter then Events.OnWeaponHitCharacter.Add(function(p, target) N.onHitAnimal(p, target) end) end
-    if Events.AddXP then Events.AddXP.Add(function(p, perk, amount) N.moreXp(p, perk, amount) end) end
     if Events.OnGameStart then Events.OnGameStart.Add(function() N.wrap("game start") end) end
     if Events.OnServerStarted then Events.OnServerStarted.Add(function() N.wrap("server started") end) end
 end

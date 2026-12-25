@@ -1,18 +1,19 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.4.0: 09 Leatherworker (Tailoring + Butchering)
+-- HARMONIE - ROCK N ROLE 1.6.0: 09 Tanner (Tailoring + Butchering)
 --
 --   Leather Grading     right-click a hide, leather or a leather piece: a card
 --                       with what it is good for (client/RNR_Cards.lua)
---   Careful Skinning    one hide in five comes off as two pieces
---   Reinforced Leather  4 leather strips give a worn leather piece half of its
---                       lost condition back
---   Custom Fitting      the bag on your back, fitted: 5 points more weight
---                       taken off, once per bag
---   Masterwork Backpack one bag, one lasting perk: room or light to carry
+--   Careful Skinning    15 times out of 100 a hide comes off as two pieces
+--   Fine Tanning        tanned hide and lard become fine leather, for the work
+--                       below or for many strips
+--   Leather Lining      a piece of clothing of leather or with a leather patch
+--                       gets a lining: more against bites and scratches, once
+--   Master Leatherwork  ULTIMATE: one bag, 15 percent more room or 5 points
+--                       more weight taken off, once per bag
 --
--- The game saves a bag's weight reduction, but not its room: the item keeps
--- a note (modData RNR_bag) and gets it back every few seconds on the world
--- side and on its carrier's game.
+-- The game saves a bag's weight reduction, but not its room, and nothing of
+-- a changed defence: the item keeps a note (modData RNR_bag, RNR_line) and
+-- gets it back every few seconds on the world side and on its carrier's game.
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Nature"
@@ -22,8 +23,9 @@ K.Leather = K.Leather or {}
 local J = K.Leather
 local function LOG(fmt, ...) K.log("Leather", fmt, ...) end
 local ID = "leatherworker."
-local SKIN, REINF, FIT, MASTER = ID .. "careful_skinning", ID .. "reinforced_leather", ID .. "custom_fitting", ID .. "masterwork_backpack"
-J.SECOND, J.FIT_WR, J.ROOM, J.LIGHT, J.WR_TOP, J.CAP_TOP = 20, 5, 8, 10, 95, 50
+local SKIN, TAN, LINE, MASTER = ID .. "careful_skinning", ID .. "fine_tanning", ID .. "leather_lining", ID .. "masterwork_backpack"
+J.SECOND, J.ROOM, J.LIGHT, J.WR_TOP, J.CAP_TOP = 15, 0.15, 5, 95, 50
+J.FINE, J.BITE, J.SCRATCH, J.DEF_TOP = "Base.RNR_FineLeather", 8, 15, 100
 local STRIPS = N.set({ "LeatherStrips" })
 local THREAD = N.set({ "Thread" })
 local TOOL = { types = N.NEEDLE, ic = "ic_needle", key = "IGUI_RNR_Need_needle" }
@@ -53,25 +55,62 @@ function J.worn(it)
     local c, m = tonumber(call(it, "getCondition")), tonumber(call(it, "getConditionMax"))
     return c, m, c ~= nil and m ~= nil and c < m
 end
-FX.def(REINF, {})
-N.work(REINF, {
+-- ------------------------------------------------------------------ fine leather
+local FAT = { types = N.set({ "Lard", "Butter" }), n = 1, ic = "ic_fat", key = "IGUI_RNR_Need_fat" }
+local function hide(size) return { types = N.set({ "Leather_Crude_" .. size .. "_Tan" }), n = 1, ic = "ic_hide", key = "IGUI_RNR_Need_hide_" .. size } end
+FX.def(TAN, {})
+N.craft(TAN, {
+    { id = "small", out = J.FINE, ic = "ic_hide", sec = 5, needs = { { types = N.set({ "Leather_Crude_Small_Tan" }), n = 2, ic = "ic_hide", key = "IGUI_RNR_Need_hide_Small" }, FAT }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" }, xp = { "Tailoring", 10 } },
+    { id = "medium", out = J.FINE, n = 2, ic = "ic_hide", sec = 6, needs = { hide("Medium"), FAT }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" }, xp = { "Tailoring", 15 } },
+    { id = "large", out = J.FINE, n = 4, ic = "ic_hide", sec = 7, needs = { hide("Large"), FAT }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" }, xp = { "Tailoring", 25 } },
+    { id = "strips", out = "Base.LeatherStrips", n = 8, ic = "ic_strong", sec = 3, needs = { { types = N.set({ "RNR_FineLeather" }), n = 1, ic = "ic_hide", key = "IGUI_RNR_Need_fine" } }, tool = { types = N.KNIFE, ic = "ic_knife", key = "IGUI_RNR_Need_knife" } },
+})
+
+-- ------------------------------------------------------------------ a lining
+-- leather itself, or a leather patch somewhere on it
+function J.patched(it)
+    if not instanceof(it, "Clothing") then return false end
+    if J.isLeather(it) then return true end
+    local parts = BloodClothingType and it.getBloodClothingType and call(it, "getBloodClothingType")
+    local ok, list = pcall(function() return BloodClothingType.getCoveredParts(parts) end)
+    for i = 0, (ok and tonumber(call(list, "size")) or 0) - 1 do
+        local patch = call(it, "getPatchType", list:get(i))
+        local kind = patch and call(patch, "getFabricType")
+        if kind ~= nil and (tostring(kind) == "Leather" or tonumber(kind) == 3) then return true end
+    end
+    return false
+end
+-- note = { b, s = first defence, by }
+function J.lined(it)
+    local md = call(it, "getModData")
+    local n = md and md.RNR_line
+    if type(n) ~= "table" or not it.setBiteDefense or not it.setScratchDefense then return false end
+    local b, c = math.min(J.DEF_TOP, (tonumber(n.b) or 0) + J.BITE), math.min(J.DEF_TOP, (tonumber(n.s) or 0) + J.SCRATCH)
+    local did = false
+    if (tonumber(call(it, "getBiteDefense")) or b) < b then call(it, "setBiteDefense", b); did = true end
+    if (tonumber(call(it, "getScratchDefense")) or c) < c then call(it, "setScratchDefense", c); did = true end
+    return did
+end
+FX.def(LINE, {})
+N.work(LINE, {
     sec = 5, item = true,
-    needs = { { types = STRIPS, n = 4, ic = "ic_strong", key = "IGUI_RNR_Need_strips" }, { types = THREAD, n = 2, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_thread" } },
+    needs = { { types = N.set({ "RNR_FineLeather" }), n = 1, ic = "ic_hide", key = "IGUI_RNR_Need_fine" }, { types = THREAD, n = 2, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_thread" } },
     tool = TOOL,
     test = function(p, it)
-        if not J.isLeather(it) then return false, "IGUI_RNR_Why_notLeather" end
-        local _, _, low = J.worn(it)
-        if not low then return false, "IGUI_RNR_Why_notWorn" end
+        if not it or not J.patched(it) then return false, "IGUI_RNR_Why_notLeather" end
+        local md = call(it, "getModData")
+        if md and type(md.RNR_line) == "table" then return false, "IGUI_RNR_Why_lined" end
         return true
     end,
     run = function(p, e, it)
-        local c, m = J.worn(it)
-        local add = math.max(1, math.floor((m - c) / 2 + 0.5))
-        call(it, "setCondition", math.min(m, c + add))
+        local md = call(it, "getModData")
+        md.RNR_line = { b = tonumber(call(it, "getBiteDefense")) or 0, s = tonumber(call(it, "getScratchDefense")) or 0, by = K.nameOf(p) }
+        J.lined(it)
         N.sync(p, it)
-        FX.xp(p, "Tailoring", 10)
-        LOG("%s reinforced %s: %s -> %s of %s", K.nameOf(p), N.name(it), tostring(c), tostring(call(it, "getCondition")), tostring(m))
-        return true, "IGUI_RNR_Msg_reinforced", tostring(add)
+        K.toClient(p, "lined", { id = tonumber(call(it, "getID")), n = K.copy(md.RNR_line) })
+        FX.xp(p, "Tailoring", 15)
+        LOG("%s lined %s: bite %.0f -> %s, scratch %.0f -> %s", K.nameOf(p), N.name(it), md.RNR_line.b, tostring(call(it, "getBiteDefense")), md.RNR_line.s, tostring(call(it, "getScratchDefense")))
+        return true, "IGUI_RNR_Msg_lined", tostring(J.BITE), tostring(J.SCRATCH)
     end,
 })
 
@@ -98,42 +137,24 @@ function J.apply(it)
     if (tonumber(n.wr) or 0) > 0 and it.setWeightReduction and (tonumber(call(it, "getWeightReduction")) or wr) < wr then call(it, "setWeightReduction", wr); did = true end
     return did
 end
-local function note(it)
+function J.note(it)
     local md = call(it, "getModData")
     if type(md.RNR_bag) ~= "table" then
         md.RNR_bag = { b = tonumber(call(it, "getCapacity")) or 0, w = tonumber(call(it, "getWeightReduction")) or 0, cap = 0, wr = 0 }
     end
     return md.RNR_bag
 end
-local function show(p, it)
+function J.show(p, it)
     J.apply(it)
     N.sync(p, it)
     local n = call(it, "getModData").RNR_bag
-    K.toClient(p, "bag", { id = tonumber(call(it, "getID")), n = { b = n.b, w = n.w, cap = n.cap, wr = n.wr, perk = n.perk, fit = n.fit, by = n.by } })
+    K.toClient(p, "bag", { id = tonumber(call(it, "getID")), n = { b = n.b, w = n.w, cap = n.cap, wr = n.wr, perk = n.perk, fit = n.fit, tied = n.tied, by = n.by } })
 end
-local FIT_NEEDS = { { types = STRIPS, n = 2, ic = "ic_strong", key = "IGUI_RNR_Need_strips" }, { types = THREAD, n = 2, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_thread" } }
 local MASTER_NEEDS = { { types = STRIPS, n = 6, ic = "ic_strong", key = "IGUI_RNR_Need_strips" }, { types = THREAD, n = 4, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_thread" } }
-J.FIT = { needs = FIT_NEEDS, tool = TOOL }
 J.MASTER = { needs = MASTER_NEEDS, tool = TOOL }
-FX.def(FIT, {
-    cd = 300,
-    use = function(p)
-        local it = J.bag(p)
-        if not it then return false, "IGUI_RNR_Why_noBag" end
-        local md = call(it, "getModData")
-        if md and type(md.RNR_bag) == "table" and md.RNR_bag.fit then return false, "IGUI_RNR_Why_bagFitted" end
-        if not N.stock(p, J.FIT) then return false, "IGUI_RNR_Why_bagNeeds", "2" end
-        N.pay(p, J.FIT)
-        local n = note(it)
-        n.fit, n.wr = true, n.wr + J.FIT_WR
-        show(p, it)
-        LOG("%s fitted %s: %d points more off its weight", K.nameOf(p), N.name(it), J.FIT_WR)
-        return true, "IGUI_RNR_Msg_bagFit", tostring(J.FIT_WR)
-    end,
-})
 FX.def(MASTER, {
     cd = 1800,
-    picks = { { "room", "IGUI_RNR_Pick_room" }, { "light", "IGUI_RNR_Pick_light" } },
+    picks = { "room", "light" },
     use = function(p, e, args)
         local it = J.bag(p)
         if not it then return false, "IGUI_RNR_Why_noBag" end
@@ -142,23 +163,24 @@ FX.def(MASTER, {
         if md and type(md.RNR_bag) == "table" and md.RNR_bag.perk then return false, "IGUI_RNR_Why_bagMaster" end
         if not N.stock(p, J.MASTER) then return false, "IGUI_RNR_Why_bagNeeds", "6" end
         N.pay(p, J.MASTER)
-        local n = note(it)
+        local n = J.note(it)
         n.perk, n.by = pick, K.nameOf(p)
-        if pick == "room" then n.cap = n.cap + J.ROOM else n.wr = n.wr + J.LIGHT end
-        show(p, it)
+        local room = math.max(1, math.ceil((tonumber(n.b) or 0) * J.ROOM))
+        if pick == "room" then n.cap = n.cap + room else n.wr = n.wr + J.LIGHT end
+        J.show(p, it)
         LOG("%s made %s a masterwork (%s)", K.nameOf(p), N.name(it), pick)
-        return true, pick == "room" and "IGUI_RNR_Msg_bagRoom" or "IGUI_RNR_Msg_bagLight", tostring(pick == "room" and J.ROOM or J.LIGHT)
+        return true, pick == "room" and "IGUI_RNR_Msg_bagRoom" or "IGUI_RNR_Msg_bagLight", tostring(pick == "room" and room or J.LIGHT)
     end,
 })
--- bags on a character (main inventory only): the room the game forgot comes back
+-- things on a character (main inventory only): what the game forgot comes back
 function J.sweep(p)
     local list = call(call(p, "getInventory"), "getItems")
     local n = 0
     for i = 0, (tonumber(call(list, "size")) or 0) - 1 do
         local it = list:get(i)
-        if it and instanceof(it, "InventoryContainer") and J.apply(it) then n = n + 1 end
+        if it and (instanceof(it, "InventoryContainer") and J.apply(it) or instanceof(it, "Clothing") and J.lined(it)) then n = n + 1 end
     end
-    if n > 0 then K.logOnce("sweep:" .. K.nameOf(p), "Leather", "%s: %d worked-on bag(s) got their values back after loading (logged once)", K.nameOf(p), n) end
+    if n > 0 then K.logOnce("sweep:" .. K.nameOf(p), "Leather", "%s: %d worked-on thing(s) got their values back after loading (logged once)", K.nameOf(p), n) end
 end
 J.SWEEP_MS = 10000
 if Events and Events.OnTick then

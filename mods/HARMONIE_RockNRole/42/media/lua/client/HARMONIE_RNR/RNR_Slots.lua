@@ -348,12 +348,13 @@ function SL.timberTick()
     if K.nowMs() - t.idle > 1800 then SL.timberEnd(t.cut > 0 and "IGUI_RNR_Msg_timberStop" or "IGUI_RNR_Why_timberStop", t.cut == 0) end
 end
 
--- ------------------------------------------------------------------ Rescue Swing: this player's next swing
-local SWING = "rescue_specialist.rescue_swing"
-function SL.onSwing(p)
-    if (SL.on[SWING] or 0) <= K.nowMs() or p ~= C.me() then return end
-    SL.on[SWING] = nil
-    C.send("strike", {})
+-- ------------------------------------------------------------------ a swing at a door or barricade (33): only this game knows what it was for
+local SMASH = { "rescue_specialist.demolition", "rescue_specialist.escape_route", "rescue_specialist.last_stand" }
+function SL.onSwing(p, weapon)
+    if p ~= C.me() or not C.st or call(weapon, "isRanged") == true then return end
+    local any = false
+    for _, ab in ipairs(SMASH) do any = any or K.has(p, ab) end
+    if any and K.Rescue.inFront(p) then C.send("smash", {}) end
 end
 -- the server threw zombies back: the same here
 C.H.shove = function(args)
@@ -386,7 +387,7 @@ end
 
 if Events then
     if Events.OnKeyPressed then Events.OnKeyPressed.Add(function(key) SL.onKey(key) end) end
-    if Events.OnWeaponSwingHitPoint then Events.OnWeaponSwingHitPoint.Add(function(p, weapon) SL.onSwing(p) end) end
+    if Events.OnWeaponSwingHitPoint then Events.OnWeaponSwingHitPoint.Add(function(p, weapon) SL.onSwing(p, weapon) end) end
     if Events.OnTick then
         Events.OnTick.Add(function()
             if SL.gen ~= C.gen then SL.gen = C.gen; SL.sync() end

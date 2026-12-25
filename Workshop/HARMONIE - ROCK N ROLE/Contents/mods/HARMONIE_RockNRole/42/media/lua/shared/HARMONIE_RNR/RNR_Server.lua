@@ -171,6 +171,48 @@ function S.newEntry(p, why)
     S.store().chars[S.key(p)] = e
     return e
 end
+-- 1.6.0 gave 40 steps another ability. Whoever had opened step N of a profession has
+-- the new step N; an ability is the same step as before, so nothing is lost.
+S.JOBS = 16          -- 1.6.0
+S.STEPS15 = {
+    lumberjack = { "wood_sense", "efficient_chop", "clean_cut", "timber_line", "prime_timber" },
+    security_guard = { "alertness", "baton_training", "defensive_stance", "crowd_control", "hold_the_line" },
+    assault = { "magazine_awareness", "combat_reload", "tactical_reload", "mobile_assault", "breach_and_clear" },
+    gunner = { "weapon_familiarity", "steady_hands", "recoil_control", "trigger_discipline", "deadeye" },
+    hunter = { "animal_knowledge", "hunting_instinct", "mark_prey", "clean_kill", "trophy_hunt" },
+    tracker = { "footprint_reading", "trail_memory", "trail_analysis", "predict_movement", "hunting_ground" },
+    trapmaker = { "trap_inspection", "knot_mastery", "net_weaving", "trap_network", "live_capture" },
+    leatherworker = { "leather_grading", "careful_skinning", "reinforced_leather", "custom_fitting", "masterwork_backpack" },
+    livestock_producer = { "meat_estimation", "efficient_butchering", "special_cuts", "complete_harvest", "premium_meat" },
+    rancher = { "farm_management", "efficient_feeding", "organic_fertilizer", "selective_breeding", "pedigree_breeding" },
+    garden_chef = { "nutrition_insight", "zero_waste", "fresh_recipe", "meal_planning", "perfect_diet" },
+    seafood_chef = { "freshness_check", "clean_fillet", "seafood_preservation", "seafood_cuisine", "ocean_feast" },
+    stone_knapper = { "mineral_sense", "stone_seeker", "stone_refinement", "gem_prospecting", "geological_survey" },
+    traditional_healer = { "herbal_knowledge", "traditional_diagnosis", "herbal_formulation", "therapeutic_treatment", "grandmaster_of_herbs" },
+    paramedic = { "emergency_sense", "emergency_response", "stabilize", "rescue_carry", "golden_minute" },
+    courier = { "route_memory", "silent_running", "travel_rhythm", "delivery_contract", "second_wind" },
+    scout = { "noise_awareness", "soft_step", "recon_report", "low_profile", "ghost_route" },
+    assassin = { "blind_spot", "silent_blade", "ambush", "silent_takedown", "chain_execution" },
+    blade_instructor = { "blade_knowledge", "quick_draw", "combat_stance", "blade_training", "blade_dance" },
+    rescue_specialist = { "rescue_assessment", "emergency_breach", "rescue_swing", "emergency_escort", "last_stand" },
+}
+function S.newJobs(e)
+    e.jobs = S.JOBS
+    local to, n = {}, 0
+    for _, pr in ipairs(K.PROFS) do
+        for step, name in ipairs(S.STEPS15[pr.id] or {}) do to[pr.id .. "." .. name] = pr.abilities[step].id end
+    end
+    local ab, cd = {}, {}
+    for id, at in pairs(e.ab or {}) do
+        ab[to[id] or id] = at
+        if to[id] and to[id] ~= id then n = n + 1 end
+    end
+    for id, at in pairs(e.cd or {}) do if K.ABILITY[to[id] or id] then cd[to[id] or id] = at end end
+    e.ab, e.cd = ab, cd
+    for s = 1, K.ULT do if e.eq and e.eq[s] then e.eq[s] = to[e.eq[s]] or e.eq[s] end end
+    S.tidySlots(e)
+    if n > 0 then LOG("%s: %d opened abilities became the new ones of their step (1.6.0)", tostring(e.name), n) end
+end
 function S.ensure(p, why)
     local e = S.entry(p)
     if e and isOther(p, e) then
@@ -180,6 +222,7 @@ function S.ensure(p, why)
     if not e then return S.newEntry(p, why) end
     if e.dead then e.dead = nil end
     if not e.ultSlot then e.ultSlot = true; S.tidySlots(e) end
+    if e.jobs ~= S.JOBS then S.newJobs(e) end
     e.hours = math.max(e.hours or 0, hoursOf(p))
     return e
 end
@@ -370,10 +413,10 @@ function S.tidySlots(e)
     if not e.eq then e.eq = {} end
     for s = 1, K.SLOTS do
         local ab = e.eq[s]
-        if ab and (not K.ABILITY[ab] or K.isUlt(K.ABILITY[ab])) then
+        if ab and (not K.ABILITY[ab] or K.isUlt(K.ABILITY[ab]) or not K.isHotbar(K.ABILITY[ab])) then
             e.eq[s] = nil
-            if K.ABILITY[ab] and not e.eq[K.ULT] then e.eq[K.ULT] = ab end
-            LOG("%s: %s left slot %d (ultimates have their own slot)", tostring(e.name), tostring(ab), s)
+            if K.ABILITY[ab] and K.isUlt(K.ABILITY[ab]) and not e.eq[K.ULT] then e.eq[K.ULT] = ab end
+            LOG("%s: %s left slot %d (it has another slot or needs none)", tostring(e.name), tostring(ab), s)
         end
     end
 end

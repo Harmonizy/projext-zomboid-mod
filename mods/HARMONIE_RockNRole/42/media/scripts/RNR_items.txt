@@ -76,4 +76,46 @@ module Base
         ReplaceOnUse = Base.EmptyJar,
         WorldStaticModel = JarGlass_Ground,
     }
+
+    /* 1.6.0: made by the Tanner, the Tracker, the Trapper and the Chef */
+    item RNR_FineLeather
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Icon = RNR_FineLeather,
+        Weight = 0.5,
+        Tooltip = Tooltip_RNR_FineLeather,
+    }
+    item RNR_TrailMap
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Icon = RNR_TrailMap,
+        Weight = 0.1,
+        Tooltip = Tooltip_RNR_TrailMap,
+    }
+    item RNR_TrapAlarm
+    {
+        DisplayCategory = Trapping,
+        ItemType = base:normal,
+        Icon = RNR_TrapAlarm,
+        Weight = 0.5,
+        Tooltip = Tooltip_RNR_TrapAlarm,
+    }
+    /* a plate of the Grand Feast: its numbers come from the dish it was cut from */
+    item RNR_FeastPlate
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Icon = RNR_FeastPlate,
+        Weight = 0.4,
+        HungerChange = -10.0,
+        Calories = 100.0,
+        Carbohydrates = 10.0,
+        Lipids = 5.0,
+        Proteins = 5.0,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        CustomEatSound = Eat,
+    }
 }

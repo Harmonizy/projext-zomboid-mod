@@ -6,9 +6,10 @@
 --        stagger / down (percent chance), kill = true. c.seen = this zombie was
 --        already after the player. The sum of add stops at the sandbox limit
 --        (CapDamage); what an ultimate adds is counted on its own (K.capped).
---   FX.onShove(ability, fn(p, e, mem) -> percent chance that it falls)
+--   FX.onShove(ability, fn(p, e, mem, z) -> percent chance that it falls)
 --   FX.onKill(ability, fn(p, e, z, w, mem))
---   FX.hand("reload" | "equip", ability, fn(p, item) -> speed)   1.15 = 15 percent faster
+--   FX.hand("reload" | "rack" | "equip", ability, fn(p, item) -> speed)   1.15 = 15 percent faster
+--        ("rack" = the slide only: that is how a jammed gun is cleared)
 --
 -- The world side decides (single player, MP the server) and tells every
 -- player near, whose game does the same to its copy of that zombie -- the
@@ -24,7 +25,7 @@ pcall(require, "TimedActions/ISEquipWeaponAction")
 local K = HARMONIE_RNR
 local S, FX, call = K.Server, K.FX, K.call
 local function LOG(fmt, ...) K.log("Fight", fmt, ...) end
-FX.HITS, FX.SHOVES, FX.KILLS, FX.HANDS = FX.HITS or {}, FX.SHOVES or {}, FX.KILLS or {}, FX.HANDS or { reload = {}, equip = {} }
+FX.HITS, FX.SHOVES, FX.KILLS, FX.HANDS = FX.HITS or {}, FX.SHOVES or {}, FX.KILLS or {}, FX.HANDS or { reload = {}, rack = {}, equip = {} }
 FX.pending = FX.pending or {}
 FX.WAIT_TICKS, FX.MAX_EXTRA = 5, 20
 
@@ -139,9 +140,10 @@ function FX.shoved(p, z)
     local e = S.entry(p)
     if not e then return end
     local ch, mem = 0, FX.memOf(p)
+    mem.shoveAt = K.nowMs()
     for _, q in ipairs(FX.SHOVES) do
         if K.has(p, q.ab) then
-            local ok, n = pcall(q.fn, p, e, mem)
+            local ok, n = pcall(q.fn, p, e, mem, z)
             if ok then ch = ch + (tonumber(n) or 0) end
         end
     end
@@ -175,7 +177,7 @@ function FX.speed(what, p, item)
     end
     -- the limit is the time saved: 40 percent less time = 1.67 times as fast
     local most = 1 / (1 - math.min(0.9, K.cap("WorkTime")))
-    if K.on("UltimateAboveCaps") then return math.min(3, math.min(most, f) * ult) end
+    if K.on("UltimateAboveCaps") then return math.min(what == "rack" and 4 or 3, math.min(most, f) * ult) end
     return math.min(3, most, f * ult)
 end
 function FX.wrapHands(why)
@@ -183,9 +185,11 @@ function FX.wrapHands(why)
     if not FX.reloadWrapped and type(R) == "table" and type(R.setReloadSpeed) == "function" then
         FX.reloadWrapped = true
         local orig = R.setReloadSpeed
-        R.setReloadSpeed = function(character, ...)
-            orig(character, ...)
+        R.setReloadSpeed = function(character, rack, ...)
+            orig(character, rack, ...)
             local f = FX.speed("reload", character)
+            local gun = rack and FX.gun(character)
+            if gun and call(gun, "isJammed") == true then f = math.max(f, FX.speed("rack", character, gun)) end
             if f ~= 1 then
                 local v = tonumber(call(character, "getVariableFloat", "ReloadSpeed", 1.0))
                 if v and v > 0 then call(character, "setVariable", "ReloadSpeed", v * f) end

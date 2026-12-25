@@ -51,7 +51,7 @@ T = {
  'LevelAll': ("Raise all ready (%1)", "อัพทุกสกิลที่พร้อม (%1)"),
  'LevelAllTip': ("One level for every skill whose XP is full.", "อัพให้ทุกสกิลที่ XP เต็ม สกิลละ 1 เลเวล"),
  'CanLevel': ("XP full: press to raise the level", "XP เต็มแล้ว กดอัพเลเวลได้"),
- 
+
  'GainNone': ("No new ability at the next level", "เลเวลถัดไปยังไม่มีความสามารถใหม่"),
  'GainNeeds': ("%1 also needs %2 level %3", "%1 ต้องมี %2 เลเวล %3 ด้วย"),
 
@@ -103,9 +103,9 @@ T = {
  'Fact_dur': ("lasts %1", "นาน %1"),
  'Fact_sec': ("%1 s", "%1 วิ"),
  'Fact_min': ("%1 min", "%1 นาที"),
- 
+
  'Act_UltSlot': ("Ultimate: 1 only", "ช่อง Ultimate: ใส่ได้ 1 อัน"),
- 
+
  'Act_PutUltTip': ("Make %1 your ultimate", "ใช้ %1 เป็น Ultimate"),
  'Act_EmptyUltTip': ("Only an ultimate (level 10 ability) goes in here. Choose it on the left first.", "ใส่ได้เฉพาะ Ultimate (ความสามารถเลเวล 10) เลือกทางซ้ายก่อน"),
  'Why_ultOnly': ("An ultimate goes only into the ultimate slot", "Ultimate ใส่ได้เฉพาะช่อง Ultimate"),
@@ -116,24 +116,21 @@ T = {
  'About_Strength': ("Weapon damage, carry weight, tree cutting. Falls when you do not use it.", "ดาเมจอาวุธ น้ำหนักที่แบกได้ การตัดไม้ ลดลงได้ ถ้าไม่ได้ใช้"),
  'About_Fitness': ("Endurance and how fast it comes back. Falls when you do not train.", "ความอึด และการฟื้นแรง ลดลงได้ ถ้าไม่ได้ฝึก"),
 
- 
- 
+
  'Act_PickTip': ("Click, then choose a slot.", "คลิก แล้วเลือกช่องที่จะใส่"),
  'Act_GoTip': ("Not open yet. Click to see it in the skill tree.", "ยังไม่ได้เปิด คลิกเพื่อดูในผังสกิล"),
- 
+
  'Act_Slots': ("Your 4 slots", "4 ช่องของคุณ"),
  'Act_PutTip': ("Put %1 into slot %2", "ใส่ %1 ลงช่อง %2"),
  'Act_EmptyTip': ("Choose an ability on the left first.", "เลือกความสามารถทางซ้ายก่อน"),
- 
- 
+
  'Act_ClearTip': ("Empty this slot. The ability stays open.", "ทำให้ช่องว่าง ความสามารถยังเปิดอยู่เหมือนเดิม"),
  'Act_Rule': ("Slots 1-4 can be changed any time. The ultimate stays in its slot until its cooldown is over.", "ช่อง 1-4 เปลี่ยนได้ตลอด ส่วน Ultimate เปลี่ยนไม่ได้จนกว่าจะหมดคูลดาวน์"),
 
  'Char_Survived': ("Survived", "รอดมาแล้ว"),
  'Char_Days': ("%1 d %2 h", "%1 วัน %2 ชม."),
- 
- 
- 
+
+
  'Char_Best': ("Best professions", "อาชีพที่สูงสุด"),
  'Char_Traits': ("Traits", "Trait"),
  'Char_NoTraits': ("none", "ไม่มี"),
@@ -242,11 +239,11 @@ T = {
  'Why_cooldown': ("Ready again in %1 s", "ใช้ได้อีกครั้งใน %1 วินาที"),
  'Why_noPerson': ("That person is not here", "ไม่พบคนนั้น"),
  'Why_far': ("%1 is too far away", "%1 อยู่ไกลเกินไป"),
- 'Why_noTraps': ("None of your baited traps is within %1 tiles", "ไม่มีกับดักของคุณที่ใส่เหยื่อแล้วในระยะ %1 ช่อง"),
+
  'Why_treated': ("Massaged already. Again in %1 game hours", "นวดไปแล้ว ทำได้อีกใน %1 ชั่วโมงในเกม"),
  'Why_notStiff': ("No stiff muscles to massage", "ไม่มีกล้ามเนื้อที่ตึง"),
- 'Why_tired': ("Too tired for that", "เหนื่อยเกินไป"),
- 'Why_notSurrounded': ("Needs at least %1 zombies close to you", "ต้องมีซอมบี้ประชิดอย่างน้อย %1 ตัว"),
+ 
+
  'Why_noTree': ("No tree within reach", "ไม่มีต้นไม้ในระยะ"),
  'Why_timberStop': ("Not started: no axe, too tired, or you walked away", "ยังไม่ได้ตัด: ไม่มีขวาน เหนื่อยเกินไป หรือเดินออกมา"),
  'Why_herbTime': ("The grinding did not count. Try again", "การบดรอบนี้ไม่นับ ลองใหม่อีกครั้ง"),
@@ -259,8 +256,7 @@ T = {
  'Msg_asked': ("Waiting for %1 to agree", "กำลังรอ %1 ตอบรับ"),
  'Msg_saidNo': ("%1 did not agree", "%1 ไม่ตอบรับ"),
  'Msg_extraLog': ("%1 extra log(s)", "ได้ไม้เพิ่ม %1 ท่อน"),
- 'Msg_prime': ("Prime timber: build and chop for 3 minutes", "ไม้คัดพิเศษ: สร้างและตัดไม้ได้เต็มที่ 3 นาที"),
- 'Msg_live': ("%1 of %2 traps caught something. Animals come out unharmed for 10 minutes", "กับดักจับได้ %1 จาก %2 อัน อีก 10 นาทีเอาสัตว์ออกได้โดยไม่เจ็บ"),
+
  'Msg_timber': ("Timber line: %1 trees", "แนวโค่นไม้: %1 ต้น"),
  'Msg_timberDone': ("Timber line finished: %1 trees cut", "ตัดครบแล้ว %1 ต้น"),
  'Msg_timberStop': ("Timber line stopped: %1 trees cut", "หยุดตัด ได้ %1 ต้น"),
@@ -269,12 +265,10 @@ T = {
  'Msg_massaged': ("%1 massaged you: your muscles feel better", "%1 นวดให้คุณ กล้ามเนื้อคลายตัวแล้ว"),
  'Msg_massageLeft': ("Too far apart: the massage stopped", "อยู่ห่างกันเกินไป การนวดหยุดลง"),
  'Msg_drank': ("The remedy works (strength %1{pc})", "ยาออกฤทธิ์ (ความแรง %1{pc})"),
- 'Msg_swingReady': ("Swing now: 10 seconds", "เหวี่ยงได้เลย มีเวลา 10 วินาที"),
- 'Msg_swing': ("%1 zombies thrown back", "ซอมบี้ผงะ %1 ตัว"),
- 'Msg_escort': ("You keep %1 going for 60 seconds", "คุณช่วยพยุง %1 เป็นเวลา 60 วินาที"),
- 'Msg_escortAlone': ("Nobody hurt nearby: you catch your own breath", "ไม่มีคนเจ็บใกล้ๆ คุณค่อยๆ ฟื้นแรงเอง"),
- 'Msg_escorted': ("%1 helps you: your strength comes back", "%1 กำลังช่วยพยุงคุณ แรงของคุณค่อยๆ กลับมา"),
- 'Msg_stand': ("You stand your ground: 20 seconds", "ยืนหยัด 20 วินาที"),
+
+
+
+
 
  'Slot_Me': ("Myself", "ตัวเอง"),
  'Slot_Empty': ("Slot %1 is empty. Click: choose an ability", "ช่อง %1 ว่าง คลิกเพื่อเลือกความสามารถ"),
@@ -295,55 +289,42 @@ T = {
  'Way_N': ("north", "ทิศเหนือ"), 'Way_NE': ("north-east", "ทิศตะวันออกเฉียงเหนือ"), 'Way_E': ("east", "ทิศตะวันออก"), 'Way_SE': ("south-east", "ทิศตะวันออกเฉียงใต้"),
  'Way_S': ("south", "ทิศใต้"), 'Way_SW': ("south-west", "ทิศตะวันตกเฉียงใต้"), 'Way_W': ("west", "ทิศตะวันตก"), 'Way_NW': ("north-west", "ทิศตะวันตกเฉียงเหนือ"),
  'An_rabbit': ("Rabbit", "กระต่าย"), 'An_squirrel': ("Squirrel", "กระรอก"), 'An_bird': ("Bird", "นก"), 'An_mouse': ("Mouse", "หนูตัวเล็ก"), 'An_rat': ("Rat", "หนูตัวใหญ่"), 'An_raccoon': ("Raccoon", "แรคคูน"),
- 'Tn_sub': ("%1 of your traps within %2 tiles", "กับดักของคุณ %1 อันในระยะ %2 ช่อง"),
- 'Tn_animal': ("%1, %2 tiles %3: %4", "%1 ห่าง %2 ช่อง %3: จับ %4 ได้"),
- 'Tn_hours': ("caught %1 h ago", "ติดมา %1 ชม."),
- 'Tn_wait': ("%1, %2 tiles %3: waiting, bait %4", "%1 ห่าง %2 ช่อง %3: รอสัตว์ เหยื่อคือ %4"),
- 'Tn_empty': ("%1, %2 tiles %3: no bait", "%1 ห่าง %2 ช่อง %3: ไม่มีเหยื่อ"),
 
- 'El_earth': ("Earth", "ธาตุดิน"), 'El_earth_t': ("Muscles and pain", "กล้ามเนื้อและอาการปวด"),
- 'El_water': ("Water", "ธาตุน้ำ"), 'El_water_t': ("Thirst, hunger and the stomach", "ความหิว ความกระหาย และท้อง"),
- 'El_wind': ("Wind", "ธาตุลม"), 'El_wind_t': ("Breath, stress and mood", "ลมหายใจ ความเครียด และอารมณ์"),
- 'El_fire': ("Fire", "ธาตุไฟ"), 'El_fire_t': ("Sleep, warmth and colds", "การนอน ความอบอุ่น และหวัด"),
- 'Dg_sub': ("Elements of %1", "ตรวจธาตุของ %1"),
- 'Dg_foot': ("Hover a line to see what helps. Zombie infection cannot be read this way.", "ชี้ที่แต่ละแถวเพื่อดูว่าอะไรช่วยได้ วิธีนี้ตรวจการติดเชื้อซอมบี้ไม่ได้"),
- 'Dg_g0': ("balanced", "ปกติ"), 'Dg_g1': ("a little", "เล็กน้อย"), 'Dg_g2': ("clear", "ชัดเจน"), 'Dg_g3': ("strong", "รุนแรง"),
- 'Dg_pain': ("Pain", "อาการปวด"), 'Dg_stiff': ("Stiff muscles", "กล้ามเนื้อตึง"), 'Dg_part': ("%1", "%1"),
- 'Dg_thirst': ("Thirst", "กระหายน้ำ"), 'Dg_hunger': ("Hunger", "หิว"), 'Dg_stomach': ("Upset stomach", "ท้องไม่ดี"),
- 'Dg_breath': ("Out of breath", "หมดแรง หายใจไม่ทัน"), 'Dg_stress': ("Stress", "เครียด"), 'Dg_mood': ("Low mood", "ซึมเศร้าหรือเบื่อ"),
- 'Dg_tired': ("Tiredness", "ง่วง อ่อนล้า"), 'Dg_cold': ("Cold", "เป็นหวัด"), 'Dg_heat': ("Body heat out of balance", "อุณหภูมิร่างกายไม่ปกติ"),
- 'Dh_pain': ("Painkillers or a pain remedy (black sage).", "ยาแก้ปวด หรือยาสมุนไพรแก้ปวด (Black Sage)"),
- 'Dh_muscle': ("A massage or a muscle remedy (comfrey), and rest.", "นวด หรือยาสมุนไพรคลายกล้ามเนื้อ (Comfrey) และพัก"),
- 'Dh_drink': ("Drink water.", "ดื่มน้ำ"), 'Dh_eat': ("Eat something.", "กินอาหาร"),
- 'Dh_stomach': ("A stomach remedy (lemon grass), and time.", "ยาสมุนไพรแก้ท้อง (ตะไคร้) และเวลา"),
- 'Dh_rest': ("Sit down and rest, or an energy remedy (ginseng).", "นั่งพัก หรือยาสมุนไพรบำรุงแรง (โสม)"),
- 'Dh_calm': ("Quiet, a good book, or a calming remedy (chamomile).", "พักเงียบๆ อ่านหนังสือ หรือยาสมุนไพรคลายเครียด (คาโมมายล์)"),
- 'Dh_sleep': ("Sleep.", "นอนพัก"), 'Dh_cold': ("Keep warm, rest, or a cold remedy (common mallow).", "ทำตัวให้อุ่น พัก หรือยาสมุนไพรแก้หวัด (Common Mallow)"),
- 'Dh_warm': ("Warm clothes, a fire, dry off.", "ใส่เสื้อผ้าอุ่น ผิงไฟ เช็ดตัวให้แห้ง"), 'Dh_cool': ("Shade, water, lighter clothes.", "เข้าร่ม ดื่มน้ำ ใส่เสื้อผ้าบางลง"),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
  'Lk_optTree': ("Read the wood: %1", "อ่านเนื้อไม้: %1"), 'Lk_optTrap': ("Inspect the trap: %1", "ตรวจกับดัก: %1"),
- 'Lk_optDoor': ("Assess the way in: %1", "ประเมินทางเข้า: %1"), 'Lk_optHerb': ("What is this herb for: %1", "สมุนไพรนี้ใช้ทำอะไร: %1"), 'Lk_optRemedy': ("Read the remedy: %1", "อ่านฉลากยา: %1"),
+ 'Lk_optHerb': ("What is this herb for: %1", "สมุนไพรนี้ใช้ทำอะไร: %1"), 'Lk_optRemedy': ("Read the remedy: %1", "อ่านฉลากยา: %1"),
  'Sp_americanholly': ("American holly", "ต้นฮอลลี่อเมริกัน"), 'Sp_americanlinden': ("American linden", "ต้นลินเดนอเมริกัน"), 'Sp_canadianhemlock': ("Canadian hemlock", "ต้นเฮมล็อกแคนาดา"),
  'Sp_carolinasilverbell': ("Carolina silverbell", "ต้นซิลเวอร์เบลล์"), 'Sp_cockspurhawthorn': ("Cockspur hawthorn", "ต้นฮอว์ธอร์น"), 'Sp_dogwood': ("Dogwood", "ต้นด็อกวูด"),
  'Sp_easternredbud': ("Eastern redbud", "ต้นเรดบัด"), 'Sp_redmaple': ("Red maple", "ต้นเมเปิลแดง"), 'Sp_riverbirch': ("River birch", "ต้นเบิร์ช"), 'Sp_virginiapine': ("Virginia pine", "ต้นสนเวอร์จิเนีย"),
  'Sp_yellowwood': ("Yellowwood", "ต้นเยลโลว์วูด"), 'Sp_other': ("Tree", "ต้นไม้"),
  'Lk_sizeOf': ("%1 (more = more logs)", "%1 (ยิ่งมากยิ่งได้ไม้เยอะ)"),
  'Lk_about': ("about %1", "ประมาณ %1 ครั้ง"),
- 
+
  'Lk_logsOf': ("%1 to %2 (%3 trees)", "%1 ถึง %2 ท่อน (จาก %3 ต้น)"),
- 
- 
+
  'Lk_fresh': ("fresh", "สด"), 'Lk_stale': ("no longer fresh: nothing comes", "ไม่สดแล้ว: สัตว์จะไม่มา"), 'Lk_noBait': ("none: nothing comes", "ไม่มี: สัตว์จะไม่มา"),
  'Lk_hours': ("(%1:00 to %2:00)", "(%1:00 ถึง %2:00)"), 'Lk_allDay': ("(all day)", "(ทั้งวัน)"),
  'Lk_chance': ("%1{pc} per hour", "%1{pc} ต่อชั่วโมง"), 'Lk_notHere': ("does not live here", "ไม่มีในพื้นที่นี้"), 'Lk_wants': ("likes %1", "ชอบ %1"),
- 
- 'Lk_door': ("Door", "ประตู"), 'Lk_window': ("Window", "หน้าต่าง"), 'Lk_locked': ("Locked", "ล็อกอยู่"), 'Lk_unlocked': ("Not locked", "ไม่ได้ล็อก"), 
- 'Lk_barHere': ("Barricade on your side", "มีไม้กั้นฝั่งคุณ"), 'Lk_barThere': ("Barricade on the other side", "มีไม้กั้นอีกฝั่ง"), 'Lk_planks': ("%1 plank(s)", "ไม้ %1 แผ่น"), 'Lk_metal': ("metal", "เหล็ก"),
- 'Lk_needHammer': ("Tool: crowbar or claw hammer", "เครื่องมือ: ชะแลงหรือค้อนหงอน"), 'Lk_needTorch': ("Tool: blow torch", "เครื่องมือ: หัวพ่นไฟเชื่อม"),
- 'Lk_perTry': ("opens %1{pc} of the tries", "เปิดได้ %1{pc} ต่อการงัดหนึ่งครั้ง"),
+
+
+
  'Lk_usable': ("still usable", "ยังใช้ได้"), 'Lk_rotten': ("rotten: useless", "เน่าแล้ว ใช้ไม่ได้"),
  'Lk_herbNeed': ("%1 of them and a mortar make one remedy", "ใช้ %1 ชิ้นกับครกทำยาได้ 1 ขวด"),
- 
 
  'Fx_pain': ("Pain", "แก้ปวด"), 'Fx_pain_t': ("Less pain, works on like a painkiller", "ลดความปวดและออกฤทธิ์ต่อเหมือนยาแก้ปวด"),
  'Fx_muscle': ("Muscles", "คลายกล้ามเนื้อ"), 'Fx_muscle_t': ("30{pc} off every stiff muscle", "กล้ามเนื้อที่ตึงดีขึ้น 30{pc}"),
@@ -366,12 +347,13 @@ T = {
  'Hb_Again': ("Make another", "ปรุงอีก"),
 
  'G_use': ("Using abilities", "วิธีใช้ความสามารถ"),
- 'G_use_t': ("Passive ones work by themselves. Some open with a right-click on the thing itself (tree, trap, door, herb, blade, wound, animal, food, leather, water). Pressed ones go into your 4 slots: click the box on the screen or press its key. The number is the time until it is ready again, a gold frame means it is running. If it is done to another player, that player is asked first.", "แบบติดตัวทำงานเอง บางอันใช้โดยคลิกขวาที่ของชิ้นนั้น (ต้นไม้ กับดัก ประตู สมุนไพร มีดดาบ แผลของคน สัตว์ อาหาร เครื่องหนัง น้ำ) แบบกดใช้ให้ใส่ลง 4 ช่อง แล้วคลิกกล่องบนจอหรือกดปุ่มของช่องนั้น ตัวเลขคือเวลาที่ต้องรอ กรอบทองคือกำลังทำงาน ถ้าทำกับผู้เล่นคนอื่น เขาจะถูกถามก่อนเสมอ"),
+ 'G_use_t': ("Passive ones work by themselves. Some open with a right-click on the thing itself (tree, trap, herb, blade, wound, animal, food, leather, water). Pressed ones go into your 4 slots: click the box on the screen or press its key. The number is the time until it is ready again, a gold frame means it is running. If it is done to another player, that player is asked first.", "แบบติดตัวทำงานเอง บางอันใช้โดยคลิกขวาที่ของชิ้นนั้น (ต้นไม้ กับดัก สมุนไพร มีดดาบ แผลของคน สัตว์ อาหาร เครื่องหนัง น้ำ) แบบกดใช้ให้ใส่ลง 4 ช่อง แล้วคลิกกล่องบนจอหรือกดปุ่มของช่องนั้น ตัวเลขคือเวลาที่ต้องรอ กรอบทองคือกำลังทำงาน ถ้าทำกับผู้เล่นคนอื่น เขาจะถูกถามก่อนเสมอ"),
  'G_lines': ("Lines and marks", "บรรทัดบนจอและจุดบนแผนที่"),
  'G_lines_t': ("Some passive ones write a short line on the screen, only while there is something to say: a zombie behind you, the rounds in your magazines, how far your steps are heard. Drag the gold bar on their left to move them; the active tab has a button to hide them. The Courier and the Scout draw on your own map: the way you came, zombies you saw, a delivery.", "ความสามารถติดตัวบางอันจะขึ้นบรรทัดสั้นๆ บนจอเฉพาะตอนที่มีเรื่องต้องบอก เช่น มีซอมบี้ข้างหลัง กระสุนที่เหลือในแม็กกาซีน เสียงฝีเท้าดังไปไกลแค่ไหน ลากแถบทองทางซ้ายเพื่อย้ายที่ และซ่อนได้ด้วยปุ่มในแท็บกดใช้ พลส่งสารกับหน่วยสอดแนมจะวาดบนแผนที่ของคุณเอง: ทางที่เดินมา ซอมบี้ที่เห็น และจุดส่งของ"),
  'G_caps': ("Buffs and limits", "บัฟและเพดาน"),
  'G_caps_t': ("A buff that runs stands with the game's own moodles, with the picture of its ability: point at it for what it does and how long it lasts. The bonuses of all your abilities add up, but only to the limits below. The game's own traits are not counted.", "บัฟที่กำลังทำงานจะอยู่ในแถว moodle ของเกม ใช้รูปของความสามารถนั้น ชี้เพื่อดูว่าได้อะไรและเหลือเวลาเท่าไร โบนัสจากทุกความสามารถรวมกันได้ แต่ไม่เกินเพดานด้านล่าง ไม่นับ trait เดิมของเกม"),
- 'Cap_Endurance': ("Endurance saved", "ประหยัด Endurance"), 'Cap_WorkTime': ("Time saved: reload, draw", "ลดเวลา: บรรจุ หยิบอาวุธ"), 'Cap_Damage': ("Extra damage", "ดาเมจเพิ่ม"), 'Cap_Yield': ("Extra meat and finds", "เนื้อและของป่าเพิ่ม"),
+ 'Cap_Endurance': ("Endurance saved", "ประหยัด Endurance"), 'Cap_WorkTime': ("Time saved with the hands", "ลดเวลาทำงานของมือ"), 'Cap_Damage': ("Extra damage", "ดาเมจเพิ่ม"), 'Cap_Yield': ("Extra meat and finds", "เนื้อและของป่าเพิ่ม"),
+ 'Cap_AttackSpeed': ("Faster attacks", "โจมตีเร็วขึ้น"), 'Cap_MoveSpeed': ("Faster steps", "ก้าวเร็วขึ้น"), 'Cap_Wear': ("Less wear", "สึกหรอช้าลง"),
  'Cap_ultOn': ("Ultimates add on top", "Ultimate บวกเกินได้"), 'Cap_ultOff': ("Ultimates stop there too", "Ultimate ก็หยุดที่เพดาน"),
  'G_works': ("What works now", "ตอนนี้อันไหนใช้ได้แล้ว"),
  'G_works_t': ("%1 professions have all five abilities working: their faces are below. The others can be opened but do nothing in the game yet, and their cards say so.", "ตอนนี้ %1 อาชีพใช้ได้ครบทั้งห้าความสามารถ ดูหน้าตัวละครด้านล่าง อาชีพอื่นกดเปิดได้แต่ยังไม่มีผลในเกม และจะบอกไว้บนการ์ดของมัน"),
@@ -386,25 +368,21 @@ T = {
  'Hud_behind': ("Behind you! %1 tiles", "ข้างหลัง! %1 ช่อง"),
  'Hud_mags': ("Magazines: %1", "แม็กกาซีน: %1"),
  'Hud_noMags': ("No magazine for this gun on you", "ไม่มีแม็กกาซีนของปืนนี้ติดตัว"),
- 'Hud_gun': ("%1  %2 rounds  condition %3{pc}", "%1  กระสุน %2  สภาพ %3{pc}"),
- 'Hud_gunReady': ("Ready", "พร้อมยิง"), 'Hud_empty': ("Empty", "กระสุนหมด"), 'Hud_jammed': ("Jammed", "ปืนขัดลำ"),
+
  'Hud_noise': ("Steps heard %1 tiles away", "เสียงฝีเท้าดังไป %1 ช่อง"),
  'Hud_seen': ("It is after you", "มันเห็นคุณแล้ว"),
  'Hud_unseen': ("It has not noticed you", "มันยังไม่เห็นคุณ"),
  'Hud_back': ("Its back is turned, not noticed", "มันหันหลังอยู่ ยังไม่เห็นคุณ"),
  'Hud_bleed': ("Bleeding wounds: %1", "แผลเลือดออก %1 จุด"),
- 'Hud_rhythm': ("Rhythm: %1{pc} effort saved", "จังหวะวิ่ง: ประหยัดแรง %1{pc}"),
- 'Hud_dance': ("Dance: +%1{pc} damage, less effort", "ระบำดาบ: ดาเมจ +%1{pc} และเหนื่อยน้อยลง"),
+
  'Hud_chain': ("Silent kills left: %1", "กำจัดเงียบได้อีก %1 ตัว"),
- 'Hud_deal': ("Delivery: %1 tiles, %2 left", "ส่งของ: อีก %1 ช่อง เหลือเวลา %2"),
+
  'Map_recon': ("%1 zombies seen, %2", "เห็นซอมบี้ %1 ตัว เมื่อ %2"),
  'Map_min': ("%1 game min ago", "%1 นาทีในเกมก่อน"), 'Map_hour': ("%1 game h ago", "%1 ชั่วโมงในเกมก่อน"),
- 'Map_deal': ("Delivery", "จุดส่งของ"),
- 'Td_help': ("Click or press Space while the light is in the green part", "คลิกหรือกด Space ตอนที่เส้นอยู่ในช่องสีเขียว"),
- 'Td_miss': ("Hit: it falls without a sound. Miss: it turns on you", "ตรง: ล้มเงียบๆ พลาด: มันหันมาหาคุณ"),
- 'Pick_edge': ("Edge", "คมดาบ"), 'Pick_edge_t': ("20{pc} more blade damage, 30{pc} more effort, 2 minutes", "ดาเมจอาวุธมีคม +20{pc} แต่เหนื่อยเพิ่ม 30{pc} นาน 2 นาที"),
- 'Pick_flow': ("Flow", "ลื่นไหล"), 'Pick_flow_t': ("25{pc} less effort, a little thirstier, 2 minutes", "เหนื่อยน้อยลง 25{pc} แต่กระหายน้ำขึ้นเล็กน้อย นาน 2 นาที"),
- 'Pick_guard': ("Guard", "ตั้งการ์ด"), 'Pick_guard_t': ("Blade hits stagger 20{pc} more often, 10{pc} more effort, 2 minutes", "ฟันแล้วซอมบี้ผงะบ่อยขึ้น 20{pc} แต่เหนื่อยเพิ่ม 10{pc} นาน 2 นาที"),
+
+
+
+
  'Es_sub': ("Wounds of %1", "แผลของ %1"), 'Es_health': ("Health", "เลือด"), 'Es_wound': ("%1", "%1"),
  'Es_bound': ("bandaged", "พันแผลแล้ว"), 'Es_g1': ("bleeds a little", "เลือดซึม"), 'Es_g2': ("bleeds: bandage soon", "เลือดออก ควรรีบพัน"), 'Es_g3': ("bleeds badly: bandage first", "เลือดออกมาก พันก่อนเลย"),
  'Es_none': ("Nothing bleeds", "ไม่มีแผลเลือดออก"),
@@ -413,55 +391,44 @@ T = {
  'Es_opt': ("Check the wounds of %1", "ดูแผลของ %1"), 'Es_optMe': ("Check my wounds", "ดูแผลของตัวเอง"),
  'Es_optTip': ("Which wounds bleed, how badly, and what to bandage first", "แผลไหนเลือดออก หนักแค่ไหน และควรพันจุดไหนก่อน"),
  'Lk_optBlade': ("Look at the blade", "ดูคมดาบ"), 'Lk_long': ("Long blade", "ดาบ (Long Blade)"), 'Lk_short': ("Short blade", "มีด (Short Blade)"),
- 
+
  'Lk_oneIn': ("1 hit in %1", "1 ใน %1 ครั้งที่ฟัน"), 
- 'Msg_stance': ("Defensive stance: zombies fall more easily for one minute", "ตั้งรับ: ผลักแล้วซอมบี้ล้มง่ายขึ้น 1 นาที"),
- 'Msg_line': ("Hold the line: 15 seconds", "ยืนหยัดรักษาแนว 15 วินาที"),
- 'Msg_tactical': ("The fullest magazine goes in: %1 rounds", "ใส่แม็กกาซีนที่กระสุนเยอะที่สุด: %1 นัด"),
- 'Msg_breach': ("Go: 12 seconds of faster hands", "ลุย! มือไวขึ้น 12 วินาที"),
+
+
+
  'Msg_deadeye': ("Deadeye: 10 seconds", "สมาธิมือปืน 10 วินาที"),
- 'Msg_deadeyeOut': ("Out of breath: Deadeye is over", "หมดแรง สมาธิหลุดแล้ว"),
- 'Msg_stabilize': ("The worst bleeding stops for %1 seconds. Bandage it now", "หยุดเลือดแผลที่หนักสุดได้ %1 วินาที รีบพันแผล"),
- 'Msg_stabilized': ("%1 holds your wound: bandage it now", "%1 ช่วยกดแผลไว้ให้ รีบพันแผล"),
- 'Msg_carry': ("You support %1 for 40 seconds: stay close", "คุณพยุง %1 นาน 40 วินาที อยู่ใกล้กันไว้"),
- 'Msg_carrySelf': ("You pull yourself together: 40 seconds", "คุณพยุงตัวเอง 40 วินาที"),
- 'Msg_carried': ("%1 supports you: get away together", "%1 พยุงคุณอยู่ รีบหนีไปด้วยกัน"),
+
+
+
+
  'Msg_golden': ("Golden minute: %1 wounds held for 60 seconds", "นาทีชีวิต: หยุดเลือด %1 แผล นาน 60 วินาที"),
  'Msg_goldenFor': ("%1 gives you a golden minute: get bandaged", "%1 ใช้นาทีชีวิตกับคุณ รีบพันแผล"),
  'Msg_wind': ("Second wind: endurance is back", "แรงฮึด: แรงกลับมาแล้ว"),
- 'Msg_deal': ("Delivery: %1 tiles from here, %2 minutes, on foot. See the arrow and the map", "ส่งของ: ห่างไป %1 ช่อง มีเวลา %2 นาที ไปด้วยเท้า ดูลูกศรและแผนที่"),
- 'Msg_dealDone': ("Delivered in time: +%1 XP Sprinting and Lightfoot", "ส่งทันเวลา: +%1 XP วิ่งเร็วและย่องเบา"),
- 'Msg_dealLate': ("Too late: the delivery is off", "ไม่ทันเวลา งานส่งของยกเลิก"),
- 'Msg_dealCar': ("Deliveries are on foot: this one is off", "ต้องไปด้วยเท้า งานนี้ยกเลิก"),
+
+
+
  'Msg_recon': ("%1 zombies marked on your map", "ปักซอมบี้ %1 ตัวบนแผนที่ของคุณ"),
  'Msg_ghost': ("Ghost route: 60 seconds. Zombies that lost you: %1", "เส้นทางเงา 60 วินาที ซอมบี้เลิกตามแล้ว %1 ตัว"),
  'Msg_ghostRun': ("You ran: ghost route is over", "คุณวิ่ง เส้นทางเงาจบแล้ว"),
  'Msg_ghostHit': ("You attacked: ghost route is over", "คุณโจมตี เส้นทางเงาจบแล้ว"),
- 'Msg_takedown': ("Silent takedown", "กำจัดเงียบสำเร็จ"),
- 'Msg_takedownMiss': ("Missed: it noticed you", "พลาด มันรู้ตัวแล้ว"),
+
  'Msg_chain': ("Chain execution: %1 silent kills in 15 seconds", "ต่อเนื่องไร้เสียง: กำจัดเงียบได้ %1 ตัวใน 15 วินาที"),
- 'Msg_stance_edge': ("Stance: Edge", "ท่า: คมดาบ"), 'Msg_stance_flow': ("Stance: Flow", "ท่า: ลื่นไหล"), 'Msg_stance_guard': ("Stance: Guard", "ท่า: ตั้งการ์ด"),
- 'Msg_train': ("Training: %1 players near you learn blades faster for 10 minutes", "เริ่มฝึก: ผู้เล่นใกล้คุณ %1 คนได้ XP มีดและดาบเร็วขึ้น 10 นาที"),
- 'Msg_trainAlone': ("Training alone: you learn blades a little faster for 10 minutes", "ฝึกคนเดียว: คุณได้ XP มีดและดาบเร็วขึ้นเล็กน้อย 10 นาที"),
- 'Msg_trained': ("%1 trains you: blade XP comes faster while you stay near", "%1 กำลังสอนคุณ อยู่ใกล้ๆ แล้ว XP มีดและดาบจะขึ้นเร็วกว่าเดิม"),
- 'Msg_dance': ("Blade dance: keep hitting", "ระบำดาบ: ฟันต่อเนื่องไว้"),
+
+
+
  'Why_noGun': ("Hold a gun first", "ต้องถือปืนก่อน"),
- 'Why_noMagGun': ("This gun has no magazine", "ปืนนี้ไม่ใช้แม็กกาซีน"),
- 'Why_noMag': ("No loaded magazine for this gun on you", "ไม่มีแม็กกาซีนที่มีกระสุนของปืนนี้ติดตัว"),
- 'Why_magFull': ("The magazine in the gun is already the fullest", "แม็กกาซีนในปืนกระสุนเยอะที่สุดอยู่แล้ว"),
+
+
  'Why_noBlood': ("No open wound that bleeds", "ไม่มีแผลเปิดที่เลือดออก"),
- 'Why_notHurt': ("%1 is not badly hurt", "%1 ไม่ได้บาดเจ็บหนัก"),
- 'Why_notDying': ("Only below %1{pc} health", "ใช้ได้เมื่อเลือดต่ำกว่า %1{pc}"),
+
  'Why_notTired': ("Only below %1{pc} endurance", "ใช้ได้เมื่อแรงต่ำกว่า %1{pc}"),
- 'Why_onFoot': ("On foot only", "ใช้ได้ตอนเดินเท้าเท่านั้น"),
- 'Why_noPlace': ("No town or road at the right distance. Try somewhere else", "ไม่มีเมืองหรือถนนในระยะที่เหมาะ ลองจากที่อื่น"),
+
  'Why_seeNone': ("You see no zombie from here", "มองไม่เห็นซอมบี้จากตรงนี้"),
  'Why_running2': ("Stop running first", "หยุดวิ่งก่อน"),
  'Why_noShortBlade': ("Hold a knife first (short blade)", "ต้องถือมีดก่อน (Short Blade)"),
  'Why_noBlade': ("Hold a knife or a sword first", "ต้องถือมีดหรือดาบก่อน"),
- 'Why_noBack': ("Stand right behind a zombie, facing it", "ต้องยืนประชิดหลังซอมบี้และหันหน้าไปหามัน"),
- 'Why_sawYou': ("It has noticed you already", "มันรู้ตัวแล้ว"),
- 'Why_pick': ("Choose a stance", "เลือกท่าก่อน"),
+
+ 
  # ---- 1.4.0: pictures instead of words, nature and food
  'Type_P_t': ("Works by itself while both skills are high enough.", "ทำงานเองตราบที่สกิลทั้งสองยังถึงเลเวล"),
  'Type_A_t': ("Put it in a slot, then press its key.", "ใส่ลงช่องแล้วกดปุ่มของช่องนั้น"),
@@ -488,8 +455,8 @@ T = {
  'Bn_carcass': ("Dead animal beside you", "ซากสัตว์ข้างตัว"), 'Bn_none_item': ("Nothing on you can be worked on.", "ไม่มีของติดตัวที่ทำได้"), 'Bn_none_body': ("No fresh dead animal beside you.", "ไม่มีซากสัตว์สดอยู่ข้างตัว"),
  'Bn_have': ("You have %1 of %2", "มี %1 จาก %2"), 'Bn_uses': ("Counted in uses", "นับเป็นครั้งที่ใช้"), 'Bn_tool': ("You have it. It is not used up.", "มีแล้ว และไม่หายไป"), 'Bn_noTool': ("You do not have it with you.", "ไม่มีติดตัว"),
  'Bn_nothing': ("Nothing to work on", "ไม่มีอะไรให้ทำ"), 'Bn_start': ("Stand still until the bar is full", "ยืนนิ่งจนแถบเต็ม"), 'Bn_stop': ("Stop", "หยุด"), 'Bn_moved': ("Stopped: you moved. Nothing was used.", "หยุดแล้วเพราะคุณขยับ ของยังอยู่ครบ"),
- 'Need_strips': ("Leather strips", "แถบหนัง"), 'Need_thread': ("Thread", "ด้าย"), 'Need_needle': ("Needle", "เข็ม"), 'Need_knife': ("A sharp knife", "มีดคม"), 'Need_dung': ("Dung", "มูลสัตว์"), 'Need_sack': ("Empty sandbag", "ถุงทรายเปล่า"),
- 'Need_fillet': ("Fish fillet", "เนื้อปลาแล่"), 'Need_salt': ("Salt", "เกลือ"), 'Need_charcoal': ("Charcoal", "ถ่าน"), 'Need_vinegar': ("Vinegar", "น้ำส้มสายชู"), 'Need_jar': ("Empty jar", "โหลเปล่า"), 'Need_lid': ("Jar lid", "ฝาโหล"),
+ 'Need_strips': ("Leather strips", "แถบหนัง"), 'Need_thread': ("Thread", "ด้าย"), 'Need_needle': ("Needle", "เข็ม"), 'Need_knife': ("A sharp knife", "มีดคม"), 
+ 
  'Need_hammer': ("A hammer or a hammer stone", "ค้อนหรือหินทุบ"), 'Need_flint': ("Flint nodule", "ก้อนหินเหล็กไฟ"), 'Need_flake': ("Stone flake", "สะเก็ดหิน"), 'Need_large': ("Large stone", "หินก้อนใหญ่"), 'Need_stone': ("Stone", "หิน"),
  # right-click entries and cards
  'Co_animal': ("Look", "ดูข้อมูล"), 'Co_dead': ("Look", "ดูข้อมูล"), 'Co_food': ("Look", "ดูข้อมูล"), 'Co_leather': ("Look", "ดูข้อมูล"), 'Co_water': ("Look", "ดูข้อมูล"),
@@ -519,12 +486,12 @@ T = {
  'Ca_thirst': ("Thirst quenched", "แก้กระหาย"), 'Ca_thirstNow': ("Thirst", "ความกระหาย"), 'Ca_hunger': ("Hunger", "ความหิว"), 'Ca_mood': ("Mood", "อารมณ์"), 'Ca_mood_t': ("More than 0 makes you happier.", "มากกว่า 0 ทำให้อารมณ์ดีขึ้น"),
  'Ca_noFood': ("No food on you", "ไม่มีอาหารติดตัว"), 'Ca_nothing': ("Nothing within", "ไม่มีในระยะ"), 'Ca_bodyWeight': ("Body weight", "น้ำหนักตัว"), 'Ca_bodyWeight_t': ("75 to 85 is healthy. Arrow: which way it goes.", "75 ถึง 85 คือปกติ ลูกศรคือกำลังขึ้นหรือลง"), 'Ca_store': ("Energy in the body", "พลังงานในร่างกาย"), 'Ca_store_t': ("Below 0 you get thinner.", "ต่ำกว่า 0 น้ำหนักจะลด"),
  'Ca_trough': ("Trough", "ราง"), 'Ca_water': ("Water", "น้ำ"), 'Ca_feed': ("Feed", "อาหาร"), 'Ca_guests': ("Animals using it", "จำนวนสัตว์ที่ใช้"), 'Ca_ripe': ("Ripe", "เก็บเกี่ยวได้"), 'Ca_sick': ("Illness and pests", "โรคและแมลง"), 'Ca_weeds': ("Weeds", "วัชพืช"),
- 'Ca_mark_fresh': ("Fresh dish", "จานสด"), 'Ca_mark_fresh_t': ("Better mood and some endurance for whoever eats it.", "คนกินอารมณ์ดีขึ้นและได้ Endurance คืนบางส่วน"), 'Ca_mark_sea': ("Fine fish dish", "จานปลาชั้นดี"), 'Ca_mark_sea_t': ("Calms and gives back some endurance.", "คลายเครียดและได้ Endurance คืนบางส่วน"),
- 'Ca_mark_prem': ("Premium meat", "เนื้อเกรดสูง"), 'Ca_mark_prem_t': ("Endurance now and 15{pc} less effort for 10 minutes.", "ได้ Endurance ทันที และเหนื่อยน้อยลง 15{pc} นาน 10 นาที"), 'Ca_mark_vigor': ("Diet: vigor", "สูตร: อึด"), 'Ca_mark_vigor_t': ("25{pc} less effort for 30 minutes. Eat at least half.", "เหนื่อยน้อยลง 25{pc} นาน 30 นาที ต้องกินอย่างน้อยครึ่งจาน"),
- 'Ca_mark_power': ("Diet: power", "สูตร: กล้ามเนื้อ"), 'Ca_mark_power_t': ("25{pc} more Strength and Fitness XP for 30 minutes. Eat at least half.", "ได้ XP Strength และ Fitness เพิ่ม 25{pc} นาน 30 นาที ต้องกินอย่างน้อยครึ่งจาน"),
+
+ 'Ca_mark_prem': ("Premium meat", "เนื้อเกรดสูง"), 'Ca_mark_prem_t': ("Endurance now and 15{pc} less effort for 10 minutes.", "ได้ Endurance ทันที และเหนื่อยน้อยลง 15{pc} นาน 10 นาที"), 
+
  'Ca_hideSize': ("Size", "ขนาด"), 'Ca_hide_Large': ("Large", "ใหญ่"), 'Ca_hide_Medium': ("Medium", "กลาง"), 'Ca_hide_Small': ("Small", "เล็ก"), 'Ca_strips': ("Leather strips", "แถบหนัง"), 'Ca_strips_t': ("As many as it can be cut into once tanned.", "จำนวนที่ตัดได้หลังฟอก"), 'Ca_tanned': ("Tanned", "ฟอกแล้ว"), 'Ca_tanned_t': ("Dry and tan it before it can be used.", "ต้องตากและฟอกก่อนจึงใช้ได้"),
  'Ca_condition': ("Condition", "สภาพ"), 'Ca_bite': ("Against bites", "กันกัด"), 'Ca_scratch': ("Against scratches", "กันข่วน"), 'Ca_bullet': ("Against bullets", "กันกระสุน"), 'Ca_warm': ("Warmth", "ความอบอุ่น"), 'Ca_wind': ("Against wind", "กันลม"), 'Ca_material': ("Material", "วัสดุ"),
- 'Ca_room': ("Room", "ความจุ"), 'Ca_reduction': ("Weight carried for you", "ลดน้ำหนักของข้างใน"), 'Ca_reduction_t': ("While it is worn.", "ขณะสวมใส่"), 'Ca_fitted': ("Fitted to its wearer", "ปรับพอดีตัวแล้ว"), 'Ca_fitted_t': ("5 more weight reduction. Once per bag.", "ลดน้ำหนักเพิ่ม 5 ทำได้ครั้งเดียวต่อใบ"),
+ 'Ca_room': ("Room", "ความจุ"), 'Ca_reduction': ("Weight carried for you", "ลดน้ำหนักของข้างใน"), 'Ca_reduction_t': ("While it is worn.", "ขณะสวมใส่"), 
  'Ca_master': ("Masterwork of", "ฝีมือชั้นครูของ"), 'Ca_master_room': ("8 more room", "ความจุเพิ่ม 8"), 'Ca_master_light': ("10 more weight reduction", "ลดน้ำหนักเพิ่ม 10"),
  'Ca_fishN': ("Fish", "จำนวนปลา"), 'Ca_fishN_t': ("How many are left here. It fills up again by itself.", "จำนวนที่เหลือที่นี่ จะเพิ่มกลับเอง"), 'Ca_waterKind': ("Water", "แหล่งน้ำ"), 'Ca_river': ("river", "แม่น้ำ"), 'Ca_lake': ("lake", "ทะเลสาบ"), 'Ca_shore': ("Depth", "ความลึก"), 'Ca_near': ("near the shore", "ใกล้ฝั่ง"), 'Ca_deep': ("deep", "น้ำลึก"),
  'Ca_near_t': ("Smaller fish.", "ปลาตัวเล็กกว่า"), 'Ca_deep_t': ("Larger fish.", "ปลาตัวใหญ่กว่า"), 'Ca_hour': ("Hour", "เวลา"), 'Ca_hour_t': ("Best from 4 to 6 and from 18 to 20.", "ดีที่สุดช่วง 4 ถึง 6 และ 18 ถึง 20 นาฬิกา"), 'Ca_temp': ("Temperature", "อุณหภูมิ"), 'Ca_temp_t': ("Best from 15 to 30 degrees.", "ดีที่สุดช่วง 15 ถึง 30 องศา"),
@@ -533,29 +500,29 @@ T = {
  'Sg_how': ("Click the water or press Space while the fish is in the light", "คลิกที่น้ำหรือกด Space ตอนปลาอยู่ในแถบแสง"), 'Sg_need': ("Hits: %1 of %2", "แทงโดน %1 จาก %2"), 'Sg_tries': ("Strikes left: %1", "เหลือแทงได้ %1 ครั้ง"),
  'Sg_letGo': ("Let it go (%1)", "ปล่อยตัวนี้ (%1)"), 'Sg_letGoTip': ("Waits for another fish. The number: how often you still can.", "รอปลาตัวใหม่ ตัวเลขคือจำนวนครั้งที่ปล่อยได้"), 'Sg_unknown': ("Selective Catch shows what it is", "ต้องมี Selective Catch จึงรู้ว่าเป็นปลาอะไร"), 'MonsterName': ("River Monster: %1", "ยักษ์แห่งสายน้ำ: %1"),
  # lines on the screen
- 'Hud_wild': ("Nearest wild animal: %1, %2 tiles", "สัตว์ป่าที่ใกล้ที่สุด: %1 ห่าง %2 ช่อง"), 'Hud_prey': ("Marked: %1, %2 tiles, %3 left", "เป้าหมาย: %1 ห่าง %2 ช่อง เหลือ %3"), 'Hud_sign': ("Track: %1, towards %2", "ร่องรอย: %1 ไป%2"), 'Hud_patient': ("Patient Fisher: endurance comes back", "ยืนรอจังหวะ: Endurance กำลังฟื้น"),
- 'Hud_stones0': ("No stone here", "ไม่มีหินแถวนี้"), 'Hud_stones1': ("Few stones here", "หินน้อย"), 'Hud_stones2': ("Some stones here", "หินพอมี"), 'Hud_stones3': ("Many stones here", "หินเยอะ"), 'Hud_stones4': ("Full of stone", "หินเต็มพื้นที่"), 'Hud_survey': ("Surveyed ground: stone found twice as often", "พื้นที่สำรวจแล้ว: พบหินบ่อยขึ้นสองเท่า"),
- 'Hud_buff_vigor': ("Vigor: less effort", "อึด: เหนื่อยน้อยลง"), 'Hud_buff_fed': ("Premium meat: less effort", "เนื้อเกรดสูง: เหนื่อยน้อยลง"), 'Hud_buff_power': ("Power: more Strength and Fitness XP", "กล้ามเนื้อ: ได้ XP Strength และ Fitness เพิ่ม"),
+ 'Hud_prey': ("Marked: %1, %2 tiles, %3 left", "เป้าหมาย: %1 ห่าง %2 ช่อง เหลือ %3"), 'Hud_sign': ("Track: %1, towards %2", "ร่องรอย: %1 ไป%2"), 'Hud_patient': ("Patient Fisher: endurance comes back", "ยืนรอจังหวะ: Endurance กำลังฟื้น"),
+
+ 'Hud_buff_fed': ("Premium meat: less effort", "เนื้อเกรดสูง: เหนื่อยน้อยลง"), 
  # buffs as moodles
- 'Mo_vigor': ("Vigor", "อึด"), 'Mo_fed': ("Premium meat", "เนื้อเกรดสูง"), 'Mo_power': ("Power", "กล้ามเนื้อ"), 'Mo_left': ("%1 left", "เหลือ %1"),
+ 'Mo_fed': ("Premium meat", "เนื้อเกรดสูง"), 'Mo_left': ("%1 left", "เหลือ %1"),
  # choices
- 'Pick_vigor': ("Vigor", "อึด"), 'Pick_vigor_t': ("25{pc} less effort for 30 minutes", "เหนื่อยน้อยลง 25{pc} นาน 30 นาที"), 'Pick_power': ("Power", "กล้ามเนื้อ"), 'Pick_power_t': ("25{pc} more Strength and Fitness XP for 30 minutes", "XP Strength และ Fitness เพิ่ม 25{pc} นาน 30 นาที"),
- 'Pick_room': ("More room", "จุมากขึ้น"), 'Pick_room_t': ("8 more room", "ความจุเพิ่ม 8"), 'Pick_light': ("Lighter", "เบาขึ้น"), 'Pick_light_t': ("10 more weight reduction", "ลดน้ำหนักเพิ่ม 10"),
+
+ 'Pick_room': ("More room", "จุมากขึ้น"), 'Pick_light': ("Lighter", "เบาขึ้น"), 
  # reports
- 'Ta_sub': ("Baited or not: what a trap here would catch", "ถ้าวางกับดักตรงนี้จะได้อะไร"), 'Ta_tip': ("The bar: how good this place is for it.", "แถบคือความเหมาะของที่นี่"), 'Pm_sub': ("%1 area(s), on your map for 10 minutes", "%1 บริเวณ อยู่บนแผนที่ 10 นาที"), 'Pm_row': ("%1 tiles, %2 animal(s)", "ห่าง %1 ช่อง %2 ตัว"),
+ 'Ta_sub': ("Baited or not: what a trap here would catch", "ถ้าวางกับดักตรงนี้จะได้อะไร"), 'Ta_tip': ("The bar: how good this place is for it.", "แถบคือความเหมาะของที่นี่"), 
  'Lv_high': ("good", "ดี"), 'Lv_mid': ("fair", "พอใช้"), 'Lv_low': ("poor", "น้อย"),
  # what happened
- 'Msg_prey': ("Marked: %1, %2 tiles away", "ทำเครื่องหมายแล้ว: %1 ห่าง %2 ช่อง"), 'Msg_trophy': ("Trophy: %1, %2 tiles away. Bring it down within 10 minutes", "เป้าหมายพิเศษ: %1 ห่าง %2 ช่อง ต้องล้มให้ได้ใน 10 นาที"), 'Msg_trophyDown': ("Trophy! More meat and a second hide", "ได้ Trophy! เนื้อมากขึ้นและได้หนังเพิ่มอีกผืน"), 'Msg_clean': ("Clean kill: more meat", "ล่าอย่างประณีต: ได้เนื้อมากขึ้น"), 'Msg_secondHide': ("A second hide", "ได้หนังเพิ่มอีกผืน"),
- 'Msg_ground': ("Your hunting ground: %1 trap(s) of yours inside", "เขตล่าสัตว์ของคุณ: มีกับดักของคุณ %1 อัน"), 'Msg_reinforced': ("Condition +%1", "สภาพ +%1"), 'Msg_bagFit': ("Fitted: %1 more weight reduction", "ปรับพอดีแล้ว: ลดน้ำหนักเพิ่ม %1"), 'Msg_bagRoom': ("Masterwork: %1 more room", "ชั้นครู: ความจุเพิ่ม %1"), 'Msg_bagLight': ("Masterwork: %1 more weight reduction", "ชั้นครู: ลดน้ำหนักเพิ่ม %1"),
- 'Msg_cuts': ("Special cuts: butcher it now", "เตรียมชิ้นส่วนแล้ว ชำแหละได้เลย"), 'Msg_harvest': ("Complete harvest: %1 more", "ใช้ประโยชน์ครบส่วน: ได้เพิ่ม %1 ชิ้น"), 'Msg_premium': ("For 5 minutes the meat you cut is premium", "5 นาทีนี้ เนื้อที่คุณชำแหละเป็นเกรดสูง"), 'Msg_pregnant': ("The young will come sooner", "ลูกจะเกิดเร็วขึ้น"), 'Msg_fertile': ("%1: young of the best male are on the way", "%1: กำลังจะมีลูกจากพ่อพันธุ์ที่ดีที่สุด"),
- 'Msg_waste': ("Zero waste: some %1 is left", "ใช้ทุกส่วน: เหลือ %1"), 'Msg_fresh': ("Fresh dish!", "จานสดใหม่!"), 'Msg_diet': ("Perfect diet: %1", "อาหารเฉพาะบุคคล: %1"), 'Msg_sea': ("Fine fish dish!", "จานปลาชั้นดี!"), 'Msg_feast': ("Feast for %1", "เสิร์ฟให้ %1 คน"), 'Msg_feastGuest': ("%1 shares a feast with you", "%1 แบ่งสำรับให้คุณ"),
- 'Msg_speared': ("Caught: %1", "ได้ปลา: %1"), 'Msg_fishGone': ("It got away", "ปลาหนีไปแล้ว"), 'Msg_gem': ("Found besides: %1", "พบเพิ่ม: %1"), 'Msg_survey': ("Surveyed: stones here are found twice as often for %1 hours", "สำรวจแล้ว: พบหินแถวนี้บ่อยขึ้นสองเท่า นาน %1 ชั่วโมง"),
- 'Msg_dish_fresh': ("A fresh dish by %1", "จานสดฝีมือ %1"), 'Msg_dish_sea': ("A fine fish dish by %1", "จานปลาชั้นดีฝีมือ %1"), 'Msg_dish_prem': ("Premium meat by %1", "เนื้อเกรดสูงฝีมือ %1"), 'Msg_diet_vigor': ("Vigor by %1: less effort for 30 minutes", "สูตรอึดของ %1: เหนื่อยน้อยลง 30 นาที"), 'Msg_diet_power': ("Power by %1: more Strength and Fitness XP for 30 minutes", "สูตรกล้ามเนื้อของ %1: XP Strength และ Fitness เพิ่ม 30 นาที"),
+ 'Msg_trophyDown': ("Trophy! More meat and a second hide", "ได้ Trophy! เนื้อมากขึ้นและได้หนังเพิ่มอีกผืน"), 'Msg_clean': ("Clean kill: more meat", "ล่าอย่างประณีต: ได้เนื้อมากขึ้น"), 'Msg_secondHide': ("A second hide", "ได้หนังเพิ่มอีกผืน"),
+ 'Msg_ground': ("Your hunting ground: %1 trap(s) of yours inside", "เขตล่าสัตว์ของคุณ: มีกับดักของคุณ %1 อัน"), 'Msg_bagRoom': ("Masterwork: %1 more room", "ชั้นครู: ความจุเพิ่ม %1"), 'Msg_bagLight': ("Masterwork: %1 more weight reduction", "ชั้นครู: ลดน้ำหนักเพิ่ม %1"),
+ 'Msg_cuts': ("Special cuts: butcher it now", "เตรียมชิ้นส่วนแล้ว ชำแหละได้เลย"), 'Msg_harvest': ("Complete harvest: %1 more", "ใช้ประโยชน์ครบส่วน: ได้เพิ่ม %1 ชิ้น"), 'Msg_pregnant': ("The young will come sooner", "ลูกจะเกิดเร็วขึ้น"), 'Msg_fertile': ("%1: young of the best male are on the way", "%1: กำลังจะมีลูกจากพ่อพันธุ์ที่ดีที่สุด"),
+ 'Msg_waste': ("Zero waste: some %1 is left", "ใช้ทุกส่วน: เหลือ %1"), 
+ 'Msg_speared': ("Caught: %1", "ได้ปลา: %1"), 'Msg_fishGone': ("It got away", "ปลาหนีไปแล้ว"), 
+ 'Msg_dish_prem': ("Premium meat by %1", "เนื้อเกรดสูงฝีมือ %1"), 
  # why not
- 'Why_noWild': ("No wild animal within %1 tiles", "ไม่มีสัตว์ป่าในระยะ %1 ช่อง"), 'Why_noTrapZone': ("Nothing can be trapped here", "ที่นี่ไม่มีสัตว์ให้ดัก"), 'Why_craftTime': ("The work was not finished", "ยังทำไม่เสร็จ"), 'Why_craftNeeds': ("Something is missing: look at the red numbers", "ของไม่ครบ ดูตัวเลขสีแดง"), 'Why_notLeather': ("That is not leather", "ชิ้นนั้นไม่ใช่หนัง"), 'Why_notWorn': ("It is in perfect condition", "สภาพสมบูรณ์อยู่แล้ว"),
- 'Why_noBag': ("Wear a bag on your back first", "ต้องสะพายกระเป๋าก่อน"), 'Why_bagFitted': ("This bag is fitted already", "กระเป๋าใบนี้ปรับไปแล้ว"), 'Why_bagMaster': ("This bag is a masterwork already", "กระเป๋าใบนี้เป็นชั้นครูแล้ว"), 'Why_bagNeeds': ("Needs %1 leather strips, thread and a needle", "ต้องมีแถบหนัง %1 ชิ้น ด้าย และเข็ม"), 'Why_noCarcass': ("No fresh dead animal beside you", "ไม่มีซากสัตว์สดข้างตัว"), 'Why_noKnife': ("You need a sharp knife", "ต้องมีมีดคม"),
- 'Why_noFemale': ("No grown tame female within %1 tiles", "ไม่มีตัวเมียโตเต็มวัยในระยะ %1 ช่อง"), 'Why_noMale': ("No male of the same kind within %1 tiles", "ไม่มีตัวผู้ชนิดเดียวกันในระยะ %1 ช่อง"), 'Why_noDish': ("You carry no cooked dish", "ไม่มีอาหารปรุงติดตัว"), 'Why_rottenDish': ("It is rotten", "เน่าแล้ว"), 'Why_noSea': ("You carry no fish or seafood dish", "ไม่มีจานปลาหรืออาหารทะเลติดตัว"),
- 'Why_noSpear': ("Hold a spear first", "ต้องถือหอกก่อน"), 'Why_noWater': ("No water within %1 tiles", "ไม่มีน้ำในระยะ %1 ช่อง"), 'Why_noFish': ("No fish here", "ที่นี่ไม่มีปลา"), 'Why_spot': ("The monster of this water is gone. Again in %1 hours", "ยักษ์ของน้ำแถวนี้ไปแล้ว มาใหม่ในอีก %1 ชั่วโมง"), 'Why_surveyed': ("Surveyed already. Again in %1 hours", "สำรวจไปแล้ว ทำใหม่ได้ในอีก %1 ชั่วโมง"), 'Why_noStones': ("No stone to be found here", "ที่นี่หาหินไม่ได้"),
+ 'Why_noWild': ("No wild animal within %1 tiles", "ไม่มีสัตว์ป่าในระยะ %1 ช่อง"), 'Why_noTrapZone': ("Nothing can be trapped here", "ที่นี่ไม่มีสัตว์ให้ดัก"), 'Why_craftTime': ("The work was not finished", "ยังทำไม่เสร็จ"), 'Why_craftNeeds': ("Something is missing: look at the red numbers", "ของไม่ครบ ดูตัวเลขสีแดง"), 
+ 'Why_noBag': ("Wear a bag on your back first", "ต้องสะพายกระเป๋าก่อน"), 'Why_bagMaster': ("This bag is a masterwork already", "กระเป๋าใบนี้เป็นชั้นครูแล้ว"), 'Why_bagNeeds': ("Needs %1 leather strips, thread and a needle", "ต้องมีแถบหนัง %1 ชิ้น ด้าย และเข็ม"), 'Why_noCarcass': ("No fresh dead animal beside you", "ไม่มีซากสัตว์สดข้างตัว"), 'Why_noKnife': ("You need a sharp knife", "ต้องมีมีดคม"),
+ 'Why_noFemale': ("No grown tame female within %1 tiles", "ไม่มีตัวเมียโตเต็มวัยในระยะ %1 ช่อง"), 'Why_noMale': ("No male of the same kind within %1 tiles", "ไม่มีตัวผู้ชนิดเดียวกันในระยะ %1 ช่อง"), 'Why_noDish': ("You carry no cooked dish", "ไม่มีอาหารปรุงติดตัว"), 'Why_rottenDish': ("It is rotten", "เน่าแล้ว"), 
+ 'Why_noSpear': ("Hold a spear first", "ต้องถือหอกก่อน"), 'Why_noWater': ("No water within %1 tiles", "ไม่มีน้ำในระยะ %1 ช่อง"), 'Why_noFish': ("No fish here", "ที่นี่ไม่มีปลา"), 'Why_spot': ("The monster of this water is gone. Again in %1 hours", "ยักษ์ของน้ำแถวนี้ไปแล้ว มาใหม่ในอีก %1 ชั่วโมง"), 
  'An_deer': ("Deer", "กวาง"), 'An_cow': ("Cow", "วัว"), 'An_sheep': ("Sheep", "แกะ"), 'An_turkey': ("Turkey", "ไก่งวง"), 'An_pig': ("Pig", "หมู"), 'An_chicken': ("Chicken", "ไก่"), 'An_other': ("Animal", "สัตว์"),
  # looked up by their short name
  'Char_Kills': ("Zombies killed", "ซอมบี้ที่ฆ่า"),
@@ -572,9 +539,8 @@ T = {
  'Lk_bait': ("Bait", "เหยื่อ"),
  'Lk_owner': ("Baited by", "คนใส่เหยื่อ"),
  'Lk_away': ("Animals only come while nobody is near the trap", "สัตว์จะมาเฉพาะตอนไม่มีใครอยู่ใกล้กับดัก"),
- 'Lk_open': ("Open", "เปิดอยู่"),
- 'Lk_smashed': ("Smashed", "กระจกแตกแล้ว"),
- 'Lk_crowbar': ("Crowbar", "ใช้ชะแลง"),
+
+
  'Lk_herbFor': ("Remedy for", "ใช้ทำยา"),
  'Lk_state': ("State", "สภาพ"),
  'Lk_quality': ("Quality", "คุณภาพ"),
@@ -590,10 +556,132 @@ T = {
  'Lk_cond': ("Condition", "สภาพ"),
  'Lk_wear': ("Wears down", "สึกหรอ"),
  'Lk_sharp': ("Sharpness", "ความคม"),
+ # 1.6.0
+ 'Hud_rhythm': ("The next hit does 30{pc} more damage", "ครั้งถัดไปแรงขึ้น 30{pc}"),
+ 'Hud_flow': ("Hits in a row: %1{pc} faster", "ฟันโดนต่อเนื่อง: เร็วขึ้น %1{pc}"),
+ 'Hud_quick': ("Unseen kill: 20{pc} faster strikes", "ฆ่าโดยไม่รู้ตัว: โจมตีเร็วขึ้น 20{pc}"),
+ 'Hud_reach': ("Best range of this gun: %1 tiles", "ระยะที่ดีที่สุดของปืนนี้: %1 ช่อง"),
+ 'Hud_inReach': ("In range: %1 tiles away, best is %2", "อยู่ในระยะ: ห่าง %1 ช่อง ดีที่สุดคือ %2"),
+ 'Hud_tooNear': ("Too near: %1 tiles away, best is %2", "ใกล้เกินไป: ห่าง %1 ช่อง ดีที่สุดคือ %2"),
+ 'Hud_tooFar': ("Too far: %1 tiles away, best is %2", "ไกลเกินไป: ห่าง %1 ช่อง ดีที่สุดคือ %2"),
+ 'Hud_fire': ("Heat: %1. Nearest fire %2 tiles away, %3 tiles burning", "ความร้อน: %1 ไฟใกล้สุดห่าง %2 ช่อง กำลังไหม้ %3 ช่อง"),
+ 'Heat_1': ("low", "ต่ำ"),
+ 'Heat_2': ("warm", "อุ่น"),
+ 'Heat_3': ("hot", "ร้อน"),
+ 'Heat_4': ("deadly", "ร้อนถึงตาย"),
+ 'Hud_spot': ("Special spot: %1 tiles away", "จุดพิเศษ: ห่าง %1 ช่อง"),
+ 'Hud_buff_balance': ("Perfect balance: hungry half as fast, rest 25{pc} faster", "สมดุลสมบูรณ์: หิวช้าลงครึ่งหนึ่ง พักฟื้นเร็วขึ้น 25{pc}"),
+ 'Hud_buff_feast': ("Grand feast: rest 25{pc} faster", "งานเลี้ยงใหญ่: พักฟื้นเร็วขึ้น 25{pc}"),
+ 'Mo_balance': ("Perfect Balance", "สมดุลสมบูรณ์"),
+ 'Mo_feast': ("Grand Feast", "งานเลี้ยงใหญ่"),
+ 'Map_way': ("%1 tiles", "%1 ช่อง"),
+ 'Map_time': ("about %1 min running", "วิ่งราว %1 นาที"),
+ 'Msg_rush': ("Timber rush: 60 seconds of double strikes", "โหมโค่นไม้: ฟันหนึ่งครั้งนับสอง นาน 60 วินาที"),
+ 'Msg_line': ("Hold the line: 20 seconds", "ยืนหยัดรักษาแนว 20 วินาที"),
+ 'Msg_breach': ("Go: 15 seconds of faster steps and hands", "ลุย! เดินและมือไวขึ้น 15 วินาที"),
+ 'Msg_stand': ("Last stand: 25 seconds", "ยืนหยัดครั้งสุดท้าย 25 วินาที"),
+ 'Msg_live': ("%1: the next small animal comes out alive", "%1: สัตว์เล็กตัวถัดไปจะเอาออกมาได้เป็นๆ"),
+ 'Msg_alarmSet': ("Alarm set (%1 of %2)", "วางสายเตือนภัยแล้ว (%1 จาก %2)"),
+ 'Msg_alarm': ("Alarm! A zombie at your string: %1, %2 tiles", "สายเตือนภัยดัง! มีซอมบี้ทาง%1 ห่าง %2 ช่อง"),
+ 'Msg_alarmUse': ("Set the alarm here", "วางสายเตือนภัยตรงนี้"),
+ 'Msg_alarmUse_t': ("You are told when a zombie comes within 3 tiles of it. Pick it up to end it.", "คุณจะได้รับแจ้งเมื่อซอมบี้เข้าใกล้ในระยะ 3 ช่อง เก็บขึ้นมาเพื่อยกเลิก"),
+ 'Msg_mapUse': ("Read the trail map", "อ่านแผนที่ร่องรอย"),
+ 'Msg_mapUse_t': ("Puts the tracks drawn on it on your own map.", "เพิ่มรอยที่วาดไว้ลงบนแผนที่ของคุณ"),
+ 'Msg_map': ("Trail map drawn: %1 tracks", "วาดแผนที่ร่องรอยแล้ว: %1 รอย"),
+ 'Msg_mapRead': ("%1 new tracks on your map", "มีรอยใหม่บนแผนที่ของคุณ %1 รอย"),
+ 'Msg_mapOld': ("Nothing new on this map", "แผนที่นี้ไม่มีรอยใหม่"),
+ 'Msg_lined': ("Lined: bite +%1, scratch +%2", "เสริมหนังแล้ว: กันกัด +%1 กันข่วน +%2"),
+ 'Msg_tied': ("Tied well: %1 more weight reduction", "มัดแน่นแล้ว: ลดน้ำหนักเพิ่ม %1 จุด"),
+ 'Msg_premium': ("Prime cut: butcher it now, all its meat is prime", "เตรียมเนื้อเกรดพิเศษแล้ว ชำแหละได้เลย"),
+ 'Msg_mix': ("%1 ate the mix and grew a little", "%1 กินอาหารสูตรฟาร์มแล้วโตขึ้นเล็กน้อย"),
+ 'Msg_rich': ("Rich dish: %1", "อาหารแบบเข้มข้น: %1"),
+ 'Msg_lightMeal': ("Light dish: %1", "อาหารแบบเบา: %1"),
+ 'Msg_diet': ("Perfect balance: %1", "สมดุลสมบูรณ์: %1"),
+ 'Msg_diet_balance': ("A perfect dish by %1: hungry half as fast for 15 minutes", "จานสมดุลฝีมือ %1: หิวช้าลงครึ่งหนึ่ง 15 นาที"),
+ 'Msg_dish_joy': ("A signature dish by %1", "จานเด็ดฝีมือ %1"),
+ 'Msg_dish_feast': ("A feast by %1", "งานเลี้ยงฝีมือ %1"),
+ 'Msg_joy': ("Signature dish!", "จานเด็ดสำเร็จ!"),
+ 'Msg_pro': ("Big dish done well!", "อาหารชุดใหญ่สำเร็จ!"),
+ 'Msg_feast': ("Grand feast: %1 plates to hand out", "งานเลี้ยงใหญ่: แบ่งได้ %1 จาน"),
+ 'PlateName': ("Plate of %1", "จาน %1"),
+ 'Msg_morePiece': ("One more: %1", "ได้เพิ่ม: %1"),
+ 'Msg_survey': ("A special spot: %1 tiles, %2. Go there within a day", "พบจุดพิเศษ: ห่าง %1 ช่อง ทาง%2 ไปให้ถึงภายใน 1 วัน"),
+ 'Msg_surveyDone': ("Special spot: %2 x %1", "จุดพิเศษ: ได้ %1 จำนวน %2"),
+ 'Msg_surveyOver': ("The special spot is gone", "จุดพิเศษหายไปแล้ว"),
+ 'Msg_trophy': ("Trophy: %1, %2 tiles away. Bring it down within 10 minutes", "เป้าหมายพิเศษ: %1 ห่าง %2 ช่อง ต้องล้มให้ได้ใน 10 นาที"),
+ 'Msg_dance': ("Blade dance: every hit makes it longer", "ระบำดาบ: โดนทุกครั้งยิ่งนานขึ้น"),
+ 'Bn_animal': ("The animal beside you", "สัตว์ข้างตัว"),
+ 'Bn_none_tame': ("No tame animal beside you that can still grow and had no mix today.", "ไม่มีสัตว์เลี้ยงข้างตัวที่ยังโตได้และยังไม่ได้กินวันนี้"),
+ 'Ca_lined': ("Leather lining", "เสริมชั้นหนัง"),
+ 'Ca_lined_t': ("Better against bites and scratches.", "กันกัดและกันข่วนได้ดีขึ้น"),
+ 'Ca_prime': ("Prime cut", "เนื้อเกรดพิเศษ"),
+ 'Ca_prime_t': ("More meat, and all of it prime.", "ได้เนื้อมากขึ้นและเป็นเกรดพิเศษทั้งหมด"),
+ 'Ca_tied': ("Tied well", "มัดอย่างดี"),
+ 'Ca_tied_t': ("10 more weight reduction.", "ลดน้ำหนักเพิ่ม 10 จุด"),
+ 'Ca_after': ("With the food you carry", "ถ้ากินที่พกอยู่ทั้งหมด"),
+ 'Ca_after_up': ("Above zero: your weight goes up.", "มากกว่าศูนย์: น้ำหนักจะขึ้น"),
+ 'Ca_after_down': ("Below zero: your weight goes down.", "ต่ำกว่าศูนย์: น้ำหนักจะลง"),
+ 'Ca_mark_joy': ("Signature dish", "จานเด็ด"),
+ 'Ca_mark_joy_t': ("Cheers up whoever eats it.", "คนกินมีความสุขขึ้น"),
+ 'Ca_mark_feast': ("Grand feast", "งานเลี้ยงใหญ่"),
+ 'Ca_mark_feast_t': ("Less stress, and rest 25{pc} faster for 10 minutes.", "เครียดน้อยลง และพักฟื้นเร็วขึ้น 25{pc} นาน 10 นาที"),
+ 'Ca_mark_balance': ("Perfect balance", "สมดุลสมบูรณ์"),
+ 'Ca_mark_balance_t': ("Hungry half as fast, rest 25{pc} faster for 15 minutes. Eat at least half.", "หิวช้าลงครึ่งหนึ่ง พักฟื้นเร็วขึ้น 25{pc} นาน 15 นาที ต้องกินอย่างน้อยครึ่งจาน"),
+ 'Ca_mark_light_meal': ("Light", "แบบเบา"),
+ 'Ca_mark_light_meal_t': ("25{pc} less energy, fat and carbohydrates.", "พลังงาน ไขมัน คาร์โบไฮเดรต ลด 25{pc}"),
+ 'Ca_mark_rich_meal': ("Rich", "แบบเข้มข้น"),
+ 'Ca_mark_rich_meal_t': ("25{pc} more energy, fat and carbohydrates.", "พลังงาน ไขมัน คาร์โบไฮเดรต เพิ่ม 25{pc}"),
+ 'Pick_light_meal': ("Light", "แบบเบา"),
+ 'Pick_light_meal_t': ("25{pc} less energy: to lose weight", "พลังงานลด 25{pc} เหมาะกับลดน้ำหนัก"),
+ 'Pick_rich_meal': ("Rich", "แบบเข้มข้น"),
+ 'Pick_rich_meal_t': ("25{pc} more energy: to gain weight or for hard work", "พลังงานเพิ่ม 25{pc} เหมาะกับเพิ่มน้ำหนักหรือทำงานหนัก"),
+ 'Pick_room_t': ("15{pc} more room", "จุเพิ่ม 15{pc}"),
+ 'Pick_light_t': ("5 more weight reduction", "ลดน้ำหนักเพิ่ม 5 จุด"),
+ 'Z_stone': ("Stone", "หิน"),
+ 'Co_stone': ("Look at the stone", "ดูหิน"),
+ 'Ca_stoneUse': ("Good for", "ใช้ทำ"),
+ 'St_tool': ("simple tools", "เครื่องมือพื้นฐาน"),
+ 'St_grind': ("large tools and grinding", "เครื่องมือใหญ่และงานขัด"),
+ 'St_lime': ("mortar and plaster", "ปูนก่อและฉาบ"),
+ 'St_knap': ("blades and points", "ใบมีดและหัวหอก"),
+ 'St_clay': ("pots and bricks", "หม้อและอิฐ"),
+ 'St_fuel': ("fuel for fire and forge", "เชื้อเพลิงเตาไฟและเตาตีเหล็ก"),
+ 'St_smelt': ("melting into metal", "หลอมเป็นโลหะ"),
+ 'St_gem': ("jewelry and trade", "เครื่องประดับและแลกเปลี่ยน"),
+ 'St_whet': ("sharpening blades", "ลับคมมีด"),
+ 'Need_can': ("Empty tins", "กระป๋องเปล่า"),
+ 'Need_fat': ("Lard or butter", "น้ำมันหมูหรือเนย"),
+ 'Need_fine': ("Fine leather", "หนังคุณภาพสูง"),
+ 'Need_grain': ("Corn, oats, soybeans or sugar beet", "ข้าวโพด ข้าวโอ๊ต ถั่วเหลือง หรือชูการ์บีต"),
+ 'Need_hay': ("Hay or grass", "หญ้าแห้งหรือหญ้า"),
+ 'Need_hide_Small': ("Small tanned hide", "หนังฟอกแผ่นเล็ก"),
+ 'Need_hide_Medium': ("Medium tanned hide", "หนังฟอกแผ่นกลาง"),
+ 'Need_hide_Large': ("Large tanned hide", "หนังฟอกแผ่นใหญ่"),
+ 'Need_paper': ("Sheet of paper", "กระดาษ"),
+ 'Need_pen': ("Pen or pencil", "ปากกาหรือดินสอ"),
+ 'Need_twine': ("Twine", "เชือกเส้นเล็ก"),
+ 'Why_alarmHere': ("There is already an alarm here", "ตรงนี้มีสายเตือนภัยอยู่แล้ว"),
+ 'Why_alarms': ("%1 alarms at most. Pick one up first", "วางได้สูงสุด %1 จุด เก็บขึ้นมาก่อน"),
+ 'Why_fullGrown': ("The animal is full grown", "สัตว์โตเต็มที่แล้ว"),
+ 'Why_mixToday': ("It had a mix today", "วันนี้กินอาหารสูตรแล้ว"),
+ 'Why_noTame': ("No tame animal beside you", "ไม่มีสัตว์เลี้ยงข้างตัว"),
+ 'Why_lined': ("Already lined", "เสริมหนังไว้แล้ว"),
+ 'Why_notLeather': ("Only leather, or clothes with a leather patch", "ใช้ได้กับเครื่องหนัง หรือเสื้อผ้าที่ปะหนังไว้"),
+ 'Why_liveAlready': ("This trap is ready already", "กับดักนี้ดัดแปลงไว้แล้ว"),
+ 'Why_noOwnTrap': ("None of your traps within %1 tiles", "ไม่มีกับดักของคุณในระยะ %1 ช่อง"),
+ 'Why_noFeast': ("No cooked dish big enough for two plates", "ไม่มีอาหารปรุงสุกที่พอแบ่งสองจาน"),
+ 'Why_noParcel': ("Only a parcel box", "ใช้ได้กับกล่องพัสดุเท่านั้น"),
+ 'Why_tied': ("Already tied", "มัดไว้แล้ว"),
+ 'Why_noSigns': ("No tracks found yet", "ยังไม่พบรอยเลย"),
+ 'Why_noStones': ("No good ground for stones near here", "แถวนี้ไม่มีพื้นที่ที่มีหิน"),
 }
 
-ITEMS = {'RNR_HerbRemedy': ("Herbal Remedy", "ยาสมุนไพร"), 'RNR_DriedFish': ("Dried Fish", "ปลาแห้ง"), 'RNR_SmokedFish': ("Smoked Fish", "ปลารมควัน"), 'RNR_PickledFish': ("Jar of Pickled Fish", "ปลาดองในโหล")}
-TIPS = {'Tooltip_RNR_HerbRemedy': ("Made at the herb table. Right-click: what it does and how strong it is for you.", "ปรุงจากโต๊ะสมุนไพร คลิกขวาเพื่อดูว่ามีผลอะไรและแรงแค่ไหนสำหรับคุณ")}
+ITEMS = {'RNR_HerbRemedy': ("Herbal Remedy", "ยาสมุนไพร"), 'RNR_DriedFish': ("Dried Fish", "ปลาแห้ง"), 'RNR_SmokedFish': ("Smoked Fish", "ปลารมควัน"), 'RNR_PickledFish': ("Jar of Pickled Fish", "ปลาดองในโหล"),
+         'RNR_FineLeather': ("Fine Leather", "หนังคุณภาพสูง"), 'RNR_TrailMap': ("Trail Map", "แผนที่ร่องรอย"), 'RNR_TrapAlarm': ("String Alarm", "สายเตือนภัย"), 'RNR_FeastPlate': ("Feast Plate", "จานงานเลี้ยง")}
+TIPS = {'Tooltip_RNR_HerbRemedy': ("Made at the herb table. Right-click: what it does and how strong it is for you.", "ปรุงจากโต๊ะสมุนไพร คลิกขวาเพื่อดูว่ามีผลอะไรและแรงแค่ไหนสำหรับคุณ"),
+        'Tooltip_RNR_FineLeather': ("For Leather Lining, or cut it into 8 leather strips.", "ใช้เสริมชั้นหนัง หรือตัดเป็นเส้นหนังได้ 8 เส้น"),
+        'Tooltip_RNR_TrailMap': ("Tracks of animals. Right-click to put them on your own map.", "รอยสัตว์ที่วาดไว้ คลิกขวาเพื่อเพิ่มลงแผนที่ของคุณ"),
+        'Tooltip_RNR_TrapAlarm': ("Right-click to set it. Its maker is told when a zombie comes near.", "คลิกขวาเพื่อวาง คนวางจะได้รับแจ้งเมื่อซอมบี้เข้าใกล้")}
 
 # option, default, (EN, TH), (EN tooltip, TH tooltip): keep in step with K.svDefaults in RNR_Core.lua
 OPTIONS = [
@@ -616,11 +704,17 @@ OPTIONS = [
  ('CapEndurance', 40, ("Limit: endurance saved (percent)", "เพดาน: ประหยัด Endurance (เปอร์เซ็นต์)"),
   ("The most that all everyday abilities of one character save together. 0 = none.", "ความสามารถทั่วไปทุกอันของตัวละครหนึ่งตัวรวมกันประหยัดแรงได้ไม่เกินเท่านี้ 0 = ไม่ได้เลย"), 0, 90),
  ('CapWorkTime', 40, ("Limit: time saved with the hands (percent)", "เพดาน: ลดเวลาทำงานของมือ (เปอร์เซ็นต์)"),
-  ("Reloading and taking a weapon in hand: the most time all everyday abilities save together.", "บรรจุกระสุนและหยิบอาวุธ: ความสามารถทั่วไปรวมกันลดเวลาได้ไม่เกินเท่านี้"), 0, 90),
+  ("Reloading, butchering, cooking, first aid and other work: the most time all everyday abilities save together.", "บรรจุกระสุน ชำแหละ ทำอาหาร ปฐมพยาบาล และงานอื่น: ความสามารถทั่วไปรวมกันลดเวลาได้ไม่เกินเท่านี้"), 0, 90),
  ('CapDamage', 40, ("Limit: extra damage (percent)", "เพดาน: ดาเมจเพิ่ม (เปอร์เซ็นต์)"),
   ("The most extra damage all everyday abilities give one hit together. A rare double hit counts with its chance.", "ความสามารถทั่วไปรวมกันเพิ่มดาเมจต่อการโจมตีได้ไม่เกินเท่านี้ การโจมตีแรงสองเท่าที่สุ่มได้ นับตามโอกาสที่เกิด"), 0, 300),
  ('CapYield', 30, ("Limit: extra yield (percent)", "เพดาน: ผลผลิตเพิ่ม (เปอร์เซ็นต์)"),
   ("Meat, fillets and what is found while foraging: the most everyday abilities add together, also when a hunter and a butcher work on the same animal.", "เนื้อสัตว์ เนื้อปลา และของที่พบตอนหาของป่า: ความสามารถทั่วไปรวมกันเพิ่มได้ไม่เกินเท่านี้ แม้นายพรานกับพ่อค้าเนื้อทำสัตว์ตัวเดียวกัน"), 0, 300),
+ ('CapAttackSpeed', 20, ("Limit: faster attacks (percent)", "เพดาน: โจมตีเร็วขึ้น (เปอร์เซ็นต์)"),
+  ("The most that all everyday abilities add to the speed of melee attacks together.", "ความสามารถทั่วไปรวมกันเพิ่มความเร็วโจมตีระยะประชิดได้ไม่เกินเท่านี้"), 0, 60),
+ ('CapMoveSpeed', 15, ("Limit: faster steps (percent)", "เพดาน: เดินเร็วขึ้น (เปอร์เซ็นต์)"),
+  ("The most that all everyday abilities add to walking and running together.", "ความสามารถทั่วไปรวมกันเพิ่มความเร็วเดินและวิ่งได้ไม่เกินเท่านี้"), 0, 60),
+ ('CapWear', 40, ("Limit: less wear (percent)", "เพดาน: ลดการสึกหรอ (เปอร์เซ็นต์)"),
+  ("The most that all everyday abilities take off the wear of tools together.", "ความสามารถทั่วไปรวมกันลดการสึกหรอของเครื่องมือได้ไม่เกินเท่านี้"), 0, 90),
  ('UltimateAboveCaps', True, ("Ultimates may go above the limits", "Ultimate เกินเพดานได้"),
   ("On: what a running ultimate gives is added on top of the limits. Off: it is counted in and stops there too.", "เปิด: ผลของ Ultimate ที่กำลังทำงานบวกเพิ่มจากเพดาน ปิด: นับรวมและหยุดที่เพดานเหมือนกัน")),
 ]

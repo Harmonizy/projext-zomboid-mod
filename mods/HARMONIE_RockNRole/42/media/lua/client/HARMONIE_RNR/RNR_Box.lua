@@ -184,22 +184,17 @@ function R:body(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ report: rows of facts as pictures
--- { title, sub, subA, foot, elements = { earth = 0..3, ... }, rows = { { key, a, b = { key, args }, tone, tip, el, ic, ic2, bar } } }
+-- { title, sub, subA, foot, rows = { { key, a, b = { key, args }, tone, tip, ic, ic2, bar } } }
 local TONE = { good = COL.good, bad = COL.bad, gold = COL.gold, text = COL.text, dim = COL.dim }
-local EL = { "earth", "water", "wind", "fire" }
-local ELC = { earth = { 0.80, 0.62, 0.38 }, water = { 0.38, 0.70, 0.98 }, wind = { 0.62, 0.86, 0.72 }, fire = { 0.98, 0.48, 0.32 } }
-local ELI = { earth = "rock", water = "water", wind = "feather", fire = "fire" }
 -- the symbol of a fact (the key without IGUI_RNR_)
 BX.ICON = {
-    Dg_pain = "pain", Dg_stiff = "fist", Dg_part = "person", Dg_thirst = "water", Dg_hunger = "hunger", Dg_stomach = "bugs", Dg_breath = "energy", Dg_stress = "stress", Dg_mood = "mood", Dg_tired = "tired", Dg_cold = "cold", Dg_heat = "fire",
-    Es_health = "health", Es_wound = "stress", Es_none = "yes", Tn_animal = "paw", Tn_wait = "trap", Tn_empty = "trap",
+    Es_health = "health", Es_wound = "stress", Es_none = "yes",
     Lk_size = "tree", Lk_health = "health", Lk_hits = "axe", Lk_noAxe = "axe", Lk_logs = "wall", Lk_logsNone = "warn", Lk_strength = "trap", Lk_caught = "cage", Lk_bait = "carrot", Lk_owner = "person", Lk_away = "run",
-    Lk_smashed = "ban", Lk_open = "unlock", Lk_locked = "lock", Lk_unlocked = "unlock", Lk_barHere = "wall", Lk_barThere = "wall", Lk_needHammer = "tool", Lk_needTorch = "fire", Lk_crowbar = "tool",
     Lk_herbFor = "health", Lk_state = "leaf", Lk_herbNeed = "list", Lk_quality = "xp", Lk_power = "gauge", Lk_for = "person", Lk_by = "crown",
     Lk_kind = "sword", Lk_damage = "fist", Lk_speed = "run", Lk_dps = "chart", Lk_crit = "aim", Lk_reach = "steps", Lk_cond = "shield", Lk_wear = "wait", Lk_sharp = "whet",
 }
 function BX.iconOf(key) return BX.ICON[tostring(key):gsub("^IGUI_RNR_", "")] end
--- a row { l, r, c, tip, el, dim, ic, ic2, bar, tex } -> a tile
+-- a row { l, r, c, tip, dim, ic, ic2, bar, tex } -> a tile
 function BX.tileOf(r)
     local tip = r.l .. (r.r and "|" .. r.r or "") .. (r.tip and "|" .. r.tip or "")
     local ic = r.ic and tostring(r.ic):gsub("^ic_", "") or "look"
@@ -208,25 +203,15 @@ function BX.tileOf(r)
 end
 function BX.open(d, rows)
     local zones, tiles = {}, {}
-    if d.elements then
-        -- the four elements of the old healers: a zone each, the fuller the bar, the more out of balance
-        for _, el in ipairs(EL) do
-            local g = tonumber(d.elements[el]) or 0
-            local z = { ic = ELI[el], title = T("IGUI_RNR_El_" .. el), tip = T("IGUI_RNR_El_" .. el .. "_t"), half = true, col = ELC[el], tw = 66, th = 70, tiles = {}, right = g > 0 and string.rep("!", g) or nil, rcol = g == 3 and COL.bad or COL.gold }
-            for _, r in ipairs(rows) do if r.el == el then z.tiles[#z.tiles + 1] = BX.tileOf(r) end end
-            zones[#zones + 1] = z
-        end
-    else
-        for _, r in ipairs(rows) do tiles[#tiles + 1] = BX.tileOf(r) end
-        zones[1] = { ic = d.ic or "look", title = d.zone or T("IGUI_RNR_Z_facts"), tw = d.tw or 104, th = 78, tiles = tiles }
-    end
-    return BX.card({ title = d.title, sub = d.sub, foot = d.foot, col = d.col, zones = zones, w = d.elements and 620 or 520 })
+    for _, r in ipairs(rows) do tiles[#tiles + 1] = BX.tileOf(r) end
+    zones[1] = { ic = d.ic or "look", title = d.zone or T("IGUI_RNR_Z_facts"), tw = d.tw or 104, th = 78, tiles = tiles }
+    return BX.card({ title = d.title, sub = d.sub, foot = d.foot, col = d.col, zones = zones, w = 520 })
 end
 local GRADE = { 0.34, 0.67, 1 }
 function BX.report(d)
     local rows = {}
     for _, r in ipairs(d.rows or {}) do
-        local q = { l = BX.line(r.key, r.a), r = r.b and BX.line(r.b[1], { r.b[2], r.b[3] }) or nil, c = TONE[r.tone] or COL.text, tip = r.tip and T(r.tip) or nil, el = r.el, dim = r.tone == "dim" }
+        local q = { l = BX.line(r.key, r.a), r = r.b and BX.line(r.b[1], { r.b[2], r.b[3] }) or nil, c = TONE[r.tone] or COL.text, tip = r.tip and T(r.tip) or nil, dim = r.tone == "dim" }
         q.ic, q.ic2, q.bar, q.v = r.ic or BX.iconOf(r.key), r.ic2, r.bar, r.v
         for _, v in ipairs(r.a or {}) do
             v = tostring(v)
@@ -241,7 +226,7 @@ function BX.report(d)
         rows[#rows + 1] = q
     end
     local a = d.ab and K.ABILITY[d.ab]
-    BX.open({ title = T(d.title), sub = d.sub and BX.line(d.sub, d.subA) or nil, foot = d.foot, elements = d.elements, col = a and K.PROFS[a.prof].rgb or nil }, rows)
+    BX.open({ title = T(d.title), sub = d.sub and BX.line(d.sub, d.subA) or nil, foot = d.foot, col = a and K.PROFS[a.prof].rgb or nil }, rows)
 end
 
 -- ------------------------------------------------------------------ yes or no

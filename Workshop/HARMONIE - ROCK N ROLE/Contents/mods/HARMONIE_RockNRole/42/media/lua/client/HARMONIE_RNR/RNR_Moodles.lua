@@ -5,7 +5,7 @@
 -- the game's row, made with MoodleFramework (Workshop 3396446795, required in
 -- mod.info). It shows while the buff runs and is gone with it.
 --   ab    an ability: its running time (Slots.on), or with num a number the
---         server sent (rhythm, calm by the water, surveyed ground)
+--         server sent (hits in a row, calm by the water)
 --   meal  a good meal (Hud.buffs)
 -- Only shown here, nothing is decided. Without the framework the same buffs
 -- stay in the short lines on the screen (RNR_Hud), as before 1.5.0.
@@ -63,15 +63,11 @@ end
 local function whole(n) return string.format("%.0f", n) end
 -- the ones with something to count
 M.SAYS = {
-    ["courier.travel_rhythm"] = function(n) return T("IGUI_RNR_Hud_rhythm", whole(n)) end,
-    ["blade_instructor.blade_dance"] = function(n) return T("IGUI_RNR_Hud_dance", whole(n)) end,
+    ["blade_instructor.flowing_cuts"] = function(n) return T("IGUI_RNR_Hud_flow", whole(n)) end,
+    ["blade_instructor.blade_rhythm"] = function() return T("IGUI_RNR_Hud_rhythm") end,
+    ["assassin.quick_recovery"] = function() return T("IGUI_RNR_Hud_quick") end,
     ["assassin.chain_execution"] = function(n) return T("IGUI_RNR_Hud_chain", whole(n)) end,
     ["spearfisher.patient_fisher"] = function() return T("IGUI_RNR_Hud_patient") end,
-    ["stone_knapper.geological_survey"] = function() return T("IGUI_RNR_Hud_survey") end,
-    ["blade_instructor.combat_stance"] = function(n)
-        local id = K.Blade.PICKS[n]
-        return id and T("IGUI_RNR_Pick_" .. id) .. "\n" .. T("IGUI_RNR_Pick_" .. id .. "_t") or nil
-    end,
 }
 
 function M.tick()

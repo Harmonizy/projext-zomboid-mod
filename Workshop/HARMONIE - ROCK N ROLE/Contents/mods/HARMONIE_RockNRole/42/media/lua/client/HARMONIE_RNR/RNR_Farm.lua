@@ -159,6 +159,11 @@ function FM.meal()
     }
     if weight then body[#body + 1] = tile("weight", "bodyWeight", r0(weight), { say = r0(weight) .. " kg", badge = up and "to_N" or down and "to_S" or nil, help = "bodyWeight_t", c = weight >= 75 and weight <= 85 and COL.good or COL.gold }) end
     if kcal then body[#body + 1] = tile("energy", "store", r0(kcal), { say = r0(kcal) .. " kcal", help = "store_t", c = kcal >= 0 and COL.good or COL.bad }) end
+    -- what the food carried does to that store, and which way the weight goes then
+    if kcal then
+        local after = kcal + sum.kcal
+        body[#body + 1] = tile(after >= 0 and "to_N" or "to_S", "after", r0(after), { say = r0(after) .. " kcal", help = after >= 0 and "after_up" or "after_down", c = weight and ((weight > 85 and after < 0) or (weight < 75 and after > 0) or (weight >= 75 and weight <= 85)) and COL.good or COL.gold })
+    end
     return { title = C.abilityName(PLAN), w = 560, col = rgb(PLAN), zones = {
         zone("clock", "eatFirst", food, { tw = 62, th = 74, right = tostring(n), tip = T("IGUI_RNR_Z_eatFirst_t") }),
         zone("bag", "total", {

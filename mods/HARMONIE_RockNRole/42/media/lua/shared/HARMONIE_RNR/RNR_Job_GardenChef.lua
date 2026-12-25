@@ -1,15 +1,15 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.4.0: 12 Garden Chef (Farming + Cooking)
+-- HARMONIE - ROCK N ROLE 1.6.0: 12 Nutritionist (Farming + Cooking)
 --
 --   Nutrition Insight  right-click food: a card with everything in it
 --                      (client/RNR_Cards.lua)
---   Zero Waste         an ingredient is left over 15 times out of 100
---   Fresh Recipe       a dish of 3 or more different, fresh ingredients lifts
---                      the mood and gives endurance back when eaten
+--   Zero Waste         an ingredient is left over 10 times out of 100
+--   Diet Cooking       one dish becomes light (a quarter less energy) or rich
+--                      (a quarter more), protein stays; once per dish
 --   Meal Planning      the food you carry on one board: what to eat first,
---                      energy, protein (client/RNR_Farm.lua)
---   Perfect Diet       one dish made for a body: less endurance used, or more
---                      Strength and Fitness XP, for half an hour
+--                      energy, protein, your weight (client/RNR_Farm.lua)
+--   Perfect Diet       ULTIMATE: one dish; whoever eats it gets hungry half as
+--                      fast and rests 25 percent faster for 15 minutes
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Nature"
@@ -19,8 +19,8 @@ K.GardenChef = K.GardenChef or {}
 local J = K.GardenChef
 local function LOG(fmt, ...) K.log("GardenChef", fmt, ...) end
 local ID = "garden_chef."
-local WASTE, FRESH, PLAN, DIET = ID .. "zero_waste", ID .. "fresh_recipe", ID .. "meal_planning", ID .. "perfect_diet"
-J.WASTE, J.KINDS = 15, 3
+local WASTE, COOK, PLAN, DIET = ID .. "zero_waste", ID .. "diet_cooking", ID .. "meal_planning", ID .. "perfect_diet"
+J.WASTE, J.LIGHT, J.RICH = 10, 0.25, 0.25
 
 FX.def(ID .. "nutrition_insight", {})
 FX.def(WASTE, {})
@@ -44,7 +44,7 @@ N.on("cooked", WASTE, function(p, dish, used, b)
     end
 end)
 
--- a word on the dish: "fresh sea"; true when it is new
+-- a word on the dish: "joy feast"; true when it is new
 function N.dishWord(dish, word, by)
     local md = call(dish, "getModData")
     if not md or tostring(md.RNR_dish or ""):find(word, 1, true) then return false end
@@ -52,19 +52,6 @@ function N.dishWord(dish, word, by)
     md.RNR_by = by
     return true
 end
-FX.def(FRESH, {})
-N.on("cooked", FRESH, function(p, dish, used, b)
-    local md = call(dish, "getModData")
-    if not md then return end
-    if not b.fresh and not b.spice then md.RNR_old = true end
-    local _, kinds = N.parts(dish)
-    if md.RNR_old or kinds < J.KINDS then return end
-    if N.dishWord(dish, "fresh", K.nameOf(p)) then
-        N.sync(p, dish)
-        LOG("%s made a fresh dish: %s (%d kinds)", K.nameOf(p), N.name(dish), kinds)
-        FX.tell(p, "IGUI_RNR_Msg_fresh")
-    end
-end)
 FX.def(PLAN, {
     cd = 5,
     use = function(p)
@@ -86,19 +73,39 @@ function J.dish(p, test)
     end)
     return best
 end
+-- ------------------------------------------------------------------ light or rich
+FX.def(COOK, {
+    cd = 60, picks = { "light_meal", "rich_meal" },
+    use = function(p, e, args)
+        local new = function(it) local md = call(it, "getModData"); return md ~= nil and not md.RNR_cal end
+        local it = J.dish(p, new)
+        if not it then return false, "IGUI_RNR_Why_noDish" end
+        if call(it, "isRotten") == true then return false, "IGUI_RNR_Why_rottenDish" end
+        local rich = args.pick == "rich_meal"
+        local f = rich and 1 + K.capped("Yield", J.RICH) or 1 - J.LIGHT
+        for _, x in ipairs({ "Calories", "Lipids", "Carbohydrates" }) do
+            local v = tonumber(call(it, "get" .. x))
+            if v and it["set" .. x] then call(it, "set" .. x, v * f) end
+        end
+        local md = call(it, "getModData")
+        md.RNR_cal, md.RNR_by = rich and "rich_meal" or "light_meal", K.nameOf(p)
+        N.sync(p, it)
+        K.toClient(p, "foodmark", { id = tonumber(call(it, "getID")), diet = md.RNR_diet, by = md.RNR_by, dish = md.RNR_dish, cal = md.RNR_cal, kcal = tonumber(call(it, "getCalories")), lip = tonumber(call(it, "getLipids")), carb = tonumber(call(it, "getCarbohydrates")) })
+        LOG("%s made a dish %s: %s", K.nameOf(p), rich and "rich" or "light", N.name(it))
+        return true, rich and "IGUI_RNR_Msg_rich" or "IGUI_RNR_Msg_lightMeal", N.name(it)
+    end,
+})
 FX.def(DIET, {
     cd = 1800,
-    picks = { { "vigor", "IGUI_RNR_Pick_vigor" }, { "power", "IGUI_RNR_Pick_power" } },
-    use = function(p, e, args)
+    use = function(p)
         local it = J.dish(p)
         if not it then return false, "IGUI_RNR_Why_noDish" end
         if call(it, "isRotten") == true then return false, "IGUI_RNR_Why_rottenDish" end
-        local pick = args.pick == "power" and "power" or "vigor"
         local md = call(it, "getModData")
-        md.RNR_diet, md.RNR_by = pick, K.nameOf(p)
+        md.RNR_diet, md.RNR_by = "balance", K.nameOf(p)
         N.sync(p, it)
-        K.toClient(p, "foodmark", { id = tonumber(call(it, "getID")), diet = pick, by = md.RNR_by, dish = md.RNR_dish })
-        LOG("%s made a perfect dish (%s): %s", K.nameOf(p), pick, N.name(it))
+        K.toClient(p, "foodmark", { id = tonumber(call(it, "getID")), diet = md.RNR_diet, by = md.RNR_by, dish = md.RNR_dish, cal = md.RNR_cal })
+        LOG("%s made a perfect dish: %s", K.nameOf(p), N.name(it))
         return true, "IGUI_RNR_Msg_diet", N.name(it)
     end,
 })

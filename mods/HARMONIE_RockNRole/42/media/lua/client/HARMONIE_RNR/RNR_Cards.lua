@@ -3,12 +3,14 @@
 --
 -- A right-click on the thing itself opens a card: zones of pictures, the
 -- words come with the mouse.
---   an animal     Animal Knowledge, Meat Estimation, Selective Breeding
+--   an animal     Farm Management, Meat Estimation, Selective Breeding
 --   a dead one    Meat Estimation, Special Cuts
 --   food          Nutrition Insight, Freshness Check, what a cook put on it
---   leather, bag  Leather Grading
+--   leather, bag  Leather Grading, Leather Lining
+--   a stone       Stone Identification
 --   water         Water Reading
--- and the tracks found while searching (Footprint Reading, Trail Memory).
+-- and the tracks found while searching (Sign Reading, Footprint
+-- Reading, Wildlife Map).
 -- Only looks things up; nothing in the world changes here.
 --============================================================================
 
@@ -45,8 +47,9 @@ CD.tile, CD.zone = tile, zone
 local function rgb(abId) return K.PROFS[K.ABILITY[abId].prof].rgb end
 
 -- ------------------------------------------------------------------ an animal
-local KNOW, EST, BREED = "hunter.animal_knowledge", "livestock_producer.meat_estimation", "rancher.selective_breeding"
+local KNOW, EST, BREED = "rancher.farm_management", "livestock_producer.meat_estimation", "rancher.selective_breeding"
 local CUTS = "livestock_producer.special_cuts"
+local MIX = "rancher.farm_feed"
 local GENE_IC = { maxSize = "gauge", meatRatio = "meat", strength = "fist", resistance = "shield", fertility = "baby", lifeExpectancy = "days", hungerResistance = "hunger", thirstResistance = "water", ageToGrow = "clock",
     maxMilk = "milk", milkInc = "milk", maxWool = "wool", woolInc = "wool", eggSize = "egg", eggsPerDay = "egg", eggClutch = "egg", stress = "stress", aggressiveness = "fist", maxWeight = "weight" }
 function CD.kindName(t)
@@ -129,6 +132,7 @@ function CD.carcass(p, b)
     if e then
         zones[1] = zone("meat", "meat", meatTiles(e), { col = rgb(EST), tip = T("IGUI_RNR_Z_meat_t") })
         if md.RNR_trophy then zones[1].tiles[#zones[1].tiles + 1] = tile("crown", "trophy", "", { say = tostring(md.RNR_trophy), c = COL.gold }) end
+        if md.RNR_prime then zones[1].tiles[#zones[1].tiles + 1] = tile("steak", "prime", "", { badge = "crown", say = tostring(md.RNR_prime), help = "prime_t" }) end
         if md.RNR_cuts then zones[1].tiles[#zones[1].tiles + 1] = tile("knife", "cuts", "", { badge = "yes", say = tostring(md.RNR_cuts), help = "cuts_t" }) end
     end
     if #zones == 0 then return nil end
@@ -146,7 +150,7 @@ function CD.keeps(it)
     if not off or not max or max > 100000 then return nil end
     return math.max(0, off - age), math.max(0, max - age), max
 end
-local MARK_IC = { fresh = "leaf", sea = "fish", prem = "steak", vigor = "energy", power = "fist" }
+local MARK_IC = { joy = "mood", feast = "dish", prem = "steak", balance = "level", light_meal = "light", rich_meal = "energy" }
 function CD.marks(it)
     local md = call(it, "getModData")
     local list = {}
@@ -155,6 +159,7 @@ function CD.marks(it)
     for id in tostring(md.RNR_dish or ""):gmatch("%a+") do if MARK_IC[id] then list[#list + 1] = id end end
     if md.RNR_prem then list[#list + 1] = "prem" end
     if MARK_IC[md.RNR_diet or ""] then list[#list + 1] = md.RNR_diet end
+    if MARK_IC[md.RNR_cal or ""] then list[#list + 1] = md.RNR_cal end
     for i, id in ipairs(list) do list[i] = tile(MARK_IC[id], "mark_" .. id, "", { help = "mark_" .. id .. "_t", say = by, badge = "crown" }) end
     return list
 end
@@ -174,7 +179,7 @@ local function keepTiles(it)
 end
 function CD.food(p, it)
     local zones = {}
-    local insight, sea = K.has(p, INSIGHT), K.has(p, FRESH) and N.isSea(it)
+    local insight, sea = K.has(p, INSIGHT), K.has(p, FRESH)
     if insight then
         local hung, thirst = -(num(it, "getHungChange") or 0) * 100, -(num(it, "getThirstChange") or 0) * 100
         zones[1] = zone("dish", "nutrition", {
@@ -207,14 +212,14 @@ function CD.food(p, it)
 end
 
 -- ------------------------------------------------------------------ leather and bags
-local GRADE, REINF = "leatherworker.leather_grading", "leatherworker.reinforced_leather"
+local GRADE, LINE = "leatherworker.leather_grading", "leatherworker.leather_lining"
 function CD.leather(p, it, t)
     local L = K.Leather
     local zones, buttons = {}, nil
     local bag = instanceof(it, "InventoryContainer")
     local crude = t:match("Leather_Crude_(%a+)")
     if K.has(p, GRADE) then
-        local c, max, low = L.worn(it)
+        local c, max = L.worn(it)
         local list = {}
         if crude then
             local n = L.PIECES[crude]
@@ -237,9 +242,11 @@ function CD.leather(p, it, t)
         local kg = num(it, "getActualWeight")
         if kg then list[#list + 1] = tile("weight", "weight", r1(kg)) end
         zones[1] = zone("hide", "leather", list, { col = rgb(GRADE) })
-        if low and K.has(p, REINF) and L.isLeather(it) and K.Bench then
+        local line = not bag and call(it, "getModData") or nil
+        if line and type(line.RNR_line) == "table" then list[#list + 1] = tile("shield", "lined", "", { badge = "yes", say = tostring(line.RNR_line.by), help = "lined_t" }) end
+        if K.has(p, LINE) and K.Bench and N.WORK[LINE].test(p, it) then
             local id = num(it, "getID")
-            buttons = { { label = C.abilityName(REINF), icon = "ic_needle", gold = true, tip = C.abilityTip(REINF), fn = function() if BX.reportBox then BX.reportBox:close() end K.Bench.open(REINF, id) end } }
+            buttons = { { label = C.abilityName(LINE), icon = "ic_needle", gold = true, tip = C.abilityTip(LINE), fn = function() if BX.reportBox then BX.reportBox:close() end K.Bench.open(LINE, id) end } }
         end
     end
     local note = bag and (call(it, "getModData") or {}).RNR_bag or nil
@@ -248,12 +255,24 @@ function CD.leather(p, it, t)
             tile("bag", "room", r0(num(it, "getCapacity")), { c = note and (tonumber(note.cap) or 0) > 0 and COL.good or nil }),
             tile("light", "reduction", T("IGUI_RNR_Pc", r0(num(it, "getWeightReduction"))), { help = "reduction_t", c = note and (tonumber(note.wr) or 0) > 0 and COL.good or nil }),
         }
-        if note and note.fit then list[#list + 1] = tile("needle", "fitted", "", { badge = "yes", help = "fitted_t" }) end
+        if note and note.tied then list[#list + 1] = tile("gift", "tied", "", { badge = "yes", say = tostring(note.by), help = "tied_t" }) end
         if note and note.perk then list[#list + 1] = tile("crown", "master", "", { say = tostring(note.by), help = "master_" .. (note.perk == "light" and "light" or "room"), badge = note.perk == "light" and "light" or "bag" }) end
         zones[#zones + 1] = zone("bag", "bag", list, {})
     end
     if #zones == 0 then return nil end
     return { title = N.name(it), zones = zones, buttons = buttons, w = 500, col = zones[1].col }
+end
+
+-- ------------------------------------------------------------------ a stone
+local STONE = "stone_knapper.stone_identification"
+function CD.stone(p, it, use)
+    local J = K.StoneKnapper
+    local list = {
+        { tex = WIN.itemTex(tostring(call(it, "getFullType"))), ic = J.USE_IC[use], tip = N.name(it) },
+        tile(J.USE_IC[use], "stoneUse", "", { say = T("IGUI_RNR_St_" .. use), badge = "yes" }),
+        tile("weight", "weight", r1(num(it, "getActualWeight"))),
+    }
+    return { title = N.name(it), zones = { zone("rock", "stone", list, { col = rgb(STONE) }) }, w = 360, col = rgb(STONE) }
 end
 
 -- ------------------------------------------------------------------ water
@@ -322,26 +341,39 @@ end
 function CD.item(context, p, item, t)
     if N.isFood(item) then try("food", context, false, function() return CD.food(p, item) end)
     elseif instanceof(item, "InventoryContainer") or K.Leather.isLeather(item) or t:find("Leather", 1, true) then try("leather", context, false, function() return CD.leather(p, item, t) end) end
+    local use = K.has(p, STONE) and K.StoneKnapper.STONES[t:gsub("^Base%.", "")]
+    if use then try("stone", context, false, function() return CD.stone(p, item, use) end) end
+    CD.thing(context, item, t, K.Tracker.ITEM, "IGUI_RNR_Msg_mapUse", "IGUI_RNR_Msg_mapUse_t", "mapRead")
+    if K.has(p, "trapmaker.alarm_system") then CD.thing(context, item, t, K.Trapper.ITEM, "IGUI_RNR_Msg_alarmUse", "IGUI_RNR_Msg_alarmUse_t", "alarmSet") end
     if K.Bench then K.Bench.items(context, p, item, t) end
+end
+-- one of our own things: one entry, the server does it
+function CD.thing(context, item, t, want, key, tip, cmd)
+    if t ~= want then return end
+    local id = num(item, "getID")
+    local opt = context:addOption(T(key), nil, function() C.send(cmd, { id = id }) end)
+    local tt = ISInventoryPaneContextMenu and ISInventoryPaneContextMenu.addToolTip and ISInventoryPaneContextMenu.addToolTip()
+    if tt and opt then tt.description = T(tip); opt.toolTip = tt end
 end
 function CD.animals(playerNum, context, animals, test)
     if test or (tonumber(playerNum) or 0) ~= 0 or not C.st then return end
     local p = C.me()
-    if not p or not (K.has(p, KNOW) or K.has(p, EST) or K.has(p, BREED) or K.has(p, "rancher.farm_management")) then return end
-    if K.Farm and K.has(p, "rancher.farm_management") and #(animals or {}) > 0 then K.Farm.option(context) end
+    if not p or not (K.has(p, KNOW) or K.has(p, EST) or K.has(p, BREED) or K.has(p, MIX)) then return end
+    if K.Farm and K.has(p, KNOW) and #(animals or {}) > 0 then K.Farm.option(context) end
+    if K.Bench and K.has(p, MIX) and #(animals or {}) > 0 then K.Bench.option(context, MIX, nil, true) end
     for i, a in ipairs(animals or {}) do
         if i <= 4 and instanceof(a, "IsoAnimal") and not call(a, "isDead") then try("animal", context, true, function() return CD.animal(p, a) end) end
     end
 end
 
 -- ------------------------------------------------------------------ tracks and signs found while searching
-local FOOT, MEMORY = "tracker.footprint_reading", "tracker.trail_memory"
+local READS, FOOT, MAP = "hunter.sign_reading", "tracker.footprint_reading", "tracker.wildlife_map"
 local WAYS = { N = true, NE = true, E = true, SE = true, S = true, SW = true, W = true, NW = true }
 CD.SHOW_MS = 20000
 function CD.sign(chr, track)
     if chr ~= C.me() or not track or not C.st then return end
-    local foot, mem = K.has(chr, FOOT), K.has(chr, MEMORY)
-    if not foot and not mem then return end
+    local read, foot, mem = K.has(chr, READS), K.has(chr, FOOT), K.has(chr, MAP)
+    if not read and not foot and not mem then return end
     local thing
     if call(track, "isItem") == true then thing = call(track, "getItem")
     else
@@ -362,9 +394,9 @@ function CD.sign(chr, track)
     local way = dir ~= nil and tostring(dir) or ""
     if not WAYS[way] then way = "" end
     local kind = N.kind(t)
-    if foot then
+    if read or foot then
         local lv = num(chr, "getPerkLevel", K.perk("Tracking")) or 0
-        CD.last = { ic = kind and "an_" .. kind or "paw", kind = kind, way = way, age = tostring(call(info, "getFreshnessString", lv) or ""), at = now }
+        CD.last = { ic = kind and "an_" .. kind or "paw", kind = kind, way = foot and way or "", age = read and tostring(call(info, "getFreshnessString", lv) or "") or "", at = now }
         if K.Hud then K.Hud.at = 0 end
     end
     if mem then C.send("sign", { x = x, y = y, k = kind or t, w = way }) end
@@ -382,6 +414,20 @@ function CD.wrapTracks()
     LOG("tracks found while searching are read")
 end
 
+-- Sharp Tracker: the circle you search in is wider
+function CD.wrapCircle()
+    local M = ISSearchManager
+    if CD.wider or type(M) ~= "table" or type(M.getOverlayRadius) ~= "function" then return end
+    CD.wider = true
+    local orig = M.getOverlayRadius
+    M.getOverlayRadius = function(self, ...)
+        local r = orig(self, ...)
+        if tonumber(r) and self.character == C.me() and K.has(self.character, "tracker.sharp_tracker") then return r * K.Tracker.WIDER end
+        return r
+    end
+    LOG("the search circle is watched")
+end
+
 -- ------------------------------------------------------------------ what the server changed on a thing you carry
 C.H.bag = function(args)
     local it = N.byId(C.me(), args.id)
@@ -391,7 +437,15 @@ end
 C.H.foodmark = function(args)
     local it = N.byId(C.me(), args.id)
     local md = it and call(it, "getModData")
-    if md then md.RNR_diet, md.RNR_by, md.RNR_dish = args.diet, args.by, args.dish end
+    if md then md.RNR_diet, md.RNR_by, md.RNR_dish, md.RNR_cal = args.diet, args.by, args.dish, args.cal end
+    for k, f in pairs({ kcal = "setCalories", lip = "setLipids", carb = "setCarbohydrates" }) do
+        if it and tonumber(args[k]) then call(it, f, tonumber(args[k])) end
+    end
+end
+C.H.lined = function(args)
+    local it = N.byId(C.me(), args.id)
+    local md = it and call(it, "getModData")
+    if md and type(args.n) == "table" then md.RNR_line = args.n; K.Leather.lined(it) end
 end
 
 if Events then
@@ -403,8 +457,9 @@ if Events then
             if not ok then K.logOnce("signs", "Cards", "a sign could not be read: %s", tostring(err)) end
         end)
     end
-    if Events.OnGameStart then Events.OnGameStart.Add(function() CD.wrapTracks() end) end
+    if Events.OnGameStart then Events.OnGameStart.Add(function() CD.wrapTracks(); CD.wrapCircle() end) end
 end
 CD.wrapTracks()
+CD.wrapCircle()
 
 return CD

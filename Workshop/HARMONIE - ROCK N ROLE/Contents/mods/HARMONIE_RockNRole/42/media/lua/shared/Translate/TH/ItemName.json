@@ -2,5 +2,9 @@
     "Base.RNR_HerbRemedy": "ยาสมุนไพร",
     "Base.RNR_DriedFish": "ปลาแห้ง",
     "Base.RNR_SmokedFish": "ปลารมควัน",
-    "Base.RNR_PickledFish": "ปลาดองในโหล"
+    "Base.RNR_PickledFish": "ปลาดองในโหล",
+    "Base.RNR_FineLeather": "หนังคุณภาพสูง",
+    "Base.RNR_TrailMap": "แผนที่ร่องรอย",
+    "Base.RNR_TrapAlarm": "สายเตือนภัย",
+    "Base.RNR_FeastPlate": "จานงานเลี้ยง"
 }

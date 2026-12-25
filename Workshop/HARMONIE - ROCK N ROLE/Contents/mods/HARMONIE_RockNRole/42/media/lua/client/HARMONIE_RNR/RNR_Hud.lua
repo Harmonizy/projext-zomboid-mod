@@ -182,7 +182,7 @@ HU.add(GUARD, 1, function(p)
     return "! " .. d, COL.bad, { "skull", "warn" }, T("IGUI_RNR_Hud_behind", d)
 end)
 
--- ------------------------------------------------------------------ 04 Magazine Awareness, 05 Weapon Familiarity
+-- ------------------------------------------------------------------ 04 Magazine Awareness, 05 Ballistics Check
 -- the bags are walked every two seconds, only with a gun in hand
 function HU.mags(p, kind)
     local now = K.nowMs()
@@ -215,15 +215,20 @@ HU.add("assault.magazine_awareness", 4, function(p)
     if #list > 6 then s[7] = "+" .. (#list - 6) end
     return table.concat(s, "  "), list[1] > 0 and COL.text or COL.bad, nil, T("IGUI_RNR_Hud_mags", table.concat(s, "  "))
 end)
-HU.add("gunner.weapon_familiarity", 3, function(p)
+-- the reach of this gun, and the nearest zombie in front
+HU.add("gunner.ballistics_check", 3, function(p)
     local gun = FX.gun(p)
     if not gun then return nil end
-    local n, max = tonumber(call(gun, "getCurrentAmmoCount")) or 0, tonumber(call(gun, "getMaxAmmo")) or 0
-    local cond = (tonumber(call(gun, "getCondition")) or 0) / math.max(1, tonumber(call(gun, "getConditionMax")) or 1) * 100
-    local jam = call(gun, "isJammed") == true
-    local empty = n <= 0 and call(gun, "isRoundChambered") ~= true
-    local word = T(jam and "IGUI_RNR_Hud_jammed" or (empty and "IGUI_RNR_Hud_empty" or "IGUI_RNR_Hud_gunReady"))
-    return n .. "/" .. max, (jam or empty) and COL.bad or (cond < 30 and COL.gold or COL.text), { jam and "lock" or empty and "no" or "yes", cond < 30 and "warn" or nil }, T("IGUI_RNR_Hud_gun", word, n .. "/" .. max, string.format("%.0f", cond))
+    local near, far = K.Gunner.reach(p, gun)
+    if far <= 0 then return nil end
+    local reach = string.format("%.0f-%.0f", near, far)
+    for _, q in ipairs(FX.zombies(p, math.min(30, far + 8))) do
+        if q.front > 0.7 and call(p, "CanSee", q.z) then
+            local d, ok = string.format("%.0f", q.d), q.d >= near and q.d <= far
+            return d .. "   " .. reach, ok and COL.good or COL.bad, { "aim", ok and "yes" or "no" }, T(ok and "IGUI_RNR_Hud_inReach" or (q.d < near and "IGUI_RNR_Hud_tooNear" or "IGUI_RNR_Hud_tooFar"), d, reach)
+        end
+    end
+    return reach, COL.text, { "aim" }, T("IGUI_RNR_Hud_reach", reach)
 end)
 
 -- ------------------------------------------------------------------ 21 Noise Awareness: the game's own calculation of a step
@@ -278,31 +283,53 @@ local function number(abId, order, key, runs, ic, form)
         return string.format(form, n), COL.gold, { ic }, T(key, n)
     end)
 end
-number("courier.travel_rhythm", 6, "IGUI_RNR_Hud_rhythm", false, "run", "%s%%")
-number("blade_instructor.blade_dance", 6, "IGUI_RNR_Hud_dance", true, "sword", "+%s%%")
+number("assassin.quick_recovery", 6, "IGUI_RNR_Hud_quick", false, "energy", "+")
+number("blade_instructor.flowing_cuts", 6, "IGUI_RNR_Hud_flow", false, "sword", "+%s%%")
+number("blade_instructor.blade_rhythm", 7, "IGUI_RNR_Hud_rhythm", false, "sword", "!")
 number("assassin.chain_execution", 6, "IGUI_RNR_Hud_chain", true, "skull", "%s")
-HU.add("blade_instructor.combat_stance", 6, function(p)
-    local id = K.Blade.PICKS[HU.num["blade_instructor.combat_stance"] or 0]
-    if not id or not K.runs(p, "blade_instructor.combat_stance") then return nil end
-    return T("IGUI_RNR_Pick_" .. id), COL.gold, nil, T("IGUI_RNR_Pick_" .. id .. "_t")
+
+-- ------------------------------------------------------------------ 33 Fire Assessment: the nearest burning square
+function HU.fire(p)
+    local R = K.Rescue.RANGE
+    local cell = getCell and getCell()
+    local x, y, z = FX.pos(p)
+    local px, py, n, best, bx, by = math.floor(x), math.floor(y), 0, nil, nil, nil
+    if not cell or not IsoFlagType or not IsoFlagType.burning then return nil end
+    for sx = px - R, px + R do
+        for sy = py - R, py + R do
+            local sq = cell:getGridSquare(sx, sy, z)
+            if sq and sq:has(IsoFlagType.burning) then
+                n = n + 1
+                local d = (sx + 0.5 - x) ^ 2 + (sy + 0.5 - y) ^ 2
+                if not best or d < best then best, bx, by = d, sx + 0.5 - x, sy + 0.5 - y end
+            end
+        end
+    end
+    if not best then return nil end
+    best = math.sqrt(best)
+    -- how hot: how near, and how much burns
+    return { d = best, n = n, way = K.Nature.way(bx, by), heat = math.max(1, math.min(4, (best < 2 and 3 or best < 5 and 2 or 1) + (n >= 12 and 1 or 0))) }
+end
+HU.add("rescue_specialist.fire_assessment", 1, function(p)
+    if K.nowMs() > (HU.fireAt or 0) then HU.fireAt = K.nowMs() + 1000; HU.burns = HU.fire(p) end
+    local f = HU.burns
+    if not f then return nil end
+    local ics = {}
+    for i = 1, f.heat do ics[i] = "fire" end
+    ics[#ics + 1] = "to_" .. f.way
+    local d = string.format("%.0f", f.d)
+    return d, f.heat >= 3 and COL.bad or COL.gold, ics, T("IGUI_RNR_Hud_fire", T("IGUI_RNR_Heat_" .. f.heat), d, tostring(f.n))
 end)
 
--- ------------------------------------------------------------------ 06 Hunter: the nearest wild animal, the followed one
+-- ------------------------------------------------------------------ 06 Hunter: the followed animal; 17 Geologist: the surveyed place
 local function clock(sec) sec = math.max(0, sec); return string.format("%d:%02d", math.floor(sec / 60), math.floor(sec % 60)) end
-HU.add("hunter.hunting_instinct", 7, function(p)
-    if K.nowMs() > (HU.preyAt or 0) then HU.preyAt = K.nowMs() + 1500; HU.wild, HU.wildWay = K.Hunter.nearest(p) end
-    if not HU.wild then return nil end
-    local kind = K.Nature.kind(call(HU.wild.a, "getAnimalType"))
-    local d = string.format("%.0f", HU.wild.d)
-    return d, COL.text, { kind and "an_" .. kind or "paw", "to_" .. HU.wildWay }, T("IGUI_RNR_Hud_wild", T("IGUI_RNR_An_" .. (kind or "other")), d)
-end)
 HU.prey = HU.prey or {}
 C.H.prey = function(args)
     if not args.ab then return end
     HU.prey[args.ab] = args.x and { x = tonumber(args.x), y = tonumber(args.y), t = args.t, till = K.nowMs() + (tonumber(args.left) or 0) } or nil
     HU.at = 0
 end
-for _, ab in ipairs({ "hunter.mark_prey", "hunter.trophy_hunt" }) do
+for _, ab in ipairs({ "hunter.trophy_hunt", "stone_knapper.geological_survey" }) do
     HU.add(ab, 2, function(p)
         local q = HU.prey[ab]
         if not q or K.nowMs() > q.till + 3000 then HU.prey[ab] = nil; return nil end
@@ -310,36 +337,27 @@ for _, ab in ipairs({ "hunter.mark_prey", "hunter.trophy_hunt" }) do
         local dx, dy = q.x - x, q.y - y
         local kind = K.Nature.kind(q.t)
         local d, left = string.format("%.0f", math.sqrt(dx * dx + dy * dy)), clock((q.till - K.nowMs()) / 1000)
+        if not q.t then return d, COL.gold, { "gem", "to_" .. K.Nature.way(dx, dy) }, T("IGUI_RNR_Hud_spot", d) end
         return d .. "   " .. left, COL.gold, { kind and "an_" .. kind or "paw", "to_" .. K.Nature.way(dx, dy) }, T("IGUI_RNR_Hud_prey", T("IGUI_RNR_An_" .. (kind or "other")), d, left)
     end)
 end
--- 07 the last sign you found
-HU.add("tracker.footprint_reading", 7, function()
+-- 06, 07 the last sign you found: kind and age, kind and way
+local function sign()
     local q = K.Cards and K.Cards.last
     if not q or K.nowMs() - q.at > K.Cards.SHOW_MS then return nil end
     local ics = { "trail", q.ic }
     if q.way ~= "" then ics[3] = "to_" .. q.way end
     return q.age, COL.text, ics, T("IGUI_RNR_Hud_sign", T("IGUI_RNR_An_" .. (q.kind or "other")), q.way ~= "" and T("IGUI_RNR_Way_" .. q.way) or "?")
+end
+HU.add("hunter.sign_reading", 7, sign)
+HU.add("tracker.footprint_reading", 7, function(p)
+    if K.has(p, "hunter.sign_reading") then return nil end
+    return sign()
 end)
 -- 14 calm by the water
 HU.add("spearfisher.patient_fisher", 8, function()
     if (HU.num["spearfisher.patient_fisher"] or 0) <= 0 then return nil end
     return "+", COL.good, { "water", "energy" }, T("IGUI_RNR_Hud_patient")
-end)
--- 17 stones here, only while searching; the surveyed place
-HU.add("stone_knapper.mineral_sense", 7, function(p)
-    local m = ISSearchManager and ISSearchManager.getManager and ISSearchManager.getManager(p)
-    if not m or not m.isSearchMode then return nil end
-    local x, y = FX.pos(p)
-    local n = K.StoneKnapper.rich(x, y)
-    local g = n >= 60 and 4 or n >= 25 and 3 or n >= 12 and 2 or n > 0 and 1 or 0
-    local ics = {}
-    for i = 1, math.max(1, g) do ics[i] = g == 0 and "ban" or "stone" end
-    return "", g >= 3 and COL.good or COL.text, ics, T("IGUI_RNR_Hud_stones" .. g)
-end)
-HU.add("stone_knapper.geological_survey", 8, function()
-    if (HU.num["stone_knapper.geological_survey"] or 0) <= 0 then return nil end
-    return "x2", COL.good, { "rock", "gem" }, T("IGUI_RNR_Hud_survey")
 end)
 -- a good meal: yours or one a cook made for you
 HU.buffs = HU.buffs or {}
@@ -347,7 +365,7 @@ C.H.buff = function(args)
     if args.kind then HU.buffs[args.kind] = K.nowMs() + (tonumber(args.ms) or 0) end
     HU.at = 0
 end
-for kind, ic in pairs({ vigor = "energy", fed = "steak", power = "fist" }) do
+for kind, ic in pairs({ fed = "steak", balance = "level", feast = "dish" }) do
     HU.add("buff:" .. kind, 9, function()
         local left = ((HU.buffs[kind] or 0) - K.nowMs()) / 1000
         if left <= 0 then return nil end
@@ -357,7 +375,7 @@ end
 
 if Events then
     if Events.OnTick then Events.OnTick.Add(function() HU.tick() end) end
-    if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then HU.num, HU.lines, HU.prey, HU.buffs, HU.wild = {}, {}, {}, {}, nil; HU.sync() end end) end
+    if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then HU.num, HU.lines, HU.prey, HU.buffs, HU.burns = {}, {}, {}, {}, nil; HU.sync() end end) end
     if Events.OnPlayerDeath then Events.OnPlayerDeath.Add(function(p) if p == C.me() then HU.lines = {}; HU.sync() end end) end
 end
 

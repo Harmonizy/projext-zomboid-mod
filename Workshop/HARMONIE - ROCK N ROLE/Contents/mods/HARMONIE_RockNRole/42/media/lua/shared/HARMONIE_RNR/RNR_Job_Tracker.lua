@@ -1,14 +1,15 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.4.0: 07 Tracker (Tracking + Trapping)
+-- HARMONIE - ROCK N ROLE 1.6.0: 07 Tracker (Tracking + Trapping)
 --
---   Footprint Reading  a sign found while searching tells the animal, the way
---                      it went and how fresh it is (client/RNR_Cards.lua)
---   Trail Memory       signs found stay on your own map for 3 days
+--   Footprint Reading  a sign found while searching tells which way the
+--                      animal went (client/RNR_Cards.lua)
+--   Sharp Tracker      signs show up 15 percent more, and the circle you
+--                      search in is 15 percent wider (client/RNR_Cards.lua)
 --   Trail Analysis     what a trap would catch right here, animal by animal
---   Predict Movement   where the wild animals within 120 tiles are, as areas
---                      on your own map, for 10 minutes
---   Hunting Ground     50 tiles around you become your ground: your traps in
---                      it get a quarter more tries, until you pick a new one
+--   Wildlife Map       signs found stay on your own map for 3 days, and you
+--                      can draw them on paper: whoever reads it has them too
+--   Hunting Ground     ULTIMATE: 40 tiles around you are your ground for 10
+--                      minutes; your traps in it get a quarter more tries
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Nature"
@@ -18,18 +19,22 @@ K.Tracker = K.Tracker or {}
 local J = K.Tracker
 local function LOG(fmt, ...) K.log("Tracker", fmt, ...) end
 local ID = "tracker."
-local MEMORY, ANALYSIS, PREDICT, GROUND = ID .. "trail_memory", ID .. "trail_analysis", ID .. "predict_movement", ID .. "hunting_ground"
+local SHARP, ANALYSIS, MAP, GROUND = ID .. "sharp_tracker", ID .. "trail_analysis", ID .. "wildlife_map", ID .. "hunting_ground"
 J.MOST, J.HOURS = 60, 72
-J.HERD_RANGE, J.HERD_GAP, J.HERD_SEC = 120, 15, 600
-J.GROUND, J.EXTRA = 50, 25
+J.WIDER = 1.15
+J.GROUND, J.EXTRA, J.GROUND_SEC = 40, 25, 600
 
 FX.def(ID .. "footprint_reading", {})
-FX.def(MEMORY, {})
+FX.def(SHARP, {})
+N.forage(SHARP, { Tracks = true }, J.WIDER)
+
+-- ------------------------------------------------------------------ the map of signs
+FX.def(MAP, {})
 
 -- a sign this player's game found: { x, y, k = animal, w = way }
 S.H.sign = function(p, e, args)
     local mem = FX.memOf(p)
-    if K.nowMs() - (mem.signAt or 0) < 400 or not K.has(p, MEMORY) then return end
+    if K.nowMs() - (mem.signAt or 0) < 400 or not K.has(p, MAP) then return end
     mem.signAt = K.nowMs()
     local x, y = tonumber(args.x), tonumber(args.y)
     local px, py = FX.pos(p)
@@ -42,14 +47,74 @@ S.H.sign = function(p, e, args)
     while #t > J.MOST do table.remove(t, 1) end
     e.marks.t = t
 end
-FX.mark(MEMORY, function(p, e)
+-- list = { {x, y, animal, way, world hour}, ... } -> marks for the map, not older than three days
+local function signs(list)
     local out, now = {}, K.worldHours()
-    for _, q in ipairs(e.marks and e.marks.t or {}) do
+    for _, q in ipairs(list or {}) do
         local ago = now - (tonumber(q[5]) or 0)
         if ago < J.HOURS then out[#out + 1] = { x = q[1], y = q[2], ic = "ic_trail", k = q[3], way = q[4] ~= "" and q[4] or nil, ago = ago } end
     end
     return out
-end)
+end
+FX.mark(MAP, function(p, e) return signs(e.marks and e.marks.t) end)
+-- drawn on paper: the item keeps the signs, so it can be given away
+J.ITEM = "Base.RNR_TrailMap"
+N.work(MAP, {
+    sec = 5, name = J.ITEM, ic = "ic_map", none = "IGUI_RNR_Why_noSigns",
+    needs = { { types = N.set({ "SheetPaper2" }), n = 1, ic = "ic_book", key = "IGUI_RNR_Need_paper" } },
+    tool = { types = N.set({ "Pencil", "Pen", "BluePen", "RedPen" }), ic = "ic_list", key = "IGUI_RNR_Need_pen" },
+    test = function(p, it)
+        -- a client does not know the list: the server says no
+        if not K.authority() then return true end
+        local e = S.entry(p)
+        if #signs(e and e.marks and e.marks.t) == 0 then return false, "IGUI_RNR_Why_noSigns" end
+        return true
+    end,
+    run = function(p, e)
+        local now, keep = K.worldHours(), {}
+        for _, q in ipairs(e.marks and e.marks.t or {}) do if now - (tonumber(q[5]) or 0) < J.HOURS then keep[#keep + 1] = K.copy(q) end end
+        local it = N.give(p, J.ITEM, function(it)
+            local md = call(it, "getModData")
+            md.RNR_signs, md.RNR_by = keep, K.nameOf(p)
+        end)
+        if not it then return false, "IGUI_RNR_Why_herbItem" end
+        FX.xp(p, "Tracking", 10)
+        LOG("%s drew a trail map with %d sign(s)", K.nameOf(p), #keep)
+        return true, "IGUI_RNR_Msg_map", tostring(#keep)
+    end,
+})
+-- anyone who holds such a map: its signs on their own map too
+S.H.mapRead = function(p, e, args)
+    local it = N.byId(p, args.id)
+    if not it or tostring(call(it, "getFullType")) ~= J.ITEM then return end
+    local md = call(it, "getModData")
+    local from = md and type(md.RNR_signs) == "table" and md.RNR_signs or {}
+    e.marks = e.marks or {}
+    local t, seen, n = e.marks.g or {}, {}, 0
+    for _, q in ipairs(t) do seen[q[1] .. "," .. q[2]] = true end
+    for _, q in ipairs(from) do
+        local x, y, at = tonumber(q[1]), tonumber(q[2]), tonumber(q[5])
+        if x and y and at and not seen[x .. "," .. y] and K.worldHours() - at < J.HOURS then
+            t[#t + 1] = { x, y, tostring(q[3] or ""), tostring(q[4] or ""), at }
+            n = n + 1
+        end
+    end
+    while #t > J.MOST do table.remove(t, 1) end
+    e.marks.g = t
+    LOG("%s read a trail map: %d new sign(s)", K.nameOf(p), n)
+    FX.tell(p, n > 0 and "IGUI_RNR_Msg_mapRead" or "IGUI_RNR_Msg_mapOld", tostring(n), nil, n == 0)
+    K.toClient(p, "marks", FX.marksOf(p, e))
+end
+local marksBefore = FX.marksOf
+FX.marksOf = function(p, e)
+    local out = marksBefore(p, e)
+    local list = signs(e.marks and e.marks.g)
+    if #list > 0 then
+        out.m = out.m or {}
+        for _, q in ipairs(list) do q.ab = MAP; out.m[#out.m + 1] = q end
+    end
+    return out
+end
 
 -- the game's own chance table of its traps (TrapAnimals): animal -> best chance here
 function J.chances(p)
@@ -83,48 +148,13 @@ FX.def(ANALYSIS, {
     end,
 })
 
--- wild animals close together = one area
-function J.herds(p)
-    local x, y = FX.pos(p)
-    local out = {}
-    for _, q in ipairs(N.animals(x, y, J.HERD_RANGE, N.wild)) do
-        local k, at = N.kind(call(q.a, "getAnimalType")) or "other", nil
-        for _, h in ipairs(out) do if h.k == k and math.abs(h.x - q.x) <= J.HERD_GAP and math.abs(h.y - q.y) <= J.HERD_GAP then at = at or h end end
-        if at then at.n = at.n + 1
-        else out[#out + 1] = { k = k, x = math.floor(q.x), y = math.floor(q.y), n = 1, d = q.d } end
-    end
-    return out
-end
-FX.def(PREDICT, {
-    cd = 300,
-    use = function(p, e)
-        local list = J.herds(p)
-        if #list == 0 then return false, "IGUI_RNR_Why_noWild", J.HERD_RANGE end
-        FX.memOf(p).herds = { list = list, at = K.nowMs() }
-        local x, y = FX.pos(p)
-        local rows = {}
-        for i, h in ipairs(list) do
-            if i <= 12 then rows[#rows + 1] = { key = "IGUI_RNR_An_" .. h.k, ic = N.icon(h.k), ic2 = "ic_to_" .. N.way(h.x - x, h.y - y), v = tostring(math.floor(h.d + 0.5)), b = { "IGUI_RNR_Pm_row", tostring(math.floor(h.d + 0.5)), tostring(h.n) }, tone = "text" } end
-        end
-        K.toClient(p, "report", { title = "IGUI_RNR_A_tracker_predict_movement", ab = PREDICT, tiles = true, sub = "IGUI_RNR_Pm_sub", subA = { tostring(#list) }, rows = rows })
-        K.toClient(p, "marks", FX.marksOf(p, e))
-        return true
-    end,
-})
-FX.mark(PREDICT, function(p)
-    local h = FX.memOf(p).herds
-    local out = {}
-    if not h or K.nowMs() - h.at > J.HERD_SEC * 1000 then return out end
-    for _, q in ipairs(h.list) do out[#out + 1] = { x = q.x, y = q.y, ic = N.icon(q.k), r = J.HERD_GAP, k = q.k, n = q.n } end
-    return out
-end)
-
 -- ------------------------------------------------------------------ the own ground
 FX.def(GROUND, {
-    cd = 1800,
+    cd = 1800, dur = J.GROUND_SEC,
     use = function(p, e)
         local x, y = FX.pos(p)
-        e.ground = { math.floor(x), math.floor(y) }
+        e.ground = { math.floor(x), math.floor(y), K.nowMs() + J.GROUND_SEC * 1000 }
+        FX.start(p, GROUND)
         local n = 0
         local sys = STrapSystem and STrapSystem.instance
         for i = 1, tonumber(sys and sys:getLuaObjectCount()) or 0 do
@@ -138,10 +168,10 @@ FX.def(GROUND, {
 })
 function J.inside(e, x, y)
     local g = e and e.ground
-    return g ~= nil and (x - g[1]) ^ 2 + (y - g[2]) ^ 2 <= J.GROUND * J.GROUND
+    return g ~= nil and (tonumber(g[3]) or 0) > K.nowMs() and (x - g[1]) ^ 2 + (y - g[2]) ^ 2 <= J.GROUND * J.GROUND
 end
 FX.mark(GROUND, function(p, e)
-    return e.ground and { { x = e.ground[1], y = e.ground[2], ic = "ic_trap", r = J.GROUND } } or {}
+    return e.ground and (tonumber(e.ground[3]) or 0) > K.nowMs() and { { x = e.ground[1], y = e.ground[2], ic = "ic_trap", r = J.GROUND } } or {}
 end)
 -- the record of a trap's owner, here or not
 local function entryOf(user)

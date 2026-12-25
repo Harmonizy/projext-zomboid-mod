@@ -1,8 +1,8 @@
 --============================================================================
 -- HARMONIE - ROCK N ROLE 1.1.0: what a trained eye sees (client)
 --
--- Right-click a tree (Wood Sense), a placed trap (Trap Inspection), a door,
--- window or barricade (Rescue Assessment), a herb (Herbal Knowledge): one
+-- Right-click a tree (Wood Sense), a placed trap (Trap Inspection), a herb
+-- (Herbal Knowledge): one
 -- line; hover = the facts, click = the same in a window. Only reads.
 -- 1.3.0: a blade (Blade Knowledge); wounds, yours or of a player next to you
 -- (Emergency Sense: the server answers, see RNR_Job_Paramedic).
@@ -135,44 +135,6 @@ function LK.trap(p, trap)
     return BX.itemName(kind), rows
 end
 
--- ------------------------------------------------------------------ a door, a window, a barricade
-function LK.isPortal(o)
-    if instanceof(o, "IsoDoor") then return "door" end
-    if instanceof(o, "IsoWindow") then return "window" end
-    if instanceof(o, "IsoThumpable") and call(o, "isDoor") then return "door" end
-    return nil
-end
-function LK.portal(p, o, kind)
-    local rows = {}
-    local breach = K.has(p, "rescue_specialist.emergency_breach")
-    local open = call(o, "IsOpen")
-    local locked = call(o, "isLocked")
-    if kind == "window" and call(o, "isSmashed") then rows[#rows + 1] = rk("Lk_smashed", nil, COL.dim)
-    elseif open then rows[#rows + 1] = rk("Lk_open", nil, COL.good)
-    elseif locked ~= nil then rows[#rows + 1] = row(T(locked and "IGUI_RNR_Lk_locked" or "IGUI_RNR_Lk_unlocked"), nil, locked and COL.bad or COL.good, locked and "lock" or "unlock") end
-    local hp, max = tonumber(call(o, "getHealth")), tonumber(call(o, "getMaxHealth"))
-    if hp then rows[#rows + 1] = rk("Lk_health", max and max > 0 and round(hp) .. " / " .. round(max) or round(hp)) end
-    local plank = false
-    for _, get in ipairs({ "getBarricadeForCharacter", "getBarricadeOppositeCharacter" }) do
-        local b = call(o, get, p)
-        if b then
-            plank = true
-            local n = tonumber(call(b, "getNumPlanks")) or 0
-            local metal = call(b, "isMetal") or call(b, "isMetalBar")
-            rows[#rows + 1] = row(T(get == "getBarricadeForCharacter" and "IGUI_RNR_Lk_barHere" or "IGUI_RNR_Lk_barThere"), metal and T("IGUI_RNR_Lk_metal") or T("IGUI_RNR_Lk_planks", tostring(n)), COL.bad, "wall")
-            rows[#rows].v = not metal and tostring(n) or nil
-            rows[#rows + 1] = row(T(metal and "IGUI_RNR_Lk_needTorch" or "IGUI_RNR_Lk_needHammer"), nil, COL.dim, metal and "fire" or "tool")
-        end
-    end
-    if locked and not open and not plank and o.getBaseForceOpenChance and p.getBaseForceOpenChance then
-        local ch = math.max(math.max(1, tonumber(call(p, "getPerkLevel", Perks.Strength)) or 0), (tonumber(call(p, "getBaseForceOpenChance")) or 0) + (tonumber(call(o, "getBaseForceOpenChance", p)) or 0))
-        ch = math.min(100, ch)
-        if breach then ch = ch + (100 - ch) * K.Rescue.EXTRA / 100 end
-        rows[#rows + 1] = rk("Lk_crowbar", T("IGUI_RNR_Lk_perTry", round(ch)), COL.gold)
-    end
-    return T(kind == "window" and "IGUI_RNR_Lk_window" or "IGUI_RNR_Lk_door"), rows
-end
-
 -- ------------------------------------------------------------------ a herb
 function LK.herb(item)
     local fx = K.Healer.HERB[tostring(call(item, "getFullType"))]
@@ -244,16 +206,12 @@ function LK.world(playerNum, context, objects, test)
     local p = C.me()
     if not p or call(p, "getVehicle") then return end
     LK.sense(context, p)
-    local wood, trapEye, rescue = K.has(p, "lumberjack.wood_sense"), K.has(p, "trapmaker.trap_inspection"), K.has(p, "rescue_specialist.rescue_assessment")
-    local tree, trap, portal, kind
+    local wood, trapEye = K.has(p, "lumberjack.wood_sense"), K.has(p, "trapmaker.trap_inspection")
+    local tree, trap
     for _, o in ipairs(objects or {}) do
         local sq = call(o, "getSquare")
         if wood and not tree and sq and call(sq, "HasTree") then tree = call(sq, "getTree") end
         if trapEye and not trap then trap = LK.trapAt(sq) end
-        if rescue and not portal then
-            kind = LK.isPortal(o)
-            if kind then portal = o end
-        end
     end
     local function add(key, make)
         local ok, title, rows = pcall(make)
@@ -263,7 +221,6 @@ function LK.world(playerNum, context, objects, test)
     if K.Cards then K.Cards.world(context, p, objects) end
     if tree then add("IGUI_RNR_Lk_optTree", function() return LK.tree(p, tree) end) end
     if trap then add("IGUI_RNR_Lk_optTrap", function() return LK.trap(p, trap) end) end
-    if portal then add("IGUI_RNR_Lk_optDoor", function() return LK.portal(p, portal, kind) end) end
 end
 function LK.items(playerNum, context, items)
     if (tonumber(playerNum) or 0) ~= 0 or not C.st then return end

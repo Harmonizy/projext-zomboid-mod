@@ -179,6 +179,7 @@ function FX.bodyTick()
                     if not ok then K.logOnce("pulse:" .. q.ab, "Body", "%s FAILED: %s", q.ab, tostring(err)) end
                 end
             end
+            if FX.guestLook then FX.guestLook(p, mem) end      -- a good meal (RNR_Nature)
             FX.saveLook(p, e, mem)
             FX.traitLook(p, e, mem, now)
         end
