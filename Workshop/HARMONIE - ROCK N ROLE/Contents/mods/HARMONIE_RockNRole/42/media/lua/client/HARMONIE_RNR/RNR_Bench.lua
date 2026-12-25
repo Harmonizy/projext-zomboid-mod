@@ -156,7 +156,7 @@ function V:body(x, y, w, h)
         local oy = iy + ih - 58
         if math.ceil(i / per) * 80 <= ih - 62 then
             self:rect(ix, oy - 5, iw, 1, 1, COL.line)
-            self:tile(ix, oy, iw, 56, e.ic, e.name, { tex = e.tex, tip = e.name .. "|" .. T("IGUI_RNR_D_" .. self.ab:gsub("%.", "_")), sub = (e.n or 1) > 1 and "x" .. e.n or nil, c = COL.gold })
+            self:tile(ix, oy, iw, 56, e.ic, e.name, { tex = e.tex, tip = e.name .. "|" .. K.desc(self.ab), sub = (e.n or 1) > 1 and "x" .. e.n or nil, c = COL.gold })
         end
     end
     -- below: time and button
@@ -177,7 +177,7 @@ function BN.option(context, abId, itemId, world, fn)
     local opt = context:addOption(C.abilityName(abId), nil, fn or function() BN.open(abId, itemId) end)
     local menu = world and ISWorldObjectContextMenu or ISInventoryPaneContextMenu
     local tt = menu and menu.addToolTip and menu.addToolTip()
-    if tt and opt then tt.description = T("IGUI_RNR_D_" .. abId:gsub("%.", "_")); opt.toolTip = tt end
+    if tt and opt then tt.description = K.desc(abId); opt.toolTip = tt end
     return opt
 end
 function BN.uses(abId, t)

@@ -21,7 +21,7 @@ local J = K.Contractor
 local function LOG(fmt, ...) K.log("Contractor", fmt, ...) end
 local ID = "demolition_worker."
 local LABOUR, SYSTEM, SITE, BLAST = ID .. "efficient_demolition", ID .. "selective_demolition", ID .. "site_management", ID .. "controlled_demolition"
-J.SAVE, J.MORE, J.FASTER, J.LEFT, J.MOST = 0.20, 0.15, 0.15, 10, 80
+J.SAVE, J.MORE, J.FASTER, J.LEFT, J.MOST, J.BLAST = 0.20, 0.15, 0.15, 10, 80, 0.50
 J.CLASSES = { "ISMoveablesAction", "ISDismantleAction", "ISDestroyStuffAction" }
 
 FX.def(ID .. "structural_inspection", {})
@@ -121,7 +121,7 @@ function J.here(p, sq)
     return z == a.z and math.abs(x - a.x) <= 1 and math.abs(y - a.y) <= 1
 end
 FX.work(J.CLASSES, BLAST, function(p, a)
-    return J.here(p, J.square(a)) and 0.5 or 0
+    return J.here(p, J.square(a)) and J.BLAST or 0
 end)
 M.SCRAP[#M.SCRAP + 1] = { ab = BLAST, fn = function(p, props) return 0, J.inArea(p, call(props.object, "getSquare")) and J.MOST or 0 end }
 

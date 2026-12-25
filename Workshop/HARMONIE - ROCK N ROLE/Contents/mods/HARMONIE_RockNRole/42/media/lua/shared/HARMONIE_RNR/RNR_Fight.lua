@@ -99,12 +99,17 @@ function FX.hitZombie(z, p, w)
     local mem = FX.memOf(p)
     local c = { add = 0, stagger = 0, down = 0, seen = FX.hunts(z, p), shove = call(p, "isDoShove") == true }
     mem.lastW = w
-    local ult = 0
+    local ult, by = 0, {}
     for _, q in ipairs(FX.HITS) do
         if K.has(p, q.ab) then
             local was = c.add
+            local s0, d0, k0, l0 = c.stagger, c.down, c.kill, c.line
             local ok, err = pcall(q.fn, p, e, z, w, c, mem)
             if not ok then K.logOnce("hit:" .. q.ab, "Fight", "%s FAILED: %s", q.ab, tostring(err)) end
+            if not c.shove and (c.add ~= was or c.stagger ~= s0 or c.down ~= d0 or c.kill ~= k0 or c.line ~= l0) then
+                K.tally(q.ab, "hit")
+                if c.add > was then by[q.ab] = c.add - was end
+            end
             if K.isUlt(K.ABILITY[q.ab]) then ult, c.add = ult + c.add - was, was end
         end
     end
@@ -118,7 +123,7 @@ function FX.hitZombie(z, p, w)
     local down = c.down > 0 and FX.rand(100) < c.down
     local back = not down and c.stagger > 0 and FX.rand(100) < c.stagger
     if c.add > 0 or c.kill or down or back or c.line then
-        FX.pending[#FX.pending + 1] = { z = z, p = p, before = tonumber(call(z, "getHealth")) or 0, add = c.add, kill = c.kill, down = down, back = back, line = c.line, ticks = 0, tell = c.tell, a1 = c.a1 }
+        FX.pending[#FX.pending + 1] = { z = z, p = p, before = tonumber(call(z, "getHealth")) or 0, add = c.add, kill = c.kill, down = down, back = back, line = c.line, ticks = 0, tell = c.tell, a1 = c.a1, by = by }
     end
 end
 -- the same hit goes on through the ones behind (c.line = list of zombies)
@@ -143,6 +148,12 @@ function FX.fightTick()
             else
                 local extra = d > 0 and q.add > 0 and math.min(FX.MAX_EXTRA, d * q.add) or nil
                 if extra or q.kill or q.down or q.back then FX.zeds(q.p, { { z = q.z, d = extra, kill = q.kill, down = q.down or nil, back = q.back or nil } }) end
+                -- the added damage belongs to the abilities by their shares
+                if extra and q.by then
+                    local all = 0
+                    for _, n in pairs(q.by) do all = all + n end
+                    for abId, n in pairs(q.by) do K.tally(abId, "dmg", extra * n / math.max(all, q.add)) end
+                end
                 FX.through(q, d + (extra or 0))
                 if q.tell and (extra or q.kill) then FX.tell(q.p, q.tell, q.a1) end
             end
@@ -160,17 +171,17 @@ function FX.shoved(p, z)
     for _, q in ipairs(FX.SHOVES) do
         if K.has(p, q.ab) then
             local ok, n = pcall(q.fn, p, e, mem, z)
-            if ok then ch = ch + (tonumber(n) or 0) end
+            if ok and tonumber(n) and n > 0 then ch = ch + n; K.tally(q.ab, "hit") end
         end
     end
     if ch > 0 and FX.rand(100) < ch then FX.zeds(p, { { z = z, down = true } }) end
 end
 function FX.killed(z)
-    if #FX.KILLS == 0 then return end
     local p = call(z, "getAttackedBy")
     if not p or not K.isPlayer(p) then return end
     local e = S.entry(p)
     if not e then return end
+    for abId in pairs(FX.on[S.key(p)] or {}) do K.tally(abId, "kill") end
     local mem = FX.memOf(p)
     for _, q in ipairs(FX.KILLS) do
         if K.has(p, q.ab) then

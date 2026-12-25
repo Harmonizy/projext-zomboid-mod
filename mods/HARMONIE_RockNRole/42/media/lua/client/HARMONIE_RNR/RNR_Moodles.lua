@@ -56,7 +56,7 @@ function M.look(p, q)
         if n <= 0 or not K.has(p, q.ab) then return nil end
     elseif SL.left(SL.on, q.ab) <= 0 then return nil end
     local said = M.SAYS[q.ab] and M.SAYS[q.ab](n)
-    local words = said or T("IGUI_RNR_D_" .. q.ab:gsub("%.", "_"))
+    local words = said or K.desc(q.ab)
     if not q.num then words = words .. "\n" .. T("IGUI_RNR_Mo_left", clock(SL.left(SL.on, q.ab))) end
     return C.abilityName(q.ab), words
 end

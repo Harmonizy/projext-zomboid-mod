@@ -19,7 +19,7 @@ local J = K.Mechanic
 local function LOG(fmt, ...) K.log("Mechanic", fmt, ...) end
 local ID = "bodywork_mechanic."
 local FAST, PARTS, PLATE, ALL = ID .. "quick_assembly", ID .. "part_recovery", ID .. "body_plates", ID .. "overhaul"
-J.FASTER, J.BACK, J.MOST, J.WORN = 0.15, 25, 5, 0.5
+J.FASTER, J.BACK, J.MOST, J.WORN, J.HEAL = 0.15, 25, 5, 0.5, 1.5
 local function num(o, m) return tonumber(call(o, m)) end
 
 FX.def(ID .. "vehicle_diagnosis", {})
@@ -171,7 +171,7 @@ FX.def(ALL, {
             local have = done < J.MOST and N.find(p, J.takes(q))[1] or nil
             if have then
                 N.remove(p, have)
-                local to = math.min(100, math.floor(q.c + J.heal(p) * 1.5 + 0.5))
+                local to = math.min(100, math.floor(q.c + J.heal(p) * J.HEAL + 0.5))
                 call(q.part, "setCondition", to)
                 call(v, "transmitPartCondition", q.part)
                 if q.item then call(v, "transmitPartItem", q.part) end

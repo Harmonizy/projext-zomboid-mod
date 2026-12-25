@@ -18,7 +18,7 @@ local J = K.StoneKnapper
 local function LOG(fmt, ...) K.log("StoneKnapper", fmt, ...) end
 local ID = "stone_knapper."
 local KNOW, SEEKER, PRECISE, REFINE, SURVEY = ID .. "stone_identification", ID .. "stone_seeker", ID .. "precise_knapping", ID .. "stone_refinement", ID .. "geological_survey"
-J.NEAR, J.FAR, J.HOURS, J.REACH, J.EXTRA = 15, 45, 24, 2, 20
+J.NEAR, J.FAR, J.HOURS, J.REACH, J.EXTRA, J.FIND = 15, 45, 24, 2, 20, 1.15
 
 -- kind and use of a stone: ic = picture, use = text
 J.STONES = {
@@ -29,7 +29,7 @@ J.STONES = {
 J.USE_IC = { tool = "stone", grind = "rock", lime = "wall", knap = "flint", clay = "pot", fuel = "fire", smelt = "iron", gem = "gem", whet = "whet" }
 FX.def(KNOW, {})
 FX.def(SEEKER, {})
-N.forage(SEEKER, { Stones = true }, 1.15)
+N.forage(SEEKER, { Stones = true }, function() return J.FIND end)
 -- the game's weight of the group "Stones" in the zone at x, y -> 0 .. 120, zone name
 function J.rich(x, y)
     if not forageSystem or not forageSystem.getDefinedZoneAt then return 0, nil end
@@ -81,7 +81,7 @@ end
 function J.spot(p)
     local px, py = FX.pos(p)
     for _ = 1, 120 do
-        local a, d = FX.rand(360) * math.pi / 180, J.NEAR + FX.rand(J.FAR - J.NEAR + 1)
+        local a, d = FX.rand(360) * math.pi / 180, J.NEAR + FX.rand(math.max(0, J.FAR - J.NEAR) + 1)
         local x, y = math.floor(px + math.cos(a) * d), math.floor(py + math.sin(a) * d)
         if J.good(x, y) then return x, y, d end
     end

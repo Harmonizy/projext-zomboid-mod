@@ -202,7 +202,7 @@ local function share(what, p, ...)
         for _, q in ipairs(N.HOOK[what]) do
             if K.has(p, q.ab) then
                 local ok, v = pcall(q.fn, p, ...)
-                if ok then s = s + (tonumber(v) or 0) else K.logOnce("share:" .. q.ab, "Nature", "%s FAILED (%s): %s", q.ab, what, tostring(v)) end
+                if ok then s = s + (tonumber(v) or 0); if tonumber(v) and v ~= 0 then K.tally(q.ab, "hit") end else K.logOnce("share:" .. q.ab, "Nature", "%s FAILED (%s): %s", q.ab, what, tostring(v)) end
             end
         end
     end
@@ -556,6 +556,7 @@ S.H.craft = function(p, e, args)
     if made > 0 then N.run("crafted", p, "RNR:" .. q.id, new) end
     if q.xp then FX.xp(p, q.xp[1], q.xp[2]) end
     LOG("%s made %d x %s", S.key(p), made, q.out)
+    if made > 0 then K.used(p, args.ab, q.id) end
     K.toClient(p, "crafted", { ok = made > 0, ab = args.ab, id = q.id, n = made })
 end
 
@@ -616,7 +617,7 @@ S.H.work = function(p, e, args)
         if not ok then return done(false, why or "IGUI_RNR_Why_craftNeeds") end
     end
     local ok, key, a1, a2 = q.run(p, e, it, pick)
-    if ok then N.pay(p, w) end
+    if ok then N.pay(p, w); K.used(p, ab, pick and tostring(pick) or nil) end
     return done(ok, key, a1, a2)
 end
 

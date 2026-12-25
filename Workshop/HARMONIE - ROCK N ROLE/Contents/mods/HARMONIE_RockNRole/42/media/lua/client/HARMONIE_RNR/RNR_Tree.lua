@@ -462,7 +462,7 @@ function W:drawWheel(g, st)
     elseif kind == "node" then
         local a = K.ABILITY[what]
         local state = self:abilityState(st, what)
-        tip = C.abilityName(what) .. "|" .. C.profName(a.prof) .. "  " .. T("IGUI_RNR_LvN", tostring(a.lv)) .. "  -  " .. T("IGUI_RNR_State_" .. state) .. "|" .. C.abilityFacts(a) .. "|" .. T("IGUI_RNR_D_" .. what:gsub("%.", "_"))
+        tip = C.abilityName(what) .. "|" .. C.profName(a.prof) .. "  " .. T("IGUI_RNR_LvN", tostring(a.lv)) .. "  -  " .. T("IGUI_RNR_State_" .. state) .. "|" .. C.abilityFacts(a) .. "|" .. K.desc(what)
         if not K.works(what) then tip = tip .. "|" .. T("IGUI_RNR_NoEffectYet") end
         if state == "ready" then tip = tip .. "|" .. T("IGUI_RNR_NodeOpen")
         elseif state == "locked" then
@@ -574,7 +574,7 @@ function W:backOf(st, id, abId)
     if abId then
         local a = K.ABILITY[abId]
         if not K.abPaid(st, abId) then return nil, T("IGUI_RNR_Why_apNone"), false end
-        local back = tostring(K.abBack(a))
+        local back = tostring(K.abBack(a, st))
         key = abId
         fn = function() C.send("apBack", { ab = abId }) end
         tip = T("IGUI_RNR_Ap_backAb", C.abilityName(abId), back) .. (K.opened(st, abId) and "|" .. T("IGUI_RNR_Ap_backClose") or "")
@@ -819,7 +819,7 @@ function W:drawNode(x, y, w, h, st, sel)
     end
     if K.apOn() and (a and K.abPaid(st, a.id) or id and k == K.apTop(st, id)) then
         local fn, tip, sure = self:backOf(st, id, a and a.id)
-        press(T("IGUI_RNR_Nd_back", tostring(a and K.abBack(a) or K.apBack(st))), fn, "ic_apback", tip, false, sure)
+        press(T("IGUI_RNR_Nd_back", tostring(a and K.abBack(a, st) or K.apBack(st))), fn, "ic_apback", tip, false, sure)
     end
     if a then
         local bt = self:abilityAct(st, a, state)
@@ -838,7 +838,7 @@ function W:drawNode(x, y, w, h, st, sel)
     -- what it does / what it leads to
     local cy = y + hh + 10
     if a then
-        local ls = WIN.wrap(T("IGUI_RNR_D_" .. a.id:gsub("%.", "_")), zw - 18, S)
+        local ls = WIN.wrap(K.desc(a.id), zw - 18, S)
         local chipsH = fh(S) + 12
         local ix, iy, iw = self:zone(zx, cy, zw, WIN.ZONE() + chipsH + #ls * (fh(S) + 1) + 6, WIN.typeIcon(a), T("IGUI_RNR_Nd_does"), { col = K.isUlt(a) and COL.gold or c })
         iy = self:chips(ix, iy, iw, C.factChips(a)) + 3
@@ -851,7 +851,7 @@ function W:drawNode(x, y, w, h, st, sel)
         if state == "locked" or state == "ready" then
             local _, conds = K.abilityCheck(st, a.id)
             for i, q in ipairs(conds) do rows[i] = self:condRow(q, st) end
-        elseif state == "paused" then rows[1] = { "wait", T("IGUI_RNR_PausedWhy", tostring(a.lv)), tip = T("IGUI_RNR_PausedWhy", tostring(a.lv)) } end
+        elseif state == "paused" then rows[1] = { "wait", WIN.pausedWhy(a), tip = WIN.pausedWhy(a) } end
     elseif k > lv and K.locked(id) then
         if k > lv + 1 then rows[1] = { "level", T("IGUI_RNR_LvFirst", tostring(k - 1)), tip = T("IGUI_RNR_LvFirst", tostring(k - 1)) } end
         local base = K.total(id, k - 1)
@@ -888,7 +888,7 @@ end
 local STATE_IC = { on = "yes", ready = "unlock", paused = "wait", locked = "lock" }
 function W:drawAbility(x, y, w, h, st, a, c)
     local state = self:abilityState(st, a.id)
-    local zx, zy, zw, zh = self:zone(x - 6, y, w + 12, h, WIN.typeIcon(a), C.abilityName(a.id), { col = K.isUlt(a) and COL.gold or c, tip = T("IGUI_RNR_D_" .. a.id:gsub("%.", "_")),
+    local zx, zy, zw, zh = self:zone(x - 6, y, w + 12, h, WIN.typeIcon(a), C.abilityName(a.id), { col = K.isUlt(a) and COL.gold or c, tip = K.desc(a.id),
         right = T("IGUI_RNR_State_" .. state), ricon = STATE_IC[state], rcol = state == "on" and COL.good or state == "ready" and COL.white or state == "paused" and COL.bad or COL.dim })
     local bh = fh(S) + 12
     local bottom = zy + zh
@@ -911,12 +911,12 @@ function W:drawAbility(x, y, w, h, st, a, c)
         for _, q in ipairs(conds) do list[#list + 1] = { q.ok and "yes" or "lock", self:condShort(q), { c = q.ok and COL.good or COL.text, tip = self:condWords({ q }, st):sub(6) } } end
     else
         for _, q in ipairs(C.factChips(a)) do list[#list + 1] = q end
-        if state == "paused" then list[#list + 1] = { "wait", T("IGUI_RNR_State_paused"), { c = COL.bad, tip = T("IGUI_RNR_PausedWhy", tostring(a.lv)) } } end
+        if state == "paused" then list[#list + 1] = { "wait", T("IGUI_RNR_State_paused"), { c = COL.bad, tip = WIN.pausedWhy(a) } } end
     end
     if not K.works(a.id) then list[#list + 1] = { "warn", T("IGUI_RNR_Act_NoEffect"), { c = COL.extra, tip = T("IGUI_RNR_NoEffectYet") } } end
     zy = self:chips(zx, zy, zw, list) + 3
     local lines = math.floor((bottom - zy) / (fh(S) + 1))
-    if lines > 0 then self:para(T("IGUI_RNR_D_" .. a.id:gsub("%.", "_")), zx, zy, zw, COL.dim, S, math.min(3, lines)) end
+    if lines > 0 then self:para(K.desc(a.id), zx, zy, zw, COL.dim, S, math.min(3, lines)) end
 end
 
 function W:drawTree(x, y, w, h)

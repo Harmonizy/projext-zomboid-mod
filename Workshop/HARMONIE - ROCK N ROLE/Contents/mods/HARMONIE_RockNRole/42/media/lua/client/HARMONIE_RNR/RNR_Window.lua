@@ -15,7 +15,8 @@ local W = ISPanel:derive("HARMONIE_RNR_Window")
 K.Window = K.Window or {}
 local WIN = K.Window
 WIN.Class = W
-WIN.TABS = { "tree", "active", "char", "guide", "debug" }
+WIN.TABS = { "tree", "active", "char", "guide", "balance", "debug" }
+WIN.ADMIN = { balance = true, debug = true }       -- pages only an admin sees
 local T = K.T
 local function LOG(fmt, ...) K.log("Window", fmt, ...) end
 
@@ -162,10 +163,10 @@ function W:new(w, h)
     return o
 end
 function W:setTab(id)
-    if id == "debug" and not C.admin() then id = "tree" end
+    if WIN.ADMIN[id] and not C.admin() then id = "tree" end
     for _, t in ipairs(WIN.TABS) do
         if t == id and self.tab ~= id then
-            self.tab, WIN.lastTab = id, id ~= "debug" and id or "tree"
+            self.tab, WIN.lastTab = id, not WIN.ADMIN[id] and id or "tree"
             LOG("tab %s", id)
             if id == "debug" then C.send("admin", { op = "players" }) end
         end
@@ -247,7 +248,9 @@ function W:onMouseWheel(del)
         if g and x < g.px - 8 then self:zoom(self.goal.z * (del > 0 and 1 / 1.22 or 1.22), x, y)
         else self:goJob(self.job + (del > 0 and 1 or -1)) end
     else
-        self.scroll[self.tab] = math.max(0, (self.scroll[self.tab] or 0) + del * 60)
+        -- the Balance page has two parts that scroll
+        local id = self.tab == "balance" and self.balX and self:getMouseX() >= self.balX and "balRight" or self.tab
+        self.scroll[id] = math.max(0, (self.scroll[id] or 0) + del * 60)
     end
     return true
 end
@@ -415,7 +418,7 @@ function W:drawTop()
     end
     local room = right - 10 - x
     local list = {}
-    for _, id in ipairs(WIN.TABS) do if id ~= "debug" or C.admin() then list[#list + 1] = id end end
+    for _, id in ipairs(WIN.TABS) do if not WIN.ADMIN[id] or C.admin() then list[#list + 1] = id end end
     local need = 0
     for _, id in ipairs(list) do need = need + tw(T("IGUI_RNR_Tab_" .. id)) + fh(S) + 32 end
     local icons = need <= room
@@ -482,6 +485,7 @@ function W:drawAll()
     elseif self.tab == "active" then self:drawActive(x, y, w, h)
     elseif self.tab == "char" then self:drawChar(x, y, w, h)
     elseif self.tab == "guide" then self:drawGuide(x, y, w, h)
+    elseif self.tab == "balance" then self:drawBalance(x, y, w, h)
     elseif self.tab == "debug" then self:drawDebug(x, y, w, h) end
     self:drawMessage()
     self:drawTip()

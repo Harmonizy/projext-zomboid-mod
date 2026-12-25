@@ -211,9 +211,9 @@ end
 function SL.tip(i)
     local ab = C.st.eq[i]
     if not ab then return i == K.ULT and T("IGUI_RNR_Slot_EmptyUlt") or T("IGUI_RNR_Slot_Empty", tostring(i)) end
-    local s = C.abilityName(ab) .. (i == K.ULT and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.abilityFacts(K.ABILITY[ab]) .. "|" .. T("IGUI_RNR_D_" .. ab:gsub("%.", "_"))
+    local s = C.abilityName(ab) .. (i == K.ULT and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.abilityFacts(K.ABILITY[ab]) .. "|" .. K.desc(ab)
     if not K.works(ab) then return s .. "|" .. T("IGUI_RNR_NoEffectYet") end
-    if not K.active(C.st, ab) then return s .. "|" .. T("IGUI_RNR_Why_paused") end
+    if not K.active(C.st, ab) then return s .. "|" .. T(K.abOff(ab) and "IGUI_RNR_Cond_off" or "IGUI_RNR_Why_paused") end
     local left, on = SL.left(SL.cd, ab), SL.left(SL.on, ab)
     if on > 0 then s = s .. "|" .. T("IGUI_RNR_Slot_On", tostring(math.ceil(on / 1000)))
     elseif left > 0 then s = s .. "|" .. T("IGUI_RNR_Why_cooldown", tostring(math.ceil(left / 1000)))

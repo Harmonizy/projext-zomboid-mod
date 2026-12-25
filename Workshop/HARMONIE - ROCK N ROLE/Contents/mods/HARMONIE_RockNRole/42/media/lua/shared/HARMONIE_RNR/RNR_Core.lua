@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.9.0"
+K.VERSION = "1.10.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -125,7 +125,15 @@ K.svDefaults = {
     CapAttackSpeed = 20, CapMoveSpeed = 15, CapWear = 40, UltimateAboveCaps = true,
     APSystem = true, APFirst = 100, APStep = 10, APStepLate = 30, APMost = 500, APRefund = 50,
     APAbility1 = 100, APAbility2 = 200, APAbility3 = 400, APAbility4 = 800, APAbility5 = 2000,
+    PlayLog = true, PlayStats = true,
 }
+-- the play log and the counters (RNR_Log.lua puts the real ones here)
+function K.ev() end
+function K.tally() end
+function K.used() end
+-- what an admin changed on the abilities (RNR_Tune.lua)
+K.tune = { v = 0, off = {}, cd = {}, dur = {}, ap = {}, num = {} }
+function K.abOff(abId) return K.tune.off[abId] == true end
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]
     local v = t and t[name]
@@ -288,7 +296,7 @@ function K.opened(st, abId) return st ~= nil and st.ab ~= nil and st.ab[abId] ~=
 -- opened AND both skills still high enough (a lost level only pauses it)
 function K.active(st, abId)
     local a = K.ABILITY[abId]
-    return a ~= nil and K.opened(st, abId) and K.profLevel(st, a.prof) >= a.lv
+    return a ~= nil and not K.abOff(abId) and K.opened(st, abId) and K.profLevel(st, a.prof) >= a.lv
 end
 K.ABILITY_CONDS = K.ABILITY_CONDS or {}
 function K.addAbilityCondition(c) addTo(K.ABILITY_CONDS, c) end

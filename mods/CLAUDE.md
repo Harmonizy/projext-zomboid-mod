@@ -2470,6 +2470,33 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.10.0 (owner 2026-12-25: "log who raises and does what, for
+  later buffs and nerfs; everything as flexible as possible"):
+  - RNR_Log.lua (world side): `K.ev(event, player or account, what, level,
+    amount, note)` = one line in Zomboid/Lua/HARMONIE_RNR_log_YYYY-MM.csv
+    (buffer, written every 10 s); events level open fill back ap slot use
+    death admin balance. `K.tally(abId, field, n)` / `K.used(p, abId, note)` =
+    counters in ModData .stats (G.FIELDS). RNR_Core has empty stubs, so any
+    file may call them. A new ability that does its work OUTSIDE the shared
+    pipelines (FX.HITS, saveLook, FX.WORKS, onShove, N.HOOK shares, S.H.craft
+    / work, FX.use) must call K.tally itself or it shows 0. Pressing during a
+    cooldown is not counted as refused.
+  - RNR_Tune.lua: K.DIALS lists for each ability which constants an admin may
+    change ("Blade:DANCE:speed" = K.Blade.DANCE.speed). The change is written
+    into that table -> read such constants AT RUN TIME, never copy them into a
+    local or an FX.def field while loading. cd / dur go into FX.DEF (cd0 / dur0
+    = normal); LINK = lengths other code reads. Kept in ModData .tune, sent
+    with every state, clients apply it in C.handle("state").
+  - Descriptions: always `K.desc(abId)`, never T("IGUI_RNR_D_..."): it puts the
+    changed numbers in. A new dial needs its number in the text (EN and TH) or
+    the option nt; test_rnr1100 checks every one.
+  - Switched off (K.abOff): K.active is false, it cannot be opened, the AP come
+    back in full. b.ab[abId] keeps the PAID price now (true = from 1.9.0).
+  - Client: RNR_Balance.lua, tab "balance"; WIN.ADMIN lists admin-only tabs.
+    S.RAW = admin tools about abilities instead of a player. A change moves the
+    counters to .statsOld (before / after).
+  - Sandbox PlayLog, PlayStats (29 options). `node tools/art_rnr.cjs <name>`
+    draws one picture only.
 - ROCK N ROLE 1.9.0 (owner 2026-12-25), changes 1.8.0:
   * Abilities cost AP too: 100/200/400/800/2000 by step (sandbox APAbility1-5),
     fixed, NOT counted in the rising price of the round points. Paid ones are

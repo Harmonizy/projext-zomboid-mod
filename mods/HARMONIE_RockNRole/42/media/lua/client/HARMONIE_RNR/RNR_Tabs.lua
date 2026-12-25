@@ -154,7 +154,7 @@ function W:drawActive(x, y, w, h)
     if u then
         self:txt(fit(C.abilityName(u.id), tw2, M), tx, iy + 2, COL.gold, M)
         local ty = self:chips(tx, iy + fh(M) + 8, tw2, C.factChips(u))
-        self:para(T("IGUI_RNR_D_" .. u.id:gsub("%.", "_")), tx, ty + 2, tw2, COL.dim, S, math.max(1, math.floor((iy + ud - ty) / (fh(S) + 1))))
+        self:para(K.desc(u.id), tx, ty + 2, tw2, COL.dim, S, math.max(1, math.floor((iy + ud - ty) / (fh(S) + 1))))
         if held > 0 then self:meter(tx, iy + ud - 6, tw2, 7, held / math.max(1, K.FX.cooldown(u.id) * 1000), COL.bad) end
     else self:para(T("IGUI_RNR_Act_EmptyUltTip"), tx, iy + 6, tw2, COL.sub, S, 3) end
     cy = cy + zh + 10

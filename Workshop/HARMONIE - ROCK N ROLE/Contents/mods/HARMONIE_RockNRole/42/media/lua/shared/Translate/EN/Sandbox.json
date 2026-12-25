@@ -53,5 +53,9 @@
     "Sandbox_RNR_APAbility4": "AP: ability of level 8",
     "Sandbox_RNR_APAbility4_tooltip": "Price of this ability of every profession. 0 = free.",
     "Sandbox_RNR_APAbility5": "AP: ability of level 10",
-    "Sandbox_RNR_APAbility5_tooltip": "Price of this ability of every profession. 0 = free."
+    "Sandbox_RNR_APAbility5_tooltip": "Price of this ability of every profession. 0 = free.",
+    "Sandbox_RNR_PlayLog": "Play log file",
+    "Sandbox_RNR_PlayLog_tooltip": "On: what players raise, open, take back and use is written to Zomboid/Lua/HARMONIE_RNR_log_(month).csv on the machine that runs the world.",
+    "Sandbox_RNR_PlayStats": "Count what abilities do",
+    "Sandbox_RNR_PlayStats_tooltip": "On: uses, hours, damage and more are counted for each ability. See the Balance tab (admins)."
 }

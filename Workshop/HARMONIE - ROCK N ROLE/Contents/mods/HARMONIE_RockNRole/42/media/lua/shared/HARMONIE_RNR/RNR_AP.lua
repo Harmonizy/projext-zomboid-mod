@@ -64,9 +64,15 @@ function K.apTop(st, id)
     for k = K.MAX, 1, -1 do if K.apPaid(st, id, k) then return k end end
     return nil
 end
-function K.abPrice(a) return a and K.apOn() and math.max(0, math.floor(K.num("APAbility" .. a.step))) or 0 end
-function K.abPaid(st, abId) return st ~= nil and st.ap ~= nil and st.ap.ab ~= nil and st.ap.ab[abId] == true end
-function K.abBack(a) return math.floor(K.abPrice(a) * math.max(0, math.min(100, K.num("APRefund"))) / 100) end
+function K.abPrice(a) return a and K.apOn() and math.max(0, math.floor(K.tune.ap[a.id] or K.num("APAbility" .. a.step))) or 0 end
+function K.abPaid(st, abId) return st ~= nil and st.ap ~= nil and st.ap.ab ~= nil and st.ap.ab[abId] ~= nil and st.ap.ab[abId] ~= false end
+-- a share of what was PAID (kept with the ability; 1.9.0 kept only "true"), so a
+-- new price never makes AP. All of it when the admin has switched the ability off
+function K.abBack(a, st)
+    local paid = st and st.ap and st.ap.ab and tonumber(st.ap.ab[a.id]) or K.abPrice(a)
+    if K.abOff(a.id) then return math.floor(paid) end
+    return math.floor(paid * math.max(0, math.min(100, K.num("APRefund"))) / 100)
+end
 -- goes up without spending AP now
 function K.apSettled(st, id) return not K.apFor(id) or K.apPaid(st, id, K.lv(st, id) + 1) end
 K.addLevelCondition({ id = "ap", text = "IGUI_RNR_Cond_ap", check = function(st, id, lv)
@@ -133,6 +139,7 @@ local function pay(p, id, k)
     b.paid[id] = b.paid[id] or {}
     b.paid[id][k] = true
     LOG("%s: %s %d filled for %d AP (point %d, %d AP left)", S.key(p), id, k, price, b.n, b.have)
+    K.ev("fill", p, id, k, -price)
     return true, nil, price
 end
 -- the level button: the point is filled with the same press when it is not yet
@@ -157,7 +164,8 @@ function S.apForAbility(p, abId)
     local price = K.abPrice(a)
     if b.have < price then return false, "IGUI_RNR_Why_ap", price end
     b.have = b.have - price
-    b.ab[abId] = true
+    b.ab[abId] = price
+    K.ev("fill", p, abId, a.lv, -price)
     LOG("%s: %s filled for %d AP (%d AP left)", S.key(p), abId, price, b.have)
     return true, nil, price
 end
@@ -168,11 +176,13 @@ function S.apBackAbility(p, e, abId)
     -- one that runs or an ultimate that cools down stays where it is
     if K.FX and K.FX.running and K.FX.running(p, abId) then return false, "IGUI_RNR_Why_apRuns" end
     if e.eq[K.ULT] == abId and S.ultHeld(p, e) > 0 then return false, "IGUI_RNR_Why_ultHeld", math.ceil(S.ultHeld(p, e) / 1000) end
-    local back = K.abBack(a)
+    local back = K.abBack(a, { ap = b })
     b.have = b.have + back
     b.ab[abId], e.ab[abId] = nil, nil
     for s = 1, K.ULT do if e.eq[s] == abId then e.eq[s] = nil end end
     LOG("%s: %s given back for %d AP (%d AP)", S.key(p), abId, back, b.have)
+    K.tally(abId, "back")
+    K.ev("back", p, abId, a.lv, back)
     return true, nil, back
 end
 -- take the AP out of the highest filled point. When it carries the level the
@@ -194,6 +204,7 @@ function S.apTakeBack(p, e, id, to)
     b.have, b.n = b.have + back, math.max(0, b.n - 1)
     b.paid[id][k] = nil
     LOG("%s: %s %d given back for %d AP%s (%d points filled, %d AP)", S.key(p), id, k, back, down and ", level " .. (lv - 1) or "", b.n, b.have)
+    K.ev("back", p, id, k, back, down and "level down" or nil)
     return true, nil, back
 end
 
@@ -225,6 +236,7 @@ function K.addAP(who, amount, source, id)
     end
     b.have, b.got = b.have + amount, b.got + amount
     LOG("%s: +%d AP from %s%s (now %d)", key, amount, tostring(source or "?"), id and " [" .. id .. "]" or "", b.have)
+    K.ev("ap", p or key, tostring(source or "?"), nil, amount, id)
     p = p or online(key)
     if p and not call(p, "isDead") then
         local e = S.ensure(p, "ap")

@@ -247,6 +247,7 @@ S.H.herbMake = function(p, e, args)
     local inv = call(p, "getInventory")
     call(inv, "AddItem", item)
     if isServer and isServer() and sendAddItemToContainer then pcall(sendAddItemToContainer, inv, item) end
+    K.used(p, master and GRAND or "traditional_healer.herbal_formulation", md.RNR_fx)
     LOG("%s made a remedy: %s, %s (%.2f)%s", S.key(p), md.RNR_fx, word, score, md.RNR_for and " for " .. md.RNR_for or "")
     K.toClient(p, "herbMade", { ok = true, word = word, fx = list })
 end

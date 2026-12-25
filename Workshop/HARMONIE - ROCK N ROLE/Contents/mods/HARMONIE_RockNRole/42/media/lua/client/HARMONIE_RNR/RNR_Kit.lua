@@ -131,10 +131,12 @@ function WIN.typeIcon(a)
     return a.type:sub(1, 1) == "C" and "tool" or "eye"
 end
 local MARK = { on = "yes", paused = "wait", locked = "lock" }
+-- why an opened ability does nothing now
+function WIN.pausedWhy(a) return K.abOff(a.id) and T("IGUI_RNR_Cond_off") or T("IGUI_RNR_PausedWhy", tostring(a.lv)) end
 -- everything about an ability, for the mouse: name, facts, what it does, where it stands
 function C.abilityTip(abId, state)
     local a = K.ABILITY[abId]
-    local s = C.abilityName(abId) .. (K.isUlt(a) and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.profName(a.prof) .. ", Lv." .. a.lv .. ", " .. C.abilityFacts(a) .. "|" .. T("IGUI_RNR_D_" .. abId:gsub("%.", "_"))
+    local s = C.abilityName(abId) .. (K.isUlt(a) and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.profName(a.prof) .. ", Lv." .. a.lv .. ", " .. C.abilityFacts(a) .. "|" .. K.desc(abId)
     if state then s = s .. "|" .. T("IGUI_RNR_State_" .. state) end
     if not K.works(abId) then s = s .. "|" .. T("IGUI_RNR_NoEffectYet") end
     return s

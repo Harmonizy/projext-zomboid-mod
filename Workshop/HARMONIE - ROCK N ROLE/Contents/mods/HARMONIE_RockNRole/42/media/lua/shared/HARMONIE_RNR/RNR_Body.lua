@@ -147,6 +147,7 @@ function FX.saveLook(p, e, mem)
         for _, q in ipairs(FX.SAVERS) do
             if K.has(p, q.ab) then
                 local ok, n = pcall(q.fn, p, e, mem)
+                if ok and tonumber(n) and n > 0 then K.tally(q.ab, "hit"); K.tally(q.ab, "save", used * n * 100) end
                 if ok and K.isUlt(K.ABILITY[q.ab]) then ult = ult + (tonumber(n) or 0)
                 elseif ok then share = share + (tonumber(n) or 0)
                 else K.logOnce("saver:" .. q.ab, "Body", "%s FAILED: %s", q.ab, tostring(n)) end

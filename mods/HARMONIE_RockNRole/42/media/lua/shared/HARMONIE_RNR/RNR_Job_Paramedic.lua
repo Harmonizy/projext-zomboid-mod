@@ -26,7 +26,7 @@ local ID = "paramedic."
 local SENSE, SWIFT, PRESS, CALM, GOLD = ID .. "emergency_sense", ID .. "swift_aid", ID .. "pressure_bandage", ID .. "calm_medic", ID .. "golden_minute"
 J.REACH, J.HOLD, J.HURT = 3, 60, 50
 J.STOPS = 0.95           -- the share of the minute without any blood
-J.FASTER, J.CALM, J.PRESS = 0.20, 0.30, 0.50
+J.FASTER, J.AGAIN, J.CALM, J.PRESS = 0.20, 0.20, 0.30, 0.50
 local BITS = 8 + 131072          -- the game's bits "bleeding" and "bleeding time" in syncBodyPart
 
 -- ------------------------------------------------------------------ what bleeds
@@ -60,7 +60,7 @@ J.AID = { "ISApplyBandage", "ISStitch", "ISDisinfect", "ISSplint", "ISRemoveBull
 FX.def(SWIFT, {})
 FX.work(J.AID, SWIFT, function() return J.FASTER end)
 FX.def(CALM, {})
-FX.work(J.AID, CALM, function(p, action) return FX.health(action.otherPlayer or p) < J.HURT and J.FASTER or 0 end)
+FX.work(J.AID, CALM, function(p, action) return FX.health(action.otherPlayer or p) < J.HURT and J.AGAIN or 0 end)
 FX.eachSecond(CALM, function(p, e, mem) FX.calmer(p, mem, "medicPanic", J.CALM, function() return true end) end)
 
 -- ------------------------------------------------------------------ holding the blood back

@@ -53,5 +53,9 @@
     "Sandbox_RNR_APAbility4": "AP: ความสามารถเลเวล 8",
     "Sandbox_RNR_APAbility4_tooltip": "ราคาความสามารถขั้นนี้ของทุกอาชีพ 0 = ฟรี",
     "Sandbox_RNR_APAbility5": "AP: ความสามารถเลเวล 10",
-    "Sandbox_RNR_APAbility5_tooltip": "ราคาความสามารถขั้นนี้ของทุกอาชีพ 0 = ฟรี"
+    "Sandbox_RNR_APAbility5_tooltip": "ราคาความสามารถขั้นนี้ของทุกอาชีพ 0 = ฟรี",
+    "Sandbox_RNR_PlayLog": "ไฟล์บันทึกการเล่น",
+    "Sandbox_RNR_PlayLog_tooltip": "เปิด: สิ่งที่ผู้เล่นอัพ ปลดล็อก ขอคืน และใช้ ถูกเขียนลง Zomboid/Lua/HARMONIE_RNR_log_(เดือน).csv ในเครื่องที่รันโลก",
+    "Sandbox_RNR_PlayStats": "นับสถิติความสามารถ",
+    "Sandbox_RNR_PlayStats_tooltip": "เปิด: นับจำนวนครั้ง ชั่วโมง ดาเมจ และอื่นๆ ของแต่ละความสามารถ ดูที่แท็บปรับสมดุล (แอดมิน)"
 }

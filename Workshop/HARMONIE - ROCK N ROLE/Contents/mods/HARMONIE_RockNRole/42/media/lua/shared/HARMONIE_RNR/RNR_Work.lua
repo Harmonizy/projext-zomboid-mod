@@ -36,15 +36,18 @@ end
 function FX.workShare(name, action)
     local p = action and action.character
     if not p then return 0 end
-    local day, ult = 0, 0
+    local day, ult, mine = 0, 0, false
     for _, q in ipairs(FX.WORKS[name] or {}) do
         if K.has(p, q.ab) then
             local ok, n = pcall(q.fn, p, action)
             if not ok then K.logOnce("work:" .. q.ab, "Work", "%s FAILED: %s", q.ab, tostring(n))
             elseif K.isUlt(K.ABILITY[q.ab]) then ult = ult + (tonumber(n) or 0)
             else day = day + (tonumber(n) or 0) end
+            -- the game asks for the time of one action more than once
+            if ok and tonumber(n) and n > 0 and not action.RNR_counted then K.tally(q.ab, "hit"); mine = true end
         end
     end
+    if mine then action.RNR_counted = true end
     -- a place that somebody made better helps everyone who works there
     for _, fn in ipairs(FX.GUEST_WORK[name] or {}) do
         local ok, n = pcall(fn, p, action)

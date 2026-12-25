@@ -26,7 +26,7 @@ J.GROUND, J.EXTRA, J.GROUND_SEC = 40, 25, 600
 
 FX.def(ID .. "footprint_reading", {})
 FX.def(SHARP, {})
-N.forage(SHARP, { Tracks = true }, J.WIDER)
+N.forage(SHARP, { Tracks = true }, function() return J.WIDER end)
 
 -- ------------------------------------------------------------------ the map of signs
 FX.def(MAP, {})

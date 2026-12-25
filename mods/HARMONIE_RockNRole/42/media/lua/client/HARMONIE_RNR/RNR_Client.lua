@@ -45,6 +45,7 @@ require "HARMONIE_RNR/RNR_Job_Electronics"
 require "HARMONIE_RNR/RNR_Job_Potter"
 require "HARMONIE_RNR/RNR_Job_Bricklayer"
 require "HARMONIE_RNR/RNR_Job_Contractor"
+require "HARMONIE_RNR/RNR_Tune"
 local K = HARMONIE_RNR
 local call = K.call
 K.Client = K.Client or {}
@@ -187,6 +188,8 @@ function C.handle(command, args)
         local first = C.st == nil
         C.st = args.st
         C.st.lv, C.st.xp, C.st.ab, C.st.eq = C.st.lv or {}, C.st.xp or {}, C.st.ab or {}, C.st.eq or {}
+        -- the numbers an admin changed (the world side has them already)
+        if not K.authority() then K.applyTune(args.st.tune) end
         C.gen = C.gen + 1
         if C.H.times then C.H.times(C.st) end
         if first then LOG("state: %d abilities open, %d skill(s) ready to level up", K.openedCount(C.st), #K.readyList(C.st)) end

@@ -266,6 +266,7 @@ end
 function S.stateOf(p, e)
     local st = { lv = K.copy(e.lv), xp = {}, ab = K.copy(e.ab), eq = K.copy(e.eq), start = K.copy(e.start), wasReset = e.wasReset == true, hasOld = e.old ~= nil }
     for _, id in ipairs(K.ALL) do st.xp[id] = S.realXp(p, id) end
+    st.tune = K.copy(K.tune)
     if S.apState then st.ap = S.apState(p) end
     if K.FX and K.FX.state then K.FX.state(p, e, st) end
     return st
@@ -365,6 +366,10 @@ function S.onDeath(p)
     if not K.authority() or not K.isPlayer(p) then return end
     local e = S.entry(p)
     if e and not e.dead then
+        local n = 0
+        for abId in pairs(e.ab or {}) do if K.active(e, abId) then n = n + 1; K.tally(abId, "die") end end
+        local kills = tonumber(call(p, "getZombieKills"))
+        K.ev("death", p, "", nil, hoursOf(p), n .. " abilities" .. (kills and " " .. string.format("%.0f", kills) .. " zombies killed" or ""))
         e.dead = true
         LOG("%s (%s) died after %.1f hours -- the next character starts new (AP stay with the account)", S.key(p), tostring(e.name), hoursOf(p))
     end
@@ -402,6 +407,7 @@ function S.levelUp(p, e, id, to)
     if K.ready(S.condState(p, e, id), id) then e.note[id] = lv + 2 end
     S.nudge(p, id)
     LOG("%s: %s %d -> %d (pressed)", S.key(p), id, lv, lv + 1)
+    K.ev("level", p, id, lv + 1, math.floor(S.realXp(p, id)))
     return true
 end
 function S.openAbility(p, e, abId)
@@ -420,6 +426,8 @@ function S.openAbility(p, e, abId)
     if S.payItems then S.payItems(p, K.itemNeeds("ability", abId, a.step)) end
     e.ab[abId] = K.worldHours()
     LOG("%s opened %s (%d of %d)", S.key(p), abId, K.countOf(e.ab), K.countOf(K.ABILITY))
+    K.tally(abId, "open")
+    K.ev("open", p, abId, a.lv, K.countOf(e.ab))
     return true
 end
 -- how long the ultimate in its slot must stay there (ms): running or cooling down
@@ -442,6 +450,7 @@ function S.equip(p, e, slot, abId)
     for s = 1, K.ULT do if e.eq[s] == abId then e.eq[s] = nil end end
     e.eq[slot] = abId
     LOG("%s: slot %d = %s", S.key(p), slot, abId)
+    K.ev("slot", p, abId, nil, slot)
     return true
 end
 -- records from 1.1.0 may hold level 10 abilities in the four small slots
@@ -533,6 +542,13 @@ function S.admin(p, args)
         for _, x in ipairs(S.players()) do list[#list + 1] = K.nameOf(x) end
         return K.toClient(p, "players", { list = list })
     end
+    -- tools about the abilities, not about a player (RNR_Tune, RNR_Log): true / false say so, nil answered itself
+    if S.RAW and S.RAW[args.op] then
+        local ok, good = pcall(S.RAW[args.op], p, args)
+        if not ok then LOG("admin %s: %s ERROR %s", K.nameOf(p), tostring(args.op), tostring(good)) end
+        if not ok or good ~= nil then say(p, ok and good and "IGUI_RNR_Msg_adminOk" or "IGUI_RNR_Msg_adminNo", K.nameOf(p), nil, not (ok and good)) end
+        return
+    end
     local fn = S.ADMIN[args.op]
     if args.all == true then
         -- gifts only: nothing that takes something away may hit everybody
@@ -547,6 +563,7 @@ function S.admin(p, args)
             end
         end
         LOG("admin %s: %s (%s %s) for everyone online: %d done, %d not", K.nameOf(p), tostring(args.op), tostring(args.id), tostring(args.n), n, bad)
+        K.ev("admin", p, tostring(args.op), nil, tonumber(args.n), "for everyone, " .. n .. " player(s)")
         return say(p, "IGUI_RNR_Msg_adminAll", n, bad, bad > 0)
     end
     local who = findPlayer(args.who, p)
@@ -554,6 +571,7 @@ function S.admin(p, args)
     local e = S.ensure(who, "admin")
     local ok, good = pcall(fn, who, e, args.id, args.n)
     LOG("admin %s: %s on %s (%s %s) -> %s", K.nameOf(p), tostring(args.op), S.key(who), tostring(args.id), tostring(args.n), ok and tostring(good) or ("ERROR " .. tostring(good)))
+    if args.op ~= "dump" then K.ev("admin", p, tostring(args.op), nil, tonumber(args.n), "for " .. S.key(who) .. (args.id and " " .. tostring(args.id) or "")) end
     say(p, (ok and good) and "IGUI_RNR_Msg_adminOk" or "IGUI_RNR_Msg_adminNo", K.nameOf(who), nil, not (ok and good))
     S.push(who, e)
     if who ~= p then K.toClient(p, "view", { who = K.nameOf(who), st = S.stateOf(who, e) }) end

@@ -52,6 +52,7 @@ const I={
  tab_active:'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z',
  tab_char:'M12 3a4.500 4.500 0 1 0 .01 0M4 21q0-7 8-7t8 7',
  tab_guide:'M12 6Q8 3 3 4v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14',
+ tab_balance:'M12 3v17M7 20h10M4 7h16M4 7l-2.500 7q2.500 3 5 0zM20 7l-2.500 7q2.500 3 5 0z',
  tab_debug:'M8 8h8v7q0 5-4 5t-4-5zM9 8q0-4 3-4t3 4M4 6l4 4M20 6l-4 4M3 13h5M16 13h5M4 20l4-4M20 20l-4-4M12 8v12',
  close:'M5 5l14 14M19 5 5 19',refresh:'M20 5v5h-5M4 19v-5h5M19 10a8 8 0 0 0-14-3M5 14a8 8 0 0 0 14 3',
  pin:'M9 3h6l-1 6 4 4H6l4-4zM12 13v8',check:'M4 12.500l5 5L20 6',lock:'M6 11h12v9H6zM8 11V7.500q0-4 4-4t4 4V11M12 14.500v2.500',
@@ -129,6 +130,8 @@ const poster=w=>svg(w,`<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1">
 (async()=>{
  const b=await chromium.launch(),p=await b.newPage({deviceScaleFactor:1});
  async function shot(s,w,file){await p.setViewportSize({width:w,height:w});await p.setContent(`<style>*{margin:0}svg{display:block}</style>${s}`);await p.screenshot({path:file,omitBackground:true,clip:{x:0,y:0,width:w,height:w}})}
+ // node art_rnr.cjs tab_balance = only that picture
+ const only=process.argv[2];if(only){await shot(files[only][1],files[only][0],path.join(OUT,only+'.png'));await b.close();return}
  for(const k in files)await shot(files[k][1],files[k][0],path.join(OUT,k+'.png'));
  await shot(poster(512),512,path.join(MOD,'poster.png'));
  await shot(svg(128,`<circle cx="64" cy="64" r="62" fill="#0D121B"/>${wheelMini(64,64,58,3)}${up(64,61,15,'#FFF4DD')}`),128,path.join(MOD,'icon.png'));
