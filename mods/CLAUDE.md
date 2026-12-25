@@ -2653,6 +2653,83 @@
   Mock tests: scratchpad test_rnrfx140.py (103; real vanilla butchering and
   fishing files under it), test_rnrui100.py (86).
   Left: batch C (craft + repair: 02 15 16 24 25 26 29 30 31 32), D (27 28).
+## THIS WORLD IS DIE (HARMONIE_ThisWorldIsDie, 2026-12-25)
+Owner's new season: survival EXTRACTION in a toxic world, the colony is the
+hub. Not a gate defence. Own code; the owner's reference mod (Dungeon Gate,
+no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
+- PHASES: 1 (0.1.0, done) window, admin page, areas, party, travel, loading
+  screen, zombies. 2 (0.2.0, done) dark sky, radiation (Modern Status bar
+  for the amount, Moodle Framework for the 3 exposure levels), masks /
+  filters, HUD, extraction points. 3 (0.3.0, done) containers filled again +
+  vehicles (tagged ones only). 4 (0.4.0, done) missions, rewards, fuller
+  log. Balance numbers are first guesses: change them after a real test.
+- MISSIONS (TWID_Missions): one board for all (d.board, new every
+  MissionHours), d.mis[user].active keeps COPIES with progress, so a new board
+  or a death never touches a taken one. Taking, handing over and the reward
+  only in the colony, decided on the server; a finished one is taken off the
+  list BEFORE its reward is made. hunt / scout count for the party in the same
+  area; time / quiet / zone are judged in M.onHome (why == "home" only).
+  Kills: OnZombieDead + getAttackedBy on the server. Points to scout =
+  a.marks, sent only to who has the job. Rewards and wanted things are
+  sandbox STRINGS ("Base.X 2/Base.Y 1"), an unknown type is skipped + logged.
+  Small steps are pushed to that one player every 2 s (M.touched).
+  d.stat[user] = totals of the Log page. Admin: "New board", "Finish mine".
+- LOOT (TWID_Loot): the game's own ItemPickerJava.fillContainer decides WHAT,
+  cfg.loot x the kind how much (whole rounds + chance, max 10). modData
+  TWID_loot on the object = ids WE made: at the next opening only those go.
+  Never: IsoThumpable, safehouses, containers opened but not looted, vehicles.
+  Sectors of 30 tiles once each (a.lootDone), nearest first; the loading
+  screen waits for those within L.WAIT.
+- VEHICLES (TWID_Cars): places planned at opening from the map's zones
+  (getVehicleZoneAt, "Nav" roads), made when loaded and 40+ tiles away. The
+  mark is in PART modData (a vehicle's own is not saved). Marked ones whose
+  area is gone are removed when loaded and empty, things inside included.
+- `shared/HARMONIE_TWID/`: TWID_Core (K.FIELDS, dice, geometry), TWID_Server
+  (store + trip states + clock, decides), TWID_Zombies. `client/`: TWID_Client
+  (does the teleport, lock, shield), TWID_Loading, TWID_Map, TWID_Window
+  (kit), TWID_Pages, TWID_Admin, TWID_Float, TWID_Hub (loads all).
+- Trip: go -> prep -> ready -> guard -> in; "back" the same without guard.
+  Head of TWID_Server.lua. Owner's limits: loading fails after 5 min = back to
+  where the trip BEGAN; ready but no press for 10 min = back to the colony,
+  seat free; protection (10 s) counts from the press, an attack ends it.
+- Owner: ONLY zombies this mod made are ever removed (modData TWID, or the
+  persistent outfit id inside the area when the tag was lost). Never add a
+  rule that touches other zombies. The world's own spawning is switched off
+  in the game's sandbox, not here.
+- Zombies can only be made on loaded squares: sectors of 30 tiles, filled
+  once, 40 tiles away from players (22 behind the loading screen).
+- A small correction of the landing square (1-2 tiles) must still teleport:
+  "arrived" is < 1 tile (with 3 people stayed in the water; test_water).
+- Texts: tools/texts_twid.py (also sandbox-options.txt). Pictures:
+  tools/art_twid.py; the owner may put own frames under the same names.
+- RADIATION (TWID_Radiation): table of places in its head; server counts once
+  a second, d.rad[user].v 0-100, client only shows ("rad"). 1 point = -1 %
+  endurance ceiling (server + own client clamp down, never add). Goes down
+  only in the colony (or where there is none at all); no colony set = no
+  radiation outside trips. Masks by the game's tags (gasmask, respirator,
+  improvisedgasmask, scba, hazmatsuit), getUsedDelta = what is LEFT.
+- WAYS OUT: a.exits, chosen at opening, moved to a free square once loaded;
+  leaving only within K.EXIT_REACH (admins anywhere). Time up with people
+  inside = a.over, OvertimeMinutes with severe radiation, then brought back.
+- SKY (TWID_Sky): climate ADMIN values of floats 2, 9, 11, set on the world
+  side only; d.sky = ours, given back when the option goes off.
+- mod.info requires MoodleFramework and ModernStatus; the Lua also runs
+  without them (TWID_Status).
+- NOT tried in the real game: getAttackedBy at OnZombieDead on an MP server
+  (fire, cars), adding / removing carried items there; fillContainer with a nil player on the server and
+  what the client sees (sendAddItemToContainer), item ids across a restart,
+  addVehicleDebug on the server, part modData after a restart,
+  permanentlyRemove in MP, the vehicle zones; masks' getUsedDelta / hasFilter and their sync,
+  the three climate values in MP and how dark they look (DayDarkness), the
+  syncPlayerStats mask, ReduceGeneralHealth on the server, WorldMarkers ring
+  and arrow, the Modern Status bar on an old config, UIWorldMap inside our window (MapUtils names;
+  falls back to a grid, the log line says which), teleport against the
+  anti-cheat of an MP server for non-admins, ghost / invulnerable flags in
+  MP, zombie removal and doZombieSpeed on the server, the health argument of
+  addZombiesInOutfit.
+- Mock tests: scratchpad twid/ (h.py = one Lua runtime for the server and
+  one per client, test.py, shots.py = screenshots).
+
 ## Life With Style vending look (LWS 1.6.1, 2026-12-18)
 - Owner: "the placed vending machine looks like location_shop_accessories_01_16".
   LWS_Vending V.DEFAULT_SPRITE; V.findSprite order: an admin's saved choice
