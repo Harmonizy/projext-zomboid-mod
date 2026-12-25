@@ -62,7 +62,7 @@ function J.behind(p, z, w)
     return out
 end
 FX.def(PHALANX, {
-    cd = 300, dur = 15,
+    cd = 300, dur = 15, lack = function(p) return FX.holds(p, "SPEAR") and {} or { { ic = "ic_lance", key = "IGUI_RNR_Need_spear" } } end,
     use = function(p)
         if not FX.holds(p, "SPEAR") then return false, "IGUI_RNR_Why_noSpear" end
         FX.start(p, PHALANX)

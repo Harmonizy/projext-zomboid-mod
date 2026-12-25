@@ -1,0 +1,307 @@
+[
+ {
+  "id": "performer",
+  "en": "Performer",
+  "th": "นักแสดง",
+  "hex": "#E11D48",
+  "left": "Music",
+  "right": "Dancing",
+  "who": "Coco",
+  "whoth": "โคโค่",
+  "age": 26,
+  "sen": "Still wears one stage earring. The other went to somebody who needed a bribe at a roadblock.",
+  "sth": "ยังใส่ต่างหูเวทีอยู่ข้างเดียว อีกข้างเอาไปแลกทางผ่านด่านให้คนอื่นแล้ว",
+  "abilities": [
+   {
+    "id": "performer.joy_of_stage",
+    "lv": 2,
+    "type": "P",
+    "en": "Joy of the Stage",
+    "th": "สุขบนเวที",
+    "den": "Boredom falls by 4 more every 10 seconds while you play music or dance.",
+    "dth": "ความเบื่อลดเพิ่ม 4 ทุก 10 วินาที ระหว่างเล่นดนตรีหรือเต้น"
+   },
+   {
+    "id": "performer.light_feet",
+    "lv": 4,
+    "type": "P",
+    "en": "Light Feet",
+    "th": "เท้าเบา",
+    "den": "Dancing uses 25% less endurance.",
+    "dth": "เต้นรำเสีย Endurance น้อยลง 25%"
+   },
+   {
+    "id": "performer.street_show",
+    "lv": 6,
+    "type": "P",
+    "en": "Street Show",
+    "th": "เปิดหมวก",
+    "den": "People within 12 tiles lose 3 boredom every 10 seconds while you play music.",
+    "dth": "คนในระยะ 12 ช่องเบื่อน้อยลง 3 ทุก 10 วินาที ระหว่างที่คุณเล่นดนตรี"
+   },
+   {
+    "id": "performer.rally",
+    "lv": 8,
+    "type": "A",
+    "en": "Rally",
+    "th": "ปลุกใจ",
+    "den": "You and everybody within 12 tiles get 20% endurance back at once.",
+    "dth": "คุณและทุกคนในระยะ 12 ช่องได้ Endurance คืน 20% ทันที"
+   },
+   {
+    "id": "performer.big_show",
+    "lv": 10,
+    "type": "U",
+    "en": "The Big Show",
+    "th": "โชว์ใหญ่",
+    "den": "60 seconds: you and everybody within 12 tiles use 40% less endurance.",
+    "dth": "60 วินาที: คุณและทุกคนในระยะ 12 ช่องเสีย Endurance น้อยลง 40%"
+   }
+  ],
+  "circle": "lifestyle"
+ },
+ {
+  "id": "housekeeper",
+  "en": "Housekeeper",
+  "th": "แม่บ้าน",
+  "hex": "#CFE3F5",
+  "left": "Dancing",
+  "right": "Cleaning",
+  "who": "Marge",
+  "whoth": "มาร์จ",
+  "age": 57,
+  "sen": "Hums old dance songs while she mops, and straightens every picture frame she walks past.",
+  "sth": "ถูพื้นไปฮัมเพลงเก่าไป เดินผ่านกรอบรูปเบี้ยวเมื่อไรต้องจัดให้ตรงทุกที",
+  "abilities": [
+   {
+    "id": "housekeeper.quick_broom",
+    "lv": 2,
+    "type": "P",
+    "en": "Quick Broom",
+    "th": "ไม้กวาดไว",
+    "den": "Cleaning takes 15% less time.",
+    "dth": "ทำความสะอาดใช้เวลาน้อยลง 15%"
+   },
+   {
+    "id": "housekeeper.easy_back",
+    "lv": 4,
+    "type": "P",
+    "en": "Easy on the Back",
+    "th": "ไม่ปวดหลัง",
+    "den": "Cleaning uses 25% less endurance.",
+    "dth": "ทำความสะอาดเสีย Endurance น้อยลง 25%"
+   },
+   {
+    "id": "housekeeper.spotless_mood",
+    "lv": 6,
+    "type": "P",
+    "en": "Spotless Mood",
+    "th": "สะอาดแล้วสบายใจ",
+    "den": "Boredom falls by 4 every 10 seconds while you clean.",
+    "dth": "ความเบื่อลดลง 4 ทุก 10 วินาที ระหว่างทำความสะอาด"
+   },
+   {
+    "id": "housekeeper.hurry_up",
+    "lv": 8,
+    "type": "A",
+    "en": "Hurry Up",
+    "th": "เร่งมือ",
+    "den": "60 seconds: crafting, taking things apart, first aid and cleaning take 20% less time.",
+    "dth": "60 วินาที: คราฟต์ รื้อของ ปฐมพยาบาล และทำความสะอาดใช้เวลาน้อยลง 20%"
+   },
+   {
+    "id": "housekeeper.cleaning_storm",
+    "lv": 10,
+    "type": "U",
+    "en": "Cleaning Storm",
+    "th": "พายุทำความสะอาด",
+    "den": "All blood on the floor within 8 tiles is gone at once.",
+    "dth": "คราบเลือดบนพื้นในระยะ 8 ช่องหายไปทันที"
+   }
+  ],
+  "circle": "lifestyle"
+ },
+ {
+  "id": "temple_kid",
+  "en": "Temple Kid",
+  "th": "เด็กวัด",
+  "hex": "#B5793F",
+  "left": "Cleaning",
+  "right": "Meditation",
+  "who": "Tong",
+  "whoth": "ต๋อง",
+  "age": 19,
+  "sen": "Grew up sweeping a temple yard and feeding its dogs. Still wakes at five without a clock.",
+  "sth": "โตมากับการกวาดลานวัดและเลี้ยงหมาวัด ทุกวันนี้ยังตื่นตีห้าเองโดยไม่ต้องมีนาฬิกา",
+  "abilities": [
+   {
+    "id": "temple_kid.calm_sweeping",
+    "lv": 2,
+    "type": "P",
+    "en": "Calm Sweeping",
+    "th": "กวาดใจ",
+    "den": "Stress falls by 3 every 10 seconds while you clean.",
+    "dth": "ความเครียดลดลง 3 ทุก 10 วินาที ระหว่างทำความสะอาด"
+   },
+   {
+    "id": "temple_kid.deep_breath",
+    "lv": 4,
+    "type": "P",
+    "en": "Deep Breath",
+    "th": "หายใจลึก",
+    "den": "3% more endurance comes back every 10 seconds while you meditate or do yoga.",
+    "dth": "ได้ Endurance คืนเพิ่ม 3% ทุก 10 วินาที ระหว่างนั่งสมาธิหรือเล่นโยคะ"
+   },
+   {
+    "id": "temple_kid.even_temper",
+    "lv": 6,
+    "type": "P",
+    "en": "Even Temper",
+    "th": "ใจเย็น",
+    "den": "Stress rises 20% slower.",
+    "dth": "ความเครียดขึ้นช้าลง 20%"
+   },
+   {
+    "id": "temple_kid.composed_mind",
+    "lv": 8,
+    "type": "A",
+    "en": "Composed Mind",
+    "th": "ตั้งสติ",
+    "den": "Takes away 50 panic and 30 stress at once.",
+    "dth": "ตื่นตระหนกลด 50 และเครียดลด 30 ทันที"
+   },
+   {
+    "id": "temple_kid.still_mind",
+    "lv": 10,
+    "type": "U",
+    "en": "Still Mind",
+    "th": "ใจนิ่ง",
+    "den": "60 seconds: no panic and no stress.",
+    "dth": "60 วินาที: ไม่ตื่นตระหนกและไม่เครียดเลย"
+   }
+  ],
+  "circle": "lifestyle"
+ },
+ {
+  "id": "therapist",
+  "en": "Therapist",
+  "th": "นักบำบัด",
+  "hex": "#DDF0B4",
+  "left": "Meditation",
+  "right": "Art",
+  "who": "Iris",
+  "whoth": "ไอริส",
+  "age": 47,
+  "sen": "Carries a tin of broken crayons and offers one before asking anything.",
+  "sth": "พกกล่องสีเทียนหักๆ ติดตัว ยื่นให้เลือกแท่งนึงก่อนจะถามอะไรเสมอ",
+  "abilities": [
+   {
+    "id": "therapist.read_mood",
+    "lv": 2,
+    "type": "P",
+    "en": "Read Your Mood",
+    "th": "อ่านใจตัวเอง",
+    "den": "Your stress, boredom and unhappiness as numbers on the screen.",
+    "dth": "เห็นความเครียด ความเบื่อ และความเศร้าของตัวเองเป็นตัวเลขบนจอ"
+   },
+   {
+    "id": "therapist.soothing_colors",
+    "lv": 4,
+    "type": "P",
+    "en": "Soothing Colours",
+    "th": "สีบำบัด",
+    "den": "Stress falls by 3 every 10 seconds while you paint or sculpt.",
+    "dth": "ความเครียดลดลง 3 ทุก 10 วินาที ระหว่างวาดรูปหรือปั้น"
+   },
+   {
+    "id": "therapist.kind_words",
+    "lv": 6,
+    "type": "A",
+    "en": "Kind Words",
+    "th": "คุยกันหน่อย",
+    "den": "One person within 3 tiles loses 30 stress and 20 unhappiness. Other players are asked first.",
+    "dth": "คนหนึ่งคนในระยะ 3 ช่องเครียดน้อยลง 30 และเศร้าน้อยลง 20 ถ้าเป็นผู้เล่นอื่นจะถามเขาก่อน"
+   },
+   {
+    "id": "therapist.quiet_circle",
+    "lv": 8,
+    "type": "P",
+    "en": "Quiet Circle",
+    "th": "วงสมาธิ",
+    "den": "Others who meditate or do yoga within 12 tiles of you lose 3 more stress every 10 seconds.",
+    "dth": "คนอื่นที่นั่งสมาธิหรือเล่นโยคะในระยะ 12 ช่องเครียดน้อยลงเพิ่มอีก 3 ทุก 10 วินาที"
+   },
+   {
+    "id": "therapist.group_session",
+    "lv": 10,
+    "type": "U",
+    "en": "Group Session",
+    "th": "บำบัดหมู่",
+    "den": "Stress, boredom and unhappiness of everybody within 12 tiles are gone at once.",
+    "dth": "ความเครียด ความเบื่อ และความเศร้าของทุกคนในระยะ 12 ช่องหายไปทันที"
+   }
+  ],
+  "circle": "lifestyle"
+ },
+ {
+  "id": "artist",
+  "en": "Artist",
+  "th": "ศิลปิน",
+  "hex": "#5B6CFF",
+  "left": "Art",
+  "right": "Music",
+  "who": "Milo",
+  "whoth": "ไมโล",
+  "age": 24,
+  "sen": "Writes lyrics on walls, receipts and his own arm. Has never finished an album, only songs.",
+  "sth": "จดเนื้อเพลงบนกำแพง บนใบเสร็จ บนแขนตัวเอง ไม่เคยทำอัลบั้มจบสักชุด มีแต่เพลงเดี่ยวๆ",
+  "abilities": [
+   {
+    "id": "artist.joyful_work",
+    "lv": 2,
+    "type": "P",
+    "en": "Joyful Work",
+    "th": "งานสร้างสุข",
+    "den": "Unhappiness falls by 3 more every 10 seconds while you paint, sculpt or play music.",
+    "dth": "ความเศร้าลดเพิ่ม 3 ทุก 10 วินาที ระหว่างวาดรูป ปั้น หรือเล่นดนตรี"
+   },
+   {
+    "id": "artist.inspiration",
+    "lv": 4,
+    "type": "P",
+    "en": "Inspiration",
+    "th": "แรงบันดาลใจ",
+    "den": "10% more XP in Music and Art.",
+    "dth": "ได้ XP ดนตรีและศิลปะเพิ่ม 10%"
+   },
+   {
+    "id": "artist.finished_piece",
+    "lv": 6,
+    "type": "P",
+    "en": "Finished Piece",
+    "th": "ผลงานเสร็จ",
+    "den": "Finishing a painting or a sculpture takes away all boredom.",
+    "dth": "วาดรูปหรือปั้นงานเสร็จหนึ่งชิ้น ความเบื่อหายหมดทันที"
+   },
+   {
+    "id": "artist.lullaby",
+    "lv": 8,
+    "type": "A",
+    "en": "Lullaby",
+    "th": "เพลงกล่อม",
+    "den": "You and everybody within 12 tiles lose 40 panic and 20 stress.",
+    "dth": "คุณและทุกคนในระยะ 12 ช่องตื่นตระหนกน้อยลง 40 และเครียดน้อยลง 20"
+   },
+   {
+    "id": "artist.masterwork",
+    "lv": 10,
+    "type": "U",
+    "en": "Masterwork",
+    "th": "เพลงเอก",
+    "den": "60 seconds: you and everybody within 12 tiles get 20% more XP in every skill.",
+    "dth": "60 วินาที: คุณและทุกคนในระยะ 12 ช่องได้ XP ทุกสกิลเพิ่ม 20%"
+   }
+  ],
+  "circle": "lifestyle"
+ }
+]

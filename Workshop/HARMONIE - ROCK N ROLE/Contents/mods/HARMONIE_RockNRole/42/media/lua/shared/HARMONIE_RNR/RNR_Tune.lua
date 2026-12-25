@@ -143,12 +143,34 @@ K.DIALS = {
     ["rescue_specialist.firefighter_gear"] = { { "Rescue:GEAR", "pc", "harm" }, { "Rescue:HOT", "pc", "save" } },
     ["rescue_specialist.escape_route"] = { { "Rescue:MORE", "pc", "doors" }, { "Rescue:QUENCH", "pc", "time" } },
     ["rescue_specialist.last_stand"] = { { "Rescue:STAND:fire", "pc", "harm" }, { "Rescue:STAND:save", "pc", "save" } },
+    ["performer.joy_of_stage"] = { { "Life:STAGE", "n", "calm" } },
+    ["performer.light_feet"] = { { "Life:FEET", "pc", "save" } },
+    ["performer.street_show"] = { { "Life:SHOW:range", "n", "range" }, { "Life:SHOW:calm", "n", "calm" } },
+    ["performer.rally"] = { { "Life:RALLY:range", "n", "range" }, { "Life:RALLY:give", "pc", "give" } },
+    ["performer.big_show"] = { { "Life:BIG:range", "n", "range" }, { "Life:BIG:save", "pc", "save" } },
+    ["housekeeper.quick_broom"] = { { "Life:QUICK", "pc", "time" } },
+    ["housekeeper.easy_back"] = { { "Life:BACK", "pc", "save" } },
+    ["housekeeper.spotless_mood"] = { { "Life:SPOTLESS", "n", "calm" } },
+    ["housekeeper.hurry_up"] = { { "Life:HURRY", "pc", "time" } },
+    ["housekeeper.cleaning_storm"] = { { "Life:STORM", "n", "range" } },
+    ["temple_kid.calm_sweeping"] = { { "Life:SWEEP", "n", "calm" } },
+    ["temple_kid.deep_breath"] = { { "Life:BREATH", "pc", "give" } },
+    ["temple_kid.even_temper"] = { { "Life:EVEN", "pc", "stress" } },
+    ["temple_kid.composed_mind"] = { { "Life:COMPOSED:panic", "n", "calmPanic" }, { "Life:COMPOSED:stress", "n", "calmStress" } },
+    ["therapist.soothing_colors"] = { { "Life:COLORS", "n", "calm" } },
+    ["therapist.kind_words"] = { { "Life:WORDS:range", "n", "range" }, { "Life:WORDS:stress", "n", "calmStress" }, { "Life:WORDS:sad", "n", "calmSad" } },
+    ["therapist.quiet_circle"] = { { "Life:CIRCLE:range", "n", "range" }, { "Life:CIRCLE:calm", "n", "calm" } },
+    ["therapist.group_session"] = { { "Life:GROUP", "n", "range" } },
+    ["artist.joyful_work"] = { { "Life:JOY", "n", "calm" } },
+    ["artist.inspiration"] = { { "Life:IDEA", "pc", "xp" } },
+    ["artist.lullaby"] = { { "Life:LULLABY:range", "n", "range" }, { "Life:LULLABY:panic", "n", "calmPanic" }, { "Life:LULLABY:stress", "n", "calmStress" } },
+    ["artist.masterwork"] = { { "Life:MASTER:range", "n", "range" }, { "Life:MASTER:xp", "pc", "xp" } },
 }
 -- a length that other code reads too; a massage has a fixed one
 local LINK = { ["auto_electrician.emergency_grid"] = "Engineer:GRID:sec", ["paramedic.golden_minute"] = "Paramedic:HOLD", ["tracker.hunting_ground"] = "Tracker:GROUND_SEC" }
 local NO_DUR = { ["traditional_healer.therapeutic_treatment"] = true }
 -- parts of something: 95 percent at most, or the thing would cost nothing at all
-local PART = { save = true, wear = true, care = true, panic = true, reload = true, aim = true, recoil = true, time = true, slow = true, blood = true, harm = true, fuel = true, less = true, stiff = true, load = true, below = true, give = true, cost = true, part = true, cond = true }
+local PART = { save = true, wear = true, care = true, panic = true, reload = true, aim = true, recoil = true, time = true, slow = true, blood = true, harm = true, fuel = true, less = true, stiff = true, stress = true, load = true, below = true, give = true, cost = true, part = true, cond = true }
 
 -- ------------------------------------------------------------------ where a number lives
 local function place(where)
@@ -168,6 +190,13 @@ local function raw(kind, n)
     if kind == "pc" then return n / 100 elseif kind == "x" then return 1 + n / 100 elseif kind == "inv" then return 1 - n / 100 end
     return n
 end
+-- an ability of a circle, whether its mod is there or not
+function K.ofCircle(abId)
+    for _, list in pairs(K.CIRCLE_PROFS or {}) do
+        for _, pr in ipairs(list) do for _, a in ipairs(pr.abilities) do if a.id == abId then return true end end end
+    end
+    return false
+end
 -- the normal values, read once before anything is changed
 local function setup()
     if K.dialSet then return end
@@ -175,7 +204,10 @@ local function setup()
     for abId, list in pairs(K.DIALS) do
         for _, d in ipairs(list) do
             local t, key = place(d[1])
-            if not K.ABILITY[abId] or not t then K.logOnce("dial:" .. d[1], "Tune", "the number %s of %s is not there -- it cannot be changed", d[1], abId)
+            local life = not K.ABILITY[abId] and K.ofCircle(abId)
+            if life then         -- the mod of its circle is not there (yet): K.newDials looks again
+            elseif d.t then K.dialSet[d[1]] = d      -- seen before anything was changed: keeps its normal value
+            elseif not K.ABILITY[abId] or not t then K.logOnce("dial:" .. d[1], "Tune", "the number %s of %s is not there -- it cannot be changed", d[1], abId)
             else
                 local n = shown(d[2], t[key])
                 local pct = d[2] ~= "n"
@@ -188,7 +220,12 @@ local function setup()
             end
         end
     end
-    for abId, d in pairs(FX.DEF) do d.cd0, d.dur0 = d.cd, d.dur end
+    for abId, d in pairs(FX.DEF) do d.cd0, d.dur0 = d.cd0 or d.cd, d.dur0 or d.dur end
+end
+-- a circle came with abilities of its own: their numbers too
+function K.newDials()
+    K.dialSet = nil
+    K.applyTune(K.tune)
 end
 function K.dials(abId)
     setup()

@@ -157,9 +157,18 @@ function J.worst(v)
     table.sort(list, function(a, b) if a.c ~= b.c then return a.c < b.c end return a.id < b.id end)
     return list
 end
+-- a spare for one of the parts that need it (no worn part: the car is good, and that is said when pressed)
+function J.spare(p)
+    local v = M.vehicle(p)
+    local list = v and J.worst(v) or {}
+    for _, q in ipairs(list) do if #N.find(p, J.takes(q)) > 0 then return true end end
+    if v then return #list == 0 end
+    for _, set in pairs(J.TAKES) do if #N.find(p, set) > 0 then return true end end
+    return false
+end
 function J.heal(p) return (15 + 2.5 * (tonumber(call(p, "getPerkLevel", K.perk("Mechanics"))) or 0)) end
 FX.def(ALL, {
-    cd = 1800,
+    cd = 1800, lack = N.lacks({ tool = M.tool("wrench") }, { { "ic_car", "car", function(p) return M.vehicle(p) ~= nil end }, { "ic_gear", "spare", J.spare } }),
     use = function(p)
         local v = M.vehicle(p)
         if not v then return false, "IGUI_RNR_Why_noCar" end

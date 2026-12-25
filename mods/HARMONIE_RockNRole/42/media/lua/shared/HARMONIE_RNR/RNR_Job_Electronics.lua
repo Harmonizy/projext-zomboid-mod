@@ -159,15 +159,23 @@ function J.report(p, e)
     end
     return out
 end
+-- any radio that can send: the known ones, and those of other mods that say so themselves
+function J.radio(p)
+    local hit = false
+    N.walk(p, function(it, t)
+        if J.RADIO[t] or call(call(it, "getDeviceData"), "getIsTwoWay") == true then hit = true; return false end
+    end)
+    return hit
+end
 function J.send(p, e)
-    if not N.has(p, J.RADIO) then K.toClient(p, "net", { none = true }); return end
+    if not J.radio(p) then K.toClient(p, "net", { none = true }); return end
     K.toClient(p, "net", { list = J.report(p, e) })
 end
 FX.def(NET, {
-    cd = 1200, dur = 600,
+    cd = 1200, dur = 600, lack = N.lacks(nil, { { "ic_radio", "radio", J.radio } }),
     use = function(p, e)
         if not e.sensors or #e.sensors == 0 then return false, "IGUI_RNR_Why_noSensor" end
-        if not N.has(p, J.RADIO) then return false, "IGUI_RNR_Why_noRadio" end
+        if not J.radio(p) then return false, "IGUI_RNR_Why_noRadio" end
         FX.start(p, NET, { n = 0 })
         J.send(p, e)
         LOG("%s: surveillance network with %d sensor(s)", K.nameOf(p), #e.sensors)

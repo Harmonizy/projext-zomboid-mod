@@ -2478,6 +2478,58 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.16.1 (owner: "grey is meant for what is ON A SLOT"): only the
+  slots turn grey (the bar and the four slots of the window: artTile with
+  `grey = true`), never the lists. C.lackOf answers only for a slotted ability.
+  Ability tab: a tick "only the abilities I have", on at first, kept in the
+  prefs file as `mine` ("0" = off); it replaces the buttons all / open.
+- ROCK N ROLE 1.16.0 (owner: "an Active that needs things must not be
+  pressable, grey it; hover says what is MISSING, not everything; tools by
+  tag, not only by name"):
+  - ONE question for screen and server: `FX.lack(p, ability, pick)` -> list
+    of { ic, key, n }. An ability gets it with `lack = N.lacks(q, things)` in
+    its FX.def (q = needs / tool / tools as for crafts; things = { ic, Need_
+    key, test }). FX.use asks it before d.use and answers Why_lack; the client
+    (SL.lack, looked up at most every 0.7 s) greys the slot, the tile in the
+    Ability tab, a choice in the menu, the right-click option and the work
+    window. A new Active that takes things MUST have `lack`. Its test runs on
+    the client too: use nothing only the server knows (sensors stay a refusal).
+  - Tags: `N.tag(set, { "base:hammer" }, never)` beside the names, and
+    `N.fits(set, item, type)` in place of `set[type]`. Asked once per full
+    type. hasTag takes an ItemTag, never a string: only through N.hasTag.
+    The game has NO tag for blowtorch, candle, nails, screws, scrap, plank,
+    clay, bricks, toolbox, engine parts, electronics: names only. A radio
+    counts by getDeviceData():getIsTwoWay().
+  - UNVERIFIED in the game: everything of 1.16.0 (mock tests only).
+- ROCK N ROLE 1.15.2: the owner's own portraits of the five Lifestyle
+  professions, cut from his sheet (34 - 38, 1536 x 1024, not in the repo) with
+  `tools/faces_life.py <sheet>`, same two pictures as `faces_rnr.py`. The card
+  shows their numbers 34 - 38 as on the sheet, not 01 - 05.
+
+- ROCK N ROLE 1.15.1: the five Lifestyle professions have colours of their own
+  (owner: never one of the 33): performer #E11D48, housekeeper #CFE3F5,
+  temple_kid #B5793F, therapist #DDF0B4, artist #5B6CFF. Tong is 19: every
+  character of the owner's art plan is an adult. Same colours, ages and stories
+  as cards 34-38 of the owner's character document (not in the repo).
+
+- ROCK N ROLE 1.15.0: the Lifestyle circle has FIVE PROFESSIONS with 25
+  abilities (owner's names): performer (Music+Dancing), housekeeper
+  (Dancing+Cleaning), temple_kid (Cleaning+Meditation), therapist
+  (Meditation+Art), artist (Art+Music). Source `tools/rnr_life.json`, built
+  into `K.CIRCLE_PROFS`; `K.findCircles` appends them to K.PROFS as 34..38 only
+  while all five skills exist, so the wheel's size is `#K.ORDER` (33), NEVER
+  `#K.PROFS`. `K.profsOf(id)` / `K.ringOf(i)` know both rings. Without the mod
+  the abilities stay in the record but are not shown (S.stateOf).
+  Logic `RNR_Job_Lifestyle.lua`: what a player does (music, dance, clean, zen,
+  art) is read from HIS OWN action queue (client `RNR_Life.lua`) and told to the
+  world side (command "doing", at a change + every 5 s, kept 12 s). YOGA is a
+  hidden skill inside Lifestyle (HiddenSkills), no perk: it cannot be a line of
+  the circle; LSYogaAction counts as "zen" like LSMeditateAction.
+  LSCleanObject has no length (-1): its `calcCRate` is wrapped (steps shorter).
+  The 25 quotes wait for the owner's check. NOT confirmed in
+  the game: every Lifestyle hook (names read in its code only), above all
+  square removeBlood seen by other players, and the shorter scrubbing.
+
 - ROCK N ROLE 1.14.1: sandbox BetaTest (off by default): K.isAdmin is true for
   EVERYONE (tabs Debug and Balance, all tools, also on others; logged) and the
   Money offer is 1 Money = BetaAP (100) instead of ExchangeMoney/ExchangeAP.

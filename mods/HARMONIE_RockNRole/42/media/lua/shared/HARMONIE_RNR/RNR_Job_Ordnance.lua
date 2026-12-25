@@ -84,7 +84,7 @@ M.itemWork(PARTS, {
 -- ------------------------------------------------------------------ balance
 FX.def(BALANCE, {})
 M.itemWork(BALANCE, {
-    sec = 7, picks = { "swift", "sturdy" }, tool = M.tool("hammer"), needs = { M.need("strips", "strong", "LeatherStrips", 2), M.need("tape", "needle", "DuctTape", 1, true) },
+    sec = 7, picks = { "swift", "sturdy" }, tool = M.tool("hammer"), needs = { M.need("strips", "strong", "LeatherStrips", 2), M.need("tape", "needle", "DuctTape", 1, true, { "base:tape" }) },
     test = function(p, it, pick)
         if not M.melee(it) or (num(it, "getCondition") or 0) <= 0 then return false, "IGUI_RNR_Why_noMelee" end
         if pick and (M.note(it) or {}).bal == (pick == "swift" and "light" or "sturdy") then return false, "IGUI_RNR_Why_sameChoice" end
@@ -102,7 +102,7 @@ M.itemWork(BALANCE, {
 -- ------------------------------------------------------------------ reforge
 J.FORGE = { needs = { M.need("scrap", "gear", "ScrapMetal", 3) }, tool = M.tool("hammer") }
 FX.def(FORGE, {
-    cd = 1800,
+    cd = 1800, lack = N.lacks(J.FORGE, { { "ic_sword", "melee", function(p) return M.held(p) ~= nil end } }),
     use = function(p)
         local w = M.held(p)
         if not w then return false, "IGUI_RNR_Why_noMelee" end

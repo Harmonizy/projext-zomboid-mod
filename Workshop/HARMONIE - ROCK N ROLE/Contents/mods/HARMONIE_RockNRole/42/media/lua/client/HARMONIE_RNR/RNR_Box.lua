@@ -93,8 +93,22 @@ function BX.itemName(t)
     local ok, name = pcall(getItemNameFromFullType, t)
     return ok and name and tostring(name) or tostring(t)
 end
+-- "Plank x 2, Tongs": what is missing, and only that (list from FX.lack or N.stock)
+function BX.lackText(list)
+    local out = {}
+    for i, m in ipairs(list) do out[i] = T(m.key) .. (m.n and " x " .. tostring(m.n) or "") end
+    return table.concat(out, ", ")
+end
 function BX.word(v)
     v = tostring(v)
+    if v:sub(1, 5) == "lack:" then
+        local list = {}
+        for w in v:sub(6):gmatch("[^;]+") do
+            local key, n = w:match("^([%w_]+)%*?(%d*)$")
+            if key then list[#list + 1] = { key = key, n = n ~= "" and n or nil } end
+        end
+        return BX.lackText(list)
+    end
     if v:sub(1, 5) == "item:" then return BX.itemName(v:sub(6)) end
     if v:sub(1, 5) == "part:" then
         local ok, name = pcall(function() return BodyPartType.getDisplayName(BodyPartType.FromIndex(tonumber(v:sub(6)))) end)

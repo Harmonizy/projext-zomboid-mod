@@ -1,4 +1,4 @@
-# HARMONIE - ROCK N ROLE: one pixel picture for each of the 165 abilities.
+# HARMONIE - ROCK N ROLE: one pixel picture for each of the 190 abilities.
 #   python3 tools/abilities_rnr.py          (needs Pillow and numpy)
 # writes 42/media/textures/HARMONIE_RNR/a_<profession>_<1-5>.png (128 x 128) and
 # its twins a_..._m.png (64 x 64, dot for dot) and a_..._s.png (36 x 36).
@@ -336,8 +336,135 @@ def crucible(p):
     p.line([(-13, 5), (12, 5)], 3, 'P', **T.FL)
 
 
+# ------------------------------------------------------------------ the Lifestyle circle
+@thing
+def mic(p, grip='P'):
+    p.line([(0, 0), (0, 21)], 6.5, grip, v='round')
+    p.rect(-6, -4, 12, 5, 'gold', b=1.6)
+    p.ell(0, -12, 9, 9.6, 'steel', v='round')
+    p.line([(-7, -14), (7, -14)], 1.4, 'dark', **T.FL)
+    p.line([(-7.5, -10), (7.5, -10)], 1.4, 'dark', **T.FL)
+
+
+@thing
+def guitar(p, body='wood'):
+    p.line([(0, -4), (0, -21)], 4.4, 'bark')
+    p.rect(-4, -25, 8, 6, 'dark', b=1.4)
+    p.ell(0, 1, 9.5, 8, body, v='round')
+    p.ell(0, 12, 13, 10.5, body, v='round')
+    p.ell(0, 6, 4, 4, 'dark', v='flat')
+    p.rect(-6, 14, 12, 3, 'P', **T.FL)
+    p.line([(0, -20), (0, 15)], 1.2, 'cloth', **T.FL)
+
+
+@thing
+def lotus(p, mat='P'):
+    for x, r in ((-15, -52), (15, 52), (-8, -26), (8, 26)):
+        p.ell(x, 5, 6, 13, mat, v='round', rot=r)
+    p.ell(0, 1, 6.6, 15, mat, v='round', add=.12)
+    p.ell(0, 17, 19, 4, 'leaf', v='round')
+
+
+@thing
+def sitter(p, mat='P'):
+    """somebody who sits cross-legged"""
+    p.line([(-15, 17), (0, 13), (15, 17)], 8, 'dark', v='round')
+    p.poly([(-9, 13), (-11, -3), (-5, -8), (5, -8), (11, -3), (9, 13)], mat, b=3)
+    p.line([(-10, -2), (-16, 7), (-13, 14)], 4, 'skin', v='round')
+    p.line([(10, -2), (16, 7), (13, 14)], 4, 'skin', v='round')
+    p.ell(0, -15, 6.6, 7.4, 'skin', v='round')
+    p.ell(0, -20, 6.4, 3.4, 'dark', v='flat')
+
+
+@thing
+def palette(p):
+    p.ell(0, 0, 21, 16, 'pale', v='round')
+    p.ell(9, 7, 4, 3.4, 'dark', v='flat')
+    for x, y, m in ((-12, 2, 'red'), (-8, -7, 'gold'), (2, -10, 'green'), (12, -5, 'water'), (-4, 8, 'P')):
+        p.ell(x, y, 3.8, 3.4, m, v='round')
+
+
+@thing
+def brush(p, tip='P'):
+    p.line([(0, 20), (0, -6)], 3.8, 'wood', v='round')
+    p.rect(-3, -10, 6, 6, 'steel', b=1.4)
+    p.poly([(-4, -10), (4, -10), (3, -18), (0, -23), (-3, -18)], tip, b=2)
+
+
+@thing
+def canvas(p):
+    p.line([(-9, 14), (-14, 23)], 3, 'wood')
+    p.line([(9, 14), (14, 23)], 3, 'wood')
+    p.rect(-17, -20, 34, 35, 'wood', b=2)
+    p.rect(-14, -17, 28, 29, 'paper', b=1)
+    p.ell(6, -9, 4.4, 4.4, 'gold', v='flat')
+    p.poly([(-14, 12), (-14, 2), (-5, -6), (3, 3), (8, -1), (14, 6), (14, 12)], 'P', b=2)
+
+
+@thing
+def dancer(p, mat='P'):
+    p.line([(0, 2), (-7, 11), (-5, 22)], 4.6, 'dark', v='round')
+    p.line([(1, 2), (10, 5), (17, 13)], 4.6, 'dark', v='round')
+    p.line([(-1, -8), (1, 3)], 9, mat, v='round')
+    p.line([(-3, -9), (-12, -13), (-14, -22)], 3.8, 'skin', v='round')
+    p.line([(3, -8), (12, -8), (18, -15)], 3.8, 'skin', v='round')
+    p.ell(0, -17, 5.6, 6.2, 'skin', v='round')
+    p.ell(-1, -21, 5.6, 3.2, 'dark', v='flat')
+
+
+@thing
+def bucket(p):
+    p.ring(0, -6, 12, 2, 'steel', 180, 360)
+    p.poly([(-13, -6), (13, -6), (9, 16), (-9, 16)], 'P', b=4)
+    p.ell(0, -6, 13, 4, 'water', b=1.4)
+
+
+@thing
+def bubble(p, mat='cloth'):
+    """somebody says something"""
+    p.poly([(-4, 8), (6, 8), (-9, 19)], mat, b=2)
+    p.ell(0, -2, 19, 13, mat, v='round')
+
+
+@thing
+def smile(p):
+    p.ell(0, 0, 16, 16, 'gold', v='round')
+    p.ell(-6, -4, 2.2, 3, 'dark', v='flat')
+    p.ell(6, -4, 2.2, 3, 'dark', v='flat')
+    p.ring(0, 1, 8.4, 2.6, 'dark', 20, 160, v='flat')
+
+
+PIC.update({
+    'joy_of_stage': lambda p: (mic(p, -7, 2, .86, -24), smile(p, 11, 7, .56), note(p, 11, -13, .44)),
+    'light_feet': lambda p: (dancer(p, -3, 0, .92), speed(p, 14, 11, .44), note(p, 15, -10, .36)),
+    'street_show': lambda p: (guitar(p, 0, -4, .82, 24), person(p, -14, 14, .42), person(p, 14, 14, .42, mat='gold')),
+    'rally': lambda p: (rays(p, 0, 4, 17, 23, 9, 'gold', 2, 180, 380), fist(p, 0, 3, .84), arrow(p, 16, -10, .34)),
+    'big_show': lambda p: (rays(p, 0, 0, 16, 25, 12, 'P', 2.4), star(p, 0, -3, .96), mic(p, 0, 5, .72)),
+    'quick_broom': lambda p: (broom(p, -3, 0, .92, 24), speed(p, 14, 6, .56)),
+    'easy_back': lambda p: (bucket(p, -7, 6, .74), broom(p, 6, -2, .80, -20), heart(p, 14, 12, .36)),
+    'spotless_mood': lambda p: (bucket(p, -8, 8, .72), smile(p, 9, -5, .66), sparks(p, (-14, -13, 5), (16, 14, 4))),
+    'hurry_up': lambda p: (clock(p, -5, -3, .84), palm(p, 9, 8, .72, 0, -1), speed(p, -14, 14, .40)),
+    'cleaning_storm': lambda p: (turn(p, 0, 0, 1.12, 0, mat='water', a0=-160, a1=110), broom(p, 0, 0, .80, 30), drop(p, -14, 10, .36, mat='blood'), sparks(p, (14, -13, 5), (15, 12, 4))),
+    'calm_sweeping': lambda p: (broom(p, -9, -1, .84, 16), lotus(p, 8, 9, .60)),
+    'deep_breath': lambda p: (sitter(p, -4, 3, .88), waves(p, 9, -8, .52)),
+    'even_temper': lambda p: (heart(p, 0, -5, .86, mat='P'), ripples(p, 0, 13, .74)),
+    'composed_mind': lambda p: (sitter(p, 0, 6, .74), pulse(p, 0, -16, .60), check(p, 15, 13, .38, mat='gold')),
+    'still_mind': lambda p: (rays(p, 0, -1, 17, 25, 12, 'gold', 2), lotus(p, 0, 10, .86), sitter(p, 0, -5, .66)),
+    'read_mood': lambda p: (smile(p, -6, -4, .84), magnifier(p, 9, 7, .62)),
+    'soothing_colors': lambda p: (palette(p, -2, 4, .90), brush(p, 9, -6, .74, 32)),
+    'kind_words': lambda p: (person(p, -9, 8, .66), bubble(p, 7, -9, .74), heart(p, 7, -10, .40)),
+    'quiet_circle': lambda p: (sitter(p, 0, -9, .56), sitter(p, -12, 8, .56, mat='gold'), sitter(p, 12, 8, .56, mat='water')),
+    'group_session': lambda p: (person(p, -13, 8, .58, mat='water'), person(p, 13, 8, .58, mat='gold'), person(p, 0, 11, .68), heart(p, 0, -13, .62)),
+    'joyful_work': lambda p: (palette(p, -3, 7, .74), guitar(p, 8, -5, .60, 28), smile(p, -11, -11, .46)),
+    'inspiration': lambda p: (bulb(p, -4, 0, .92), note(p, 13, -8, .46), brush(p, 13, 11, .44, 30)),
+    'finished_piece': lambda p: (canvas(p, -2, 0, .88), check(p, 12, 12, .48)),
+    'lullaby': lambda p: (moon(p, -4, -2, .88), note(p, 11, 5, .58), sparks(p, (12, -14, 4), (-14, 14, 3.4))),
+    'masterwork': lambda p: (rays(p, 0, 0, 17, 25, 12, 'gold', 2), guitar(p, 0, 2, .92, 22), crown(p, -10, -14, .42), note(p, 14, -9, .42)),
+})
+
+
 def draw():
-    data = json.load(open(os.path.join(HERE, 'rnr_data.json'), encoding='utf-8'))
+    data = [p for f in ('rnr_data.json', 'rnr_life.json') for p in json.load(open(os.path.join(HERE, f), encoding='utf-8'))]
     done, seen = [], {}
     for pr in data:
         for n, a in enumerate(pr['abilities']):

@@ -86,7 +86,7 @@ M.built(DESIGN, function(p, made)
 end)
 
 -- ------------------------------------------------------------------ mending
-local PLANK, NAILS, CLOTH = M.need("plank", "log", "Plank", 1), M.need("nails", "pin", "Nails", 4), M.need("sheet", "wool", "Sheet", 2)
+local PLANK, NAILS, CLOTH = M.need("plank", "log", "Plank", 1), M.need("nails", "pin", "Nails", 4), M.need("sheet", "wool", "Sheet", 2, nil, { "base:sheet" })
 FX.def(FIX, {})
 function J.setBed(o, step, p) M.mark(o, function(n) n.bed, n.by = J.BEDS[step], K.nameOf(p) end) end
 M.placeWork(FIX, {
@@ -94,7 +94,7 @@ M.placeWork(FIX, {
     icon = function(o, pick) return pick == "bedfix" and "ic_bed" or "ic_tool" end,
     sub = {
         mend = { sec = 6, needs = { PLANK, NAILS }, tool = M.tool("hammer") },
-        bedfix = { sec = 6, needs = { CLOTH, M.need("thread", "needle", "Thread", 2, true) }, tool = { types = N.NEEDLE, ic = "ic_needle", key = "IGUI_RNR_Need_needle" } },
+        bedfix = { sec = 6, needs = { CLOTH, { types = N.THREAD, n = 2, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_thread" } }, tool = { types = N.NEEDLE, ic = "ic_needle", key = "IGUI_RNR_Need_needle" } },
     },
     test = function(p, o, pick)
         if not M.allowed(p, call(o, "getSquare")) then return false, "IGUI_RNR_Why_safehouse" end
@@ -122,18 +122,24 @@ M.placeWork(FIX, {
 -- ------------------------------------------------------------------ one masterpiece
 J.MASTER = {
     big = { needs = { M.need("plank", "log", "Plank", 2), M.need("screws", "pin", "Screws", 6) }, tool = M.tool("screwdriver") },
-    sleep = { needs = { M.need("plank", "log", "Plank", 2), M.need("sheet", "wool", "Sheet", 2), M.need("pillow", "feather", { "Pillow", "Pillow_Crafted" }, 1) }, tool = M.tool("hammer") },
+    sleep = { needs = { M.need("plank", "log", "Plank", 2), CLOTH, M.need("pillow", "feather", { "Pillow", "Pillow_Crafted" }, 1, nil, { "base:pillow" }) }, tool = M.tool("hammer") },
 }
+local function target(p, bed)
+    return M.nearest(p, M.REACH, function(q)
+        if not M.allowed(p, call(q, "getSquare")) then return false end
+        if bed then return (J.bedOf(q) or 3) < 3 and not (M.has(q) or {}).crown end
+        return J.box(q) and ((M.has(q) or {}).room or 0) < J.MORE and (num(call(q, "getContainer"), "getCapacity") or 100) < M.ROOM_TOP
+    end)
+end
+local boxLack = N.lacks(J.MASTER.big, { { "ic_chair", "box", function(p) return target(p, false) ~= nil end } })
+local bedLack = N.lacks(J.MASTER.sleep, { { "ic_bed", "bed", function(p) return target(p, true) ~= nil end } })
 FX.def(MASTER, {
     cd = 1800, picks = { "big", "sleep" },
+    lack = function(p, pick) return (pick == "sleep" and bedLack or boxLack)(p) end,
     use = function(p, e, args)
         local pick = args.pick == "sleep" and "sleep" or "big"
         local bed = pick == "sleep"
-        local o = M.nearest(p, M.REACH, function(q)
-            if not M.allowed(p, call(q, "getSquare")) then return false end
-            if bed then return (J.bedOf(q) or 3) < 3 and not (M.has(q) or {}).crown end
-            return J.box(q) and ((M.has(q) or {}).room or 0) < J.MORE and (num(call(q, "getContainer"), "getCapacity") or 100) < M.ROOM_TOP
-        end)
+        local o = target(p, bed)
         if not o then return false, bed and "IGUI_RNR_Why_noBed" or "IGUI_RNR_Why_noBox" end
         local q = J.MASTER[pick]
         if not N.stock(p, q) then return false, bed and "IGUI_RNR_Why_bedNeeds" or "IGUI_RNR_Why_boxNeeds" end

@@ -45,6 +45,7 @@ require "HARMONIE_RNR/RNR_Job_Electronics"
 require "HARMONIE_RNR/RNR_Job_Potter"
 require "HARMONIE_RNR/RNR_Job_Bricklayer"
 require "HARMONIE_RNR/RNR_Job_Contractor"
+require "HARMONIE_RNR/RNR_Job_Lifestyle"
 require "HARMONIE_RNR/RNR_Tune"
 require "HARMONIE_RNR/RNR_Exchange"
 local K = HARMONIE_RNR
@@ -83,7 +84,7 @@ function C.setPref(k, v)
     if not getFileWriter then return end
     local ok, w = pcall(getFileWriter, C.PREFS_FILE, true, false)
     if not ok or not w then return end
-    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar", "hx", "hy", "hud", "barh", "key1", "key2", "key3", "key4" }) do
+    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar", "hx", "hy", "hud", "barh", "mine", "key1", "key2", "key3", "key4" }) do
         if C.prefs[key] then pcall(function() w:write(key .. "=" .. C.prefs[key] .. "\n") end) end
     end
     pcall(function() w:close() end)
@@ -195,7 +196,7 @@ function C.rgbOf(id)
         local i = K.INDEX[id]
         if not i then return { 1, 1, 1 } end
         -- never % on a negative number: -1 % 33 is -1 in the game's Lua
-        local a, b = K.PROFS[i].rgb, K.PROFS[i == 1 and #K.PROFS or i - 1].rgb
+        local a, b = K.PROFS[i].rgb, K.PROFS[i == 1 and #K.ORDER or i - 1].rgb
         rgb[id] = { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (a[3] + b[3]) / 2 }
     end
     return rgb[id]

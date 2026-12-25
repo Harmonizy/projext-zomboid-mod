@@ -36,7 +36,7 @@ function J.vessel(it, t)
 end
 FX.def(GLAZE, {})
 M.itemWork(GLAZE, {
-    sec = 6, needs = { M.need("clay", "jar", "Clay", 1), M.need("lime", "stone", { "Quicklime", "Limestone" }, 1) },
+    sec = 6, needs = { M.need("clay", "jar", "Clay", 1), M.need("lime", "stone", { "Quicklime", "Limestone" }, 1, nil, { "base:limestone" }) },
     test = function(p, it)
         local f = J.vessel(it)
         if not f or (num(f, "getCapacity") or 0) <= 0 then return false, "IGUI_RNR_Why_noVessel" end
@@ -131,11 +131,15 @@ if Events and Events.OnTick then
     end)
 end
 J.WAX = { needs = { M.need("candle", "fire", "Candle", 1) } }
+local function full(p)
+    local jar
+    N.walk(p, function(it, t) if t == J.JAR and not call(it, "getModData").RNR_seal and #J.food(it) > 0 then jar = it; return false end end)
+    return jar
+end
 FX.def(FOREVER, {
-    cd = 1800,
+    cd = 1800, lack = N.lacks(J.WAX, { { "ic_jar", "jarfood", function(p) return full(p) ~= nil end } }),
     use = function(p)
-        local jar
-        N.walk(p, function(it, t) if not jar and t == J.JAR and not call(it, "getModData").RNR_seal and #J.food(it) > 0 then jar = it end end)
+        local jar = full(p)
         if not jar then return false, "IGUI_RNR_Why_noJar" end
         if not N.stock(p, J.WAX) then return false, "IGUI_RNR_Why_noWax" end
         N.pay(p, J.WAX)

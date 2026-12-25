@@ -93,10 +93,14 @@ M.built(SITE, function(p, made, recipe, used)
 end)
 
 -- ------------------------------------------------------------------ controlled demolition
+local HIT = {}
+for _, k in ipairs({ "hammer", "sledge" }) do for t in pairs(M.TOOLS[k]) do HIT[t] = true end end
+N.tag(HIT, { "base:hammer", "base:sledgehammer", "base:clubhammer", "base:smithinghammer" })
+J.TOOLS = { tools = { { types = HIT, ic = "ic_tool", key = "IGUI_RNR_Need_t_hammer" }, M.tool("saw"), M.tool("screwdriver") } }
 FX.def(BLAST, {
-    cd = 1800, dur = 180,
+    cd = 1800, dur = 180, lack = N.lacks(J.TOOLS),
     use = function(p)
-        if not (N.has(p, M.TOOLS.hammer) or N.has(p, M.TOOLS.sledge)) or not N.has(p, M.TOOLS.saw) or not N.has(p, M.TOOLS.screwdriver) then return false, "IGUI_RNR_Why_blastTools" end
+        if not N.stock(p, J.TOOLS) then return false, "IGUI_RNR_Why_blastTools" end
         local x, y, z = FX.pos(p)
         x, y = math.floor(x), math.floor(y)
         for i = x - 1, x + 1 do

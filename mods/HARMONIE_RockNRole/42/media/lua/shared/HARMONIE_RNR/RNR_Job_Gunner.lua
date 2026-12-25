@@ -38,7 +38,7 @@ function J.reach(p, gun)
     return near, far
 end
 FX.def(EYE, {
-    cd = 180, dur = 12,
+    cd = 180, dur = 12, lack = function(p) return FX.gun(p) and {} or { { ic = "ic_aim", key = "IGUI_RNR_Need_gun" } } end,
     use = function(p)
         if not FX.gun(p) then return false, "IGUI_RNR_Why_noGun" end
         FX.start(p, EYE)

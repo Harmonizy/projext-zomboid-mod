@@ -81,7 +81,7 @@ function J.big(it)
     return J.plates(it) >= 2
 end
 FX.def(FEAST, {
-    cd = 1800,
+    cd = 1800, lack = K.Nature.lacks(nil, { { "ic_dish", "feast", function(p) return K.GardenChef.dish(p, J.big) ~= nil end } }),
     use = function(p)
         local it = K.GardenChef.dish(p, J.big)
         if not it then return false, "IGUI_RNR_Why_noFeast" end

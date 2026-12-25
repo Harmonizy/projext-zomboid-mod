@@ -47,7 +47,7 @@ J.PARCELS = N.set({ "Parcel_ExtraSmall", "Parcel_Small", "Parcel_Medium", "Parce
 FX.def(PACK, {})
 N.work(PACK, {
     sec = 4, item = true,
-    needs = { { types = N.set({ "Twine" }), n = 1, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_twine" } },
+    needs = { { types = N.tag(N.set({ "Twine" }), { "base:twine" }), n = 1, uses = true, ic = "ic_needle", key = "IGUI_RNR_Need_twine" } },
     test = function(p, it)
         if not it or not J.PARCELS[tostring(call(it, "getFullType"))] then return false, "IGUI_RNR_Why_noParcel" end
         local md = call(it, "getModData")

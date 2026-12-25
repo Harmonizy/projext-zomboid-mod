@@ -70,7 +70,7 @@ M.itemWork(PACK, {
     sec = 7, tool = M.tool("screwdriver"), needs = { ELEC(3), WIRE },
     test = function(p, it)
         local t = tostring(call(it, "getFullType"))
-        if not M.CELLS[t] or t == J.PACK then return false, "IGUI_RNR_Why_noBattery" end
+        if not N.fits(M.CELLS, it, t) or t == J.PACK then return false, "IGUI_RNR_Why_noBattery" end
         return true
     end,
     run = function(p, e, it)
@@ -204,7 +204,7 @@ local function finish(p, o, key)
     FX.tell(p, key)
 end
 FX.def(GRID, {
-    cd = 1800, dur = J.GRID.sec,
+    cd = 1800, dur = J.GRID.sec, lack = N.lacks(nil, { { "ic_energy", "power", function(p) return J.source(p) ~= nil end } }),
     use = function(p)
         local src = J.source(p)
         if not src then return false, "IGUI_RNR_Why_noPower" end

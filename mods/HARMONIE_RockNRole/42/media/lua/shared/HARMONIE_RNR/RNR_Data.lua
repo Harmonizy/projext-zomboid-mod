@@ -260,6 +260,50 @@ K.MOODLES = {
     { id = "RNR_spear_maker_phalanx", ab = "spear_maker.phalanx", good = 4 },
     { id = "RNR_auto_electrician_emergency_grid", ab = "auto_electrician.emergency_grid", good = 4 },
     { id = "RNR_demolition_worker_controlled_demolition", ab = "demolition_worker.controlled_demolition", good = 4 },
+    { id = "RNR_performer_big_show", ab = "performer.big_show", good = 4 },
+    { id = "RNR_housekeeper_hurry_up", ab = "housekeeper.hurry_up", good = 2 },
+    { id = "RNR_temple_kid_still_mind", ab = "temple_kid.still_mind", good = 4 },
+    { id = "RNR_artist_masterwork", ab = "artist.masterwork", good = 4 },
+}
+-- professions of the circles of other mods (tools/rnr_life.json); K.findCircles adds them once the mod is there
+K.CIRCLE_PROFS = {
+  lifestyle = {
+    { id = "performer", en = "Performer", left = "Music", right = "Dancing", age = 26, rgb = { 0.882, 0.114, 0.282 }, abilities = {
+        { id = "performer.joy_of_stage", lv = 2, type = "P", en = "Joy of the Stage" },
+        { id = "performer.light_feet", lv = 4, type = "P", en = "Light Feet" },
+        { id = "performer.street_show", lv = 6, type = "P", en = "Street Show" },
+        { id = "performer.rally", lv = 8, type = "A", en = "Rally" },
+        { id = "performer.big_show", lv = 10, type = "U", en = "The Big Show" },
+    } },
+    { id = "housekeeper", en = "Housekeeper", left = "Dancing", right = "Cleaning", age = 57, rgb = { 0.812, 0.890, 0.961 }, abilities = {
+        { id = "housekeeper.quick_broom", lv = 2, type = "P", en = "Quick Broom" },
+        { id = "housekeeper.easy_back", lv = 4, type = "P", en = "Easy on the Back" },
+        { id = "housekeeper.spotless_mood", lv = 6, type = "P", en = "Spotless Mood" },
+        { id = "housekeeper.hurry_up", lv = 8, type = "A", en = "Hurry Up" },
+        { id = "housekeeper.cleaning_storm", lv = 10, type = "U", en = "Cleaning Storm" },
+    } },
+    { id = "temple_kid", en = "Temple Kid", left = "Cleaning", right = "Meditation", age = 19, rgb = { 0.710, 0.475, 0.247 }, abilities = {
+        { id = "temple_kid.calm_sweeping", lv = 2, type = "P", en = "Calm Sweeping" },
+        { id = "temple_kid.deep_breath", lv = 4, type = "P", en = "Deep Breath" },
+        { id = "temple_kid.even_temper", lv = 6, type = "P", en = "Even Temper" },
+        { id = "temple_kid.composed_mind", lv = 8, type = "A", en = "Composed Mind" },
+        { id = "temple_kid.still_mind", lv = 10, type = "U", en = "Still Mind" },
+    } },
+    { id = "therapist", en = "Therapist", left = "Meditation", right = "Art", age = 47, rgb = { 0.867, 0.941, 0.706 }, abilities = {
+        { id = "therapist.read_mood", lv = 2, type = "P", en = "Read Your Mood" },
+        { id = "therapist.soothing_colors", lv = 4, type = "P", en = "Soothing Colours" },
+        { id = "therapist.kind_words", lv = 6, type = "A", en = "Kind Words" },
+        { id = "therapist.quiet_circle", lv = 8, type = "P", en = "Quiet Circle" },
+        { id = "therapist.group_session", lv = 10, type = "U", en = "Group Session" },
+    } },
+    { id = "artist", en = "Artist", left = "Art", right = "Music", age = 24, rgb = { 0.357, 0.424, 1.000 }, abilities = {
+        { id = "artist.joyful_work", lv = 2, type = "P", en = "Joyful Work" },
+        { id = "artist.inspiration", lv = 4, type = "P", en = "Inspiration" },
+        { id = "artist.finished_piece", lv = 6, type = "P", en = "Finished Piece" },
+        { id = "artist.lullaby", lv = 8, type = "A", en = "Lullaby" },
+        { id = "artist.masterwork", lv = 10, type = "U", en = "Masterwork" },
+    } },
+  },
 }
 
 return K

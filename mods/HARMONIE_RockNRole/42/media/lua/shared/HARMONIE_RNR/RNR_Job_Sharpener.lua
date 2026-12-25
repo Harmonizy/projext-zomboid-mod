@@ -30,7 +30,7 @@ FX.def(M.KEEP, {})
 FX.def(FINE, {})
 local STONE = M.tool("whetstone")
 M.itemWork(FINE, {
-    sec = 6, tool = STONE, needs = { M.need("cloth", "wool", { "RippedSheets", "LeatherStrips" }, 1) },
+    sec = 6, tool = STONE, needs = { M.need("cloth", "wool", { "RippedSheets", "DenimStrips", "LeatherStrips" }, 1) },
     test = function(p, it)
         if not J.edged(it) then return false, "IGUI_RNR_Why_noEdge" end
         if ((M.note(it) or {}).fine or 0) > J.FINE / 2 then return false, "IGUI_RNR_Why_fineAlready" end
@@ -45,7 +45,7 @@ M.itemWork(FINE, {
 })
 FX.def(ANGLE, {})
 M.itemWork(ANGLE, {
-    sec = 8, tool = STONE, picks = { "cut", "last" }, needs = { M.need("cloth", "wool", { "RippedSheets", "LeatherStrips" }, 2) },
+    sec = 8, tool = STONE, picks = { "cut", "last" }, needs = { M.need("cloth", "wool", { "RippedSheets", "DenimStrips", "LeatherStrips" }, 2) },
     test = function(p, it, pick)
         if not J.edged(it) then return false, "IGUI_RNR_Why_noEdge" end
         if pick and (M.note(it) or {}).angle == pick then return false, "IGUI_RNR_Why_sameChoice" end
@@ -61,6 +61,7 @@ M.itemWork(ANGLE, {
 })
 FX.def(EDGE, {
     cd = 1200,
+    lack = N.lacks({ tool = STONE }, { { "ic_sword", "edged", function(p) local w = M.held(p); return w ~= nil and J.edged(w) end } }),
     use = function(p)
         local w = M.held(p)
         if not w or not J.edged(w) then return false, "IGUI_RNR_Why_noEdge" end

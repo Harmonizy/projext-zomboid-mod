@@ -133,10 +133,25 @@ end
 local MARK = { on = "yes", paused = "wait", locked = "lock" }
 -- why an opened ability does nothing now
 function WIN.pausedWhy(a) return K.abOff(a.id) and T("IGUI_RNR_Cond_off") or T("IGUI_RNR_PausedWhy", tostring(a.lv)) end
+-- the grey of a thing that cannot be used for now
+WIN.GREY = { 0.45, 0.45, 0.45 }
+-- "Missing:" and a line for each thing
+function C.lackTip(list)
+    local s = T("IGUI_RNR_Lack")
+    for _, m in ipairs(list) do s = s .. "|- " .. T(m.key) .. (m.n and " x " .. tostring(m.n) or "") end
+    return s
+end
+-- what an ability IN A SLOT misses now ({} = can be used, or it is in no slot)
+function C.lackOf(abId, state)
+    if state ~= "on" or not K.Slots or not K.isHotbar(K.ABILITY[abId]) or K.Slots.left(K.Slots.on, abId) > 0 then return {} end
+    for s = 1, K.SLOTS do if C.st.eq[s] == abId then return K.Slots.lack(abId) end end
+    return {}
+end
 -- everything about an ability, for the mouse: name, facts, what it does, where it stands
 function C.abilityTip(abId, state)
     local a = K.ABILITY[abId]
-    local s = C.abilityName(abId) .. (K.isUlt(a) and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.profName(a.prof) .. ", Lv." .. a.lv .. ", " .. C.abilityFacts(a) .. "|" .. K.desc(abId) .. "|" .. C.quote(abId)
+    local lack = C.lackOf(abId, state)
+    local s = C.abilityName(abId) .. (K.isUlt(a) and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. (#lack > 0 and "|" .. C.lackTip(lack) or "") .. "|" .. C.profName(a.prof) .. ", Lv." .. a.lv .. ", " .. C.abilityFacts(a) .. "|" .. K.desc(abId) .. "|" .. C.quote(abId)
     if state then s = s .. "|" .. T("IGUI_RNR_State_" .. state) end
     if not K.works(abId) then s = s .. "|" .. T("IGUI_RNR_NoEffectYet") end
     return s
@@ -157,13 +172,18 @@ function W:artTile(x, y, d, a, state, o)
     local pr = K.PROFS[a.prof]
     local over = self:over(x, y, d, d)
     if state == "ready" then self:pic("glow", x - d * 0.2, y - d * 0.2, d * 1.4, d * 1.4, 0.45 + 0.4 * self.pulse, pr.rgb) end
-    self:pic(WIN.artOf(a), x, y, d, d, 1, WIN.tintOf(state))
+    -- only the four slots turn grey (o.grey), never the lists
+    local lack = o.grey and C.lackOf(a.id, state) or {}
+    local grey = #lack > 0
+    self:pic(WIN.artOf(a), x, y, d, d, 1, grey and WIN.GREY or WIN.tintOf(state))
+    if grey then self:rect(x, y, d, d, 0.5, WIN.GREY) end
     if not K.works(a.id) then self:rect(x, y, d, d, 0.45, COL.dark) end
-    local c = o.sel and COL.gold or over and COL.white or state == "on" and pr.rgb or state == "ready" and COL.white or COL.line
+    local c = o.sel and COL.gold or over and COL.white or grey and WIN.GREY or state == "on" and pr.rgb or state == "ready" and COL.white or COL.line
     self:frame(x, y, d, d, 1, c)
     if o.sel or state == "ready" then self:frame(x + 1, y + 1, d - 2, d - 2, 1, c) end
     local b = math.max(14, math.floor(d * 0.32))
     if o.face then self:pic("p_" .. pr.id, x + 2, y + d - b - 4, b + 2, b + 2, state == "on" and 1 or 0.6) end
+    if grey then self:icon(lack[1].ic, x + (d - b * 1.3) / 2, y + (d - b * 1.3) / 2, b * 1.3) end
     if o.slot then
         self:rect(x + d - b - 1, y + 1, b, b, 0.92, COL.dark)
         self:frame(x + d - b - 1, y + 1, b, b, 1, COL.gold)

@@ -141,6 +141,17 @@ function SL.near(range)
     table.sort(out, function(a, b) return a.d < b.d end)
     return out
 end
+-- what is missing to use it now; looked up again after a moment, not with every picture
+SL.LOOK = 700
+SL.lacks = {}
+function SL.lack(ab, now)
+    local q = SL.lacks[ab]
+    if not q or now or K.nowMs() - q.at > SL.LOOK or q.at > K.nowMs() then
+        q = { at = K.nowMs(), list = FX.lack(C.me(), ab) }
+        SL.lacks[ab] = q
+    end
+    return q.list
+end
 function SL.press(i)
     local ab = C.st and C.st.eq[i]
     if not ab then return end
@@ -149,6 +160,9 @@ function SL.press(i)
     SL.pressedAt = K.nowMs()
     local left = SL.left(SL.cd, ab)
     if left > 0 then return C.tell(T("IGUI_RNR_Why_cooldown", tostring(math.ceil(left / 1000))), true) end
+    -- grey: it cannot be pressed
+    local lack = SL.lack(ab, true)
+    if #lack > 0 then return C.tell(T("IGUI_RNR_Why_lack", K.Box.lackText(lack)), true) end
     local d = FX.DEF[ab]
     -- one of several (Combat Stance): picked here, the server checks it again
     if d.picks and ISContextMenu then
@@ -157,7 +171,9 @@ function SL.press(i)
             for _, id in ipairs(d.picks) do
                 local o = m:addOption(T("IGUI_RNR_Pick_" .. id), i, function(s) C.send("use", { slot = s, pick = id }) end)
                 local tt = ISWorldObjectContextMenu and ISWorldObjectContextMenu.addToolTip and ISWorldObjectContextMenu.addToolTip()
-                if tt and o then tt.description = T("IGUI_RNR_Pick_" .. id .. "_t"); o.toolTip = tt end
+                local out = FX.lack(C.me(), ab, id)
+                if o and #out > 0 then o.notAvailable, o.onSelect = true, nil end
+                if tt and o then tt.description = #out > 0 and T("IGUI_RNR_Why_lack", K.Box.lackText(out)) or T("IGUI_RNR_Pick_" .. id .. "_t"); o.toolTip = tt end
             end
             return
         end
@@ -235,10 +251,14 @@ local function drawBox(self, i, over)
     local a = K.ABILITY[ab]
     local pr = K.PROFS[a.prof]
     local ok = K.works(ab) and K.active(C.st, ab)
-    local t, q = tex(WIN.artOf(a) .. "_m"), ok and 1 or 0.42
-    if t then self:drawTextureScaled(t, x, y, b, b, 1, q, q, q) end
     local left, on = SL.left(SL.cd, ab), SL.left(SL.on, ab)
-    local c = over and COL.white or pr.rgb
+    -- something is missing: grey, with the pictures of what it is
+    local lack = ok and on <= 0 and SL.lack(ab) or {}
+    local grey = #lack > 0
+    local t, q = tex(WIN.artOf(a) .. "_m"), grey and 0.3 or ok and 1 or 0.42
+    if t then self:drawTextureScaled(t, x, y, b, b, 1, q, q, q) end
+    if grey then self:drawRect(x + 1, y + 1, b - 2, b - 2, 0.5, 0.42, 0.42, 0.42) end
+    local c = grey and WIN.GREY or over and COL.white or pr.rgb
     if on > 0 then
         local p = 0.6 + 0.4 * math.sin(K.nowMs() / 200)
         self:drawRectBorder(x, y, b, b, 1, COL.gold[1], COL.gold[2], COL.gold[3])
@@ -254,9 +274,17 @@ local function drawBox(self, i, over)
             self:drawTextCentre(tostring(math.ceil(left / 1000)), x + b / 2, y + (b - fh(WIN.M)) / 2, 1, 1, 1, 1, WIN.M)
         end
     end
-    if K.isUlt(a) then corners(self, x, y, b, left > 0 and 0.45 or 1) end
+    if grey and left <= 0 then
+        local n = math.min(3, #lack)
+        local s = n == 1 and 28 or n == 2 and 22 or 16
+        for k = 1, n do
+            local ic = tex(lack[k].ic)
+            if ic then self:drawTextureScaled(ic, x + (b - n * s) / 2 + (k - 1) * s, y + b - s - 4, s, s, 1, 1, 1, 1) end
+        end
+    end
+    if K.isUlt(a) then corners(self, x, y, b, (left > 0 or grey) and 0.45 or 1) end
     local k = SL.keyName(i)
-    if k ~= "" and left <= 0 and on <= 0 then
+    if k ~= "" and not grey and left <= 0 and on <= 0 then
         self:drawRect(x + b - tw(k) - 7, y + 1, tw(k) + 6, fh(S), 0.75, COL.dark[1], COL.dark[2], COL.dark[3])
         self:drawText(k, x + b - tw(k) - 4, y + 1, 1, 1, 1, 1, S)
     end
@@ -264,6 +292,11 @@ end
 function SL.tip(i)
     local ab = C.st.eq[i]
     if not ab then return T("IGUI_RNR_Slot_Empty", tostring(i)) end
+    -- grey: its name and what is missing, nothing else
+    if K.works(ab) and K.active(C.st, ab) and SL.left(SL.on, ab) <= 0 then
+        local lack = SL.lack(ab)
+        if #lack > 0 then return C.abilityName(ab) .. "|" .. C.lackTip(lack) end
+    end
     local s = C.abilityName(ab) .. (K.isUlt(K.ABILITY[ab]) and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.abilityFacts(K.ABILITY[ab]) .. "|" .. K.desc(ab) .. "|" .. C.quote(ab)
     if not K.works(ab) then return s .. "|" .. T("IGUI_RNR_NoEffectYet") end
     if not K.active(C.st, ab) then return s .. "|" .. T(K.abOff(ab) and "IGUI_RNR_Cond_off" or "IGUI_RNR_Why_paused") end
@@ -279,6 +312,7 @@ function P:render()
     for i = 1, K.SLOTS do drawBox(self, i, over == i) end
     if not over then return end
     local ls = wrap(SL.tip(over), 300, S)
+    local bad = C.st.eq[over] and SL.left(SL.on, C.st.eq[over]) <= 0 and #SL.lack(C.st.eq[over]) > 0
     local w, lh = 0, fh(S) + 1
     for _, l in ipairs(ls) do w = math.max(w, tw(l)) end
     w = w + 18
@@ -295,7 +329,7 @@ function P:render()
     self:drawRect(x, y, w, h, 0.97, COL.dark[1], COL.dark[2], COL.dark[3])
     self:drawRectBorder(x, y, w, h, 1, COL.gold[1], COL.gold[2], COL.gold[3])
     for n, l in ipairs(ls) do
-        local c = n == 1 and COL.gold or COL.text
+        local c = n == 1 and COL.gold or bad and n == 2 and COL.bad or COL.text
         self:drawText(l, x + 9, y + 6 + (n - 1) * lh, c[1], c[2], c[3], 1, S)
     end
 end

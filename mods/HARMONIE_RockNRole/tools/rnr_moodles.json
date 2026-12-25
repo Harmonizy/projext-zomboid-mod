@@ -19,5 +19,9 @@
  {"id": "RNR_meal_feast", "meal": "feast", "pic": "ic_dish", "good": 4},
  {"id": "RNR_spear_maker_phalanx", "ab": "spear_maker.phalanx", "good": 4},
  {"id": "RNR_auto_electrician_emergency_grid", "ab": "auto_electrician.emergency_grid", "good": 4},
- {"id": "RNR_demolition_worker_controlled_demolition", "ab": "demolition_worker.controlled_demolition", "good": 4}
+ {"id": "RNR_demolition_worker_controlled_demolition", "ab": "demolition_worker.controlled_demolition", "good": 4},
+ {"id": "RNR_performer_big_show", "ab": "performer.big_show", "good": 4},
+ {"id": "RNR_housekeeper_hurry_up", "ab": "housekeeper.hurry_up", "good": 2},
+ {"id": "RNR_temple_kid_still_mind", "ab": "temple_kid.still_mind", "good": 4},
+ {"id": "RNR_artist_masterwork", "ab": "artist.masterwork", "good": 4}
 ]

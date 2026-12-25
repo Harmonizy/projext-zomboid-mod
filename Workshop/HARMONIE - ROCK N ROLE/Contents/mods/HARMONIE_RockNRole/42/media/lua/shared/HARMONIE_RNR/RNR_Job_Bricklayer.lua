@@ -30,7 +30,7 @@ FX.work({ "ISHandcraftAction" }, MIX, function(p, a) return K.RECIPES.mortar[K.I
 FX.def(FIRE, {})
 N.craft(FIRE, {
     { id = "firebrick", out = J.BRICK, n = 2, ic = "ic_wall", sec = 5, xp = { "Masonry", 10 },
-        needs = { M.need("brick", "wall", "ClayBrick", 2), M.need("clay", "jar", "Clay", 2), M.need("lime", "stone", { "Quicklime", "Limestone" }, 1) } },
+        needs = { M.need("brick", "wall", "ClayBrick", 2), M.need("clay", "jar", "Clay", 2), M.need("lime", "stone", { "Quicklime", "Limestone" }, 1, nil, { "base:limestone" }) } },
 })
 
 FX.def(WALL, {})
@@ -64,11 +64,12 @@ function J.isOven(o)
     end
     return false
 end
-J.TAKES = { needs = { M.need("firebrick", "wall", "RNR_FireBrick", 6), M.need("mortar", "jar", { "BucketClayCement", "BucketCarvedClayCement", "BucketConcreteFull", "BucketCarvedConcreteFull" }, 1, true) } }
+J.TAKES = { needs = { M.need("firebrick", "wall", "RNR_FireBrick", 6), M.need("mortar", "jar", { "BucketClayCement", "BucketCarvedClayCement", "BucketConcreteFull", "BucketCarvedConcreteFull" }, 1, true, { "base:concrete" }) } }
+local function plain(p) return M.nearest(p, M.REACH, function(q) return J.isOven(q) and not (M.has(q) or {}).oven and M.allowed(p, call(q, "getSquare")) end) end
 FX.def(OVEN, {
-    cd = 3600,
+    cd = 3600, lack = N.lacks(J.TAKES, { { "ic_fire", "oven", function(p) return plain(p) ~= nil end } }),
     use = function(p)
-        local o = M.nearest(p, M.REACH, function(q) return J.isOven(q) and not (M.has(q) or {}).oven and M.allowed(p, call(q, "getSquare")) end)
+        local o = plain(p)
         if not o then return false, "IGUI_RNR_Why_noOven" end
         if not N.stock(p, J.TAKES) then return false, "IGUI_RNR_Why_ovenNeeds" end
         N.pay(p, J.TAKES)

@@ -219,6 +219,28 @@ function FX.state(p, e, st)
     st.logs = K.copy(S.store().logs)
 end
 
+-- ------------------------------------------------------------------ what is missing to use it
+-- d.lack(p, pick) -> { { ic, key, n } }: things in hand, in the bags or beside you. The same
+-- function makes the box grey on the screen and is asked again by the server.
+-- Without a choice made yet: nothing is missing as long as one choice works.
+function FX.lack(p, abId, pick)
+    local d = FX.DEF[abId]
+    if not p or not d or not d.lack then return {} end
+    local best
+    for _, x in ipairs(pick and { pick } or d.picks or { false }) do
+        local ok, list = pcall(d.lack, p, x or nil)
+        if not ok then K.logOnce("lack:" .. abId, "Effects", "%s could not look for its things: %s", abId, tostring(list)); return {} end
+        if not best or #list < #best then best = list end
+    end
+    return best or {}
+end
+-- for a message: the player's own game puts the words in (RNR_Box: BX.word)
+function FX.lackWord(list)
+    local out = {}
+    for i, m in ipairs(list) do out[i] = m.key .. (m.n and "*" .. m.n or "") end
+    return "lack:" .. table.concat(out, ";")
+end
+
 -- ------------------------------------------------------------------ pressing a slot
 function FX.use(p, e, args)
     local slot = math.floor(tonumber(args.slot) or 0)
@@ -232,13 +254,16 @@ function FX.use(p, e, args)
     if FX.running(p, abId) then return false, "IGUI_RNR_Why_running" end
     local left = FX.left(e, abId)
     if left > 0 then return false, "IGUI_RNR_Why_cooldown", math.ceil(left / 1000) end
-    local ok, why, a1, a2 = d.use(p, e, args, abId)
+    local lack = FX.lack(p, abId, args.pick)
+    local ok, why, a1, a2
+    if #lack > 0 then ok, why, a1 = false, "IGUI_RNR_Why_lack", FX.lackWord(lack)
+    else ok, why, a1, a2 = d.use(p, e, args, abId) end
     if ok then
         FX.startCd(e, abId)
         LOG("%s used %s (cooldown %.0f s)", S.key(p), abId, FX.cooldown(abId))
         K.used(p, abId)
     elseif ok == false then
-        LOG("%s could not use %s: %s", S.key(p), abId, tostring(why))
+        LOG("%s could not use %s: %s %s", S.key(p), abId, tostring(why), tostring(a1 or ""))
         K.tally(abId, "no")
     end
     return ok, why, a1, a2

@@ -12,6 +12,7 @@
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Hud"
+require "HARMONIE_RNR/RNR_Life"
 pcall(require, "MF_ISMoodle")
 local K = HARMONIE_RNR
 local C, HU, SL, T = K.Client, K.Hud, K.Slots, K.T

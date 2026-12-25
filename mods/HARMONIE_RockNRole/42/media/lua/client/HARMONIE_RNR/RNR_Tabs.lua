@@ -65,7 +65,8 @@ local function abilityGroups(st)
     for _, q in ipairs(KINDS) do table.sort(groups[q[1]], function(p, r) return rank[p.a.id] < rank[r.a.id] end) end
     return groups
 end
-local SHOW = { { "all", "list" }, { "mine", "yes" }, { "ready", "unlock" } }
+-- the tick "only the abilities I have" (kept on this computer, ticked at first)
+function WIN.onlyMine() return C.loadPrefs().mine ~= "0" end
 local function shown(show, s) return show == "all" or show == "ready" and s == "ready" or show == "mine" and (s == "on" or s == "paused") end
 function W:drawActive(x, y, w, h)
     local st = C.st
@@ -73,11 +74,12 @@ function W:drawActive(x, y, w, h)
     local lw = math.floor(w * 0.52)
     local slotOf = {}
     for s = 1, K.SLOTS do if st.eq[s] then slotOf[st.eq[s]] = s end end
-    -- what is shown: the kind, then all / opened / can be opened
-    self.abKind, self.abShow = self.abKind or "all", self.abShow or "all"
+    -- what is shown: the kind; then only what this player has (the tick), or only what can be opened now
+    self.abKind = self.abKind or "all"
+    local show = self.abReady and "ready" or WIN.onlyMine() and "mine" or "all"
     local bh = fh(S) + 14
     local n = #KINDS + 1
-    local bw = math.floor((lw - 12 - 3 * (bh + 4) - 8 - (n - 1) * 4) / n)
+    local bw = math.floor((lw - 12 - (bh + 4) - 4 - (n - 1) * 4) / n)
     local bx = x
     for i = 0, #KINDS do
         local q = KINDS[i] or { "all", "gem", COL.white }
@@ -86,24 +88,35 @@ function W:drawActive(x, y, w, h)
         bx = bx + bw + 4
     end
     bx = bx + 4
-    for _, q in ipairs(SHOW) do
-        self:iconButton(bx, y, bh, q[2], function() self.abShow = q[1]; self.scroll.active = 0 end, T("IGUI_RNR_Sh_" .. q[1]), { on = self.abShow == q[1] })
-        bx = bx + bh + 4
-    end
-    local top = y + bh + 8
+    self:iconButton(bx, y, bh, "unlock", function() self.abReady = not self.abReady; self.scroll.active = 0 end, T("IGUI_RNR_Sh_ready"), { on = self.abReady })
+    local cb = fh(S) + 4
+    local cy0, label = y + bh + 7, T("IGUI_RNR_Sh_mine")
+    local cw0 = cb + 8 + tw(label)
+    local hot = self:over(x, cy0, cw0, cb)
+    self:rect(x, cy0, cb, cb, 1, COL.gap)
+    self:frame(x, cy0, cb, cb, 1, (hot or show == "mine") and COL.gold or COL.line)
+    if show == "mine" then self:icon("yes", x + 2, cy0 + 2, cb - 4) end
+    self:txt(label, x + cb + 8, cy0 + 2, hot and COL.white or COL.text)
+    self:hit(x, cy0, cw0, cb, function()
+        -- while "can be opened" is on, the tick is off: a click then comes back to what the player has
+        C.setPref("mine", show == "mine" and "0" or "1")
+        self.abReady, self.scroll.active = nil, 0
+        K.log("Window", "ability list: %s", WIN.onlyMine() and "only the opened ones" or "all")
+    end, T("IGUI_RNR_Sh_mineTip"), true)
+    local top = cy0 + cb + 8
     -- left: a zone of pictures for each kind, one under the other
-    self:scrolled("active", x, top, lw, h - bh - 8, function(cy)
+    self:scrolled("active", x, top, lw, y + h - top, function(cy)
         local foot = y + h
         for _, z in ipairs(KINDS) do
             if self.abKind == "all" or self.abKind == z[1] then
                 local list = {}
-                for _, q in ipairs(g[z[1]]) do if shown(self.abShow, q.s) then list[#list + 1] = q end end
+                for _, q in ipairs(g[z[1]]) do if shown(show, q.s) then list[#list + 1] = q end end
                 local per, cw = WIN.grid(lw - 30, 56, 6)
                 local zh = #list == 0 and WIN.ZONE() + 40 or WIN.ZONE() + math.ceil(#list / per) * (cw + 6) - 6
                 local ix, iy, iw = self:zone(x, cy, lw - 12, zh, z[2], T("IGUI_RNR_Kd_" .. z[1]), { col = z[3], right = g.open[z[1]] .. " / " .. #g[z[1]], ricon = "yes", tip = T("IGUI_RNR_Kd_" .. z[1] .. "_t") })
                 if #list == 0 then
                     self:icon("lock", ix, iy, 32, 0.7)
-                    self:para(T(self.abShow == "ready" and "IGUI_RNR_Sh_noReady" or "IGUI_RNR_Act_None"), ix + 42, iy + 4, iw - 46, COL.dim, S, 2)
+                    self:para(T(show == "ready" and "IGUI_RNR_Sh_noReady" or "IGUI_RNR_Act_None"), ix + 42, iy + 4, iw - 46, COL.dim, S, 2)
                 end
                 for i, q in ipairs(list) do
                     local tx, ty = ix + ((i - 1) % per) * (cw + 6), iy + math.floor((i - 1) / per) * (cw + 6)
@@ -141,7 +154,7 @@ function W:drawActive(x, y, w, h)
             if can then C.send("equip", { slot = s, ab = self.pick }); self.pick = nil
             else C.tell(why, true) end
         end or nil
-        if a then self:artTile(tx, ty, d, a, K.active(st, abId) and "on" or "paused", { slot = s, face = true, fn = fn, tip = tip })
+        if a then self:artTile(tx, ty, d, a, K.active(st, abId) and "on" or "paused", { slot = s, grey = true, face = true, fn = fn, tip = tip })
         else
             self:rect(tx, ty, d, d, self:over(tx, ty, d, d) and 1 or 0.7, COL.dark)
             self:icon("press", tx + d * 0.25, ty + d * 0.25, d * 0.5, 0.35)

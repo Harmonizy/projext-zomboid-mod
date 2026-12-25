@@ -25,7 +25,7 @@ local fh, tw, fit = WIN.fh, WIN.tw, WIN.fit
 local S, M, L = WIN.S, WIN.M, WIN.L
 
 local Q = K.WHEEL
-local N = #K.PROFS
+local N = #K.ORDER          -- the wheel; professions of a circle come after these
 local STEP = 2 * math.pi / N
 local GREY, GREYTEXT = { 0.42, 0.48, 0.58 }, { 0.36, 0.41, 0.50 }
 local ZMAX = 3.6
@@ -37,7 +37,8 @@ local function levelR(k) return Q.first + (k - 1) * Q.step end
 -- names made once, not per frame
 local ON, OF, SKPIC, FACEPIC = {}, {}, {}, {}
 for k = 1, 10 do ON[k], OF[k] = "on_" .. k, "of_" .. k end
-for i, pr in ipairs(K.PROFS) do
+for i = 1, N do
+    local pr = K.PROFS[i]
     FACEPIC[i], SKPIC[i] = "p_" .. pr.id, "sk_" .. K.ORDER[i]
 end
 
@@ -133,7 +134,7 @@ end
 -- bring a profession to the middle when the view is close
 function W:look(i, z)
     local g, t = self.geo, self.goal
-    if not g then return end
+    if not g or not g.mid[i] then return end
     if z then t.z = z end
     if t.z < 1.05 then return end
     local r = g.R0 * t.z * 0.56
@@ -141,7 +142,9 @@ function W:look(i, z)
     keep(self)
 end
 function W:goJob(i, abId)
-    self:selectJob(i, abId)
+    -- round and round in its own ring
+    local a, b = K.ringOf(self.job)
+    self:selectJob(i < a and b or i > b and a or i, abId)
     self:look(self.job)
 end
 function W:dragWheel(dx, dy)
@@ -236,9 +239,8 @@ function W:levelTip(st, id, k)
         local ok, conds = K.levelCheck(st, id)
         s = s .. (ok and T("IGUI_RNR_LvPress") or T("IGUI_RNR_LevelTipNo") .. self:condWords(conds, st))
     end
-    local at = K.INDEX[id]
+    local at, before = K.profsOf(id)
     if at and k % 2 == 0 then
-        local before = at == 1 and N or at - 1
         s = s .. "|" .. T("IGUI_RNR_LvOpens", C.abilityName(K.PROFS[before].abilities[k / 2].id) .. ", " .. C.abilityName(K.PROFS[at].abilities[k / 2].id))
     end
     return s
@@ -248,7 +250,8 @@ end
 function W:clickLevel(id, k)
     local st = C.st
     local at, pr = K.INDEX[id], K.PROFS[self.job]
-    if at and id ~= pr.left and id ~= pr.right then self:selectJob(at) end
+    if at and id ~= pr.left and id ~= pr.right then self:selectJob(at)
+    elseif K.circleOf[id] and pr.circle and id ~= pr.left and id ~= pr.right then self:noJob() end
     -- the panel shows this point only. A press that would spend AP needs the
     -- point to be shown already: the first one never costs anything
     local again = self.sel ~= nil and self.sel.id == id and self.sel.k == k
@@ -338,7 +341,8 @@ function W:drawWheel(g, st)
     local lvOf = {}
     for i = 1, N do lvOf[i] = K.lv(st, K.ORDER[i]) end
     local arm = math.max(2.6, R * 0.0062)
-    for i, p in ipairs(K.PROFS) do
+    for i = 1, N do
+        local p = K.PROFS[i]
         local j = i % N + 1
         for s = 1, 5 do
             local n, k = g.node[i][s], 2 * s
@@ -395,7 +399,8 @@ function W:drawWheel(g, st)
         end
     end
     -- the abilities
-    for i, p in ipairs(K.PROFS) do
+    for i = 1, N do
+        local p = K.PROFS[i]
         for s, a in ipairs(p.abilities) do
             local q = g.node[i][s]
             if seen(q) then
@@ -759,6 +764,7 @@ function W:abilityAct(st, a, state)
         local cost = K.apOn() and not K.abPaid(st, a.id) and K.abPrice(a) or 0
         return { T("IGUI_RNR_Open") .. (cost > 0 and "  " .. T("IGUI_RNR_Ap_n", tostring(cost)) or ""), function() C.send("open", { ab = a.id }) end, "ic_unlock",
             T("IGUI_RNR_OpenTip") .. (cost > 0 and "|" .. T("IGUI_RNR_Ap_tipPay", tostring(cost), tostring(K.apHave(st) - cost)) or "") }
+    elseif open and #C.lackOf(a.id, state) > 0 then return { T("IGUI_RNR_Hb_Open"), nil, "ic_tool", C.lackTip(C.lackOf(a.id, state)) }
     elseif open then return { T(K.FX.DEF[a.id].window == "herbs" and "IGUI_RNR_Hb_Open" or "IGUI_RNR_OpenWindow"), open, "ic_tool", T("IGUI_RNR_OpenWindowTip") }
     elseif state == "on" and K.isHotbar(a) and K.works(a.id) then
         for s = 1, K.SLOTS do if st.eq[s] == a.id then return nil end end
@@ -800,7 +806,8 @@ function W:drawNode(x, y, w, h, st, sel)
     local state = a and self:abilityState(st, a.id) or k <= lv and "on" or k == lv + 1 and C.isReady(st, id) and "ready" or "locked"
     if a then self:pic(WIN.artOf(a), x + 14, y + 10, d, d, 1, state == "paused" and WIN.tintOf(state) or COL.white)
     else self:pic((k <= lv and ON or OF)[k], x + 14, y + 10, d, d, 1, k <= lv and c or state == "ready" and COL.white or K.apPaid(st, id, k) and COL.gold or COL.sub) end
-    local job, own = self.job, id and K.circleOf[id]
+    -- back to the profession, or to all skills of a circle
+    local job, own = self.job, self.job <= N and id and K.circleOf[id]
     local face = fh(S) * 2 + 8
     local bx, by = x + w - face - 10, y + 10
     self:pic(own and own.face or "p_" .. K.PROFS[job].id, bx, by, face, face, 1, own and own.rgb or nil)
@@ -884,7 +891,7 @@ function W:drawNode(x, y, w, h, st, sel)
         self:needRows(ix, iy, iw, rows)
         cy = cy + zh + 10
     end
-    if id and K.INDEX[id] and k % 2 == 0 and cy + WIN.ZONE() + 2 * 62 <= foot then
+    if id and K.profsOf(id) and k % 2 == 0 and cy + WIN.ZONE() + 2 * 62 <= foot then
         -- the two abilities this level belongs to
         local ix, iy, iw = self:zone(zx, cy, zw, WIN.ZONE() + 2 * 62, "gem", T("IGUI_RNR_Nd_leads"), { col = c })
         local i1, i2 = K.profsOf(id)
@@ -924,6 +931,7 @@ function W:drawAbility(x, y, w, h, st, a, c)
         for _, q in ipairs(conds) do list[#list + 1] = { q.ok and "yes" or "lock", self:condShort(q), { c = q.ok and COL.good or COL.text, tip = self:condWords({ q }, st):sub(6) } } end
     else
         for _, q in ipairs(C.factChips(a)) do list[#list + 1] = q end
+        for _, m in ipairs(C.lackOf(a.id, state)) do list[#list + 1] = { m.ic:sub(4), T(m.key) .. (m.n and " x " .. m.n or ""), { c = COL.bad, tip = C.lackTip({ m }) } } end
         if state == "paused" then list[#list + 1] = { "wait", T("IGUI_RNR_State_paused"), { c = COL.bad, tip = WIN.pausedWhy(a) } } end
     end
     if not K.works(a.id) then list[#list + 1] = { "warn", T("IGUI_RNR_Act_NoEffect"), { c = COL.extra, tip = T("IGUI_RNR_NoEffectYet") } } end
@@ -970,7 +978,7 @@ function W:drawTree(x, y, w, h)
     self:button(bx + bs + 4, by, "", z < ZMAX and function() self:zoom(z * 1.45) end or nil, { w = bs, h = bs, icon = "plus", tip = T("IGUI_RNR_ZoomIn") })
     self:button(bx + 2 * (bs + 4), by, "", not own and function() self:look(self.job, math.max(2.4, z)) end or nil, { w = bs, h = bs, icon = "aim", tip = T("IGUI_RNR_ZoomAim") })
     self:button(bx + 3 * (bs + 4), by, "", z > 1 and function() self:zoom(1) end or nil, { w = bs, h = bs, icon = "fit", tip = T("IGUI_RNR_ZoomFit") })
-    if own and not self.sel then self:part("panel", self.drawCirclePanel, g, st, own) else self:part("panel", self.drawPanel, g, st) end
+    if own and not self.sel and self.job <= N then self:part("panel", self.drawCirclePanel, g, st, own) else self:part("panel", self.drawPanel, g, st) end
 end
 
 WIN.placeWheel, WIN.xpWords = place, xpWords

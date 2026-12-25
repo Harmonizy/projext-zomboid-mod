@@ -52,7 +52,7 @@ end)
 -- ------------------------------------------------------------------ master alloy: the metal, then the work with it
 J.MASTER = { needs = { M.need("alloy", "iron", "RNR_Alloy", 2), coal(4) }, tool = M.tool("tongs") }
 FX.def(MASTER, {
-    cd = 1800, picks = { "alloyLight", "alloyStrong", "alloyTough" },
+    cd = 1800, picks = { "alloyLight", "alloyStrong", "alloyTough" }, lack = N.lacks(J.MASTER),
     use = function(p, e, args)
         local kind = args.pick == "alloyStrong" and "strong" or args.pick == "alloyTough" and "tough" or "light"
         if not N.stock(p, J.MASTER) then return false, "IGUI_RNR_Why_alloyNeeds" end

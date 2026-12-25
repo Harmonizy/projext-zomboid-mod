@@ -33,6 +33,10 @@ J.AGAIN_HOURS = 2          -- the same effect sooner than this helps a quarter
 J.GAME_SEC = 3             -- the small game cannot be over before
 J.FIND = 1.20
 J.MORTARS = { "Base.MortarPestle", "Base.CeramicMortarandPestle" }
+function J.isMortar(it, t)
+    for _, x in ipairs(J.MORTARS) do if x == t then return true end end
+    return K.Nature.hasTag(it, "base:mortarpestle")
+end
 -- every effect uses the plant that the game itself uses for it
 J.EFFECTS = {
     { id = "pain", herbs = { "Base.BlackSage", "Base.BlackSageDried" } },
@@ -147,6 +151,14 @@ FX.def("traditional_healer.therapeutic_treatment", {
 local GRAND = "traditional_healer.grandmaster_of_herbs"
 FX.def(GRAND, {
     window = "herbs", cd = 1800,
+    lack = function(p)
+        local out, have, mortar = {}, J.carried(p)
+        local most = 0
+        for _, list in pairs(have) do most = math.max(most, #list) end
+        if most < J.NEED then out[1] = { ic = "ic_leaf", key = "IGUI_RNR_Need_herbs", n = J.NEED - most } end
+        if not mortar then out[#out + 1] = { ic = "ic_pot", key = "IGUI_RNR_Need_pestle" } end
+        return out
+    end,
     use = function(p)
         K.toClient(p, "herbs", {})
         return nil         -- S.herbMake starts the cooldown
@@ -174,8 +186,6 @@ end
 -- usable herbs carried (bags too): { [effect] = { items } }, mortar?
 function J.carried(p)
     local out, mortar = {}, false
-    local isMortar = {}
-    for _, t in ipairs(J.MORTARS) do isMortar[t] = true end
     local function walk(inv, depth)
         local list = call(inv, "getItems")
         for i = 0, (tonumber(call(list, "size")) or 0) - 1 do
@@ -187,7 +197,7 @@ function J.carried(p)
                     out[fx] = out[fx] or {}
                     table.insert(out[fx], it)
                 end
-            elseif isMortar[t] then mortar = true
+            elseif J.isMortar(it, t) then mortar = true
             elseif depth < 3 and instanceof(it, "InventoryContainer") then walk(call(it, "getInventory"), depth + 1) end
         end
     end
