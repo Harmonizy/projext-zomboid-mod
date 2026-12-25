@@ -23,12 +23,11 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.10.1"
+K.VERSION = "1.13.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
 K.SLOTS = 4          -- slots for abilities that are pressed
-K.ULT = 5            -- the one slot after them: only an ultimate (the level 10 ability) goes in
 
 -- ------------------------------------------------------------------ log
 local function side()
@@ -121,7 +120,7 @@ end
 K.svDefaults = {
     Enabled = true, LockPassive = true, KeepExtraXP = true, ResetOldCharacters = true,
     AbilityInOrder = false, ReadyNotice = true, AbilityEffects = true, CooldownPercent = 100,
-    CapEndurance = 40, CapWorkTime = 40, CapDamage = 40, CapYield = 30,
+    UseCaps = false, CapEndurance = 40, CapWorkTime = 40, CapDamage = 40, CapYield = 30,
     CapAttackSpeed = 20, CapMoveSpeed = 15, CapWear = 40, UltimateAboveCaps = true,
     APSystem = true, APFirst = 100, APStep = 10, APStepLate = 30, APMost = 500, APRefund = 50,
     APAbility1 = 100, APAbility2 = 200, APAbility3 = 400, APAbility4 = 800, APAbility5 = 2000,
@@ -149,9 +148,16 @@ end
 -- what = Endurance | WorkTime | Damage | Yield | AttackSpeed | MoveSpeed | Wear. everyday = the sum of what is always
 -- on or pressed often, ult = the sum of ultimates that run now (both as shares, 0.4 =
 -- 40 percent). Only bonuses of this mod are counted; the game's traits stay as they are.
-function K.cap(what) return math.max(0, K.num("Cap" .. what)) / 100 end
+-- The limits are off unless the sandbox option UseCaps is on. Without them what is
+-- saved (endurance, time, wear) still stops at 90 percent: nothing may cost 0 or less.
+local SAVES = { Endurance = true, WorkTime = true, Wear = true }
+function K.cap(what)
+    if not K.on("UseCaps") then return SAVES[what] and 0.9 or 100 end
+    return math.max(0, K.num("Cap" .. what)) / 100
+end
 function K.capped(what, everyday, ult)
     local cap = K.cap(what)
+    if not K.on("UseCaps") then return math.min(cap, everyday + (ult or 0)) end
     if K.on("UltimateAboveCaps") then return math.min(cap, everyday) + (ult or 0) end
     return math.min(cap, everyday + (ult or 0))
 end
@@ -354,19 +360,17 @@ end
 -- ------------------------------------------------------------------ slots
 -- pressed ones: active, support (done to somebody), and the ultimates. The
 -- fifth ability of every profession is its ultimate: always pressed, always
--- with a cooldown, and only the one slot K.ULT takes it.
+-- with a long cooldown. It goes into the slots like every other one (1.12.0).
 function K.isUlt(a) return a ~= nil and a.lv >= K.MAX end
 function K.isHotbar(a) return a ~= nil and (a.type == "A" or a.type == "A+C" or a.type == "S" or K.isUlt(a)) end
 -- -> ok, reason key. Moving an ability that is in another slot is allowed.
--- (An ultimate that is cooling down stays where it is: S.equip, C.ultHeld)
+-- The cooldown belongs to the ability, not to the slot: changing slots saves no time.
 function K.equipCheck(st, slot, abId)
     slot = math.floor(tonumber(slot) or 0)
-    if slot < 1 or slot > K.ULT then return false, "IGUI_RNR_Why_slot" end
+    if slot < 1 or slot > K.SLOTS then return false, "IGUI_RNR_Why_slot" end
     local a = K.ABILITY[abId]
     if not a then return false, "IGUI_RNR_Why_unknown" end
     if not K.isHotbar(a) then return false, "IGUI_RNR_Why_notActive" end
-    if K.isUlt(a) and slot ~= K.ULT then return false, "IGUI_RNR_Why_ultOnly" end
-    if slot == K.ULT and not K.isUlt(a) then return false, "IGUI_RNR_Why_ultSlot" end
     if not K.opened(st, abId) then return false, "IGUI_RNR_Why_notOpen" end
     if not K.active(st, abId) then return false, "IGUI_RNR_Why_paused" end
     return true

@@ -375,12 +375,11 @@ S.ADMIN.job = function(p, e, id, n)
     S.ADMIN.setLevel(p, e, pr.left, 10)
     S.ADMIN.setLevel(p, e, pr.right, 10)
     for _, a in ipairs(pr.abilities) do if e.ab[a.id] == nil then e.ab[a.id] = K.worldHours() end end
-    -- its pressed ones into the slots, the ultimate into its own
+    -- its pressed ones into the slots
     local s = 0
     e.eq = {}
     for _, a in ipairs(pr.abilities) do
-        if K.isUlt(a) then e.eq[K.ULT] = a.id
-        elseif K.isHotbar(a) and s < K.SLOTS then s = s + 1; e.eq[s] = a.id end
+        if K.isHotbar(a) and s < K.SLOTS then s = s + 1; e.eq[s] = a.id end
     end
     FX.teach(p, e)
     return true

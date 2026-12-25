@@ -143,6 +143,15 @@ function C.tell(text, bad)
     end
 end
 function C.abilityName(abId) return K.T("IGUI_RNR_A_" .. tostring(abId):gsub("%.", "_")) end
+-- what the person of its profession says about it (tools/rnr_quotes.py)
+-- "what they say" - who says it
+function C.quote(abId)
+    local a = K.ABILITY[abId]
+    local key = tostring(abId):gsub("%.", "_")
+    -- the Thai names carry the English one in brackets: not needed here
+    local who = a and K.T("IGUI_RNR_W_" .. K.PROFS[a.prof].id):gsub(" %(.*%)$", "")
+    return '"' .. K.T("IGUI_RNR_Q_" .. key) .. '"' .. (who and " - " .. who or "")
+end
 local function span(sec) return sec >= 120 and K.T("IGUI_RNR_Fact_min", string.format("%.0f", sec / 60)) or K.T("IGUI_RNR_Fact_sec", string.format("%.0f", sec)) end
 -- "Active, lasts 15 s, cooldown 3 min"
 function C.abilityFacts(a)

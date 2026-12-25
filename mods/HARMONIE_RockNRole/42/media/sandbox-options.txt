@@ -66,6 +66,14 @@ option HARMONIE_RNR.CooldownPercent
     translation = RNR_CooldownPercent,
 }
 
+option HARMONIE_RNR.UseCaps
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_RNR,
+    translation = RNR_UseCaps,
+}
+
 option HARMONIE_RNR.CapEndurance
 {
     type = integer,
