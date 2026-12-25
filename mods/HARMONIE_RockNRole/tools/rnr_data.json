@@ -134,8 +134,8 @@
     "type": "U",
     "en": "Masterpiece",
     "th": "ผลงานชิ้นเอก",
-    "den": "The nearest cupboard holds 25% more for good (in place of the 10%), or the nearest bed gets one step better. Needs real material.",
-    "dth": "ตู้ที่ใกล้ที่สุดจุเพิ่ม 25% ถาวร (แทนที่ 10% ไม่บวกกัน) หรือเตียงที่ใกล้ที่สุดดีขึ้น 1 ขั้น ใช้วัสดุจริง"
+    "den": "The nearest cupboard holds 25% more for good (in place of Interior Design, not on top), or the nearest bed gets one step better. Needs real material.",
+    "dth": "ตู้ที่ใกล้ที่สุดจุเพิ่ม 25% ถาวร (แทนที่ของออกแบบภายใน ไม่บวกกัน) หรือเตียงที่ใกล้ที่สุดดีขึ้น 1 ขั้น ใช้วัสดุจริง"
    }
   ]
  },

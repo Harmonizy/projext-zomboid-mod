@@ -75,6 +75,7 @@ for _, id in ipairs({
 
 -- { text key = { dials in the order their old numbers stand in the text } }
 K.NUMTEXT = {
+    Ca_sealed_t = { "Potter:SLOWEST" }, Ca_nFine_t = { "Make:W:fine" },
     Ca_cuts_t = { "Livestock:CUT" }, Ca_mark_prem_t = { "Nature:BUFF:fed:save" }, Hud_rhythm = { "Blade:RHYTHM:add" }, Hud_quick = { "Assassin:QUICK:share" },
     Hud_buff_balance = { "Nature:BUFF:balance:regen" }, Hud_buff_feast = { "Nature:BUFF:feast:regen" }, Ca_mark_feast_t = { "Nature:BUFF:feast:regen" }, Ca_mark_balance_t = { "Nature:BUFF:balance:regen" },
     Ca_mark_light_meal_t = { "GardenChef:LIGHT" }, Pick_light_meal_t = { "GardenChef:LIGHT" }, Ca_mark_rich_meal_t = { "GardenChef:RICH" }, Pick_rich_meal_t = { "GardenChef:RICH" },

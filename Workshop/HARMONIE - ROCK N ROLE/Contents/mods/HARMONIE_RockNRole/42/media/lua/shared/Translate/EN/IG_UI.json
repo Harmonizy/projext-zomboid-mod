@@ -1468,7 +1468,7 @@
     "IGUI_RNR_D_furniture_maker_restoration": "Right-click built furniture to mend it with a plank and 4 nails. A bad bed becomes a normal one with 2 sheets and thread.",
     "IGUI_RNR_Q_furniture_maker_restoration": "Who threw this out? It only lost a nail. Give it here, I'll fix it.",
     "IGUI_RNR_A_furniture_maker_masterpiece": "Masterpiece",
-    "IGUI_RNR_D_furniture_maker_masterpiece": "The nearest cupboard holds 25{pc} more for good (in place of the 10{pc}), or the nearest bed gets one step better. Needs real material.",
+    "IGUI_RNR_D_furniture_maker_masterpiece": "The nearest cupboard holds 25{pc} more for good (in place of Interior Design, not on top), or the nearest bed gets one step better. Needs real material.",
     "IGUI_RNR_Q_furniture_maker_masterpiece": "There, all done. Go on, feel it. Been a long time since I made something this nice.",
     "IGUI_RNR_P_security_guard": "Security Guard",
     "IGUI_RNR_W_security_guard": "Amos",

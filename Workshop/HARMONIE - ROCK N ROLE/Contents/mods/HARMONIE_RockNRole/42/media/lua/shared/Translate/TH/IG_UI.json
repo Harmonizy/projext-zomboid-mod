@@ -1468,7 +1468,7 @@
     "IGUI_RNR_D_furniture_maker_restoration": "คลิกขวาที่เฟอร์นิเจอร์ที่ผู้เล่นสร้างเพื่อซ่อมด้วยไม้ 1 แผ่นกับตะปู 4 ตัว หรือเปลี่ยนเตียงแย่เป็นเตียงธรรมดาด้วยผ้าปู 2 ผืนกับด้าย",
     "IGUI_RNR_Q_furniture_maker_restoration": "ใครเอามาทิ้งเนี่ย แค่ตะปูหลุดเอง เอามานี่ เดี๋ยวฉันซ่อมให้",
     "IGUI_RNR_A_furniture_maker_masterpiece": "ผลงานชิ้นเอก",
-    "IGUI_RNR_D_furniture_maker_masterpiece": "ตู้ที่ใกล้ที่สุดจุเพิ่ม 25{pc} ถาวร (แทนที่ 10{pc} ไม่บวกกัน) หรือเตียงที่ใกล้ที่สุดดีขึ้น 1 ขั้น ใช้วัสดุจริง",
+    "IGUI_RNR_D_furniture_maker_masterpiece": "ตู้ที่ใกล้ที่สุดจุเพิ่ม 25{pc} ถาวร (แทนที่ของออกแบบภายใน ไม่บวกกัน) หรือเตียงที่ใกล้ที่สุดดีขึ้น 1 ขั้น ใช้วัสดุจริง",
     "IGUI_RNR_Q_furniture_maker_masterpiece": "เสร็จแล้ว ลองลูบดูสิ ไม่ได้ทำงานสวยๆ แบบนี้มานานแล้วนะเนี่ย",
     "IGUI_RNR_P_security_guard": "ยามรักษาการณ์",
     "IGUI_RNR_W_security_guard": "อามอส (Amos)",
