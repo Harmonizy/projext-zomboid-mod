@@ -143,3 +143,11 @@ option HARMONIE_HTSL.Painkiller
     page = HARMONIE_HTSL,
     translation = HTSL_Painkiller,
 }
+
+option HARMONIE_HTSL.Radiation
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Radiation,
+}

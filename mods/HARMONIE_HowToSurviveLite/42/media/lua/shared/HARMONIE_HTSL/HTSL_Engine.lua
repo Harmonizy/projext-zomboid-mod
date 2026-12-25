@@ -10,6 +10,7 @@
 --   course = { [med] = { n, t } }         doses, hours since the last one
 --   done   = { [med] = hours left }       finished course still working
 --   guard  = { [ill] = hours left }       cannot come back yet
+--   dust   = 0..100                       radioactive dust on the skin
 -- }
 -- Every time is a count of hours PLAYED (never a world clock), so nothing
 -- moves while an MP player is offline.
@@ -24,6 +25,7 @@ function E.fix(st)
     for _, k in ipairs({ "gauge", "sick", "course", "done", "guard" }) do
         if type(st[k]) ~= "table" then st[k] = {} end
     end
+    st.dust = tonumber(st.dust) or 0
     -- rows removed from the data since the save was made
     for id, ill in pairs(st.sick) do
         local def = H.ILLS[id]
@@ -145,7 +147,9 @@ end
 
 -- why using it now would be a waste: done, early, well, weak, wait | nil = use
 -- it. The right-click asks this, so nothing is used up for no effect.
+E.DUST = 10        -- less than this on the skin does nothing
 function E.refuse(st, g)
+    if g == "soap" and st.dust >= E.DUST then return nil end
     local med = H.MEDS[g]
     if st.done[g] then return "done" end
     local c = st.course[g]

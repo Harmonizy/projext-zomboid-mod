@@ -24,6 +24,7 @@ function N.treats(st, g)
         local how = stage and (stage.cure[g] and (H.MEDS[g].course and "Course" or "Heals") or stage.aid and stage.aid[g] and "Helps")
         if how then L[#L + 1] = T("IGUI_HTSL_Tip_" .. how, T("IGUI_HTSL_Ill_" .. id .. "_" .. ill.s)) end
     end
+    if g == "soap" and (tonumber(st.dust) or 0) >= E.DUST then L[#L + 1] = T("IGUI_HTSL_Tip_dust") end
     return table.concat(L, "\n")
 end
 function N.use(p, item)
@@ -65,6 +66,7 @@ function N.debug(add, player, target)
     end
     add("HTS LITE: +8 h", op({ op = "skip", hours = 8 }))
     add("HTS LITE: +24 h", op({ op = "skip", hours = 24 }))
+    add("HTS LITE: radioactive dust", op({ op = "dust" }))
     add("HTS LITE: clear all", op({ op = "clear" }))
 end
 function N.ownDebug(playerNum, context, _, test)

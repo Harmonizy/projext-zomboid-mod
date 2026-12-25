@@ -5394,6 +5394,13 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   action both ask it, so nothing is used up for no effect. MEDS flags: menu,
   everyday (shown only while it helps), noEat, keep. Bottles: H.SIP litres,
   refused when refilled with water (H.unfit).
+- 0.3.0 (owner): dirty water (S.wrapDrink: taint read in new(), counted in
+  complete()), food with dirty hands, blood and rubbish around (S.scan, `trash`
+  sprites except bins, rotten food on the floor; outdoors x 0.3) feed gut /
+  scabies / corpse. New illness radiation, ONLY with THIS WORLD IS DIE:
+  S.radiation reads its store and zone functions, never writes. st.dust = dust
+  on the skin without a suit, until washed (S.dust sets dirt 0.15 so the game
+  offers a wash; dirt gone = washed), soap from the menu, or rain.
 - `HTSL_Data.lua` H.MEDS / H.ILLS = everything about an illness or medicine;
   a new illness also needs a cause in `HTSL_Server.lua` S.CAUSE[id] (-> gauge
   per hour, ill at once?), a sandbox switch (H.DEFAULTS + texts_htsl.py SB),
@@ -5410,7 +5417,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   "state" on change + every 10 game minutes while ill; "say"; "noCold".
 - The game's own cold is taken over (ours at once, the vanilla one cleared).
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_htsl.py (144 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_htsl.py (188 checks: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names.

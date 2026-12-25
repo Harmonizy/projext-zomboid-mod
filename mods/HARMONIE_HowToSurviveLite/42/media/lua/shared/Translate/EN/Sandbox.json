@@ -15,15 +15,15 @@
     "Sandbox_HTSL_Wound": "Wound infection",
     "Sandbox_HTSL_Wound_tooltip": "From wounds without a clean bandage.",
     "Sandbox_HTSL_Gut": "Stomach infection",
-    "Sandbox_HTSL_Gut_tooltip": "From rotten or raw food and dirty water.",
+    "Sandbox_HTSL_Gut_tooltip": "From rotten or raw food, dirty water, dirty hands and rubbish around.",
     "Sandbox_HTSL_Toxin": "Poisoning",
     "Sandbox_HTSL_Toxin_tooltip": "From poisonous food and generator fumes indoors.",
     "Sandbox_HTSL_Corpse": "Corpse sickness",
-    "Sandbox_HTSL_Corpse_tooltip": "From staying near corpses. A mask helps.",
+    "Sandbox_HTSL_Corpse_tooltip": "From staying near corpses or in a place full of blood. A mask helps.",
     "Sandbox_HTSL_Parasite": "Parasites",
     "Sandbox_HTSL_Parasite_tooltip": "From raw meat and fish.",
     "Sandbox_HTSL_Scabies": "Scabies",
-    "Sandbox_HTSL_Scabies_tooltip": "From staying dirty and bloody for days.",
+    "Sandbox_HTSL_Scabies_tooltip": "From staying dirty for days, or living in rubbish.",
     "Sandbox_HTSL_Tetanus": "Tetanus",
     "Sandbox_HTSL_Tetanus_tooltip": "From deep wounds nobody disinfected.",
     "Sandbox_HTSL_Concussion": "Concussion",
@@ -33,5 +33,7 @@
     "Sandbox_HTSL_Insomnia": "Insomnia",
     "Sandbox_HTSL_Insomnia_tooltip": "From staying awake exhausted, and caffeine.",
     "Sandbox_HTSL_Painkiller": "Painkiller addiction",
-    "Sandbox_HTSL_Painkiller_tooltip": "From many painkillers in a short time."
+    "Sandbox_HTSL_Painkiller_tooltip": "From many painkillers in a short time.",
+    "Sandbox_HTSL_Radiation": "Radiation sickness",
+    "Sandbox_HTSL_Radiation_tooltip": "Only with THIS WORLD IS DIE: radiation in the body, or dust on the skin without a suit."
 }

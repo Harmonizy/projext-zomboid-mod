@@ -104,28 +104,95 @@ local function airThrough(p)
     return f
 end
 S.CORPSE_RADIUS, S.CORPSE_EVERY = 5, 5      -- tiles; game minutes between two looks
-local function corpses(p)
+-- rubbish of the map (the bins themselves are not), or rotten food on the floor
+local function isFilth(o)
+    if call(call(o, "getItem"), "isRotten") == true then return true end
+    local n = tostring(call(call(o, "getSprite"), "getName") or ""):lower()
+    return n:find("trash", 1, true) ~= nil and not n:find("trashcontainer", 1, true)
+end
+-- -> corpses, tiles with blood, tiles with rubbish
+function S.scan(p)
     local cell = getCell and getCell()
-    local n, R = 0, S.CORPSE_RADIUS
+    local n, blood, filth, R = 0, 0, 0, S.CORPSE_RADIUS
     local x, y, z = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
     for dx = -R, R do
         for dy = -R, R do
             local sq = call(cell, "getGridSquare", x + dx, y + dy, z)
-            if sq then n = n + (tonumber(call(call(sq, "getDeadBodys"), "size")) or 0) end
+            if sq then
+                n = n + (tonumber(call(call(sq, "getDeadBodys"), "size")) or 0)
+                if call(sq, "haveBlood") == true then blood = blood + 1 end
+                local dirty = false
+                each(call(sq, "getObjects"), function(o) dirty = dirty or isFilth(o) end)
+                if dirty then filth = filth + 1 end
+            end
         end
     end
-    return n
+    return n, blood, filth
 end
--- dirt + blood on the skin, 0..1
-local function dirt(p)
+-- dirt + blood on the skin, 0..1; only = "hand": just the hands
+local function dirt(p, only)
     local v, B = call(p, "getHumanVisual"), BloodBodyPartType
     if not v or not B or not B.MAX or not B.FromIndex then return 0 end
-    local n, sum = tonumber(call(B.MAX, "index")) or 0, 0
-    for i = 0, n - 1 do
+    local n, sum = 0, 0
+    for i = 0, (tonumber(call(B.MAX, "index")) or 0) - 1 do
         local ok, b = pcall(B.FromIndex, i)
-        if ok and b then sum = sum + math.min(1, (tonumber(call(v, "getDirt", b)) or 0) + (tonumber(call(v, "getBlood", b)) or 0)) end
+        if ok and b and (not only or tostring(b):lower():find(only, 1, true)) then
+            n = n + 1
+            sum = sum + math.min(1, (tonumber(call(v, "getDirt", b)) or 0) + (tonumber(call(v, "getBlood", b)) or 0))
+        end
     end
     return n > 0 and sum / n or 0
+end
+
+-- ------------------------------------------------------------------ radiation (the mod THIS WORLD IS DIE)
+-- -> points in the body 0..100, how bad the air is here 0..3 for bare skin
+-- (0 inside a protective suit). Only its public functions, nothing is changed.
+function S.radiation(p)
+    local K = HARMONIE_TWID
+    local R = K and K.Rad
+    if not R or not K.Server or not K.Server.store or not R.zoneAt then return 0, 0 end
+    local body, air = 0, 0
+    local ok, err = pcall(function()
+        if not R.on() then return end
+        local d, name = K.Server.store(), K.nameOf(p)
+        body = d.rad[name] and tonumber(d.rad[name].v) or 0
+        local t = d.people[name]
+        if t and (t.shield or t.stage ~= "in" and t.stage ~= "guard") or call(p, "isGodMod") == true then return end
+        local zone, hot, a = R.zoneAt(d, p:getX(), p:getY(), t ~= nil and t.dir == "out")
+        if not R.suit(p) then air = R.level(zone, hot, false, R.inside(p, a)) end
+    end)
+    if not ok then H.logOnce("twid", "Server", "THIS WORLD IS DIE cannot be asked: %s", tostring(err)) end
+    return body, air
+end
+function S.washDust(p, r, how)
+    LOG("%s: radioactive dust washed off (%s), was %.0f", H.nameOf(p), how, r.st.dust)
+    r.st.dust, r.dusty = 0, nil
+    say(p, "IGUI_HTSL_Say_dustoff")
+end
+-- without a suit the dust settles on the skin and stays until it is washed
+-- off. It shows as a little dirt, so the game offers "wash yourself".
+S.DUST_PER_HOUR = 8         -- x level of the air
+function S.dust(p, r, air, dt)
+    local st = r.st
+    local was = st.dust
+    if air > 0 then st.dust = math.min(100, was + S.DUST_PER_HOUR * air * dt)
+    elseif was > 0 and (stat(p, "WETNESS") or 0) >= 60 then st.dust = math.max(0, was - 20 * dt) end      -- rain
+    if st.dust < E.DUST then return end
+    if was < E.DUST then
+        LOG("%s: radioactive dust on the skin", H.nameOf(p))
+        say(p, "IGUI_HTSL_Say_dust")
+    end
+    if r.dusty and dirt(p) < 0.05 then S.washDust(p, r, "washed") return end
+    if r.dusty == nil then
+        local v = call(p, "getHumanVisual")
+        for i = 0, (BloodBodyPartType and tonumber(call(BloodBodyPartType.MAX, "index")) or 0) - 1 do
+            local ok, b = pcall(BloodBodyPartType.FromIndex, i)
+            if ok and b and (tonumber(call(v, "getDirt", b)) or 0) < 0.15 then call(v, "setDirt", b, 0.15) end
+        end
+        if sendHumanVisual then pcall(sendHumanVisual, p) end
+        r.dusty = dirt(p) >= 0.1
+        if not r.dusty then H.logOnce("dusty", "Server", "dirt could not be set: dust comes off with soap (right-click) or rain only") end
+    end
 end
 -- everything the causes ask, read once a minute
 local function look(p, r)
@@ -134,11 +201,21 @@ local function look(p, r)
         unhappy = part(p, "UNHAPPINESS"), tired = part(p, "FATIGUE"), asleep = call(p, "isAsleep") == true,
         gas = call(call(sq, "getBuilding"), "isToxic") == true, outside = call(sq, "isOutside") == true }
     if r.tick % S.CORPSE_EVERY == 0 then
-        r.corpses = H.sv("Corpse") == true and corpses(p) or 0
+        local n, blood, filth = S.scan(p)
+        -- outdoors the air moves and the street is never clean
+        local f = o.outside and 0.3 or 1
+        local bloody, filthy = blood * f >= 5, filth * f >= 3
+        if bloody ~= (r.blood ~= nil and r.blood > 0) or filthy ~= (r.filth ~= nil and r.filth > 0) then
+            LOG("%s: the place has %d corpses, %d tiles of blood, %d of rubbish%s", H.nameOf(p), n, blood, filth, o.outside and " (outdoors)" or "")
+            if bloody and not (r.blood and r.blood > 0) then say(p, "IGUI_HTSL_Say_bloody") elseif filthy and not (r.filth and r.filth > 0) then say(p, "IGUI_HTSL_Say_filthy") end
+        end
+        r.corpses, r.blood, r.filth = n, bloody and blood * f or 0, filthy and filth * f or 0
         r.dirt = dirt(p)
     end
+    o.blood, o.filth = r.blood or 0, r.filth or 0
+    o.rad, o.radAir = S.radiation(p)
     o.corpses, o.dirt = r.corpses or 0, r.dirt or 0
-    if o.corpses > 0 or o.gas then o.air = airThrough(p) else o.air = 1 end
+    if o.corpses > 0 or o.blood > 0 or o.gas then o.air = airThrough(p) else o.air = 1 end
     -- the game's food sickness and poison do not say what they come from
     o.ateBad = r.badFood ~= nil and hours() - r.badFood < 12
     return o
@@ -161,15 +238,21 @@ S.CAUSE = {
     -- a wound without a clean bandage; the game says infected = at once
     wound = function(p, o) return math.min(12, o.wounds.open * 4), o.wounds.infected end,
     tetanus = function(p, o) return math.min(5, o.wounds.deep * 2), false end,
-    gut = function(p, o) return 0, o.sick >= 0.25 and (o.ateBad or (o.poison < 0.1 and o.corpses == 0 and not o.gas)) end,
+    -- rubbish and rotten food around; the rest comes from eating and drinking
+    gut = function(p, o) return math.min(6, o.filth * 0.6), o.sick >= 0.25 and (o.ateBad or (o.poison < 0.1 and o.corpses == 0 and not o.gas)) end,
     toxin = function(p, o) return o.gas and 60 * o.air or 0, o.poison >= 0.2 and not o.ateBad end,
-    corpse = function(p, o) return math.min(o.outside and 12 or 30, o.corpses * (o.outside and 1 or 3)) * o.air, false end,
+    corpse = function(p, o)
+        return (math.min(o.outside and 12 or 30, o.corpses * (o.outside and 1 or 3)) + math.min(12, o.blood * 0.6)) * o.air, false
+    end,
     parasite = function() return 0, false end,      -- only from food (S.INTAKE)
-    scabies = function(p, o) return o.dirt >= 0.35 and 1 + o.dirt * 2 or 0, false end,
+    scabies = function(p, o) return (o.dirt >= 0.35 and 1 + o.dirt * 2 or 0) + math.min(3, o.filth * 0.3), false end,
     concussion = function() return 0, false end,    -- only from falls and crashes (S.watchFalls)
     delirium = function(p, o) return (o.stress > 0.7 and 3 or 0) + (o.unhappy > 0.7 and 3 or 0), false end,
     insomnia = function(p, o) return not o.asleep and o.tired > 0.8 and 5 or 0, false end,
     painkiller = function() return 0, false end,    -- only from the pills (S.INTAKE)
+    radiation = function(p, o, r)
+        return (o.rad >= 25 and (o.rad - 15) * 0.25 or 0) + (r.st.dust >= E.DUST and r.st.dust * 0.15 or 0), false
+    end,
 }
 -- what counts as rest, 0..1 (never while the cause goes on)
 S.REST = {
@@ -178,10 +261,11 @@ S.REST = {
         if call(p, "isSitOnGround") or call(p, "isSittingOnFurniture") then return 0.5 end
         return 0
     end,
-    air = function(p, o) return o.corpses == 0 and not o.gas and 1 or 0 end,
+    air = function(p, o) return o.corpses == 0 and o.blood == 0 and not o.gas and 1 or 0 end,
     clean = function(p, o) return o.dirt < 0.1 and 1 or 0 end,
     nocaf = function(p, o, r) return r.coffee and hours() - r.coffee < 12 and 0 or 1 end,
     nopills = function(p, o, r) return r.pill and hours() - r.pill < 24 and 0 or 1 end,
+    rad = function(p, o, r) return o.rad < 25 and r.st.dust < E.DUST and o.radAir == 0 and 1 or 0 end,
     aid = function() return 0 end,
 }
 local function restOf(p, o, r, st, id)
@@ -213,6 +297,20 @@ function S.intake(p, it, ev)
         r.badFood = hours()
         E.bump(st, "gut", 40, ev)
         E.bump(st, "parasite", 45, ev)
+    end
+    if it.tainted then
+        r.badFood = hours()
+        LOG("%s drank dirty water", H.nameOf(p))
+        E.bump(st, "gut", 60, ev)
+    end
+    -- food with dirty or bloody hands (a cigarette is not food)
+    if it.food and H.medOf[it.ft] ~= "tobacco" then
+        local hand = dirt(p, "hand")
+        if hand >= 0.2 then
+            LOG("%s ate with dirty hands (%.2f)", H.nameOf(p), hand)
+            say(p, "IGUI_HTSL_Say_hands")
+            E.bump(st, "gut", 10 + 20 * hand, ev)
+        end
     end
     if it.poison > 0 and not it.rotten and not it.raw then E.bump(st, "toxin", 100, ev) end
 end
@@ -294,9 +392,10 @@ local function minute(p)
     local dt = math.max(0, math.min(S.MAX_STEP, now - r.at))
     r.at = now
     local o = look(p, r)
+    S.dust(p, r, o.radAir, dt)
     local env = { cause = {}, now = {}, rest = {} }
     for _, id in ipairs(H.ILL_ORDER) do
-        env.cause[id], env.now[id] = S.CAUSE[id](p, o)
+        env.cause[id], env.now[id] = S.CAUSE[id](p, o, r)
         env.rest[id] = restOf(p, o, r, r.st, id)
     end
     if env.now.respiratory and H.sv("Respiratory") == true then
@@ -350,6 +449,10 @@ end
 function S.dose(p, g, how)
     if not H.on() or not H.authority() then return nil end
     local st, ev = S.stateOf(p), {}
+    if g == "soap" and st.dust >= E.DUST then
+        S.washDust(p, record(p), "soap")
+        if not E.useful(st, g) then S.send(p) return "washed" end
+    end
     -- food and herbs are medicine only for the ill: no word about every orange
     -- or garlic. Real pills count either way.
     if (H.MEDS[g].menu or not H.MEDS[g].course) and not E.useful(st, g) then return "useless" end
@@ -385,12 +488,51 @@ local function wrap(class, name)
         local result = orig(self, ...)
         if it then
             self.htslTaken = true
+            it.food = name == "ISEatFoodAction"
             local ok, err = pcall(S.swallow, self.character, it, name)
             if not ok then LOG("dose FAILED: %s", tostring(err)) end
         end
         return result
     end
     LOG("%s: doses are counted", name)
+end
+-- dirty water: looked at when the action is made (the bottle may be empty when
+-- it is done), counted when it is done
+function S.tainted(o)
+    if call(o, "isTaintedWater") == true then return true end
+    local fc = call(o, "getFluidContainer") or o
+    if Fluid and Fluid.TaintedWater and call(fc, "contains", Fluid.TaintedWater) == true then return true end
+    return tostring(call(call(fc, "getPrimaryFluid"), "getFluidTypeString") or ""):find("Tainted", 1, true) ~= nil
+end
+local function wrapDrink(class, name)
+    if not class or type(class.complete) ~= "function" or type(class.new) ~= "function" then
+        LOG("%s is not there: dirty water drunk that way is not counted", name)
+        return
+    end
+    if class.htslWrapped then return end
+    class.htslWrapped = true
+    local new, orig = class.new, class.complete
+    function class:new(...)
+        local a = new(self, ...)
+        if type(a) == "table" and H.authority() then
+            local from = a.item or a.fluidContainer
+            -- a tap or a river: an item means a bottle is being filled
+            if name == "ISTakeWaterAction" then from = a.item == nil and a.waterObject or nil end
+            local ok, dirty = pcall(S.tainted, from)
+            a.htslTainted = ok and from ~= nil and dirty
+        end
+        return a
+    end
+    function class:complete(...)
+        local result = orig(self, ...)
+        if self.htslTainted and result ~= false then
+            self.htslTainted = nil
+            local ok, err = pcall(S.swallow, self.character, { ft = "water", poison = 0, tainted = true }, name)
+            if not ok then LOG("drink FAILED: %s", tostring(err)) end
+        end
+        return result
+    end
+    LOG("%s: dirty water is counted", name)
 end
 function S.install()
     if S.installed then return end
@@ -399,6 +541,10 @@ function S.install()
     pcall(require, "TimedActions/ISEatFoodAction")
     wrap(ISTakePillAction, "ISTakePillAction")
     wrap(ISEatFoodAction, "ISEatFoodAction")
+    for _, n in ipairs({ "ISDrinkFluidAction", "ISDrinkFromBottle", "ISTakeWaterAction" }) do
+        pcall(require, "TimedActions/" .. n)
+        wrapDrink(_G[n], n)
+    end
 end
 
 -- ------------------------------------------------------------------ falls and crashes
@@ -452,7 +598,8 @@ S.DEBUG = {
             for _, e in ipairs(E.step(st, 1, {})) do if e.what ~= "noise" then ev[#ev + 1] = e end end
         end
     end,
-    clear = function(p, st) for _, k in ipairs({ "gauge", "sick", "course", "done", "guard" }) do st[k] = {} end end,
+    dust = function(p, st) st.dust = 60; record(p).dusty = nil end,
+    clear = function(p, st) st.dust = 0; for _, k in ipairs({ "gauge", "sick", "course", "done", "guard" }) do st[k] = {} end end,
 }
 function S.debug(p, args)
     local f = type(args) == "table" and S.DEBUG[args.op]

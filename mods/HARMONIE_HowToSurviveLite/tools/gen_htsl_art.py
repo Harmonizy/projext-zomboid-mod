@@ -109,9 +109,13 @@ def sleeping(d):
 def beta(d):
     def heart(d): d.polygon(P(50, 78, 32, 60, 34, 50, 44, 48, 50, 54, 56, 48, 66, 50, 68, 60), fill=RED)
     bottle(d, body=(80, 180, 190, 255), label=heart)
+def radiation(d):
+    oval(d, 6, 6, 94, 94, (255, 214, 40, 255))
+    for a in (30, 150, 270): d.pieslice(P(15, 15, 85, 85), a - 60 + 30, a + 30, fill=INK)
+    oval(d, 37, 37, 63, 63, (255, 214, 40, 255), 0); oval(d, 42, 42, 58, 58, INK, 0)
 LIST = (("HTSL_Respiratory", lungs), ("HTSL_Wound", wound), ("HTSL_Gut", gut), ("HTSL_Toxin", toxin), ("HTSL_Corpse", corpse),
         ("HTSL_Parasite", worm), ("HTSL_Scabies", mite), ("HTSL_Tetanus", tetanus), ("HTSL_Concussion", concussion),
-        ("HTSL_Delirium", delirium), ("HTSL_Insomnia", insomnia), ("HTSL_Painkiller", painkiller),
+        ("HTSL_Delirium", delirium), ("HTSL_Insomnia", insomnia), ("HTSL_Painkiller", painkiller), ("HTSL_Radiation", radiation),
         ("HTSL_Course_antibiotic", pill), ("HTSL_Course_garlic", garlic), ("HTSL_Course_antidep", antidep),
         ("HTSL_Course_sleeping", sleeping), ("HTSL_Course_beta", beta))
 for name, f in LIST:

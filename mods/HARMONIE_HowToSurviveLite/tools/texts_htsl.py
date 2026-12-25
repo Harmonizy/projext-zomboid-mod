@@ -22,6 +22,13 @@ T = {  # key: (EN, TH)
  "IGUI_HTSL_Rest_nopills": ("Or no painkillers: about %1 h to go", "หรืองดยาแก้ปวด: อีกราว %1 ชม."),
  "IGUI_HTSL_Rest_aid": ("Or bit by bit with the home remedies: about %1 h to go", "หรือค่อยๆ รักษาด้วยของใกล้ตัว: อีกราว %1 ชม."),
  "IGUI_HTSL_Worse": ("Gets worse if left alone, twice as fast while the cause goes on.", "ปล่อยไว้จะแย่ลง ถ้ายังอยู่กับต้นเหตุจะแย่ลงเร็ว 2 เท่า"),
+ "IGUI_HTSL_Rest_rad": ("Or wash the dust off, stay away from radiation and let the body clear: about %1 h to go", "หรือล้างตัว ออกห่างจากรังสี และรอรังสีในตัวลด: อีกราว %1 ชม."),
+ "IGUI_HTSL_Tip_dust": ("Washes the radioactive dust off", "ล้างฝุ่นกัมมันตรังสีออกจากตัว"),
+ "IGUI_HTSL_Say_dust": ("Radioactive dust all over me. I must wash.", "ฝุ่นรังสีเกาะเต็มตัว ต้องรีบล้างตัว"),
+ "IGUI_HTSL_Say_dustoff": ("The dust is off.", "ล้างฝุ่นรังสีออกหมดแล้ว"),
+ "IGUI_HTSL_Say_hands": ("I should have washed my hands first.", "น่าจะล้างมือก่อนกิน"),
+ "IGUI_HTSL_Say_bloody": ("Blood everywhere. Someone should clean this.", "เลือดเต็มไปหมด ต้องทำความสะอาดแล้ว"),
+ "IGUI_HTSL_Say_filthy": ("What a filthy place.", "ที่นี่สกปรกมาก"),
  "IGUI_HTSL_Tip_Heals": ("Heals: %1", "รักษาหาย: %1"),
  "IGUI_HTSL_Tip_Helps": ("Gets well sooner: %1", "ช่วยให้หายเร็วขึ้น: %1"),
  "IGUI_HTSL_Tip_Course": ("One dose of a course against: %1", "1 โดสของคอร์สรักษา: %1"),
@@ -55,7 +62,7 @@ MED = {
  "maggots": ("Maggots on the wound", "หนอนแมลงวันกินเนื้อตาย"), "bland": ("Rice, banana, crackers, yogurt, ginger, mint", "ข้าว กล้วย แครกเกอร์ โยเกิร์ต ขิง มินต์"),
  "milk": ("Milk", "นม"), "pumpkinseed": ("Pumpkin seeds", "เมล็ดฟักทอง"), "onion": ("Onion", "หัวหอม"), "soap": ("Soap or vinegar", "สบู่หรือน้ำส้มสายชู"),
  "coldpack": ("Cold pack", "โคลด์แพ็ก"), "chocolate": ("Chocolate", "ช็อกโกแลต"), "plush": ("Hug a Spiffo", "กอดตุ๊กตา Spiffo"),
- "calmherb": ("Chamomile or lavender", "คาโมมายล์หรือลาเวนเดอร์"), "coffee": ("Coffee", "กาแฟ"), "tobacco": ("Cigarette or chewing tobacco", "บุหรี่หรือยาเส้นเคี้ยว"),
+ "calmherb": ("Chamomile or lavender", "คาโมมายล์หรือลาเวนเดอร์"), "seaweed": ("Seaweed", "สาหร่าย"), "coffee": ("Coffee", "กาแฟ"), "tobacco": ("Cigarette or chewing tobacco", "บุหรี่หรือยาเส้นเคี้ยว"),
 }
 # illnesses: option, sandbox tip, stages [(name, what it does)], warn, ill, worse, noise
 ILL = {
@@ -70,8 +77,9 @@ ILL = {
    (("Blood poisoning", "ติดเชื้อในกระแสเลือด"), ("Strong pain, half your stamina. Health falls fast.", "ปวดมาก แรงเหลือครึ่งเดียว และเลือดลดเร็ว"))],
    ("This wound needs a clean bandage.", "แผลนี้ต้องพันผ้าสะอาดแล้ว"), ("The wound is hot and red.", "แผลแดงและร้อน ติดเชื้อแล้ว"),
    ("The redness is spreading...", "รอยแดงลามออกไปเรื่อยๆ..."), None),
- "gut": ("Gut", ("Stomach infection", "ท้องเสีย"), ("From rotten or raw food and dirty water.", "จากอาหารเน่า อาหารดิบ และน้ำสกปรก"), [
+ "gut": ("Gut", ("Stomach infection", "ท้องเสีย"), ("From rotten or raw food, dirty water, dirty hands and rubbish around.", "จากอาหารเน่า อาหารดิบ น้ำสกปรก มือสกปรก และขยะรอบตัว"), [
    (("Upset stomach", "ท้องเสีย"), ("Thirsty and hungry sooner, less stamina.", "หิวและกระหายน้ำเร็วขึ้น แรงลดลง")),
+   (("Enteritis", "ลำไส้อักเสบ"), ("Belly pain, thirst, less stamina. Health slowly falls.", "ปวดท้อง กระหายน้ำ แรงลดลง และเลือดค่อยๆ ลด")),
    (("Dysentery", "บิด"), ("Very thirsty, stomach cramps, weak. Health slowly falls.", "กระหายน้ำมาก ปวดบิด อ่อนแรง และเลือดค่อยๆ ลด"))],
    ("My stomach does not like that.", "ท้องเริ่มปั่นป่วนแล้ว"), ("I need a toilet. Now.", "ท้องเสียแล้ว ต้องหาห้องน้ำด่วน"),
    ("These cramps are getting bad.", "ปวดบิดหนักขึ้นเรื่อยๆ"), None),
@@ -79,7 +87,7 @@ ILL = {
    (("Poisoned", "ได้รับสารพิษ"), ("Weak and thirsty.", "อ่อนแรงและกระหายน้ำ")),
    (("Severe poisoning", "พิษรุนแรง"), ("Hardly any strength. Health falls fast.", "แทบไม่มีแรง และเลือดลดเร็ว"))],
    ("The air in here is bad.", "อากาศในนี้ไม่ดีเลย"), ("I have been poisoned.", "โดนพิษเข้าแล้ว"), ("I can hardly stand...", "แทบยืนไม่ไหวแล้ว..."), None),
- "corpse": ("Corpse", ("Corpse sickness", "ป่วยจากศพ"), ("From staying near corpses. A mask helps.", "จากการอยู่ใกล้ศพ ใส่หน้ากากช่วยได้"), [
+ "corpse": ("Corpse", ("Corpse sickness", "ป่วยจากศพ"), ("From staying near corpses or in a place full of blood. A mask helps.", "จากการอยู่ใกล้ศพหรือในที่เต็มไปด้วยเลือด ใส่หน้ากากช่วยได้"), [
    (("Corpse sickness", "ป่วยจากกลิ่นศพ"), ("Nauseous and gloomy, less stamina.", "คลื่นไส้ หดหู่ แรงลดลง")),
    (("Corpse fever", "ไข้จากศพ"), ("Fever, weak and tired. Health slowly falls.", "มีไข้ อ่อนแรง เหนื่อย และเลือดค่อยๆ ลด"))],
    ("The smell of the dead is getting to me.", "กลิ่นศพเริ่มทำให้ไม่ไหวแล้ว"), ("I have breathed too much of this.", "สูดกลิ่นศพมากเกินไปแล้ว"),
@@ -89,7 +97,7 @@ ILL = {
    (("Heavy worm infection", "พยาธิรุนแรง"), ("Always hungry, weak and tired. Health slowly falls.", "หิวตลอดเวลา อ่อนแรง เหนื่อย และเลือดค่อยๆ ลด"))],
    ("I should have cooked that.", "น่าจะทำให้สุกก่อน"), ("I eat and eat and stay hungry.", "กินเท่าไหร่ก็ไม่อิ่ม สงสัยมีพยาธิ"),
    ("Something is eating me from the inside.", "เหมือนมีอะไรกินอยู่ข้างใน"), None),
- "scabies": ("Scabies", ("Scabies", "หิด"), ("From staying dirty and bloody for days.", "จากตัวสกปรกและเปื้อนเลือดหลายวัน"), [
+ "scabies": ("Scabies", ("Scabies", "หิด"), ("From staying dirty for days, or living in rubbish.", "จากตัวสกปรกหลายวัน หรืออยู่ในที่เต็มไปด้วยขยะ"), [
    (("Scabies", "หิด"), ("The itching puts you on edge.", "คันจนหงุดหงิด")),
    (("Severe scabies", "หิดรุนแรง"), ("Itching day and night: stressed, sad, sleepless, sore.", "คันทั้งวันทั้งคืน เครียด หดหู่ นอนไม่พอ และแสบผิว"))],
    ("I really need a wash.", "ต้องอาบน้ำแล้วจริงๆ"), ("It itches everywhere!", "คันไปทั้งตัวเลย!"), ("I have scratched myself raw.", "เกาจนถลอกไปหมดแล้ว"), None),
@@ -116,6 +124,10 @@ ILL = {
    (("Painkiller addiction", "ติดยาแก้ปวด"), ("Aching and restless without the pills.", "ไม่ได้ยาแล้วปวดและกระวนกระวาย")),
    (("Withdrawal", "ลงแดง"), ("Pain, stress, sadness, weak.", "ปวด เครียด หดหู่ และอ่อนแรง"))],
    ("I am taking a lot of these.", "กินยานี้เยอะไปแล้วนะ"), ("I need another pill.", "อยากได้ยาอีกเม็ด"), ("I am shaking all over.", "ตัวสั่นไปหมดแล้ว"), None),
+ "radiation": ("Radiation", ("Radiation sickness", "ป่วยจากกัมมันตรังสี"), ("Only with THIS WORLD IS DIE: radiation in the body, or dust on the skin without a suit.", "ใช้กับม็อด THIS WORLD IS DIE เท่านั้น: จากรังสีในร่างกาย หรือฝุ่นรังสีบนตัวเมื่อไม่ใส่ชุดป้องกัน"), [
+   (("Radiation sickness", "ป่วยจากกัมมันตรังสี"), ("Sick, thirsty and tired, less stamina.", "คลื่นไส้ กระหายน้ำ เหนื่อย แรงลดลง")),
+   (("Severe radiation sickness", "ป่วยจากกัมมันตรังสีรุนแรง"), ("Half your stamina, pain. The body cannot fight germs. Health falls fast.", "แรงเหลือไม่ถึงครึ่ง ปวดตามตัว ภูมิคุ้มกันพัง และเลือดลดเร็ว"))],
+   ("I taste metal...", "รู้สึกเหมือนมีรสโลหะในปาก..."), ("It is the radiation. I feel sick.", "คลื่นไส้... โดนรังสีเข้าแล้ว"), ("My hair is coming out.", "ผมเริ่มร่วงเป็นกำแล้ว"), None),
 }
 for g, v in MED.items(): T["IGUI_HTSL_Med_" + g] = v
 SB = [  # name, type, default, min, max, EN, TH, EN tip, TH tip

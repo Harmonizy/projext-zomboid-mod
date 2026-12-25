@@ -13,7 +13,7 @@
 --============================================================================
 HARMONIE_HTSL = HARMONIE_HTSL or {}
 local H = HARMONIE_HTSL
-H.VERSION = "0.2.0"
+H.VERSION = "0.3.0"
 H.NET = "HARMONIE_HTSL"
 H.KEY = "HARMONIE_HTSL"     -- player modData
 
@@ -62,7 +62,7 @@ function H.authority() return not (isClient and isClient()) end
 -- keep in step with sandbox-options.txt
 H.DEFAULTS = { Enabled = true, HealthFloor = 40, CauseSpeed = 100, WorsenSpeed = 100, DoseCount = 100,
     Respiratory = true, Wound = true, Gut = true, Toxin = true, Corpse = true, Parasite = true, Scabies = true, Tetanus = true,
-    Concussion = true, Delirium = true, Insomnia = true, Painkiller = true }
+    Concussion = true, Delirium = true, Insomnia = true, Painkiller = true, Radiation = true }
 function H.sv(name)
     local t = SandboxVars and SandboxVars.HARMONIE_HTSL
     local v = t and t[name]

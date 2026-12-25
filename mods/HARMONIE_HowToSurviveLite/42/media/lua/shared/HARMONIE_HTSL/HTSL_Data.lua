@@ -17,7 +17,7 @@
 --   worsen  hours until the next stage (none = the last one)
 --   rest    hours of rest that heal it (none = never by itself)
 --   how     what counts as rest (HTSL_Server S.REST): sleep (default), air,
---           clean, nocaf, nopills, aid = only the home remedies
+--           clean, nocaf, nopills, rad, aid = only the home remedies
 --   cure    { group = true }: any ONE of them heals
 --   aid     { group = hours }: home remedies -- each counts as that much
 --           rest, once per AID_GAP hours
@@ -38,7 +38,7 @@ local function course(need, every) return { need = need, every = every } end
 -- the order is the order in the words of a moodle
 H.MED_ORDER = { "antibiotic", "garlic", "antidep", "sleeping", "beta", "mallow", "lemongrass", "charcoal", "disinfect", "wipes",
     "poultice", "warmcup", "honey", "liquor", "maggots", "bland", "milk", "pumpkinseed", "onion", "soap", "coldpack", "chocolate",
-    "plush", "calmherb", "coffee", "tobacco" }
+    "plush", "calmherb", "coffee", "tobacco", "seaweed" }
 H.MEDS = {
     -- courses
     antibiotic = { items = { "Base.Antibiotics" }, course = course(4, 8) },
@@ -73,10 +73,11 @@ H.MEDS = {
     calmherb = { items = { "Base.Chamomile", "Base.ChamomileDried", "Base.Lavender", "Base.LavenderPetalsDried" }, menu = true },
     coffee = { items = { "Base.Coffee2" } },
     tobacco = { items = { "Base.CigaretteSingle", "Base.CigaretteRolled", "Base.TobaccoChewing" }, menu = true, everyday = true },
+    seaweed = { items = { "Base.Seaweed" } },
 }
 
 H.ILL_ORDER = { "respiratory", "wound", "gut", "toxin", "corpse", "parasite", "scabies", "tetanus", "concussion", "delirium",
-    "insomnia", "painkiller" }
+    "insomnia", "painkiller", "radiation" }
 H.ILLS = {
     respiratory = { option = "Respiratory", moodle = "HTSL_Respiratory", stages = {
         { level = 1, worsen = 36, rest = 12, cure = { mallow = true, antibiotic = true, garlic = true }, aid = { warmcup = 3, honey = 3 },
@@ -91,11 +92,13 @@ H.ILLS = {
           fx = { stamina = 0.75, health = 1, more = { FATIGUE = 0.01 }, least = { PAIN = 30 } } },
         { level = 4, cure = { antibiotic = true }, fx = { stamina = 0.5, health = 4, more = { FATIGUE = 0.02 }, least = { PAIN = 45 } } },
     } },
-    gut = { option = "Gut", moodle = "HTSL_Gut", down = 5, stages = {
+    gut = { option = "Gut", moodle = "HTSL_Gut", down = 2, stages = {
         { level = 1, worsen = 24, rest = 14, cure = { lemongrass = true, antibiotic = true, garlic = true }, aid = { bland = 4 },
           fx = { stamina = 0.85, more = { THIRST = 0.03, HUNGER = 0.02 } } },
-        { level = 3, cure = { antibiotic = true, garlic = true },
-          fx = { stamina = 0.6, health = 2.5, more = { THIRST = 0.06, HUNGER = 0.03, FATIGUE = 0.015 }, least = { PAIN = 20 } } },
+        { level = 2, worsen = 36, cure = { antibiotic = true, garlic = true }, aid = { bland = 4 },
+          fx = { stamina = 0.75, health = 1, more = { THIRST = 0.045, HUNGER = 0.025, FATIGUE = 0.01 }, least = { PAIN = 15 } } },
+        { level = 4, cure = { antibiotic = true, garlic = true },
+          fx = { stamina = 0.55, health = 3, more = { THIRST = 0.06, HUNGER = 0.03, FATIGUE = 0.015 }, least = { PAIN = 30 } } },
     } },
     toxin = { option = "Toxin", moodle = "HTSL_Toxin", stages = {
         { level = 2, worsen = 12, rest = 12, how = "air", cure = { charcoal = true, lemongrass = true }, aid = { milk = 4 },
@@ -140,6 +143,13 @@ H.ILLS = {
           fx = { stamina = 0.85, least = { PAIN = 15, STRESS = 0.25 } } },
         { level = 3, rest = 120, how = "nopills", cure = { beta = true }, aid = { coffee = 6, tobacco = 6 },
           fx = { stamina = 0.65, least = { PAIN = 35, STRESS = 0.5, UNHAPPINESS = 40 } } },
+    } },
+    -- only with the mod THIS WORLD IS DIE: nothing else is radioactive
+    radiation = { option = "Radiation", moodle = "HTSL_Radiation", down = 3, stages = {
+        { level = 2, worsen = 36, rest = 24, how = "rad", cure = { charcoal = true }, aid = { seaweed = 6, milk = 4, liquor = 3 },
+          fx = { stamina = 0.75, more = { FATIGUE = 0.015, THIRST = 0.02 }, least = { UNHAPPINESS = 20 } } },
+        { level = 4, cure = { antibiotic = true },
+          fx = { stamina = 0.45, health = 4, more = { FATIGUE = 0.03, THIRST = 0.03 }, least = { PAIN = 25, UNHAPPINESS = 40 } } },
     } },
 }
 

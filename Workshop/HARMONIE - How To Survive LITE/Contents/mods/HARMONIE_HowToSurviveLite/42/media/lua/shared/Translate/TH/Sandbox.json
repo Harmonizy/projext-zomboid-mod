@@ -15,15 +15,15 @@
     "Sandbox_HTSL_Wound": "แผลติดเชื้อ",
     "Sandbox_HTSL_Wound_tooltip": "จากแผลที่ไม่ได้พันผ้าสะอาด",
     "Sandbox_HTSL_Gut": "ท้องเสีย",
-    "Sandbox_HTSL_Gut_tooltip": "จากอาหารเน่า อาหารดิบ และน้ำสกปรก",
+    "Sandbox_HTSL_Gut_tooltip": "จากอาหารเน่า อาหารดิบ น้ำสกปรก มือสกปรก และขยะรอบตัว",
     "Sandbox_HTSL_Toxin": "ได้รับสารพิษ",
     "Sandbox_HTSL_Toxin_tooltip": "จากอาหารมีพิษ และควันเครื่องปั่นไฟในอาคาร",
     "Sandbox_HTSL_Corpse": "ป่วยจากศพ",
-    "Sandbox_HTSL_Corpse_tooltip": "จากการอยู่ใกล้ศพ ใส่หน้ากากช่วยได้",
+    "Sandbox_HTSL_Corpse_tooltip": "จากการอยู่ใกล้ศพหรือในที่เต็มไปด้วยเลือด ใส่หน้ากากช่วยได้",
     "Sandbox_HTSL_Parasite": "พยาธิ",
     "Sandbox_HTSL_Parasite_tooltip": "จากเนื้อและปลาดิบ",
     "Sandbox_HTSL_Scabies": "หิด",
-    "Sandbox_HTSL_Scabies_tooltip": "จากตัวสกปรกและเปื้อนเลือดหลายวัน",
+    "Sandbox_HTSL_Scabies_tooltip": "จากตัวสกปรกหลายวัน หรืออยู่ในที่เต็มไปด้วยขยะ",
     "Sandbox_HTSL_Tetanus": "บาดทะยัก",
     "Sandbox_HTSL_Tetanus_tooltip": "จากแผลลึกที่ไม่ได้ฆ่าเชื้อ",
     "Sandbox_HTSL_Concussion": "สมองกระทบกระเทือน",
@@ -33,5 +33,7 @@
     "Sandbox_HTSL_Insomnia": "นอนไม่หลับ",
     "Sandbox_HTSL_Insomnia_tooltip": "จากฝืนตื่นทั้งที่ง่วงมาก และคาเฟอีน",
     "Sandbox_HTSL_Painkiller": "ติดยาแก้ปวด",
-    "Sandbox_HTSL_Painkiller_tooltip": "จากกินยาแก้ปวดถี่เกินไป"
+    "Sandbox_HTSL_Painkiller_tooltip": "จากกินยาแก้ปวดถี่เกินไป",
+    "Sandbox_HTSL_Radiation": "ป่วยจากกัมมันตรังสี",
+    "Sandbox_HTSL_Radiation_tooltip": "ใช้กับม็อด THIS WORLD IS DIE เท่านั้น: จากรังสีในร่างกาย หรือฝุ่นรังสีบนตัวเมื่อไม่ใส่ชุดป้องกัน"
 }
