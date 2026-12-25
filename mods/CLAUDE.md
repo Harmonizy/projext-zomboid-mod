@@ -2475,6 +2475,12 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.15.1: the five Lifestyle professions have colours of their own
+  (owner: never one of the 33): performer #E11D48, housekeeper #CFE3F5,
+  temple_kid #B5793F, therapist #DDF0B4, artist #5B6CFF. Tong is 19: every
+  character of the owner's art plan is an adult. Same colours, ages and stories
+  as cards 34-38 of the owner's character document (not in the repo).
+
 - ROCK N ROLE 1.15.0: the Lifestyle circle has FIVE PROFESSIONS with 25
   abilities (owner's names): performer (Music+Dancing), housekeeper
   (Dancing+Cleaning), temple_kid (Cleaning+Meditation), therapist
