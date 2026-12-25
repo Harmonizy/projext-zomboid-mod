@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -211,15 +211,14 @@ function P:render()
     end
 end
 
--- ------------------------------------------------------------------ small lines at the top of the screen while away
-local H = ISPanel:derive("HARMONIE_TWID_Line")
+-- ------------------------------------------------------------------ what the small window says while away (drawn by TWID_Hud)
 -- the colours of the radiation levels 0 - 3
 LO.LEVEL = { { 0.52, 0.86, 0.46 }, { 0.96, 0.86, 0.36 }, { 1, 0.62, 0.28 }, { 1, 0.36, 0.30 } }
 function LO.lines()
     local out = {}
     local now = K.nowMs()
     if C.guardUntil and now < C.guardUntil then
-        out[#out + 1] = { T("IGUI_TWID_Hud_guard", tostring(math.ceil((C.guardUntil - now) / 1000))), 1, 0.86, 0.36, (C.guardUntil - now) / math.max(1, C.guardMs or 10000) }
+        out[#out + 1] = { T("IGUI_TWID_Hud_guard", tostring(math.ceil((C.guardUntil - now) / 1000))), 1, 0.86, 0.36, (C.guardUntil - now) / math.max(1, C.guardMs or 10000), top = true }
     end
     local me = C.st and C.st.me
     if me and me.dir == "out" and not C.load then
@@ -234,7 +233,8 @@ function LO.lines()
             if p then e, far = K.nearExit(a, p:getX(), p:getY(), p:getZ()) end
             if far >= 99999 then e = nil end
             for _, q in ipairs(a.bk and K.Raid and K.Raid.lines(a, p) or {}) do out[#out + 1] = q end
-            if e and far <= K.EXIT_REACH then out[#out + 1] = { T("IGUI_TWID_Hud_atexit"), 0.52, 0.86, 0.46 }
+            if C.homeUntil then out[#out + 1] = { T("IGUI_TWID_Hud_homing", string.format("%.0f", math.max(0, math.ceil((C.homeUntil - now) / 1000)))), 0.52, 0.86, 0.46, (C.homeUntil - now) / math.max(1, C.homeMs or 10000), top = true }
+            elseif e and far <= K.EXIT_REACH then out[#out + 1] = { T(me.arm and "IGUI_TWID_Hud_atexit" or "IGUI_TWID_Hud_justhere"), 0.52, 0.86, 0.46 }
             elseif e then out[#out + 1] = { T("IGUI_TWID_Hud_exit", string.format("%.0f", far), T("IGUI_TWID_Dir_" .. K.compass(e.x - p:getX(), e.y - p:getY()))), 0.62, 0.84, 1 } end
             -- missions that can move on here
             for _, m in ipairs(C.st.mis and K.Window and K.Window.misProgress and C.st.mis.active or {}) do
@@ -254,7 +254,7 @@ function LO.lines()
     local r = C.rad
     if r and not C.load and (r.lv > 0 or r.v >= 1) then
         local c = LO.LEVEL[r.lv + 1]
-        out[#out + 1] = { T("IGUI_TWID_Hud_rad", string.format("%.0f", math.floor(r.v)), T("IGUI_TWID_Level_" .. r.lv)), c[1], c[2], c[3], r.v / 100 }
+        out[#out + 1] = { T("IGUI_TWID_Hud_rad", string.format("%.0f", math.floor(r.v)), T("IGUI_TWID_Level_" .. r.lv)) .. (r.inside and "   " .. T("IGUI_TWID_Hud_inside") or ""), c[1], c[2], c[3], r.v / 100 }
     end
     if r and not C.load and r.raw > 0 then
         if not r.mask then out[#out + 1] = { T("IGUI_TWID_Hud_nomask"), 1, 0.55, 0.42 }
@@ -264,31 +264,4 @@ function LO.lines()
     if r and not C.load and r.skin then out[#out + 1] = { T("IGUI_TWID_Hud_skin"), 1, 0.45, 0.36 } end
     return out
 end
-function H:render()
-    if LO.instance or (K.Window and K.Window.instance) then return end
-    local ls = LO.lines()
-    local y = 0
-    for _, q in ipairs(ls) do
-        local w = tw(q[1], S) + 24
-        local x = (self.width - w) / 2
-        self:drawRect(x, y, w, fh(S) + 8, 0.72, 0.035, 0.045, 0.040)
-        self:drawText(q[1], x + 12, y + 4, q[2], q[3], q[4], 1, S)
-        if q[5] then self:drawRect(x, y + fh(S) + 6, w * math.max(0, q[5]), 2, 1, q[2], q[3], q[4]) end
-        y = y + fh(S) + 12
-    end
-end
--- nothing here takes a click
-for _, m in ipairs({ "onMouseDown", "onMouseUp", "onRightMouseDown", "onRightMouseUp", "onMouseWheel" }) do H[m] = function() return false end end
-function LO.showLines()
-    if LO.hud then LO.hud:removeFromUIManager() end
-    local w = 600
-    local h = H:new((getCore():getScreenWidth() - w) / 2, 64, w, 400)
-    h.background, h.moveWithMouse = false, false
-    h:initialise()
-    h:addToUIManager()
-    if h.javaObject and h.javaObject.setConsumeMouseEvents then h.javaObject:setConsumeMouseEvents(false) end
-    LO.hud = h
-end
-if Events and Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then LO.showLines() end end) end
-
 return LO

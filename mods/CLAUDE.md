@@ -1,5 +1,8 @@
 # Notes for Claude
 
+## Pull requests (owner's rule, 2026-12-25)
+- Open them ready for review, NOT as a draft.
+
 ## Logging (owner's rule, always)
 - Every feature or fix writes to console.txt — when unsure, and also when sure,
   because a later edit might break it. The log is how bugs get found in the
@@ -2716,6 +2719,32 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   * ISWorldMap.render is wrapped for the colony sign; nothing is written into
     the player's map.
   * `x and false or nil` is always nil: write an if (Exit menu bug).
+- 0.6.0 (owner 2026-12-25), NOT yet tried in the real game:
+  * WAY HOME: no right-click. S.homing: standing within K.EXIT_REACH for
+    ReturnSeconds; leaving stops it; t.homeArm = must have been away from a
+    way out once since arriving. "home" from the window only arms it (admins
+    and areas without exits: at once). Client gets "homing" {ms}.
+  * RADIATION: R.PERIOD 30 s, rates RadRecover/Light/Dense/Severe (-1 1 5 20),
+    the mean of the 30 s is applied. R.inside (isInARoom / getRoom, player
+    built too, never our own bunkers) = level - 1 for lungs, filter and skin.
+    Level 0 anywhere = recovery. This replaces "only in the colony" below.
+  * MISSIONS: TWID_MissionBook M.BOOK (67, all different: test_book), kinds in
+    M.KINDS / M.FORM; "zone" and MissionWanted1-3 are gone (old saves: renew).
+    d.own = made by admins, d.moff = switched off, admin ops m*. TWID_MissionPage.
+    Item lists come from the script manager on the client, checked on the server.
+  * BALANCE: TWID_Balance (d.log ring of 500, d.bal sums), TWID_BalancePage.
+    Every admin op needs a text Bal_op_<op> (test_balance).
+  * SOUND: tools/sounds_twid.py makes all .ogg from numbers. TWID_Sound: playSoundImpl(name, nil) on the own emitter, NEVER
+    playSound / addSound: only this player hears it, no zombie comes (owner).
+    Files are as loud as they may get; light radiation nearly silent. Volume =
+    sandbox x own (C.setPref), both 0-100. The one real noise is the gas
+    machine of a bunker (TWID_Bunker addSound, part of the raid).
+  * FX (TWID_FX): one 1 x 1 panel that draws outside itself, so it takes no
+    click. Own strength + sandbox ScreenEffects.
+  * HUD (TWID_Hud, owner): the lines of LO.lines in a small window: drag, fold,
+    background 0-100, kept with C.setPref. Only the bar is a panel; the lines
+    are drawn below it, outside, so clicks go through to the world.
+  * Text boxes lie UNDER render(): a card behind one needs holes (W:card).
 - MISSIONS (TWID_Missions): one board for all (d.board, new every
   MissionHours), d.mis[user].active keeps COPIES with progress, so a new board
   or a death never touches a taken one. Taking, handing over and the reward

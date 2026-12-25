@@ -1,13 +1,17 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: joins the HARMONIE hub from here
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: joins the HARMONIE hub from here
 -- (client). Same way as ROCK N ROLE: the hub files live in our other mods,
 -- this file adds to them at run time. Without the hub the mod works alone.
 --============================================================================
 
 require "HARMONIE_TWID/TWID_Client"
 require "HARMONIE_TWID/TWID_Loading"
+require "HARMONIE_TWID/TWID_Hud"
 require "HARMONIE_TWID/TWID_Pages"
 require "HARMONIE_TWID/TWID_Admin"
+require "HARMONIE_TWID/TWID_MissionPage"
+require "HARMONIE_TWID/TWID_BalancePage"
+require "HARMONIE_TWID/TWID_SoundPage"
 require "HARMONIE_TWID/TWID_Float"
 require "HARMONIE_TWID/TWID_Status"
 require "HARMONIE_TWID/TWID_Exit"
@@ -26,7 +30,7 @@ HL.CARD = {
 }
 function HL.tabs()
     local out = {}
-    for _, id in ipairs({ "map", "party", "missions", "body", "log", "guide" }) do
+    for _, id in ipairs({ "map", "party", "missions", "body", "log", "guide", "sound" }) do
         out[#out + 1] = { id = id, key = "IGUI_TWID_Tab_" .. id, icon = "media/textures/HARMONIE_TWID/tab_" .. id .. ".png" }
     end
     return out

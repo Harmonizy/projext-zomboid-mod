@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.5.0: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.6.0: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -15,6 +15,9 @@
 -- 0.5.0: bunkers under the ground (TWID_Bunker), ready made settings with a
 -- story (TWID_Templates), travelling opens and closes by the clock, burns
 -- without a suit, cancel, teleport for admins.
+-- 0.6.0: standing at a way out counts down, buildings make the air one level
+-- better, radiation by steps every 30 s, a book of missions and a page to
+-- make own ones, logs for admins, sounds and effects for the player alone.
 --
 -- This file has only pure rules: fields, random, geometry, checks.
 -- TWID_Server.lua decides, TWID_Zombies.lua fills, the client files draw.
@@ -22,7 +25,7 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.5.0"
+K.VERSION = "0.6.0"
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12
@@ -118,16 +121,13 @@ end
 function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
-K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20,
-    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadiationPercent = 100, RecoverSeconds = 30, BurnMinutes = 3, Burns = true, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
+K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, ReturnSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20,
+    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadRecover = 1, RadLight = 1, RadDense = 5, RadSevere = 20, SoundTravel = 100, SoundRadiation = 100, SoundEffects = 100, ScreenEffects = 100, BurnMinutes = 3, Burns = true, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
     AreaLoot = true, ContainersPerSecond = 60, AreaCars = true,
     Missions = true, MissionHours = 12, MissionOffers = 6, MissionsActive = 3,
     MissionReward1 = "Base.TinnedBeans 2/Base.AlcoholBandage 2/Base.RespiratorFilters 1",
     MissionReward2 = "Base.GasmaskFilter 1/Base.Disinfectant 1/Base.CannedChili 2/Base.Bullets9mmBox 1",
-    MissionReward3 = "Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2",
-    MissionWanted1 = "Base.TinnedSoup 4/Base.CannedCorn 4/Base.Soap2 2/Base.Battery 4/Base.Thread 3/Base.Matches 3",
-    MissionWanted2 = "Base.Disinfectant 3/Base.ElectricWire 4/Base.DuctTape 2/Base.NailsBox 1/Base.ScrapMetal 8/Base.WaterPurificationTablets 1",
-    MissionWanted3 = "Base.Antibiotics 3/Base.CarBattery1 1/Base.PropaneTank 1/Base.BlowTorch 2" }
+    MissionReward3 = "Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2" }
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]
     local v = t and t[name]
