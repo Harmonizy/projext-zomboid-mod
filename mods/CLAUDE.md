@@ -2475,6 +2475,11 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.16.1 (owner: "grey is meant for what is ON A SLOT"): only the
+  slots turn grey (the bar and the four slots of the window: artTile with
+  `grey = true`), never the lists. C.lackOf answers only for a slotted ability.
+  Ability tab: a tick "only the abilities I have", on at first, kept in the
+  prefs file as `mine` ("0" = off); it replaces the buttons all / open.
 - ROCK N ROLE 1.16.0 (owner: "an Active that needs things must not be
   pressable, grey it; hover says what is MISSING, not everything; tools by
   tag, not only by name"):

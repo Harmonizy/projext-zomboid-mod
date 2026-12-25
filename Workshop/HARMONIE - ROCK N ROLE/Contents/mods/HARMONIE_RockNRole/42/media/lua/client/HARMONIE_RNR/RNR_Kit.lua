@@ -141,10 +141,11 @@ function C.lackTip(list)
     for _, m in ipairs(list) do s = s .. "|- " .. T(m.key) .. (m.n and " x " .. tostring(m.n) or "") end
     return s
 end
--- what an opened, pressed ability misses now ({} = can be used)
+-- what an ability IN A SLOT misses now ({} = can be used, or it is in no slot)
 function C.lackOf(abId, state)
     if state ~= "on" or not K.Slots or not K.isHotbar(K.ABILITY[abId]) or K.Slots.left(K.Slots.on, abId) > 0 then return {} end
-    return K.Slots.lack(abId)
+    for s = 1, K.SLOTS do if C.st.eq[s] == abId then return K.Slots.lack(abId) end end
+    return {}
 end
 -- everything about an ability, for the mouse: name, facts, what it does, where it stands
 function C.abilityTip(abId, state)
@@ -171,7 +172,8 @@ function W:artTile(x, y, d, a, state, o)
     local pr = K.PROFS[a.prof]
     local over = self:over(x, y, d, d)
     if state == "ready" then self:pic("glow", x - d * 0.2, y - d * 0.2, d * 1.4, d * 1.4, 0.45 + 0.4 * self.pulse, pr.rgb) end
-    local lack = C.lackOf(a.id, state)
+    -- only the four slots turn grey (o.grey), never the lists
+    local lack = o.grey and C.lackOf(a.id, state) or {}
     local grey = #lack > 0
     self:pic(WIN.artOf(a), x, y, d, d, 1, grey and WIN.GREY or WIN.tintOf(state))
     if grey then self:rect(x, y, d, d, 0.5, WIN.GREY) end

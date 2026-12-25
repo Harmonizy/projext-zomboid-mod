@@ -117,8 +117,7 @@ T = {
  'Kd_A_t': ("Put it in one of the 4 slots, then press its key. The ultimates belong here too: as many as you like.", "ใส่ลงช่อง 1-4 แล้วกดปุ่มของช่องนั้น รวม Ultimate ด้วย ใส่กี่อันก็ได้"),
  'Kd_C': ("Craft", "Craft"),
  'Kd_C_t': ("Right-click the thing, or use its own window.", "คลิกขวาที่ของชิ้นนั้น หรือเปิดหน้าต่างของมัน"),
- 'Sh_all': ("Show all", "แสดงทั้งหมด"),
- 'Sh_mine': ("Only what is open", "เฉพาะที่เปิดแล้ว"),
+ 'Sh_mine': ("Show only the abilities I have", "แสดงเฉพาะอบิลิตี้ที่มี"), 'Sh_mineTip': ("Untick it to see every ability, also those not opened yet.", "ติ๊กออกเพื่อดูอบิลิตี้ทั้งหมด รวมที่ยังไม่ได้เปิดด้วย"),
  'Sh_ready': ("Only what can be opened now", "เฉพาะที่เปิดได้ตอนนี้"),
  'Sh_noReady': ("Nothing can be opened right now.", "ตอนนี้ยังไม่มีอันที่เปิดได้"),
  'Act_SeeTip': ("Click: see it on the right", "คลิกเพื่อดูรายละเอียดทางขวา"),
@@ -625,7 +624,7 @@ T = {
  'Hb_Again': ("Make another", "ปรุงอีก"),
 
  'G_use': ("Using abilities", "วิธีใช้ความสามารถ"),
- 'G_use_t': ("Passive ones work by themselves. Some open with a right-click on the thing itself (tree, trap, herb, weapon, wound, animal, food, leather, water, furniture, wall, car, generator, metal, clay). Pressed ones go into your 4 slots: click the box on the screen or press its key. The number is the time until it is ready again, a gold frame means it is running. GREY means something is missing and it cannot be pressed: point at it to see what. Tools of other mods count too when they carry the tag of the game (hammer, saw, knife, thread ...). If it is done to another player, that player is asked first.", "แบบติดตัวทำงานเอง บางอันใช้โดยคลิกขวาที่ของชิ้นนั้น (ต้นไม้ กับดัก สมุนไพร มีดดาบ แผลของคน สัตว์ อาหาร เครื่องหนัง น้ำ) แบบกดใช้ให้ใส่ลง 4 ช่อง แล้วคลิกกล่องบนจอหรือกดปุ่มของช่องนั้น ตัวเลขคือเวลาที่ต้องรอ กรอบทองคือกำลังทำงาน สีเทาคือของยังไม่ครบ กดไม่ได้ ชี้ดูจะบอกเฉพาะสิ่งที่ขาด เครื่องมือจากม็อดอื่นใช้ได้ถ้ามี tag เดียวกับของเกม (ค้อน เลื่อย มีด ด้าย ฯลฯ) ถ้าทำกับผู้เล่นคนอื่น เขาจะถูกถามก่อนเสมอ"),
+ 'G_use_t': ("Passive ones work by themselves. Some open with a right-click on the thing itself (tree, trap, herb, weapon, wound, animal, food, leather, water, furniture, wall, car, generator, metal, clay). Pressed ones go into your 4 slots: click the box on the screen or press its key. The number is the time until it is ready again, a gold frame means it is running. A GREY slot means something is missing and it cannot be pressed: point at it to see what. Tools of other mods count too when they carry the tag of the game (hammer, saw, knife, thread ...). If it is done to another player, that player is asked first.", "แบบติดตัวทำงานเอง บางอันใช้โดยคลิกขวาที่ของชิ้นนั้น (ต้นไม้ กับดัก สมุนไพร มีดดาบ แผลของคน สัตว์ อาหาร เครื่องหนัง น้ำ) แบบกดใช้ให้ใส่ลง 4 ช่อง แล้วคลิกกล่องบนจอหรือกดปุ่มของช่องนั้น ตัวเลขคือเวลาที่ต้องรอ กรอบทองคือกำลังทำงาน ช่องสีเทาคือของยังไม่ครบ กดไม่ได้ ชี้ดูจะบอกเฉพาะสิ่งที่ขาด เครื่องมือจากม็อดอื่นใช้ได้ถ้ามี tag เดียวกับของเกม (ค้อน เลื่อย มีด ด้าย ฯลฯ) ถ้าทำกับผู้เล่นคนอื่น เขาจะถูกถามก่อนเสมอ"),
  'G_lines': ("Lines and marks", "บรรทัดบนจอและจุดบนแผนที่"),
  'G_lines_t': ("Some passive ones write a short line on the screen, only while there is something to say: a zombie behind you, the rounds in your magazines, how far your steps are heard. Drag the gold bar on their left to move them; the active tab has a button to hide them. The Courier and the Scout draw on your own map: the way you came, zombies you saw, a delivery.", "ความสามารถติดตัวบางอันจะขึ้นบรรทัดสั้นๆ บนจอเฉพาะตอนที่มีเรื่องต้องบอก เช่น มีซอมบี้ข้างหลัง กระสุนที่เหลือในแม็กกาซีน เสียงฝีเท้าดังไปไกลแค่ไหน ลากแถบทองทางซ้ายเพื่อย้ายที่ และซ่อนได้ด้วยปุ่มในแท็บกดใช้ พลส่งสารกับหน่วยสอดแนมจะวาดบนแผนที่ของคุณเอง: ทางที่เดินมา ซอมบี้ที่เห็น และจุดส่งของ"),
  'G_caps': ("Buffs and limits", "บัฟและเพดาน"),
@@ -717,7 +716,7 @@ T = {
  'ToSlot': ("Put in a slot", "ใส่ลงช่อง"), 'ToSlotTip': ("Choose a slot for it", "ไปเลือกช่องให้มัน"),
  'GainTip': ("The next level counts for these", "เลเวลถัดไปนับให้ความสามารถเหล่านี้"),
  'RefreshTip2': ("Look again", "ดูใหม่อีกครั้ง"),
- 'Act_None': ("Nothing open yet. Open abilities in the skill tree.", "ยังไม่ได้เปิดความสามารถ ไปเปิดในแท็บ Skill Tree"),
+ 'Act_None': ("Nothing open yet. Open abilities in the skill tree, or untick the box above to see all.", "ยังไม่มีอบิลิตี้ที่เปิดแล้ว ไปเปิดในแท็บผังสกิล หรือติ๊กช่องด้านบนออกเพื่อดูทั้งหมด"),
 
 
 
