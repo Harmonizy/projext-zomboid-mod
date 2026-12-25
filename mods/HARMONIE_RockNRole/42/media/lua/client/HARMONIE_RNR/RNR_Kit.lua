@@ -221,6 +221,17 @@ function W:chips(x, y, w, list)
     end
     return #list > 0 and y + h + 4 or y
 end
+-- how high they get (the same steps, nothing drawn)
+function W:chipsH(w, list)
+    local cx, rows, h = 0, 1, fh(S) + 8
+    for _, q in ipairs(list) do
+        local text = fit(q[2], w - h - 10)
+        local cw = (q[1] and h + 1 or 6) + (q[2] ~= "" and tw(q[2]) + 8 or 0)
+        if cx > 0 and cx + cw > w then cx, rows = 0, rows + 1 end
+        cx = cx + (q[1] and h + 1 or 6) + (text ~= "" and tw(text) + 8 or 0) + 5
+    end
+    return #list > 0 and rows * (h + 4) or 0
+end
 -- how many tiles fit beside each other, and how wide they get
 function WIN.grid(w, want, gap, most)
     gap = gap or 6

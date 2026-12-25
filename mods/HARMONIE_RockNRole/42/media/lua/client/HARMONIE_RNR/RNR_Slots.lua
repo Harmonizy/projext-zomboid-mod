@@ -152,6 +152,13 @@ function SL.lack(ab, now)
     end
     return q.list
 end
+-- to the server, or first the work of it (RNR_Act.lua)
+function SL.go(i, args)
+    if K.Act then return K.Act.go(i, args) end
+    args = args or {}
+    args.slot = i
+    C.send("use", args)
+end
 function SL.press(i)
     local ab = C.st and C.st.eq[i]
     if not ab then return end
@@ -169,7 +176,7 @@ function SL.press(i)
         local m = ISContextMenu.get(0, getMouseX(), getMouseY())
         if m then
             for _, id in ipairs(d.picks) do
-                local o = m:addOption(T("IGUI_RNR_Pick_" .. id), i, function(s) C.send("use", { slot = s, pick = id }) end)
+                local o = m:addOption(T("IGUI_RNR_Pick_" .. id), i, function(s) SL.go(s, { pick = id }) end)
                 local tt = ISWorldObjectContextMenu and ISWorldObjectContextMenu.addToolTip and ISWorldObjectContextMenu.addToolTip()
                 local out = FX.lack(C.me(), ab, id)
                 if o and #out > 0 then o.notAvailable, o.onSelect = true, nil end
@@ -179,12 +186,12 @@ function SL.press(i)
         end
     end
     local near = d.person and SL.near(d.person) or {}
-    if #near == 0 or not ISContextMenu then return C.send("use", { slot = i }) end
+    if #near == 0 or not ISContextMenu then return SL.go(i) end
     local m = ISContextMenu.get(0, getMouseX(), getMouseY())
-    if not m then return C.send("use", { slot = i }) end
-    m:addOption(T("IGUI_RNR_Slot_Me"), i, function(s) C.send("use", { slot = s }) end)
+    if not m then return SL.go(i) end
+    m:addOption(T("IGUI_RNR_Slot_Me"), i, function(s) SL.go(s) end)
     for _, q in ipairs(near) do
-        m:addOption(q.name, i, function(s) C.send("use", { slot = s, to = q.name }) end)
+        m:addOption(q.name, i, function(s) SL.go(s, { to = q.name }) end)
     end
 end
 
@@ -281,6 +288,13 @@ local function drawBox(self, i, over)
             local ic = tex(lack[k].ic)
             if ic then self:drawTextureScaled(ic, x + (b - n * s) / 2 + (k - 1) * s, y + b - s - 4, s, s, 1, 1, 1, 1) end
         end
+    end
+    -- ready again: it lights up for a moment
+    local fresh = SL.freshAt and SL.freshAt[ab] and K.nowMs() - SL.freshAt[ab] or 9999
+    if fresh < 1500 and left <= 0 and on <= 0 then
+        local f = 1 - fresh / 1500
+        self:drawRect(x, y, b, b, 0.45 * f, 1, 1, 0.85)
+        self:drawRectBorder(x - 2, y - 2, b + 4, b + 4, f, COL.gold[1], COL.gold[2], COL.gold[3])
     end
     if K.isUlt(a) then corners(self, x, y, b, (left > 0 or grey) and 0.45 or 1) end
     local k = SL.keyName(i)

@@ -13,6 +13,8 @@ require "HARMONIE_RNR/RNR_Server"
 require "HARMONIE_RNR/RNR_AP"
 require "HARMONIE_RNR/RNR_Effects"
 require "HARMONIE_RNR/RNR_Job_Lumberjack"
+require "HARMONIE_RNR/RNR_Power"
+require "HARMONIE_RNR/RNR_Cast"
 require "HARMONIE_RNR/RNR_Job_Trapmaker"
 require "HARMONIE_RNR/RNR_Job_Healer"
 require "HARMONIE_RNR/RNR_Job_Rescue"
@@ -170,6 +172,16 @@ function C.abilityFacts(a)
         if (d.dur or 0) > 0 and not d.hideDur then s = s .. ", " .. K.T("IGUI_RNR_Fact_dur", span(d.dur)) end
         local cd = K.FX.cooldown(a.id)
         if cd > 0 then s = s .. ", " .. K.T("IGUI_RNR_Fact_cd", span(cd)) end
+        local sec = K.FX.castSec(a.id)
+        if sec > 0 then s = s .. ", " .. K.T("IGUI_RNR_Fact_cast", (string.format("%.1f", sec):gsub("%.0$", ""))) end
+        local needs = K.FX.needsOf(a.id)
+        if #needs > 0 then
+            local w = {}
+            for i, m in ipairs(needs) do w[i] = K.T(m.key) .. (m.n and m.n > 1 and " x " .. tostring(m.n) or "") end
+            s = s .. "|" .. K.T("IGUI_RNR_Fact_needs", table.concat(w, ", "))
+        end
+        local q = K.FX.CAST[a.id]
+        if q and q.noise and K.on("AbilityNoise") then s = s .. "|" .. K.T("IGUI_RNR_Fact_noise", tostring(q.noise)) end
     end
     return s
 end
@@ -181,6 +193,15 @@ function C.factChips(a)
         if (d.dur or 0) > 0 and not d.hideDur then out[#out + 1] = { "clock", span(d.dur), { tip = K.T("IGUI_RNR_Fact_dur", span(d.dur)) } } end
         local cd = K.FX.cooldown(a.id)
         if cd > 0 then out[#out + 1] = { "wait", span(cd), { tip = K.T("IGUI_RNR_Fact_cd", span(cd)) } } end
+        local sec = K.FX.castSec(a.id)
+        if sec > 0 then
+            local w = string.format("%.1f", sec):gsub("%.0$", "")
+            out[#out + 1] = { "tool", K.T("IGUI_RNR_Fact_sec", w), { tip = K.T("IGUI_RNR_Fact_cast", w) .. "|" .. K.T("IGUI_RNR_Fact_castTip") } }
+        end
+        -- what must be so: a picture each, the words when you point at it
+        for _, m in ipairs(K.FX.needsOf(a.id)) do out[#out + 1] = { m.ic:sub(4), m.n and m.n > 1 and "x" .. m.n or "", { tip = K.T("IGUI_RNR_Fact_needs", K.T(m.key)) } } end
+        local q = K.FX.CAST[a.id]
+        if q and q.noise and K.on("AbilityNoise") then out[#out + 1] = { "warn", tostring(q.noise), { tip = K.T("IGUI_RNR_Fact_noise", tostring(q.noise)) } } end
     end
     return out
 end

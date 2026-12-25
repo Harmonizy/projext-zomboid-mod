@@ -68,8 +68,8 @@ K.DIALS = {
     ["livestock_producer.special_cuts"] = { { "Livestock:CUT", "x", "meat" } },
     ["livestock_producer.premium_meat"] = { { "Livestock:REACH", "n", "range" }, { "Livestock:PRIME", "pc", "meat" }, { "Nature:BUFF:fed:save", "pc", "save" } },
     ["rancher.efficient_feeding"] = { { "Rancher:FEED", "x", "meat" } },
-    ["rancher.farm_feed"] = { { "Rancher:NEAR", "n", "range" }, { "Rancher:GROW", "pc", "grow", NT } },
-    ["rancher.pedigree_breeding"] = { { "Rancher:FEMALE", "n", "range" }, { "Rancher:MALE", "n", "range" }, { "Rancher:STEP", "pc", "time", NT } },
+    ["rancher.farm_feed"] = { { "Rancher:NEAR", "n", "range" }, { "Rancher:GROW", "pc", "grow" } },
+    ["rancher.pedigree_breeding"] = { { "Rancher:FEMALE", "n", "range" }, { "Rancher:MALE", "n", "range" }, { "Rancher:STEP", "pc", "time" } },
     ["garden_chef.zero_waste"] = { { "GardenChef:WASTE", "pn", "chance" } },
     ["garden_chef.diet_cooking"] = { { "GardenChef:LIGHT", "pc", "less" }, { "GardenChef:RICH", "pc", "meat" } },
     ["garden_chef.perfect_diet"] = { { "Nature:BUFF:balance:regen", "pc", "rest" } },
@@ -85,7 +85,7 @@ K.DIALS = {
     ["spear_maker.keep_distance"] = { { "Spearman:ADD", "pc", "dmg" } },
     ["spear_maker.phalanx"] = { { "Spearman:LINE:more", "n", "many", { plus = 1 } }, { "Spearman:LINE:save", "pc", "save" } },
     ["toolmaker.modification"] = { { "Inventor:FASTER", "pc", "time" } },
-    ["toolmaker.master_toolkit"] = { { "Inventor:USES", "n", "uses", NT } },
+    ["toolmaker.master_toolkit"] = { { "Inventor:USES", "n", "uses" } },
     ["stone_knapper.stone_seeker"] = { { "StoneKnapper:FIND", "x", "find" } },
     ["stone_knapper.precise_knapping"] = { { "StoneKnapper:EXTRA", "pn", "chance" } },
     ["stone_knapper.geological_survey"] = { { "StoneKnapper:NEAR", "n", "near" }, { "StoneKnapper:FAR", "n", "range" } },
@@ -93,7 +93,7 @@ K.DIALS = {
     ["traditional_healer.herb_keeping"] = { { "Healer:SLOW", "pc", "slow" } },
     ["traditional_healer.therapeutic_treatment"] = { { "Healer:MASSAGE", "pc", "stiff" }, { "Healer:MASSAGE_HOURS", "n", "hours" } },
     ["paramedic.swift_aid"] = { { "Paramedic:FASTER", "pc", "time" } },
-    ["paramedic.pressure_bandage"] = { { "Paramedic:PRESS", "pc", "blood", NT } },
+    ["paramedic.pressure_bandage"] = { { "Paramedic:PRESS", "pc", "blood" } },
     ["paramedic.calm_medic"] = { { "Paramedic:CALM", "pc", "panic" }, { "Paramedic:AGAIN", "pc", "time" } },
     ["paramedic.golden_minute"] = { { "Paramedic:STOPS", "pc", "blood" } },
     ["courier.long_distance"] = { { "Courier:SAVE", "pc", "save" } },
@@ -121,7 +121,7 @@ K.DIALS = {
     ["metalsmith.reinforced_components"] = { { "Make:W:hard", "pc", "wear" } },
     ["metalsmith.master_alloy"] = { { "Make:W:alloyLight", "pc", "save", NT }, { "Make:W:alloyStrong", "pc", "dmg", NT }, { "Make:W:alloyTough", "pc", "wear", NT } },
     ["bodywork_mechanic.quick_assembly"] = { { "Mechanic:FASTER", "pc", "time" } },
-    ["bodywork_mechanic.body_plates"] = { { "Mechanic:BACK", "pn", "cond", NT } },
+    ["bodywork_mechanic.body_plates"] = { { "Mechanic:BACK", "pn", "cond" } },
     ["bodywork_mechanic.overhaul"] = { { "Mechanic:MOST", "n", "many" }, { "Mechanic:HEAL", "x", "cond" } },
     ["auto_electrician.power_efficiency"] = { { "Engineer:SAVED", "pc", "fuel" } },
     ["lighting_artisan.part_extraction"] = { { "Electronics:MORE", "pc", "chance" } },
@@ -197,6 +197,15 @@ function K.ofCircle(abId)
     end
     return false
 end
+-- the normal value of a dial: the strong one (RNR_Power.lua), or the one of its file
+local function level(d)
+    local n = K.on("StrongAbilities") and K.POWER and K.POWER[d[1]] or nil
+    d.def, d.base = n or d.text, n and raw(d[2], n) or d.file
+    n = d.def
+    d.min = d.pct and 0 or 1
+    d.max = d.pct and ((d[2] == "pn" and 100) or (PART[d[3]] and 95) or 300) or math.max(10, n * 4)
+    d.step = d.pct and (n >= 20 and 5 or 1) or (n >= 30 and 5 or 1)
+end
 -- the normal values, read once before anything is changed
 local function setup()
     if K.dialSet then return end
@@ -211,11 +220,10 @@ local function setup()
             else
                 local n = shown(d[2], t[key])
                 local pct = d[2] ~= "n"
-                d.ab, d.t, d.key, d.base, d.def = abId, t, key, t[key], n
+                -- text = the number the description was written with
+                d.ab, d.t, d.key, d.file, d.text = abId, t, key, t[key], n
                 d.pct = pct
-                d.min = pct and 0 or 1
-                d.max = pct and ((d[2] == "pn" and 100) or (PART[d[3]] and 95) or 300) or math.max(10, n * 4)
-                d.step = pct and (n >= 20 and 5 or 1) or (n >= 30 and 5 or 1)
+                level(d)
                 K.dialSet[d[1]] = d
             end
         end
@@ -254,7 +262,7 @@ function K.applyTune(t)
     for k in pairs(new) do if type(t) == "table" and t[k] ~= nil then new[k] = t[k] end end
     K.tune = new
     K.descOf = {}
-    for where, d in pairs(K.dialSet) do put(d, new.num[where]) end
+    for where, d in pairs(K.dialSet) do level(d); put(d, new.num[where]) end
     for abId, d in pairs(FX.DEF) do
         d.cd, d.dur = new.cd[abId] or d.cd0, new.dur[abId] or d.dur0
         if LINK[abId] then
@@ -345,9 +353,29 @@ end })
 K.descOf = {}
 function K.desc(abId)
     local key = "IGUI_RNR_D_" .. tostring(abId):gsub("%.", "_")
-    if not K.tuned(abId) then return K.T(key) end
-    if not K.descOf[abId] then K.descOf[abId] = (K.descWith(abId, K.T(key))) end
+    if not K.descOf[abId] then
+        local s = K.descWith(abId, K.T(key))
+        -- one that only shows something teaches as well (RNR_Power.lua)
+        local a = K.ABILITY[abId]
+        local pr = a and K.INSIGHT and K.INSIGHT[abId] and K.PROFS[a.prof]
+        local n = pr and math.floor((K.num("InsightXP") or 0) + 0.5) or 0
+        if n > 0 then s = s .. " " .. K.T("IGUI_RNR_Insight", tostring(n), K.skillName(pr.left), K.skillName(pr.right)) end
+        K.descOf[abId] = s
+    end
     return K.descOf[abId]
+end
+-- a short text that names numbers of some dials (K.NUMTEXT)
+function K.numText(s, list)
+    for _, where in ipairs(list) do
+        local d = K.dialSet and K.dialSet[where]
+        local now = d and d.t and K.dialNow(d)
+        if now and now ~= d.text then
+            local from, to = string.format("%.0f", d.text) .. (d.pct and "%" or ""), string.format("%.0f", now) .. (d.pct and "%" or "")
+            local a, b = s:find(from, 1, true)
+            if a then s = s:sub(1, a - 1) .. to .. s:sub(b + 1) end
+        end
+    end
+    return s
 end
 -- each dial takes the first number of its value (and kind) that no other took
 -- -> the text, the list of dials whose number was not found
@@ -372,11 +400,11 @@ function K.descWith(abId, s)
     for _, d in ipairs(K.dials(abId)) do
         local o = d[4] or {}
         local plus = o.plus or 0
-        if not o.nt and not swap(d.def + plus, K.dialNow(d) + plus, d.pct, o.all) then miss[#miss + 1] = d[1] end
+        if not o.nt and not swap(d.text + plus, K.dialNow(d) + plus, d.pct, o.all) then miss[#miss + 1] = d[1] end
     end
     if abId == "blade_instructor.flowing_cuts" and K.Blade then
         local a, b = K.dialSet["Blade:STEP"], K.dialSet["Blade:MOST"]
-        swap(a.def * b.def, K.dialNow(a) * K.dialNow(b), true)
+        swap(a.text * b.text, K.dialNow(a) * K.dialNow(b), true)
     end
     local _, _, _, sec = K.tuneSpan("dur", abId)
     if sec then

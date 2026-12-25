@@ -1,0 +1,163 @@
+/* made by tools/sounds_rnr.py */
+module Base
+{
+    sound RNR_Whistle
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Whistle.wav,
+            distanceMax = 20,
+        }
+    }
+
+    sound RNR_Horn
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Horn.wav,
+            distanceMax = 20,
+        }
+    }
+
+    sound RNR_Radio
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Radio.wav,
+            distanceMax = 8,
+        }
+    }
+
+    sound RNR_Heart
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Heart.wav,
+            distanceMax = 3,
+        }
+    }
+
+    sound RNR_Draw
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Draw.wav,
+            distanceMax = 8,
+        }
+    }
+
+    sound RNR_Breath
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Breath.wav,
+            distanceMax = 4,
+        }
+    }
+
+    sound RNR_Hone
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Hone.wav,
+            distanceMax = 6,
+        }
+    }
+
+    sound RNR_Scrape
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Scrape.wav,
+            distanceMax = 6,
+        }
+    }
+
+    sound RNR_Lid
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Lid.wav,
+            distanceMax = 6,
+        }
+    }
+
+    sound RNR_Bell
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Bell.wav,
+            distanceMax = 14,
+        }
+    }
+
+    sound RNR_Quiet
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Quiet.wav,
+            distanceMax = 3,
+        }
+    }
+
+    sound RNR_Drum
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Drum.wav,
+            distanceMax = 16,
+        }
+    }
+
+    sound RNR_Go
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Go.wav,
+            distanceMax = 8,
+        }
+    }
+
+    sound RNR_Good
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Good.wav,
+            distanceMax = 8,
+        }
+    }
+
+    sound RNR_Lull
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Lull.wav,
+            distanceMax = 10,
+        }
+    }
+
+    sound RNR_Ready
+    {
+        category = UI,
+        clip
+        {
+            file = media/sound/RNR_Ready.wav,
+            distanceMax = 3,
+        }
+    }
+}

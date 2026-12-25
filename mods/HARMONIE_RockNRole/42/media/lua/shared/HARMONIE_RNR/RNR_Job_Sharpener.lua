@@ -21,7 +21,7 @@ local J = K.Sharpener
 local function LOG(fmt, ...) K.log("Sharpener", fmt, ...) end
 local ID = "bladesmith."
 local FINE, ANGLE, EDGE = ID .. "precision_sharpening", ID .. "edge_angle", ID .. "master_edge"
-J.FINE, J.EDGE = 100, 150
+J.FINE, J.EDGE, J.STROKE = 100, 150, 10
 -- a weapon with an edge that is not broken
 function J.edged(it) return M.melee(it) and M.sharp(it) and (tonumber(call(it, "getCondition")) or 0) > 0 end
 
@@ -62,13 +62,16 @@ M.itemWork(ANGLE, {
 FX.def(EDGE, {
     cd = 1200,
     lack = N.lacks({ tool = STONE }, { { "ic_sword", "edged", function(p) local w = M.held(p); return w ~= nil and J.edged(w) end } }),
-    use = function(p)
+    use = function(p, e, args)
         local w = M.held(p)
         if not w or not J.edged(w) then return false, "IGUI_RNR_Why_noEdge" end
         if not N.has(p, M.TOOLS.whetstone) then return false, "IGUI_RNR_Why_noStone" end
-        M.setNote(p, w, function(n) n.edge, n.by = J.EDGE, K.nameOf(p) end)
-        LOG("%s gave %s a master edge", K.nameOf(p), N.name(w))
-        return true, "IGUI_RNR_Msg_edge", tostring(J.EDGE)
+        -- strokes at the right moment (client/RNR_Hone.lua): ten hits more each, three at most
+        local good = FX.castSec(EDGE) > 0 and math.max(0, math.min(3, math.floor(tonumber(args.hits) or 0))) or 0
+        local uses = J.EDGE + J.STROKE * good
+        M.setNote(p, w, function(n) n.edge, n.by = uses, K.nameOf(p) end)
+        LOG("%s gave %s a master edge, %d good stroke(s)", K.nameOf(p), N.name(w), good)
+        return true, "IGUI_RNR_Msg_edge", tostring(uses)
     end,
 })
 

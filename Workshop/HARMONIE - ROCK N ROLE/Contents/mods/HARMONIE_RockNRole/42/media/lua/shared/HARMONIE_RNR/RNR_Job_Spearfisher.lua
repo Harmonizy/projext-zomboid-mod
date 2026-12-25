@@ -208,6 +208,7 @@ S.H.spearDone = function(p, e, args)
             e.spots[#e.spots + 1] = { q.x, q.y, K.worldHours() }
         end
     end
+    if got then FX.did(p, ab) end
     LOG("%s: %s %s (%d of %d hits, %.1f s)", K.nameOf(p), got and "speared" or "lost", tostring(call(q.it, "getFullType")), hits, q.need, sec)
     K.toClient(p, "spearEnd", { ok = got, t = tostring(call(q.it, "getFullType")), len = tonumber(call(q.it, "getModData").fishing_FishSize), w = (tonumber(call(q.it, "getActualWeight")) or 0) / J.POUND })
     FX.tell(p, got and "IGUI_RNR_Msg_speared" or "IGUI_RNR_Msg_fishGone", got and N.name(q.it) or nil, nil, not got)

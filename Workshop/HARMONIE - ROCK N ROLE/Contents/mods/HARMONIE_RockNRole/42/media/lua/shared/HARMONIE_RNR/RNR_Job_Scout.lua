@@ -50,6 +50,7 @@ S.H.recon = function(p, e, args)
     e.marks = e.marks or {}
     e.marks.z, e.marks.zh = z, K.worldHours()
     FX.startCd(e, RECON)
+    FX.did(p, RECON)
     LOG("%s: recon report, %d zombie(s)", K.nameOf(p), #z)
     FX.tell(p, "IGUI_RNR_Msg_recon", tostring(#z))
     K.toClient(p, "marks", FX.marksOf(p, e))

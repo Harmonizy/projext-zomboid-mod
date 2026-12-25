@@ -857,7 +857,7 @@ function W:drawNode(x, y, w, h, st, sel)
     local cy = y + hh + 10
     if a then
         local ls = WIN.wrap(K.desc(a.id), zw - 18, S)
-        local chipsH = fh(S) + 12
+        local chipsH = self:chipsH(zw - 18, C.factChips(a))
         local qh = self:quoteH(zw - 18, a) + 8
         local ix, iy, iw = self:zone(zx, cy, zw, WIN.ZONE() + chipsH + #ls * (fh(S) + 1) + 6 + qh, WIN.typeIcon(a), T("IGUI_RNR_Nd_does"), { col = K.isUlt(a) and COL.gold or c })
         iy = self:chips(ix, iy, iw, C.factChips(a)) + 3
