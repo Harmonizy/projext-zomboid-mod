@@ -457,7 +457,11 @@ function W:drawTip()
         end
     end
     if not tip or tip == "" then return end
-    local ls = wrap(tip, 380, S)
+    -- what somebody says ("..." - name) has its own colour
+    local ls, said = {}, {}
+    for part in tostring(tip):gmatch("[^|]+") do
+        for _, l in ipairs(wrap(part, 380, S)) do ls[#ls + 1] = l; said[#ls] = part:sub(1, 1) == '"' end
+    end
     local w, lh = 0, fh(S) + 1
     for _, l in ipairs(ls) do w = math.max(w, tw(l)) end
     -- an ability shows its picture beside the words
@@ -471,12 +475,8 @@ function W:drawTip()
     self:rect(x, y, w, h, 0.98, COL.dark)
     self:frame(x, y, w, h, 1, COL.gold)
     if art then self:pic(art, x + 6, y + (h - 128) / 2, 128, 128) end
-    -- what somebody says ("...") has its own colour
-    local said = false
     for i, l in ipairs(ls) do
-        said = said or l:sub(1, 1) == '"'
-        self:txt(l, x + 9 + side, y + 6 + (i - 1) * lh, i == 1 and COL.gold or said and COL.extra or COL.text)
-        if said and l:sub(-1) == '"' then said = false end
+        self:txt(l, x + 9 + side, y + 6 + (i - 1) * lh, i == 1 and COL.gold or said[i] and COL.extra or COL.text)
     end
 end
 function W:drawMessage()
