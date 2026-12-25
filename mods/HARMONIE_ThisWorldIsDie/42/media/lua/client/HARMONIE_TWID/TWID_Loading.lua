@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.0: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.4.1: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a

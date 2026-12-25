@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.0: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.4.1: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -754,6 +754,20 @@ function S.handle(p, command, args)
 end
 
 -- ------------------------------------------------------------------ the clock (runs without any client asking)
+-- one part that fails must not stop the others; after three errors in a row
+-- it rests for a minute (the game prints every error, a caught one too)
+S.bad = S.bad or {}
+function S.part(name, fn, ...)
+    local b = S.bad[name]
+    if b and K.nowMs() < b.rest then return end
+    local ok, err = pcall(fn, ...)
+    if ok then S.bad[name] = nil; return end
+    b = b or { n = 0, rest = 0 }
+    S.bad[name] = b
+    b.n = b.n + 1
+    if b.n >= 3 then b.n, b.rest = 0, K.nowMs() + 60000 end
+    K.logOnce("part:" .. name .. tostring(err), "Server", "ERROR in %s: %s", name, tostring(err))
+end
 function S.onTick()
     if not K.authority() then return end
     local now = K.nowMs()
@@ -781,15 +795,15 @@ function S.onTick()
         local t = d.people[name]
         players[#players + 1] = { x = p:getX(), y = p:getY(), hidden = t ~= nil and t.stage ~= "in" and t.stage ~= "guard" }
     end
-    K.Loot.tick(d, players)
+    S.part("Loot", K.Loot.tick, d, players)
     if now - (S.zombieAt or 0) >= 1000 then
         S.zombieAt = now
-        K.Cars.tick(d, now, players)
-        Z.tick(d, now, players)
-        for _, a in pairs(d.areas) do S.checkExits(a) end
-        K.Rad.tick(d, now, map)
-        K.Sky.tick(d, now)
-        K.Missions.tick(d, now, map)
+        S.part("Cars", K.Cars.tick, d, now, players)
+        S.part("Zombies", Z.tick, d, now, players)
+        S.part("Exits", function() for _, a in pairs(d.areas) do S.checkExits(a) end end)
+        S.part("Radiation", K.Rad.tick, d, now, map)
+        S.part("Sky", K.Sky.tick, d, now)
+        S.part("Missions", K.Missions.tick, d, now, map)
     end
     if S.dirty and now - (S.pushedAt or 0) >= 700 then S.pushAll() end
 end

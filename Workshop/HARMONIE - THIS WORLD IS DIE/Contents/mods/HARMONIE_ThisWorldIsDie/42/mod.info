@@ -3,6 +3,6 @@ id=HARMONIE_ThisWorldIsDie
 description=Survival extraction. The colony is home; admins open parts of the map for a limited time, players travel there by warp, search quietly between the zombies, and come back in time. Full screen window (small icon on the screen or the HARMONIE hub) with map, party, log and guide. Admin page: choose the place on the map, shape, size, time, number of people, zombie density, health, sprinters; throw the dice with locks and ranges; save, copy and load settings. Alone you land at a random place, a party lands together. Pixel loading screen both ways, "press anywhere" when ready, then some seconds of protection. The zombies of an area are made when it opens and taken away when it closes; zombies from elsewhere are never touched. The server decides everything. The world outside is radioactive: three levels, masks and filters, 0 - 100 in the body, less endurance for every point, recovery in the colony. Ways out to reach, a few last minutes after the time is up, and a sky that is always dark. Needs Moodle Framework (Workshop 3396446795) and Modern Status (Workshop 3451167732). Containers of an area are filled again when it opens (amount for every kind of thing), and vehicles stand on its roads and parking places until it closes. A board of missions in the colony (hunt, scout, bring things, stay quiet, come home from a bad place) with rewards, and a log with your totals. English and Thai.
 poster=poster.png
 icon=icon.png
-modversion=0.4.0
+modversion=0.4.1
 versionMin=42.13
 require=MoodleFramework,ModernStatus
