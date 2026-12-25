@@ -143,6 +143,8 @@ function C.tell(text, bad)
     end
 end
 function C.abilityName(abId) return K.T("IGUI_RNR_A_" .. tostring(abId):gsub("%.", "_")) end
+-- what the person of its profession says about it (tools/rnr_quotes.py)
+function C.quote(abId) return '"' .. K.T("IGUI_RNR_Q_" .. tostring(abId):gsub("%.", "_")) .. '"' end
 local function span(sec) return sec >= 120 and K.T("IGUI_RNR_Fact_min", string.format("%.0f", sec / 60)) or K.T("IGUI_RNR_Fact_sec", string.format("%.0f", sec)) end
 -- "Active, lasts 15 s, cooldown 3 min"
 function C.abilityFacts(a)

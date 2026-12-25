@@ -1,6 +1,6 @@
 --============================================================================
 -- HARMONIE - ROCK N ROLE 1.1.0: the other tabs (client)
---   active  four slots for active abilities and the one of the ultimate
+--   active  every ability by kind, four slots and the one of the ultimate, their keys
 --   char    who this is, every skill with its level, XP and button
 --   guide   how it all works
 --   debug   (admins) test tools; the server checks the admin again
@@ -41,56 +41,84 @@ function W:scrolled(id, x, y, w, h, draw)
     end
 end
 
--- ------------------------------------------------------------------ abilities: what is open, the slots, the switches
+-- ------------------------------------------------------------------ abilities: all 165 by kind, the slots, the switches
+-- P = works by itself, A = pressed, C = made or worked with, S = special (every ultimate and what is done to a person)
+local KINDS = { { "P", "eye", COL.good }, { "A", "press", COL.extra }, { "C", "tool", COL.sub }, { "S", "crown", COL.gold } }
+function WIN.kindOf(a)
+    if K.isUlt(a) then return "S" end
+    return a.type:sub(1, 1)
+end
+local ORDER = { on = 0, paused = 1, ready = 2, locked = 3 }
 local groups
 local function abilityGroups(st)
     if groups and groups.gen == C.gen then return groups end
-    groups = { gen = C.gen, press = {}, open = {}, later = {}, always = {} }
+    groups = { gen = C.gen, open = {} }
+    for _, q in ipairs(KINDS) do groups[q[1]], groups.open[q[1]] = {}, 0 end
+    local rank = {}
     for _, pr in ipairs(K.PROFS) do
         for _, a in ipairs(pr.abilities) do
-            local s = C.abilityState(st, a.id)
-            local got = s == "on" or s == "paused"
-            if K.isHotbar(a) then
-                local to = got and groups.press or s == "ready" and groups.open or groups.later
-                to[#to + 1] = a
-            elseif got then groups.always[#groups.always + 1] = a end
+            local s, k = C.abilityState(st, a.id), WIN.kindOf(a)
+            groups[k][#groups[k] + 1] = { a = a, s = s }
+            if s == "on" or s == "paused" then groups.open[k] = groups.open[k] + 1 end
+            rank[a.id] = (ORDER[s] or 3) * 10000 + a.prof * 10 + a.step
         end
     end
-    -- those that do something first
-    local function key(a) return (C.abilityState(st, a.id) == "on" and 0 or 100000) + (K.works(a.id) and 0 or 50000) + (K.isUlt(a) and 0 or 5000) + a.prof * 10 + a.step end
-    for _, id in ipairs({ "press", "open", "later", "always" }) do table.sort(groups[id], function(p, q) return key(p) < key(q) end) end
+    for _, q in ipairs(KINDS) do table.sort(groups[q[1]], function(p, r) return rank[p.a.id] < rank[r.a.id] end) end
     return groups
 end
+local SHOW = { { "all", "list" }, { "mine", "yes" }, { "ready", "unlock" } }
+local function shown(show, s) return show == "all" or show == "ready" and s == "ready" or show == "mine" and (s == "on" or s == "paused") end
 function W:drawActive(x, y, w, h)
     local st = C.st
     local g = abilityGroups(st)
     local lw = math.floor(w * 0.52)
     local slotOf = {}
     for s = 1, K.ULT do if st.eq[s] then slotOf[st.eq[s]] = s end end
-    -- left: zones of pictures, one under the other
-    self:scrolled("active", x, y, lw, h, function(cy)
-        for _, z in ipairs({ { "press", "press", 64, COL.gold }, { "always", "eye", 52, COL.good }, { "open", "unlock", 52, COL.white }, { "later", "lock", 44, COL.dim } }) do
-            local list = g[z[1]]
-            local per, cw = WIN.grid(lw - 30, z[3], 6)
-            local rows = math.max(1, math.ceil(#list / per))
-            local zh = WIN.ZONE() + rows * (cw + 6) - 6
-            if #list == 0 then zh = WIN.ZONE() + 40 end
-            if #list > 0 or z[1] == "press" then
-                local ix, iy, iw = self:zone(x, cy, lw - 12, zh, z[2], T("IGUI_RNR_Zp_" .. z[1]), { col = z[4], right = tostring(#list), tip = T("IGUI_RNR_Zp_" .. z[1] .. "_t") })
+    -- what is shown: the kind, then all / opened / can be opened
+    self.abKind, self.abShow = self.abKind or "all", self.abShow or "all"
+    local bh = fh(S) + 14
+    local n = #KINDS + 1
+    local bw = math.floor((lw - 12 - 3 * (bh + 4) - 8 - (n - 1) * 4) / n)
+    local bx = x
+    for i = 0, #KINDS do
+        local q = KINDS[i] or { "all", "gem", COL.white }
+        local on = self.abKind == q[1]
+        self:button(bx, y, T("IGUI_RNR_Kd_" .. q[1]), function() self.abKind = q[1]; self.scroll.active = 0 end, { w = bw, h = bh, icon = "ic_" .. q[2], gold = on, col = q[3], tip = T("IGUI_RNR_Kd_" .. q[1]) .. "|" .. T("IGUI_RNR_Kd_" .. q[1] .. "_t") })
+        bx = bx + bw + 4
+    end
+    bx = bx + 4
+    for _, q in ipairs(SHOW) do
+        self:iconButton(bx, y, bh, q[2], function() self.abShow = q[1]; self.scroll.active = 0 end, T("IGUI_RNR_Sh_" .. q[1]), { on = self.abShow == q[1] })
+        bx = bx + bh + 4
+    end
+    local top = y + bh + 8
+    -- left: a zone of pictures for each kind, one under the other
+    self:scrolled("active", x, top, lw, h - bh - 8, function(cy)
+        local foot = y + h
+        for _, z in ipairs(KINDS) do
+            if self.abKind == "all" or self.abKind == z[1] then
+                local list = {}
+                for _, q in ipairs(g[z[1]]) do if shown(self.abShow, q.s) then list[#list + 1] = q end end
+                local per, cw = WIN.grid(lw - 30, 56, 6)
+                local zh = #list == 0 and WIN.ZONE() + 40 or WIN.ZONE() + math.ceil(#list / per) * (cw + 6) - 6
+                local ix, iy, iw = self:zone(x, cy, lw - 12, zh, z[2], T("IGUI_RNR_Kd_" .. z[1]), { col = z[3], right = g.open[z[1]] .. " / " .. #g[z[1]], ricon = "yes", tip = T("IGUI_RNR_Kd_" .. z[1] .. "_t") })
                 if #list == 0 then
-                    self:icon("lock", ix, iy, 36, 0.7)
-                    self:para(T("IGUI_RNR_Act_None"), ix + 46, iy + 4, iw - 50, COL.dim, S, 2)
+                    self:icon("lock", ix, iy, 32, 0.7)
+                    self:para(T(self.abShow == "ready" and "IGUI_RNR_Sh_noReady" or "IGUI_RNR_Act_None"), ix + 42, iy + 4, iw - 46, COL.dim, S, 2)
                 end
-                for n, a in ipairs(list) do
-                    local tx, ty = ix + ((n - 1) % per) * (cw + 6), iy + math.floor((n - 1) / per) * (cw + 6)
-                    if ty + cw > y and ty < y + h then
-                        local aid, state = a.id, self:abilityState(st, a.id)
-                        local fn, hint
-                        if z[1] == "press" and state == "on" then fn, hint = function() self.pick = self.pick ~= aid and aid or nil end, "IGUI_RNR_Act_PickTip"
-                        elseif z[1] == "always" and C.windowOf(aid) then fn, hint = C.windowOf(aid), "IGUI_RNR_OpenWindowTip"
-                        else fn, hint = function() self:selectJob(a.prof, aid); self:setTab("tree") end, "IGUI_RNR_Act_GoTip" end
-                        self:artTile(tx, ty, cw, a, state, { sel = self.pick == aid, slot = slotOf[aid], face = cw >= 50, quiet = true, type = z[1] == "always" and hint == "IGUI_RNR_OpenWindowTip", fn = fn,
-                            tip = function() return C.abilityTip(aid, state) .. "|" .. T(hint) end })
+                for i, q in ipairs(list) do
+                    local tx, ty = ix + ((i - 1) % per) * (cw + 6), iy + math.floor((i - 1) / per) * (cw + 6)
+                    if ty + cw > top and ty < foot then
+                        local a, state = q.a, q.s
+                        local slots = state == "on" and K.isHotbar(a)
+                        self:artTile(tx, ty, cw, a, state, { sel = self.abSel == a.id, slot = slotOf[a.id], face = true, quiet = true,
+                            fn = function()
+                                -- a second click puts it away; after it went into a slot the click takes it up again
+                                local away = self.abSel == a.id and (not slots or self.pick == a.id)
+                                self.abSel = not away and a.id or nil
+                                self.pick = slots and self.abSel or nil
+                            end,
+                            tip = function() return C.abilityTip(a.id, state) .. "|" .. T(slots and "IGUI_RNR_Act_PickTip" or "IGUI_RNR_Act_SeeTip") end })
                     end
                 end
                 cy = cy + zh + 10
@@ -98,6 +126,7 @@ function W:drawActive(x, y, w, h)
         end
         return cy
     end)
+    if self.pick and not self.abSel then self.abSel = self.pick end
     if self.pick and not K.active(st, self.pick) then self.pick = nil end
     -- right: four slots side by side
     local sx, sw = x + lw + 6, w - lw - 6
@@ -135,28 +164,41 @@ function W:drawActive(x, y, w, h)
         return a
     end
     local ks = K.Slots and K.Slots.keyName or tostring
+    -- the key of a slot: press this, then the new key
+    local kh = fh(S) + 10
+    local function keyButton(s, tx, ty, tw3)
+        local wait = self.keyFor == s
+        local name = tostring(ks(s))
+        self:button(tx, ty, wait and T("IGUI_RNR_Key_wait") or name ~= "" and name or T("IGUI_RNR_Key_no"), function()
+            self.keyFor = not wait and s or nil
+            if self.keyFor then C.tell(T("IGUI_RNR_Key_ask")) end
+        end, { w = tw3, h = kh, icon = "ic_key", tip = T("IGUI_RNR_Key_tip") })
+        if wait then self:frame(tx - 1, ty - 1, tw3 + 2, kh + 2, 0.4 + 0.6 * self.pulse, COL.gold) end
+    end
     local d = math.floor(math.min(118, (sw - 18 - 30) / 4))
-    local zh = WIN.ZONE() + d + fh(S) + 6
+    local zh = WIN.ZONE() + d + kh + 6
     local ix, iy, iw = self:zone(sx, y, sw, zh, "press", T("IGUI_RNR_Act_Slots"), { tip = T("IGUI_RNR_Act_Rule") })
     local gap = math.min(16, math.floor((iw - d * 4) / 3))
     for s = 1, 4 do
         local tx = ix + (s - 1) * (d + gap)
         slot(s, tx, iy, d)
-        self:txtC(fit(tostring(ks(s)), d), tx + d / 2, iy + d + 5, COL.extra)
+        keyButton(s, tx, iy + d + 6, d)
     end
     -- the ultimate's own
     local cy = y + zh + 10
     local ud = math.floor(math.min(140, math.max(84, h * 0.17)))
     zh = WIN.ZONE() + ud + 4
-    ix, iy, iw = self:zone(sx, cy, sw, zh, "crown", T("IGUI_RNR_Act_UltSlot"), { tip = T("IGUI_RNR_G_active_t"), right = held > 0 and math.ceil(held / 1000) .. " s" or tostring(ks(K.ULT)), ricon = held > 0 and "wait" or "press", rcol = held > 0 and COL.bad or COL.extra })
+    ix, iy, iw = self:zone(sx, cy, sw, zh, "crown", T("IGUI_RNR_Act_UltSlot"), { tip = T("IGUI_RNR_G_active_t"), right = held > 0 and math.ceil(held / 1000) .. " s" or nil, ricon = "wait", rcol = COL.bad })
     local u = slot(K.ULT, ix + 3, iy + 2, ud)
     local tx, tw2 = ix + ud + 16, iw - ud - 18
+    local kw = math.min(118, math.floor(tw2 * 0.4))
+    keyButton(K.ULT, ix + iw - kw, iy, kw)
     if u then
-        self:txt(fit(C.abilityName(u.id), tw2, M), tx, iy + 2, COL.gold, M)
-        local ty = self:chips(tx, iy + fh(M) + 8, tw2, C.factChips(u))
+        self:txt(fit(C.abilityName(u.id), tw2 - kw - 8, M), tx, iy + 2, COL.gold, M)
+        local ty = self:chips(tx, iy + math.max(fh(M), kh) + 6, tw2, C.factChips(u))
         self:para(K.desc(u.id), tx, ty + 2, tw2, COL.dim, S, math.max(1, math.floor((iy + ud - ty) / (fh(S) + 1))))
         if held > 0 then self:meter(tx, iy + ud - 6, tw2, 7, held / math.max(1, K.FX.cooldown(u.id) * 1000), COL.bad) end
-    else self:para(T("IGUI_RNR_Act_EmptyUltTip"), tx, iy + 6, tw2, COL.sub, S, 3) end
+    else self:para(T("IGUI_RNR_Act_EmptyUltTip"), tx, iy + kh + 6, tw2, COL.sub, S, 3) end
     cy = cy + zh + 10
     -- the switches at the bottom
     local sh = WIN.ZONE() + 40
@@ -172,13 +214,14 @@ function W:drawActive(x, y, w, h)
     end
     local keys = {}
     for i = 1, K.ULT do keys[i] = tostring(ks(i)) end
-    self:icon("key", bx + 4, iy + 6, 28)
-    self:hit(bx, iy, 40, 40, nil, T("IGUI_RNR_Act_Keys", table.concat(keys, ", ")), true)
+    if K.Slots then self:iconButton(bx, iy, 40, "key", K.Slots.resetKeys, T("IGUI_RNR_Key_back") .. "|" .. T("IGUI_RNR_Act_Keys", table.concat(keys, ", "))) end
     -- between: the one picked, or how it works in three pictures
     local mh = by - cy - 10
     if mh >= WIN.ZONE() + 50 then
-        local a = self.pick and K.ABILITY[self.pick]
-        if a then self:drawAbility(sx + 6, cy, sw - 12, mh, st, a, K.PROFS[a.prof].rgb)
+        local a = self.abSel and K.ABILITY[self.abSel]
+        if a then
+            self:drawAbility(sx + 6, cy, sw - 12, mh - 34, st, a, K.PROFS[a.prof].rgb)
+            self:button(sx, cy + mh - 28, T("IGUI_RNR_Act_ToTree"), function() self:selectJob(a.prof, a.id); self.sel = { ab = a.id }; self:setTab("tree") end, { w = sw, h = 28, icon = "ic_way", tip = T("IGUI_RNR_Act_ToTreeTip") })
         else
             ix, iy, iw = self:zone(sx, cy, sw, mh, "book", T("IGUI_RNR_Z_how"), {})
             local n = 3
@@ -354,7 +397,8 @@ function W:drawGuide(x, y, w, h)
             end
         end
     end
-    if topic == "caps" then
+    if topic == "caps" and not K.on("UseCaps") then self:para(T("IGUI_RNR_Cap_off"), ix + 4, cy, iw - 8, COL.gold)
+    elseif topic == "caps" then
         local cols, cw = WIN.grid(iw, 200, 8)
         local CAPS = { { "Endurance", "energy" }, { "WorkTime", "wait" }, { "Damage", "fist" }, { "Yield", "meat" }, { "AttackSpeed", "sword" }, { "MoveSpeed", "run" }, { "Wear", "whet" } }
         for n, q in ipairs(CAPS) do

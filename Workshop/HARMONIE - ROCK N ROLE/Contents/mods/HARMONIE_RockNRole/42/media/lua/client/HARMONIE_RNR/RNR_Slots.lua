@@ -57,22 +57,75 @@ function SL.key(i)
         local ok, v = pcall(o.getValue, o)
         if ok and tonumber(v) then return tonumber(v) end
     end
-    return SL.KEYS[i]
+    return tonumber(C.loadPrefs()["key" .. i]) or SL.KEYS[i]
 end
 function SL.keyName(i)
-    local key = SL.key(i)
-    if key == 0 then return "" end
+    return SL.nameOf(SL.key(i))
+end
+-- the game calls the number pad KP_1, KP_2 ...: here it is "Num 1"
+local PAD = { [55] = "Num *", [69] = "Num Lock", [71] = "Num 7", [72] = "Num 8", [73] = "Num 9", [74] = "Num -", [75] = "Num 4", [76] = "Num 5", [77] = "Num 6",
+    [78] = "Num +", [79] = "Num 1", [80] = "Num 2", [81] = "Num 3", [82] = "Num 0", [83] = "Num .", [156] = "Num Enter", [181] = "Num /" }
+function SL.nameOf(key)
+    if not key or key == 0 then return "" end
+    if PAD[key] then return PAD[key] end
     if SL.names and SL.names[key] then return SL.names[key] end
-    local ok, s = pcall(function() return Keyboard.getKeyName(key) end)
-    s = ok and s and tostring(s) or ("#" .. key)
-    s = s:gsub("NUMPAD%s*", "Num ")
+    local ok, s = pcall(function() return getKeyName and getKeyName(key) or Keyboard.getKeyName(key) end)
+    s = ok and s and s ~= "" and tostring(s) or ("#" .. key)
+    s = s:gsub("^KP_", "Num "):gsub("NUMPAD%s*", "Num "):gsub("_", " ")
     SL.names = SL.names or {}
     SL.names[key] = s
     return s
 end
+-- a new key for slot i (0 = none), kept in Options > Mods like a change made there
+local function put(i, key)
+    local o = SL.opt and SL.opt[i]
+    if not o then return C.setPref("key" .. i, tostring(key)) end
+    o.key = key
+    if o.setValue then pcall(o.setValue, o, key) end
+end
+local function keep()
+    if SL.opt and PZAPI and PZAPI.ModOptions and PZAPI.ModOptions.save then
+        local ok, err = pcall(PZAPI.ModOptions.save, PZAPI.ModOptions)
+        if not ok then LOG("the keys could NOT be saved: %s", tostring(err)) end
+    end
+end
+-- what the game itself does with this key, or nil
+function SL.gameUse(key)
+    for _, b in ipairs(type(keyBinding) == "table" and keyBinding or {}) do
+        local name = type(b) == "table" and b.value
+        if type(name) == "string" and name:sub(1, 1) ~= "[" and tonumber(call(getCore(), "getKey", name)) == key then
+            local s = getText("UI_optionscreen_binding_" .. name)
+            return s ~= "UI_optionscreen_binding_" .. name and s or name
+        end
+    end
+    return nil
+end
+function SL.setKey(i, key)
+    if key == 14 or key == 211 then key = 0 end       -- Backspace, Delete: no key
+    local old, other = SL.key(i), nil
+    for s = 1, K.ULT do if s ~= i and key ~= 0 and SL.key(s) == key then other = s end end
+    put(i, key)
+    if other then put(other, old) end                 -- it was another slot's key: they change places
+    keep()
+    LOG("key of slot %d: %s (%d)%s", i, SL.nameOf(key), key, other and ", changed places with slot " .. other or "")
+    local who = i == K.ULT and T("IGUI_RNR_Ult") or T("IGUI_RNR_Key_slot", tostring(i))
+    local used = key ~= 0 and SL.gameUse(key)
+    if key == 0 then C.tell(T("IGUI_RNR_Key_none", who))
+    elseif used then C.tell(T("IGUI_RNR_Key_game", who, SL.nameOf(key), used), true)
+    elseif other then C.tell(T("IGUI_RNR_Key_swap", who, SL.nameOf(key)))
+    else C.tell(T("IGUI_RNR_Key_set", who, SL.nameOf(key))) end
+end
+function SL.resetKeys()
+    for i = 1, K.ULT do put(i, SL.KEYS[i]) end
+    keep()
+    LOG("keys back to the number pad 1-5")
+    C.tell(T("IGUI_RNR_Key_reset"))
+end
 function SL.onKey(key)
     if not key or key == 0 or not C.st or not C.me() then return end
-    if K.Window.instance or SL.typing() then return end
+    local w = K.Window.instance
+    if w then w:takeKey(key); return end
+    if SL.typing() then return end
     for i = 1, K.ULT do if SL.key(i) == key and C.st.eq[i] then return SL.press(i) end end
 end
 -- a text box has the keyboard (chat)
@@ -203,7 +256,6 @@ local function drawBox(self, i, over)
     if i == K.ULT then corners(self, x, y, b, left > 0 and 0.45 or 1) end
     local k = SL.keyName(i)
     if k ~= "" and left <= 0 and on <= 0 then
-        k = k:gsub("Num ", "")
         self:drawRect(x + b - tw(k) - 7, y + 1, tw(k) + 6, fh(S), 0.75, COL.dark[1], COL.dark[2], COL.dark[3])
         self:drawText(k, x + b - tw(k) - 4, y + 1, 1, 1, 1, 1, S)
     end
@@ -211,7 +263,7 @@ end
 function SL.tip(i)
     local ab = C.st.eq[i]
     if not ab then return i == K.ULT and T("IGUI_RNR_Slot_EmptyUlt") or T("IGUI_RNR_Slot_Empty", tostring(i)) end
-    local s = C.abilityName(ab) .. (i == K.ULT and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.abilityFacts(K.ABILITY[ab]) .. "|" .. K.desc(ab)
+    local s = C.abilityName(ab) .. (i == K.ULT and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.abilityFacts(K.ABILITY[ab]) .. "|" .. K.desc(ab) .. "|" .. C.quote(ab)
     if not K.works(ab) then return s .. "|" .. T("IGUI_RNR_NoEffectYet") end
     if not K.active(C.st, ab) then return s .. "|" .. T(K.abOff(ab) and "IGUI_RNR_Cond_off" or "IGUI_RNR_Why_paused") end
     local left, on = SL.left(SL.cd, ab), SL.left(SL.on, ab)

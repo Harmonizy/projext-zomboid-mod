@@ -136,11 +136,21 @@ function WIN.pausedWhy(a) return K.abOff(a.id) and T("IGUI_RNR_Cond_off") or T("
 -- everything about an ability, for the mouse: name, facts, what it does, where it stands
 function C.abilityTip(abId, state)
     local a = K.ABILITY[abId]
-    local s = C.abilityName(abId) .. (K.isUlt(a) and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.profName(a.prof) .. ", Lv." .. a.lv .. ", " .. C.abilityFacts(a) .. "|" .. K.desc(abId)
+    local s = C.abilityName(abId) .. (K.isUlt(a) and "  (" .. T("IGUI_RNR_Ult") .. ")" or "") .. "|" .. C.profName(a.prof) .. ", Lv." .. a.lv .. ", " .. C.abilityFacts(a) .. "|" .. K.desc(abId) .. "|" .. C.quote(abId)
     if state then s = s .. "|" .. T("IGUI_RNR_State_" .. state) end
     if not K.works(abId) then s = s .. "|" .. T("IGUI_RNR_NoEffectYet") end
     return s
 end
+-- the person of the profession and what they say -> the y below; max = lines at most
+function W:quote(x, y, w, a, max)
+    local pr, d = K.PROFS[a.prof], fh(S) * 2 + 4
+    self:pic("p_" .. pr.id, x, y, d, d)
+    self:hit(x, y, d, d, nil, C.whoTip(a.prof), true)
+    local ls = WIN.wrap(C.quote(a.id), w - d - 10, S)
+    local yy = #ls == 1 and y + (d - fh(S)) / 2 or y
+    return math.max(y + d, self:para(C.quote(a.id), x + d + 10, yy, w - d - 10, pr.rgb, S, max))
+end
+function W:quoteH(w, a) return math.max(fh(S) * 2 + 4, #WIN.wrap(C.quote(a.id), w - fh(S) * 2 - 14, S) * (fh(S) + 1)) end
 -- o = { fn, sel, tip, slot = number, face = true (whose it is), type = true }
 function W:artTile(x, y, d, a, state, o)
     o = o or {}

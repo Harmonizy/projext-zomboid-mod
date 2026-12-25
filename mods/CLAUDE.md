@@ -2475,6 +2475,16 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.11.0 (owner 2026-12-25): tab "active" is now "Abilities" /
+  "อบิลิตี้": all 165 by kind (WIN.kindOf: P, A, C, S = ultimates + support),
+  filters self.abKind / self.abShow, the picked one (self.abSel) on the right.
+  What the person says about an ability: tools/rnr_quotes.py -> IGUI_RNR_Q_*,
+  C.quote (adds the "..."). Keys: button under each slot (W.keyFor, W:takeKey,
+  SL.setKey -> PZAPI.ModOptions option .key + setValue + save); the game calls
+  the number pad KP_1: SL.nameOf says "Num 1". Limits are OFF by default:
+  sandbox UseCaps (K.cap / K.capped; savings stop at 90 percent). Fitness runs
+  from the top down (WINGS down = true). Skill symbols: tools/skills_rnr.cjs,
+  then `node tools/art_rnr.cjs 'sk_*'` (only those pictures).
 - ROCK N ROLE 1.10.1: negative `%` fixed (C.rgbOf, levelTip, selectJob,
   N.way). W:part(name, fn, ...) draws one part under its own pcall: a failing
   part leaves the rest usable, shows IGUI_RNR_DrawError at the bottom left and

@@ -18,18 +18,50 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MEDIA = os.path.join(HERE, '..', '42', 'media')
 DATA = json.load(open(os.path.join(HERE, 'rnr_data.json'), encoding='utf-8'))
 PAGE = 'HARMONIE_RNR'
+sys.path.insert(0, HERE)
+from rnr_quotes import Q as QUOTES
 MOODLES = json.load(open(os.path.join(HERE, 'rnr_moodles.json'), encoding='utf-8'))
 
 # key (without IGUI_RNR_): (English, Thai)
 T = {
  'Tab_tree': ("Skill tree", "ผังสกิล"),
- 'Tab_active': ("Active abilities", "ความสามารถกดใช้"),
+ 'Tab_active': ("Abilities", "อบิลิตี้"),
  'Tab_char': ("Character", "ตัวละคร"),
  'Tab_guide': ("Guide", "คู่มือ"),
  'Tab_balance': ("Balance", "ปรับสมดุล"),
  'TabTip_balance': ("What the abilities do on this server, and their numbers. Admins only.", "ดูว่าความสามารถถูกใช้แค่ไหน และปรับตัวเลขได้ เฉพาะแอดมิน"),
  'Cond_off': ("Switched off by the server", "เซิร์ฟเวอร์ปิดความสามารถนี้อยู่"),
  'Msg_report': ("Written: Zomboid/Lua/%1", "เขียนแล้ว: Zomboid/Lua/%1"),
+ 'Kd_all': ("All", "ทั้งหมด"),
+ 'Kd_all_t': ("Every ability of all 33 professions.", "อบิลิตี้ของทั้ง 33 อาชีพ"),
+ 'Kd_P': ("Passive", "Passive"),
+ 'Kd_P_t': ("Works by itself once it is open.", "เปิดแล้วทำงานเอง ไม่ต้องกด"),
+ 'Kd_A': ("Active", "Active"),
+ 'Kd_A_t': ("Put it in one of the 4 slots, then press its key.", "ใส่ลงช่อง 1-4 แล้วกดปุ่มของช่องนั้น"),
+ 'Kd_C': ("Craft", "Craft"),
+ 'Kd_C_t': ("Right-click the thing, or use its own window.", "คลิกขวาที่ของชิ้นนั้น หรือเปิดหน้าต่างของมัน"),
+ 'Kd_S': ("Special", "Special"),
+ 'Kd_S_t': ("The ultimate of every profession, and what is done to a person.", "Ultimate ของทุกอาชีพ และอบิลิตี้ที่ใช้กับคน"),
+ 'Sh_all': ("Show all", "แสดงทั้งหมด"),
+ 'Sh_mine': ("Only what is open", "เฉพาะที่เปิดแล้ว"),
+ 'Sh_ready': ("Only what can be opened now", "เฉพาะที่เปิดได้ตอนนี้"),
+ 'Sh_noReady': ("Nothing can be opened right now.", "ตอนนี้ยังไม่มีอันที่เปิดได้"),
+ 'Act_SeeTip': ("Click: see it on the right", "คลิกเพื่อดูรายละเอียดทางขวา"),
+ 'Act_ToTree': ("See it in the skill tree", "ดูในผังสกิล"),
+ 'Act_ToTreeTip': ("Shows where it is and what it needs.", "ดูว่าอยู่ตรงไหนและต้องการอะไร"),
+ 'Key_tip': ("Change the key of this slot|Click, then press the new key. ESC: leave it. Backspace: no key.", "เปลี่ยนปุ่มของช่องนี้|คลิก แล้วกดปุ่มใหม่ ESC: ไม่เปลี่ยน Backspace: ไม่ใช้ปุ่ม"),
+ 'Key_ask': ("Press the new key (ESC: leave it, Backspace: no key)", "กดปุ่มใหม่ได้เลย (ESC: ไม่เปลี่ยน, Backspace: ไม่ใช้ปุ่ม)"),
+ 'Key_wait': ("press ...", "กดปุ่ม..."),
+ 'Key_no': ("no key", "ไม่มีปุ่ม"),
+ 'Key_slot': ("Slot %1", "ช่อง %1"),
+ 'Key_same': ("The key stays as it was.", "ใช้ปุ่มเดิม"),
+ 'Key_set': ("%1: key %2", "%1: ใช้ปุ่ม %2"),
+ 'Key_swap': ("%1: key %2. The two slots changed keys.", "%1: ใช้ปุ่ม %2 และสลับปุ่มกับช่องที่ใช้อยู่เดิม"),
+ 'Key_none': ("%1: no key, click its box to use it.", "%1: ไม่มีปุ่มลัด ใช้โดยคลิกที่ช่องบนจอ"),
+ 'Key_game': ("%1: key %2. The game uses it too: %3", "%1: ใช้ปุ่ม %2 แต่เกมก็ใช้ปุ่มนี้ด้วย: %3"),
+ 'Key_back': ("Keys back to Num 1 to Num 5", "คืนค่าปุ่มเป็น Num 1 ถึง Num 5"),
+ 'Key_reset': ("Keys are Num 1 to Num 5 again.", "คืนค่าปุ่มเป็น Num 1 ถึง Num 5 แล้ว"),
+ 'Cap_off': ("The limits are switched off now: all bonuses add up in full. Only savings of endurance, time and wear stop at 90{pc}.", "ตอนนี้ปิดเพดานอยู่: โบนัสทุกอันบวกกันเต็ม มีแค่การประหยัดแรง เวลา และการสึกหรอที่หยุดที่ 90{pc}"),
  'DrawError': ("A part of this page failed (%1). The reason is in console.txt: search DRAW ERROR", "วาดบางส่วนไม่สำเร็จ (%1) สาเหตุอยู่ใน console.txt ค้นคำว่า DRAW ERROR"),
  'Ba_jobs': ("Professions", "อาชีพ"),
  'Ba_log': ("Play log", "บันทึกการเล่น"),
@@ -153,7 +185,7 @@ T = {
  'Dl_wear': ("Less wear", "สึกหรอน้อยลง"),
  'Tab_debug': ("Debug", "ดีบัก"),
  'TabTip_tree': ("33 skills, 33 professions.|Raise a level, open an ability.", "33 สกิล 33 อาชีพ|กดอัพเลเวลและเปิดความสามารถที่นี่"),
- 'TabTip_active': ("Put opened active abilities into your 4 slots and one ultimate into its own.", "ใส่ความสามารถแบบกดใช้ลงใน 4 ช่อง และ Ultimate 1 อันลงในช่องของมัน"),
+ 'TabTip_active': ("Every ability by kind: passive, active, craft, special. Your slots and their keys are on the right.", "อบิลิตี้ทั้งหมดแยกตามแบบ: Passive, Active, Craft, Special ทางขวาคือช่องและปุ่มลัด"),
  'TabTip_char': ("Every skill of your character with its level and XP.", "ดูทุกสกิลของตัวละคร ทั้งเลเวลและ XP"),
  'TabTip_guide': ("How levels and abilities work.", "วิธีการทำงานของเลเวลและความสามารถ"),
  'TabTip_debug': ("Test tools, admins only.", "เครื่องมือทดสอบ เฉพาะแอดมิน"),
@@ -296,8 +328,7 @@ T = {
  'About_Fitness': ("Endurance and how fast it comes back. Falls when you do not train.", "ความอึด และการฟื้นแรง ลดลงได้ ถ้าไม่ได้ฝึก"),
 
 
- 'Act_PickTip': ("Click, then choose a slot.", "คลิก แล้วเลือกช่องที่จะใส่"),
- 'Act_GoTip': ("Not open yet. Click to see it in the skill tree.", "ยังไม่ได้เปิด คลิกเพื่อดูในผังสกิล"),
+ 'Act_PickTip': ("Click, then choose a slot on the right.", "คลิก แล้วเลือกช่องทางขวาที่จะใส่"),
 
  'Act_Slots': ("Your 4 slots", "4 ช่องของคุณ"),
  'Act_PutTip': ("Put %1 into slot %2", "ใส่ %1 ลงช่อง %2"),
@@ -360,7 +391,7 @@ T = {
  'G_ability': ("Profession abilities", "ความสามารถของอาชีพ"),
  'G_ability_t': ("Each profession has five, where the two lines meet: a square at level 2, then 5, 6, 8 and 12 corners at levels 4, 6, 8 and 10. Both skills must be that high; the ones before it are not needed. It also costs AP, a fixed price for its level, and you can fill it early. Click it once to see it alone on the right, then open it. It stays open; if a skill falls below, it only pauses. An ability without an effect yet says so on its card.", "แต่ละอาชีพมี 5 อัน อยู่ตรงที่เส้นสองฝั่งโยงมาเจอกัน: สี่เหลี่ยม (เลเวล 2) ห้าเหลี่ยม (4) หกเหลี่ยม (6) แปดเหลี่ยม (8) และสิบสองเหลี่ยม (10) ทั้งสองสกิลต้องถึงเลเวลนั้น ไม่ต้องเปิดอันก่อนหน้า และใช้ AP ราคาคงที่ตามเลเวล เติมไว้ก่อนได้ คลิกครั้งแรกเพื่อดูข้อมูลของอันนั้นทางขวา แล้วค่อยกดเปิด เปิดแล้วอยู่จนกว่าจะตาย ถ้าสกิลลดต่ำกว่าเกณฑ์จะแค่หยุดชั่วคราว อันที่ยังไม่มีผลในเกมจะบอกไว้บนการ์ด"),
  'G_active': ("Slots and the ultimate", "ช่องความสามารถและ Ultimate"),
- 'G_active_t': ("Active and support ones go into 4 slots in their own tab. The fifth ability of every profession (level 10) is its ultimate: strong, pressed, with a long cooldown. It has a slot of its own that takes only one. While it runs or cools down you cannot take it out or put another in.", "แบบกดใช้ต้องใส่ลง 4 ช่องในแท็บของมัน ความสามารถที่ 5 ของทุกอาชีพ (เลเวล 10) คือ Ultimate: แรง กดใช้ และคูลดาวน์นาน มีช่องของตัวเองที่ใส่ได้อันเดียว ระหว่างทำงานหรือติดคูลดาวน์จะถอดหรือเปลี่ยนเป็นอันอื่นไม่ได้"),
+ 'G_active_t': ("Active ones go into 4 slots in the Abilities tab; the key of a slot is changed with the button under it. The fifth ability of every profession (level 10) is its ultimate: strong, pressed, with a long cooldown. It has a slot of its own that takes only one. While it runs or cools down you cannot take it out or put another in.", "แบบกดใช้ต้องใส่ลง 4 ช่องในแท็บอบิลิตี้ เปลี่ยนปุ่มลัดได้ที่ปุ่มใต้ช่อง ความสามารถที่ 5 ของทุกอาชีพ (เลเวล 10) คือ Ultimate: แรง กดใช้ และคูลดาวน์นาน มีช่องของตัวเองที่ใส่ได้อันเดียว ระหว่างทำงานหรือติดคูลดาวน์จะถอดหรือเปลี่ยนเป็นอันอื่นไม่ได้"),
  'G_start': ("Starting levels", "เลเวลเริ่มต้น"),
  'G_start_t': ("Levels from your profession and traits count from the beginning. A character made before this system starts again from those levels once.", "เลเวลที่ได้จากอาชีพและ Trait ตอนสร้างตัวละครนับให้ตั้งแต่แรก ตัวละครที่สร้างก่อนมีระบบนี้จะเริ่มใหม่จากเลเวลนั้นหนึ่งครั้ง"),
  'G_passive': ("Strength and Fitness", "Strength และ Fitness"),
@@ -456,7 +487,7 @@ T = {
  'Slot_UseClick': ("Click to use it. Drag: move the bar", "คลิกเพื่อใช้ ลากเพื่อย้ายแถบ"),
  'Opt_Slot': ("Use ability slot %1", "ใช้ความสามารถช่อง %1"),
  'Opt_SlotTip': ("Uses the ability in this slot. First set to the number pad.", "ใช้ความสามารถที่ใส่ในช่องนี้ ค่าเริ่มต้นคือปุ่มตัวเลขด้านขวาของคีย์บอร์ด"),
- 'Act_Keys': ("Use them from the bar on your screen: click, or press %1. Change the keys in Options > Mods.", "ใช้จากแถบ 5 ช่องบนจอ: คลิก หรือกด %1 เปลี่ยนปุ่มได้ที่ Options > Mods"),
+ 'Act_Keys': ("Use them from the bar on your screen: click, or press %1. Change a key under its slot here, or in Options > Mods.", "ใช้จากแถบ 5 ช่องบนจอ: คลิก หรือกด %1 เปลี่ยนปุ่มได้ใต้ช่องในหน้านี้ หรือที่ Options > Mods"),
  'Act_BarOff': ("Hide the bar", "ซ่อนแถบบนจอ"),
  'Act_BarOn': ("Show the bar", "แสดงแถบบนจอ"),
  'Act_BarTip': ("The 5 boxes on the screen. The keys work either way.", "กล่อง 5 ช่องบนจอ ถึงซ่อนไว้ก็ยังกดปุ่มใช้ได้"),
@@ -530,7 +561,7 @@ T = {
  'G_lines': ("Lines and marks", "บรรทัดบนจอและจุดบนแผนที่"),
  'G_lines_t': ("Some passive ones write a short line on the screen, only while there is something to say: a zombie behind you, the rounds in your magazines, how far your steps are heard. Drag the gold bar on their left to move them; the active tab has a button to hide them. The Courier and the Scout draw on your own map: the way you came, zombies you saw, a delivery.", "ความสามารถติดตัวบางอันจะขึ้นบรรทัดสั้นๆ บนจอเฉพาะตอนที่มีเรื่องต้องบอก เช่น มีซอมบี้ข้างหลัง กระสุนที่เหลือในแม็กกาซีน เสียงฝีเท้าดังไปไกลแค่ไหน ลากแถบทองทางซ้ายเพื่อย้ายที่ และซ่อนได้ด้วยปุ่มในแท็บกดใช้ พลส่งสารกับหน่วยสอดแนมจะวาดบนแผนที่ของคุณเอง: ทางที่เดินมา ซอมบี้ที่เห็น และจุดส่งของ"),
  'G_caps': ("Buffs and limits", "บัฟและเพดาน"),
- 'G_caps_t': ("A buff that runs stands with the game's own moodles, with the picture of its ability: point at it for what it does and how long it lasts. The bonuses of all your abilities add up, but only to the limits below. The game's own traits are not counted.", "บัฟที่กำลังทำงานจะอยู่ในแถว moodle ของเกม ใช้รูปของความสามารถนั้น ชี้เพื่อดูว่าได้อะไรและเหลือเวลาเท่าไร โบนัสจากทุกความสามารถรวมกันได้ แต่ไม่เกินเพดานด้านล่าง ไม่นับ trait เดิมของเกม"),
+ 'G_caps_t': ("A buff that runs stands with the game's own moodles, with the picture of its ability: point at it for what it does and how long it lasts. The bonuses of all your abilities add up. The game's own traits are not counted.", "บัฟที่กำลังทำงานจะอยู่ในแถว moodle ของเกม ใช้รูปของความสามารถนั้น ชี้เพื่อดูว่าได้อะไรและเหลือเวลาเท่าไร โบนัสจากทุกความสามารถบวกกัน ไม่นับ trait เดิมของเกม"),
  'Cap_Endurance': ("Endurance saved", "ประหยัด Endurance"), 'Cap_WorkTime': ("Time saved with the hands", "ลดเวลาทำงานของมือ"), 'Cap_Damage': ("Extra damage", "ดาเมจเพิ่ม"), 'Cap_Yield': ("Extra meat and finds", "เนื้อและของป่าเพิ่ม"),
  'Cap_AttackSpeed': ("Faster attacks", "โจมตีเร็วขึ้น"), 'Cap_MoveSpeed': ("Faster steps", "ก้าวเร็วขึ้น"), 'Cap_Wear': ("Less wear", "สึกหรอช้าลง"),
  'Cap_ultOn': ("Ultimates add on top", "Ultimate บวกเกินได้"), 'Cap_ultOff': ("Ultimates stop there too", "Ultimate ก็หยุดที่เพดาน"),
@@ -619,10 +650,10 @@ T = {
  'GainTip': ("The next level counts for these", "เลเวลถัดไปนับให้ความสามารถเหล่านี้"),
  'RefreshTip2': ("Look again", "ดูใหม่อีกครั้ง"),
  'Act_None': ("Nothing open yet. Open abilities in the skill tree.", "ยังไม่ได้เปิดความสามารถ ไปเปิดในแท็บ Skill Tree"),
- 'Zp_press': ("Pressed", "กดใช้"), 'Zp_press_t': ("Open abilities that go into a slot. Click one, then a slot on the right.", "ความสามารถที่เปิดแล้วและต้องใส่ช่อง คลิกหนึ่งอันแล้วคลิกช่องทางขวา"),
- 'Zp_always': ("Always on", "ทำงานเอง"), 'Zp_always_t': ("Open and working by themselves. Those with the tool sign have a window: click.", "เปิดแล้วและทำงานเอง อันที่มีรูปเครื่องมือคลิกเพื่อเปิดหน้าต่างได้"),
- 'Zp_open': ("Can be opened", "เปิดได้แล้ว"), 'Zp_open_t': ("Both skills are high enough. Click to open it in the skill tree.", "สกิลทั้งสองถึงแล้ว คลิกเพื่อไปเปิดในแท็บ Skill Tree"),
- 'Zp_later': ("Later", "ยังล็อค"), 'Zp_later_t': ("Point at one to see what it needs.", "ชี้เพื่อดูว่าต้องการอะไร"),
+
+
+
+
  'Z_switches': ("Switches", "ปุ่มเปิดปิด"), 'Z_how': ("How", "วิธีใส่"), 'Z_topics': ("Topics", "หัวข้อ"), 'Z_facts': ("Found out", "สิ่งที่พบ"),
  'How_pick': ("Pick", "เลือก"), 'How_pick_t': ("Click an ability on the left.", "คลิกความสามารถทางซ้าย"),
  'How_put': ("Slot", "ใส่ช่อง"), 'How_put_t': ("Click a slot with a gold frame.", "คลิกช่องที่มีกรอบทอง"),
@@ -1172,6 +1203,8 @@ OPTIONS = [
   ("On: opened abilities do what they say. Off: they can be opened but do nothing.", "เปิด: ความสามารถที่เปิดแล้วทำงานตามที่เขียน ปิด: กดเปิดได้แต่ไม่มีผล")),
  ('CooldownPercent', 100, ("Waiting time of abilities (percent)", "เวลารอของความสามารถ (เปอร์เซ็นต์)"),
   ("100 = as written, 50 = half the wait, 200 = double, 0 = none.", "100 = ตามปกติ, 50 = รอครึ่งเดียว, 200 = รอสองเท่า, 0 = ไม่ต้องรอ"), 0, 500),
+ ('UseCaps', False, ("Use the limits below", "ใช้เพดานด้านล่าง"),
+  ("Off: all bonuses add up in full; savings of endurance, time and wear still stop at 90 percent. On: the limits below count.", "ปิด: โบนัสทุกอันบวกกันเต็ม แต่การประหยัดแรง เวลา และการสึกหรอหยุดที่ 90 เปอร์เซ็นต์ เปิด: ใช้เพดานด้านล่าง")),
  ('CapEndurance', 40, ("Limit: endurance saved (percent)", "เพดาน: ประหยัด Endurance (เปอร์เซ็นต์)"),
   ("The most that all everyday abilities of one character save together. 0 = none.", "ความสามารถทั่วไปทุกอันของตัวละครหนึ่งตัวรวมกันประหยัดแรงได้ไม่เกินเท่านี้ 0 = ไม่ได้เลย"), 0, 90),
  ('CapWorkTime', 40, ("Limit: time saved with the hands (percent)", "เพดาน: ลดเวลาทำงานของมือ (เปอร์เซ็นต์)"),
@@ -1243,6 +1276,8 @@ def main():
             key = a['id'].replace('.', '_')
             for lang, name, desc in (('EN', a['en'], a['den']), ('TH', a['th'], a['dth'])):
                 out[lang]['IGUI_RNR_A_' + key], out[lang]['IGUI_RNR_D_' + key] = pc(name), pc(desc)
+            for i, lang in enumerate(('EN', 'TH')):
+                out[lang]['IGUI_RNR_Q_' + key] = check(QUOTES[p['id']][a['step'] - 1 if 'step' in a else a['lv'] // 2 - 1][i])
             lua.append('        { id = "%s", lv = %d, type = "%s", en = "%s" },' % (a['id'], a['lv'], a['type'], a['en'].replace('"', '\\"')))
         lua.append('    } },')
     q = json.load(open(os.path.join(HERE, 'rnr_wheel.json'), encoding='utf-8'))

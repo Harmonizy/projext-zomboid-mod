@@ -31,7 +31,7 @@ local GREY, GREYTEXT = { 0.42, 0.48, 0.58 }, { 0.36, 0.41, 0.50 }
 local ZMAX = 3.6
 -- the two outer lines: radius, size of a point, half the angle they span
 local WING, WINGSIZE, WINGSPAN = 1.070, 0.076, 33
-local WINGS = { { id = "Strength", side = -1 }, { id = "Fitness", side = 1 } }
+local WINGS = { { id = "Strength", side = -1 }, { id = "Fitness", side = 1, down = true } }
 local function levelR(k) return Q.first + (k - 1) * Q.step end
 
 -- names made once, not per frame
@@ -76,6 +76,12 @@ local function geometry(self, x, y, w, h)
         for k = 0, 11 do
             local a = math.rad(k == 0 and WINGSPAN + 6 or (k == 11 and -WINGSPAN - 10.5 or WINGSPAN - (k - 1) * 2 * WINGSPAN / 9))
             p.pts[k], p.dir[k] = {}, { q.side * math.cos(a), math.sin(a) }
+        end
+        -- Fitness runs from the top down: its line starts at the symbol
+        if q.down then
+            local up = p.dir
+            p.dir, p.down = { [0] = up[11], [11] = up[11] }, true
+            for k = 1, 10 do p.dir[k] = up[11 - k] end
         end
         g.wing[n] = p
     end
@@ -425,8 +431,8 @@ function W:drawWheel(g, st)
             local c = C.rgbOf(id)
             local d = (mine or (kind == "skill" and what == id)) and ds * 1.12 or ds
             self:pic("cap", p[1] - d / 2, p[2] - d / 2, d, d, 1, (ready or mine) and COL.white or c)
-            local q = d * 0.68
-            self:pic(SKPIC[i], p[1] - q / 2, p[2] - q / 2, q, q, 1, mine and COL.white or c)
+            local q = d * 0.84       -- the symbol fills its frame and always keeps the colour of its place
+            self:pic(SKPIC[i], p[1] - q / 2, p[2] - q / 2, q, q, 1, c)
             local n = g.num[i]
             self:txtC(lvOf[i], n[1], n[2] - fh(S) / 2, (ready or mine) and COL.white or COL.dim)
             if ready then
@@ -462,7 +468,7 @@ function W:drawWheel(g, st)
     elseif kind == "node" then
         local a = K.ABILITY[what]
         local state = self:abilityState(st, what)
-        tip = C.abilityName(what) .. "|" .. C.profName(a.prof) .. "  " .. T("IGUI_RNR_LvN", tostring(a.lv)) .. "  -  " .. T("IGUI_RNR_State_" .. state) .. "|" .. C.abilityFacts(a) .. "|" .. K.desc(what)
+        tip = C.abilityName(what) .. "|" .. C.profName(a.prof) .. "  " .. T("IGUI_RNR_LvN", tostring(a.lv)) .. "  -  " .. T("IGUI_RNR_State_" .. state) .. "|" .. C.abilityFacts(a) .. "|" .. K.desc(what) .. "|" .. C.quote(what)
         if not K.works(what) then tip = tip .. "|" .. T("IGUI_RNR_NoEffectYet") end
         if state == "ready" then tip = tip .. "|" .. T("IGUI_RNR_NodeOpen")
         elseif state == "locked" then
@@ -504,7 +510,7 @@ function W:drawWing(g, w, st, id, overK)
     local lv, ready, c = K.lv(st, id), C.isReady(st, id), C.rgbOf(id)
     local R, p = g.R, w.pts
     local d0, thick = WINGSIZE * R, math.max(4.5, R * 0.0135)
-    for k = 0, 10 do self:beam(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2], thick * 0.8, 0.55, GREY) end
+    for k = 0, w.down and 9 or 10 do self:beam(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2], thick * 0.8, 0.55, GREY) end
     for k = 0, lv - 1 do self:beam(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2], thick, 1, COL.white) end
     if lv < K.MAX and K.locked(id) then
         local have, need = K.progress(st, id)
@@ -527,7 +533,7 @@ function W:drawWing(g, w, st, id, overK)
     end
     local x, y, d = p[11][1], p[11][2], Q.iconSize * R * 1.35
     self:pic("cap", x - d / 2, y - d / 2, d, d, 1, ready and COL.white or c)
-    self:pic("sk_" .. id, x - d * 0.34, y - d * 0.34, d * 0.68, d * 0.68, 1, c)
+    self:pic("sk_" .. id, x - d * 0.42, y - d * 0.42, d * 0.84, d * 0.84, 1, c)
     if ready then
         local b = math.max(10, d * 0.28)
         self:pic("badge", x + d * 0.22, y - d * 0.5, b, b, 1, COL.badge)
@@ -840,10 +846,12 @@ function W:drawNode(x, y, w, h, st, sel)
     if a then
         local ls = WIN.wrap(K.desc(a.id), zw - 18, S)
         local chipsH = fh(S) + 12
-        local ix, iy, iw = self:zone(zx, cy, zw, WIN.ZONE() + chipsH + #ls * (fh(S) + 1) + 6, WIN.typeIcon(a), T("IGUI_RNR_Nd_does"), { col = K.isUlt(a) and COL.gold or c })
+        local qh = self:quoteH(zw - 18, a) + 8
+        local ix, iy, iw = self:zone(zx, cy, zw, WIN.ZONE() + chipsH + #ls * (fh(S) + 1) + 6 + qh, WIN.typeIcon(a), T("IGUI_RNR_Nd_does"), { col = K.isUlt(a) and COL.gold or c })
         iy = self:chips(ix, iy, iw, C.factChips(a)) + 3
         for i, l in ipairs(ls) do self:txt(l, ix, iy + (i - 1) * (fh(S) + 1), COL.text) end
-        cy = cy + WIN.ZONE() + chipsH + #ls * (fh(S) + 1) + 16
+        self:quote(ix, iy + #ls * (fh(S) + 1) + 8, iw, a)
+        cy = cy + WIN.ZONE() + chipsH + #ls * (fh(S) + 1) + 16 + qh
     end
     -- what it needs (nothing any more once it is there)
     local rows = {}
@@ -916,7 +924,8 @@ function W:drawAbility(x, y, w, h, st, a, c)
     if not K.works(a.id) then list[#list + 1] = { "warn", T("IGUI_RNR_Act_NoEffect"), { c = COL.extra, tip = T("IGUI_RNR_NoEffectYet") } } end
     zy = self:chips(zx, zy, zw, list) + 3
     local lines = math.floor((bottom - zy) / (fh(S) + 1))
-    if lines > 0 then self:para(K.desc(a.id), zx, zy, zw, COL.dim, S, math.min(3, lines)) end
+    if lines > 0 then zy = self:para(K.desc(a.id), zx, zy, zw, COL.dim, S, math.min(4, lines)) + 6 end
+    if zy + self:quoteH(zw, a) <= bottom then self:quote(zx, zy, zw, a) end
 end
 
 function W:drawTree(x, y, w, h)
