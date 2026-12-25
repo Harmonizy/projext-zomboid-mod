@@ -175,7 +175,8 @@ function C.rgbOf(id)
     if not rgb[id] then
         local i = K.INDEX[id]
         if not i then return { 1, 1, 1 } end
-        local a, b = K.PROFS[i].rgb, K.PROFS[(i - 2) % #K.PROFS + 1].rgb
+        -- never % on a negative number: -1 % 33 is -1 in the game's Lua
+        local a, b = K.PROFS[i].rgb, K.PROFS[i == 1 and #K.PROFS or i - 1].rgb
         rgb[id] = { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, (a[3] + b[3]) / 2 }
     end
     return rgb[id]

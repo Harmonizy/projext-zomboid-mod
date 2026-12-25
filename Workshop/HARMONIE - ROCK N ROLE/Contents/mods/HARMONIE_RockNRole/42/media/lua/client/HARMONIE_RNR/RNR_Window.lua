@@ -174,7 +174,7 @@ function W:setTab(id)
 end
 function W:selectJob(i, abId)
     local n = #K.PROFS
-    self.job = (math.floor(i) - 1) % n + 1
+    self.job = (math.floor(i) - 1 + n) % n + 1       -- 0 = the last one; % must not see a negative number
     WIN.lastJob = self.job
     self.abil = abId
     self.sel = nil      -- the whole profession on the right
@@ -490,9 +490,20 @@ function W:drawAll()
     self:drawMessage()
     self:drawTip()
 end
+-- one part of a page: when it fails the others are still drawn and can be
+-- pressed, and the screen says so (the reason is in console.txt)
+function W:part(name, fn, ...)
+    local ok, err = pcall(fn, self, ...)
+    if ok then return true end
+    pcall(self.clearStencilRect, self)
+    self.failed = name
+    K.logOnce("draw:" .. name, "Window", "DRAW ERROR in %s: %s", name, tostring(err))
+    return false
+end
 function W:render()
-    local ok, err = pcall(self.drawAll, self)
-    if not ok then K.logOnce("draw:" .. tostring(self.tab), "Window", "DRAW ERROR on tab %s: %s", tostring(self.tab), tostring(err)) end
+    self.failed = nil
+    self:part("tab " .. tostring(self.tab), self.drawAll)
+    if self.failed then pcall(self.txt, self, T("IGUI_RNR_DrawError", self.failed), 16, self.height - fh(S) - 8, COL.bad) end
 end
 
 return WIN

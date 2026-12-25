@@ -168,7 +168,7 @@ end
 function N.wild(a) return call(a, "isWild") == true end
 local WAY = { "E", "SE", "S", "SW", "W", "NW", "N", "NE" }
 -- one of the eight directions, as on the screen's compass of the game (x = east, y = south)
-function N.way(dx, dy) return WAY[math.floor(math.atan2(dy, dx) / math.pi * 4 + 0.5) % 8 + 1] end
+function N.way(dx, dy) return WAY[math.floor(math.atan2(dy, dx) / math.pi * 4 + 8.5) % 8 + 1] end
 -- 0 .. 100 for things that have a condition
 function N.animalId(a) return tonumber(call(a, "getAnimalID")) or tonumber(call(a, "getOnlineID")) or 0 end
 

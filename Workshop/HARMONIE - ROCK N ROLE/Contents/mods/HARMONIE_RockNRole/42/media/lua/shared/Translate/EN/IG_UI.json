@@ -7,6 +7,7 @@
     "IGUI_RNR_TabTip_balance": "What the abilities do on this server, and their numbers. Admins only.",
     "IGUI_RNR_Cond_off": "Switched off by the server",
     "IGUI_RNR_Msg_report": "Written: Zomboid/Lua/%1",
+    "IGUI_RNR_DrawError": "A part of this page failed (%1). The reason is in console.txt: search DRAW ERROR",
     "IGUI_RNR_Ba_jobs": "Professions",
     "IGUI_RNR_Ba_log": "Play log",
     "IGUI_RNR_Ba_logTip": "Everything players raise, open, take back and use is written to this file on the machine that runs the world. It opens in Excel.",
