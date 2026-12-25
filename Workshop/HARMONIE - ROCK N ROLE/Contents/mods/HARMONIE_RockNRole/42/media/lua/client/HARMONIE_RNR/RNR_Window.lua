@@ -176,12 +176,14 @@ function W:selectJob(i, abId)
     self.job = (math.floor(i) - 1) % n + 1
     WIN.lastJob = self.job
     self.abil = abId
+    self.sel = nil      -- the whole profession on the right
 end
 function W:focusSkill(id)
     if K.INDEX[id] then
         self:selectJob(K.INDEX[id])
         if self.look then self:look(self.job) end
     end
+    if K.KNOWN[id] and C.st then self.sel = { id = id, k = math.min(K.MAX, K.lv(C.st, id) + 1) } end
     self.flash = { id = id, at = K.nowMs() }
 end
 

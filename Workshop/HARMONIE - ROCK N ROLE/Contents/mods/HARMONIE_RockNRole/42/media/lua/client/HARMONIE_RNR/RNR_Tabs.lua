@@ -337,6 +337,10 @@ function W:drawGuide(x, y, w, h)
         -- the price of every point up to the highest price; gold = the next one
         local cols, cw = WIN.grid(iw, 74, 6)
         local n0, sum = K.apCount(C.st), 0
+        -- first the five steps of a profession
+        local ab = {}
+        for step, a in ipairs(K.PROFS[self.job or 1].abilities) do ab[step] = { WIN.typeIcon(a), T("IGUI_RNR_LvN", tostring(a.lv)) .. ": " .. T("IGUI_RNR_Ap_n", tostring(K.abPrice(a))), { c = COL.extra, tip = T("IGUI_RNR_Ap_stepTip", tostring(step)) } } end
+        cy = self:chips(ix, cy, iw, ab) + 8
         for n = 1, 24 do
             local price = K.apPrice(n)
             sum = sum + price
@@ -373,10 +377,11 @@ function W:drawGuide(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ debug (admins)
-local TOOL = { Fill = "xp", Xp10 = "more", Xp500 = "more", Up = "level", Down = "to_S", Lv0 = "ban", Lv10 = "crown", FillAll = "xp", OpenAll = "unlock", ClearAb = "lock", Restart = "baby", Restore = "gift", Dump = "list", IconPlace = "aim", BarPlace = "press", Ap500 = "ap", Ap5000 = "ap", ApClear = "apback", Cooldowns = "wait", Herbs = "leaf" }
+local TOOL = { Fill = "xp", Xp10 = "more", Xp500 = "more", Xp5000 = "more", XpAll500 = "xp", Ap100 = "ap", Up = "level", Down = "to_S", Lv0 = "ban", Lv10 = "crown", FillAll = "xp", OpenAll = "unlock", ClearAb = "lock", Restart = "baby", Restore = "gift", Dump = "list", IconPlace = "aim", BarPlace = "press", Ap500 = "ap", Ap5000 = "ap", ApClear = "apback", Cooldowns = "wait", Herbs = "leaf" }
 function W:drawDebug(x, y, w, h)
     local me = K.nameOf(C.me())
-    local target = self.target or me
+    local everyone = self.target == "*"
+    local target = everyone and me or self.target or me
     local st = (target ~= me and C.view and C.view.who == target and C.view.st) or (target == me and C.st) or nil
     local bh = fh(S) + 10
     self:scrolled("debug", x, y, w, h, function(cy)
@@ -385,9 +390,12 @@ function W:drawDebug(x, y, w, h)
         local list = #C.players > 0 and C.players or { me }
         local ix, iy, iw = self:zone(x, cy, w, WIN.ZONE() + bh, "people", T("IGUI_RNR_Dbg_Player"), { tip = T("IGUI_RNR_Dbg_Help"), right = T("IGUI_RNR_Dbg_Title"), rcol = COL.sub })
         local bx = ix + self:button(ix, iy, T("IGUI_RNR_Dbg_List"), function() C.send("admin", { op = "players" }) end, { icon = "refresh", tip = T("IGUI_RNR_Dbg_ListTip") }) + 10
+        local ew = tw(T("IGUI_RNR_Dbg_All")) + fh(S) + 34
+        self:button(bx, iy, T("IGUI_RNR_Dbg_All"), function() self.target = "*" end, { w = ew, gold = everyone, icon = "ic_people", tip = T("IGUI_RNR_Dbg_AllTip") })
+        bx = bx + ew + 6
         for _, name in ipairs(list) do
             local pw = tw(name) + 24
-            if bx + pw <= ix + iw then self:button(bx, iy, name, function() self.target = name; C.send("admin", { op = "dump", who = name }) end, { w = pw, gold = name == target, tip = T("IGUI_RNR_Dbg_PickTip") }) end
+            if bx + pw <= ix + iw then self:button(bx, iy, name, function() self.target = name; C.send("admin", { op = "dump", who = name }) end, { w = pw, gold = name == target and not everyone, tip = T("IGUI_RNR_Dbg_PickTip") }) end
             bx = bx + pw + 6
         end
         cy = cy + WIN.ZONE() + bh + 8
@@ -405,19 +413,29 @@ function W:drawDebug(x, y, w, h)
         local function op(name, args)
             args = args or {}
             args.op, args.who, args.id = name, target, id
+            if everyone then
+                if not K.Server.FOR_ALL[name] then return nil end
+                args.all, args.who = true, nil
+            end
             return function() C.send("admin", args) end
         end
-        local function tools(zx, zy, zw, zh, icon, key, set)
-            local jx, jy, jw = self:zone(zx, zy, zw, zh, icon, T("IGUI_RNR_Zd_" .. key), {})
+        local function tools(zx, zy, zw, zh, icon, key, set, right)
+            local jx, jy, jw = self:zone(zx, zy, zw, zh, icon, T("IGUI_RNR_Zd_" .. key), { right = right, rcol = COL.gold })
             local n, tcw = WIN.grid(jw, 150, 6)
             for i, b in ipairs(set) do
                 self:button(jx + ((i - 1) % n) * (tcw + 6), jy + math.floor((i - 1) / n) * (bh + 6), T("IGUI_RNR_Dbg_" .. b[1]), b[2], { w = tcw, h = bh, icon = "ic_" .. TOOL[b[1]], tip = T("IGUI_RNR_Dbg_" .. b[1]) .. "|" .. T("IGUI_RNR_Dbg_" .. b[1] .. "Tip") })
             end
         end
+        -- gifts: AP and XP, for the chosen player or for everyone who is online
+        local give = { { "Ap100", op("addAp", { n = 100 }) }, { "Ap500", op("addAp", { n = 500 }) }, { "Ap5000", op("addAp", { n = 5000 }) }, { "Xp10", op("addXp", { n = 10 }) }, { "Xp500", op("addXp", { n = 500 }) }, { "Xp5000", op("addXp", { n = 5000 }) }, { "XpAll500", op("addXpAll", { n = 500 }) }, { "Fill", op("fill") }, { "FillAll", op("fillAll") } }
+        local gn = WIN.grid(w - 18, 150, 6)
+        local gh = WIN.ZONE() + math.ceil(#give / gn) * (bh + 6) - 6
+        tools(x, cy, w, gh, "gift", "give", give, everyone and T("IGUI_RNR_Dbg_All") or target)
+        cy = cy + gh + 8
         local half = math.floor((w - 8) / 2)
         local n = WIN.grid(half - 18, 150, 6)
-        local one = { { "Fill", op("fill") }, { "Xp10", op("addXp", { n = 10 }) }, { "Xp500", op("addXp", { n = 500 }) }, { "Up", op("setLevel", { n = lv + 1 }) }, { "Down", op("setLevel", { n = lv - 1 }) }, { "Lv0", op("setLevel", { n = 0 }) }, { "Lv10", op("setLevel", { n = 10 }) } }
-        local all = { { "FillAll", op("fillAll") }, { "Ap500", op("addAp", { n = 500 }) }, { "Ap5000", op("addAp", { n = 5000 }) }, { "ApClear", op("clearAp") }, { "OpenAll", op("openAll") }, { "ClearAb", op("clearAbilities") }, { "Restart", op("restart") }, { "Restore", op("restore") }, { "Dump", op("dump") }, { "Cooldowns", op("cooldowns") }, { "Herbs", op("herbs") }, { "IconPlace", function() K.Float.resetPlace() end }, { "BarPlace", function() K.Slots.resetPlace() end } }
+        local one = { { "Up", op("setLevel", { n = lv + 1 }) }, { "Down", op("setLevel", { n = lv - 1 }) }, { "Lv0", op("setLevel", { n = 0 }) }, { "Lv10", op("setLevel", { n = 10 }) } }
+        local all = { { "ApClear", op("clearAp") }, { "OpenAll", op("openAll") }, { "ClearAb", op("clearAbilities") }, { "Restart", op("restart") }, { "Restore", op("restore") }, { "Dump", op("dump") }, { "Cooldowns", op("cooldowns") }, { "Herbs", op("herbs") }, { "IconPlace", function() K.Float.resetPlace() end }, { "BarPlace", function() K.Slots.resetPlace() end } }
         local zh = WIN.ZONE() + math.ceil(#all / n) * (bh + 6) - 6
         tools(x, cy, half, zh, "tool", "skill", one)
         tools(x + w - half, cy, half, zh, "person", "char", all)

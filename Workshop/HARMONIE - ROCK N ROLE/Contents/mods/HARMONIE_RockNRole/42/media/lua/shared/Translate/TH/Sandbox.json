@@ -43,5 +43,15 @@
     "Sandbox_RNR_APMost": "AP: ราคาสูงสุดต่อจุด",
     "Sandbox_RNR_APMost_tooltip": "ไม่มีจุดไหนแพงกว่านี้",
     "Sandbox_RNR_APRefund": "AP: ขอคืนได้ (เปอร์เซ็นต์)",
-    "Sandbox_RNR_APRefund_tooltip": "ได้คืนเท่าไรเมื่อขอคืน AP จากจุดที่เติม 0 = ไม่ได้คืน 100 = คืนเต็ม"
+    "Sandbox_RNR_APRefund_tooltip": "ได้คืนเท่าไรเมื่อขอคืน AP จากจุดที่เติม 0 = ไม่ได้คืน 100 = คืนเต็ม",
+    "Sandbox_RNR_APAbility1": "AP: ความสามารถเลเวล 2",
+    "Sandbox_RNR_APAbility1_tooltip": "ราคาความสามารถขั้นนี้ของทุกอาชีพ 0 = ฟรี",
+    "Sandbox_RNR_APAbility2": "AP: ความสามารถเลเวล 4",
+    "Sandbox_RNR_APAbility2_tooltip": "ราคาความสามารถขั้นนี้ของทุกอาชีพ 0 = ฟรี",
+    "Sandbox_RNR_APAbility3": "AP: ความสามารถเลเวล 6",
+    "Sandbox_RNR_APAbility3_tooltip": "ราคาความสามารถขั้นนี้ของทุกอาชีพ 0 = ฟรี",
+    "Sandbox_RNR_APAbility4": "AP: ความสามารถเลเวล 8",
+    "Sandbox_RNR_APAbility4_tooltip": "ราคาความสามารถขั้นนี้ของทุกอาชีพ 0 = ฟรี",
+    "Sandbox_RNR_APAbility5": "AP: ความสามารถเลเวล 10",
+    "Sandbox_RNR_APAbility5_tooltip": "ราคาความสามารถขั้นนี้ของทุกอาชีพ 0 = ฟรี"
 }

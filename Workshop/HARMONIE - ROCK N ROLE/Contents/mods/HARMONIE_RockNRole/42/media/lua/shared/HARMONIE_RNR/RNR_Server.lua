@@ -271,7 +271,7 @@ function S.stateOf(p, e)
     return st
 end
 -- what the conditions of a level look at (one skill)
-function S.condState(p, e, id) return { lv = e.lv, xp = { [id] = S.realXp(p, id) }, ab = e.ab, ap = S.apOf and S.apOf(p) or nil } end
+function S.condState(p, e, id) return { p = p, lv = e.lv, xp = id and { [id] = S.realXp(p, id) } or {}, ab = e.ab, ap = S.apOf and S.apOf(p) or nil } end
 function S.push(p, e) K.toClient(p, "state", { st = S.stateOf(p, e) }) end
 -- told once per level
 function S.checkReady(p, e, id)
@@ -381,12 +381,14 @@ function S.levelUp(p, e, id, to)
     local ok, conds = K.levelCheck(S.condState(p, e, id), id)
     if not ok then
         for _, c in ipairs(conds) do if c.id == "ap" and not c.ok then return false, "IGUI_RNR_Why_ap", c.need end end
+        for _, c in ipairs(conds) do if c.id == "items" and not c.ok then return false, "IGUI_RNR_Why_items" end end
         return false, "IGUI_RNR_Why_xp"
     end
     if S.apForLevel then
         local paid, why, need = S.apForLevel(p, id, lv + 1)
         if not paid then return false, why, need end
     end
+    if S.payItems then S.payItems(p, K.itemNeeds("level", id, lv + 1)) end
     e.lv[id] = lv + 1      -- approved first: the event below passes our gate
     e.note[id] = nil
     call(p, "LevelPerk", K.perk(id))
@@ -406,8 +408,16 @@ function S.openAbility(p, e, abId)
     local a = K.ABILITY[abId]
     if not a then return false, "IGUI_RNR_Why_unknown" end
     if e.ab[abId] ~= nil then return false, "IGUI_RNR_Why_already" end
-    local ok = K.abilityCheck({ lv = e.lv, ab = e.ab }, abId)
-    if not ok then return false, "IGUI_RNR_Why_conds" end
+    local ok, conds = K.abilityCheck(S.condState(p, e), abId)
+    if not ok then
+        for _, c in ipairs(conds) do if not c.ok and c.id ~= "ap" then return false, c.id == "items" and "IGUI_RNR_Why_items" or "IGUI_RNR_Why_conds" end end
+        return false, "IGUI_RNR_Why_ap", K.abPrice(a)
+    end
+    if S.apForAbility then
+        local paid, why, need = S.apForAbility(p, abId)
+        if not paid then return false, why, need end
+    end
+    if S.payItems then S.payItems(p, K.itemNeeds("ability", abId, a.step)) end
     e.ab[abId] = K.worldHours()
     LOG("%s opened %s (%d of %d)", S.key(p), abId, K.countOf(e.ab), K.countOf(K.ABILITY))
     return true
@@ -463,6 +473,7 @@ S.ADMIN = {
         return true
     end,
     addXp = function(p, e, id, n) addXpNoMultiplier(p, K.perk(id), math.max(-100000, math.min(100000, tonumber(n) or 0))); return true end,
+    addXpAll = function(p, e, _, n) for _, id in ipairs(K.ALL) do S.ADMIN.addXp(p, e, id, n) end; return true end,
     setLevel = function(p, e, id, n)
         n = math.max(0, math.min(K.MAX, math.floor(tonumber(n) or 0)))
         e.lv[id], e.note[id] = n, nil
@@ -510,6 +521,7 @@ S.ADMIN = {
         return true
     end,
 }
+S.FOR_ALL = { addAp = true, addXp = true, addXpAll = true, fill = true, fillAll = true }
 local NEED_SKILL = { fill = true, addXp = true, setLevel = true }
 function S.admin(p, args)
     if not K.isAdmin(p) then
@@ -522,6 +534,21 @@ function S.admin(p, args)
         return K.toClient(p, "players", { list = list })
     end
     local fn = S.ADMIN[args.op]
+    if args.all == true then
+        -- gifts only: nothing that takes something away may hit everybody
+        if not fn or not S.FOR_ALL[args.op] or (NEED_SKILL[args.op] and not K.KNOWN[args.id]) then return say(p, "IGUI_RNR_Why_notAll", nil, nil, true) end
+        local n, bad = 0, 0
+        for _, x in ipairs(S.players()) do
+            if not call(x, "isDead") then
+                local ex = S.ensure(x, "admin")
+                local ok, good = pcall(fn, x, ex, args.id, args.n)
+                if ok and good then n = n + 1 else bad = bad + 1; LOG("admin %s for %s failed: %s", tostring(args.op), S.key(x), tostring(good)) end
+                S.push(x, ex)
+            end
+        end
+        LOG("admin %s: %s (%s %s) for everyone online: %d done, %d not", K.nameOf(p), tostring(args.op), tostring(args.id), tostring(args.n), n, bad)
+        return say(p, "IGUI_RNR_Msg_adminAll", n, bad, bad > 0)
+    end
     local who = findPlayer(args.who, p)
     if not fn or not who or (NEED_SKILL[args.op] and not K.KNOWN[args.id]) then return say(p, "IGUI_RNR_Why_unknown", nil, nil, true) end
     local e = S.ensure(who, "admin")
@@ -560,10 +587,10 @@ function S.handle(p, command, args)
         S.push(p, e)
         if #done > 0 then K.toClient(p, "levelled", { list = done }) else say(p, "IGUI_RNR_Why_xp", nil, nil, true) end
     elseif command == "open" then
-        local ok, why = S.openAbility(p, e, args.ab)
+        local ok, why, a1 = S.openAbility(p, e, args.ab)
         if ok and K.FX and K.FX.teach then K.FX.teach(p, e) end
         S.push(p, e)
-        if ok then K.toClient(p, "opened", { ab = args.ab }) else say(p, why, nil, nil, true) end
+        if ok then K.toClient(p, "opened", { ab = args.ab }) else say(p, why, a1, nil, true) end
     elseif command == "equip" then
         local ok, why, a1 = S.equip(p, e, args.slot, args.ab)
         S.push(p, e)
