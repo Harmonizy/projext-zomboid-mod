@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: the full screen window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the full screen window (client)
 --
 -- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), explore
 -- (TWID_Admin.lua), admin (TWID_Tools.lua), one file for each of the others. Closed with the button or ESC. The map and the name box
@@ -18,7 +18,8 @@ local W = ISPanel:derive("HARMONIE_TWID_Window")
 K.Window = K.Window or {}
 local WIN = K.Window
 WIN.Class = W
-WIN.TABS = { "map", "party", "missions", "body", "log", "guide", "sound", "explore", "make", "balance", "admin" }
+-- players on the left, admins on the right of the bar
+WIN.TABS = { "map", "party", "missions", "shop", "body", "log", "guide", "sound", "explore", "make", "balance", "admin" }
 WIN.ADMIN = { explore = true, admin = true, make = true, balance = true }
 WIN.BOXES = { "box", "box2", "mbox", "mbox2", "ibox" }
 WIN.PARTS = { "map" }
@@ -376,36 +377,56 @@ function W:drawTop()
     self:rect(0, 0, self.width, h, 1, COL.dark)
     self:rect(0, h - 2, self.width, 2, 1, COL.gold)
     self:pic("logo", 12, (h - 42) / 2, 42, 42)
-    self:txt("THIS WORLD IS DIE", 62, (h - fh(M)) / 2, COL.text, M)
-    local x = 62 + tw("THIS WORLD IS DIE", M) + 26
     local bh, lc = fh(S) + 14, T("IGUI_TWID_Close")
     local cw = tw(lc) + 34
     self:button(self.width - cw - 14, (h - bh) / 2, lc, K.closeWindow, { w = cw, h = bh, tip = T("IGUI_TWID_CloseTip") })
-    local list = {}
-    for _, id in ipairs(WIN.TABS) do if not WIN.ADMIN[id] or C.admin() then list[#list + 1] = id end end
-    local room = self.width - cw - 30 - x
-    local need = 0
-    for _, id in ipairs(list) do need = need + tw(T("IGUI_TWID_Tab_" .. id)) + fh(S) + 32 end
-    local icons = need <= room
-    local bare = need - #list * (fh(S) + 6) <= room
-    for _, id in ipairs(list) do
-        local label = T("IGUI_TWID_Tab_" .. id)
-        local iw = icons and fh(S) + 6 or 0
-        local w = math.min(tw(label) + iw + 26, (icons or bare) and 999 or room / #list)
-        local sel, over = self.tab == id, self:over(x, 0, w, h)
+    local mine, theirs, text = {}, {}, 0
+    for _, id in ipairs(WIN.TABS) do
+        if not WIN.ADMIN[id] or C.admin() then
+            local l = WIN.ADMIN[id] and theirs or mine
+            l[#l + 1] = id
+            text = text + tw(T("IGUI_TWID_Tab_" .. id))
+        end
+    end
+    -- first the name of the mod goes, then the air, then the pictures, last the letters
+    local n, iw, pad = #mine + #theirs, fh(S) + 6, 26
+    local x, right = 62, self.width - cw - 26
+    local gap = #theirs > 0 and 26 or 0
+    local name = tw("THIS WORLD IS DIE", M) + 26
+    local room = right - x - gap
+    if text + n * (iw + pad) + name <= room then
+        self:txt("THIS WORLD IS DIE", x, (h - fh(M)) / 2, COL.text, M)
+        x, room = x + name, room - name
+    end
+    if text + n * (iw + pad) > room then pad = 14 end
+    if text + n * (iw + pad) > room then iw, pad = 0, 22 end
+    if text + n * pad > room then pad = 12 end
+    local most = text + n * (iw + pad) > room and room / n or 999
+    local function width(id) return math.min(tw(T("IGUI_TWID_Tab_" .. id)) + iw + pad, most) end
+    local function tab(id, tx)
+        local w = width(id)
+        local sel, over = self.tab == id, self:over(tx, 0, w, h)
         local c = sel and COL.gold or (over and COL.text or COL.dim)
-        if icons then self:pic("tab_" .. id, x + 12, (h - fh(S)) / 2, fh(S), fh(S), 1, c) end
-        self:txt(fit(label, w - iw - 14), x + 12 + iw, (h - fh(S)) / 2, c)
-        if sel then self:rect(x + 4, h - 6, w - 8, 4, 1, COL.gold) end
-        if id == "party" and C.st and #C.st.invites > 0 then self:rect(x + w - 12, 10, 8, 8, 1, COL.bad) end
+        if sel then self:rect(tx, 0, w, h - 2, 1, COL.panel) elseif over then self:rect(tx, 0, w, h - 2, 0.5, COL.panel) end
+        if iw > 0 then self:pic("tab_" .. id, tx + pad / 2, (h - fh(S)) / 2, fh(S), fh(S), 1, c) end
+        self:txt(fit(T("IGUI_TWID_Tab_" .. id), w - iw - pad + 1), tx + pad / 2 + iw, (h - fh(S)) / 2, c)
+        if sel then self:rect(tx, h - 5, w, 3, 1, COL.gold) end
+        if id == "party" and C.st and #C.st.invites > 0 then self:rect(tx + w - 9, 9, 7, 7, 1, COL.bad) end
         if id == "missions" and C.st and C.st.mis then
             local done = false
             for _, m in ipairs(C.st.mis.active) do if m.done then done = true end end
-            if done then self:rect(x + w - 12, 10, 8, 8, 1, COL.good) end
+            if done then self:rect(tx + w - 9, 9, 7, 7, 1, COL.good) end
         end
-        local tid = id
-        self:hit(x, 0, w, h, function() self:setTab(tid) end)
-        x = x + w
+        self:hit(tx, 0, w, h, function() self:setTab(id) end)
+        return tx + w
+    end
+    for _, id in ipairs(mine) do x = tab(id, x) end
+    if #theirs > 0 then
+        local all = 0
+        for _, id in ipairs(theirs) do all = all + width(id) end
+        x = right - all
+        self:rect(x - 13, 14, 1, h - 30, 1, COL.line)
+        for _, id in ipairs(theirs) do x = tab(id, x) end
     end
 end
 function W:drawTip()

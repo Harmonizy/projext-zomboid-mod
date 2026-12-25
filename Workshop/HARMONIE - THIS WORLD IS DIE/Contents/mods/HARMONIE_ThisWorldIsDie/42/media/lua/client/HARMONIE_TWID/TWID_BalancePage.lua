@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: the Balance page of admins (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the Balance page of admins (client)
 --
 -- What was used and how it ended: sums at the top, tables on the left, the
 -- log on the right. The server keeps all of it (TWID_Balance); this page asks
@@ -53,10 +53,11 @@ function P.text(q)
     elseif q.e == "take" then return T("IGUI_TWID_Bal_take", who, mission(q)), COL.text, WIN.misLevel(q.lv)
     elseif q.e == "drop" then return T("IGUI_TWID_Bal_drop", who, mission(q)), COL.dim, WIN.misLevel(q.lv)
     elseif q.e == "done" then return T("IGUI_TWID_Bal_done", who, mission(q)), COL.good, WIN.misLevel(q.lv)
-    elseif q.e == "paid" then return T("IGUI_TWID_Bal_paid", who, mission(q)), COL.good, WIN.misLevel(q.lv) end
+    elseif q.e == "paid" then return T("IGUI_TWID_Bal_paid", who, mission(q)), COL.good, q.p and T("IGUI_TWID_Points", num(q.p)) or WIN.misLevel(q.lv)
+    elseif q.e == "buy" then return T("IGUI_TWID_Bal_buy", who, num(q.n) .. " x " .. WIN.itemName(q.x)), COL.gold, T("IGUI_TWID_Points", num(q.p)) end
     return T("IGUI_TWID_Bal_admin", who, T("IGUI_TWID_Bal_op_" .. tostring(q.op))) .. (q.x and q.x ~= "" and ": " .. q.x or ""), COL.dim
 end
-function WIN.misLevel(lv) return T("IGUI_TWID_Mlevel_" .. num(lv or 1)) end
+function WIN.misLevel(lv) return num(lv or 1) .. " / 5" end
 
 -- ------------------------------------------------------------------ a table: heads = { text ... }, first column wide
 function W:balTable(id, x, y, w, h, heads, rows)
@@ -115,7 +116,7 @@ function W:balLeft(x, y, w, h)
     local s = d.sum
     -- the sums
     local list = { { "trips", num(s.trips) }, { "home", share(s.home, s.trips), survival(s.home, s.trips) }, { "dead", share(s.dead, s.trips) }, { "time", K.clock(mean(s.ms, s.trips)) },
-        { "kills", one(mean(s.kills, s.trips)) }, { "rad", one(mean(s.rad, s.trips)) }, { "kg", one(mean(s.kg, s.home)) }, { "filters", num(s.filters) }, { "burns", num(s.burns) } }
+        { "kills", one(mean(s.kills, s.trips)) }, { "rad", one(mean(s.rad, s.trips)) }, { "kg", one(mean(s.kg, s.home)) }, { "filters", num(s.filters) }, { "burns", num(s.burns) }, { "pts", num(s.pts) } }
     local top = fh(M) * 2 + fh(S) * 3 + 84
     local yy = self:zone(x, y, w, top, T("IGUI_TWID_Bal_sums"), "tab_balance")
     self:txtR(T("IGUI_TWID_Bal_since", P.ago(s.since)), x + w - 14, y + 10, COL.dim)

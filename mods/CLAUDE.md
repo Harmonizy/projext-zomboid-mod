@@ -2719,6 +2719,25 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   * ISWorldMap.render is wrapped for the colony sign; nothing is written into
     the player's map.
   * `x and false or nil` is always nil: write an if (Exit menu bug).
+- 0.8.0 (owner 2026-12-25), NOT yet tried in the real game. Replaces what is
+  said about missions further down:
+  * OWN missions of the day: MissionDaily (2) easy + medium + hard for every
+    player (M.daily; m.daily = true, cannot be given up). Only when all are
+    done may one take from the BOARD: MissionBoard (8) cards for the whole
+    server, a taken card is gone, MissionCooldown (60 min) after each. All new
+    at MissionHour (6) of MissionZone (UTC+7), or by the game clock
+    (MissionGameDay). Kept at the reset: done but not claimed, and taken from
+    the board. On a trip: the new ones come when home.
+  * LEVEL is never set by hand: M.level(m) = mean of M.parts (kind, number,
+    zone, bunker, night, alone; each 1-5) = skulls (W:skulls). M.tier: 1-2
+    easy, 3 medium, 4-5 hard. It has nothing to do with the reward.
+  * REWARD = points (m.pts, else sandbox MissionPoints). TWID_Shop: d.pts[user]
+    (survives death), d.shop = list made by admins (start SH.START), "sBuy"
+    only in the colony, price must be the one the player saw. Things from the
+    exchange carry modData TWID_shop and do not count for "bring" missions,
+    or points would make points. Old item rewards: SH.worth in M.renew.
+  * TAB BAR (W:drawTop): players left, admins right behind a line; when narrow
+    the mod name goes first, then air, then the pictures. Must fit 1280 EN+TH.
 - 0.7.0 (owner 2026-12-25), NOT yet tried in the real game. Replaces what is
   said about radiation and burns further down:
   * Level 0 is called Safe / "ปลอดภัย". NO place has a base of 0: colony,
@@ -2743,7 +2762,7 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
     the mean of the 30 s is applied. R.inside (isInARoom / getRoom, player
     built too, never our own bunkers) = level - 1 for lungs, filter and skin.
     Level 0 anywhere = recovery. This replaces "only in the colony" below.
-  * MISSIONS: TWID_MissionBook M.BOOK (67, all different: test_book), kinds in
+  * MISSIONS: TWID_MissionBook M.BOOK (77, all different: test_book), kinds in
     M.KINDS / M.FORM; "zone" and MissionWanted1-3 are gone (old saves: renew).
     d.own = made by admins, d.moff = switched off, admin ops m*. TWID_MissionPage.
     Item lists come from the script manager on the client, checked on the server.

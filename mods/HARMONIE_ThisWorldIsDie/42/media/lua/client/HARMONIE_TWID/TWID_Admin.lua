@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: the tab where areas are opened (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the tab where areas are opened (client)
 --
 -- Three parts: saved settings and what is open now (left), the settings of a
 -- new area (middle), the map to choose its place (right). The draft lives

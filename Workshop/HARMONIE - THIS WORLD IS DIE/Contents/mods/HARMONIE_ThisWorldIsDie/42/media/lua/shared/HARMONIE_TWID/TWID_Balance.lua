@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: what is used, and how it ends (shared;
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: what is used, and how it ends (shared;
 -- it writes only where the world lives)
 --
 -- For the Balance page of admins: the last MAX things that happened, and
@@ -21,12 +21,12 @@ K.Balance = K.Balance or {}
 local B = K.Balance
 B.MAX, B.PAGE = 500, 60
 B.VIEWS = { "all", "trips", "areas", "missions", "admin" }
-B.VIEW_OF = { trip = "trips", open = "areas", close = "areas", core = "areas", take = "missions", drop = "missions", done = "missions", paid = "missions", admin = "admin" }
+B.VIEW_OF = { trip = "trips", open = "areas", close = "areas", core = "areas", take = "missions", drop = "missions", done = "missions", paid = "missions", buy = "missions", admin = "admin" }
 
 local function sums() return { trips = 0, home = 0, dead = 0, ms = 0, kills = 0, rad = 0, kg = 0 } end
 function B.reset(d)
     d.bal = sums()
-    d.bal.since, d.bal.filters, d.bal.burns = K.nowMs(), 0, 0
+    d.bal.since, d.bal.filters, d.bal.burns, d.bal.pts = K.nowMs(), 0, 0, 0
     d.bal.zone, d.bal.mis, d.bal.given = {}, {}, {}
     d.log = {}
 end
@@ -79,14 +79,14 @@ end
 
 -- ------------------------------------------------------------------ missions: what = take | drop | done | paid
 B.MIS = { take = "t", drop = "d", done = "o", paid = "p" }
-function B.mission(what, name, m)
+function B.mission(what, name, m, pts)
     local b = B.of(K.Server.store())
     local id = m.src or m.tpl or m.kind
     local s = b.mis[id] or { t = 0, d = 0, o = 0, p = 0 }
     b.mis[id] = s
     s.kind, s.lv, s.tpl, s.title = m.kind, m.lv, m.tpl, m.title
     s[B.MIS[what]] = s[B.MIS[what]] + 1
-    B.add(what, name, { x = m.title, tpl = m.tpl, kind = m.kind, lv = m.lv })
+    B.add(what, name, { x = m.title, tpl = m.tpl, kind = m.kind, lv = m.lv, p = pts })
 end
 function B.given(ft, n)
     local g = B.of(K.Server.store()).given

@@ -1,10 +1,15 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: missions of the colony
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: missions of the colony
 -- (shared file; decides only where the world lives)
 --
--- One board for everybody, new every MissionHours real hours. A player takes
--- up to MissionsActive of them in the colony, does them on trips and gets
--- the reward in the colony. A taken one has no time limit and survives death.
+-- Every player has missions of the day: MissionDaily easy, medium and hard
+-- ones each, drawn for this player alone. When all are done, more can be had
+-- from the board: MissionBoard cards for the whole server. A card that is
+-- taken is gone for everybody, and its taker waits MissionCooldown minutes
+-- for the next. At MissionHour (6:00) all is drawn again. Kept are: what is
+-- done and not paid yet, and what was taken from the board. Who is on a trip
+-- at that time gets the new ones when home.
+-- All is done on trips and paid in the colony; missions survive death.
 --   hunt   kill n zombies while in an area      (the party there helps)
 --   spree  the same, all on one trip            (the party there helps)
 --   scout  reach n marked points of open areas  (the party there helps)
@@ -17,10 +22,11 @@
 --   bring  hand over n things of one type in the colony
 -- The missions come from the book (TWID_MissionBook) and from admins; a board
 -- never shows one twice, and takes new ones before it repeats the last board.
--- A mission without a reward of its own pays the sandbox text of its level.
+-- They pay points (TWID_Shop); one without its own number pays MissionPoints.
 --
--- Store: d.board = { v, at, endsAt, list = { mission + id, src } }
---   d.mis[user] = { active = { mission + p, done }, took = { [id] = true }, n }
+-- Store: d.board = { v, day, at, endsAt | due, key, list = { mission + id, src } }
+--   d.mis[user] = { active = { mission + p, done, daily }, day, all, last = { [src] = true },
+--     cool = when the next card may be taken, n }
 --   d.stat[user] = { trips, home, dead, ms, kills }
 --   d.own[id] = a mission of an admin, d.moff[id] = true: not drawn any more
 --   a.marks = { { x, y, ok, by = { [user] = true } } }
@@ -29,23 +35,25 @@
 
 require "HARMONIE_TWID/TWID_Core"
 require "HARMONIE_TWID/TWID_MissionBook"
+require "HARMONIE_TWID/TWID_Shop"
 local K = HARMONIE_TWID
 local call = K.call
 K.Missions = K.Missions or {}
 local M = K.Missions
+local SH = K.Shop
 local function LOG(fmt, ...) K.log("Missions", fmt, ...) end
-M.BOARD_V, M.TRIP_MIN, M.NIGHT = 2, 3, { 21, 5 }
-M.LEVELS = { 1, 1, 2, 2, 3, 3, 1, 2, 3, 2 }     -- of the offers of one board
+M.BOARD_V, M.TRIP_MIN, M.NIGHT = 3, 3, { 21, 5 }
+M.TIERS = { 1, 2, 3, 1, 2, 3, 1, 2 }     -- of the cards of one board
 M.MARKS, M.REACH = 3, 6
 M.touched = M.touched or {}
 
 function M.on() return K.on("Enabled") and K.on("Missions") end
-function M.reward(lv)
+-- a list of things from the sandbox
+function M.reward(name)
     local t = SandboxVars and SandboxVars[K.SV]
-    local name = "MissionReward" .. string.format("%.0f", lv)
     return M.parse(t and t[name] or K.svDefaults[name])
 end
-function M.rewardOf(m) return m.reward and M.parse(m.reward) or M.reward(m.lv) end
+function M.points(m) return m.pts or K.num("MissionPoints") end
 function M.inTrip(t) return t ~= nil and t.dir == "out" and (t.stage == "in" or t.stage == "guard") end
 
 -- ------------------------------------------------------------------ the board
@@ -64,20 +72,18 @@ function M.offer(d, src, q, book)
     return m
 end
 function M.sort(list) table.sort(list, function(a, b) if a.lv ~= b.lv then return a.lv < b.lv end return tonumber(a.id:sub(2)) < tonumber(b.id:sub(2)) end) end
-function M.roll(d, now)
-    local pool, list, kinds, last = M.pool(d), {}, {}, {}
-    for _, m in ipairs(d.board and d.board.list or {}) do if m.src then last[m.src] = true end end
-    local open = false
+-- tiers = { 1, 2, 3 ... }: one mission for each -> list, how many are left. The best
+-- ones of what is there: right tier, not in last, a kind that is not there yet; without
+-- an open bunker not more than spare that need one
+function M.draw(d, tiers, last, spare)
+    local pool, list, kinds = M.pool(d), {}, {}
+    local open, below = false, 0
     for _, a in pairs(d.areas) do if a.bk then open = true end end
-    local below = 0
-    for i = 1, K.num("MissionOffers") do
-        local want = M.LEVELS[(i - 1) % #M.LEVELS + 1]
-        -- the best ones of what is left: right level, not on the last board, a kind that is
-        -- not there yet; without an open bunker only one that needs a bunker
+    for _, want in ipairs(tiers) do
         local best, l = nil, {}
         for k, q in ipairs(pool) do
             local m = q[2]
-            local bad = (m.lv ~= want and 8 or 0) + (last[q[1]] and 4 or 0) + math.min(3, kinds[m.kind] or 0) + (M.below(m) and not open and below > 0 and 16 or 0)
+            local bad = math.abs(M.tier(m.lv) - want) * 8 + (last[q[1]] and 4 or 0) + math.min(3, kinds[m.kind] or 0) + (M.below(m) and not open and below >= spare and 32 or 0)
             if not best or bad < best then best, l = bad, {} end
             if bad == best then l[#l + 1] = k end
         end
@@ -88,15 +94,78 @@ function M.roll(d, now)
         list[#list + 1] = M.offer(d, q[1], q[2], q[3])
     end
     M.sort(list)
-    d.board = { v = M.BOARD_V, at = now, endsAt = now + K.num("MissionHours") * 3600000, list = list }
-    for _, u in pairs(d.mis) do u.took = {} end
-    LOG("new board: %d missions for %d h, %d left to choose from", #list, K.num("MissionHours"), #pool)
+    return list, #pool
+end
+-- ------------------------------------------------------------------ the day: when all is drawn again
+local HOUR, DAY = 3600000, 86400000
+function M.key() return K.on("MissionGameDay") and "g" .. K.num("MissionHour") or "r" .. K.num("MissionHour") .. "/" .. K.num("MissionZone") end
+local function age() return tonumber(call(getGameTime and getGameTime(), "getWorldAgeHours")) end
+-- b.endsAt = real time, or b.due = age of the world in hours (the day of the game)
+function M.setEnd(b, now)
+    b.key, b.endsAt, b.due = M.key(), nil, nil
+    local a = K.on("MissionGameDay") and age()
+    if a then
+        local h = (K.num("MissionHour") - (tonumber(call(getGameTime(), "getTimeOfDay")) or 12)) % 24
+        b.due = a + (h < 0.5 and h + 24 or h)
+    else
+        local shift = (K.num("MissionHour") - K.num("MissionZone")) * HOUR
+        b.endsAt = (math.floor((now - shift) / DAY) + 1) * DAY + shift
+    end
+end
+-- real time until then
+function M.left(b, now)
+    if b.endsAt then return b.endsAt - now end
+    local a = age()
+    return a and math.max(0, b.due - a) / 24 * (tonumber(call(getGameTime(), "getMinutesPerDay")) or 60) * 60000 or 0
+end
+function M.over(b, now) return M.left(b, now) <= 0 end
+-- the board alone
+function M.roll(d)
+    local tiers, last = {}, {}
+    for i = 1, K.num("MissionBoard") do tiers[i] = M.TIERS[(i - 1) % #M.TIERS + 1] end
+    for _, m in ipairs(d.board.list) do if m.src then last[m.src] = true end end
+    local left
+    d.board.list, left = M.draw(d, tiers, last, 1)
+    LOG("new board: %d missions, %d left to choose from", #d.board.list, left)
     K.Server.dirty = true
+end
+-- board and everybody's own ones; those are drawn in M.daily, for who is here
+function M.newDay(d, now)
+    local old = d.board
+    d.board = { v = M.BOARD_V, day = (old and old.day or 0) + 1, at = now, list = old and old.list or {} }
+    M.setEnd(d.board, now)
+    M.roll(d)
+    for _, u in pairs(d.mis) do u.cool = nil end
+    LOG("day %d of the missions, next one in %s", d.board.day, K.clock(M.left(d.board, now)))
 end
 function M.of(d, name)
     local u = d.mis[name]
-    if not u then u = { active = {}, took = {}, n = 0 }; d.mis[name] = u end
+    if not u then u = { active = {}, n = 0 }; d.mis[name] = u end
     return u
+end
+-- own ones that are not done
+function M.open(u)
+    local n = 0
+    for _, m in ipairs(u.active) do if m.daily and not m.done then n = n + 1 end end
+    return n
+end
+function M.daily(d, name)
+    local u = M.of(d, name)
+    if u.day == d.board.day then return end
+    local keep, tiers = {}, {}
+    for _, m in ipairs(u.active) do if m.done or not m.daily then keep[#keep + 1] = m end end
+    for tier = 1, 3 do for _ = 1, K.num("MissionDaily") do tiers[#tiers + 1] = tier end end
+    local list = M.draw(d, tiers, u.last or {}, 0)
+    u.active, u.last, u.day, u.all = {}, {}, d.board.day, #list
+    for _, m in ipairs(list) do
+        m.p, m.daily = 0, true
+        u.last[m.src] = true
+        u.active[#u.active + 1] = m
+    end
+    for _, m in ipairs(keep) do u.active[#u.active + 1] = m end
+    LOG("%s has %d missions for day %d, %d older ones kept", name, #list, d.board.day, #keep)
+    if #list > 0 then K.Server.say(K.Server.online()[name], "IGUI_TWID_Msg_misday", tostring(#list)) end
+    M.touch(name)
 end
 local function find(list, id) for i, m in ipairs(list or {}) do if m.id == id then return m, i end end return nil end
 
@@ -107,7 +176,7 @@ function M.finish(name, m)
     m.done, m.p = true, m.n
     LOG("%s has done %s (%s %s, level %d)", name, m.id, tostring(m.src or ""), m.kind, m.lv)
     K.Balance.mission("done", name, m)
-    K.Server.say(K.Server.online()[name], "IGUI_TWID_Msg_misdone")
+    K.Server.say(K.Server.online()[name], m.daily and M.open(M.of(K.Server.store(), name)) == 0 and "IGUI_TWID_Msg_misall" or "IGUI_TWID_Msg_misdone")
     M.touch(name)
 end
 local function add(d, name, m, n)
@@ -224,15 +293,31 @@ function M.stat(d, name, t, why)
     s.trips, s.ms, s.kills = s.trips + 1, s.ms + K.nowMs() - t.inAt, s.kills + (t.kills or 0)
     if why == "home" then s.home = s.home + 1 elseif why == "dead" then s.dead = s.dead + 1 end
 end
--- a mission of the phase before: "zone" was minutes in one kind of area
+-- things as a reward became points: what the shop asks for them
+local function fresh(m)
+    m.lv = M.level(m)
+    if m.reward then m.pts, m.reward = SH.worth(M.parse(m.reward)), nil end
+end
+-- from an older version: "zone" was minutes in one kind of area, levels were 1 to 3 and
+-- set by hand
 function M.renew(d)
-    for _, u in pairs(d.mis) do for _, m in ipairs(u.active) do if m.kind == "zone" then m.kind = "time" end end end
+    for _, u in pairs(d.mis) do
+        u.took = nil
+        for _, m in ipairs(u.active) do
+            if m.kind == "zone" then m.kind = "time" end
+            fresh(m)
+        end
+    end
+    for _, m in pairs(d.own) do fresh(m) end
 end
 function M.tick(d, now, map)
     local dt = math.min(5000, now - (M.tickAt or now))
     M.tickAt = now
     if M.on() then
-        if not d.board or d.board.v ~= M.BOARD_V then M.renew(d); M.roll(d, now) elseif now >= d.board.endsAt then M.roll(d, now) end
+        if not d.board or d.board.v ~= M.BOARD_V then M.renew(d); M.newDay(d, now)
+        elseif d.board.key ~= M.key() then M.setEnd(d.board, now)
+        elseif M.over(d.board, now) then M.newDay(d, now) end
+        for name in pairs(map) do if not d.people[name] then M.daily(d, name) end end
         for name, t in pairs(d.people) do
             local p = map[name]
             if p and M.inTrip(t) then M.inside(d, name, p, t, dt) end
@@ -257,7 +342,7 @@ function M.cannot(p, name)
     return nil
 end
 -- carried things of one type: never favourite, worn, in hand, on the belt, rotten,
--- or more than half used up
+-- more than half used up, or from the exchange (points must not make points)
 function M.carried(p, ft)
     local out = {}
     local function walk(c, depth)
@@ -267,7 +352,8 @@ function M.carried(p, ft)
             if call(it, "getFullType") == ft then
                 local slot = tonumber(call(it, "getAttachedSlot")) or -1
                 local uses = tonumber(call(it, "getCurrentUsesFloat")) or 1
-                if uses >= 0.5 and not call(it, "isFavorite") and not call(it, "isEquipped") and slot < 0 and not (instanceof(it, "Food") and call(it, "isRotten")) then out[#out + 1] = { it, c } end
+                local md = call(it, "getModData")
+                if uses >= 0.5 and not (md and md.TWID_shop) and not call(it, "isFavorite") and not call(it, "isEquipped") and slot < 0 and not (instanceof(it, "Food") and call(it, "isRotten")) then out[#out + 1] = { it, c } end
             end
             if depth < 4 and instanceof(it, "InventoryContainer") and not call(it, "isFavorite") then walk(call(it, "getInventory") or call(it, "getItemContainer"), depth + 1) end
         end
@@ -277,21 +363,29 @@ function M.carried(p, ft)
 end
 M.CMD = {}
 function M.CMD.mTake(p, name, args, d)
-    local u = M.of(d, name)
-    local m = find(d.board and d.board.list, args.id)
-    if not m or u.took[args.id] then return "IGUI_TWID_Why_misgone" end
-    if #u.active >= K.num("MissionsActive") then return "IGUI_TWID_Why_mismany", K.num("MissionsActive") end
-    local o = K.copy(m)
-    o.p = 0
-    u.took[args.id] = true
-    u.active[#u.active + 1] = o
-    LOG("%s takes %s (%s %s, level %d, %d %s)", name, m.id, tostring(m.src or ""), m.kind, m.lv, m.n, tostring(m.item or m.zone or ""))
+    if not d.board then return "IGUI_TWID_Why_misgone" end
+    M.daily(d, name)
+    local u, now = M.of(d, name), K.nowMs()
+    local m, i = find(d.board.list, args.id)
+    if not m then return "IGUI_TWID_Why_misgone" end
+    if K.on("MissionDailyFirst") and M.open(u) > 0 then return "IGUI_TWID_Why_misown", tostring(M.open(u)) end
+    if (u.cool or 0) > now then return "IGUI_TWID_Why_miscool", K.clock(u.cool - now) end
+    local have = 0
+    for _, q in ipairs(u.active) do if not q.daily then have = have + 1 end end
+    if have >= K.num("MissionsActive") then return "IGUI_TWID_Why_mismany", K.num("MissionsActive") end
+    table.remove(d.board.list, i)
+    m.p = 0
+    u.active[#u.active + 1] = m
+    u.cool = now + K.num("MissionCooldown") * 60000
+    LOG("%s takes %s (%s %s, level %d, %d %s), %d left on the board", name, m.id, tostring(m.src or ""), m.kind, m.lv, m.n, tostring(m.item or m.zone or ""), #d.board.list)
     K.Balance.mission("take", name, m)
+    K.Server.dirty = true
 end
 function M.CMD.mDrop(p, name, args, d)
     local u = M.of(d, name)
     local m, i = find(u.active, args.id)
     if not m then return "IGUI_TWID_Why_misgone" end
+    if m.daily then return "IGUI_TWID_Why_misdaily" end
     table.remove(u.active, i)
     if not m.done then K.Balance.mission("drop", name, m) end
     LOG("%s gives up %s", name, m.id)
@@ -314,26 +408,15 @@ function M.CMD.mClaim(p, name, args, d)
     local u = M.of(d, name)
     local m, i = find(u.active, args.id)
     if not m or not m.done then return "IGUI_TWID_Why_misgone" end
-    local inv = call(p, "getInventory")
-    if not inv then return "IGUI_TWID_Why_unknown" end
-    -- first off the list, then the things: never paid twice
+    -- first off the list, then the points: never paid twice
     table.remove(u.active, i)
     u.n = (u.n or 0) + 1
-    local got = {}
-    for _, q in ipairs(M.rewardOf(m)) do
-        local n = 0
-        for _ = 1, q[2] do
-            local ok, it = pcall(inv.AddItem, inv, q[1])
-            if not ok or not it then K.logOnce("reward:" .. q[1], "Missions", "reward %s of level %d does not exist: look at the mission or the sandbox text", q[1], m.lv); break end
-            if isServer and isServer() and sendAddItemToContainer then pcall(sendAddItemToContainer, inv, it) end
-            n = n + 1
-        end
-        if n > 0 then K.Balance.given(q[1], n) end
-        got[#got + 1] = q[1] .. " " .. string.format("%.0f", n)
-    end
-    LOG("%s gets the reward of %s (%s, level %d): %s", name, m.id, m.kind, m.lv, table.concat(got, ", "))
-    K.Balance.mission("paid", name, m)
-    K.Server.say(p, "IGUI_TWID_Msg_mispaid")
+    local n = M.points(m)
+    SH.add(d, name, n)
+    LOG("%s gets %d points for %s (%s, level %d), has %d", name, n, m.id, m.kind, m.lv, SH.of(d, name))
+    K.Balance.count("pts", n)
+    K.Balance.mission("paid", name, m, n)
+    K.Server.say(p, "IGUI_TWID_Msg_mispaid", tostring(n), tostring(SH.of(d, name)))
 end
 
 -- ------------------------------------------------------------------ admins: own missions and the board by hand
@@ -417,12 +500,8 @@ function M.state(st, d, name, now)
     if st.me and t.inAt then st.me.ms, st.me.kills, st.me.nms, st.me.comp, st.me.night = now - t.inAt, t.kills or 0, t.nms or 0, t.comp, M.night() end
     st.stat = d.stat[name]
     if not M.on() then return end
-    st.mis = { active = u and u.active or {}, n = u and u.n or 0, left = d.board and d.board.endsAt - now or 0, list = {} }
-    for _, m in ipairs(d.board and d.board.list or {}) do
-        local o = K.copy(m)
-        o.took = u and u.took[m.id] or nil
-        st.mis.list[#st.mis.list + 1] = o
-    end
+    local cool = u and u.cool and u.cool - now or 0
+    st.mis = { active = u and u.active or {}, n = u and u.n or 0, all = u and u.all or 0, cool = cool > 0 and cool or nil, left = d.board and M.left(d.board, now) or 0, list = d.board and d.board.list or {} }
     if wants(d, name, "scout") then
         for _, q in ipairs(st.areas) do
             q.marks = {}

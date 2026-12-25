@@ -272,24 +272,42 @@ option HARMONIE_TWID.Missions
     translation = TWID_Missions,
 }
 
-option HARMONIE_TWID.MissionHours
+option HARMONIE_TWID.MissionDaily
 {
     type = integer,
-    min = 1,
-    max = 168,
-    default = 12,
+    min = 0,
+    max = 5,
+    default = 2,
     page = HARMONIE_TWID,
-    translation = TWID_MissionHours,
+    translation = TWID_MissionDaily,
 }
 
-option HARMONIE_TWID.MissionOffers
+option HARMONIE_TWID.MissionDailyFirst
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionDailyFirst,
+}
+
+option HARMONIE_TWID.MissionBoard
 {
     type = integer,
     min = 1,
     max = 20,
-    default = 6,
+    default = 8,
     page = HARMONIE_TWID,
-    translation = TWID_MissionOffers,
+    translation = TWID_MissionBoard,
+}
+
+option HARMONIE_TWID.MissionCooldown
+{
+    type = integer,
+    min = 0,
+    max = 1440,
+    default = 60,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionCooldown,
 }
 
 option HARMONIE_TWID.MissionsActive
@@ -302,26 +320,48 @@ option HARMONIE_TWID.MissionsActive
     translation = TWID_MissionsActive,
 }
 
-option HARMONIE_TWID.MissionReward1
+option HARMONIE_TWID.MissionHour
 {
-    type = string,
-    default = Base.TinnedBeans 2/Base.AlcoholBandage 2/Base.RespiratorFilters 1,
+    type = integer,
+    min = 0,
+    max = 23,
+    default = 6,
     page = HARMONIE_TWID,
-    translation = TWID_MissionReward1,
+    translation = TWID_MissionHour,
 }
 
-option HARMONIE_TWID.MissionReward2
+option HARMONIE_TWID.MissionZone
 {
-    type = string,
-    default = Base.GasmaskFilter 1/Base.Disinfectant 1/Base.CannedChili 2/Base.Bullets9mmBox 1,
+    type = integer,
+    min = -12,
+    max = 14,
+    default = 7,
     page = HARMONIE_TWID,
-    translation = TWID_MissionReward2,
+    translation = TWID_MissionZone,
 }
 
-option HARMONIE_TWID.MissionReward3
+option HARMONIE_TWID.MissionGameDay
+{
+    type = boolean,
+    default = false,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionGameDay,
+}
+
+option HARMONIE_TWID.MissionPoints
+{
+    type = integer,
+    min = 0,
+    max = 5000,
+    default = 40,
+    page = HARMONIE_TWID,
+    translation = TWID_MissionPoints,
+}
+
+option HARMONIE_TWID.BunkerReward
 {
     type = string,
     default = Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2,
     page = HARMONIE_TWID,
-    translation = TWID_MissionReward3,
+    translation = TWID_BunkerReward,
 }

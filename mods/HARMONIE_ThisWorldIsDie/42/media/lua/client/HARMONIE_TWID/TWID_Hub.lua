@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: joins the HARMONIE hub from here
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: joins the HARMONIE hub from here
 -- (client). Same way as ROCK N ROLE: the hub files live in our other mods,
 -- this file adds to them at run time. Without the hub the mod works alone.
 --============================================================================
@@ -11,6 +11,7 @@ require "HARMONIE_TWID/TWID_Pages"
 require "HARMONIE_TWID/TWID_Admin"
 require "HARMONIE_TWID/TWID_Tools"
 require "HARMONIE_TWID/TWID_MissionPage"
+require "HARMONIE_TWID/TWID_ShopPage"
 require "HARMONIE_TWID/TWID_BalancePage"
 require "HARMONIE_TWID/TWID_SoundPage"
 require "HARMONIE_TWID/TWID_Float"

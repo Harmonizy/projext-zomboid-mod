@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: bunkers under the ground (shared; it
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: bunkers under the ground (shared; it
 -- builds only where the world lives)
 --
 -- Owner 2026-12-25: "the dungeon mode of the original mod interests me, make
@@ -544,7 +544,7 @@ function B.hold(store, a, map, dt)
     K.Server.note("IGUI_TWID_Note_core", a.name)
     K.Server.dirty = true
 end
--- the strong box: once the hard reward for everybody below, and a little for all
+-- the strong box: once BunkerReward for everybody below, and a little for all
 function B.fillVault(a, heads)
     local b = a.bk
     local x, y, z = B.spot(b, b.n, "down")
@@ -555,7 +555,7 @@ function B.fillVault(a, heads)
             local l = {}
             local function add(list, n) for _, q in ipairs(list) do for _ = 1, q[2] * n do l[#l + 1] = q[1] end end end
             add(B.VAULT, 1)
-            add(K.Missions.reward(3), math.max(1, heads))
+            add(K.Missions.reward("BunkerReward"), math.max(1, heads))
             local c = call(o, "getContainerByIndex", 0)
             local seen = {}
             for _, it in ipairs(c and things(c, "getItems") or {}) do seen[it] = true end

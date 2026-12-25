@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -211,6 +211,21 @@ end
 
 -- ------------------------------------------------------------------ missions
 local MLV = { COL.good, COL.gold, COL.bad }
+function WIN.lvColor(lv) return MLV[K.Missions.tier(lv or 1)] end
+-- the level as skulls, the last one ends at x -> how wide it is; all: with the empty ones up to 5
+function W:skulls(x, y, lv, all)
+    local s = fh(S)
+    local n = all and 5 or lv
+    for i = 1, n do self:pic("ic_skull", x - (n - i + 1) * (s + 1), y, s, s, i <= lv and 1 or 0.16, i <= lv and WIN.lvColor(lv) or COL.text) end
+    return n * (s + 1)
+end
+-- how the level came about
+function WIN.misWhyLevel(m)
+    local l = {}
+    for _, q in ipairs(K.Missions.parts(m)) do l[#l + 1] = T("IGUI_TWID_Lvp_" .. q[1]) .. " " .. string.format("%.0f", q[2]) end
+    local _, mean = K.Missions.level(m)
+    return T("IGUI_TWID_Lvp_sum", table.concat(l, " + "), string.format("%.1f", mean))
+end
 local names = {}
 function WIN.itemName(ft)
     if not names[ft] then
@@ -269,17 +284,24 @@ function WIN.misProgress(m)
     if ms >= m.n * 60000 then return 1, T("IGUI_TWID_Mis_gohome") end
     return ms / (m.n * 60000), K.clock(ms) .. " / " .. K.clock(m.n * 60000) .. (m.night and not me.night and "   " .. T("IGUI_TWID_Mis_waitnight") or "")
 end
-function WIN.misReward(m)
-    local l = {}
-    for _, q in ipairs(K.Missions.rewardOf(m)) do l[#l + 1] = num(q[2]) .. " " .. WIN.itemName(q[1]) end
-    return #l > 0 and table.concat(l, ", ") or "-"
-end
+function WIN.misReward(m) return T("IGUI_TWID_Points", num(K.Missions.points(m))) end
 -- why nothing can be pressed (the server checks everything again)
 function WIN.misWhy()
     local st, p = C.st, C.me()
     if st.me then return T("IGUI_TWID_Why_away", K.nameOf(p)) end
     if st.colony and not C.admin() and p and not K.inColony(st.colony, p:getX(), p:getY()) then return T("IGUI_TWID_Mis_incolony") end
     return nil
+end
+-- why no card can be taken now
+function WIN.misNoTake()
+    local q = C.st.mis
+    local open = K.Missions.open(q)
+    if K.on("MissionDailyFirst") and open > 0 then return T("IGUI_TWID_Mis_first", num(open)) end
+    local cool = q.cool and C.left(q.cool) or 0
+    if cool > 0 then return T("IGUI_TWID_Mis_cool", K.clock(cool)) end
+    local have = 0
+    for _, m in ipairs(q.active) do if not m.daily then have = have + 1 end end
+    return have >= K.num("MissionsActive") and T("IGUI_TWID_Why_mismany", num(K.num("MissionsActive"))) or nil
 end
 -- show: only to look at (the form of the admins)
 function W:misCard(m, x, y, w, mine, why, show)
@@ -289,12 +311,11 @@ function W:misCard(m, x, y, w, mine, why, show)
     local lh, bh = fh(S) + 2, fh(S) + 10
     local h = 14 + (#tl + #rl + #sl + #cl) * lh + fh(M) + 14 + (show and 4 or bh + 12) + (mine and lh + 14 or 0)
     self:rect(x, y, w, h, 1, COL.gap)
-    self:rect(x, y, 4, h, 1, MLV[m.lv] or COL.gold)
-    self:hit(x, y, w, h, nil, WIN.misTitle(m) .. "|" .. T("IGUI_TWID_Mis_" .. m.kind .. "_t"), false)
+    self:rect(x, y, 4, h, 1, WIN.lvColor(m.lv))
+    self:hit(x, y, w, h, nil, WIN.misTitle(m) .. "|" .. T("IGUI_TWID_Mis_" .. m.kind .. "_t") .. " " .. WIN.misWhyLevel(m), false)
     local yy = y + 10
-    local lv = T("IGUI_TWID_Mlevel_" .. num(m.lv))
-    self:txt(fit(WIN.misName(m), w - 48 - tw(lv), M), x + 18, yy, COL.text, M)
-    self:txtR(lv, x + w - 14, yy + 4, MLV[m.lv] or COL.gold)
+    local lw = self:skulls(x + w - 14, yy + 3, m.lv, true)
+    self:txt(fit(WIN.misName(m), w - 48 - lw, M), x + 18, yy, COL.text, M)
     yy = yy + fh(M) + 4
     for _, l in ipairs(sl) do self:txt(l, x + 18, yy, COL.dim); yy = yy + lh end
     yy = yy + 4
@@ -317,13 +338,13 @@ function W:misCard(m, x, y, w, mine, why, show)
             local bring = m.kind == "bring"
             if bring then self:button(x + 18, yy, why or T("IGUI_TWID_Mis_give"), not why and function() C.send("mGive", { id = m.id }) end or nil, { w = half, gold = true, off = why ~= nil, tip = T("IGUI_TWID_Mis_giveTip") }) end
             local sure = WIN.misSure == m.id and K.nowMs() - (WIN.misSureAt or 0) < 3000
-            self:button(x + 24 + half, yy, T(sure and "IGUI_TWID_Mis_dropSure" or "IGUI_TWID_Mis_drop"), not why and function()
+            if not m.daily then self:button(x + 24 + half, yy, T(sure and "IGUI_TWID_Mis_dropSure" or "IGUI_TWID_Mis_drop"), not why and function()
                 if sure then C.send("mDrop", { id = m.id }); WIN.misSure = nil else WIN.misSure, WIN.misSureAt = m.id, K.nowMs() end
             end or nil, { w = half, bad = sure, off = why ~= nil, tip = why or T("IGUI_TWID_Mis_dropTip") })
+            elseif not bring then self:txt(fit(T("IGUI_TWID_Mis_today"), w - 36), x + 18, yy + 5, COL.off) end
         end
     else
-        local many = #C.st.mis.active >= K.num("MissionsActive") and T("IGUI_TWID_Why_mismany", num(K.num("MissionsActive"))) or nil
-        local no = m.took and T("IGUI_TWID_Mis_taken") or why or many
+        local no = why or WIN.misNoTake()
         self:button(x + 18, yy, no or T("IGUI_TWID_Mis_take"), not no and function() C.send("mTake", { id = m.id }) end or nil, { w = w - 36, gold = true, off = no ~= nil })
     end
     return y + h + 10
@@ -335,32 +356,49 @@ function W:page_missions(x, y, w, h)
         self:para(T("IGUI_TWID_Mis_off"), x + 14, yy, math.min(w, 760) - 28, COL.dim)
         return
     end
-    local lw = math.floor((w - 14) * 0.38)
+    local lw = math.floor((w - 14) * 0.5)
     local why = WIN.misWhy()
-    local yy = self:zone(x, y, lw, h, T("IGUI_TWID_Mis_mine", num(#q.active) .. " / " .. num(K.num("MissionsActive"))), "tab_missions")
-    self:txt(fit(T("IGUI_TWID_Mis_count", num(q.n)), lw - 28), x + 14, yy, COL.dim)
-    yy = yy + fh(S) + 8
-    if #q.active == 0 then self:para(T("IGUI_TWID_Mis_none"), x + 14, yy, lw - 28, COL.dim)
-    else self:scrolled("mine", x + 8, yy, lw - 16, h - (yy - y) - 10, function(ly) for _, m in ipairs(q.active) do ly = self:misCard(m, x + 12, ly, lw - 32, true, why) end return ly end) end
-    local rx, rw = x + lw + 14, w - lw - 14
-    yy = self:zone(rx, y, rw, h, T("IGUI_TWID_Mis_board"), "ic_house")
-    self:txt(fit(T("IGUI_TWID_Mis_next", K.clock(C.left(q.left))), rw - (C.admin() and 470 or 28)), rx + 14, yy, COL.dim)
-    if C.admin() then
-        self:button(rx + rw - 452, yy - 5, T("IGUI_TWID_Mis_make"), function() self:setTab("make") end, { w = 142, gold = true, tip = T("IGUI_TWID_Mis_makeTip") })
-        self:button(rx + rw - 304, yy - 5, T("IGUI_TWID_Mis_roll"), function() C.send("admin", { op = "missionRoll" }) end, { w = 142, tip = T("IGUI_TWID_Mis_rollTip") })
-        self:button(rx + rw - 156, yy - 5, T("IGUI_TWID_Mis_test"), function() C.send("admin", { op = "missionDone" }) end, { w = 142, tip = T("IGUI_TWID_Mis_testTip") })
+    local function cards(id, x0, y0, w0, h0, lists)
+        self:scrolled(id, x0 + 8, y0, w0 - 16, h0, function(top)
+            local cols = w0 > 640 and 2 or 1
+            local cw = math.floor((w0 - 32 - (cols - 1) * 10) / cols)
+            for _, l in ipairs(lists) do
+                if #l > 0 then
+                    if l.title then self:txt(l.title, x0 + 14, top + 2, COL.gold); top = top + fh(S) + 10 end
+                    local ys = { top, top }
+                    for _, m in ipairs(l) do
+                        local c = cols == 2 and ys[2] < ys[1] and 2 or 1
+                        ys[c] = self:misCard(m, x0 + 12 + (c - 1) * (cw + 10), ys[c], cw, l.mine, why)
+                    end
+                    top = math.max(ys[1], ys[2]) + 4
+                end
+            end
+            return top
+        end)
     end
+    -- mine: those of the day, then those of the board
+    local day, more = { mine = true }, { mine = true, title = T("IGUI_TWID_Mis_fromboard") }
+    local open = { 0, 0, 0 }
+    for _, m in ipairs(q.active) do
+        local l = m.daily and day or more
+        l[#l + 1] = m
+        if m.daily and not m.done then local t = K.Missions.tier(m.lv); open[t] = open[t] + 1 end
+    end
+    local left = K.Missions.open(q)
+    local yy = self:zone(x, y, lw, h, T("IGUI_TWID_Mis_mine", num(q.all - left) .. " / " .. num(q.all)), "tab_missions")
+    local s = left == 0 and T("IGUI_TWID_Mis_alldone") or T("IGUI_TWID_Mis_open", num(open[1]), num(open[2]), num(open[3]))
+    self:txt(fit(s .. "   " .. T("IGUI_TWID_Mis_count", num(q.n)), lw - 28), x + 14, yy, left == 0 and COL.good or COL.dim)
     yy = yy + fh(S) + 12
-    self:scrolled("board", rx + 8, yy, rw - 16, h - (yy - y) - 10, function(top)
-        local cols = rw > 640 and 2 or 1
-        local cw = math.floor((rw - 32 - (cols - 1) * 10) / cols)
-        local ys = { top, top }
-        for _, m in ipairs(q.list) do
-            local c = cols == 2 and ys[2] < ys[1] and 2 or 1
-            ys[c] = self:misCard(m, rx + 12 + (c - 1) * (cw + 10), ys[c], cw, false, why)
-        end
-        return math.max(ys[1], ys[2])
-    end)
+    if #q.active == 0 then self:para(T("IGUI_TWID_Mis_none"), x + 14, yy, lw - 28, COL.dim)
+    else cards("mine", x, yy, lw, h - (yy - y) - 10, { day, more }) end
+    local rx, rw = x + lw + 14, w - lw - 14
+    yy = self:zone(rx, y, rw, h, T("IGUI_TWID_Mis_board", num(#q.list)), "ic_house")
+    local at = string.format("%02d:00", K.num("MissionHour"))
+    self:txt(fit(T("IGUI_TWID_Mis_next", K.clock(C.left(q.left)), at), rw - (C.admin() and 170 or 28)), rx + 14, yy, COL.dim)
+    if C.admin() then self:button(rx + rw - 152, y + 8, T("IGUI_TWID_Mis_make"), function() self:setTab("make") end, { w = 142, gold = true, tip = T("IGUI_TWID_Mis_makeTip") }) end
+    yy = yy + fh(S) + 12
+    if #q.list == 0 then self:para(T("IGUI_TWID_Mis_empty"), rx + 14, yy, rw - 28, COL.dim)
+    else cards("board", rx, yy, rw, h - (yy - y) - 10, { q.list }) end
 end
 
 -- ------------------------------------------------------------------ body: radiation, mask, what is where

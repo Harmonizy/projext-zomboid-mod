@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: what the player hears (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: what the player hears (client)
 --
 -- Only for the ears of this player: played on the own character with
 -- playSoundImpl (never sent to others) and without addSound, so no zombie
@@ -21,7 +21,7 @@ SND.TRY = { travel = "Leave", rad = "Rad1a", fx = "Done" }
 SND.LENGTH = { Rad = 3000, Walk = 4800 }
 -- message of the server -> sound
 SND.ON = {
-    IGUI_TWID_Msg_misdone = "Done", IGUI_TWID_Msg_mispaid = "Paid", IGUI_TWID_Note_core = "Done", IGUI_TWID_Note_open = "Paid",
+    IGUI_TWID_Msg_misdone = "Done", IGUI_TWID_Msg_misall = "Done", IGUI_TWID_Msg_misday = "Paid", IGUI_TWID_Msg_bought = "Paid", IGUI_TWID_Msg_mispaid = "Paid", IGUI_TWID_Note_core = "Done", IGUI_TWID_Note_open = "Paid",
     IGUI_TWID_Msg_burn = "Burn", IGUI_TWID_Msg_burnbad = "Burn", IGUI_TWID_Msg_burnsoon = "Warn", IGUI_TWID_Msg_filterEmpty = "Warn", IGUI_TWID_Msg_filter = "Warn",
     IGUI_TWID_Msg_rad_50 = "Warn", IGUI_TWID_Msg_rad_75 = "Warn", IGUI_TWID_Msg_rad_100 = "Warn", IGUI_TWID_Note_warn = "Warn", IGUI_TWID_Note_over = "Warn", IGUI_TWID_Msg_core = "Warn",
 }

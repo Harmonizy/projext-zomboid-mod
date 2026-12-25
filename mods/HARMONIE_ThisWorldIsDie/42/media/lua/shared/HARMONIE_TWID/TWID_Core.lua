@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -21,6 +21,9 @@
 -- 0.7.0: no place is free of radiation (a roof makes light air safe), a suit
 -- counts every 30 s, burns by chance over 50; a tab to open areas, another
 -- one for everything else of the admins.
+-- 0.8.0: missions of the day for every player, a board whose cards go to one
+-- player each, everything new at 6:00; levels are counted (skulls), not set. Rewards are
+-- points, to be spent on the exchange tab.
 --
 -- This file has only pure rules: fields, random, geometry, checks.
 -- TWID_Server.lua decides, TWID_Zombies.lua fills, the client files draw.
@@ -28,7 +31,7 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.7.0"
+K.VERSION = "0.8.0"
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12
@@ -127,10 +130,10 @@ function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, ReturnSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20,
     OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadRecover = 1, RadLight = 1, RadDense = 5, RadSevere = 20, RadNoSuit = 1, SoundTravel = 100, SoundRadiation = 100, SoundEffects = 100, ScreenEffects = 100, BurnRadiation = 50, BurnChance = 20, Burns = true, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
     AreaLoot = true, ContainersPerSecond = 60, AreaCars = true,
-    Missions = true, MissionHours = 12, MissionOffers = 6, MissionsActive = 3,
-    MissionReward1 = "Base.TinnedBeans 2/Base.AlcoholBandage 2/Base.RespiratorFilters 1",
-    MissionReward2 = "Base.GasmaskFilter 1/Base.Disinfectant 1/Base.CannedChili 2/Base.Bullets9mmBox 1",
-    MissionReward3 = "Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2" }
+    Missions = true, MissionDaily = 2, MissionDailyFirst = true, MissionBoard = 8, MissionCooldown = 60, MissionsActive = 3,
+    MissionHour = 6, MissionZone = 7, MissionGameDay = false,
+    MissionPoints = 40,
+    BunkerReward = "Base.GasmaskFilter 2/Base.Antibiotics 1/Base.FirstAidKit 1/Base.Bullets9mmBox 2/Base.ShotgunShellsBox 2" }
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]
     local v = t and t[name]

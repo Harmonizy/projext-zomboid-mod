@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: the Sound tab (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the Sound tab (client)
 -- Every player's own volumes and strength of the effects; kept on this
 -- computer (C.setPref). What the server allows at most is shown beside it.
 --============================================================================

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: the admin tab (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the admin tab (client)
 --
 -- Everything of the admins that is not opening areas (TWID_Admin), missions
 -- (TWID_MissionPage) or numbers (TWID_BalancePage): the colony and teleport
@@ -117,7 +117,7 @@ function A.people()
     local st = C.st
     local l, trips = {}, {}
     for _, q in ipairs(st.trips or {}) do trips[q[1]] = q end
-    for _, q in ipairs(st.people or {}) do l[#l + 1] = { name = q[1], rad = q[2], lv = q[3], trip = trips[q[1]] }; trips[q[1]] = nil end
+    for _, q in ipairs(st.people or {}) do l[#l + 1] = { name = q[1], rad = q[2], lv = q[3], pts = q[4], trip = trips[q[1]] }; trips[q[1]] = nil end
     for name, q in pairs(trips) do l[#l + 1] = { name = name, trip = q, off = true } end
     table.sort(l, function(a, b) if (a.off == true) ~= (b.off == true) then return not a.off end return a.name < b.name end)
     return l
@@ -125,6 +125,7 @@ end
 function W:toolsPeople(x, y, w, h)
     local l = A.people()
     local yy = self:zone(x, y, w, h, T("IGUI_TWID_Tool_people", tostring(#l)), "ic_people")
+    local bp = tw(T("IGUI_TWID_Tool_points")) + 20
     local bb, b0 = tw(T("IGUI_TWID_Tool_bring")) + 20, tw(T("IGUI_TWID_Tool_heal")) + 20
     self:scrolled("toolpeople", x + 8, yy, w - 16, y + h - yy - 8, function(ly)
         for _, q in ipairs(l) do
@@ -136,12 +137,16 @@ function W:toolsPeople(x, y, w, h)
                 bx = bx - b0
                 self:button(bx, ly + (rh - bh) / 2, T("IGUI_TWID_Tool_heal"), function() C.send("admin", { op = "rad", who = q.name, v = 0 }) end, { w = b0, h = bh, off = q.rad == 0, tip = T("IGUI_TWID_Tool_healTip") })
             end
+            if not q.off then
+                bx = bx - bp - 6
+                self:button(bx, ly + (rh - bh) / 2, T("IGUI_TWID_Tool_points"), function() C.send("admin", { op = "sPoints", who = q.name, v = shift() and -50 or 50 }) end, { w = bp, h = bh, tip = T("IGUI_TWID_Tool_pointsTip") })
+            end
             if t and t[2] == "out" then
                 bx = bx - bb - 6
                 self:button(bx, ly + (rh - bh) / 2, T("IGUI_TWID_Tool_bring"), function() C.send("admin", { op = "bring", who = q.name }) end, { w = bb, h = bh, tip = T("IGUI_TWID_Tool_bringTip") })
             end
             local room = bx - x - 30
-            self:txt(fit(q.name, room), x + 20, ly + 5, q.off and COL.off or COL.text)
+            self:txt(fit(q.name .. (q.pts and "   " .. T("IGUI_TWID_Points", string.format("%.0f", q.pts)) or ""), room), x + 20, ly + 5, q.off and COL.off or COL.text)
             local where = q.off and T("IGUI_TWID_Tool_off") or t and T(t[2] == "out" and "IGUI_TWID_Tool_out" or "IGUI_TWID_Tool_back", tostring(t[4] or "")) or T("IGUI_TWID_Tool_home")
             if q.off then self:txt(fit(where, room), x + 20, ly + 7 + fh(S), COL.off)
             else
@@ -167,7 +172,7 @@ function W:toolsSmall(x, y, w, h)
     local rads = {}
     for _, n in ipairs({ 0, 50, 95 }) do rads[#rads + 1] = { tostring(n), function() C.send("admin", { op = "rad", v = n }) end, T("IGUI_TWID_Dbg_Rad", tostring(n)) } end
     row(T("IGUI_TWID_Tool_myrad"), rads)
-    row(T("IGUI_TWID_Tab_missions"), { { T("IGUI_TWID_Mis_roll"), op("missionRoll"), T("IGUI_TWID_Mis_rollTip") }, { T("IGUI_TWID_Mis_test"), op("missionDone"), T("IGUI_TWID_Mis_testTip") } })
+    row(T("IGUI_TWID_Tab_missions"), { { T("IGUI_TWID_Mis_roll"), op("missionRoll"), T("IGUI_TWID_Mis_rollTip") }, { T("IGUI_TWID_Mis_day"), op("missionDay"), T("IGUI_TWID_Mis_dayTip") }, { T("IGUI_TWID_Mis_test"), op("missionDone"), T("IGUI_TWID_Mis_testTip") } })
     row(T("IGUI_TWID_Tool_system"), { { T("IGUI_TWID_Tool_dump"), op("dump"), T("IGUI_TWID_Dbg_Dump") }, { T("IGUI_TWID_Tool_icon"), function() K.Float.resetPlace(); K.Hud.resetPlace() end, T("IGUI_TWID_Tool_iconTip") } })
 end
 function W:page_admin(x, y, w, h)

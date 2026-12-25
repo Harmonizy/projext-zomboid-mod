@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.7.0: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -151,6 +151,7 @@ function C.H.presets(a)
     if a.chosen and K.AdminPage then K.AdminPage.chosen(a.chosen) end
 end
 function C.H.missions(a) if K.MissionPage then K.MissionPage.got(a) end end
+function C.H.shop(a) if K.ShopPage then K.ShopPage.got(a) end end
 function C.H.balance(a) if K.BalancePage then K.BalancePage.got(a) end end
 -- standing at a way out: C.homeUntil = when the way home begins
 function C.H.homing(a) C.homeUntil, C.homeMs = a.ms and K.nowMs() + a.ms or nil, a.ms end
