@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.13.0"
+K.VERSION = "1.14.1"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -85,6 +85,8 @@ function K.nameOf(p)
 end
 function K.isAdmin(p)
     if not p then return false end
+    -- the beta test: the test tools are for everyone (called later, K.on stands below)
+    if K.on("BetaTest") then return true end
     if isDebugEnabled then
         local ok, d = pcall(isDebugEnabled)
         if ok and d then return true end
@@ -124,6 +126,8 @@ K.svDefaults = {
     CapAttackSpeed = 20, CapMoveSpeed = 15, CapWear = 40, UltimateAboveCaps = true,
     APSystem = true, APFirst = 100, APStep = 10, APStepLate = 30, APMost = 500, APRefund = 50,
     APAbility1 = 100, APAbility2 = 200, APAbility3 = 400, APAbility4 = 800, APAbility5 = 2000,
+    PassiveAP = true, LifestyleWheel = true,
+    ExchangeOn = true, ExchangeMoney = 10, ExchangeAP = 1, ExchangeDay = 0, BetaTest = false, BetaAP = 100,
     PlayLog = true, PlayStats = true,
 }
 -- the play log and the counters (RNR_Log.lua puts the real ones here)
@@ -180,6 +184,39 @@ function K.setup()
     end
 end
 function K.perk(id) return Perks and Perks[id] or nil end
+-- ------------------------------------------------------------------ circles of their own: skills that another mod brings (1.14.0)
+-- One entry = one more circle in the skill tree tab. "root" is the group the
+-- mod puts its skills under in its perks.txt: when the game knows it, the mod is there.
+-- Lifestyle: Hobbies (Workshop 3403870858, media/perks.txt): perk Lifestyle > these five.
+K.CIRCLES = {
+    { id = "lifestyle", root = "Lifestyle", option = "LifestyleWheel", rgb = { 0.98, 0.56, 0.74 }, face = "sk_Music", skills = {
+        { "Music", { 0.98, 0.50, 0.70 } }, { "Dancing", { 0.72, 0.58, 1.0 } }, { "Cleaning", { 0.45, 0.78, 1.0 } }, { "Meditation", { 0.36, 0.86, 0.74 } }, { "Art", { 0.99, 0.70, 0.34 } },
+    } },
+}
+K.circleOf = {}          -- [skill] = its circle; filled once the world runs (sandbox and Perks are there)
+function K.findCircles()
+    for _, q in ipairs(K.CIRCLES) do
+        if not q.on and K.on("Enabled") and K.on(q.option) and K.perk(q.root) then
+            q.list = {}
+            for _, s in ipairs(q.skills) do
+                if K.perk(s[1]) and not K.KNOWN[s[1]] then
+                    q.list[#q.list + 1] = s[1]
+                    K.ALL[#K.ALL + 1], K.KNOWN[s[1]], K.circleOf[s[1]] = s[1], true, q
+                    q.rgbOf = q.rgbOf or {}
+                    q.rgbOf[s[1]] = s[2]
+                end
+            end
+            q.on = #q.list > 0
+            K.logOnce("circle:" .. q.id, "Core", "circle %s: %d skill(s) of another mod (%s)", q.id, #q.list, table.concat(q.list, ", "))
+        end
+    end
+end
+-- the circles there are now
+function K.circles()
+    local out = {}
+    for _, q in ipairs(K.CIRCLES) do if q.on and K.on(q.option) then out[#out + 1] = q end end
+    return out
+end
 -- a Perk object of the game -> our id (nil: not one of ours, left alone)
 function K.idOf(perk)
     if perk == nil then return nil end
@@ -204,6 +241,7 @@ end
 function K.locked(id)
     if not K.KNOWN[id] or not K.on("Enabled") then return false end
     if K.isPassive[id] then return K.on("LockPassive") end
+    if K.circleOf[id] then return K.on(K.circleOf[id].option) end
     return true
 end
 -- XP needed in total for a level (0 = 0). The game's own numbers.
@@ -278,6 +316,11 @@ function K.ready(st, id)
     if not K.locked(id) then return false end
     local ok = K.levelCheck(st, id)
     return ok
+end
+-- the XP is there, whatever else is missing
+function K.xpFull(st, id)
+    local lv = K.lv(st, id)
+    return K.locked(id) and lv < K.MAX and K.xp(st, id) >= K.total(id, lv + 1) - 0.001
 end
 function K.readyList(st)
     local out = {}

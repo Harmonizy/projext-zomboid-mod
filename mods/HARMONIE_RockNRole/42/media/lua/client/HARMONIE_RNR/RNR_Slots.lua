@@ -175,10 +175,18 @@ end
 -- ------------------------------------------------------------------ the bar
 local P = ISPanel:derive("HARMONIE_RNR_Slots")
 SL.Panel = P
-function SL.size() return SL.BOX, K.SLOTS * (SL.BOX + SL.GAP) - SL.GAP end
+-- the boxes stand one under the other, or side by side (1.14.0, kept on this computer)
+function SL.flat() return C.loadPrefs().barh == "1" end
+function SL.size()
+    local long = K.SLOTS * (SL.BOX + SL.GAP) - SL.GAP
+    if SL.flat() then return long, SL.BOX end
+    return SL.BOX, long
+end
 -- where box i is: x, y, side
 function SL.boxOf(i)
-    return 0, (i - 1) * (SL.BOX + SL.GAP), SL.BOX
+    local at = (i - 1) * (SL.BOX + SL.GAP)
+    if SL.flat() then return at, 0, SL.BOX end
+    return 0, at, SL.BOX
 end
 function P:new()
     local w, h = SL.size()
@@ -203,10 +211,10 @@ function P:prerender()
         self:setY(math.floor(math.max(0, math.min(1, fy)) * (sh - self.height)))
     end
 end
-function P:at(y)
+function P:at(x, y)
     for i = 1, K.SLOTS do
-        local _, by, b = SL.boxOf(i)
-        if y >= by and y < by + b then return i end
+        local bx, by, b = SL.boxOf(i)
+        if x >= bx and x < bx + b and y >= by and y < by + b then return i end
     end
     return nil
 end
@@ -267,7 +275,7 @@ function SL.tip(i)
 end
 function P:render()
     if not C.st then return end
-    local over = self:isMouseOver() and not self.drag and self:at(self:getMouseY()) or nil
+    local over = self:isMouseOver() and not self.drag and self:at(self:getMouseX(), self:getMouseY()) or nil
     for i = 1, K.SLOTS do drawBox(self, i, over == i) end
     if not over then return end
     local ls = wrap(SL.tip(over), 300, S)
@@ -275,9 +283,15 @@ function P:render()
     for _, l in ipairs(ls) do w = math.max(w, tw(l)) end
     w = w + 18
     local h = #ls * lh + 12
-    local x = self:getX() + self.width + w + 10 > (self.sw or 1920) and -w - 8 or self.width + 8
-    local _, y = SL.boxOf(over)
-    y = math.min(y, (self.sh or 1080) - self:getY() - h - 6)
+    local x, y = SL.boxOf(over)
+    if SL.flat() then
+        -- under the bar, or above it when there is no room
+        x = math.max(-self:getX() + 4, math.min(x, (self.sw or 1920) - self:getX() - w - 6))
+        y = self:getY() + self.height + h + 10 > (self.sh or 1080) and -h - 8 or self.height + 8
+    else
+        x = self:getX() + self.width + w + 10 > (self.sw or 1920) and -w - 8 or self.width + 8
+        y = math.min(y, (self.sh or 1080) - self:getY() - h - 6)
+    end
     self:drawRect(x, y, w, h, 0.97, COL.dark[1], COL.dark[2], COL.dark[3])
     self:drawRectBorder(x, y, w, h, 1, COL.gold[1], COL.gold[2], COL.gold[3])
     for n, l in ipairs(ls) do
@@ -286,7 +300,7 @@ function P:render()
     end
 end
 function P:onMouseDown(x, y)
-    self.down, self.moved, self.box = true, 0, self:at(y)
+    self.down, self.moved, self.box = true, 0, self:at(x, y)
     self:setCapture(true)
     return true
 end
@@ -308,7 +322,7 @@ function P:onMouseUp(x, y)
     if dragged then
         C.setPref("sx", string.format("%.4f", self:getX() / math.max(1, (self.sw or 1920) - self.width)))
         C.setPref("sy", string.format("%.4f", self:getY() / math.max(1, (self.sh or 1080) - self.height)))
-    elseif self.box and self.box == self:at(y) then
+    elseif self.box and self.box == self:at(x, y) then
         if C.st and C.st.eq[self.box] then SL.press(self.box) else K.openWindow("active") end
     end
     return true
@@ -333,6 +347,17 @@ end
 function SL.toggle()
     C.setPref("bar", C.loadPrefs().bar == "0" and "1" or "0")
     SL.sync()
+end
+function SL.turn()
+    C.setPref("barh", not SL.flat() and "1" or nil)
+    local p = SL.panel
+    if p then
+        local w, h = SL.size()
+        p:setWidth(w); p:setHeight(h)
+        p.replace = true
+    end
+    LOG("the bar stands %s", SL.flat() and "side by side" or "one under the other")
+    C.tell(T(SL.flat() and "IGUI_RNR_Act_BarIsH" or "IGUI_RNR_Act_BarIsV"))
 end
 function SL.resetPlace()
     C.setPref("sx", nil); C.setPref("sy", nil)

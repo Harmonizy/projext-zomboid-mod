@@ -77,12 +77,8 @@ local function geometry(self, x, y, w, h)
             local a = math.rad(k == 0 and WINGSPAN + 6 or (k == 11 and -WINGSPAN - 10.5 or WINGSPAN - (k - 1) * 2 * WINGSPAN / 9))
             p.pts[k], p.dir[k] = {}, { q.side * math.cos(a), math.sin(a) }
         end
-        -- Fitness runs from the top down: its line starts at the symbol
-        if q.down then
-            local up = p.dir
-            p.dir, p.down = { [0] = up[11], [11] = up[11] }, true
-            for k = 1, 10 do p.dir[k] = up[11 - k] end
-        end
+        -- Fitness runs from the top down: level I on top, its symbol at the bottom
+        if q.down then for k = 0, 11 do p.dir[k][2] = -p.dir[k][2] end end
         g.wing[n] = p
     end
     self.geo = g
@@ -232,7 +228,8 @@ function W:levelTip(st, id, k)
     elseif k > lv + 1 then
         s = s .. T("IGUI_RNR_LvFirst", tostring(lv + 1))
         if K.apFor(id) then
-            if K.apPaid(st, id, k) then s = s .. "|" .. T("IGUI_RNR_Cond_apPaid")
+            if K.apFree(st, id, k) then
+            elseif K.apPaid(st, id, k) then s = s .. "|" .. T("IGUI_RNR_Cond_apPaid")
             elseif k == K.apFill(st, id) then s = s .. "|" .. T("IGUI_RNR_Ap_canFill", tostring(K.apNext(st))) end
         end
     else
@@ -294,11 +291,13 @@ end
 function W:clickWheel(x, y)
     local g = self.geo
     if not g or not C.st then return end
-    local kind, what, at = under(self, g, x, y)
+    local kind, what, at
+    if self.circle then kind, what, at = self:underCircle(g, x, y) else kind, what, at = under(self, g, x, y) end
     K.log("Window", "click %.0f, %.0f: %s %s %s (zoom %.2f)", x, y, tostring(kind or "nothing"), tostring(what or ""), tostring(at or ""), self.view.z)
+    if self.circle then return self:clickCircle(kind, what, at) end
     if kind == "level" then self:clickLevel(what, at)
     elseif kind == "node" then self:clickAbility(what)
-    elseif kind == "skill" then self:focusSkill(what)
+    elseif kind == "skill" or kind == "wing" then self:focusSkill(what)
     elseif kind == "job" or kind == "face" then self:selectJob(what) end
 end
 
@@ -497,7 +496,7 @@ function W:levelButton(x, y, w, st, id, c)
     local ok, conds = K.levelCheck(st, id)
     local label = T("IGUI_RNR_LevelTo", tostring(lv + 1))
     -- what this press costs
-    local cost = K.apFor(id) and not K.apPaid(st, id, lv + 1) and "  " .. T("IGUI_RNR_Ap_n", tostring(K.apNext(st))) or ""
+    local cost = not K.apSettled(st, id) and "  " .. T("IGUI_RNR_Ap_n", tostring(K.apNext(st))) or ""
     if tw(label .. cost) > w - fh(S) - 14 then label = T("IGUI_RNR_LvN", tostring(lv + 1)) end
     label = label .. cost
     local _, h = self:button(x, y, label, ok and function() C.send("level", { id = id, to = lv + 1 }) end or nil,
@@ -510,7 +509,7 @@ function W:drawWing(g, w, st, id, overK)
     local lv, ready, c = K.lv(st, id), C.isReady(st, id), C.rgbOf(id)
     local R, p = g.R, w.pts
     local d0, thick = WINGSIZE * R, math.max(4.5, R * 0.0135)
-    for k = 0, w.down and 9 or 10 do self:beam(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2], thick * 0.8, 0.55, GREY) end
+    for k = 0, 10 do self:beam(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2], thick * 0.8, 0.55, GREY) end
     for k = 0, lv - 1 do self:beam(p[k][1], p[k][2], p[k + 1][1], p[k + 1][2], thick, 1, COL.white) end
     if lv < K.MAX and K.locked(id) then
         local have, need = K.progress(st, id)
@@ -519,8 +518,14 @@ function W:drawWing(g, w, st, id, overK)
         self:beam(a[1], a[2], b[1], b[2], thick, 0.16 + 0.10 * self.pulse, COL.white)
         if f > 0.02 then self:beam(a[1], a[2], a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, thick, ready and 0.75 + 0.25 * self.pulse or 0.9, COL.white) end
     end
+    local paid = K.apFor(id) and st.ap and st.ap.paid and st.ap.paid[id] or nil
     for k = 1, 10 do
         local x, y, d = p[k][1], p[k][2], d0 * (overK == k and 1.18 or 1)
+        if self.sel and self.sel.id == id and self.sel.k == k then
+            local o = d * 2.0
+            self:pic("glow", x - o / 2, y - o / 2, o, o, 1, COL.white)
+            d = d * 1.15
+        end
         if k <= lv then self:pic(ON[k], x - d / 2, y - d / 2, d, d, 1, c)
         else
             local go = ready and k == lv + 1
@@ -528,7 +533,7 @@ function W:drawWing(g, w, st, id, overK)
                 local o = d * (1.8 + 0.5 * self.pulse)
                 self:pic("glow", x - o / 2, y - o / 2, o, o, 0.95, c)
             end
-            self:pic(OF[k], x - d / 2, y - d / 2, d, d, 1, go and COL.white or (k == lv + 1 and COL.sub or GREYTEXT))
+            self:pic(OF[k], x - d / 2, y - d / 2, d, d, 1, go and COL.white or paid and paid[k] and COL.gold or (k == lv + 1 and COL.sub or GREYTEXT))
         end
     end
     local x, y, d = p[11][1], p[11][2], Q.iconSize * R * 1.35
@@ -795,12 +800,12 @@ function W:drawNode(x, y, w, h, st, sel)
     local state = a and self:abilityState(st, a.id) or k <= lv and "on" or k == lv + 1 and C.isReady(st, id) and "ready" or "locked"
     if a then self:pic(WIN.artOf(a), x + 14, y + 10, d, d, 1, state == "paused" and WIN.tintOf(state) or COL.white)
     else self:pic((k <= lv and ON or OF)[k], x + 14, y + 10, d, d, 1, k <= lv and c or state == "ready" and COL.white or K.apPaid(st, id, k) and COL.gold or COL.sub) end
-    local job = self.job
+    local job, own = self.job, id and K.circleOf[id]
     local face = fh(S) * 2 + 8
     local bx, by = x + w - face - 10, y + 10
-    self:pic("p_" .. K.PROFS[job].id, bx, by, face, face)
-    self:frame(bx, by, face, face, 1, self:over(bx, by, face, face) and COL.white or K.PROFS[job].rgb)
-    self:hit(bx, by, face, face, function() self.sel = nil end, C.profName(job) .. "|" .. T("IGUI_RNR_Nd_over"), true)
+    self:pic(own and own.face or "p_" .. K.PROFS[job].id, bx, by, face, face, 1, own and own.rgb or nil)
+    self:frame(bx, by, face, face, 1, self:over(bx, by, face, face) and COL.white or own and own.rgb or K.PROFS[job].rgb)
+    self:hit(bx, by, face, face, function() self.sel = nil end, (own and T("IGUI_RNR_Ci_" .. own.id) or C.profName(job)) .. "|" .. T("IGUI_RNR_Nd_over"), true)
     local tx = x + d + 26
     local room = bx - tx - 8
     local name = a and C.abilityName(a.id) or K.skillName(id)
@@ -865,12 +870,12 @@ function W:drawNode(x, y, w, h, st, sel)
         local base = K.total(id, k - 1)
         local have, need = math.max(0, K.xp(st, id) - base), K.total(id, k) - base
         rows[#rows + 1] = self:condRow({ id = "xp", text = "IGUI_RNR_Cond_xp", ok = have >= need - 0.001, have = math.min(have, need), need = need }, st)
-        if K.apFor(id) then
+        if K.apFor(id) and not K.apFree(st, id, k) then
             local paid, next1 = K.apPaid(st, id, k), k == K.apFill(st, id)
             if paid or next1 then rows[#rows + 1] = self:condRow({ id = "ap", text = "IGUI_RNR_Cond_ap", ok = paid or K.apHave(st) >= K.apNext(st), have = K.apHave(st), need = K.apNext(st), extra = paid and "paid" or nil }, st)
             else rows[#rows + 1] = { "ap", T("IGUI_RNR_Nd_order"), tip = T("IGUI_RNR_Nd_order") } end
         end
-        local _, conds = K.levelCheck({ lv = { [id] = k - 1 }, xp = st.xp, ap = st.ap }, id)
+        local _, conds = K.levelCheck({ lv = { [id] = k - 1 }, xp = st.xp, ap = st.ap, start = st.start }, id)
         for _, q in ipairs(conds) do if q.id ~= "xp" and q.id ~= "ap" then rows[#rows + 1] = self:condRow(q, st) end end
     end
     if #rows > 0 then
@@ -931,13 +936,15 @@ end
 function W:drawTree(x, y, w, h)
     local st = C.st
     local g = geometry(self, x, y, w, h)
-    self:part("wheel", self.drawWheel, g, st)
+    local own = self:circleNow()
+    if own then self:part("circle", self.drawCircle, g, st, own) else self:part("wheel", self.drawWheel, g, st) end
     local close = self.view.z > 1
-    for _, q in ipairs(WINGS) do self:part("wing", self.wingWords, g, st, q) end
+    if not own then for _, q in ipairs(WINGS) do self:part("wing", self.wingWords, g, st, q) end end
+    self:part("circles", self.circleButtons, g)
     -- what the points mean, bottom left; how to use it and the zoom, bottom right
     local list = { { "locked", OF[2], GREY }, { "ready", OF[2], COL.white }, { "on", ON[2] } }
     if K.apOn() then table.insert(list, 3, { "paid", OF[2], COL.gold }) end
-    local c = K.PROFS[self.job].rgb
+    local c = own and own.rgb or K.PROFS[self.job].rgb
     local lh, sz = fh(S) + 5, fh(S) + 2
     local ly = y + h - lh * #list
     if close then self:rect(x - 6, ly - 4, sz + 22 + math.max(tw(T("IGUI_RNR_Legend_on")), tw(T("IGUI_RNR_Legend_paid"))), lh * #list + 8, 0.80, COL.bg) end
@@ -950,7 +957,7 @@ function W:drawTree(x, y, w, h)
     -- closer / further, bottom right of the wheel
     local bs = fh(S) + 12
     local bx, by = g.px - 12 - 4 * (bs + 4), y + h - bs
-    local hint = WIN.wrap(T("IGUI_RNR_WheelHint"), 4 * (bs + 4) + 40, S)
+    local hint = WIN.wrap(T(own and "IGUI_RNR_CircleHint" or "IGUI_RNR_WheelHint"), 4 * (bs + 4) + 40, S)
     local hy = by - 6 - #hint * (fh(S) + 1)
     if close then
         local wide = 4 * (bs + 4)
@@ -961,9 +968,11 @@ function W:drawTree(x, y, w, h)
     local z = self.goal.z
     self:button(bx, by, "", z > 1 and function() self:zoom(z / 1.45) end or nil, { w = bs, h = bs, icon = "minus", tip = T("IGUI_RNR_ZoomOut") })
     self:button(bx + bs + 4, by, "", z < ZMAX and function() self:zoom(z * 1.45) end or nil, { w = bs, h = bs, icon = "plus", tip = T("IGUI_RNR_ZoomIn") })
-    self:button(bx + 2 * (bs + 4), by, "", function() self:look(self.job, math.max(2.4, z)) end, { w = bs, h = bs, icon = "aim", tip = T("IGUI_RNR_ZoomAim") })
+    self:button(bx + 2 * (bs + 4), by, "", not own and function() self:look(self.job, math.max(2.4, z)) end or nil, { w = bs, h = bs, icon = "aim", tip = T("IGUI_RNR_ZoomAim") })
     self:button(bx + 3 * (bs + 4), by, "", z > 1 and function() self:zoom(1) end or nil, { w = bs, h = bs, icon = "fit", tip = T("IGUI_RNR_ZoomFit") })
-    self:part("panel", self.drawPanel, g, st)
+    if own and not self.sel then self:part("panel", self.drawCirclePanel, g, st, own) else self:part("panel", self.drawPanel, g, st) end
 end
 
+WIN.placeWheel, WIN.xpWords = place, xpWords
+WIN.LEVELPIC = { on = ON, off = OF }
 return W

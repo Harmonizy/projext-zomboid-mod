@@ -46,6 +46,7 @@ require "HARMONIE_RNR/RNR_Job_Potter"
 require "HARMONIE_RNR/RNR_Job_Bricklayer"
 require "HARMONIE_RNR/RNR_Job_Contractor"
 require "HARMONIE_RNR/RNR_Tune"
+require "HARMONIE_RNR/RNR_Exchange"
 local K = HARMONIE_RNR
 local call = K.call
 K.Client = K.Client or {}
@@ -82,7 +83,7 @@ function C.setPref(k, v)
     if not getFileWriter then return end
     local ok, w = pcall(getFileWriter, C.PREFS_FILE, true, false)
     if not ok or not w then return end
-    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar", "hx", "hy", "hud" }) do
+    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar", "hx", "hy", "hud", "barh", "key1", "key2", "key3", "key4" }) do
         if C.prefs[key] then pcall(function() w:write(key .. "=" .. C.prefs[key] .. "\n") end) end
     end
     pcall(function() w:close() end)
@@ -99,9 +100,16 @@ function C.abilityState(st, abId)
 end
 function C.calc()
     if C.calcOf and C.calcGen == C.gen then return C.calcOf end
-    local o = { ready = {}, readyN = 0, allN = 0, state = {}, job = {}, openN = K.openedCount(C.st), canN = 0 }
+    local o = { ready = {}, readyN = 0, allN = 0, fullN = 0, circle = {}, state = {}, job = {}, openN = K.openedCount(C.st), canN = 0 }
     if C.st then
         for _, id in ipairs(K.readyList(C.st)) do o.ready[id] = true; o.readyN = o.readyN + 1; if K.apSettled(C.st, id) then o.allN = o.allN + 1 end end
+        -- XP full, only AP is missing
+        for _, id in ipairs(K.ALL) do
+            if o.ready[id] then
+                local q = K.circleOf[id]
+                if q then o.circle[q.id] = (o.circle[q.id] or 0) + 1 end
+            elseif K.xpFull(C.st, id) then o.fullN = o.fullN + 1 end
+        end
         for abId in pairs(K.ABILITY) do
             local s = C.abilityState(C.st, abId)
             o.state[abId] = s
@@ -182,6 +190,8 @@ function C.whoTip(i) return C.whoName(i) .. "|" .. K.T("IGUI_RNR_Y_" .. K.PROFS[
 local rgb = { Strength = { 0.96, 0.55, 0.38 }, Fitness = { 0.42, 0.80, 0.98 } }
 function C.rgbOf(id)
     if not rgb[id] then
+        local q = K.circleOf[id]
+        if q then rgb[id] = q.rgbOf[id]; return rgb[id] end
         local i = K.INDEX[id]
         if not i then return { 1, 1, 1 } end
         -- never % on a negative number: -1 % 33 is -1 in the game's Lua
@@ -196,6 +206,7 @@ function C.handle(command, args)
     args = type(args) == "table" and args or {}
     if command == "state" and type(args.st) == "table" then
         local first = C.st == nil
+        K.findCircles()
         C.st = args.st
         C.st.lv, C.st.xp, C.st.ab, C.st.eq = C.st.lv or {}, C.st.xp or {}, C.st.ab or {}, C.st.eq or {}
         -- the numbers an admin changed (the world side has them already)
@@ -210,7 +221,12 @@ function C.handle(command, args)
             C.st.xp[args.id] = args.xp
             C.gen = C.gen + 1
         end
-        if not args.quiet then C.tell(K.T("IGUI_RNR_Msg_ready", K.skillName(args.id), tostring((tonumber(args.lv) or 0) + 1))) end
+        if not args.quiet then
+            local name, to, short = K.skillName(args.id), tostring((tonumber(args.lv) or 0) + 1), tonumber(args.short) or 0
+            local text = short > 0 and K.T("IGUI_RNR_Msg_readyAp", name, to, tostring(short), tostring(args.have)) or K.T("IGUI_RNR_Msg_ready", name, to)
+            -- a card that opens the right page with a click; the words alone when it can not be shown
+            if K.Window and K.Window.instance or not (K.Notice and K.Notice.show(args.id, tonumber(args.lv) or 0, short, tonumber(args.have) or 0)) then C.tell(text) end
+        end
     elseif command == "levelled" then
         local names = {}
         for _, id in ipairs(args.list or {}) do names[#names + 1] = K.skillName(id) .. " " .. tostring(K.lv(C.st, id)) end
