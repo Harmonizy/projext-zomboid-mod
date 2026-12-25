@@ -2731,7 +2731,8 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   * LEVEL is never set by hand: M.level(m) = mean of M.parts (kind, number,
     zone, bunker, night, alone; each 1-5) = skulls (W:skulls). M.tier: 1-2
     easy, 3 medium, 4-5 hard. It has nothing to do with the reward.
-  * REWARD = points (m.pts, else sandbox MissionPoints). TWID_Shop: d.pts[user]
+  * REWARD = points, called QP (QuestPoint) in every text (owner; radiation
+    keeps "points") (m.pts, else sandbox MissionPoints). TWID_Shop: d.pts[user]
     (survives death), d.shop = list made by admins (start SH.START), "sBuy"
     only in the colony, price must be the one the player saw. Things from the
     exchange carry modData TWID_shop and do not count for "bring" missions,

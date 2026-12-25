@@ -74,7 +74,7 @@
     "Sandbox_TWID_MissionZone_tooltip": "Thailand is 7.",
     "Sandbox_TWID_MissionGameDay": "Use the clock of the game",
     "Sandbox_TWID_MissionGameDay_tooltip": "On: new at that hour of every day in the game.",
-    "Sandbox_TWID_MissionPoints": "Usual points of a mission",
+    "Sandbox_TWID_MissionPoints": "Usual QP (QuestPoint) of a mission",
     "Sandbox_TWID_MissionPoints_tooltip": "For missions without a number of their own.",
     "Sandbox_TWID_BunkerReward": "Strong box of a bunker, for each player",
     "Sandbox_TWID_BunkerReward_tooltip": "Item type and how many, with / between."

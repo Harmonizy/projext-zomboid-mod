@@ -74,8 +74,8 @@
     "Sandbox_TWID_MissionZone_tooltip": "ประเทศไทยคือ 7",
     "Sandbox_TWID_MissionGameDay": "ใช้เวลาในเกมแทนเวลาจริง",
     "Sandbox_TWID_MissionGameDay_tooltip": "เปิด: สุ่มใหม่เมื่อถึงชั่วโมงนั้นของทุกวันในเกม",
-    "Sandbox_TWID_MissionPoints": "แต้มมาตรฐานของภารกิจ",
-    "Sandbox_TWID_MissionPoints_tooltip": "ใช้กับภารกิจที่ไม่ได้ตั้งแต้มเอง",
+    "Sandbox_TWID_MissionPoints": "QP (QuestPoint) มาตรฐานของภารกิจ",
+    "Sandbox_TWID_MissionPoints_tooltip": "ใช้กับภารกิจที่ไม่ได้ตั้ง QP เอง",
     "Sandbox_TWID_BunkerReward": "กล่องเสบียงในบังเกอร์ ต่อผู้เล่นหนึ่งคน",
     "Sandbox_TWID_BunkerReward_tooltip": "ชื่อไอเทมกับจำนวน คั่นด้วย /"
 }
