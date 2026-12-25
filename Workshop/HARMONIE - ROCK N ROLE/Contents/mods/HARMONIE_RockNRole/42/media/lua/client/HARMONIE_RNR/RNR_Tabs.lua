@@ -42,11 +42,10 @@ function W:scrolled(id, x, y, w, h, draw)
 end
 
 -- ------------------------------------------------------------------ abilities: all 165 by kind, the slots, the switches
--- P = works by itself, A = pressed (ultimates too), C = made or worked with, S = special (done to a person)
-local KINDS = { { "P", "eye", COL.good }, { "A", "press", COL.extra }, { "C", "tool", COL.sub }, { "S", "people", COL.gold } }
+-- P = works by itself, A = pressed (all that go into a slot), C = made or worked with
+local KINDS = { { "P", "eye", COL.good }, { "A", "press", COL.extra }, { "C", "tool", COL.sub } }
 function WIN.kindOf(a)
-    if K.isUlt(a) then return "A" end
-    return a.type:sub(1, 1)
+    return K.isHotbar(a) and "A" or a.type:sub(1, 1)
 end
 local ORDER = { on = 0, paused = 1, ready = 2, locked = 3 }
 local groups

@@ -2475,6 +2475,8 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.13.0: no kind "Special" any more: WIN.kindOf is P 99, A 40
+  (all that go into a slot), C 26.
 - ROCK N ROLE 1.12.1: C.quote = "line" - name. The Thai lines in rnr_quotes.py
   are written the way people talk (owner's wish: never a translation) and
   approved; 1.12.2: the English ones say the same.
