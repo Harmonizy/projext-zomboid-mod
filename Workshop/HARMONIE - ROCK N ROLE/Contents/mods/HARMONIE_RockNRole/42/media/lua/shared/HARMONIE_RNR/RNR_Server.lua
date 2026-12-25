@@ -150,7 +150,7 @@ end
 function S.newEntry(p, why)
     local h = hoursOf(p)
     local fresh = h < S.FRESH_HOURS
-    local e = { name = fullName(p), hours = h, born = K.worldHours(), fresh = fresh, lv = {}, ab = {}, eq = {}, note = {}, start = {} }
+    local e = { name = fullName(p), hours = h, born = K.worldHours(), fresh = fresh, lv = {}, ab = {}, eq = {}, note = {}, start = {}, passAp = true }
     for _, id in ipairs(K.ALL) do e.lv[id] = S.realLevel(p, id) end
     if not fresh and K.on("Enabled") and K.on("ResetOldCharacters") then
         e.old = { lv = K.copy(e.lv), xp = {} }
@@ -229,7 +229,25 @@ function S.newJobs(e)
     S.tidySlots(e)
     if n > 0 then LOG("%s: %d opened abilities became the new ones of their step (1.7.0)", tostring(e.name), n) end
 end
+-- a skill this record does not know yet (another mod came later): taken as it is
+local function newSkills(p, e)
+    e.start = e.start or {}
+    for _, id in ipairs(K.ALL) do
+        if e.lv[id] == nil then
+            e.lv[id] = S.realLevel(p, id)
+            e.start[id] = e.lv[id]
+            LOG("%s: %s is new in this record: level %d taken as it is", S.key(p), id, e.lv[id])
+        end
+    end
+    -- 1.14.0: Strength and Fitness cost AP. What was raised before that stays paid
+    if not e.passAp then
+        e.passAp = true
+        for _, id in ipairs(K.PASSIVE) do e.start[id] = math.max(tonumber(e.start[id]) or 0, tonumber(e.lv[id]) or 0) end
+        LOG("%s: Strength %d and Fitness %d were raised before they cost AP: these levels stay free", S.key(p), e.start.Strength, e.start.Fitness)
+    end
+end
 function S.ensure(p, why)
+    K.findCircles()
     local e = S.entry(p)
     if e and isOther(p, e) then
         LOG("%s: %s is another character than %s -- a new record", S.key(p), fullName(p), tostring(e.name))
@@ -239,6 +257,7 @@ function S.ensure(p, why)
     if e.dead then e.dead = nil end
     if not e.slots4 then e.slots4 = true; S.tidySlots(e) end
     if e.jobs ~= S.JOBS then S.newJobs(e) end
+    newSkills(p, e)
     e.hours = math.max(e.hours or 0, hoursOf(p))
     return e
 end
@@ -272,7 +291,7 @@ function S.stateOf(p, e)
     return st
 end
 -- what the conditions of a level look at (one skill)
-function S.condState(p, e, id) return { p = p, lv = e.lv, xp = id and { [id] = S.realXp(p, id) } or {}, ab = e.ab, ap = S.apOf and S.apOf(p) or nil } end
+function S.condState(p, e, id) return { p = p, lv = e.lv, xp = id and { [id] = S.realXp(p, id) } or {}, ab = e.ab, start = e.start, ap = S.apOf and S.apOf(p) or nil } end
 function S.push(p, e) K.toClient(p, "state", { st = S.stateOf(p, e) }) end
 -- told once per level
 function S.checkReady(p, e, id)
@@ -280,7 +299,18 @@ function S.checkReady(p, e, id)
     local lv = e.lv[id] or 0
     if lv >= K.MAX or e.note[id] == lv + 1 then return end
     local st = S.condState(p, e, id)
-    if not K.ready(st, id) then return end
+    if not K.ready(st, id) then
+        -- the XP is there, AP (or something else) is not: said once as well
+        e.full = e.full or {}
+        if e.full[id] == lv + 1 or not K.xpFull(st, id) then return end
+        e.full[id] = lv + 1
+        local _, conds = K.levelCheck(st, id)
+        local need, have
+        for _, c in ipairs(conds) do if c.id == "ap" and not c.ok then need, have = c.need, c.have end end
+        LOG("%s: XP of %s is full for %d, still missing: %s", S.key(p), id, lv + 1, need and "AP (" .. have .. " of " .. need .. ")" or "a condition")
+        K.toClient(p, "ready", { id = id, lv = lv, xp = st.xp[id], quiet = not K.on("ReadyNotice"), short = need or 0, have = have or 0 })
+        return
+    end
     e.note[id] = lv + 1
     LOG("%s: %s can go to %d (XP %.0f)", S.key(p), id, lv + 1, st.xp[id])
     K.toClient(p, "ready", { id = id, lv = lv, xp = st.xp[id], quiet = not K.on("ReadyNotice") })
@@ -390,7 +420,7 @@ function S.levelUp(p, e, id, to)
         return false, "IGUI_RNR_Why_xp"
     end
     if S.apForLevel then
-        local paid, why, need = S.apForLevel(p, id, lv + 1)
+        local paid, why, need = S.apForLevel(p, e, id, lv + 1)
         if not paid then return false, why, need end
     end
     if S.payItems then S.payItems(p, K.itemNeeds("level", id, lv + 1)) end
@@ -498,7 +528,7 @@ S.ADMIN = {
             S.setLevel(p, id, start[id]); S.setXpTo(p, id, start[id])
             e.lv[id] = start[id]
         end
-        e.ab, e.eq, e.note, e.cd = {}, {}, {}, {}
+        e.ab, e.eq, e.note, e.cd, e.full, e.start = {}, {}, {}, {}, {}, start
         S.nudge(p, "Axe")
         return true
     end,

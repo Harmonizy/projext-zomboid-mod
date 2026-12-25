@@ -186,7 +186,10 @@ function W:drawActive(x, y, w, h)
     ix, iy, iw = self:zone(sx, by, sw, sh, "gear", T("IGUI_RNR_Z_switches"), {})
     local bx = ix
     local bar = C.loadPrefs().bar ~= "0"
-    if K.Slots then self:iconButton(bx, iy, 40, "press", K.Slots.toggle, T(bar and "IGUI_RNR_Act_BarOff" or "IGUI_RNR_Act_BarOn") .. "|" .. T("IGUI_RNR_Act_BarTip"), { on = bar, off = not bar }); bx = bx + 48 end
+    if K.Slots then self:iconButton(bx, iy, 40, "press", K.Slots.toggle, T(bar and "IGUI_RNR_Act_BarOff" or "IGUI_RNR_Act_BarOn") .. "|" .. T("IGUI_RNR_Act_BarTip"), { on = bar, off = not bar }); bx = bx + 48
+        local flat = K.Slots.flat()
+        self:iconButton(bx, iy, 40, flat and "bar_h" or "bar_v", K.Slots.turn, T(flat and "IGUI_RNR_Act_BarV" or "IGUI_RNR_Act_BarH") .. "|" .. T("IGUI_RNR_Act_BarTurn"), {}); bx = bx + 48
+    end
     if K.Hud then
         local off = K.Hud.off()
         self:iconButton(bx, iy, 40, "list", K.Hud.toggle, T(off and "IGUI_RNR_Act_HudOn" or "IGUI_RNR_Act_HudOff") .. "|" .. T("IGUI_RNR_Act_HudTip"), { on = not off, off = off })
@@ -314,7 +317,7 @@ function W:drawChar(x, y, w, h)
                     bar = lv >= K.MAX and 1 or have / math.max(1, need), bc = rd and COL.white or c, tip = tip,
                     fn = function()
                         if rd then return C.send("level", { id = id, to = lv + 1 }) end
-                        if K.INDEX[id] then self:focusSkill(id) end
+                        self:focusSkill(id)
                         self:setTab("tree")
                     end })
             end
@@ -324,8 +327,8 @@ function W:drawChar(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ guide: a picture for every topic, the words of the chosen one beside it
-WIN.GUIDE = { "lock", "press", "ap", "extra", "wheel", "ability", "active", "use", "lines", "caps", "works", "start", "passive", "icon", "next" }
-local TOPIC = { ap = "ap", lock = "lock", press = "level", extra = "xp", wheel = "map", ability = "gem", active = "crown", use = "press", lines = "list", caps = "gauge", works = "yes", start = "baby", passive = "fist", icon = "aim", next = "skull" }
+WIN.GUIDE = { "lock", "press", "ap", "trade", "extra", "wheel", "ability", "active", "use", "lines", "caps", "works", "start", "passive", "circle", "icon", "next" }
+local TOPIC = { ap = "ap", trade = "trade", circle = "mood", lock = "lock", press = "level", extra = "xp", wheel = "map", ability = "gem", active = "crown", use = "press", lines = "list", caps = "gauge", works = "yes", start = "baby", passive = "fist", icon = "aim", next = "skull" }
 -- the professions whose five abilities all work
 function WIN.working()
     local out = {}

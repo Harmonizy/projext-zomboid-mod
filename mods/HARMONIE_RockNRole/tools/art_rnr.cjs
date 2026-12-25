@@ -17,6 +17,7 @@ const I={
  tab_tree:'M12 2a10 10 0 1 0 .01 0M12 8a4 4 0 1 0 .01 0M12 2v6M12 16v6M2 12h6M16 12h6',
  tab_active:'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z',
  tab_char:'M12 3a4.500 4.500 0 1 0 .01 0M4 21q0-7 8-7t8 7',
+ tab_trade:'M3 8h15M14 4l4 4-4 4M21 16H6M10 12l-4 4 4 4',
  tab_guide:'M12 6Q8 3 3 4v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14',
  tab_balance:'M12 3v17M7 20h10M4 7h16M4 7l-2.500 7q2.500 3 5 0zM20 7l-2.500 7q2.500 3 5 0z',
  tab_debug:'M8 8h8v7q0 5-4 5t-4-5zM9 8q0-4 3-4t3 4M4 6l4 4M20 6l-4 4M3 13h5M16 13h5M4 20l4-4M20 20l-4-4M12 8v12',
@@ -64,12 +65,22 @@ function wheel(w){
  for(let i=0;i<66;i++)b+=`<path d="M${pt(H-10,i/2)}L${pt(H-(i%2?14:17),i/2)}" stroke="#C6A56B" stroke-width="1" opacity=".45"/>`;
  return svg(w,b,'0 0 1024 1024');
 }
+// the empty circle for the skills of another mod: ground, rim and middle; its lines are drawn by the game
+function wheelOwn(w){
+ let b=`<defs><radialGradient id="g"><stop offset="0" stop-color="#0B0F15"/><stop offset=".62" stop-color="#121A26"/><stop offset="1" stop-color="#0D121B"/></radialGradient></defs>
+ <circle cx="512" cy="512" r="508" fill="url(#g)"/><circle cx="512" cy="512" r="507" fill="none" stroke="#39465B" stroke-width="2"/><circle cx="512" cy="512" r="497" fill="none" stroke="#C6A56B" stroke-width="1.5" opacity=".45"/>`;
+ for(const r of [.40,.60,.78])b+=`<circle cx="512" cy="512" r="${r*512}" fill="none" stroke="#39465B" stroke-width="1.2" stroke-dasharray="3 11"/>`;
+ for(let i=0;i<120;i++){const a=i*Math.PI/60,k=i%10?502:492;b+=`<path d="M${512+k*Math.cos(a)} ${512+k*Math.sin(a)}L${512+507*Math.cos(a)} ${512+507*Math.sin(a)}" stroke="#39465B" stroke-width="${i%10?1.2:2.4}"/>`}
+ const H=.17*512;b+=`<circle cx="512" cy="512" r="${H}" fill="#121924" stroke="#C6A56B" stroke-width="3"/><circle cx="512" cy="512" r="${H-8}" fill="none" stroke="#C6A56B" stroke-width="1" opacity=".5"/>`;
+ return svg(w,b,'0 0 1024 1024');
+}
 const wheelMini=(cx,cy,R,sw)=>{let b='';const p=(r,t)=>{const a=-Math.PI/2+t*st;return (cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2)};
  jobs.forEach((j,i)=>{const f=[.95,.72,.86,.62,.80,.9,.68][i%7];b+=`<path d="M${p(R*f,i+.08)}A${R*f} ${R*f} 0 0 1 ${p(R*f,i+.92)}L${p(R*.42,i+.92)}A${R*.42} ${R*.42} 0 0 0 ${p(R*.42,i+.08)}Z" fill="${j.hex}"/>`});
  return b+`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#C6A56B" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R*.36}" fill="#0D121B" stroke="#C6A56B" stroke-width="${sw}"/>`};
 const up=(cx,cy,k,c)=>`<path d="M${cx} ${cy-k}l${k*.95} ${k}h${-k*.5}v${k*.95}h${-k*.9}v${-k*.95}h${-k*.5}z" fill="${c}"/>`;
 const files={
  'wheel_base':[1024,wheel(1024)],
+ 'wheel_own':[1024,wheelOwn(1024)],
  'wheel_big':[2048,wheel(2048)],
  // a lit line: a bright core and a soft halo across the height
  'line':[32,svg(32,`<defs><linearGradient id="l" x1="0" y1="0" x2="0" y2="1">${[[0,0],[.18,.06],[.32,.20],[.40,.42],[.435,1],[.565,1],[.60,.42],[.68,.20],[.82,.06],[1,0]].map(([o,a])=>`<stop offset="${o}" stop-color="#fff" stop-opacity="${a}"/>`).join('')}</linearGradient></defs><rect width="32" height="32" fill="url(#l)"/>`)],

@@ -260,6 +260,60 @@ option HARMONIE_RNR.APAbility5
     translation = RNR_APAbility5,
 }
 
+option HARMONIE_RNR.PassiveAP
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_PassiveAP,
+}
+
+option HARMONIE_RNR.LifestyleWheel
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_LifestyleWheel,
+}
+
+option HARMONIE_RNR.ExchangeOn
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_ExchangeOn,
+}
+
+option HARMONIE_RNR.ExchangeMoney
+{
+    type = integer,
+    min = 1,
+    max = 500,
+    default = 10,
+    page = HARMONIE_RNR,
+    translation = RNR_ExchangeMoney,
+}
+
+option HARMONIE_RNR.ExchangeAP
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 1,
+    page = HARMONIE_RNR,
+    translation = RNR_ExchangeAP,
+}
+
+option HARMONIE_RNR.ExchangeDay
+{
+    type = integer,
+    min = 0,
+    max = 1000000,
+    default = 0,
+    page = HARMONIE_RNR,
+    translation = RNR_ExchangeDay,
+}
+
 option HARMONIE_RNR.PlayLog
 {
     type = boolean,

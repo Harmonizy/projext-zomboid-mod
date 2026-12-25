@@ -12,8 +12,8 @@
 --     filling and giving back always loses the same part
 --   * an ability has a fixed price for its step (100, 200, 400, 800, 2000);
 --     it stays filled after death too, the next character opens it for nothing
---   * levels from the profession and traits need no AP; Strength and Fitness
---     neither
+--   * levels from the profession and traits need no AP (st.start); Strength and
+--     Fitness cost AP like every skill since 1.14.0 (sandbox PassiveAP)
 --
 -- Store (server): global ModData "HARMONIE_RNR".ap = { [user] = {
 --   have, n (points filled), got (all AP ever), paid = { [skill] = { [level] = true } }, ab = { [ability] = true },
@@ -37,7 +37,9 @@ S.AP_SEEN = 200         -- reward ids remembered for each account
 
 -- ------------------------------------------------------------------ numbers (both sides)
 function K.apOn() return K.on("Enabled") and K.on("APSystem") end
-function K.apFor(id) return K.apOn() and K.KNOWN[id] == true and not K.isPassive[id] end
+function K.apFor(id) return K.apOn() and K.KNOWN[id] == true and K.locked(id) and (not K.isPassive[id] or K.on("PassiveAP")) end
+-- a level the character began with never costs AP, also when it was lost and comes back (Strength, Fitness)
+function K.apFree(st, id, lv) return lv <= math.floor(tonumber(st and st.start and st.start[id]) or 0) end
 -- the price of the n-th point filled (all skills together)
 function K.apPrice(n)
     n = math.floor(tonumber(n) or 0)
@@ -57,7 +59,7 @@ function K.apPaid(st, id, lv)
 end
 -- the lowest point above the level that is not filled / the highest filled one
 function K.apFill(st, id)
-    for k = K.lv(st, id) + 1, K.MAX do if not K.apPaid(st, id, k) then return k end end
+    for k = K.lv(st, id) + 1, K.MAX do if not K.apPaid(st, id, k) and not K.apFree(st, id, k) then return k end end
     return nil
 end
 function K.apTop(st, id)
@@ -74,9 +76,9 @@ function K.abBack(a, st)
     return math.floor(paid * math.max(0, math.min(100, K.num("APRefund"))) / 100)
 end
 -- goes up without spending AP now
-function K.apSettled(st, id) return not K.apFor(id) or K.apPaid(st, id, K.lv(st, id) + 1) end
+function K.apSettled(st, id) return not K.apFor(id) or K.apFree(st, id, K.lv(st, id) + 1) or K.apPaid(st, id, K.lv(st, id) + 1) end
 K.addLevelCondition({ id = "ap", text = "IGUI_RNR_Cond_ap", check = function(st, id, lv)
-    if not K.apFor(id) then return nil end
+    if not K.apFor(id) or K.apFree(st, id, lv + 1) then return nil end
     if K.apPaid(st, id, lv + 1) then return true, nil, nil, "paid" end
     return K.apHave(st) >= K.apNext(st), K.apHave(st), K.apNext(st)
 end })
@@ -143,15 +145,15 @@ local function pay(p, id, k)
     return true, nil, price
 end
 -- the level button: the point is filled with the same press when it is not yet
-function S.apForLevel(p, id, k)
-    if not K.apFor(id) or K.apPaid({ ap = S.apOf(p) }, id, k) then return true end
+function S.apForLevel(p, e, id, k)
+    if not K.apFor(id) or K.apFree(e, id, k) or K.apPaid({ ap = S.apOf(p) }, id, k) then return true end
     return pay(p, id, k)
 end
 -- fill the next point before its XP is there
 function S.apFillNext(p, e, id, to)
     if not K.apFor(id) then return false, "IGUI_RNR_Why_unknown" end
     S.guard(p, e, id)
-    local k = K.apFill({ lv = e.lv, ap = S.apOf(p) }, id)
+    local k = K.apFill({ lv = e.lv, ap = S.apOf(p), start = e.start }, id)
     if not k then return false, "IGUI_RNR_Why_apFull" end
     if math.floor(tonumber(to) or -1) ~= k then return false, "IGUI_RNR_Why_stale" end
     local ok, why, price = pay(p, id, k)
@@ -189,7 +191,7 @@ end
 -- take the AP out of the highest filled point. When it carries the level the
 -- character has now, that level goes down by one; the XP stays as it is
 function S.apTakeBack(p, e, id, to)
-    if not K.apFor(id) then return false, "IGUI_RNR_Why_unknown" end
+    if not K.apOn() or not K.KNOWN[id] then return false, "IGUI_RNR_Why_unknown" end
     S.guard(p, e, id)
     local b = S.apOf(p)
     local k = K.apTop({ ap = b }, id)
@@ -242,7 +244,7 @@ function K.addAP(who, amount, source, id)
     if p and not call(p, "isDead") then
         local e = S.ensure(p, "ap")
         -- skills that only waited for AP: one message about the AP, not one for each skill
-        for _, s in ipairs(K.ORDER) do
+        for _, s in ipairs(K.ALL) do
             if K.ready(S.condState(p, e, s), s) then e.note[s] = (e.lv[s] or 0) + 1 end
         end
         S.push(p, e)
