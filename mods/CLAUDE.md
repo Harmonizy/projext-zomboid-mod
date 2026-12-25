@@ -2632,6 +2632,42 @@
   Mock tests: scratchpad test_rnrfx140.py (103; real vanilla butchering and
   fishing files under it), test_rnrui100.py (86).
   Left: batch C (craft + repair: 02 15 16 24 25 26 29 30 31 32), D (27 28).
+## THIS WORLD IS DIE (HARMONIE_ThisWorldIsDie, 2026-12-25)
+Owner's new season: survival EXTRACTION in a toxic world, the colony is the
+hub. Not a gate defence. Own code; the owner's reference mod (Dungeon Gate,
+no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
+- PHASES: 1 (0.1.0, done) window, admin page, areas, party, travel, loading
+  screen, zombies. 2 dark sky, radiation (Modern Status bar for the amount,
+  Moodle Framework for the 3 exposure levels), masks / filters, HUD,
+  extraction points. 3 loot refill + vehicles (tagged ones only). 4 missions,
+  rewards, balance. Fields for later phases exist (`live = false` in
+  K.FIELDS), are saved, and the page says they have no effect.
+- `shared/HARMONIE_TWID/`: TWID_Core (K.FIELDS, dice, geometry), TWID_Server
+  (store + trip states + clock, decides), TWID_Zombies. `client/`: TWID_Client
+  (does the teleport, lock, shield), TWID_Loading, TWID_Map, TWID_Window
+  (kit), TWID_Pages, TWID_Admin, TWID_Float, TWID_Hub (loads all).
+- Trip: go -> prep -> ready -> guard -> in; "back" the same without guard.
+  Head of TWID_Server.lua. Owner's limits: loading fails after 5 min = back to
+  where the trip BEGAN; ready but no press for 10 min = back to the colony,
+  seat free; protection (10 s) counts from the press, an attack ends it.
+- Owner: ONLY zombies this mod made are ever removed (modData TWID, or the
+  persistent outfit id inside the area when the tag was lost). Never add a
+  rule that touches other zombies. The world's own spawning is switched off
+  in the game's sandbox, not here.
+- Zombies can only be made on loaded squares: sectors of 30 tiles, filled
+  once, 40 tiles away from players (22 behind the loading screen).
+- A small correction of the landing square (1-2 tiles) must still teleport:
+  "arrived" is < 1 tile (with 3 people stayed in the water; test_water).
+- Texts: tools/texts_twid.py (also sandbox-options.txt). Pictures:
+  tools/art_twid.py; the owner may put own frames under the same names.
+- NOT tried in the real game: UIWorldMap inside our window (MapUtils names;
+  falls back to a grid, the log line says which), teleport against the
+  anti-cheat of an MP server for non-admins, ghost / invulnerable flags in
+  MP, zombie removal and doZombieSpeed on the server, the health argument of
+  addZombiesInOutfit.
+- Mock tests: scratchpad twid/ (h.py = one Lua runtime for the server and
+  one per client, test.py, shots.py = screenshots).
+
 ## Life With Style vending look (LWS 1.6.1, 2026-12-18)
 - Owner: "the placed vending machine looks like location_shop_accessories_01_16".
   LWS_Vending V.DEFAULT_SPRITE; V.findSprite order: an admin's saved choice

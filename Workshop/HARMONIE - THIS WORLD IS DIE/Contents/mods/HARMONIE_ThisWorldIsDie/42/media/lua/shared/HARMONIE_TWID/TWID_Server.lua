@@ -1,0 +1,693 @@
+--============================================================================
+-- HARMONIE - THIS WORLD IS DIE 0.1.0: the deciding side (shared file; it
+-- acts only where the world lives: single player here, MP the server)
+--
+-- Store: global ModData "HARMONIE_TWID" = {
+--   areas   = { [id] = { id, name, x, y, cfg, openedAt, endsAt (ms), by, outfits, done, left } },
+--   cleanup = { [id] = a closed area, until its last zombies are gone },
+--   presets = { [id] = { id, name, x, y, cfg, locks, ranges, by } },
+--   colony  = { x, y, w, h, px, py }      px, py = where people arrive
+--   people  = { [user] = trip }, hist = { [user] = { ... } } }
+--
+-- A trip: { dir = "out" | "back", stage, area, to = {x,y,z}, from = {x,y,z}, n }
+--   go     the client was told to move there (told again every 4 s)
+--   prep   it stands there: find a free square, make the zombies around
+--   ready  "press anywhere"
+--   guard  (out) pressed: moves freely, protected for a few seconds
+--   in     (out) in the area
+-- Not there after 5 min -> back to where the trip began. Ready but nobody
+-- presses for 10 min -> back to the colony, the seat is free (sandbox).
+--
+-- Client -> server: hello, state, travel {area}, home, loaded {n}, enter,
+--   attacked, invite {who}, accept {id}, decline {id}, leave, kick {who},
+--   ready {on}, admin {op, ...}
+-- Server -> client: state, presets, go, ready, entered, freed, shield, msg, note
+--============================================================================
+
+require "HARMONIE_TWID/TWID_Core"
+require "HARMONIE_TWID/TWID_Zombies"
+local K = HARMONIE_TWID
+local call = K.call
+local Z = K.Zombies
+K.Server = K.Server or {}
+local S = K.Server
+local function LOG(fmt, ...) K.log("Server", fmt, ...) end
+
+S.RESEND_MS = 4000
+S.PREP_MIN_MS, S.PREP_MAX_MS = 2500, 20000
+S.OFFLINE_SEAT_MS = 10 * 60000
+S.parties = S.parties or {}      -- { [id] = { id, leader, members = { names }, ready = { [name] = true } } }
+S.invites = S.invites or {}      -- { [name] = { [party id] = { by, at } } }
+S.partySeq = S.partySeq or 0
+
+-- ------------------------------------------------------------------ store and net
+function S.store()
+    local d
+    if ModData then d = ModData.getOrCreate("HARMONIE_TWID") else S.mem = S.mem or {}; d = S.mem end
+    if not d.v then d.v = 1 end
+    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist" }) do if type(d[k]) ~= "table" then d[k] = {} end end
+    d.seq = d.seq or 0
+    return d
+end
+local function newId(prefix)
+    local d = S.store()
+    d.seq = d.seq + 1
+    return prefix .. string.format("%.0f", d.seq)
+end
+function K.toServer(p, command, args)
+    if isClient and isClient() then sendClientCommand(p, K.NET, command, args or {})
+    else S.handle(p, command, args or {}) end
+end
+function K.toClient(p, command, args)
+    if isServer and isServer() then
+        if p then sendServerCommand(p, K.NET, command, args or {}) end
+    elseif K.Client and K.Client.handle then K.Client.handle(command, args or {}) end
+end
+local function say(p, key, a1, a2, bad) K.toClient(p, "msg", { key = key, a1 = a1 and tostring(a1), a2 = a2 and tostring(a2), bad = bad == true }) end
+-- everybody online by name (SP: the one player)
+function S.online()
+    local out, list = {}, {}
+    if isServer and isServer() then
+        local ps = getOnlinePlayers and getOnlinePlayers()
+        for i = 0, (ps and ps:size() or 0) - 1 do
+            local p = ps:get(i)
+            if p then out[K.nameOf(p)] = p; list[#list + 1] = p end
+        end
+    else
+        local p = getSpecificPlayer and getSpecificPlayer(0)
+        if p then out[K.nameOf(p)] = p; list[1] = p end
+    end
+    return out, list
+end
+function S.note(key, a1, a2, bad)
+    local _, list = S.online()
+    for _, p in ipairs(list) do K.toClient(p, "note", { key = key, a1 = a1 and tostring(a1), a2 = a2 and tostring(a2), bad = bad == true }) end
+end
+
+-- ------------------------------------------------------------------ protection: cannot be hurt, zombies do not see
+-- The same call is made on the server's copy and by every client on its own
+-- copy ("shield"), because zombies near a player are moved by the clients.
+K.shielded = K.shielded or {}      -- [name] = { ghost, inv } as they were before
+function K.setShield(p, on)
+    if not p then return end
+    local name = K.nameOf(p)
+    local was = K.shielded[name]
+    if on then
+        if not was then
+            was = { ghost = call(p, "isGhostMode") == true, inv = call(p, "isInvulnerable") == true }
+            K.shielded[name] = was
+        end
+        if not call(p, "isInvulnerable") then call(p, "setInvulnerable", true) end
+        if not call(p, "isGhostMode") then call(p, "setGhostMode", true) end
+    elseif was then
+        call(p, "setInvulnerable", was.inv)
+        call(p, "setGhostMode", was.ghost)
+        K.shielded[name] = nil
+    end
+end
+-- after a new login the game may have saved the flags: off, whatever was before
+function K.dropShield(p)
+    if not p then return end
+    K.shielded[K.nameOf(p)] = nil
+    call(p, "setInvulnerable", false)
+    call(p, "setGhostMode", false)
+end
+function S.shield(name, t, on)
+    if (t.shield == true) == (on == true) then return end
+    t.shield = on
+    local map, list = S.online()
+    K.setShield(map[name], on)
+    for _, p in ipairs(list) do K.toClient(p, "shield", { who = name, on = on }) end
+end
+
+-- ------------------------------------------------------------------ people in an area
+function S.seats(areaId)
+    local n = 0
+    for _, t in pairs(S.store().people) do if t.area == areaId and t.dir == "out" and t.seat then n = n + 1 end end
+    return n
+end
+function S.partyOf(name)
+    for _, q in pairs(S.parties) do
+        for i, m in ipairs(q.members) do if m == name then return q, i end end
+    end
+    return nil
+end
+local function history(name, t, why)
+    local h = S.store().hist
+    h[name] = h[name] or {}
+    local l = h[name]
+    table.insert(l, 1, { name = t.areaName, at = K.nowMs(), ms = t.inAt and K.nowMs() - t.inAt or 0, why = why })
+    while #l > 30 do table.remove(l) end
+end
+
+-- ------------------------------------------------------------------ trips
+local function sendGo(name, t, p)
+    t.sentAt = K.nowMs()
+    if p then K.toClient(p, "go", { dir = t.dir, x = t.to.x, y = t.to.y, z = t.to.z or 0, n = t.n, name = t.areaName, why = t.why, stage = t.stage }) end
+end
+local function moveTo(name, t, x, y, z, p)
+    t.to = { x = math.floor(x), y = math.floor(y), z = math.floor(z or 0) }
+    t.n = (t.n or 0) + 1
+    t.stage, t.loaded, t.prepAt = "go", false, nil
+    sendGo(name, t, p)
+end
+function S.home()
+    local c = S.store().colony
+    if c then return c.px or c.x, c.py or c.y, c.pz or 0 end
+    return nil
+end
+-- why: home, closed, idle, loadfail, relog, admin. origin = back to where the trip began
+function S.sendBack(name, t, why, origin)
+    local map = S.online()
+    local p = map[name]
+    local x, y, z = S.home()
+    if origin or not x then x, y, z = t.from.x, t.from.y, t.from.z end
+    LOG("%s goes back (%s) from %s, stage %s, to %d,%d", name, tostring(why), tostring(t.areaName), tostring(t.stage), x, y)
+    history(name, t, why)
+    t.dir, t.why, t.seat, t.inAt, t.guardUntil, t.fix, t.landOk = "back", why, false, nil, nil, 0, nil
+    t.at, t.readyAt = K.nowMs(), nil
+    S.shield(name, t, true)
+    moveTo(name, t, x, y, z, p)
+    S.dirty = true
+end
+-- the trip is over: free to go
+function S.finish(name, t, key, bad)
+    local p = S.online()[name]
+    S.shield(name, t, false)
+    S.store().people[name] = nil
+    K.toClient(p, "freed", {})
+    if key and p then say(p, key, nil, nil, bad) end
+    LOG("%s: trip over (%s)", name, tostring(t.why))
+    S.dirty = true
+end
+-- may this person leave now? -> nil or the reason
+function S.cannotGo(p, name)
+    if not p then return "offline" end
+    if call(p, "isDead") then return "dead" end
+    if S.store().people[name] then return "away" end
+    if call(p, "getVehicle") then return "vehicle" end
+    local c = S.store().colony
+    if c and K.on("TravelFromColonyOnly") and not K.isAdmin(p) and not K.inColony(c, p:getX(), p:getY()) then return "notcolony" end
+    return nil
+end
+-- a landing point far from the people who are there already
+function S.pickPoint(a)
+    local others = {}
+    for _, t in pairs(S.store().people) do if t.area == a.id and t.dir == "out" and t.to then others[#others + 1] = t.to end end
+    for name, p in pairs(S.online()) do
+        local t = S.store().people[name]
+        if t and t.area == a.id and t.stage == "in" then others[#others + 1] = { x = p:getX(), y = p:getY() } end
+    end
+    local bx, by, best = nil, nil, -1
+    for _ = 1, 24 do
+        local x, y = K.randomTile(a)
+        local d = 99999
+        for _, o in ipairs(others) do d = math.min(d, K.dist(x, y, o.x, o.y)) end
+        if d > best then bx, by, best = x, y, d end
+        if best >= 80 then break end
+    end
+    return bx, by
+end
+function S.travel(p, areaId)
+    local d, name = S.store(), K.nameOf(p)
+    if not K.on("Enabled") then return say(p, "IGUI_TWID_Why_off", nil, nil, true) end
+    local a = d.areas[areaId]
+    if not a then return say(p, "IGUI_TWID_Why_closed", nil, nil, true) end
+    if a.endsAt - K.nowMs() < 60000 then return say(p, "IGUI_TWID_Why_late", nil, nil, true) end
+    local q = S.partyOf(name)
+    local group = q and q.members or { name }
+    if q and #group > 1 and q.leader ~= name then return say(p, "IGUI_TWID_Why_leader", q.leader, nil, true) end
+    local map = S.online()
+    for _, m in ipairs(group) do
+        local why = S.cannotGo(map[m], m)
+        if why then return say(p, "IGUI_TWID_Why_" .. why, m, nil, true) end
+        if #group > 1 and m ~= q.leader and not q.ready[m] then return say(p, "IGUI_TWID_Why_notready", m, nil, true) end
+    end
+    if #group > a.cfg.party then return say(p, "IGUI_TWID_Why_partybig", a.cfg.party, nil, true) end
+    if S.seats(a.id) + #group > a.cfg.people then return say(p, "IGUI_TWID_Why_full", a.cfg.people - S.seats(a.id), nil, true) end
+    local x, y = S.pickPoint(a)
+    local around = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 0 }, { 0, -1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } }
+    for i, m in ipairs(group) do
+        local mp = map[m]
+        local o = around[i] or { i - 9, 2 }
+        local t = {
+            dir = "out", area = a.id, areaName = a.name, at = K.nowMs(), seat = true, n = 0, fix = 0, with = #group,
+            from = { x = math.floor(mp:getX()), y = math.floor(mp:getY()), z = math.floor(mp:getZ()) },
+        }
+        d.people[m] = t
+        S.shield(m, t, true)
+        moveTo(m, t, x + o[1], y + o[2], 0, mp)
+    end
+    if q then q.ready = {} end
+    LOG("%s travels to %s (%s) with %d in the group, landing at %d,%d", name, a.name, a.id, #group, x, y)
+    S.dirty = true
+end
+-- a free square near the wanted one; nobody else of the group lands on it
+function S.freeSquare(name, t, a)
+    local taken = {}
+    for m, o in pairs(S.store().people) do
+        if m ~= name and o.to and o.stage ~= "in" then taken[o.to.x .. ":" .. o.to.y] = true end
+    end
+    local x0, y0, z0 = t.to.x, t.to.y, t.to.z or 0
+    for r = 0, 30 do
+        for dx = -r, r do
+            for dy = -r, r do
+                if math.max(math.abs(dx), math.abs(dy)) == r then
+                    local x, y = x0 + dx, y0 + dy
+                    if not taken[x .. ":" .. y] and (not a or K.inArea(a, x, y)) and Z.usable(Z.square(x, y, z0)) then return x, y, z0 end
+                end
+            end
+        end
+    end
+    return nil
+end
+function S.arrived(p, t)
+    return K.dist(p:getX(), p:getY(), t.to.x + 0.5, t.to.y + 0.5) < 1 and math.abs(p:getZ() - (t.to.z or 0)) < 0.9
+        and Z.square(t.to.x, t.to.y, t.to.z or 0) ~= nil
+end
+function S.step(name, t, p, now)
+    local d = S.store()
+    if not p then
+        if not t.off then t.off = now; S.dirty = true; LOG("%s left the server, stage %s", name, tostring(t.stage)) end
+        if t.seat and now - t.off > S.OFFLINE_SEAT_MS then t.seat = false; S.dirty = true end
+        return
+    end
+    t.off = nil
+    if call(p, "isDead") then return S.onDeath(p) end
+    local a = t.dir == "out" and d.areas[t.area] or nil
+    if t.dir == "out" and not a then return S.sendBack(name, t, "closed") end
+    if t.shield then K.setShield(p, true) end
+    if t.stage == "go" or t.stage == "prep" then
+        if now - t.at > K.num("LoadTimeoutMinutes") * 60000 then
+            LOG("%s: loading not finished in time (stage %s, %s)", name, t.stage, t.dir)
+            if t.dir == "out" then return S.sendBack(name, t, "loadfail", true) end
+            return S.finish(name, t, "IGUI_TWID_Msg_backfail", true)
+        end
+    end
+    if t.stage == "go" then
+        if S.arrived(p, t) then t.stage, t.prepAt = "prep", now
+        elseif now - (t.sentAt or 0) >= S.RESEND_MS then sendGo(name, t, p) end
+    elseif t.stage == "prep" then
+        if not t.landOk then
+            local x, y, z = S.freeSquare(name, t, a)
+            if not x then
+                t.fix = (t.fix or 0) + 1
+                LOG("%s: no free square near %d,%d (try %d)", name, t.to.x, t.to.y, t.fix)
+                if t.dir == "out" and t.fix <= 12 then
+                    x, y = S.pickPoint(a)
+                    return moveTo(name, t, x, y, 0, p)
+                end
+                t.landOk = true      -- the way back: an admin chose the place, take it as it is
+            else
+                t.landOk = true
+                if x ~= t.to.x or y ~= t.to.y then return moveTo(name, t, x, y, z, p) end
+            end
+        end
+        if not S.arrived(p, t) then t.stage = "go"; return end
+        local spent = now - t.prepAt
+        local zombies = not a or Z.ready(a, t.to.x, t.to.y) or spent > S.PREP_MAX_MS
+        if t.loaded and spent >= S.PREP_MIN_MS and zombies then
+            t.stage, t.readyAt = "ready", now
+            K.toClient(p, "ready", { n = t.n })
+            LOG("%s is ready (%s) after %.1f s", name, t.dir, (now - t.at) / 1000)
+            S.dirty = true
+        elseif now - (t.sentAt or 0) >= S.RESEND_MS and not t.loaded then sendGo(name, t, p) end
+    elseif t.stage == "ready" then
+        if now - t.readyAt > K.num("IdleTimeoutMinutes") * 60000 then
+            LOG("%s did not press for too long (%s)", name, t.dir)
+            if t.dir == "out" then return S.sendBack(name, t, "idle") end
+            return S.finish(name, t)
+        end
+    elseif t.stage == "guard" and now >= (t.guardUntil or 0) then S.endGuard(name, t, "time") end
+end
+function S.endGuard(name, t, why)
+    if t.stage ~= "guard" then return end
+    t.stage, t.guardUntil = "in", nil
+    S.shield(name, t, false)
+    LOG("%s: protection ended (%s)", name, why)
+    S.dirty = true
+end
+function S.enter(p, name)
+    local t = S.store().people[name]
+    if not t or t.stage ~= "ready" then return end
+    if t.dir == "back" then return S.finish(name, t, "IGUI_TWID_Msg_home") end
+    local ms = K.num("ProtectSeconds") * 1000
+    t.stage, t.inAt, t.guardUntil = "guard", K.nowMs(), K.nowMs() + ms
+    K.toClient(p, "entered", { ms = ms })
+    if ms <= 0 then S.endGuard(name, t, "none set") end
+    S.dirty = true
+end
+function S.onDeath(p)
+    if not K.authority() or not K.isPlayer(p) then return end
+    local name = K.nameOf(p)
+    local t = S.store().people[name]
+    if not t then return end
+    history(name, t, "dead")
+    S.shield(name, t, false)
+    S.store().people[name] = nil
+    K.toClient(p, "freed", { dead = true })
+    LOG("%s died on a trip (%s, stage %s)", name, tostring(t.areaName), tostring(t.stage))
+    S.dirty = true
+end
+-- a client came in (login, or a new character)
+function S.hello(p, name)
+    local t = S.store().people[name]
+    if t then
+        t.off = nil
+        if t.shield then t.shield = false; K.dropShield(p); K.toClient(p, "drop", {}) end
+        if t.dir == "out" and (t.stage == "guard" or t.stage == "in") then
+            t.stage, t.guardUntil, t.seat = "in", nil, true
+            if not S.store().areas[t.area] then S.sendBack(name, t, "closed") end
+        elseif t.dir == "out" then S.sendBack(name, t, "relog")
+        else
+            t.at = K.nowMs()
+            S.shield(name, t, true)
+            moveTo(name, t, t.to.x, t.to.y, t.to.z, p)
+        end
+        LOG("%s is back on the server, stage %s", name, tostring(t.stage))
+    end
+    -- who is protected right now
+    for m, o in pairs(S.store().people) do if o.shield and m ~= name then K.toClient(p, "shield", { who = m, on = true }) end end
+    S.push(p, name)
+end
+
+-- ------------------------------------------------------------------ areas
+function S.openArea(by, args)
+    local d = S.store()
+    local a = { x = math.floor(tonumber(args.x) or -1), y = math.floor(tonumber(args.y) or -1), cfg = K.cleanCfg(args.cfg), name = K.cleanName(args.name) }
+    if a.x < 0 or a.y < 0 or a.x > 100000 or a.y > 100000 then return nil, "IGUI_TWID_Why_place" end
+    if a.name == "" then return nil, "IGUI_TWID_Why_name" end
+    if K.countOf(d.areas) >= K.MAX_AREAS then return nil, "IGUI_TWID_Why_many", K.MAX_AREAS end
+    for _, o in pairs(d.areas) do if K.touch(a, o) then return nil, "IGUI_TWID_Why_touch", o.name end end
+    if d.colony and K.touch(a, d.colony) then return nil, "IGUI_TWID_Why_touchcolony" end
+    a.id, a.by, a.openedAt = newId("a"), by, K.nowMs()
+    a.endsAt = a.openedAt + a.cfg.minutes * 60000
+    a.outfits, a.done, a.left, a.spawned = {}, {}, {}, 0
+    d.areas[a.id] = a
+    LOG("area %s \"%s\" opened by %s at %d,%d (%s %dx%d, %d min, %d people, up to %d zombies)", a.id, a.name, tostring(by), a.x, a.y, a.cfg.shape, a.cfg.w, a.cfg.h, a.cfg.minutes, a.cfg.people, K.zombieBudget(a.cfg))
+    S.note("IGUI_TWID_Note_open", a.name, a.cfg.minutes)
+    S.dirty = true
+    return a
+end
+function S.closeArea(id, why)
+    local d = S.store()
+    local a = d.areas[id]
+    if not a then return false end
+    d.areas[id] = nil
+    d.cleanup[id] = { id = id, x = a.x, y = a.y, cfg = { shape = a.cfg.shape, w = a.cfg.w, h = a.cfg.h }, outfits = a.outfits or {}, at = K.nowMs() }
+    LOG("area %s \"%s\" closed (%s), %d zombie(s) made in all", id, a.name, tostring(why), a.spawned or 0)
+    S.note("IGUI_TWID_Note_closed", a.name, nil, true)
+    local inside = {}
+    for name, t in pairs(d.people) do if t.dir == "out" and t.area == id then inside[#inside + 1] = name end end
+    for _, name in ipairs(inside) do S.sendBack(name, d.people[name], "closed") end
+    S.dirty = true
+    return true
+end
+
+-- ------------------------------------------------------------------ party
+local function disband(q) S.parties[q.id] = nil; for _, l in pairs(S.invites) do l[q.id] = nil end end
+function S.dropMember(name, why)
+    local q, i = S.partyOf(name)
+    if not q then return end
+    table.remove(q.members, i)
+    q.ready[name] = nil
+    if q.leader == name then q.leader = q.members[1] end
+    LOG("%s left party %s (%s), %d stay", name, q.id, why, #q.members)
+    if #q.members <= 1 then disband(q) end
+    S.dirty = true
+end
+S.PARTY = {}
+function S.PARTY.invite(p, name, args)
+    local who = tostring(args.who or "")
+    if who == name or not S.online()[who] then return say(p, "IGUI_TWID_Why_offline", who, nil, true) end
+    if S.partyOf(who) then return say(p, "IGUI_TWID_Why_hasparty", who, nil, true) end
+    local q = S.partyOf(name)
+    if q and q.leader ~= name then return say(p, "IGUI_TWID_Why_leader", q.leader, nil, true) end
+    if not q then
+        S.partySeq = S.partySeq + 1
+        q = { id = "p" .. string.format("%.0f", S.partySeq), leader = name, members = { name }, ready = {} }
+        S.parties[q.id] = q
+    end
+    if #q.members >= K.FIELD.party.max then return say(p, "IGUI_TWID_Why_partybig", K.FIELD.party.max, nil, true) end
+    S.invites[who] = S.invites[who] or {}
+    S.invites[who][q.id] = { by = name, at = K.nowMs() }
+    say(p, "IGUI_TWID_Msg_invited", who)
+    say(S.online()[who], "IGUI_TWID_Msg_invite", name)
+end
+function S.PARTY.accept(p, name, args)
+    local inv = S.invites[name] and S.invites[name][args.id]
+    local q = S.parties[args.id]
+    if not inv or not q then return say(p, "IGUI_TWID_Why_invite", nil, nil, true) end
+    if S.partyOf(name) then return say(p, "IGUI_TWID_Why_hasparty", name, nil, true) end
+    if #q.members >= K.FIELD.party.max then return say(p, "IGUI_TWID_Why_partybig", K.FIELD.party.max, nil, true) end
+    q.members[#q.members + 1] = name
+    S.invites[name] = nil
+    say(S.online()[q.leader], "IGUI_TWID_Msg_joined", name)
+end
+function S.PARTY.decline(p, name, args) if S.invites[name] and args.id then S.invites[name][args.id] = nil end end
+function S.PARTY.leave(p, name) S.dropMember(name, "left") end
+function S.PARTY.kick(p, name, args)
+    local q = S.partyOf(name)
+    if q and q.leader == name and args.who ~= name and S.partyOf(args.who) == q then
+        S.dropMember(args.who, "taken out")
+        say(S.online()[args.who], "IGUI_TWID_Msg_kicked", nil, nil, true)
+    end
+end
+function S.PARTY.ready(p, name, args) local q = S.partyOf(name); if q then q.ready[name] = args.on == true or nil end end
+function S.partyTick(map, now)
+    for _, qid in ipairs(K.keys(S.parties)) do
+        local q = S.parties[qid]
+        q.gone = q.gone or {}
+        for i = #q.members, 1, -1 do
+            local m = q.members[i]
+            if m and not map[m] then
+                q.gone[m] = q.gone[m] or now
+                q.ready[m] = nil
+                if now - q.gone[m] > 180000 then S.dropMember(m, "offline") end
+            elseif m then q.gone[m] = nil end
+        end
+        -- a party of one waits only as long as an invitation is open
+        if #q.members == 1 then
+            local open = false
+            for _, l in pairs(S.invites) do if l[q.id] then open = true end end
+            if not open then disband(q); S.dirty = true end
+        end
+    end
+    for _, who in ipairs(K.keys(S.invites)) do
+        local l = S.invites[who]
+        for _, id in ipairs(K.keys(l)) do if now - l[id].at > 90000 or not S.parties[id] then l[id] = nil; S.dirty = true end end
+        if K.countOf(l) == 0 then S.invites[who] = nil end
+    end
+end
+
+-- ------------------------------------------------------------------ admin
+-- return true, or false + reason key + argument
+S.ADMIN = {}
+function S.ADMIN.open(p, args)
+    local a, why, a1 = S.openArea(K.nameOf(p), args)
+    if not a then return false, why, a1 end
+    return true
+end
+function S.ADMIN.close(p, args) return S.closeArea(args.id, "admin " .. K.nameOf(p)) end
+function S.ADMIN.extend(p, args)
+    local a = S.store().areas[args.id]
+    local n = tonumber(args.min)
+    if not a or not n then return false end
+    n = K.clamp(math.floor(n), -720, 720)
+    a.endsAt = math.max(K.nowMs() + 30000, a.endsAt + n * 60000)
+    if a.endsAt - K.nowMs() > a.cfg.warn * 60000 then a.warned = nil end
+    return true
+end
+local function presetFrom(args)
+    return {
+        name = K.cleanName(args.name), x = tonumber(args.x) and math.floor(args.x) or nil, y = tonumber(args.y) and math.floor(args.y) or nil,
+        cfg = K.cleanCfg(args.cfg), locks = K.cleanLocks(args.locks), ranges = K.cleanRanges(args.ranges),
+    }
+end
+function S.ADMIN.presetSave(p, args)
+    local d = S.store()
+    local q = presetFrom(args)
+    if q.name == "" then return false, "IGUI_TWID_Why_name" end
+    local id = args.id and d.presets[args.id] and args.id
+    if not id then
+        if K.countOf(d.presets) >= K.MAX_PRESETS then return false, "IGUI_TWID_Why_manypresets", K.MAX_PRESETS end
+        id = newId("s")
+    end
+    q.id, q.by, q.at = id, K.nameOf(p), K.nowMs()
+    d.presets[id] = q
+    S.pushPresets(id, p)
+    return true
+end
+function S.ADMIN.presetCopy(p, args)
+    local d = S.store()
+    local o = d.presets[args.id]
+    if not o then return false end
+    local q = K.copy(o)
+    q.name = o.name .. " (2)"
+    return S.ADMIN.presetSave(p, q.id and { name = q.name, x = q.x, y = q.y, cfg = q.cfg, locks = q.locks, ranges = q.ranges })
+end
+function S.ADMIN.presetDelete(p, args)
+    local d = S.store()
+    if not d.presets[args.id] then return false end
+    d.presets[args.id] = nil
+    S.pushPresets()
+    return true
+end
+function S.ADMIN.colony(p, args)
+    local x, y, w, h = tonumber(args.x), tonumber(args.y), tonumber(args.w), tonumber(args.h)
+    if not x or not y or not w or not h then return false end
+    local c = { x = math.floor(x), y = math.floor(y), w = K.clamp(math.floor(w), 10, 1000), h = K.clamp(math.floor(h), 10, 1000) }
+    for _, o in pairs(S.store().areas) do if K.touch(c, o) then return false, "IGUI_TWID_Why_touch", o.name end end
+    local px, py = tonumber(args.px) or c.x, tonumber(args.py) or c.y
+    if not K.inColony(c, px, py) then px, py = c.x, c.y end
+    c.px, c.py, c.pz = math.floor(px), math.floor(py), math.floor(tonumber(args.pz) or 0)
+    S.store().colony = c
+    return true
+end
+function S.ADMIN.colonyClear(p) S.store().colony = nil; return true end
+function S.ADMIN.bring(p, args)
+    local t = S.store().people[args.who]
+    if not t or t.dir ~= "out" then return false end
+    S.sendBack(args.who, t, "admin")
+    return true
+end
+function S.ADMIN.dump(p)
+    local d = S.store()
+    for id, a in pairs(d.areas) do LOG("dump area %s \"%s\" %d,%d left %s seats %d zombies made %d loaded %d", id, a.name, a.x, a.y, K.clock(a.endsAt - K.nowMs()), S.seats(id), a.spawned or 0, a.alive or 0) end
+    for id, c in pairs(d.cleanup) do LOG("dump clean-up %s: %d kinds left", id, K.countOf(c.outfits)) end
+    for n, t in pairs(d.people) do LOG("dump trip %s: %s %s area %s to %d,%d shield %s", n, t.dir, t.stage, tostring(t.area), t.to.x, t.to.y, tostring(t.shield)) end
+    for id, q in pairs(S.parties) do LOG("dump party %s: %s", id, table.concat(q.members, ", ")) end
+    return true
+end
+
+-- ------------------------------------------------------------------ what a client sees
+function S.stateFor(p, name)
+    local d, now = S.store(), K.nowMs()
+    local st = { v = K.VERSION, areas = {}, colony = d.colony, online = {}, invites = {}, hist = d.hist[name] or {} }
+    for id, a in pairs(d.areas) do
+        st.areas[#st.areas + 1] = { id = id, name = a.name, x = a.x, y = a.y, cfg = a.cfg, left = a.endsAt - now, opened = now - a.openedAt, seats = S.seats(id) }
+    end
+    local t = d.people[name]
+    if t then st.me = { dir = t.dir, stage = t.stage, area = t.area, name = t.areaName, guard = t.guardUntil and t.guardUntil - now or nil } end
+    local map = S.online()
+    for m in pairs(map) do st.online[#st.online + 1] = { m, S.partyOf(m) ~= nil, d.people[m] ~= nil } end
+    local q = S.partyOf(name)
+    if q then
+        st.party = { id = q.id, leader = q.leader, list = {} }
+        for _, m in ipairs(q.members) do
+            local o = d.people[m]
+            st.party.list[#st.party.list + 1] = { name = m, ready = q.ready[m] == true, online = map[m] ~= nil, stage = o and o.stage or nil, dir = o and o.dir or nil }
+        end
+    end
+    for id, inv in pairs(S.invites[name] or {}) do st.invites[#st.invites + 1] = { id = id, by = inv.by } end
+    if K.isAdmin(p) then
+        st.trips = {}
+        for n, o in pairs(d.people) do st.trips[#st.trips + 1] = { n, o.dir, o.stage, o.areaName, o.off ~= nil } end
+        st.alive = {}
+        for id, a in pairs(d.areas) do st.alive[id] = { a.spawned or 0, a.alive or 0 } end
+    end
+    return st
+end
+function S.push(p, name) K.toClient(p, "state", { st = S.stateFor(p, name or K.nameOf(p)) }) end
+function S.pushAll()
+    S.dirty, S.pushedAt = false, K.nowMs()
+    local _, list = S.online()
+    for _, p in ipairs(list) do S.push(p) end
+end
+-- the presets go to admins only; chosen = the one just saved, for the person who saved it
+function S.pushPresets(chosen, by)
+    local _, list = S.online()
+    for _, p in ipairs(list) do if K.isAdmin(p) then S.sendPresets(p, p == by and chosen or nil) end end
+end
+function S.sendPresets(p, chosen)
+    local l = {}
+    for _, q in pairs(S.store().presets) do l[#l + 1] = q end
+    table.sort(l, function(a, b) return a.name < b.name end)
+    K.toClient(p, "presets", { list = l, chosen = chosen })
+end
+
+-- ------------------------------------------------------------------ commands
+function S.admin(p, args)
+    if not K.isAdmin(p) then
+        LOG("%s asked for admin %s without the right", K.nameOf(p), tostring(args.op))
+        return say(p, "IGUI_TWID_Why_admin", nil, nil, true)
+    end
+    if args.op == "presets" then return S.sendPresets(p) end
+    local fn = S.ADMIN[args.op]
+    if not fn then return say(p, "IGUI_TWID_Why_unknown", nil, nil, true) end
+    local ok, good, why, a1 = pcall(fn, p, args)
+    LOG("admin %s: %s %s -> %s", K.nameOf(p), tostring(args.op), tostring(args.id or args.name or args.who or ""), ok and tostring(good) .. " " .. tostring(why or "") or "ERROR " .. tostring(good))
+    if ok and good then say(p, "IGUI_TWID_Msg_adminOk") else say(p, ok and why or "IGUI_TWID_Why_unknown", a1, nil, true) end
+    S.dirty = true
+end
+function S.handle(p, command, args)
+    if not p or not K.authority() then return end
+    args = type(args) == "table" and args or {}
+    local name = K.nameOf(p)
+    if command == "admin" then return S.admin(p, args)
+    elseif command == "hello" then return S.hello(p, name)
+    elseif command == "state" then return S.push(p, name)
+    elseif command == "travel" then return S.travel(p, args.area)
+    elseif command == "enter" then return S.enter(p, name) end
+    local t = S.store().people[name]
+    if command == "home" then
+        if not t or t.dir ~= "out" or (t.stage ~= "in" and t.stage ~= "guard") then return say(p, "IGUI_TWID_Why_notin", nil, nil, true) end
+        return S.sendBack(name, t, "home")
+    elseif command == "loaded" then
+        if t and args.n == t.n then t.loaded = true end
+        return
+    elseif command == "attacked" then
+        if t then S.endGuard(name, t, "attacked") end
+        return
+    end
+    if S.PARTY[command] then
+        S.PARTY[command](p, name, args)
+        S.dirty = true
+    end
+end
+
+-- ------------------------------------------------------------------ the clock (runs without any client asking)
+function S.onTick()
+    if not K.authority() then return end
+    local now = K.nowMs()
+    if now - (S.tickAt or 0) < 500 then return end
+    S.tickAt = now
+    local d = S.store()
+    local map = S.online()
+    local ending = {}
+    for id, a in pairs(d.areas) do
+        local left = a.endsAt - now
+        if left <= 0 then ending[#ending + 1] = id
+        elseif not a.warned and left <= a.cfg.warn * 60000 then
+            a.warned = true
+            S.note("IGUI_TWID_Note_warn", a.name, math.max(1, math.ceil(left / 60000)), true)
+        end
+    end
+    for _, id in ipairs(ending) do S.closeArea(id, "time") end
+    for _, name in ipairs(K.keys(d.people)) do
+        local t = d.people[name]
+        if t then S.step(name, t, map[name], now) end
+    end
+    S.partyTick(map, now)
+    if now - (S.zombieAt or 0) >= 1000 then
+        S.zombieAt = now
+        local players = {}
+        for name, p in pairs(map) do
+            local t = d.people[name]
+            players[#players + 1] = { x = p:getX(), y = p:getY(), hidden = t ~= nil and t.stage ~= "in" and t.stage ~= "guard" }
+        end
+        Z.tick(d, now, players)
+    end
+    if S.dirty and now - (S.pushedAt or 0) >= 700 then S.pushAll() end
+end
+
+if Events then
+    if Events.OnTick then Events.OnTick.Add(function() S.onTick() end) end
+    if Events.OnCharacterDeath then Events.OnCharacterDeath.Add(function(p) S.onDeath(p) end) end
+    if Events.OnClientCommand then
+        Events.OnClientCommand.Add(function(module, command, p, args) if module == K.NET then S.handle(p, command, args) end end)
+    end
+end
+LOG("THIS WORLD IS DIE %s loaded (phase 1)", K.VERSION)
+
+return S

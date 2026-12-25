@@ -1,0 +1,15 @@
+{
+    "Sandbox_HARMONIE_TWID": "HARMONIE - THIS WORLD IS DIE",
+    "Sandbox_TWID_Enabled": "เปิดใช้ม็อด",
+    "Sandbox_TWID_Enabled_tooltip": "ปิด: เดินทางไม่ได้",
+    "Sandbox_TWID_LoadTimeoutMinutes": "โหลดไม่สำเร็จ ให้พากลับใน (นาที)",
+    "Sandbox_TWID_LoadTimeoutMinutes_tooltip": "ผู้เล่นถูกพากลับจุดที่เดินทางมา",
+    "Sandbox_TWID_IdleTimeoutMinutes": "พร้อมแล้วแต่ไม่กด (นาที)",
+    "Sandbox_TWID_IdleTimeoutMinutes_tooltip": "ผู้เล่นกลับ colony และคืนที่ว่าง",
+    "Sandbox_TWID_ProtectSeconds": "อมตะและล่องหนหลังหน้าโหลด (วินาที)",
+    "Sandbox_TWID_ProtectSeconds_tooltip": "เริ่มนับเมื่อผู้เล่นกด ถ้าโจมตีจะหมดทันที",
+    "Sandbox_TWID_TravelFromColonyOnly": "เดินทางได้จาก colony เท่านั้น",
+    "Sandbox_TWID_TravelFromColonyOnly_tooltip": "มีผลเมื่อแอดมินตั้ง colony แล้ว แอดมินเดินทางได้จากทุกที่",
+    "Sandbox_TWID_ZombiesPerSecond": "สร้างซอมบี้ต่อวินาที",
+    "Sandbox_TWID_ZombiesPerSecond_tooltip": "ลดลงถ้าเซิร์ฟเวอร์กระตุก"
+}

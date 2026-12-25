@@ -1,0 +1,15 @@
+{
+    "Sandbox_HARMONIE_TWID": "HARMONIE - THIS WORLD IS DIE",
+    "Sandbox_TWID_Enabled": "Mod on",
+    "Sandbox_TWID_Enabled_tooltip": "Off: nobody can travel.",
+    "Sandbox_TWID_LoadTimeoutMinutes": "Loading: give up after (min)",
+    "Sandbox_TWID_LoadTimeoutMinutes_tooltip": "The player is put back where the trip began.",
+    "Sandbox_TWID_IdleTimeoutMinutes": "Ready but nobody presses (min)",
+    "Sandbox_TWID_IdleTimeoutMinutes_tooltip": "The player goes back to the colony and the seat is free.",
+    "Sandbox_TWID_ProtectSeconds": "Protection after the loading screen (s)",
+    "Sandbox_TWID_ProtectSeconds_tooltip": "Starts when the player presses. Attacking ends it.",
+    "Sandbox_TWID_TravelFromColonyOnly": "Travel only from the colony",
+    "Sandbox_TWID_TravelFromColonyOnly_tooltip": "Has effect once an admin has set the colony. Admins may always travel.",
+    "Sandbox_TWID_ZombiesPerSecond": "Zombies made in a second",
+    "Sandbox_TWID_ZombiesPerSecond_tooltip": "Lower it when the server stutters."
+}

@@ -120,7 +120,7 @@ def poster(mod, c1, c2, accent, draw_emblem, title_lines, sub=None, thai=None):
 # the mod-list icon (2026-10-09, after the renames: How to Survive, Car for
 # Crash and Mercenary Is Life still had their old icons -- one even said
 # "HOME MEDIC"): the poster's background and emblem, no words, 128 px
-ICON_MODS = {"HARMONIE_HomeMedic", "HARMONIE_SVU3Sandbox", "HARMONIE_ModernFirearmsSystemFix", "HARMONIE_EventNorEated"}
+ICON_MODS = {"HARMONIE_HomeMedic", "HARMONIE_SVU3Sandbox", "HARMONIE_ModernFirearmsSystemFix", "HARMONIE_EventNorEated", "HARMONIE_ThisWorldIsDie"}
 
 
 def icon(mod, c1, c2, accent, draw_emblem):
@@ -273,7 +273,26 @@ def e_thai(d, cx, cy):
     d.polygon(S(cx + 16, cy - 58, cx + 4, cy - 46, cx + 2, cy - 62), fill=W)
 
 
+def e_die(d, cx, cy):
+    # a gas mask from the front (the logo of the mod)
+    COAT, COAT_D, MASK, GLASS, FILT = (214, 164, 62, 255), (150, 108, 38, 255), (54, 66, 60, 255), (150, 230, 192, 255), (196, 74, 54, 255)
+    d.chord(S(cx - 74, cy - 84, cx + 74, cy + 74), 150, 390, fill=COAT)
+    d.arc(S(cx - 74, cy - 84, cx + 74, cy + 74), 150, 390, fill=COAT_D, width=int(7 * K))
+    d.rounded_rectangle(S(cx - 54, cy - 44, cx + 54, cy + 44), radius=30 * K, fill=MASK)
+    for side in (-1, 1):
+        x = cx + side * 27
+        d.ellipse(S(x - 21, cy - 32, x + 21, cy + 10), fill=(20, 28, 24, 255))
+        d.ellipse(S(x - 16, cy - 27, x + 16, cy + 5), fill=GLASS)
+        d.ellipse(S(x - 10, cy - 22, x - 1, cy - 13), fill=W)
+        d.rounded_rectangle(S(x + side * 14 - 15, cy + 22, x + side * 14 + 15, cy + 52), radius=8 * K, fill=FILT)
+        d.ellipse(S(x + side * 14 - 8, cy + 29, x + side * 14 + 8, cy + 45), fill=(240, 126, 96, 255))
+    d.rounded_rectangle(S(cx - 18, cy + 14, cx + 18, cy + 62), radius=10 * K, fill=(74, 88, 80, 255))
+    for i in range(3):
+        d.line(S(cx - 10, cy + 26 + i * 11, cx + 10, cy + 26 + i * 11), fill=(20, 28, 24, 255), width=int(4 * K))
+
+
 MODS = [
+    ("HARMONIE_ThisWorldIsDie", (74, 92, 44), (16, 26, 22), (240, 194, 74), e_die, ["This World", "Is Die"], "survival extraction", None),
     ("HARMONIE_GardenToPlate", (24, 84, 40), (10, 40, 18), (140, 230, 110), e_garden, ["From Garden", "to Plate"], "vitamins - farming - cooking", None),
     ("HARMONIE_HomeMedic", (130, 22, 34), (52, 8, 16), (255, 120, 120), e_medic, ["How to", "Survive"], "diagnosis - surgery - recovery", None),
     ("HARMONIE_LifestyleAudioTune", (70, 34, 140), (26, 12, 60), (200, 160, 255), e_audio, ["Lifestyle", "Audio Tune"], None, None),
