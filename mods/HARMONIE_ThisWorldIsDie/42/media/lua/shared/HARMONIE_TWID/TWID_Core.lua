@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.0: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.4.1: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -19,7 +19,7 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.4.0"
+K.VERSION = "0.4.1"
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12

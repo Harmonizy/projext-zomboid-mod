@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.0: the vehicles of an open area
+-- HARMONIE - THIS WORLD IS DIE 0.4.1: the vehicles of an open area
 -- (shared file; acts only where the world lives)
 --
 -- Places are chosen when the area opens, from the game's own map: parking
@@ -20,7 +20,7 @@ local Z = K.Zombies
 K.Cars = K.Cars or {}
 local V = K.Cars
 local function LOG(fmt, ...) K.log("Cars", fmt, ...) end
-V.EVERY, V.GAP, V.KEY = 2000, 8, 30      -- ms, tiles between two, percent with a key in the glove box
+V.EVERY, V.GAP, V.KEY = 1000, 8, 30      -- ms, tiles between two, percent with a key in the glove box
 V.MARKED = { "Engine", "GasTank", "GloveBox", "TruckBed", "Battery" }
 V.PLAIN = { "Base.CarNormal", "Base.SmallCar", "Base.SmallCar02", "Base.CarStationWagon", "Base.PickUpTruck", "Base.PickUpVan", "Base.Van", "Base.SUV", "Base.OffRoad", "Base.ModernCar" }
 
@@ -156,6 +156,7 @@ function V.make(a, s)
     end
     -- one that cannot be marked could never be taken away again
     if not mark(v, a.id) then call(v, "permanentlyRemove"); K.logOnce("mark", "Cars", "a vehicle could not be marked: taken away again"); return false end
+    V.remember(v)
     V.dress(v, a.cfg)
     a.carsMade = (a.carsMade or 0) + 1
     LOG("area %s: %s at %d,%d (%d of %d)", tostring(a.id), tostring(script), s.x, s.y, a.carsMade, a.cfg.cars)
@@ -167,27 +168,55 @@ local function occupied(v)
     for i = 0, (tonumber(call(v, "getMaxPassengers")) or 0) - 1 do if call(v, "getCharacter", i) then return true end end
     return false
 end
-function V.scan(store)
-    local list = call(getCell and getCell(), "getVehicles")
-    if not list then return end
-    local alive, gone = {}, 0
-    for i = list:size() - 1, 0, -1 do
-        local v = list:get(i)
-        local tag = v and V.tagOf(v)
-        if tag then
-            if store.areas[tag] then alive[tag] = (alive[tag] or 0) + 1
-            elseif not occupied(v) then call(v, "permanentlyRemove"); gone = gone + 1 end
+-- The cell's own list of vehicles is a Set: it has size() but no get(i). So:
+-- V.live remembers the marked ones we made or met, and a slow walk over the
+-- ground around the players finds the others (after a restart, a new visit).
+V.live = V.live or {}
+V.LOOK, V.STEP, V.SQUARES = 50, 2, 400     -- tiles around a player, tiles between two looks, looks in a second
+function V.remember(v)
+    for _, o in ipairs(V.live) do if o == v then return end end
+    V.live[#V.live + 1] = v
+end
+-- an unloaded vehicle is another object when it comes back
+local function here(v)
+    if getVehicleById then
+        local id = tonumber(call(v, "getId"))
+        return id ~= nil and getVehicleById(id) == v
+    end
+    return call(v, "getSquare") ~= nil
+end
+function V.look(players)
+    local side = math.floor(V.LOOK * 2 / V.STEP) + 1
+    for _ = 1, #players > 0 and V.SQUARES or 0 do
+        V.at_n = (V.at_n or -1) + 1
+        if V.at_n >= side * side then V.at_n, V.at_p = 0, (V.at_p or 1) + 1 end
+        if not V.at_p or V.at_p > #players then V.at_p = 1 end
+        local p, row = players[V.at_p], math.floor(V.at_n / side)
+        local sq = Z.square(math.floor(p.x) - V.LOOK + (V.at_n - row * side) * V.STEP, math.floor(p.y) - V.LOOK + row * V.STEP, 0)
+        local v = sq and call(sq, "getVehicleContainer")
+        if v and V.tagOf(v) then V.remember(v) end
+    end
+end
+function V.scan(store, players)
+    V.look(players)
+    local gone = 0
+    for i = #V.live, 1, -1 do
+        local v = V.live[i]
+        if not here(v) then table.remove(V.live, i)
+        elseif not store.areas[V.tagOf(v) or ""] and not occupied(v) then
+            table.remove(V.live, i)
+            call(v, "permanentlyRemove")
+            gone = gone + 1
         end
     end
-    for id, a in pairs(store.areas) do a.carsAlive = alive[id] or 0 end
     if gone > 0 then LOG("%d vehicle(s) of closed areas taken away", gone) end
 end
 function V.tick(store, now, players)
     if now - (V.at or 0) < V.EVERY then return end
     V.at = now
-    V.scan(store)
+    V.scan(store, players)
     if not V.on() then return end
-    local left = 2
+    local left = 1
     for _, a in pairs(store.areas) do
         for i, s in ipairs(a.cars or {}) do
             if left > 0 and not a.over and i <= (a.carsOpen or 0) and not s.done then

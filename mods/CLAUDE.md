@@ -2707,6 +2707,12 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   Never: IsoThumpable, safehouses, containers opened but not looted, vehicles.
   Sectors of 30 tiles once each (a.lootDone), nearest first; the loading
   screen waits for those within L.WAIT.
+- 0.4.1 (owner's console.txt, first real run): V.scan used getCell():getVehicles()
+  :get(i) -- the known trap (a Set). Now V.live + a slow look at the squares
+  around players (getVehicleContainer). The mock had a get(i): it has none now.
+  S.part runs each system alone, so one error no longer skips the rest of the
+  tick. Seen working in the real game (SP): the world map in our window, the
+  moodle and the Modern Status bar are made.
 - VEHICLES (TWID_Cars): places planned at opening from the map's zones
   (getVehicleZoneAt, "Nav" roads), made when loaded and 40+ tiles away. The
   mark is in PART modData (a vehicle's own is not saved). Marked ones whose
