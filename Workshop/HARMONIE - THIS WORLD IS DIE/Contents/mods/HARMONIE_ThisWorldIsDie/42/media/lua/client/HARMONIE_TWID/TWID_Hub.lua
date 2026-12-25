@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: joins the HARMONIE hub from here
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: joins the HARMONIE hub from here
 -- (client). Same way as ROCK N ROLE: the hub files live in our other mods,
 -- this file adds to them at run time. Without the hub the mod works alone.
 --============================================================================
@@ -11,6 +11,8 @@ require "HARMONIE_TWID/TWID_Admin"
 require "HARMONIE_TWID/TWID_Float"
 require "HARMONIE_TWID/TWID_Status"
 require "HARMONIE_TWID/TWID_Exit"
+require "HARMONIE_TWID/TWID_Raid"
+require "HARMONIE_TWID/TWID_WorldMap"
 local K = HARMONIE_TWID
 local C = K.Client
 K.HubLink = K.HubLink or {}
@@ -34,6 +36,11 @@ function HL.debug(add, player, target)
     add(K.T("IGUI_TWID_Dbg_Open"), function() K.openWindow("admin") end)
     add(K.T("IGUI_TWID_Dbg_Dump"), function() C.send("admin", { op = "dump" }) end)
     for _, n in ipairs({ 0, 50, 95 }) do add(K.T("IGUI_TWID_Dbg_Rad", tostring(n)), function() C.send("admin", { op = "rad", v = n }) end) end
+    -- the first places one wants; all others are on the admin page
+    for i, q in ipairs(K.AdminPage.places()) do
+        if i <= 8 then add(K.T("IGUI_TWID_Dbg_Tp", q.name), function() C.send("admin", { op = "tp", x = q.x, y = q.y, z = q.z or 0 }) end) end
+    end
+    add(K.T("IGUI_TWID_Dbg_TpMore"), function() K.AdminPage.mode = "tp"; K.openWindow("admin") end)
     add(K.T("IGUI_TWID_Dbg_Icon"), function() K.Float.resetPlace() end)
 end
 function HL.link(why)

@@ -102,14 +102,22 @@ option HARMONIE_TWID.RecoverSeconds
     translation = TWID_RecoverSeconds,
 }
 
-option HARMONIE_TWID.RadiationHurtPerMinute
+option HARMONIE_TWID.Burns
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_Burns,
+}
+
+option HARMONIE_TWID.BurnMinutes
 {
     type = integer,
-    min = 0,
-    max = 100,
-    default = 10,
+    min = 1,
+    max = 60,
+    default = 3,
     page = HARMONIE_TWID,
-    translation = TWID_RadiationHurtPerMinute,
+    translation = TWID_BurnMinutes,
 }
 
 option HARMONIE_TWID.FilterMinutes
