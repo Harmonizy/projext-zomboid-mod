@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: the full screen window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: the full screen window (client)
 --
 -- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), admin
 -- (TWID_Admin.lua). Closed with the button or ESC. The map and the name box
@@ -139,7 +139,7 @@ end
 function K.closeWindow()
     local w = WIN.instance
     if not w then return end
-    if K.AdminPage and w.box then K.AdminPage.get().name = w.box:getInternalText() end
+    if K.AdminPage and w.box then K.AdminPage.pack() end
     WIN.instance = nil
     w:dropBox()
     w:setVisible(false)
@@ -170,12 +170,20 @@ function W:createChildren()
     self.box:instantiate()
     self:addChild(self.box)
     self.box:setVisible(false)
+    self.box2 = ISTextEntryBox:new(K.AdminPage and K.AdminPage.storyText() or "", 0, 0, 200, 24)
+    self.box2:initialise()
+    self.box2:instantiate()
+    self:addChild(self.box2)
+    self.box2:setVisible(false)
 end
 -- a text box that keeps the keyboard after it is gone swallows every key
 function W:dropBox()
-    if not self.box then return end
-    if self.box.unfocus then self.box:unfocus() end
-    self.box:setVisible(false)
+    for _, b in ipairs({ self.box or false, self.box2 or false }) do
+        if b then
+            if b.unfocus then b:unfocus() end
+            b:setVisible(false)
+        end
+    end
 end
 function W:setTab(id)
     if id == "admin" and not C.admin() then id = "map" end
@@ -201,7 +209,7 @@ end
 function W:isKeyConsumed(key) return key == Keyboard.KEY_ESCAPE end
 function W:onKeyRelease(key) if key == Keyboard.KEY_ESCAPE then K.closeWindow(); return true end end
 function W:onMouseDown(x, y)
-    if self.box and self.box.unfocus and self.box:isVisible() then self.box:unfocus() end
+    for _, b in ipairs({ self.box or false, self.box2 or false }) do if b and b.unfocus and b:isVisible() then b:unfocus() end end
     return true
 end
 function W:onRightMouseDown(x, y) return true end
@@ -329,7 +337,7 @@ function W:prerender()
     if sw ~= self.width or sh ~= self.height then self:setWidth(sw); self:setHeight(sh) end
     self:drawRect(0, 0, self.width, self.height, 1, COL.bg[1], COL.bg[2], COL.bg[3])
     -- the parts of the last frame stay; a page that does not use one hides it
-    for _, k in ipairs({ "map", "box" }) do
+    for _, k in ipairs({ "map", "box", "box2" }) do
         local c = self[k]
         if c then
             local show = c.used == true

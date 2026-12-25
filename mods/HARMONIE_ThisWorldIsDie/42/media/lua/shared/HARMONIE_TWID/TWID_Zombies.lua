@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: the zombies of an open area
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: the zombies of an open area
 -- (shared file; acts only where the world lives)
 --
 -- Owner: "zombies come only from opening an area and are deleted when its
@@ -105,10 +105,11 @@ function Z.scan(store, now)
 end
 
 -- ------------------------------------------------------------------ make
-function Z.make(a, x, y)
+function Z.make(a, x, y, level)
+    level = level or 0
     local ok, list
-    if a.cfg.zhealth == 100 then ok, list = pcall(addZombiesInOutfit, x, y, 0, 1, nil, 50)
-    else ok, list = pcall(addZombiesInOutfit, x, y, 0, 1, nil, 50, false, false, false, false, false, false, a.cfg.zhealth / 100) end
+    if a.cfg.zhealth == 100 then ok, list = pcall(addZombiesInOutfit, x, y, level, 1, nil, 50)
+    else ok, list = pcall(addZombiesInOutfit, x, y, level, 1, nil, 50, false, false, false, false, false, false, a.cfg.zhealth / 100) end
     if not ok or not list then
         K.logOnce("make:" .. tostring(a.id), "Zombies", "area %s: the game made no zombie: %s", tostring(a.id), tostring(list))
         return 0
@@ -202,7 +203,8 @@ function Z.tick(store, now, players)
     local room = K.num("ZombiesPerSecond")
     for aid, a in pairs(store.areas) do
         a.alive = present[aid] and present[aid].n or 0
-        if K.zombieBudget(a.cfg) > 0 then
+        -- a bunker fills its own floors (TWID_Bunker)
+        if not a.bk and K.zombieBudget(a.cfg) > 0 then
             local seen, made = {}, 0
             for _, p in ipairs(players) do
                 if K.inArea(a, p.x, p.y, Z.REACH) then

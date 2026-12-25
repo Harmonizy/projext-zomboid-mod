@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -9,6 +9,7 @@
 --   colony  = { x, y, w, h, px, py }      px, py = where people arrive
 --   rad     = { [user] = { v } }, sky     (TWID_Radiation, TWID_Sky)
 --   board, mis, stat                      (TWID_Missions)
+--   bunkers = { every block built under the ground and not yet taken away }
 --   people  = { [user] = trip }, hist = { [user] = { ... } } }
 --
 -- A trip: { dir = "out" | "back", stage, area, to = {x,y,z}, from = {x,y,z}, n }
@@ -22,13 +23,16 @@
 --
 -- Time is up: an area with people in it stays for OvertimeMinutes more
 -- (a.over, severe radiation), then the rest is brought back.
+-- a.opensAt: before it nobody can travel there (cfg.delay); cfg.entry = how
+-- long the gate stays open; a.set = "open" | "shut" by an admin (K.gate).
+-- a.desc / a.tpl = the story of the place (own words / of a ready made one).
 -- a.exits = { { x, y, ok } }: one can only leave there (cfg.exits 0 = anywhere)
 -- a.hots  = { { x, y, r } }: hot spots, shown to admins only
 --
--- Client -> server: hello, state, travel {area}, home, loaded {n}, enter,
+-- Client -> server: hello, state, travel {area}, cancel, hatch {dir}, core, home, loaded {n}, enter,
 --   attacked, invite {who}, accept {id}, decline {id}, leave, kick {who},
 --   ready {on}, mTake / mDrop / mGive / mClaim {id}, admin {op, ...}
--- Server -> client: state, presets, go, ready, entered, freed, shield, msg, note, rad
+-- Server -> client: state, presets, go, ready, entered, freed, shield, msg, note, rad, jump
 --============================================================================
 
 require "HARMONIE_TWID/TWID_Core"
@@ -38,6 +42,8 @@ require "HARMONIE_TWID/TWID_Sky"
 require "HARMONIE_TWID/TWID_Loot"
 require "HARMONIE_TWID/TWID_Cars"
 require "HARMONIE_TWID/TWID_Missions"
+require "HARMONIE_TWID/TWID_Bunker"
+require "HARMONIE_TWID/TWID_Templates"
 local K = HARMONIE_TWID
 local call = K.call
 local Z = K.Zombies
@@ -57,7 +63,7 @@ function S.store()
     local d
     if ModData then d = ModData.getOrCreate("HARMONIE_TWID") else S.mem = S.mem or {}; d = S.mem end
     if not d.v then d.v = 2 end
-    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad", "mis", "stat" }) do if type(d[k]) ~= "table" then d[k] = {} end end
+    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad", "mis", "stat", "bunkers" }) do if type(d[k]) ~= "table" then d[k] = {} end end
     if d.v < 2 then
         -- areas from 0.1.0 had no ways out and no hot spots
         for _, a in pairs(d.areas) do a.cfg = K.cleanCfg(a.cfg); a.cfg.exits, a.cfg.hot, a.exits, a.hots = 0, 0, {}, {} end
@@ -175,7 +181,7 @@ function S.home()
     if c then return c.px or c.x, c.py or c.y, c.pz or 0 end
     return nil
 end
--- why: home, closed, idle, loadfail, relog, admin. origin = back to where the trip began
+-- why: home, closed, idle, loadfail, relog, admin, cancel. origin = back to where the trip began
 function S.sendBack(name, t, why, origin)
     local map = S.online()
     local p = map[name]
@@ -183,7 +189,7 @@ function S.sendBack(name, t, why, origin)
     if origin or not x then x, y, z = t.from.x, t.from.y, t.from.z end
     LOG("%s goes back (%s) from %s, stage %s, to %d,%d", name, tostring(why), tostring(t.areaName), tostring(t.stage), x, y)
     if why == "home" then K.Missions.onHome(S.store(), name, t) end
-    history(name, t, why)
+    if why ~= "cancel" then history(name, t, why) end
     t.dir, t.why, t.seat, t.inAt, t.guardUntil, t.fix, t.landOk = "back", why, false, nil, nil, 0, nil
     t.at, t.readyAt = K.nowMs(), nil
     S.shield(name, t, true)
@@ -212,6 +218,7 @@ function S.cannotGo(p, name)
 end
 -- a landing point far from the people who are there already
 function S.pickPoint(a)
+    if a.bk then return a.x, a.y end      -- first to the ground above it
     local others = {}
     for _, t in pairs(S.store().people) do if t.area == a.id and t.dir == "out" and t.to then others[#others + 1] = t.to end end
     for name, p in pairs(S.online()) do
@@ -233,6 +240,9 @@ function S.travel(p, areaId)
     if not K.on("Enabled") then return say(p, "IGUI_TWID_Why_off", nil, nil, true) end
     local a = d.areas[areaId]
     if not a then return say(p, "IGUI_TWID_Why_closed", nil, nil, true) end
+    local gate = K.gate(a, K.nowMs())
+    if gate ~= "open" then return say(p, gate == "soon" and "IGUI_TWID_Why_soon" or "IGUI_TWID_Why_shut", nil, nil, true) end
+    if a.bk and a.bk.bad then return say(p, "IGUI_TWID_Why_nobunker", nil, nil, true) end
     if a.endsAt - K.nowMs() < 60000 then return say(p, "IGUI_TWID_Why_late", nil, nil, true) end
     local q = S.partyOf(name)
     local group = q and q.members or { name }
@@ -312,6 +322,15 @@ function S.step(name, t, p, now)
     if t.stage == "go" then
         if S.arrived(p, t) then t.stage, t.prepAt = "prep", now
         elseif now - (t.sentAt or 0) >= S.RESEND_MS then sendGo(name, t, p) end
+    elseif t.stage == "prep" and a and a.bk and t.to.z >= 0 then
+        -- above the bunker: wait until it is built, then down
+        if a.bk.bad then return S.sendBack(name, t, "loadfail", true) end
+        if not a.bk.built then
+            if not S.arrived(p, t) then t.stage = "go" end
+            return
+        end
+        local x, y, z = K.Bunker.spot(a.bk, 1, "up")
+        return moveTo(name, t, x, y, z, p)
     elseif t.stage == "prep" then
         if not t.landOk then
             local x, y, z = S.freeSquare(name, t, a)
@@ -330,7 +349,7 @@ function S.step(name, t, p, now)
         end
         if not S.arrived(p, t) then t.stage = "go"; return end
         local spent = now - t.prepAt
-        local zombies = not a or (Z.ready(a, t.to.x, t.to.y) and K.Loot.ready(a, t.to.x, t.to.y)) or spent > S.PREP_MAX_MS
+        local zombies = not a or a.bk or (Z.ready(a, t.to.x, t.to.y) and K.Loot.ready(a, t.to.x, t.to.y)) or spent > S.PREP_MAX_MS
         if t.loaded and spent >= S.PREP_MIN_MS and zombies then
             t.stage, t.readyAt = "ready", now
             K.toClient(p, "ready", { n = t.n })
@@ -401,22 +420,24 @@ end
 -- ------------------------------------------------------------------ areas
 function S.openArea(by, args)
     local d = S.store()
-    local a = { x = math.floor(tonumber(args.x) or -1), y = math.floor(tonumber(args.y) or -1), cfg = K.cleanCfg(args.cfg), name = K.cleanName(args.name) }
+    local a = { x = math.floor(tonumber(args.x) or -1), y = math.floor(tonumber(args.y) or -1), cfg = K.cleanCfg(args.cfg), name = K.cleanName(args.name), desc = K.cleanDesc(args.desc), tpl = K.Templates.id(args.tpl) }
     if a.x < 0 or a.y < 0 or a.x > 100000 or a.y > 100000 then return nil, "IGUI_TWID_Why_place" end
     if a.name == "" then return nil, "IGUI_TWID_Why_name" end
     if K.countOf(d.areas) >= K.MAX_AREAS then return nil, "IGUI_TWID_Why_many", K.MAX_AREAS end
     for _, o in pairs(d.areas) do if K.touch(a, o) then return nil, "IGUI_TWID_Why_touch", o.name end end
     if d.colony and K.touch(a, d.colony) then return nil, "IGUI_TWID_Why_touchcolony" end
     a.id, a.by, a.openedAt = newId("a"), by, K.nowMs()
-    a.endsAt = a.openedAt + a.cfg.minutes * 60000
+    a.opensAt = a.openedAt + a.cfg.delay * 60000
+    a.endsAt = a.opensAt + a.cfg.minutes * 60000
     a.outfits, a.done, a.left, a.spawned = {}, {}, {}, 0
     a.exits, a.hots = K.spread(a, a.cfg.exits), K.spread(a, a.cfg.hot)
     a.marks = K.spread(a, K.Missions.MARKS)
     for _, h in ipairs(a.hots) do h.r = K.rand(8, 16) end
     d.areas[a.id] = a
-    K.Cars.plan(a)
+    K.Bunker.start(a)
+    if not a.bk then K.Cars.plan(a) end
     LOG("area %s \"%s\" opened by %s at %d,%d (%s %dx%d, %d min, %d people, up to %d zombies, %s, %d ways out, %d hot spots)", a.id, a.name, tostring(by), a.x, a.y, a.cfg.shape, a.cfg.w, a.cfg.h, a.cfg.minutes, a.cfg.people, K.zombieBudget(a.cfg), a.cfg.kind, #a.exits, #a.hots)
-    S.note("IGUI_TWID_Note_open", a.name, a.cfg.minutes)
+    if a.cfg.delay > 0 then S.note("IGUI_TWID_Note_soon", a.name, a.cfg.delay) else S.note("IGUI_TWID_Note_open", a.name, a.cfg.minutes) end
     S.dirty = true
     return a
 end
@@ -482,11 +503,35 @@ function S.settle(a, list, what)
         end
     end
 end
+-- the clock of the gate: tell everybody when it moves
+function S.gateTick(a, now)
+    local g = K.gate(a, now)
+    if a.gateWas and a.gateWas ~= g then
+        LOG("area %s \"%s\": the gate is %s now", a.id, a.name, g)
+        if g == "open" then S.note("IGUI_TWID_Note_open", a.name, string.format("%.0f", math.max(1, math.ceil((a.endsAt - now) / 60000))))
+        elseif g == "shut" and not a.over then S.note("IGUI_TWID_Note_gateshut", a.name, nil, true) end
+        S.dirty = true
+    end
+    a.gateWas = g
+end
+-- the game was paused (single player): that time does not count anywhere
+S.PAUSE_MS = 3000
+function S.skip(gap)
+    local d = S.store()
+    LOG("%.0f s of pause do not count", gap / 1000)
+    local function shift(o, keys) for _, k in ipairs(keys) do if type(o[k]) == "number" then o[k] = o[k] + gap end end end
+    for _, a in pairs(d.areas) do
+        shift(a, { "openedAt", "opensAt", "endsAt" })
+        for _, k in ipairs(K.keys(a.done)) do a.done[k] = a.done[k] + gap end
+    end
+    for _, t in pairs(d.people) do shift(t, { "at", "readyAt", "sentAt", "prepAt", "inAt", "guardUntil", "off" }) end
+    S.dirty = true
+end
 -- may this person leave the area here? -> true, or false and the tiles to go
 function S.atExit(p, t)
     local a = S.store().areas[t.area]
     if not a or #(a.exits or {}) == 0 or K.isAdmin(p) then return true end
-    local _, far = K.nearExit(a, p:getX(), p:getY())
+    local _, far = K.nearExit(a, p:getX(), p:getY(), p:getZ())
     return far <= K.EXIT_REACH, far
 end
 
@@ -585,9 +630,28 @@ function S.ADMIN.extend(p, args)
     a.over = nil
     return true
 end
+-- the gate by hand: open now, shut, or by the clock again
+function S.ADMIN.gate(p, args)
+    local a = S.store().areas[args.id]
+    if not a then return false end
+    local now = K.nowMs()
+    if args.set == "open" then
+        a.set = "open"
+        if a.opensAt and a.opensAt > now then a.opensAt, a.endsAt = now, now + a.cfg.minutes * 60000 end
+    elseif args.set == "shut" then a.set = "shut" else a.set = nil end
+    return true
+end
+-- straight to a place, without a trip. The client moves itself, as always.
+function S.ADMIN.tp(p, args)
+    local x, y, z = tonumber(args.x), tonumber(args.y), tonumber(args.z) or 0
+    if not x or not y or x ~= x or y ~= y or x < 0 or y < 0 or x > 100000 or y > 100000 or z < -32 or z > 31 then return false end
+    if S.store().people[K.nameOf(p)] and S.store().people[K.nameOf(p)].stage ~= "in" then return false, "IGUI_TWID_Why_away", K.nameOf(p) end
+    K.toClient(p, "jump", { x = math.floor(x), y = math.floor(y), z = math.floor(z), far = true })
+    return true
+end
 local function presetFrom(args)
     return {
-        name = K.cleanName(args.name), x = tonumber(args.x) and math.floor(args.x) or nil, y = tonumber(args.y) and math.floor(args.y) or nil,
+        name = K.cleanName(args.name), desc = K.cleanDesc(args.desc), tpl = K.Templates.id(args.tpl), x = tonumber(args.x) and math.floor(args.x) or nil, y = tonumber(args.y) and math.floor(args.y) or nil,
         cfg = K.cleanCfg(args.cfg), locks = K.cleanLocks(args.locks), ranges = K.cleanRanges(args.ranges),
     }
 end
@@ -611,7 +675,7 @@ function S.ADMIN.presetCopy(p, args)
     if not o then return false end
     local q = K.copy(o)
     q.name = o.name .. " (2)"
-    return S.ADMIN.presetSave(p, q.id and { name = q.name, x = q.x, y = q.y, cfg = q.cfg, locks = q.locks, ranges = q.ranges })
+    return S.ADMIN.presetSave(p, q.id and { name = q.name, desc = q.desc, tpl = q.tpl, x = q.x, y = q.y, cfg = q.cfg, locks = q.locks, ranges = q.ranges })
 end
 function S.ADMIN.presetDelete(p, args)
     local d = S.store()
@@ -667,7 +731,11 @@ function S.stateFor(p, name)
     local d, now = S.store(), K.nowMs()
     local st = { v = K.VERSION, areas = {}, colony = d.colony, online = {}, invites = {}, hist = d.hist[name] or {} }
     for id, a in pairs(d.areas) do
-        st.areas[#st.areas + 1] = { id = id, name = a.name, x = a.x, y = a.y, cfg = a.cfg, left = a.endsAt - now, opened = now - a.openedAt, seats = S.seats(id),
+        local gate, gateLeft = K.gate(a, now)
+        local bk = K.Bunker.state(a)
+        -- the plan of the rooms only for who is there
+        if bk and not (d.people[name] and d.people[name].area == id) and not K.isAdmin(p) then bk.f = nil end
+        st.areas[#st.areas + 1] = { gate = gate, gateLeft = gateLeft, set = a.set, desc = a.desc, tpl = a.tpl, bk = bk, id = id, name = a.name, x = a.x, y = a.y, cfg = a.cfg, left = a.endsAt - now, opened = now - a.openedAt, seats = S.seats(id),
             exits = a.exits, hots = K.isAdmin(p) and a.hots or nil, over = a.over, overLeft = a.over and a.endsAt + K.num("OvertimeMinutes") * 60000 - now or nil }
     end
     local t = d.people[name]
@@ -737,8 +805,17 @@ function S.handle(p, command, args)
     if command == "home" then
         if not t or t.dir ~= "out" or (t.stage ~= "in" and t.stage ~= "guard") then return say(p, "IGUI_TWID_Why_notin", nil, nil, true) end
         local ok, far = S.atExit(p, t)
+        if not ok and far >= 99999 then return say(p, "IGUI_TWID_Why_bkexit", nil, nil, true) end
         if not ok then return say(p, "IGUI_TWID_Why_noexit", math.ceil(far), nil, true) end
         return S.sendBack(name, t, "home")
+    elseif command == "cancel" then
+        -- only on the way there, before the last press
+        if not t or t.dir ~= "out" or (t.stage ~= "go" and t.stage ~= "prep" and t.stage ~= "ready") then return end
+        return S.sendBack(name, t, "cancel", true)
+    elseif K.Bunker.CMD[command] then
+        local a = K.Missions.inTrip(t) and S.store().areas[t.area] or nil
+        if a and a.bk and a.bk.built then return K.Bunker.CMD[command](p, name, args, a) end
+        return
     elseif command == "loaded" then
         if t and args.n == t.n then t.loaded = true end
         return
@@ -772,12 +849,14 @@ function S.onTick()
     if not K.authority() then return end
     local now = K.nowMs()
     if now - (S.tickAt or 0) < 500 then return end
+    if S.tickAt and now - S.tickAt > S.PAUSE_MS and not (isServer and isServer()) then S.skip(now - S.tickAt) end
     S.tickAt = now
     local d = S.store()
     local map = S.online()
     local ending = {}
     for id, a in pairs(d.areas) do
         local left = a.endsAt - now
+        S.gateTick(a, now)
         if left <= 0 then if not S.overtime(id, a, map, now) then ending[#ending + 1] = id end
         elseif not a.warned and left <= a.cfg.warn * 60000 then
             a.warned = true
@@ -793,9 +872,10 @@ function S.onTick()
     local players = {}
     for name, p in pairs(map) do
         local t = d.people[name]
-        players[#players + 1] = { x = p:getX(), y = p:getY(), hidden = t ~= nil and t.stage ~= "in" and t.stage ~= "guard" }
+        players[#players + 1] = { x = p:getX(), y = p:getY(), z = p:getZ(), hidden = t ~= nil and t.stage ~= "in" and t.stage ~= "guard" }
     end
     S.part("Loot", K.Loot.tick, d, players)
+    S.part("Bunker", K.Bunker.tick, d, now, map, players)
     if now - (S.zombieAt or 0) >= 1000 then
         S.zombieAt = now
         S.part("Cars", K.Cars.tick, d, now, players)
@@ -815,6 +895,6 @@ if Events then
         Events.OnClientCommand.Add(function(module, command, p, args) if module == K.NET then S.handle(p, command, args) end end)
     end
 end
-LOG("THIS WORLD IS DIE %s loaded (phase 4)", K.VERSION)
+LOG("THIS WORLD IS DIE %s loaded", K.VERSION)
 
 return S

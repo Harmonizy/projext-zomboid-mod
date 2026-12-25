@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.4.1: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.5.0: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -74,6 +74,27 @@ function C.tell(text, bad)
     end
 end
 
+-- ------------------------------------------------------------------ single player: a paused game does not load
+-- In a pause the game's clock (OnTick) stands still, and with it the jump,
+-- the ground and our own steps; only the screen is still drawn. Found
+-- 2026-12-25: "loading" for 13 minutes. So the loading screen (it is drawn
+-- in a pause too) lets the game run again. In multiplayer there is no pause.
+function C.unpause()
+    if (isClient and isClient()) or K.nowMs() - (C.pauseAt or 0) < 500 then return false end
+    C.pauseAt = K.nowMs()
+    local paused = isGamePaused and isGamePaused() == true
+    local speed = getGameSpeed and tonumber(getGameSpeed())
+    if not paused and speed ~= 0 then return false end
+    -- the game's own menu is open: leave it alone
+    local menu = MainScreen and MainScreen.instance
+    if menu and call(menu, "isReallyVisible") == true then return false end
+    local sc = UIManager and UIManager.getSpeedControls and UIManager.getSpeedControls()
+    if setGameSpeed then pcall(setGameSpeed, 1) elseif sc then call(sc, "SetCurrentGameSpeed", 1) end
+    if isGamePaused and isGamePaused() == true and sc then call(sc, "SetCurrentGameSpeed", 1) end
+    LOG("the game was paused behind the loading screen: running again (paused now: %s)", tostring(isGamePaused and isGamePaused()))
+    return true
+end
+
 -- ------------------------------------------------------------------ hold still while the loading screen is up
 function C.lock(on)
     local p = C.me()
@@ -87,6 +108,9 @@ function C.near(p, l) return K.dist(p:getX(), p:getY(), l.x + 0.5, l.y + 0.5) < 
 function C.move(l)
     local p = C.me()
     if not p or C.near(p, l) then return end
+    -- the game has to know that there is something below or above
+    local map = l.z ~= 0 and getCell and call(getCell(), "getChunkMap", 0)
+    if map then call(map, "calculateZExtentsForChunkMap") end
     local car = call(p, "getVehicle")
     if car then
         call(car, "exit", p)
@@ -143,6 +167,37 @@ function C.H.go(a)
         l.moveAt = now + (l.moves and 0 or 700)       -- first the picture, then the jump
     elseif not l.moveAt then l.moveAt = now end
     C.lock(true)
+end
+-- straight to a place without the loading screen: a hatch, an admin's teleport.
+-- Below the ground there is nothing until the ground above it is loaded.
+function C.H.jump(a)
+    if C.load then return end
+    C.jump = { x = a.x, y = a.y, z = a.z or 0, at = K.nowMs(), far = a.far }
+    C.jumpTick()
+end
+function C.jumpTick()
+    local j, p, now = C.jump, C.me(), K.nowMs()
+    if not j or not p then return end
+    if C.near(p, j) or C.load or now - j.at > 30000 then
+        if now - j.at > 30000 then LOG("the way to %d,%d,%d did not work", j.x, j.y, j.z) end
+        C.jump = nil
+        return
+    end
+    if j.tryAt and now < j.tryAt then return end
+    j.tryAt = now + 1000
+    if j.z < 0 and not K.Zombies.square(j.x, j.y, j.z) then
+        if K.dist(p:getX(), p:getY(), j.x, j.y) > 30 then C.move({ x = j.x, y = j.y, z = 0 }) end
+        return
+    end
+    C.move(j)
+end
+-- away from the loading screen, back to where the trip began
+function C.cancel()
+    local l = C.load
+    if not l or l.dir ~= "out" or K.nowMs() - (l.cancelAt or 0) < 1500 then return end
+    l.cancelAt = K.nowMs()
+    LOG("trip cancelled by the player")
+    C.send("cancel")
 end
 function C.H.ready(a)
     local l = C.load
@@ -212,7 +267,10 @@ function C.onTick()
     local l = C.load
     if l then
         if not C.locked then C.lock(true) end
-        if l.moveAt and now >= l.moveAt then l.moveAt = nil; C.move(l) end
+        if l.moveAt and now >= l.moveAt then
+            -- never into the ground before the rooms have arrived here
+            if l.z < 0 and not K.Zombies.square(l.x, l.y, l.z) then l.moveAt = now + 500 else l.moveAt = nil; C.move(l) end
+        end
         local sq = K.Zombies.square(l.x, l.y, l.z)
         if C.near(p, l) and sq then
             l.hereAt = l.hereAt or now
@@ -231,11 +289,8 @@ function C.onTick()
     local q = C.rad
     if q and q.v >= 1 then
         K.Rad.capEndurance(p, q.v, 0)
-        if q.v >= 100 then
-            if call(p, "isRunning") then call(p, "setRunning", false) end
-            if call(p, "isSprinting") then call(p, "setSprinting", false) end
-        end
     end
+    if C.jump then C.jumpTick() end
     if now - (C.slowAt or 0) >= 1000 then
         C.slowAt = now
         if C.mine then K.setShield(p, true) end
@@ -257,7 +312,7 @@ if Events then
     if Events.OnCreatePlayer then
         Events.OnCreatePlayer.Add(function(i)
             if (tonumber(i) or 0) ~= 0 then return end
-            C.load, C.guardUntil, C.mine, C.locked, C.others, C.rad = nil, nil, false, nil, {}, nil
+            C.load, C.guardUntil, C.mine, C.locked, C.others, C.rad, C.jump = nil, nil, false, nil, {}, nil, nil
             if K.Loading and K.Loading.close then K.Loading.close() end
             C.helloAt = K.nowMs() + 2500
         end)

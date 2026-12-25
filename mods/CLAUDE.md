@@ -2690,6 +2690,32 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   filters, HUD, extraction points. 3 (0.3.0, done) containers filled again +
   vehicles (tagged ones only). 4 (0.4.0, done) missions, rewards, fuller
   log. Balance numbers are first guesses: change them after a real test.
+- 0.5.0 (owner 2026-12-25), NOT yet tried in the real game:
+  * PAUSE (single player): OnTick stands still in a pause, so "loading" took
+    13 minutes. The loading screen is drawn in a pause too -> C.unpause() sets
+    the speed to 1 (not while the game's own menu is open). S.skip(gap): a gap
+    of > 3 s between two ticks in SP is given back to every clock.
+  * GATE: cfg.delay / cfg.entry + a.set by hand -> K.gate(a, now). minutes
+    count from the opening (a.opensAt), not from the announcement.
+  * STORY: a.desc (own words) or a.tpl (TWID_Templates id, read in the
+    language of each client). Templates are code, presets are the store.
+  * BUNKER (TWID_Bunker, TWID_Raid): cfg.mode = "bunker", always 40 x 40,
+    3 x 3 rooms, floors below z -3 (-9, -15 when something not ours is there).
+    The ground is loaded only with somebody there: trip to the surface, build
+    B.STEP squares in half a second, then down. store.bunkers = blocks to take
+    away; an old one is wiped before a new one is built over it. Walls need
+    transmitCompleteItemToClients, addFloor does not. getSprite makes up a
+    picture for unknown names: B.known looks at its properties. Going down on
+    the client: calculateZExtentsForChunkMap first, and only when the square
+    is there. Rooms (BuildingRoomsEditor) are best effort. Z / L / V leave
+    areas with a.bk alone. Things left below are lost at the end (told).
+  * exits may carry z; K.nearExit gives 99999 for another floor.
+  * RADIATION: 2 points = 1 percent, no health loss, running stays. BURNS:
+    raw level >= 2 without a HazmatSuit (a mask does not count), R.burnAt.
+  * Admin teleport: op "tp" -> client "jump" (also used by hatches).
+  * ISWorldMap.render is wrapped for the colony sign; nothing is written into
+    the player's map.
+  * `x and false or nil` is always nil: write an if (Exit menu bug).
 - MISSIONS (TWID_Missions): one board for all (d.board, new every
   MissionHours), d.mis[user].active keeps COPIES with progress, so a new board
   or a death never touches a taken one. Taking, handing over and the reward
