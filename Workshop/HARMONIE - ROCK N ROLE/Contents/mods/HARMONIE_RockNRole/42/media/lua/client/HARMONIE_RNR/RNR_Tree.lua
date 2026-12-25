@@ -687,7 +687,7 @@ function W:drawPanel(g, st)
         C.tell(T(pinned and "IGUI_RNR_Unpinned" or "IGUI_RNR_Pinned", C.profName(i)))
     end
     local lvl = T("IGUI_RNR_ProfLevel", tostring(K.profLevel(st, i)))
-    local num = string.format("%02d", i - K.ringOf(i) + 1) .. (pr.en ~= C.profName(i) and "  " .. pr.en or "")
+    local num = string.format("%02d", i) .. (pr.en ~= C.profName(i) and "  " .. pr.en or "")
     -- a long name gets smaller letters before it is cut
     local function nameFont(room)
         for _, f in ipairs({ L, M }) do if tw(C.profName(i), f) <= room then return f end end

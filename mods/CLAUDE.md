@@ -2475,6 +2475,11 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.15.2: the owner's own portraits of the five Lifestyle
+  professions, cut from his sheet (34 - 38, 1536 x 1024, not in the repo) with
+  `tools/faces_life.py <sheet>`, same two pictures as `faces_rnr.py`. The card
+  shows their numbers 34 - 38 as on the sheet, not 01 - 05.
+
 - ROCK N ROLE 1.15.1: the five Lifestyle professions have colours of their own
   (owner: never one of the 33): performer #E11D48, housekeeper #CFE3F5,
   temple_kid #B5793F, therapist #DDF0B4, artist #5B6CFF. Tong is 19: every
@@ -2495,8 +2500,7 @@
   hidden skill inside Lifestyle (HiddenSkills), no perk: it cannot be a line of
   the circle; LSYogaAction counts as "zen" like LSMeditateAction.
   LSCleanObject has no length (-1): its `calcCRate` is wrapped (steps shorter).
-  Portraits of the five are stand-ins (`tools/faces_life.py`) until the owner
-  sends pictures; the 25 quotes wait for the owner's check. NOT confirmed in
+  The 25 quotes wait for the owner's check. NOT confirmed in
   the game: every Lifestyle hook (names read in its code only), above all
   square removeBlood seen by other players, and the shorter scrubbing.
 
