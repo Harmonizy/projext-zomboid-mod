@@ -1,0 +1,17 @@
+version=1
+title=HARMONIE - How to Survive LITE
+description=Simple illnesses, treated with vanilla items.
+description=
+description=EARLY VERSION: one illness so far, colds that turn into pneumonia. More are planned.
+description=
+description=How it works: stay in the cause too long (wet in the cold) and you fall ill. The illness is a moodle: it hurts for as long as it is there, and it says what heals it. The right treatment takes it away.
+description=
+description=Medicines of several doses (antibiotics 4, garlic 6, 8 hours apart) are a moodle of their own until the course is done. While you are on the course the illness does not get worse.
+description=
+description=A cold also heals with common mallow or with rest, and sooner with hot drinks, soup, honey, lemon or orange. No new items.
+description=
+description=Needs Moodle Framework. Single player and multiplayer. English and Thai. Do NOT use together with HARMONIE - How to Survive (the full version).
+description=
+description=Mod ID: HARMONIE_HowToSurviveLite
+tags=Build 42;Balance;Multiplayer
+visibility=private

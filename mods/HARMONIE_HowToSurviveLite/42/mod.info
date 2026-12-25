@@ -1,0 +1,9 @@
+name=HARMONIE - How to Survive LITE
+id=HARMONIE_HowToSurviveLite
+require=MoodleFramework
+description=Simple illnesses, treated with vanilla items. A cause that lasts gives you an illness moodle; it hurts for as long as it is there; the right treatment takes it away. Medicines of several doses are a moodle of their own until the course is done. Every moodle says what it does and what heals it. EARLY VERSION: one illness so far, colds that turn into pneumonia (common mallow, home remedies, rest, antibiotics or garlic). No new items. Single player and multiplayer. English and Thai. Needs Moodle Framework. Do NOT use together with HARMONIE - How to Survive (the full version).
+poster=poster.png
+icon=icon.png
+modversion=0.1.0
+versionMin=42.13
+incompatible=\HARMONIE_HomeMedic,\ExtensiveHealthReworkEvolved

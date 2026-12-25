@@ -1,0 +1,57 @@
+VERSION = 1,
+
+option HARMONIE_HTSL.Enabled
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Enabled,
+}
+
+option HARMONIE_HTSL.Respiratory
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Respiratory,
+}
+
+option HARMONIE_HTSL.HealthFloor
+{
+    type = integer,
+    min = 0,
+    max = 60,
+    default = 40,
+    page = HARMONIE_HTSL,
+    translation = HTSL_HealthFloor,
+}
+
+option HARMONIE_HTSL.CauseSpeed
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 100,
+    page = HARMONIE_HTSL,
+    translation = HTSL_CauseSpeed,
+}
+
+option HARMONIE_HTSL.WorsenSpeed
+{
+    type = integer,
+    min = 0,
+    max = 500,
+    default = 100,
+    page = HARMONIE_HTSL,
+    translation = HTSL_WorsenSpeed,
+}
+
+option HARMONIE_HTSL.DoseCount
+{
+    type = integer,
+    min = 25,
+    max = 300,
+    default = 100,
+    page = HARMONIE_HTSL,
+    translation = HTSL_DoseCount,
+}

@@ -1,0 +1,15 @@
+{
+    "Sandbox_HARMONIE_HTSL": "HARMONIE - How to Survive LITE",
+    "Sandbox_HTSL_Enabled": "Mod on",
+    "Sandbox_HTSL_Enabled_tooltip": "Off: no illness, no medicine moodles.",
+    "Sandbox_HTSL_Respiratory": "Cold and pneumonia",
+    "Sandbox_HTSL_Respiratory_tooltip": "Off: the game's own cold is left as it is.",
+    "Sandbox_HTSL_HealthFloor": "Illness: health stops falling at",
+    "Sandbox_HTSL_HealthFloor_tooltip": "0: an illness can kill.",
+    "Sandbox_HTSL_CauseSpeed": "Falling ill: speed (percent)",
+    "Sandbox_HTSL_CauseSpeed_tooltip": "Lower: you can stay in the cause longer.",
+    "Sandbox_HTSL_WorsenSpeed": "Getting worse: speed (percent)",
+    "Sandbox_HTSL_WorsenSpeed_tooltip": "0: an illness never gets worse.",
+    "Sandbox_HTSL_DoseCount": "Doses in a course (percent)",
+    "Sandbox_HTSL_DoseCount_tooltip": "100: antibiotics 4 doses, garlic 6."
+}

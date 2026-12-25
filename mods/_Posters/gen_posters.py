@@ -120,7 +120,7 @@ def poster(mod, c1, c2, accent, draw_emblem, title_lines, sub=None, thai=None):
 # the mod-list icon (2026-10-09, after the renames: How to Survive, Car for
 # Crash and Mercenary Is Life still had their old icons -- one even said
 # "HOME MEDIC"): the poster's background and emblem, no words, 128 px
-ICON_MODS = {"HARMONIE_HomeMedic", "HARMONIE_SVU3Sandbox", "HARMONIE_ModernFirearmsSystemFix", "HARMONIE_EventNorEated", "HARMONIE_ThisWorldIsDie"}
+ICON_MODS = {"HARMONIE_HomeMedic", "HARMONIE_SVU3Sandbox", "HARMONIE_ModernFirearmsSystemFix", "HARMONIE_EventNorEated", "HARMONIE_ThisWorldIsDie", "HARMONIE_HowToSurviveLite"}
 
 
 def icon(mod, c1, c2, accent, draw_emblem):
@@ -295,6 +295,7 @@ MODS = [
     ("HARMONIE_ThisWorldIsDie", (74, 92, 44), (16, 26, 22), (240, 194, 74), e_die, ["This World", "Is Die"], "survival extraction", None),
     ("HARMONIE_GardenToPlate", (24, 84, 40), (10, 40, 18), (140, 230, 110), e_garden, ["From Garden", "to Plate"], "vitamins - farming - cooking", None),
     ("HARMONIE_HomeMedic", (130, 22, 34), (52, 8, 16), (255, 120, 120), e_medic, ["How to", "Survive"], "diagnosis - surgery - recovery", None),
+    ("HARMONIE_HowToSurviveLite", (20, 104, 104), (8, 36, 44), (130, 232, 214), e_medic, ["How to", "Survive LITE"], "simple illness - vanilla items", None),
     ("HARMONIE_LifestyleAudioTune", (70, 34, 140), (26, 12, 60), (200, 160, 255), e_audio, ["Lifestyle", "Audio Tune"], None, None),
     ("HARMONIE_ModernFirearmsSystemFix", (150, 70, 20), (50, 22, 8), (255, 170, 70), e_firearm, ["Mercenary", "Is Life"], "guns - parts - inspect", None),
     ("HARMONIE_PerfProbe", (12, 110, 110), (4, 40, 46), (110, 240, 210), e_perf, ["Perf Probe"], "diagnostic", None),

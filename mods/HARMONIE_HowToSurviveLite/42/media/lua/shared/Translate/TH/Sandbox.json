@@ -1,0 +1,15 @@
+{
+    "Sandbox_HARMONIE_HTSL": "HARMONIE - How to Survive LITE",
+    "Sandbox_HTSL_Enabled": "เปิดม็อด",
+    "Sandbox_HTSL_Enabled_tooltip": "ปิด: ไม่มีโรคและไม่มี moodle ยา",
+    "Sandbox_HTSL_Respiratory": "หวัดและปอดบวม",
+    "Sandbox_HTSL_Respiratory_tooltip": "ปิด: ใช้หวัดของเกมเดิม",
+    "Sandbox_HTSL_HealthFloor": "โรคลดเลือดต่ำสุดถึง",
+    "Sandbox_HTSL_HealthFloor_tooltip": "0: โรคทำให้ตายได้",
+    "Sandbox_HTSL_CauseSpeed": "ความเร็วในการป่วย (เปอร์เซ็นต์)",
+    "Sandbox_HTSL_CauseSpeed_tooltip": "น้อยลง: ทนอยู่กับสาเหตุได้นานขึ้น",
+    "Sandbox_HTSL_WorsenSpeed": "ความเร็วที่อาการแย่ลง (เปอร์เซ็นต์)",
+    "Sandbox_HTSL_WorsenSpeed_tooltip": "0: อาการไม่แย่ลงเลย",
+    "Sandbox_HTSL_DoseCount": "จำนวนโดสต่อคอร์ส (เปอร์เซ็นต์)",
+    "Sandbox_HTSL_DoseCount_tooltip": "100: ยาปฏิชีวนะ 4 โดส กระเทียม 6 โดส"
+}

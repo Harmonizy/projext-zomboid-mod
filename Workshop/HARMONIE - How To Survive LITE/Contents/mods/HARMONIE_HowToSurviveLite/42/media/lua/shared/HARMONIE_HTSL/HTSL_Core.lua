@@ -1,0 +1,74 @@
+--============================================================================
+-- HARMONIE - How to Survive LITE: helpers (shared)
+--
+-- Owner 2026-12-25: "a cause that lasts gives an illness moodle; the moodle
+-- hurts for as long as it is there; the right treatment takes it away; a
+-- medicine of many doses is a moodle of its own until the course is done;
+-- keep it simple" -- and "treat with vanilla items".
+--
+--   HTSL_Data.lua    illnesses and medicines: a new one is a row there
+--   HTSL_Engine.lua  the rules on plain tables (no game calls)
+--   HTSL_Server.lua  SP / MP server: causes, effects, doses, sync
+--   client/          moodles, right-click, debug -- they only show
+--============================================================================
+HARMONIE_HTSL = HARMONIE_HTSL or {}
+local H = HARMONIE_HTSL
+H.VERSION = "0.1.0"
+H.NET = "HARMONIE_HTSL"
+H.KEY = "HARMONIE_HTSL"     -- player modData
+
+local function side()
+    if isServer and isServer() then return "server" end
+    if isClient and isClient() then return "client" end
+    return "SP"
+end
+function H.log(tag, fmt, ...)
+    local ok, msg = pcall(string.format, tostring(fmt), ...)
+    print("[HARMONIE_HTSL][" .. tostring(tag) .. "][" .. side() .. "] " .. (ok and msg or tostring(fmt)))
+end
+local seen = {}
+function H.logOnce(key, tag, fmt, ...)
+    if seen[key] then return end
+    seen[key] = true
+    H.log(tag, fmt, ...)
+end
+
+-- a Java method, tested first (calling a missing one is logged by the game)
+function H.call(o, m, ...)
+    if not o or not o[m] then return nil end
+    local ok, v = pcall(o[m], o, ...)
+    if ok then return v end
+    return nil
+end
+function H.nameOf(p) return tostring(H.call(p, "getUsername") or "?") end
+function H.typeOf(item) return H.call(item, "getFullType") end
+function H.T(key, ...)
+    local ok, s = pcall(getText, key, ...)
+    return ok and s or key
+end
+-- true where the state is decided: single player or the MP server
+function H.authority() return not (isClient and isClient()) end
+
+-- keep in step with sandbox-options.txt
+H.DEFAULTS = { Enabled = true, Respiratory = true, HealthFloor = 40, CauseSpeed = 100, WorsenSpeed = 100, DoseCount = 100 }
+function H.sv(name)
+    local t = SandboxVars and SandboxVars.HARMONIE_HTSL
+    local v = t and t[name]
+    if v == nil then return H.DEFAULTS[name] end
+    return v
+end
+-- the full mod does the same job: never both
+function H.on() return H.sv("Enabled") == true and EHR == nil end
+
+function H.isAdmin(p)
+    if isDebugEnabled then
+        local ok, d = pcall(isDebugEnabled)
+        if ok and d then return true end
+    end
+    if not ((isClient and isClient()) or (isServer and isServer())) then return false end
+    local lvl = tostring(H.call(p, "getAccessLevel") or "none"):lower()
+    if lvl == "admin" or lvl == "moderator" or lvl == "overseer" then return true end
+    local role = H.call(p, "getRole")
+    return tostring(role and H.call(role, "getName") or ""):lower() == "admin"
+end
+return H
