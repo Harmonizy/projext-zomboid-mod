@@ -97,45 +97,45 @@
     "lv": 2,
     "type": "P",
     "en": "Appraisal",
-    "th": "ประเมินเฟอร์นิเจอร์",
-    "den": "See capacity, strength and the materials you would get from dismantling.",
-    "dth": "ดูความจุ ความแข็งแรง และวัสดุโดยประมาณที่จะได้จากการรื้อ"
+    "th": "ประเมินโครงสร้าง",
+    "den": "Right-click furniture: how damaged it is, how much it holds, and what taking it apart gives and how often.",
+    "dth": "คลิกขวาที่เฟอร์นิเจอร์ จะเห็นความเสียหาย ความจุ และโอกาสได้วัสดุเมื่อรื้อ"
    },
    {
     "id": "furniture_maker.careful_removal",
     "lv": 4,
     "type": "P",
-    "en": "Careful Removal",
-    "th": "เคลื่อนย้ายอย่างระวัง",
-    "den": "30% less chance to damage furniture when you move it.",
-    "dth": "ลดโอกาสเสียหายขณะย้ายเฟอร์นิเจอร์ 30%"
+    "en": "Careful Hands",
+    "th": "มือประณีต",
+    "den": "Furniture breaks 20% less often when you pick it up.",
+    "dth": "โอกาสที่เฟอร์นิเจอร์จะพังตอนยกย้ายลดลง 20%"
    },
    {
-    "id": "furniture_maker.space_optimization",
+    "id": "furniture_maker.interior_design",
     "lv": 6,
-    "type": "C",
-    "en": "Space Optimization",
-    "th": "จัดพื้นที่เก็บของ",
-    "den": "Build cabinets and crates that hold 15% more.",
-    "dth": "ผลิตตู้และลังที่มีความจุเพิ่ม 15%"
+    "type": "P",
+    "en": "Interior Design",
+    "th": "ออกแบบภายใน",
+    "den": "Cupboards, crates and shelves you build hold 10% more (100 at most, the limit of the game).",
+    "dth": "ตู้ ลัง และชั้นที่คุณสร้างจุเพิ่ม 10% (สูงสุด 100 ตามเพดานของเกม)"
    },
    {
     "id": "furniture_maker.restoration",
     "lv": 8,
-    "type": "S",
+    "type": "C",
     "en": "Restoration",
     "th": "บูรณะ",
-    "den": "Repair standing furniture to full condition; materials depend on the damage.",
-    "dth": "ซ่อมเฟอร์นิเจอร์ที่มีอยู่กลับสู่สภาพสมบูรณ์โดยใช้วัสดุตามความเสียหาย"
+    "den": "Right-click built furniture to mend it with a plank and 4 nails. A bad bed becomes a normal one with 2 sheets and thread.",
+    "dth": "คลิกขวาที่เฟอร์นิเจอร์ที่ผู้เล่นสร้างเพื่อซ่อมด้วยไม้ 1 แผ่นกับตะปู 4 ตัว หรือเปลี่ยนเตียงแย่เป็นเตียงธรรมดาด้วยผ้าปู 2 ผืนกับด้าย"
    },
    {
-    "id": "furniture_maker.masterwork_furniture",
+    "id": "furniture_maker.masterpiece",
     "lv": 10,
     "type": "U",
-    "en": "Masterwork Furniture",
-    "th": "เฟอร์นิเจอร์ชั้นครู",
-    "den": "Build a bed that improves sleep, or a cabinet that holds 30% more (does not add to the level 6 ability).",
-    "dth": "สร้างเตียงที่นอนหลับดีขึ้น หรือตู้ที่จุเพิ่ม 30% (ไม่บวกกับความสามารถเลเวล 6)"
+    "en": "Masterpiece",
+    "th": "ผลงานชิ้นเอก",
+    "den": "The nearest cupboard holds 25% more for good (in place of the 10%), or the nearest bed gets one step better. Needs real material.",
+    "dth": "ตู้ที่ใกล้ที่สุดจุเพิ่ม 25% ถาวร (แทนที่ 10% ไม่บวกกัน) หรือเตียงที่ใกล้ที่สุดดีขึ้น 1 ขั้น ใช้วัสดุจริง"
    }
   ]
  },
@@ -1003,49 +1003,49 @@
   ],
   "abilities": [
    {
-    "id": "spear_maker.shaft_selection",
+    "id": "spear_maker.spear_reach",
     "lv": 2,
     "type": "P",
-    "en": "Shaft Selection",
-    "th": "คัดไม้ทำหอก",
-    "den": "Shows which wood suits a spear shaft.",
-    "dth": "ระบุไม้ที่เหมาะกับการทำด้ามหอก"
+    "en": "Spear Reach",
+    "th": "ระยะหอก",
+    "den": "With a spear in hand a line shows the distance of the nearest zombie and the reach of the spear. Green: the best distance.",
+    "dth": "ถือหอกแล้วจะเห็นระยะของซอมบี้ตัวใกล้สุดเทียบกับระยะหอก สีเขียวคือระยะที่ดีที่สุด"
    },
    {
-    "id": "spear_maker.balanced_spear",
+    "id": "spear_maker.firm_grip",
     "lv": 4,
     "type": "P",
-    "en": "Balanced Spear",
-    "th": "หอกสมดุล",
-    "den": "Spears you make last 20% longer.",
-    "dth": "หอกที่ผลิตมีความทนทานเพิ่ม 20%"
+    "en": "Firm Grip",
+    "th": "จับหอกมั่นคง",
+    "den": "Fighting with a spear uses 10% less endurance.",
+    "dth": "ต่อสู้ด้วยหอกเสีย Endurance น้อยลง 10%"
    },
    {
-    "id": "spear_maker.replaceable_head",
+    "id": "spear_maker.counter_thrust",
     "lv": 6,
-    "type": "C",
-    "en": "Replaceable Head",
-    "th": "หัวหอกเปลี่ยนได้",
-    "den": "Make spears whose head and shaft can be replaced separately.",
-    "dth": "ผลิตหอกที่แยกเปลี่ยนหัวและด้ามได้โดยรักษาสภาพแยกส่วน"
+    "type": "P",
+    "en": "Counter Thrust",
+    "th": "แทงสวน",
+    "den": "A zombie that comes at you and is hit by your spear is thrown back 50% and falls 20% of the time.",
+    "dth": "ซอมบี้ที่กำลังเข้าหาคุณแล้วโดนหอก มีโอกาสผงะ 50% และล้ม 20%"
    },
    {
-    "id": "spear_maker.spear_balancing",
+    "id": "spear_maker.keep_distance",
     "lv": 8,
-    "type": "S",
-    "en": "Spear Balancing",
-    "th": "ถ่วงสมดุลหอก",
-    "den": "Balance a spear so attacks use 15% less endurance.",
-    "dth": "ปรับหอกให้ใช้ Endurance ในการโจมตีลดลง 15%"
+    "type": "P",
+    "en": "Keep Distance",
+    "th": "รักษาระยะ",
+    "den": "20% more damage when you hit in the last third of the reach of the spear.",
+    "dth": "ดาเมจเพิ่ม 20% เมื่อแทงโดนในช่วงปลายสุดของระยะหอก"
    },
    {
-    "id": "spear_maker.legendary_spear",
+    "id": "spear_maker.phalanx",
     "lv": 10,
     "type": "U",
-    "en": "Legendary Spear",
-    "th": "หอกชั้นครู",
-    "den": "Make a light, heavy or hunting spear, each with its own strength.",
-    "dth": "ผลิตหอกเบา หอกหนัก หรือหอกล่าสัตว์ ที่มีข้อดีต่างกัน"
+    "en": "Phalanx",
+    "th": "ฟาแลงซ์",
+    "den": "15 seconds: a hit goes through up to 3 zombies standing in one line, and fighting with the spear uses 50% less endurance.",
+    "dth": "15 วินาที: แทงทะลุซอมบี้ที่ยืนแนวเดียวกันได้สูงสุด 3 ตัว และเสีย Endurance จากการใช้หอกน้อยลง 50%"
    }
   ]
  },
@@ -1076,37 +1076,37 @@
     "id": "toolmaker.tool_inspection",
     "lv": 2,
     "type": "P",
-    "en": "Tool Inspection",
-    "th": "ตรวจเครื่องมือ",
-    "den": "Tells you roughly how much life a tool has left.",
-    "dth": "บอกอายุใช้งานโดยประมาณของเครื่องมือ"
+    "en": "Tool Analysis",
+    "th": "วิเคราะห์เครื่องมือ",
+    "den": "Right-click a tool: which kinds of work it does and what else can stand in for it.",
+    "dth": "คลิกขวาที่เครื่องมือ จะเห็นว่าใช้งานแบบไหนได้ และใช้อะไรแทนได้บ้าง"
    },
    {
-    "id": "toolmaker.precise_crafting",
+    "id": "toolmaker.modification",
     "lv": 4,
     "type": "P",
-    "en": "Precise Crafting",
-    "th": "ประกอบแม่นยำ",
-    "den": "Tools you make last 15% longer.",
-    "dth": "เครื่องมือที่ผลิตทนทานขึ้น 15%"
+    "en": "Modification",
+    "th": "ดัดแปลง",
+    "den": "Making tools and their parts takes 20% less time.",
+    "dth": "ผลิตเครื่องมือและชิ้นส่วนเครื่องมือใช้เวลาน้อยลง 20%"
    },
    {
-    "id": "toolmaker.modular_handle",
+    "id": "toolmaker.makeshift_tools",
     "lv": 6,
     "type": "C",
-    "en": "Modular Handle",
-    "th": "ด้ามถอดเปลี่ยน",
-    "den": "Make tool handles that can be swapped and repaired on their own.",
-    "dth": "ผลิตด้ามเครื่องมือที่ถอดเปลี่ยนและซ่อมแยกชิ้นได้"
+    "en": "Makeshift Tools",
+    "th": "เครื่องมือชั่วคราว",
+    "den": "Makes a hammer, screwdriver, saw, knife or tongs from sticks, stones and scrap.",
+    "dth": "ประดิษฐ์ค้อน ไขควง เลื่อย มีด หรือคีมจากกิ่งไม้ หิน และเศษโลหะ"
    },
    {
-    "id": "toolmaker.ergonomic_design",
+    "id": "toolmaker.multi_tool",
     "lv": 8,
-    "type": "S",
-    "en": "Ergonomic Design",
-    "th": "ปรับด้ามตามมือ",
-    "den": "Fit a tool to the hand: 15% less endurance in supported work.",
-    "dth": "ปรับเครื่องมือให้เข้ามือ ใช้ Endurance น้อยลง 15% ในงานบางประเภท"
+    "type": "C",
+    "en": "Multi-Tool",
+    "th": "อเนกประสงค์",
+    "den": "Joins four tools into one that is hammer, saw, screwdriver and pliers for recipes.",
+    "dth": "รวมเครื่องมือ 4 ชิ้นเป็นชิ้นเดียว ใช้แทนค้อน เลื่อย ไขควง และคีมในสูตรคราฟต์"
    },
    {
     "id": "toolmaker.master_toolkit",
@@ -1114,8 +1114,8 @@
     "type": "U",
     "en": "Master Toolkit",
     "th": "ชุดเครื่องมือชั้นครู",
-    "den": "Make a toolkit: crafting 20% faster and less wear when used.",
-    "dth": "ผลิตชุดเครื่องมือเพิ่มความเร็วงานช่าง 20% และลดการเสื่อมสภาพเมื่อใช้งานจริง"
+    "den": "Makes a kit that stands in for hammer, saw, screwdriver, wrench and pliers in 25 recipes. Needs a toolbox, scrap metal and screws.",
+    "dth": "ประกอบชุดที่ใช้แทนค้อน เลื่อย ไขควง ประแจ และคีมในสูตรคราฟต์ได้ 25 ครั้ง ใช้กล่องเครื่องมือ เศษโลหะ และสกรู"
    }
   ]
  },
@@ -1638,8 +1638,8 @@
     "type": "P",
     "en": "Edge Inspection",
     "th": "ตรวจคม",
-    "den": "Shows how sharp a blade is.",
-    "dth": "แสดงความคมและประสิทธิภาพใบดาบ"
+    "den": "Right-click a blade: how sharp and how worn it is and what was done to it.",
+    "dth": "คลิกขวาที่ใบมีด จะเห็นความคม จุดเสียหาย และสิ่งที่เคยปรับแต่งไว้"
    },
    {
     "id": "bladesmith.edge_retention",
@@ -1647,35 +1647,35 @@
     "type": "P",
     "en": "Edge Retention",
     "th": "รักษาคม",
-    "den": "Blades you sharpen stay sharp 20% longer.",
-    "dth": "ดาบที่ลับโดยช่างคนนี้เสียความคมช้าลง 20%"
+    "den": "Your blades lose their sharpness 15% slower.",
+    "dth": "ความคมของอาวุธที่คุณใช้เสื่อมช้าลง 15%"
    },
    {
     "id": "bladesmith.precision_sharpening",
     "lv": 6,
-    "type": "S",
-    "en": "Precision Sharpening",
-    "th": "ลับคมละเอียด",
-    "den": "A small sharpening game: a better edge for a while, by the quality of your work.",
-    "dth": "เปิดมินิเกมลับดาบเพิ่มประสิทธิภาพชั่วคราวตามคุณภาพงาน"
+    "type": "C",
+    "en": "Fine Sharpening",
+    "th": "ลับละเอียด",
+    "den": "With a whetstone and a rag: 5% more damage for 100 hits, for whoever swings it.",
+    "dth": "ใช้หินลับกับเศษผ้า ดาเมจเพิ่ม 5% นาน 100 ครั้งที่โดน ใครถือก็ได้ผล"
    },
    {
-    "id": "bladesmith.blade_refinement",
+    "id": "bladesmith.edge_angle",
     "lv": 8,
-    "type": "S",
-    "en": "Blade Refinement",
-    "th": "ปรับแนวคม",
-    "den": "Sharpen for damage or for long life; a new edge replaces the old one.",
-    "dth": "เลือกแนวลับเน้นความเสียหายหรือความทนทาน เปลี่ยนแล้วแทนผลเดิม"
+    "type": "C",
+    "en": "Edge Angle",
+    "th": "ปรับองศาคม",
+    "den": "Choose for a blade: 8% more damage, or 15% less wear. Can be changed later, never both.",
+    "dth": "เลือกให้ใบมีดหนึ่งเล่ม: ดาเมจเพิ่ม 8% หรือสึกหรอน้อยลง 15% เปลี่ยนทีหลังได้ แต่ไม่ได้พร้อมกัน"
    },
    {
     "id": "bladesmith.master_edge",
     "lv": 10,
     "type": "U",
     "en": "Master Edge",
-    "th": "คมระดับปรมาจารย์",
-    "den": "+15% damage and 25% less wear for a number of hits, counted on the item.",
-    "dth": "เพิ่มความเสียหาย 15% ลดการสึกหรอ 25% จำกัดตามจำนวนการโจมตี บันทึกจำนวนคงเหลือบนไอเท็ม"
+    "th": "คมชั้นครู",
+    "den": "The blade in your hand: 15% more damage and 25% less wear for 150 hits. Needs a whetstone.",
+    "dth": "ใบมีดในมือ: ดาเมจเพิ่ม 15% และสึกหรอน้อยลง 25% นาน 150 ครั้งที่โดน ต้องมีหินลับ"
    }
   ]
  },
@@ -1706,46 +1706,46 @@
     "id": "weaponsmith.damage_analysis",
     "lv": 2,
     "type": "P",
-    "en": "Damage Analysis",
-    "th": "วิเคราะห์ความเสียหาย",
-    "den": "Shows which parts are damaged and what the repair needs.",
-    "dth": "แสดงชิ้นส่วนเสียหายและวัสดุซ่อมที่ต้องใช้"
+    "en": "Weapon Inspection",
+    "th": "ตรวจสภาพอาวุธ",
+    "den": "Right-click a weapon: its state, how often it was mended, and what the next repair gives.",
+    "dth": "คลิกขวาที่อาวุธ จะเห็นความเสียหาย จำนวนครั้งที่ซ่อม และผลของการซ่อมครั้งต่อไป"
    },
    {
     "id": "weaponsmith.efficient_repair",
     "lv": 4,
     "type": "P",
-    "en": "Efficient Repair",
-    "th": "ซ่อมอย่างคุ้มค่า",
-    "den": "Repairs need 20% less material.",
-    "dth": "ลดต้นทุนวัสดุซ่อม 20%"
+    "en": "Upkeep",
+    "th": "บำรุงรักษา",
+    "den": "Repairing a weapon gives 15% more condition.",
+    "dth": "ซ่อมอาวุธได้สภาพคืนเพิ่ม 15%"
    },
    {
-    "id": "weaponsmith.component_repair",
+    "id": "weaponsmith.part_salvage",
     "lv": 6,
-    "type": "S",
-    "en": "Component Repair",
-    "th": "ซ่อมแยกชิ้น",
-    "den": "Repair the head, handle or parts of a weapon one by one, only what is damaged.",
-    "dth": "ซ่อมหัว ด้าม หรือชิ้นส่วนของอาวุธแยกกัน ใช้วัสดุเฉพาะส่วนที่เสียหาย"
+    "type": "C",
+    "en": "Part Salvage",
+    "th": "แยกอะไหล่",
+    "den": "Takes a broken weapon apart: scrap metal, screws or wood, by its weight. Needs a hammer.",
+    "dth": "แยกอาวุธที่พังเป็นเศษโลหะ สกรู หรือไม้ตามน้ำหนัก ต้องมีค้อน"
    },
    {
-    "id": "weaponsmith.reconditioning",
+    "id": "weaponsmith.weapon_balance",
     "lv": 8,
-    "type": "S",
-    "en": "Reconditioning",
-    "th": "ฟื้นสภาพ",
-    "den": "Gives back part of the maximum condition lost to repairs, never above the original.",
-    "dth": "คืนความทนทานสูงสุดบางส่วนที่หายไปจากการซ่อม แต่ไม่เกินค่าเดิมของชิ้นนั้น"
+    "type": "C",
+    "en": "Weapon Balance",
+    "th": "ปรับสมดุลอาวุธ",
+    "den": "Choose for a melee weapon: 10% less endurance, or 15% less wear. Can be changed later, never both.",
+    "dth": "เลือกให้อาวุธระยะประชิด: เสีย Endurance น้อยลง 10% หรือสึกหรอน้อยลง 15% เปลี่ยนทีหลังได้ แต่ไม่ได้พร้อมกัน"
    },
    {
     "id": "weaponsmith.reforge",
     "lv": 10,
     "type": "U",
     "en": "Reforge",
-    "th": "ตีคืนสภาพ",
-    "den": "Melt and restore a high-grade weapon with rare materials; it keeps its name and maker.",
-    "dth": "ใช้วัตถุดิบหายากหลอมคืนสภาพอาวุธระดับสูง รักษาชื่อและข้อมูลผู้ผลิตเดิม"
+    "th": "ตีขึ้นใหม่",
+    "den": "The melee weapon in your hand goes back to 90% and forgets one repair. Needs 3 scrap metal and a hammer.",
+    "dth": "อาวุธระยะประชิดในมือกลับมา 90% และประวัติซ่อมลดลง 1 ครั้ง ใช้เศษโลหะ 3 ชิ้นกับค้อน"
    }
   ]
  },
@@ -1776,37 +1776,37 @@
     "id": "metalsmith.metal_identification",
     "lv": 2,
     "type": "P",
-    "en": "Metal Identification",
-    "th": "จำแนกโลหะ",
-    "den": "Check the kind and quality of metal.",
-    "dth": "ตรวจชนิดและคุณภาพโลหะ"
+    "en": "Metal Analysis",
+    "th": "วิเคราะห์โลหะ",
+    "den": "Right-click metal: which kind it is, its weight and what it is good for.",
+    "dth": "คลิกขวาที่โลหะ จะเห็นชนิด น้ำหนัก และงานที่เหมาะ"
    },
    {
-    "id": "metalsmith.material_recovery",
+    "id": "metalsmith.heat_control",
     "lv": 4,
     "type": "P",
-    "en": "Material Recovery",
-    "th": "เก็บเศษโลหะ",
-    "den": "20% more material back from recycling metal.",
-    "dth": "เพิ่มวัสดุที่คืนจากการรีไซเคิลโลหะ 20% ป้องกันวงจรผลิตแล้วรื้อเพื่อเพิ่มของไม่จำกัด"
+    "en": "Heat Control",
+    "th": "ควบคุมความร้อน",
+    "den": "15% of the coal is left over when you work with fire.",
+    "dth": "ถ่านที่ใช้ในงานเตามีโอกาสเหลือคืนชิ้นละ 15%"
    },
    {
     "id": "metalsmith.advanced_alloy",
     "lv": 6,
     "type": "C",
-    "en": "Advanced Alloy",
-    "th": "โลหะผสมขั้นสูง",
-    "den": "Make alloys for high-level crafting.",
-    "dth": "ผลิตโลหะผสมสำหรับงานช่างระดับสูง"
+    "en": "Alloying",
+    "th": "หลอมผสม",
+    "den": "Makes steel from iron, and alloy from steel and copper. Needs coal and tongs.",
+    "dth": "หลอมเหล็กเป็นเหล็กกล้า และหลอมเหล็กกล้ากับทองแดงเป็นโลหะผสม ใช้ถ่านกับคีม"
    },
    {
     "id": "metalsmith.reinforced_components",
     "lv": 8,
-    "type": "C",
-    "en": "Reinforced Components",
-    "th": "ชิ้นส่วนเสริมแรง",
-    "den": "Make reinforced parts for supported weapons, vehicles and buildings.",
-    "dth": "ทำชิ้นส่วนเสริมความทนทานให้อาวุธ รถ และสิ่งก่อสร้างบางชนิด"
+    "type": "P",
+    "en": "Forged Parts",
+    "th": "ตีขึ้นรูป",
+    "den": "Weapons, heads and blades you forge wear 15% less, also in the weapon made of them.",
+    "dth": "อาวุธ หัวอาวุธ และใบมีดที่คุณตีสึกหรอน้อยลง 15% และติดไปกับอาวุธที่ประกอบจากมัน"
    },
    {
     "id": "metalsmith.master_alloy",
@@ -1814,8 +1814,8 @@
     "type": "U",
     "en": "Master Alloy",
     "th": "โลหะชั้นครู",
-    "den": "Make masterwork metal for the finest work.",
-    "dth": "ทำโลหะชั้นยอดสำหรับงานช่างชั้นสูง"
+    "den": "Makes one special metal: light, strong or tough. Then right-click a metal weapon to work it in. Needs 2 alloy and 4 coal.",
+    "dth": "หลอมโลหะพิเศษ 1 ชิ้น เลือกเบา แข็งแกร่ง หรือทนสึกหรอ แล้วคลิกขวาที่อาวุธโลหะเพื่อใส่ ใช้โลหะผสม 2 กับถ่าน 4"
    }
   ]
  },
@@ -1843,49 +1843,49 @@
   ],
   "abilities": [
    {
-    "id": "bodywork_mechanic.body_inspection",
+    "id": "bodywork_mechanic.vehicle_diagnosis",
     "lv": 2,
     "type": "P",
-    "en": "Body Inspection",
-    "th": "ตรวจตัวถัง",
-    "den": "Colours the body parts by condition, with their name and damage.",
-    "dth": "แสดงสีตามสภาพชิ้นส่วนตัวถัง พร้อมชื่อและเปอร์เซ็นต์ความเสียหาย"
+    "en": "Car Diagnosis",
+    "th": "วินิจฉัยรถยนต์",
+    "den": "Right-click beside a car: engine, battery, every worn or missing part and what mends it.",
+    "dth": "คลิกขวาข้างรถ จะเห็นเครื่องยนต์ แบตเตอรี่ ชิ้นส่วนที่เสียหรือหายไป และอะไหล่ที่ต้องใช้"
    },
    {
-    "id": "bodywork_mechanic.efficient_welding",
+    "id": "bodywork_mechanic.quick_assembly",
     "lv": 4,
     "type": "P",
-    "en": "Efficient Welding",
-    "th": "เชื่อมประหยัด",
-    "den": "Body repairs use 20% less material and fuel.",
-    "dth": "ลดวัสดุและเชื้อเพลิงที่ใช้ซ่อมตัวถัง 20%"
+    "en": "Quick Assembly",
+    "th": "ถอดประกอบ",
+    "den": "Taking car parts off and putting them on takes 15% less time.",
+    "dth": "ถอดและติดตั้งชิ้นส่วนรถใช้เวลาน้อยลง 15%"
    },
    {
-    "id": "bodywork_mechanic.panel_restoration",
+    "id": "bodywork_mechanic.part_recovery",
     "lv": 6,
-    "type": "S",
-    "en": "Panel Restoration",
-    "th": "บูรณะตัวถัง",
-    "den": "Restore badly damaged body panels and keep the car's add-ons.",
-    "dth": "ฟื้นฟูแผงตัวถังที่พังหนัก ของแต่งรถเดิมยังอยู่"
+    "type": "C",
+    "en": "Part Recovery",
+    "th": "กู้คืนอะไหล่",
+    "den": "Takes a car part below half its condition apart for metal and screws. Needs a wrench.",
+    "dth": "แยกชิ้นส่วนรถที่สภาพต่ำกว่าครึ่งเป็นโลหะและสกรู ต้องมีประแจ"
    },
    {
-    "id": "bodywork_mechanic.custom_armor",
+    "id": "bodywork_mechanic.body_plates",
     "lv": 8,
     "type": "C",
-    "en": "Custom Armor",
-    "th": "เกราะสั่งทำ",
-    "den": "Make armor for a car: light or strong.",
-    "dth": "ทำเกราะรถ เลือกแบบเบาหรือแบบแข็งแรง"
+    "en": "Body Plates",
+    "th": "เสริมตัวถัง",
+    "den": "Plates on a hood, door or trunk lid: a quarter of what a crash costs that part comes back.",
+    "dth": "เชื่อมแผ่นเหล็กที่ฝากระโปรง ประตู หรือฝาท้าย ความเสียหายที่ชิ้นนั้นได้รับจะคืนมาหนึ่งในสี่"
    },
    {
-    "id": "bodywork_mechanic.chassis_reinforcement",
+    "id": "bodywork_mechanic.overhaul",
     "lv": 10,
     "type": "U",
-    "en": "Chassis Reinforcement",
-    "th": "เสริมโครงรถ",
-    "den": "25% less crash damage for more weight. Permanent, once per car.",
-    "dth": "ลดความเสียหายจากการชน 25% แลกน้ำหนักเพิ่ม บันทึกผลถาวรและติดตั้งได้ครั้งเดียวต่อรถ"
+    "en": "Overhaul",
+    "th": "ยกเครื่อง",
+    "den": "The car beside you: up to 5 of its worst parts, each mended 50% better than usual. Uses one real spare for each.",
+    "dth": "รถข้างตัว: ซ่อมชิ้นส่วนที่แย่ที่สุดสูงสุด 5 ชิ้น ได้ผลดีกว่าปกติ 50% ใช้อะไหล่จริงชิ้นละ 1"
    }
   ]
  },
@@ -1916,46 +1916,46 @@
     "id": "auto_electrician.electrical_diagnosis",
     "lv": 2,
     "type": "P",
-    "en": "Electrical Diagnosis",
-    "th": "ตรวจระบบไฟรถ",
-    "den": "One window for the battery and the electrical parts of the car.",
-    "dth": "หน้าต่างเดียวแสดงแบตเตอรี่และอุปกรณ์ไฟฟ้าของรถ"
+    "en": "Power Check",
+    "th": "ตรวจระบบไฟ",
+    "den": "Right-click a generator: fuel, state, what it powers and how many hours are left.",
+    "dth": "คลิกขวาที่เครื่องปั่นไฟ จะเห็นน้ำมัน สภาพ สิ่งที่ใช้ไฟ และใช้ได้อีกกี่ชั่วโมง"
    },
    {
     "id": "auto_electrician.power_efficiency",
     "lv": 4,
-    "type": "P",
-    "en": "Power Efficiency",
-    "th": "ประหยัดไฟรถ",
-    "den": "Electrical parts you install use 15% less power.",
-    "dth": "อุปกรณ์ไฟฟ้าที่คุณติดตั้งใช้ไฟน้อยลง 15%"
+    "type": "C",
+    "en": "Power Saving",
+    "th": "ประหยัดพลังงาน",
+    "den": "Tune a generator: 10% of the fuel it burns is saved, for good.",
+    "dth": "ปรับแต่งเครื่องปั่นไฟ ประหยัดน้ำมันที่เผา 10% ถาวร"
    },
    {
     "id": "auto_electrician.auxiliary_battery",
     "lv": 6,
     "type": "C",
-    "en": "Auxiliary Battery",
-    "th": "แบตเตอรี่เสริม",
-    "den": "Make and install a spare battery that keeps its real charge.",
-    "dth": "ผลิตและติดตั้งแบตเตอรี่สำรอง คงประจุจริงเมื่อถอดและติดตั้งใหม่"
+    "en": "Backup Power",
+    "th": "ระบบสำรองไฟ",
+    "den": "Makes a battery pack from a car battery. It keeps the charge.",
+    "dth": "ประกอบชุดสำรองไฟจากแบตเตอรี่รถ ไฟที่เหลือยังอยู่ครบ"
    },
    {
-    "id": "auto_electrician.smart_control",
+    "id": "auto_electrician.power_distribution",
     "lv": 8,
-    "type": "S",
-    "en": "Smart Control",
-    "th": "แผงควบคุมรถ",
-    "den": "Install a control panel for the lights of a car.",
-    "dth": "ติดแผงควบคุมไฟรถ"
+    "type": "C",
+    "en": "Power Distribution",
+    "th": "ระบบจ่ายไฟ",
+    "den": "Links a battery pack to a generator: when the fuel is nearly gone, it runs on from the pack.",
+    "dth": "ต่อชุดสำรองไฟเข้ากับเครื่องปั่นไฟ เมื่อน้ำมันใกล้หมดจะเดินต่อด้วยไฟจากชุดสำรอง"
    },
    {
-    "id": "auto_electrician.mobile_power_station",
+    "id": "auto_electrician.emergency_grid",
     "lv": 10,
     "type": "U",
-    "en": "Mobile Power Station",
-    "th": "สถานีไฟเคลื่อนที่",
-    "den": "Turn a car into a power source for things nearby. Uses real charge and stops when empty.",
-    "dth": "ดัดแปลงรถจ่ายไฟให้อุปกรณ์ภายนอกในระยะ หักพลังงานจริง หยุดเมื่อพลังงานหมดหรือขาดการเชื่อมต่อ"
+    "en": "Emergency Grid",
+    "th": "ไฟฉุกเฉิน",
+    "den": "Power around you from a battery pack or the car beside you, up to 15 minutes, until it is empty. Out of doors. The range is that of the generators of the game.",
+    "dth": "จ่ายไฟรอบตัวจากชุดสำรองหรือแบตเตอรี่รถข้างตัว นานสุด 15 นาทีหรือจนไฟหมด ใช้กลางแจ้ง ระยะเท่าเครื่องปั่นไฟของเกม"
    }
   ]
  },
@@ -1983,49 +1983,49 @@
   ],
   "abilities": [
    {
-    "id": "lighting_artisan.light_inspection",
+    "id": "lighting_artisan.circuit_check",
     "lv": 2,
     "type": "P",
-    "en": "Light Inspection",
-    "th": "ตรวจโคมไฟ",
-    "den": "See the life and power use of lights.",
-    "dth": "ดูอายุใช้งานและการกินไฟของอุปกรณ์ส่องสว่าง"
+    "en": "Circuit Check",
+    "th": "ตรวจวงจร",
+    "den": "Right-click a device: which parts come out of it.",
+    "dth": "คลิกขวาที่อุปกรณ์ จะเห็นชิ้นส่วนที่ถอดได้"
    },
    {
-    "id": "lighting_artisan.energy_saving",
+    "id": "lighting_artisan.part_extraction",
     "lv": 4,
     "type": "P",
-    "en": "Energy Saving",
-    "th": "หลอดประหยัดไฟ",
-    "den": "Bulbs you make use 20% less power.",
-    "dth": "หลอดไฟที่ผลิตใช้พลังงานลดลง 20%"
+    "en": "Careful Dismantling",
+    "th": "แยกชิ้นส่วน",
+    "den": "15% more often a part when you take electronics apart.",
+    "dth": "มีโอกาสได้ชิ้นส่วนเพิ่ม 15% เมื่อแยกอุปกรณ์ไฟฟ้า"
    },
    {
-    "id": "lighting_artisan.colored_lighting",
+    "id": "lighting_artisan.sensor_assembly",
     "lv": 6,
     "type": "C",
-    "en": "Colored Lighting",
-    "th": "แสงสี",
-    "den": "Make coloured bulbs, decorative lamps and neon.",
-    "dth": "สร้างหลอดไฟสี โคมตกแต่ง และไฟนีออน"
+    "en": "Sensors",
+    "th": "ประกอบเซนเซอร์",
+    "den": "Builds sensors, up to 3 on the ground: you are told when a zombie comes near and from where.",
+    "dth": "ประกอบเซนเซอร์ วางได้ 3 จุด จะแจ้งเมื่อมีซอมบี้เข้าใกล้และบอกทิศ"
    },
    {
-    "id": "lighting_artisan.automatic_lighting",
+    "id": "lighting_artisan.automation",
     "lv": 8,
-    "type": "C",
-    "en": "Automatic Lighting",
-    "th": "ไฟอัตโนมัติ",
-    "den": "Make lights that switch by time and daylight.",
-    "dth": "สร้างไฟเปิดปิดตามเวลาและความสว่างของสภาพแวดล้อม"
+    "type": "P",
+    "en": "Automation",
+    "th": "ระบบอัตโนมัติ",
+    "den": "A sensor that rings switches lights and radios within 5 tiles on for about a minute.",
+    "dth": "เมื่อเซนเซอร์ดัง ไฟและวิทยุในระยะ 5 ช่องจะเปิดเองราว 1 นาที"
    },
    {
-    "id": "lighting_artisan.smart_lighting",
+    "id": "lighting_artisan.surveillance_network",
     "lv": 10,
     "type": "U",
-    "en": "Smart Lighting",
-    "th": "ระบบไฟอัจฉริยะ",
-    "den": "A lighting network with zones, emergency light and motion sensors.",
-    "dth": "สร้างเครือข่ายไฟแยกโซน มีไฟฉุกเฉินและตัวจับการเคลื่อนไหว"
+    "en": "Surveillance Network",
+    "th": "เครือข่ายเฝ้าระวัง",
+    "den": "10 minutes: up to 5 sensors send the way and the number of zombies around them to the radio you carry.",
+    "dth": "10 นาที: เซนเซอร์สูงสุด 5 จุดส่งทิศและจำนวนซอมบี้รอบจุดมาที่วิทยุที่คุณพก"
    }
   ]
  },
@@ -2053,49 +2053,49 @@
   ],
   "abilities": [
    {
-    "id": "vessel_artisan.container_inspection",
+    "id": "vessel_artisan.clay_check",
     "lv": 2,
     "type": "P",
-    "en": "Container Inspection",
-    "th": "ตรวจภาชนะ",
-    "den": "See a container's capacity, quality and how well it preserves.",
-    "dth": "ดูความจุ คุณภาพ และคุณสมบัติเก็บรักษา"
+    "en": "Clay Check",
+    "th": "ตรวจเนื้อดิน",
+    "den": "Right-click clay or a vessel: is it fired, how much it holds, how slowly food ages in it.",
+    "dth": "คลิกขวาที่ดินหรือภาชนะ จะเห็นว่าเผาแล้วหรือยัง จุเท่าไร และอาหารเน่าช้าลงแค่ไหน"
    },
    {
-    "id": "vessel_artisan.material_saving",
+    "id": "vessel_artisan.shaping",
     "lv": 4,
     "type": "P",
-    "en": "Material Saving",
-    "th": "ประหยัดวัตถุดิบ",
-    "den": "Containers cost 20% less material.",
-    "dth": "ลดต้นทุนการผลิตภาชนะ 20%"
+    "en": "Shaping",
+    "th": "ขึ้นรูป",
+    "den": "Pottery takes 20% less time.",
+    "dth": "งานปั้นและเผาใช้เวลาน้อยลง 20%"
+   },
+   {
+    "id": "vessel_artisan.glazing",
+    "lv": 6,
+    "type": "C",
+    "en": "Glazing",
+    "th": "เคลือบผิว",
+    "den": "A clay vessel for liquids holds 15% more, once.",
+    "dth": "ภาชนะดินเผาใส่ของเหลวจุเพิ่ม 15% ทำได้ครั้งเดียวต่อใบ"
    },
    {
     "id": "vessel_artisan.sealed_container",
-    "lv": 6,
-    "type": "C",
-    "en": "Sealed Container",
-    "th": "ภาชนะปิดผนึก",
-    "den": "Make sealed containers that slow food spoilage while sealed.",
-    "dth": "ผลิตภาชนะชะลอการเสื่อมของอาหารในเกม เฉพาะตอนปิดผนึก"
-   },
-   {
-    "id": "vessel_artisan.specialized_vessel",
     "lv": 8,
     "type": "C",
-    "en": "Specialized Vessel",
-    "th": "ภาชนะเฉพาะทาง",
-    "den": "Make containers for medicine, food, liquids and craft materials.",
-    "dth": "ทำภาชนะสำหรับยา อาหาร ของเหลว และวัตถุดิบช่าง"
+    "en": "Sealed Jar",
+    "th": "ปิดผนึก",
+    "den": "Makes a jar with a lid. Food in it ages 30% slower.",
+    "dth": "ทำโหลมีฝา อาหารข้างในเน่าช้าลง 30%"
    },
    {
-    "id": "vessel_artisan.master_preservation",
+    "id": "vessel_artisan.eternal_seal",
     "lv": 10,
     "type": "U",
-    "en": "Master Preservation",
-    "th": "ถนอมชั้นครู",
-    "den": "Food spoils 50% slower while sealed. Shows maker and date; opening does not reset the age.",
-    "dth": "ลดอัตราเน่าเสียในเกมรวม 50% เมื่อปิดผนึก ระบุเจ้าของและวันผลิต การเปิดปิดต้องไม่รีเซ็ตอายุอาหาร"
+    "en": "Eternal Seal",
+    "th": "ผนึกนิรันดร์",
+    "den": "Seals a jar with food you carry: it ages 80% slower until something is put in or taken out. Needs a candle.",
+    "dth": "ผนึกโหลใส่อาหารที่พกอยู่ อาหารเน่าช้าลง 80% จนกว่าจะใส่หรือหยิบของ ใช้เทียน 1 เล่ม"
    }
   ]
  },
@@ -2123,40 +2123,40 @@
   ],
   "abilities": [
    {
-    "id": "kiln_builder.heat_reading",
+    "id": "kiln_builder.material_estimate",
     "lv": 2,
     "type": "P",
-    "en": "Heat Reading",
-    "th": "อ่านความร้อน",
-    "den": "See a kiln's temperature, fuel and efficiency.",
-    "dth": "ดูอุณหภูมิ เชื้อเพลิง และประสิทธิภาพเตา"
+    "en": "Material Estimate",
+    "th": "ประเมินวัสดุ",
+    "den": "Right-click bricks, stone or mortar: which walls your material is enough for, and how many.",
+    "dth": "คลิกขวาที่อิฐ หิน หรือปูน จะเห็นว่าวัสดุที่มีพอสร้างอะไรได้กี่ชิ้น"
    },
    {
-    "id": "kiln_builder.heat_efficiency",
+    "id": "kiln_builder.mortar_mixing",
     "lv": 4,
     "type": "P",
-    "en": "Heat Efficiency",
-    "th": "เก็บความร้อน",
-    "den": "Kilns you build use 20% less fuel.",
-    "dth": "เตาที่ช่างสร้างใช้เชื้อเพลิงลดลง 20%"
+    "en": "Mortar Mixing",
+    "th": "ผสมปูน",
+    "den": "Mixing clay cement, concrete and plaster takes 20% less time.",
+    "dth": "ผสมปูนดิน คอนกรีต และปูนฉาบใช้เวลาน้อยลง 20%"
    },
    {
-    "id": "kiln_builder.specialized_kiln",
+    "id": "kiln_builder.fire_bricks",
     "lv": 6,
     "type": "C",
-    "en": "Specialized Kiln",
-    "th": "เตาเฉพาะทาง",
-    "den": "Build kilns for glass, pottery, metal or food.",
-    "dth": "สร้างเตาสำหรับงานแก้ว ดินเผา โลหะ หรืออาหารตามประเภท"
+    "en": "Fire Bricks",
+    "th": "อิฐทนไฟ",
+    "den": "Makes bricks that stand heat, for the Industrial Furnace.",
+    "dth": "ผลิตอิฐทนไฟ ใช้กับเตาอุตสาหกรรม"
    },
    {
-    "id": "kiln_builder.thermal_upgrade",
+    "id": "kiln_builder.reinforced_wall",
     "lv": 8,
-    "type": "S",
-    "en": "Thermal Upgrade",
-    "th": "ปรับปรุงเตา",
-    "den": "Improve a standing kiln: keeps heat better and works faster.",
-    "dth": "เพิ่มการเก็บความร้อนและความเร็วการทำงานของเตาที่มีอยู่"
+    "type": "P",
+    "en": "Reinforced Wall",
+    "th": "กำแพงเสริมแรง",
+    "den": "Walls you build with Masonry stand 20% more.",
+    "dth": "กำแพงที่คุณก่อด้วยสกิล Masonry ทนเพิ่ม 20%"
    },
    {
     "id": "kiln_builder.industrial_furnace",
@@ -2164,8 +2164,8 @@
     "type": "U",
     "en": "Industrial Furnace",
     "th": "เตาอุตสาหกรรม",
-    "den": "Process materials in batches; every batch uses real fuel and materials.",
-    "dth": "แปรรูปวัตถุดิบเป็นชุด ตรวจเชื้อเพลิงและวัตถุดิบจริงทุกชุด"
+    "den": "The nearest furnace, kiln or forge for good: 25% of the fuel is left over and work takes 20% less time, for everyone. Needs 6 fire bricks and mortar.",
+    "dth": "เตาที่ใกล้ที่สุด ถาวร: เชื้อเพลิงเหลือคืน 25% และทำงานเร็วขึ้น 20% สำหรับทุกคน ใช้อิฐทนไฟ 6 ก้อนกับปูน"
    }
   ]
  },
@@ -2196,46 +2196,46 @@
     "id": "demolition_worker.structural_inspection",
     "lv": 2,
     "type": "P",
-    "en": "Structural Inspection",
-    "th": "สำรวจโครงสร้าง",
-    "den": "See the strength and materials of a structure.",
-    "dth": "ดูความแข็งแรงและวัสดุของสิ่งก่อสร้าง"
+    "en": "Site Survey",
+    "th": "สำรวจหน้างาน",
+    "den": "Right-click a wall or a thing: how strong it is and what taking it apart gives.",
+    "dth": "คลิกขวาที่กำแพงหรือสิ่งของ จะเห็นความแข็งแรงและวัสดุที่จะได้คืน"
    },
    {
     "id": "demolition_worker.efficient_demolition",
     "lv": 4,
     "type": "P",
-    "en": "Efficient Demolition",
-    "th": "รื้อถอนคุ้มแรง",
-    "den": "Demolition takes 20% less time and endurance.",
-    "dth": "ลดเวลารื้อและ Endurance ที่ใช้ 20%"
+    "en": "Skilled Labour",
+    "th": "แรงงานชำนาญ",
+    "den": "Taking apart and tearing down uses 20% less endurance.",
+    "dth": "งานรื้อถอนเสีย Endurance น้อยลง 20%"
    },
    {
     "id": "demolition_worker.selective_demolition",
     "lv": 6,
-    "type": "A",
-    "en": "Selective Demolition",
-    "th": "คิวรื้อถอน",
-    "den": "Pick several spots and preview them before you start; tools, range and safehouse rights are checked each time.",
-    "dth": "เลือกจุดรื้อหลายจุดและดูตัวอย่างก่อนเริ่ม ตรวจเครื่องมือ ระยะ และสิทธิ์ Safehouse ทุกจุด"
+    "type": "P",
+    "en": "Systematic Dismantling",
+    "th": "รื้ออย่างเป็นระบบ",
+    "den": "Material comes out 15% more often when you take things apart.",
+    "dth": "โอกาสได้วัสดุคืนจากการรื้อเพิ่ม 15%"
    },
    {
-    "id": "demolition_worker.salvage_expert",
+    "id": "demolition_worker.site_management",
     "lv": 8,
     "type": "P",
-    "en": "Salvage Expert",
-    "th": "ชำนาญกู้วัสดุ",
-    "den": "30% more material back from demolition.",
-    "dth": "เพิ่มวัสดุที่ได้คืนจากการรื้อ 30% จำกัดด้วยเพดานป้องกันปั๊มวัสดุ"
+    "en": "Site Management",
+    "th": "ควบคุมงาน",
+    "den": "Building takes 15% less time, and each piece of material has a 10% chance to be left over.",
+    "dth": "ก่อสร้างใช้เวลาน้อยลง 15% และวัสดุแต่ละชิ้นมีโอกาสเหลือคืน 10%"
    },
    {
-    "id": "demolition_worker.clean_demolition",
+    "id": "demolition_worker.controlled_demolition",
     "lv": 10,
     "type": "U",
-    "en": "Clean Demolition",
-    "th": "รื้อถอนประณีต",
-    "den": "60% quieter and more material back, but slower. Only on what you may demolish.",
-    "dth": "รื้อเงียบลง 60% และได้วัสดุคืนมากขึ้น แต่ใช้เวลานานขึ้น"
+    "en": "Controlled Demolition",
+    "th": "รื้อถอนควบคุม",
+    "den": "3 minutes in the 3 x 3 tiles around you: taking apart takes half the time and gives up to 80% of the material. Needs hammer, saw and screwdriver.",
+    "dth": "3 นาทีในพื้นที่ 3 x 3 ช่องรอบตัว: รื้อเร็วขึ้นเท่าตัว ได้วัสดุคืนสูงสุด 80% ต้องมีค้อน เลื่อย และไขควง"
    }
   ]
  },

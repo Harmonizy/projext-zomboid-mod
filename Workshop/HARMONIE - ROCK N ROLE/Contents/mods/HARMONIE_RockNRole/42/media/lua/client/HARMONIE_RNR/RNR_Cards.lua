@@ -325,6 +325,7 @@ function CD.world(context, p, objects)
     local sq = objects and objects[1] and call(objects[1], "getSquare")
     if not sq then return end
     if K.Farm then K.Farm.world(context, p, objects) end
+    if K.Things then K.Things.world(context, p, objects) end
     if K.has(p, READ) and K.Spearfisher.isWater(sq) then try("water", context, true, function() return CD.water(p, sq) end) end
     if K.has(p, EST) or K.has(p, CUTS) then
         local list = call(sq, "getDeadBodys")
@@ -345,6 +346,7 @@ function CD.item(context, p, item, t)
     if use then try("stone", context, false, function() return CD.stone(p, item, use) end) end
     CD.thing(context, item, t, K.Tracker.ITEM, "IGUI_RNR_Msg_mapUse", "IGUI_RNR_Msg_mapUse_t", "mapRead")
     if K.has(p, "trapmaker.alarm_system") then CD.thing(context, item, t, K.Trapper.ITEM, "IGUI_RNR_Msg_alarmUse", "IGUI_RNR_Msg_alarmUse_t", "alarmSet") end
+    if K.Things then K.Things.item(context, p, item, t) end
     if K.Bench then K.Bench.items(context, p, item, t) end
 end
 -- one of our own things: one entry, the server does it

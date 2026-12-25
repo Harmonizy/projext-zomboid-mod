@@ -416,6 +416,12 @@ IC = {
     'room': (GOLD, lambda p: (backpack(p, -4, 4, .80), plus(p, 13, -13, .54, mat='green'))),
     'strong': (GOLD, lambda p: (backpack(p, -4, 4, .80), shield(p, 12, -8, .50))),
     'belt': (GOLD, lambda p: belt(p, 0, 0, 1.0)),
+    # houses, cars, electricity
+    'log': (GOLD, lambda p: log(p, 0, 0, 1.0)),
+    'car': (GOLD, lambda p: car(p, 0, 0, 1.0)),
+    'bulb': (GOLD, lambda p: bulb(p, 0, 0, 1.0)),
+    'chair': (GOLD, lambda p: chair(p, 0, 0, 1.0)),
+    'bed': (GOLD, lambda p: bed(p, 0, 0, 1.0)),
 }
 
 
@@ -427,6 +433,16 @@ ITEMS = {
     'RNR_FineLeather': lambda p: (hide(p, 0, 0, 1.0, 0, mat='hay'), star(p, 11, 11, .40)),
     'RNR_TrailMap': lambda p: (map_(p, 0, 0, 1.05, mark=False), paw(p, -6, 5, .40), paw(p, 7, -5, .40)),
     'RNR_TrapAlarm': lambda p: (p.line([(-22, -12), (22, -12)], 2, 'hay'), jar(p, -9, 5, .56, fill='steel', lid='steel'), jar(p, 10, 5, .56, fill='steel', lid='steel')),
+    'RNR_MultiTool': lambda p: (screwdriver(p, -10, -5, .66, -38), saw(p, 9, -7, .62, 30), p.rect(-7, 0, 14, 20, 'red', b=3)),
+    'RNR_ToolKit': lambda p: (hammer(p, -9, -9, .52, -24), wrench(p, 9, -9, .52, 24), toolbox(p, 0, 7, .96)),
+    'RNR_Alloy': lambda p: (ingot(p, 0, 2, 1.0, mat='copper'),),
+    'RNR_AlloyLight': lambda p: (ingot(p, 0, 4, .96, mat='ice'), feather(p, 9, -11, .50)),
+    'RNR_AlloyStrong': lambda p: (ingot(p, 0, 4, .96, mat='gold'), sword(p, 9, -10, .46, 40)),
+    'RNR_AlloyTough': lambda p: (ingot(p, 0, 4, .96, mat='iron'), shield(p, 10, -9, .50)),
+    'RNR_BatteryPack': lambda p: (battery(p, -7, 0, .74), battery(p, 8, 3, .74), bolt(p, 12, -13, .44)),
+    'RNR_Sensor': lambda p: (p.rect(-11, 2, 22, 17, 'steel', b=3), eye(p, 0, -2, .78)),
+    'RNR_SealedJar': lambda p: (vase(p, 0, 2, .96), p.rect(-10, -21, 20, 6, 'wood', b=2)),
+    'RNR_FireBrick': lambda p: (p.rect(-20, 1, 40, 17, 'brick', b=3), flame(p, 0, -10, .50)),
     'RNR_FeastPlate': lambda p: (plate(p, 0, 7, 1.0), steak(p, -5, 2, .56), carrot(p, 8, -2, .50, 20)),
 }
 

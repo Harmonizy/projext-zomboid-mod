@@ -2470,6 +2470,28 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.7.0 (owner 2026-12-25): the last 12 professions (02 15 16 24-32,
+  60 abilities) after the design document: all 165 abilities work. Old records:
+  S.STEPS16 (step N -> the new step N). Shared engine RNR_Make.lua (K.Make):
+  M.placeWork / M.itemWork = N.work on a standing / carried thing with choices
+  (id "x,y,z,index:choice" or "itemid:choice"); notes: modData RNR_o on a
+  standing thing, RNR_w on a weapon (works for whoever swings it; the client
+  gets it by "wnote"); M.built = after ISBuildIsoEntity.create; M.SCRAP = wraps
+  ISMoveableSpriteProps.addScrapItemToList; M.fuelBack. Recipe names by kind are
+  GENERATED: tools/recipes_rnr.py -> RNR_Recipes.lua. Cards: client RNR_Things.lua.
+  New items (server made): RNR_ToolKit, RNR_MultiTool, RNR_Alloy(+3),
+  RNR_BatteryPack, RNR_Sensor, RNR_SealedJar, RNR_FireBrick.
+  HOW, because the game has no direct way:
+  Phalanx = our own damage to the zombies in line behind (hit count is watched
+  by anti-cheat, never touched); less wear = part of the lost point is put back
+  half a second after the hit (max condition is never saved, so not raised);
+  Emergency Grid = a real IsoGenerator put down, kept fed and removed again (its
+  range is the server's GeneratorTileRange; place in S.store().grids, cleared
+  after a crash); jars = age put back every 5 s near a player, by the age
+  remembered in the jar; toolkit and multi-tool = tags, so recipes only (moving
+  furniture asks for tools by name); Material Estimate reads the game's build
+  list. None of these was tried in the real game yet.
+  TRAP in tests: Lua 5.5 refuses to assign to a loop variable; the game does not.
 - ROCK N ROLE 1.6.0 (owner 2026-12-25): 40 abilities that differed from the
   design document were cut and made again after it (21 professions, 105 of 165
   abilities work). Old records: S.newJobs maps step N -> the new step N

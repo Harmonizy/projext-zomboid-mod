@@ -32,6 +32,18 @@ require "HARMONIE_RNR/RNR_Job_GardenChef"
 require "HARMONIE_RNR/RNR_Job_SeafoodChef"
 require "HARMONIE_RNR/RNR_Job_Spearfisher"
 require "HARMONIE_RNR/RNR_Job_StoneKnapper"
+require "HARMONIE_RNR/RNR_Job_Furniture"
+require "HARMONIE_RNR/RNR_Job_Spearman"
+require "HARMONIE_RNR/RNR_Job_Inventor"
+require "HARMONIE_RNR/RNR_Job_Sharpener"
+require "HARMONIE_RNR/RNR_Job_Ordnance"
+require "HARMONIE_RNR/RNR_Job_Smith"
+require "HARMONIE_RNR/RNR_Job_Mechanic"
+require "HARMONIE_RNR/RNR_Job_Engineer"
+require "HARMONIE_RNR/RNR_Job_Electronics"
+require "HARMONIE_RNR/RNR_Job_Potter"
+require "HARMONIE_RNR/RNR_Job_Bricklayer"
+require "HARMONIE_RNR/RNR_Job_Contractor"
 local K = HARMONIE_RNR
 local call = K.call
 K.Client = K.Client or {}

@@ -118,4 +118,91 @@ module Base
         DaysTotallyRotten = 4,
         CustomEatSound = Eat,
     }
+
+    /* 1.7.0: workshop and building. Only the server makes them. The tags are the game's own kinds of tools */
+    item RNR_MultiTool
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 2.0,
+        Tags = base:hammer;base:saw;base:screwdriver;base:pliers,
+        Icon = RNR_MultiTool,
+        Tooltip = Tooltip_RNR_MultiTool,
+    }
+    item RNR_ToolKit
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 4.0,
+        Tags = base:hammer;base:saw;base:screwdriver;base:wrench;base:pliers,
+        Icon = RNR_ToolKit,
+        Tooltip = Tooltip_RNR_ToolKit,
+    }
+    item RNR_Alloy
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_Alloy,
+        Tooltip = Tooltip_RNR_Alloy,
+    }
+    item RNR_AlloyLight
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_AlloyLight,
+        Tooltip = Tooltip_RNR_MasterAlloy,
+    }
+    item RNR_AlloyStrong
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_AlloyStrong,
+        Tooltip = Tooltip_RNR_MasterAlloy,
+    }
+    item RNR_AlloyTough
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_AlloyTough,
+        Tooltip = Tooltip_RNR_MasterAlloy,
+    }
+    item RNR_BatteryPack
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:drainable,
+        Weight = 6.0,
+        UseDelta = 0.00001,
+        Icon = RNR_BatteryPack,
+        Tooltip = Tooltip_RNR_BatteryPack,
+    }
+    item RNR_Sensor
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_Sensor,
+        Tooltip = Tooltip_RNR_Sensor,
+    }
+    item RNR_SealedJar
+    {
+        DisplayCategory = Container,
+        ItemType = base:container,
+        Weight = 1.5,
+        Capacity = 6,
+        WeightReduction = 5,
+        Icon = RNR_SealedJar,
+        Tooltip = Tooltip_RNR_SealedJar,
+    }
+    item RNR_FireBrick
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = RNR_FireBrick,
+        Tooltip = Tooltip_RNR_FireBrick,
+    }
 }

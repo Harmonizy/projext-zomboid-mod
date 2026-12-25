@@ -173,7 +173,9 @@ function N.way(dx, dy) return WAY[math.floor(math.atan2(dy, dx) / math.pi * 4 + 
 function N.animalId(a) return tonumber(call(a, "getAnimalID")) or tonumber(call(a, "getOnlineID")) or 0 end
 
 -- ------------------------------------------------------------------ lists of what the professions add
-N.HOOK = N.HOOK or { forage = {}, found = {}, meat = {}, hide = {}, dead = {}, part = {}, cooked = {}, crafted = {}, eaten = {} }
+N.HOOK = N.HOOK or { forage = {}, found = {}, meat = {}, hide = {}, dead = {}, part = {}, cooked = {}, crafted = {}, eaten = {}, recipe = {} }
+N.HOOK.recipe = N.HOOK.recipe or {}
+N.GUEST_RECIPES, N.LOOK_RECIPES = N.GUEST_RECIPES or {}, N.LOOK_RECIPES or {}
 local function put(list, key, q)
     for i, x in ipairs(list) do if x.key == key then q.key = key; list[i] = q; return end end
     q.key = key
@@ -403,10 +405,22 @@ function N.wrap(why)
         return function(self, ...)
             local p = self.character
             local before = K.authority() and K.isPlayer(p) and ids(p) or nil
+            local name, look = tostring(call(self.craftRecipe, "getName") or ""), {}
+            -- "Base.FireBrick" and "FireBrick" are the same recipe
+            name = name:gsub("^.*%.", "")
+            for _, fn in ipairs(before and N.LOOK_RECIPES or {}) do pcall(fn, p, name, look) end
             local r = orig(self, ...)
             if before then
                 local new = newOnes(p, before)
-                if #new > 0 then run("crafted", p, tostring(call(self.craftRecipe, "getName") or ""), new) end
+                if #new > 0 then run("crafted", p, name, new) end
+                -- also recipes that make nothing new (repairs): what was used up, the action itself
+                local used, list = {}, call(call(self.logic, "getRecipeData"), "getAllConsumedItems")
+                for i = 0, (tonumber(call(list, "size")) or 0) - 1 do used[#used + 1] = list:get(i) end
+                run("recipe", p, name, new, used, self, look)
+                for _, fn in ipairs(N.GUEST_RECIPES) do
+                    local ok, err = pcall(fn, p, name, new, used, self, look)
+                    if not ok then K.logOnce("guestrecipe", "Nature", "after the recipe %s: %s", name, tostring(err)) end
+                end
             end
             return r
         end
@@ -592,15 +606,17 @@ S.H.work = function(p, e, args)
     if not q or not K.has(p, ab) then return done(false, "IGUI_RNR_Why_notOpen") end
     local gone = b and K.nowMs() - b.at or 0
     if not b or b.ab ~= ab or b.id ~= tostring(args.id) or gone < q.sec * 1000 - 400 or gone > 120000 then return done(false, "IGUI_RNR_Why_craftTime") end
-    if not N.stock(p, q) then return done(false, "IGUI_RNR_Why_craftNeeds") end
-    local it = args.id and N.byId(p, args.id) or nil
-    if q.item and not it then return done(false, "IGUI_RNR_Why_craftNeeds") end
+    local it, pick
+    if q.find then it, pick = q.find(p, args.id) else it = args.id and N.byId(p, args.id) or nil end
+    local w = q.sub and q.sub[pick] or q           -- what this choice takes
+    if not N.stock(p, w) then return done(false, "IGUI_RNR_Why_craftNeeds") end
+    if (q.item or q.find) and not it then return done(false, "IGUI_RNR_Why_craftNeeds") end
     if q.test then
-        local ok, why = q.test(p, it)
+        local ok, why = q.test(p, it, pick)
         if not ok then return done(false, why or "IGUI_RNR_Why_craftNeeds") end
     end
-    local ok, key, a1, a2 = q.run(p, e, it)
-    if ok then N.pay(p, q) end
+    local ok, key, a1, a2 = q.run(p, e, it, pick)
+    if ok then N.pay(p, w) end
     return done(ok, key, a1, a2)
 end
 

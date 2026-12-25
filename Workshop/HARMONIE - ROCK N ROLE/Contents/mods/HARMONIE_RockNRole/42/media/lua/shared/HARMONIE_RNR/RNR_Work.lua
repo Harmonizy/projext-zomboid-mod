@@ -17,6 +17,7 @@ local K = HARMONIE_RNR
 local FX = K.FX
 local function LOG(fmt, ...) K.log("Work", fmt, ...) end
 FX.WORKS, FX.ENDS = FX.WORKS or {}, FX.ENDS or {}
+FX.GUEST_WORK, FX.SEEN = FX.GUEST_WORK or {}, FX.SEEN or {}      -- [class] = { fn(p, action, time) }: such work begins now
 FX.workDone, FX.endDone = FX.workDone or {}, FX.endDone or {}
 
 function FX.work(classes, abId, fn)
@@ -44,8 +45,17 @@ function FX.workShare(name, action)
             else day = day + (tonumber(n) or 0) end
         end
     end
+    -- a place that somebody made better helps everyone who works there
+    for _, fn in ipairs(FX.GUEST_WORK[name] or {}) do
+        local ok, n = pcall(fn, p, action)
+        if ok then ult = ult + (tonumber(n) or 0) end
+    end
     if day == 0 and ult == 0 then return 0 end
     return math.max(0, math.min(0.9, K.capped("WorkTime", day, ult)))
+end
+function FX.seen(name, action, t)
+    if not K.authority() then return end
+    for _, fn in ipairs(FX.SEEN[name] or {}) do pcall(fn, action.character, action, t) end
 end
 function FX.wrapWork(why)
     local n = 0
@@ -59,8 +69,13 @@ function FX.wrapWork(why)
                 local t = orig(self, ...)
                 if not tonumber(t) or t <= 1 then return t end
                 local share = FX.workShare(name, self)
-                if share <= 0 then return t end
-                return math.max(2, math.floor(t * (1 - share) + 0.5))
+                if share > 0 then t = math.max(2, math.floor(t * (1 - share) + 0.5)) end
+                FX.seen(name, self, t)
+                return t
+            end
+            if type(A.start) == "function" and FX.SEEN[name] then
+                local begin = A.start
+                A.start = function(self, ...) FX.seen(name, self, tonumber(self.maxTime) or 0); return begin(self, ...) end
             end
         end
     end

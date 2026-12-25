@@ -54,7 +54,12 @@ function V:read(itemId)
         end
     else
         local q = N.WORK[self.ab]
-        if q.item then
+        if q.list then
+            -- things around you, or one thing with a choice (RNR_Make)
+            for _, o in ipairs(q.list(p)) do
+                if #self.list < 36 then self.list[#self.list + 1] = { id = o.id, q = q.sub and q.sub[o.pick] or q, send = "work", ic = o.ic or q.ic or "tool", tex = o.t and WIN.itemTex(o.t) or nil, name = o.name, say = o.say, bar = o.bar } end
+            end
+        elseif q.item then
             N.walk(p, function(it, t)
                 if #self.list < 24 and q.test(p, it) then
                     local c, m = tonumber(call(it, "getCondition")), tonumber(call(it, "getConditionMax"))
@@ -67,9 +72,10 @@ function V:read(itemId)
         end
     end
     self.sel = 1
+    local found = false
     for i, e in ipairs(self.list) do
         e.ok, e.have, e.tool = N.stock(p, e.q)
-        if keep and e.id == keep then self.sel = i end
+        if keep and (e.id == keep or not found and tostring(e.id):sub(1, #tostring(keep) + 1) == tostring(keep) .. ":") then self.sel, found = i, true end
     end
     -- first one that can be made
     if not keep then for i = #self.list, 1, -1 do if self.list[i].ok then self.sel = i end end end
@@ -118,14 +124,14 @@ function V:body(x, y, w, h)
     if n == 0 then
         self:icon("ban", ix + iw / 2 - 24, iy + 20, 48, 0.8)
         local w = N.WORK[self.ab]
-        self:para(T(w and w.none or "IGUI_RNR_Bn_none_" .. (w and w.item and "item" or "body")), ix + 8, iy + 78, iw - 16, COL.dim, S, 4)
+        self:para(T(w and w.none or "IGUI_RNR_Bn_none_" .. (w and (w.item or w.list) and "item" or "body")), ix + 8, iy + 78, iw - 16, COL.dim, S, 4)
     end
     self:scrolled("bench", ix, iy, iw, ih, function(cy)
         local per, cw = WIN.grid(iw - 8, 84, 6)
         for i, q in ipairs(self.list) do
             local tx, ty = ix + ((i - 1) % per) * (cw + 6), cy + math.floor((i - 1) / per) * 88
             local pick = i
-            self:tile(tx, ty, cw, 82, q.ic, (q.n or 1) > 1 and "x" .. q.n or q.name, { tex = q.tex, sel = i == self.sel, badge = not q.ok and "no" or nil, bar = q.bar, c = q.ok and COL.text or COL.dim, tip = q.name,
+            self:tile(tx, ty, cw, 82, q.ic, (q.n or 1) > 1 and "x" .. q.n or q.name, { tex = q.tex, sel = i == self.sel, badge = not q.ok and "no" or nil, bar = q.bar, c = q.ok and COL.text or COL.dim, sub = q.say, tip = q.name .. (q.say and "|" .. q.say or ""),
                 fn = self.phase == "pick" and function() self.sel = pick end or nil })
         end
         return cy + math.ceil(n / per) * 88
@@ -186,7 +192,19 @@ function BN.items(context, p, item, t)
     for abId, q in pairs(N.WORK) do
         if q.item and K.has(p, abId) and q.test(p, item) then BN.option(context, abId, tonumber(call(item, "getID")), false)
         elseif not q.item and K.has(p, abId) then
-            for _, w in ipairs(q.needs) do if w.types[t] then BN.option(context, abId, nil, false); break end end
+            local hit = false
+            for _, u in pairs(q.sub or { q }) do for _, w in ipairs(u.needs) do hit = hit or w.types[t] == true end end
+            if hit then BN.option(context, abId, nil, false) end
+        end
+    end
+end
+-- the thing you clicked on: furniture, a wall, a car ...
+function BN.world(context, p, objects)
+    for abId, q in pairs(N.WORK) do
+        if q.at and K.has(p, abId) then
+            local ok, id = pcall(q.at, p, objects)
+            if ok and id then BN.option(context, abId, id, true)
+            elseif not ok then K.logOnce("at:" .. abId, "Bench", "%s could not look: %s", abId, tostring(id)) end
         end
     end
 end

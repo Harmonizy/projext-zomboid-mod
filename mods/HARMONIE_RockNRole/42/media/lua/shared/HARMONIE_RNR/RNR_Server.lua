@@ -173,7 +173,8 @@ function S.newEntry(p, why)
 end
 -- 1.6.0 gave 40 steps another ability. Whoever had opened step N of a profession has
 -- the new step N; an ability is the same step as before, so nothing is lost.
-S.JOBS = 16          -- 1.6.0
+-- 1.7.0: the same for the twelve that were still missing.
+S.JOBS = 17          -- 1.7.0
 S.STEPS15 = {
     lumberjack = { "wood_sense", "efficient_chop", "clean_cut", "timber_line", "prime_timber" },
     security_guard = { "alertness", "baton_training", "defensive_stance", "crowd_control", "hold_the_line" },
@@ -196,11 +197,26 @@ S.STEPS15 = {
     blade_instructor = { "blade_knowledge", "quick_draw", "combat_stance", "blade_training", "blade_dance" },
     rescue_specialist = { "rescue_assessment", "emergency_breach", "rescue_swing", "emergency_escort", "last_stand" },
 }
+S.STEPS16 = {
+    furniture_maker = { "appraisal", "careful_removal", "space_optimization", "restoration", "masterwork_furniture" },
+    spear_maker = { "shaft_selection", "balanced_spear", "replaceable_head", "spear_balancing", "legendary_spear" },
+    toolmaker = { "tool_inspection", "precise_crafting", "modular_handle", "ergonomic_design", "master_toolkit" },
+    bladesmith = { "edge_inspection", "edge_retention", "precision_sharpening", "blade_refinement", "master_edge" },
+    weaponsmith = { "damage_analysis", "efficient_repair", "component_repair", "reconditioning", "reforge" },
+    metalsmith = { "metal_identification", "material_recovery", "advanced_alloy", "reinforced_components", "master_alloy" },
+    bodywork_mechanic = { "body_inspection", "efficient_welding", "panel_restoration", "custom_armor", "chassis_reinforcement" },
+    auto_electrician = { "electrical_diagnosis", "power_efficiency", "auxiliary_battery", "smart_control", "mobile_power_station" },
+    lighting_artisan = { "light_inspection", "energy_saving", "colored_lighting", "automatic_lighting", "smart_lighting" },
+    vessel_artisan = { "container_inspection", "material_saving", "sealed_container", "specialized_vessel", "master_preservation" },
+    kiln_builder = { "heat_reading", "heat_efficiency", "specialized_kiln", "thermal_upgrade", "industrial_furnace" },
+    demolition_worker = { "structural_inspection", "efficient_demolition", "selective_demolition", "salvage_expert", "clean_demolition" },
+}
 function S.newJobs(e)
+    local from = tonumber(e.jobs) or 0
     e.jobs = S.JOBS
     local to, n = {}, 0
     for _, pr in ipairs(K.PROFS) do
-        for step, name in ipairs(S.STEPS15[pr.id] or {}) do to[pr.id .. "." .. name] = pr.abilities[step].id end
+        for step, name in ipairs(from < 16 and S.STEPS15[pr.id] or from < 17 and S.STEPS16[pr.id] or {}) do to[pr.id .. "." .. name] = pr.abilities[step].id end
     end
     local ab, cd = {}, {}
     for id, at in pairs(e.ab or {}) do
@@ -211,7 +227,7 @@ function S.newJobs(e)
     e.ab, e.cd = ab, cd
     for s = 1, K.ULT do if e.eq and e.eq[s] then e.eq[s] = to[e.eq[s]] or e.eq[s] end end
     S.tidySlots(e)
-    if n > 0 then LOG("%s: %d opened abilities became the new ones of their step (1.6.0)", tostring(e.name), n) end
+    if n > 0 then LOG("%s: %d opened abilities became the new ones of their step (1.7.0)", tostring(e.name), n) end
 end
 function S.ensure(p, why)
     local e = S.entry(p)

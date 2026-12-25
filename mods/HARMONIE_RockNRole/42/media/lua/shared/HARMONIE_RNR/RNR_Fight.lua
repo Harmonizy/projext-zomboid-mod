@@ -27,6 +27,7 @@ local S, FX, call = K.Server, K.FX, K.call
 local function LOG(fmt, ...) K.log("Fight", fmt, ...) end
 FX.HITS, FX.SHOVES, FX.KILLS, FX.HANDS = FX.HITS or {}, FX.SHOVES or {}, FX.KILLS or {}, FX.HANDS or { reload = {}, rack = {}, equip = {} }
 FX.pending = FX.pending or {}
+FX.GUEST_HITS = FX.GUEST_HITS or {}
 FX.WAIT_TICKS, FX.MAX_EXTRA = 5, 20
 
 local function put(list, abId, fn)
@@ -107,27 +108,42 @@ function FX.hitZombie(z, p, w)
             if K.isUlt(K.ABILITY[q.ab]) then ult, c.add = ult + c.add - was, was end
         end
     end
-    c.add = K.capped("Damage", c.add, ult) + (c.luck or 0)
-    if c.shove then c.add, c.kill = 0, nil end
+    -- what somebody did to the weapon itself counts for whoever swings it (RNR_Make)
+    for _, fn in ipairs(FX.GUEST_HITS) do
+        local ok, err = pcall(fn, p, z, w, c, mem)
+        if not ok then K.logOnce("guesthit", "Fight", "a worked-on weapon FAILED: %s", tostring(err)) end
+    end
+    c.add = K.capped("Damage", c.add, ult + (c.ult or 0)) + (c.luck or 0)
+    if c.shove then c.add, c.kill, c.line = 0, nil, nil end
     local down = c.down > 0 and FX.rand(100) < c.down
     local back = not down and c.stagger > 0 and FX.rand(100) < c.stagger
-    if c.add > 0 or c.kill or down or back then
-        FX.pending[#FX.pending + 1] = { z = z, p = p, before = tonumber(call(z, "getHealth")) or 0, add = c.add, kill = c.kill, down = down, back = back, ticks = 0, tell = c.tell, a1 = c.a1 }
+    if c.add > 0 or c.kill or down or back or c.line then
+        FX.pending[#FX.pending + 1] = { z = z, p = p, before = tonumber(call(z, "getHealth")) or 0, add = c.add, kill = c.kill, down = down, back = back, line = c.line, ticks = 0, tell = c.tell, a1 = c.a1 }
     end
+end
+-- the same hit goes on through the ones behind (c.line = list of zombies)
+function FX.through(q, d)
+    if not q.line or d <= 0 then return end
+    local out = {}
+    for _, z in ipairs(q.line) do if not call(z, "isDead") then out[#out + 1] = { z = z, d = math.min(FX.MAX_EXTRA, d), back = true } end end
+    if #out > 0 then FX.zeds(q.p, out) end
 end
 function FX.fightTick()
     if #FX.pending == 0 then return end
     local list = FX.pending
     FX.pending = {}
     for _, q in ipairs(list) do
-        if not call(q.z, "isDead") then
-            local d = q.add > 0 and q.before - (tonumber(call(q.z, "getHealth")) or 0) or 0
-            if q.add > 0 and d <= 0 and not q.kill and q.ticks < FX.WAIT_TICKS then
+        if call(q.z, "isDead") then FX.through(q, q.before)
+        else
+            local need = q.add > 0 or q.line ~= nil
+            local d = need and q.before - (tonumber(call(q.z, "getHealth")) or 0) or 0
+            if need and d <= 0 and not q.kill and q.ticks < FX.WAIT_TICKS then
                 q.ticks = q.ticks + 1
                 FX.pending[#FX.pending + 1] = q
             else
-                local extra = d > 0 and math.min(FX.MAX_EXTRA, d * q.add) or nil
+                local extra = d > 0 and q.add > 0 and math.min(FX.MAX_EXTRA, d * q.add) or nil
                 if extra or q.kill or q.down or q.back then FX.zeds(q.p, { { z = q.z, d = extra, kill = q.kill, down = q.down or nil, back = q.back or nil } }) end
+                FX.through(q, d + (extra or 0))
                 if q.tell and (extra or q.kill) then FX.tell(q.p, q.tell, q.a1) end
             end
         end
