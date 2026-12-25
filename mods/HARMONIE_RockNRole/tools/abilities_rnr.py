@@ -38,84 +38,108 @@ def dots(p, pts, r=1.6, mat='P'):
         p.ell(x, y, r, r, mat, line=False, add=.2)
 
 
+@thing
+def tin_(p):
+    p.rect(-6, -7, 12, 16, 'steel', b=2)
+    p.ell(0, -7, 6, 2.4, 'dark', v='flat')
+    p.line([(-6, 2), (6, 2)], 3, 'P', **T.FL)
+
+
+@thing
+def shirt_(p):
+    p.poly([(-9, -19), (9, -19), (22, -9), (16, 1), (12, -3), (12, 20), (-12, 20), (-12, -3), (-16, 1), (-22, -9)], 'P', b=3)
+    p.ell(0, -19, 6, 4, 'dark', v='flat')
+
+
+@thing
+def _helmet(p, mat='iron'):
+    p.ell(0, -4, 17, 14, mat, v='round')
+    p.rect(-21, 1, 42, 6, mat, b=2)
+    p.poly([(-6, -14), (6, -14), (4, -2), (-4, -2)], 'gold', b=2)
+
+
+def helmet_(p, mat='iron'):
+    _helmet(p, 0, -5, 1.0, mat=mat)
+
+
 PIC = {
     # 1 lumberjack
     'wood_sense': lambda p: (tree(p, -5, -1, .88), magnifier(p, 9, 8, .62)),
     'efficient_chop': lambda p: (axe(p, -3, 0, .92, 35), arrow(p, 15, 12, .42, 180)),
     'clean_cut': lambda p: (log(p, 0, 11, .95), log(p, 0, -7, .80, -14), plus(p, 14, -14, .42, mat='gold')),
     'timber_line': lambda p: (tree(p, -14, -4, .58), tree(p, 14, -4, .58), tree(p, 0, -5, .78), axe(p, 1, 9, .62, 62)),
-    'prime_timber': lambda p: (logs(p, 0, 5, .86), axe(p, 9, -7, .62, 38), axe(p, -9, -7, .62, -38, -1), star(p, 0, -15, .36)),
+    'timber_rush': lambda p: (rays(p, 0, -2, 15, 23, 10, 'gold', 1.8), axe(p, 9, -1, .90, 38), axe(p, -9, -1, .90, -38, -1), log(p, 0, 14, .56)),
     # 2 furniture maker
     'appraisal': lambda p: (chair(p, -5, -1, .86), magnifier(p, 9, 7, .60)),
     'careful_removal': lambda p: (cabinet(p, 0, -6, .68), palm(p, -4, 13, .80), palm(p, 6, 13, .80, 0, -1)),
-    'space_optimization': lambda p: (crate(p, 0, 3, .78), arrow(p, 0, -17, .40), arrow(p, -19, 3, .36, -90), arrow(p, 19, 3, .36, 90)),
+    'interior_design': lambda p: (crate(p, 0, 3, .78), arrow(p, 0, -17, .40), arrow(p, -19, 3, .36, -90), arrow(p, 19, 3, .36, 90)),
     'restoration': lambda p: (chair(p, -2, 1, .84), hammer(p, 12, -4, .56, 40), sparks(p, (-15, -12, 4), (17, 14, 3.4))),
-    'masterwork_furniture': lambda p: (bed(p, 0, 6, .88), crown(p, 0, -13, .50)),
+    'masterpiece': lambda p: (bed(p, 0, 6, .88), crown(p, 0, -13, .50)),
     # 3 security guard
     'alertness': lambda p: (eye(p, 0, 6, .88), bang(p, 0, -14, .42), bang(p, -11, -11, .30, -18), bang(p, 11, -11, .30, 18)),
-    'baton_training': lambda p: (baton(p, -2, 0, .95, 38), arrow(p, 14, 12, .40, 180)),
-    'defensive_stance': lambda p: (shield(p, 0, 0, .96),),
-    'crowd_control': lambda p: (baton(p, 4, 4, .82, -52), zombie(p, -8, -5, .62), burst(p, 9, -7, .42)),
+    'brace': lambda p: (palm(p, -5, 2, .96), speed(p, 13, 3, .56, 180), arrow(p, 15, 13, .34, 180)),
+    'intercept': lambda p: (baton(p, -9, 2, .86, 24), palm(p, 7, 4, .74, 0, -1), burst(p, 13, -11, .44)),
+    'composure': lambda p: (zombie(p, -14, 5, .46), zombie(p, 14, 5, .46), person(p, 0, 6, .78), pulse(p, 0, -17, .52)),
     'hold_the_line': lambda p: (baton(p, -2, -3, 1.0, 45), baton(p, 2, -3, 1.0, -45), shield(p, 0, 5, .62)),
     # 4 assault
     'magazine_awareness': lambda p: (magazine(p, -6, 0, .86, -8), eye(p, 9, 10, .52)),
     'combat_reload': lambda p: (turn(p, 0, 0, 1.05, 0, a0=-60, a1=200), magazine(p, 0, 0, .66)),
-    'tactical_reload': lambda p: (magazine(p, -10, 3, .70, -12), magazine(p, 10, -3, .70, 12, body='steel'), arrow(p, 0, 4, .36, 0, mat='gold')),
-    'mobile_assault': lambda p: (runner(p, 1, -1, .90), smg(p, 11, -4, .52, 0, -1), speed(p, -13, 10, .56)),
+    'tactical_movement': lambda p: (runner(p, 2, -1, .90), magazine(p, 13, 9, .50, 12), speed(p, -14, 9, .54)),
+    'danger_zone': lambda p: (boot(p, -6, 9, .66), crosshair(p, 4, -6, .74, 0, mat='gold'), pistol(p, 7, 7, .50)),
     'breach_and_clear': lambda p: (door(p, -5, 0, .86, 0), burst(p, 7, 0, .66, mat='fire'), smg(p, 6, 13, .56)),
     # 5 gunner
-    'weapon_familiarity': lambda p: (pistol(p, 0, -6, .92), check(p, 9, 12, .54, mat='gold')),
+    'ballistics_check': lambda p: (rifle(p, -2, 7, .88, -8), p.line([(-18, -9), (18, -9)], 2, 'P', line=False), [p.line([(x, -13), (x, -5)], 2, 'P', line=False) for x in (-18, -6, 6, 18)], bullet(p, 7, -11, .34, 90)),
     'steady_hands': lambda p: (crosshair(p, 0, -4, .98, 0, mat='gold'), hand(p, 0, 7, .72)),
     'recoil_control': lambda p: (pistol(p, 2, 5, .84, -14), turn(p, -5, -12, .50, 0, a0=170, a1=330)),
-    'trigger_discipline': lambda p: (crosshair(p, 0, 0, .98), bullet(p, 0, 1, .50)),
+    'battle_hardened': lambda p: (helmet_(p), pistol(p, 6, 11, .60), check(p, -14, 11, .36, mat='gold')),
     'deadeye': lambda p: (crosshair(p, 0, 0, 1.02, 0, mat='gold'), eye(p, 0, 0, .74)),
     # 6 hunter
-    'animal_knowledge': lambda p: (deer(p, -4, 0, .86), tag(p, -14, 9, .50), magnifier(p, 11, 9, .54)),
-    'hunting_instinct': lambda p: (paw(p, 0, 7, .76), waves(p, 0, 2, .86, -90, n=3)),
-    'mark_prey': lambda p: (deer(p, 0, 3, .74), crosshair(p, 0, 1, 1.02)),
+    'sign_reading': lambda p: (paw(p, -5, 3, .80), clock(p, 11, -9, .50), deer(p, 12, 12, .34)),
+    'held_breath': lambda p: (deer(p, -6, -2, .62), rifle(p, 3, 12, .74, -14), crosshair(p, -6, -3, .70, mat='gold')),
+    'vital_spot': lambda p: (deer(p, -2, 1, .90), heart(p, -1, 6, .30), crosshair(p, -1, 6, .52, 0, mat='gold')),
     'clean_kill': lambda p: (rifle(p, 0, -8, .88, -6), hide(p, -5, 11, .52), steak(p, 11, 11, .46)),
     'trophy_hunt': lambda p: (shield(p, 0, 5, .80, mat='wood', mark=False), deer(p, 0, -3, .84), star(p, 0, 17, .30)),
     # 7 tracker
     'footprint_reading': lambda p: (paw(p, -7, -8, .56, -16), paw(p, 4, 8, .56, 14), magnifier(p, 11, -5, .52)),
-    'trail_memory': lambda p: (map_(p, 0, 1, .96, mark=False), paw(p, -7, 6, .32), paw(p, 1, 0, .32), paw(p, 9, -7, .32)),
+    'sharp_tracker': lambda p: (paw(p, 0, 1, .56), magnifier(p, 2, 2, 1.02), plus(p, 14, -14, .36, mat='gold')),
     'trail_analysis': lambda p: (snare(p, -5, -1, .84), bars(p, 11, 9, .48, mat='gold')),
-    'predict_movement': lambda p: (paw(p, -12, 11, .40), paw(p, -5, 1, .40), arrow(p, 8, -9, .62, 42)),
+    'wildlife_map': lambda p: (map_(p, 0, 1, .96, mark=False), paw(p, -7, 6, .32), paw(p, 1, 0, .32), paw(p, 9, -7, .32)),
     'hunting_ground': lambda p: (p.ell(0, 9, 22, 12, 'green', b=3), snare(p, -10, -3, .54), snare(p, 11, -3, .54, 0, -1), paw(p, 0, 9, .52, mat='gold')),
     # 8 trapmaker
     'trap_inspection': lambda p: (jaw(p, -2, 5, .90), magnifier(p, 9, -5, .58)),
     'knot_mastery': lambda p: (knot(p, 0, 0, .96),),
-    'net_weaving': lambda p: (net(p, -1, 1, .94), needle(p, 9, 8, .48)),
-    'trap_network': lambda p: (map_(p, 0, 2, .92, mark=False), pin(p, -9, -3, .42), pin(p, 3, 2, .42, mat='gold'), pin(p, 11, -8, .42)),
+    'double_trigger': lambda p: (jaw(p, -7, -5, .60), jaw(p, 7, 9, .60), turn(p, 9, -10, .50, mat='gold')),
+    'alarm_system': lambda p: (p.line([(-22, -9), (0, -4), (22, -9)], 1.8, 'hay'), many(tin_, p, [(-9, 3), (8, 4)]), waves(p, 0, 17, .44, -90), bang(p, 0, -15, .36)),
     'live_capture': lambda p: (rabbit(p, 0, 2, .66), [p.line([(x, -14), (x, 14)], 1.8, 'steel') for x in (-17, -8.5, 0, 8.5, 17)], p.rect(-20, 13, 40, 6, 'wood'), p.rect(-20, -18, 40, 6, 'P')),
     # 9 leatherworker
     'leather_grading': lambda p: (hide(p, -2, -1, .92), tag(p, 11, -12, .62), [star(p, x, 13, .24) for x in (-9, 0, 9)]),
     'careful_skinning': lambda p: (hide(p, -3, 2, .88), knife(p, 8, -5, .72, 40)),
-    'reinforced_leather': lambda p: (hide(p, 0, 0, .96), plating(p, 0, 0, .46)),
-    'custom_fitting': lambda p: (belt(p, 0, -8, .86), boot(p, -7, 9, .56), needle(p, 11, 8, .52)),
+    'fine_tanning': lambda p: (hide(p, 0, 0, .96, 0, mat='hay'), sparks(p, (-9, -8, 5), (9, 8, 4), mat='gold'), drop(p, 12, -10, .42)),
+    'leather_lining': lambda p: (shirt_(p), hide(p, 0, 5, .50), needle(p, 12, 9, .54)),
     'masterwork_backpack': lambda p: (backpack(p, 0, 2, .92), star(p, 11, 11, .40)),
     # 10 livestock producer
     'meat_estimation': lambda p: (pig(p, -4, -3, .82), gauge(p, 9, 11, .48), tag(p, -12, -13, .52)),
-    'efficient_butchering': lambda p: (steak(p, -3, 6, .82), cleaver(p, 4, -7, .74, -18)),
+    'swift_butchering': lambda p: (steak(p, -3, 8, .80), cleaver(p, 5, -5, .76, -18), speed(p, -13, -9, .56)),
     'special_cuts': lambda p: (steak(p, -9, -6, .54), meat(p, 9, -5, .56), fillet(p, 0, 11, .60), p.line([(-1, -15), (-1, 2)], 2.6, 'P'), p.line([(-15, 3), (15, 3)], 2.6, 'P')),
     'complete_harvest': lambda p: (hide(p, -7, -4, .66), bone(p, 8, -5, .66), meat(p, 1, 9, .56), p.line([(-14, -2), (0, -4)], 3, 'P'), p.line([(5, -4), (10, 0)], 3, 'P')),
     'premium_meat': lambda p: (plate(p, 0, 9, .92), steak(p, 0, 1, .74, -8), crown(p, 0, -15, .42)),
     # 11 rancher
     'farm_management': lambda p: (clipboard(p, -5, 0, .86), cow(p, 9, 8, .50), tag(p, 15, 13, .34)),
     'efficient_feeding': lambda p: (sack(p, -5, 1, .84), chicken(p, 10, 8, .48)),
-    'organic_fertilizer': lambda p: (p.ell(0, 17, 21, 6, 'bark'), sack(p, -7, 2, .66), leaf(p, 7, -5, .54, 28, mat='green'), p.line([(8, 13), (5, 4)], 2.4, 'green'), leaf(p, 14, 3, .38, 62, mat='green')),
+    'farm_feed': lambda p: (pot(p, 0, 9, .74, inside='hay'), wheat(p, -9, -8, .62, -20), wheat(p, 9, -8, .62, 20), arrow(p, 0, -13, .36, mat='green')),
     'selective_breeding': lambda p: (cow(p, -10, -7, .54), cow(p, 10, -7, .54), heart(p, 0, 11, .44), p.line([(-10, 5), (-10, 11), (-6, 11)], 2, 'P'), p.line([(10, 5), (10, 11), (6, 11)], 2, 'P')),
     'pedigree_breeding': lambda p: (cow(p, 0, 1, .84), crown(p, 0, -17, .40), ribbon(p, 13, 12, .44)),
     # 12 garden chef
     'nutrition_insight': lambda p: (apple(p, -5, 0, .84), bars(p, 11, 9, .52)),
     'zero_waste': lambda p: (turn(p, 0, 0, 1.08, 0, mat='green', a0=-70, a1=215), carrot(p, 0, 0, .68, 20)),
-    'fresh_recipe': lambda p: (book(p, 0, 7, .86), carrot(p, -7, -9, .52, -24), leaf(p, 8, -9, .44, 24)),
+    'diet_cooking': lambda p: (pan(p, 0, 7, .80), leaf(p, -10, -10, .48, -24, mat='green'), steak(p, 11, -9, .42)),
     'meal_planning': lambda p: (clipboard(p, -5, -1, .84), knifefork(p, 9, 7, .60)),
     'perfect_diet': lambda p: (plate(p, 0, 8, .96), apple(p, -8, -1, .48), carrot(p, 1, -3, .52, 16), steak(p, 9, 4, .42), heart(p, 0, -17, .34)),
     # 13 seafood chef
     'freshness_check': lambda p: (fish(p, -2, -4, .92), clock(p, 9, 10, .48)),
-    'clean_fillet': lambda p: (fillet(p, -2, 7, .86), knife(p, 5, -6, .74, 62)),
-    'seafood_preservation': lambda p: (p.line([(-22, -15), (22, -15)], 3, 'wood'), [fish(p, x, 1, .52, -90) for x in (-13, 0, 13)], smoke(p, -6, 14, .34), smoke(p, 7, 14, .34)),
-    'seafood_cuisine': lambda p: (plate(p, 0, 6, .98), fish(p, 0, 3, .70, -8), leaf(p, 11, -6, .32, 40), leaf(p, -12, -5, .32, -40)),
+    'swift_prep': lambda p: (carrot(p, -6, 7, .72, 60), knife(p, 6, -5, .80, 40), speed(p, -14, -8, .54)),
+    'signature_dish': lambda p: (cloche(p, 0, 4, .90), heart(p, 0, -14, .42), sparks(p, (-15, -11, 4), (15, -11, 4), mat='gold')),
+    'pro_kitchen': lambda p: (pot(p, 0, 9, .92), chefhat(p, 0, -10, .64)),
     'ocean_feast': lambda p: (pot(p, 0, 9, .80, inside='water'), crab(p, 0, -8, .62), fish(p, -13, -4, .40, 50), fish(p, 13, -4, .40, -50, -1)),
     # 14 spearfisher
     'water_reading': lambda p: (ripples(p, 0, 9, .92), fish(p, -5, 8, .42), eye(p, 0, -9, .66)),
@@ -124,40 +148,40 @@ PIC = {
     'selective_catch': lambda p: (fish(p, 0, -8, .72), fish(p, -7, 9, .44), check(p, 13, 3, .40), ban(p, 9, 13, .34)),
     'river_monster': lambda p: (ripples(p, 0, 16, .96), river_beast(p, 0, -2, .96)),
     # 15 spear maker
-    'shaft_selection': lambda p: (p.line([(-15, 17), (3, -17)], 4.4, 'bark', v='round'), p.line([(-6, 18), (12, -16)], 4.4, 'pale', v='round'), p.line([(3, 19), (20, -13)], 4.4, 'wood', v='round'), check(p, 7, 10, .50)),
-    'balanced_spear': lambda p: (spear(p, 0, -1, .92, 72), p.poly([(0, 4), (9, 20), (-9, 20)], 'P', b=3)),
-    'replaceable_head': lambda p: (spear(p, -4, 8, .78, 40), shard(p, 11, -11, .46, 40, mat='steel'), turn(p, -9, -9, .46)),
-    'spear_balancing': lambda p: (spear(p, 0, 0, 1.0, 45), turn(p, 0, 0, .74, 0, a0=-140, a1=-20), turn(p, 0, 0, .74, 0, a0=40, a1=160)),
-    'legendary_spear': lambda p: (rays(p, 0, 0, 14, 23, 12, 'gold', 1.8), spear(p, 0, 1, .98, 40, head='gold'), sparks(p, (-10, -12, 4.4), (12, 12, 4.4), (17, -2, 3), mat='gold')),
+    'spear_reach': lambda p: (spear(p, -4, 2, .90, 45), p.line([(-18, 19), (18, 19)], 2, 'gold', v='flat'), p.line([(-18, 15), (-18, 22)], 2, 'gold', v='flat'), p.line([(18, 15), (18, 22)], 2, 'gold', v='flat'),),
+    'firm_grip': lambda p: (spear(p, 0, 0, 1.0, 45), fist(p, -2, 4, .62),),
+    'counter_thrust': lambda p: (zombie(p, 11, 1, .74), spear(p, -8, 4, .80, 80), burst(p, 5, -2, .40),),
+    'keep_distance': lambda p: (spear(p, -5, 5, .84, 62), crosshair(p, 13, -9, .52, mat='gold'),),
+    'phalanx': lambda p: (rays(p, 0, 0, 14, 23, 12, 'gold', 1.8), spear(p, -9, 2, .82, 35), spear(p, 0, 0, .90, 35, head='gold'), spear(p, 9, 2, .82, 35), shield(p, 0, 11, .48),),
     # 16 toolmaker
     'tool_inspection': lambda p: (hammer(p, -5, 0, .88, -28), magnifier(p, 9, 8, .56)),
-    'precise_crafting': lambda p: (chisel(p, -3, -3, .84, 40), p.rect(-20, 13, 40, 7, 'pale'), [p.line([(x, 13), (x, 16.5 if i % 2 else 18)], 1.3, 'dark', **T.FL) for i, x in enumerate(range(-17, 19, 4))]),
-    'modular_handle': lambda p: (hammer(p, -4, -7, .72, 0), turn(p, 9, 8, .54), p.line([(-14, 4), (-14, 19)], 5, 'P', v='round')),
-    'ergonomic_design': lambda p: (hand(p, -3, 5, .84), hammer(p, 3, -4, .72, 62)),
+    'modification': lambda p: (chisel(p, -3, -3, .84, 40), p.rect(-20, 13, 40, 7, 'pale'), [p.line([(x, 13), (x, 16.5 if i % 2 else 18)], 1.3, 'dark', **T.FL) for i, x in enumerate(range(-17, 19, 4))]),
+    'makeshift_tools': lambda p: (p.line([(0, 20), (0, -8)], 5, 'bark', v='round'), stone(p, 0, -10, .60), knot(p, 0, -3, .36), sparks(p, (-15, 6, 4), (15, 8, 4)),),
+    'multi_tool': lambda p: (screwdriver(p, -10, -5, .62, -38), saw(p, 9, -7, .58, 30), p.rect(-7, 0, 14, 20, 'P', b=3), gear(p, 0, 10, .30),),
     'master_toolkit': lambda p: (hammer(p, -9, -7, .56, -24), wrench(p, 9, -7, .56, 24), screwdriver(p, 0, -9, .56), toolbox(p, 0, 9, .84)),
     # 17 stone knapper
-    'mineral_sense': lambda p: (stone(p, -4, 1, .90), eye(p, 5, 5, .54), sparks(p, (12, -13, 4))),
+    'stone_identification': lambda p: (stone(p, -5, 2, .86), tag(p, -13, -12, .50), magnifier(p, 9, 6, .60)),
     'stone_seeker': lambda p: (stone(p, -9, 9, .52), stone(p, 7, 11, .44, mat='copper'), magnifier(p, 3, -5, .78)),
     'stone_refinement': lambda p: (many(stone, p, [(-13, -9, .36), (-14, 3, .36), (-11, 14, .36)]), arrow(p, 0, 2, .36, 90, mat='gold'), shard(p, 13, 1, .70)),
-    'gem_prospecting': lambda p: (mountain(p, 0, 6, .88), gem(p, 1, 1, .62), sparks(p, (-10, -13, 4), (13, -12, 3.4))),
+    'precise_knapping': lambda p: (stone(p, -5, 7, .74), hammer(p, 6, -7, .62, 48, head='stone'), shard(p, 13, 11, .44, 20), plus(p, -14, -12, .36, mat='gold')),
     'geological_survey': lambda p: (map_(p, 0, 3, .98, mark=False), gem(p, -8, -5, .44), stone(p, 8, 4, .40, mat='copper'), compass(p, 11, -12, .42)),
     # 18 traditional healer
     'herbal_knowledge': lambda p: (book(p, 0, 9, .82), herb(p, 0, -5, .74)),
-    'traditional_diagnosis': lambda p: (person(p, 0, 2, .70), drop(p, -16, -8, .34), flame(p, 16, -8, .34), leaf(p, -16, 11, .34, -20), stone(p, 16, 12, .34)),
+    'herb_keeping': lambda p: (jar(p, -4, 1, .92, fill='leaf'), leaf(p, -4, 2, .40, 14), hourglass(p, 12, 8, .52)),
     'herbal_formulation': lambda p: (mortar(p, 0, 3, .94), leaf(p, -9, -11, .40, -24)),
     'therapeutic_treatment': lambda p: (person(p, 0, 7, .74, 0, mat='cloth'), hand(p, -12, -5, .52, 150), hand(p, 12, -5, .52, -150, -1), sparks(p, (0, -20, 3.4))),
     'grandmaster_of_herbs': lambda p: (herb(p, -11, -6, .56, -24), herb(p, 11, -6, .56, 24), bottle(p, 0, 3, .86, 0, fill='leaf'), star(p, 0, 9, .30)),
     # 19 paramedic
     'emergency_sense': lambda p: (drop(p, -7, 0, .76, mat='blood'), magnifier(p, 7, 5, .64), pulse(p, 0, -15, .60)),
-    'emergency_response': lambda p: (runner(p, 1, 0, .94), cross(p, -13, -11, .36), cross(p, 14, 12, .30)),
-    'stabilize': lambda p: (hand(p, -3, 4, .82), drop(p, 9, -9, .50, mat='blood'), ban(p, 9, -8, .60)),
-    'rescue_carry': lambda p: (person(p, 7, -2, .66), person(p, -8, 6, .62, -16, mat='cloth'), cross(p, -9, 12, .30), arrow(p, 17, 13, .30, 90)),
+    'swift_aid': lambda p: (bandage(p, -3, 3, .90), cross(p, 12, -11, .44), speed(p, -14, -11, .54)),
+    'pressure_bandage': lambda p: (bandage(p, 0, -5, .74), hand(p, 0, 9, .72), drop(p, 14, -10, .36, mat='blood')),
+    'calm_medic': lambda p: (medkit(p, 0, 5, .90), pulse(p, 0, -14, .72)),
     'golden_minute': lambda p: (heart(p, 0, 1, .92), clock(p, 0, 1, .56, 0, h=-90, m=0), pulse(p, 0, 17, .64)),
     # 20 courier
     'route_memory': lambda p: (map_(p, 0, 0, .96), boot(p, -9, 9, .46)),
-    'silent_running': lambda p: (shoe(p, -2, 5, .90), note(p, 10, -11, .44, mat='cloth'), ban(p, 11, -11, .60)),
-    'travel_rhythm': lambda p: (runner(p, 0, -3, .84), pulse(p, 0, 16, .86)),
-    'delivery_contract': lambda p: (parcel(p, -4, 4, .78), scroll(p, 11, -7, .54)),
+    'long_distance': lambda p: (runner(p, 0, -4, .84), p.line([(-20, 17), (20, 17)], 3, 'hay'), [p.line([(x, 14), (x, 20)], 2, 'P') for x in (-18, -6, 6, 18)]),
+    'parcel_packing': lambda p: (parcel(p, 0, 2, .92), knot(p, 0, -11, .40)),
+    'loaded_run': lambda p: (runner(p, 3, 0, .86), backpack(p, -9, -5, .52), arrow(p, 17, 13, .34, 90)),
     'second_wind': lambda p: (wing(p, -13, -6, .70), shoe(p, 2, 6, .86), bolt(p, 12, -11, .50)),
     # 21 scout
     'noise_awareness': lambda p: (ear(p, -7, 0, .90), waves(p, 0, -2, .88)),
@@ -169,74 +193,74 @@ PIC = {
     'blind_spot': lambda p: (zombie(p, 0, 3, .78), eye(p, 9, -11, .50), ban(p, 9, -11, .62)),
     'silent_blade': lambda p: (knife(p, -5, 0, .96, 38), note(p, 9, 9, .42, mat='cloth'), ban(p, 10, 9, .58)),
     'ambush': lambda p: (bush(p, 0, 14, .98), knife(p, 5, -6, .84, 205), bang(p, -10, -9, .50)),
-    'silent_takedown': lambda p: (zombie(p, -3, 2, .82), knife(p, 8, 3, .82, -118)),
+    'quick_recovery': lambda p: (turn(p, 0, 0, 1.08, 0, a0=-70, a1=205), knife(p, 0, 0, .80, 30)),
     'chain_execution': lambda p: (skull(p, 0, -4, .78), knife(p, -11, 5, .70, 215), knife(p, 11, 5, .70, 145), knife(p, 0, 9, .60, 180)),
     # 23 blade instructor
     'blade_knowledge': lambda p: (book(p, 0, 8, .90), sword(p, 0, -4, .74, 42)),
-    'quick_draw': lambda p: (katana(p, 5, -2, .92, 14), speed(p, -12, -4, .78), speed(p, -10, 9, .60)),
-    'combat_stance': lambda p: (swordsman(p, 0, 1, .96),),
-    'blade_training': lambda p: (person(p, -10, 6, .58), person(p, 10, 6, .58, 0, mat='cloth'), sword(p, -3, -7, .58, 38), sword(p, 3, -7, .58, -38)),
+    'wrist_control': lambda p: (fist(p, -3, 7, .72), sword(p, 5, -6, .74, 24)),
+    'flowing_cuts': lambda p: (slash(p, -7, -6, .66), slash(p, 0, 0, .78), slash(p, 7, 7, .90), sword(p, -3, 3, .70, 40)),
+    'blade_rhythm': lambda p: (katana(p, 0, -4, .90, 40), [p.ell(x, 17, 3, 3, 'P' if x < 12 else 'gold', b=1.4) for x in (-15, -5, 5, 15)], burst(p, 11, -12, .40)),
     'blade_dance': lambda p: (slash(p, -2, -2, .98), slash(p, 2, 3, .98, 180), sword(p, 0, 0, .86, 45), sword(p, 0, 0, .86, -45)),
     # 24 bladesmith
     'edge_inspection': lambda p: (sword(p, -4, 0, .90, 30), eye(p, 9, 9, .52), sparks(p, (13, -13, 3.6))),
     'edge_retention': lambda p: (sword(p, -4, 0, .92, 28), hourglass(p, 11, 7, .54)),
     'precision_sharpening': lambda p: (p.rect(-20, 9, 40, 10, 'stone', b=3), knife(p, 0, -1, .92, 68), sparks(p, (-13, 3, 4.6), (12, -11, 3.4), mat='gold')),
-    'blade_refinement': lambda p: (sword(p, -7, 0, .84, -20), sword(p, 7, 0, .84, 20, grip='P'), burst(p, -14, 13, .34, mat='red'), shield(p, 14, 13, .38)),
+    'edge_angle': lambda p: (sword(p, -7, 0, .84, -20), sword(p, 7, 0, .84, 20, grip='P'), burst(p, -14, 13, .34, mat='red'), shield(p, 14, 13, .38)),
     'master_edge': lambda p: (rays(p, 2, -2, 15, 24, 10, 'gold', 1.8), katana(p, 0, 0, 1.02, 14), sparks(p, (13, -14, 5.4), (6, 2, 4), (-10, -8, 3.4))),
     # 25 weaponsmith
     'damage_analysis': lambda p: (axe(p, -5, 0, .86, 24), p.line([(4, -10), (8, -5), (5, -1), (10, 3)], 1.8, 'dark', v='flat', line=False), magnifier(p, 9, 8, .54)),
     'efficient_repair': lambda p: (hammer(p, -3, -2, .88, 36), ingot(p, 9, 13, .46), arrow(p, -13, 11, .36, 180)),
-    'component_repair': lambda p: (shard(p, -10, -9, .50, -20, mat='steel'), p.line([(-2, 14), (10, -2)], 5, 'wood', v='round'), gear(p, 11, 11, .44), hammer(p, 11, -10, .46, 40)),
-    'reconditioning': lambda p: (turn(p, 0, 0, 1.12, 0, a0=-60, a1=205), sword(p, 0, 0, .74, 35)),
+    'part_salvage': lambda p: (shard(p, -10, -9, .50, -20, mat='steel'), p.line([(-2, 14), (10, -2)], 5, 'wood', v='round'), gear(p, 11, 11, .44), hammer(p, 11, -10, .46, 40)),
+    'weapon_balance': lambda p: (p.poly([(0, 6), (9, 21), (-9, 21)], 'P', b=3), sword(p, 0, 0, .90, 78), arrow(p, -14, -13, .34), arrow(p, 14, -13, .34, 180),),
     'reforge': lambda p: (flame(p, 0, -6, .82), anvil(p, 0, 10, .82), sword(p, 1, -6, .62, 90, blade='fire')),
     # 26 metalsmith
     'metal_identification': lambda p: (ingot(p, -4, 6, .86), ingot(p, -3, -7, .60, mat='copper'), tag(p, -12, -13, .50), magnifier(p, 10, 5, .58)),
-    'material_recovery': lambda p: (turn(p, 0, 0, 1.10, 0, a0=-80, a1=205), ingot(p, 0, 1, .60)),
+    'heat_control': lambda p: (flame(p, -5, 0, .90), gauge(p, 9, 9, .56, 0, a=-70),),
     'advanced_alloy': lambda p: (crucible(p, 0, 2, .96), sparks(p, (-13, -13, 4), (12, -15, 4.4), mat='gold')),
     'reinforced_components': lambda p: (gear(p, -4, -3, .82), plating(p, 8, 9, .54)),
     'master_alloy': lambda p: (rays(p, 0, -2, 15, 23, 12, 'gold', 1.8), ingot(p, -8, 10, .56), ingot(p, 9, 10, .56), ingot(p, 0, -1, .78, mat='P'), crown(p, 0, -15, .36)),
     # 27 bodywork mechanic
-    'body_inspection': lambda p: (car(p, -1, -4, .94), magnifier(p, 9, 9, .56)),
-    'efficient_welding': lambda p: (plating(p, -4, 6, .76), torch(p, 6, 1, .82), sparks(p, (-2, -8, 4), (-12, -4, 3.4), mat='gold')),
-    'panel_restoration': lambda p: (cardoor(p, -2, 0, .90), hammer(p, 11, 6, .54, 34)),
-    'custom_armor': lambda p: (carfront(p, 0, -1, .92), plating(p, 0, 9, .60), p.line([(-14, -14), (14, -14)], 2, 'steel'), p.line([(-15, -9), (15, -9)], 2, 'steel')),
-    'chassis_reinforcement': lambda p: (car(p, 0, 8, .92), shield(p, 0, -8, .62)),
+    'vehicle_diagnosis': lambda p: (car(p, -1, -4, .94), magnifier(p, 9, 9, .56)),
+    'quick_assembly': lambda p: (cardoor(p, -5, 0, .78), wrench(p, 8, -3, .62, 30), clock(p, 11, 12, .42),),
+    'part_recovery': lambda p: (cardoor(p, -7, -5, .66), arrow(p, 7, 0, .36, 120), plating(p, 9, 11, .50),),
+    'body_plates': lambda p: (carfront(p, 0, -1, .92), plating(p, 0, 9, .60), p.line([(-14, -14), (14, -14)], 2, 'steel'), p.line([(-15, -9), (15, -9)], 2, 'steel')),
+    'overhaul': lambda p: (rays(p, 0, -4, 14, 23, 10, 'gold', 1.8), car(p, 0, 7, .90), wrench(p, -6, -9, .56, -40), hammer(p, 7, -9, .54, 40),),
     # 28 auto electrician
     'electrical_diagnosis': lambda p: (battery(p, -4, 1, .84), gauge(p, 9, 9, .54, 0, a=-120), sparks(p, (12, -14, 4), mat='gold')),
     'power_efficiency': lambda p: (bolt(p, -4, -1, .98), leaf(p, 10, 9, .52, 26, mat='green')),
     'auxiliary_battery': lambda p: (battery(p, -6, -6, .60, 0, fill='steel'), battery(p, 6, 7, .70), plus(p, 14, -12, .40, mat='gold')),
-    'smart_control': lambda p: (panel(p, 0, 0, .98),),
-    'mobile_power_station': lambda p: (car(p, -2, 9, .86), bolt(p, -2, -9, .60), p.curve((14, 10), (24, 4), (15, -6), 2.4, 'dark'), plug(p, 14, -11, .44)),
+    'power_distribution': lambda p: (panel(p, 0, 0, .98),),
+    'emergency_grid': lambda p: (car(p, -2, 9, .86), bolt(p, -2, -9, .60), p.curve((14, 10), (24, 4), (15, -6), 2.4, 'dark'), plug(p, 14, -11, .44)),
     # 29 lighting artisan
-    'light_inspection': lambda p: (bulb(p, -5, -1, .88), magnifier(p, 9, 8, .56)),
-    'energy_saving': lambda p: (bulb(p, -3, -1, .92), leaf(p, 11, 9, .52, 26, mat='green')),
-    'colored_lighting': lambda p: (bulb(p, -13, 4, .58, -14, mat='red'), bulb(p, 13, 4, .58, 14, mat='water'), bulb(p, 0, -2, .74, mat='green')),
-    'automatic_lighting': lambda p: (lamp(p, -4, 3, .82), clock(p, 10, -9, .50)),
-    'smart_lighting': lambda p: (rays(p, 0, 0, 16, 23, 10, 'gold', 2), p.line([(0, -3), (-14, 12)], 2.4, 'P'), p.line([(0, -3), (14, 12)], 2.4, 'P'), bulb(p, 0, -5, .80), bulb(p, -14, 12, .42, mat='P'), bulb(p, 14, 12, .42, mat='P')),
+    'circuit_check': lambda p: (panel(p, -4, -2, .82), magnifier(p, 9, 8, .56),),
+    'part_extraction': lambda p: (panel(p, -6, -5, .62), gear(p, 11, 9, .42), battery(p, -8, 14, .36), plus(p, 14, -12, .42, mat='gold'),),
+    'sensor_assembly': lambda p: (p.rect(-9, 4, 18, 14, 'steel', b=3), eye(p, 0, 0, .66), waves(p, 0, -14, .50),),
+    'automation': lambda p: (lamp(p, -4, 3, .82), clock(p, 10, -9, .50)),
+    'surveillance_network': lambda p: (rays(p, 0, 0, 16, 23, 10, 'gold', 2), p.line([(0, 0), (-15, 13)], 2.4, 'P'), p.line([(0, 0), (15, 13)], 2.4, 'P'), p.line([(0, 0), (0, -17)], 2.4, 'P'), eye(p, 0, 0, .80), eye(p, -14, 13, .40), eye(p, 14, 13, .40), eye(p, 0, -16, .40),),
     # 30 vessel artisan
-    'container_inspection': lambda p: (jar(p, -5, 0, .86), magnifier(p, 9, 7, .58)),
-    'material_saving': lambda p: (vase(p, -4, -1, .90), arrow(p, 13, 11, .42, 180)),
+    'clay_check': lambda p: (jar(p, -5, 0, .86), magnifier(p, 9, 7, .58)),
+    'shaping': lambda p: (vase(p, -4, -1, .90), arrow(p, 13, 11, .42, 180)),
     'sealed_container': lambda p: (jar(p, -3, -1, .92, fill='leaf'), lock(p, 11, 10, .48)),
-    'specialized_vessel': lambda p: (vase(p, -13, 3, .58), bottle(p, 13, 3, .60), jar(p, 0, -3, .64)),
-    'master_preservation': lambda p: (snow(p, 0, 0, 1.04), jar(p, 0, 1, .82, fill='red'), clock(p, 11, 12, .42)),
+    'glazing': lambda p: (vase(p, -3, 1, .92, mat='P'), drop(p, 12, -8, .52), sparks(p, (-14, -13, 4), mat='gold'),),
+    'eternal_seal': lambda p: (snow(p, 0, 0, 1.04), jar(p, 0, 1, .82, fill='red'), clock(p, 11, 12, .42)),
     # 31 kiln builder
-    'heat_reading': lambda p: (kiln(p, -5, 1, .84), gauge(p, 9, 10, .52, 0, a=-30)),
-    'heat_efficiency': lambda p: (flame(p, -3, -1, .92), arrow(p, 12, 11, .42, 180, mat='green')),
-    'specialized_kiln': lambda p: (kiln(p, 0, 3, .82), vase(p, -16, 11, .36), ingot(p, 16, 14, .34), bottle(p, 15, -10, .36)),
-    'thermal_upgrade': lambda p: (kiln(p, -4, 2, .84), chevrons(p, 11, -4, .60)),
+    'material_estimate': lambda p: (wall(p, -5, -3, .74), clipboard(p, 9, 7, .62),),
+    'mortar_mixing': lambda p: (p.poly([(-17, -2), (17, -2), (12, 19), (-12, 19)], 'steel', b=4), p.ell(0, -2, 17, 5, 'stone', b=2), shovel(p, 5, -7, .74, 24),),
+    'fire_bricks': lambda p: (flame(p, 0, -7, .74), p.rect(-19, 6, 18, 9, 'brick', b=2), p.rect(1, 6, 18, 9, 'P', b=2), p.rect(-9, -4, 18, 9, 'brick', b=2, add=.1),),
+    'reinforced_wall': lambda p: (wall(p, 0, 0, .92), shield(p, 7, 6, .60),),
     'industrial_furnace': lambda p: (furnace(p, 0, 1, .92), gear(p, 13, 12, .42)),
     # 32 demolition worker
     'structural_inspection': lambda p: (wall(p, -2, 0, .90), magnifier(p, 9, 7, .58)),
     'efficient_demolition': lambda p: (wall(p, -4, 6, .78, crack=True), sledge(p, 6, -5, .78, 38)),
     'selective_demolition': lambda p: (wall(p, 0, 1, .92), p.rect(-8, -9, 15, 16, 'dark', v='flat'), p.rect(-6, -7, 11, 12, 'brick', b=2, add=.15), crosshair(p, 0, -1, .84, mat='gold')),
-    'salvage_expert': lambda p: (rubble(p, 0, 2, .92), plank(p, -3, -10, .66, -18), plus(p, 13, -12, .42, mat='gold')),
-    'clean_demolition': lambda p: (rubble(p, 0, 9, .92), sledge(p, -3, -4, .86, 32), note(p, 14, 5, .44, mat='cloth'), ban(p, 15, 5, .56)),
+    'site_management': lambda p: (helmet_(p, 'P'), plank(p, 0, 15, .70, -8), clock(p, 14, -13, .40),),
+    'controlled_demolition': lambda p: (rubble(p, 0, 9, .92), sledge(p, -3, -4, .86, 32), note(p, 14, 5, .44, mat='cloth'), ban(p, 15, 5, .56)),
     # 33 rescue specialist
-    'rescue_assessment': lambda p: (door(p, -5, 0, .88), magnifier(p, 9, 6, .60)),
-    'emergency_breach': lambda p: (door(p, -4, 0, .84), crowbar(p, 7, 1, .92, 24)),
-    'rescue_swing': lambda p: (slash(p, -1, -4, .98, -4, mat='cloth'), bat(p, 3, 3, .90, 40), burst(p, 14, -12, .40)),
-    'emergency_escort': lambda p: (person(p, -7, 3, .72), person(p, 9, 5, .64, 0, mat='cloth'), heart(p, 1, -16, .34)),
-    'last_stand': lambda p: (zombie(p, -14, -3, .50), zombie(p, 14, -3, .50), person(p, 0, 5, .80), axe(p, 0, 9, .60, 60), sparks(p, (0, -20, 4), mat='gold')),
+    'fire_assessment': lambda p: (flame(p, -5, 0, .86), gauge(p, 10, 9, .56, 0, a=20)),
+    'demolition': lambda p: (door(p, -5, 0, .86), sledge(p, 6, 1, .80, 30), burst(p, 1, -10, .40)),
+    'firefighter_gear': lambda p: (helmet_(p, 'P'), flame(p, -13, 12, .44), flame(p, 13, 12, .44, 0, -1)),
+    'escape_route': lambda p: (wall(p, 0, 2, .92, crack=True), runner(p, 2, 4, .74), arrow(p, 16, -13, .40, 90, mat='green')),
+    'last_stand': lambda p: (flame(p, -13, 2, .66), flame(p, 13, 2, .66, 0, -1), person(p, 0, 5, .80), axe(p, 0, 9, .60, 60), sparks(p, (0, -20, 4), mat='gold')),
 }
 
 

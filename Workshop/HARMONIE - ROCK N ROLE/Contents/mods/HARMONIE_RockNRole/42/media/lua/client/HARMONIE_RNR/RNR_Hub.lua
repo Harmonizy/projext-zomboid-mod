@@ -31,6 +31,7 @@ function HL.debug(add, player, target)
     if target or not K.isAdmin(player) then return end
     add(K.T("IGUI_RNR_Dbg_Open"), function() K.openWindow("debug") end)
     add(K.T("IGUI_RNR_Dbg_FillAll"), function() C.send("admin", { op = "fillAll" }) end)
+    add(K.T("IGUI_RNR_Dbg_Ap500"), function() C.send("admin", { op = "addAp", n = 500 }) end)
     add(K.T("IGUI_RNR_Dbg_Dump"), function() C.send("admin", { op = "dump" }) end)
     add(K.T("IGUI_RNR_Dbg_Cooldowns"), function() C.send("admin", { op = "cooldowns" }) end)
     add(K.T("IGUI_RNR_Dbg_Herbs"), function() C.send("admin", { op = "herbs" }) end)

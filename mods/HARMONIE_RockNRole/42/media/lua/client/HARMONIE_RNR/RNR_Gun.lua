@@ -5,7 +5,7 @@
 -- the time until the aim is full, the time until the gun is back on target,
 -- and how much moving has spoiled the aim. The abilities let the first two
 -- fall faster and the third rise slower. FX.GUN (in the job files) says by
--- how much. Nothing on the gun is changed.
+-- how much (run = only while it is on, when = only while that is true). Nothing on the gun is changed.
 --
 -- The server counts shots: single shots under 150 ms apart are "attack rate
 -- is too high" (AntiCheatHitWeapon) and can throw a player out. So we never
@@ -26,7 +26,7 @@ function G.look(p)
     if not FX.gun(p) then return nil end
     local o, any = { aim = 1, recoil = 1, move = 1 }, false
     for abId, q in pairs(FX.GUN or {}) do
-        if K.has(p, abId) and (not q.run or K.runs(p, abId)) then
+        if K.has(p, abId) and (not q.run or K.runs(p, abId)) and (not q.when or q.when(p)) then
             for k in pairs(o) do if q[k] then o[k] = o[k] * (1 - q[k]); any = true end end
         end
     end
@@ -70,21 +70,6 @@ function G.tick()
         end
         G.m = v
     end
-end
-
--- ------------------------------------------------------------------ Tactical Reload: the game's own actions with the fullest magazine
-C.H.tactical = function()
-    local p = C.me()
-    local gun = p and FX.gun(p)
-    local mag = gun and call(gun, "getBestMagazine", p)
-    if not mag or not ISInsertMagazine or not ISEjectMagazine then return end
-    -- the server just said it runs; the first action asks before the next message comes
-    local SL, ab = K.Slots, "assault.tactical_reload"
-    SL.on[ab] = math.max(SL.on[ab] or 0, K.nowMs() + (FX.DEF[ab].dur or 0) * 1000)
-    if ISInventoryPaneContextMenu and ISInventoryPaneContextMenu.transferIfNeeded then ISInventoryPaneContextMenu.transferIfNeeded(p, mag) end
-    if call(gun, "isContainsClip") then ISTimedActionQueue.add(ISEjectMagazine:new(p, gun)) end
-    ISTimedActionQueue.add(ISInsertMagazine:new(p, gun, mag))
-    LOG("tactical reload: a magazine with %d round(s)", tonumber(call(mag, "getCurrentAmmoCount")) or 0)
 end
 
 if Events and Events.OnTick then Events.OnTick.Add(function() G.tick() end) end

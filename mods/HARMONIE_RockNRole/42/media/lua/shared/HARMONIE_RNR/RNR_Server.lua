@@ -10,7 +10,7 @@
 --   start = { [skill] = level },     what the character began with
 --   old = { lv, xp },                before "old characters start again"
 --   cd = { [ability] = ms },         real time when it can be used again
---   dead } } }
+--   dead } } }, ap = { [user] = ... }  (RNR_AP.lua: stays when a character dies)
 -- Never the player's own modData: a client can send that table over ours.
 --
 -- Commands (module "HARMONIE_RNR", client -> server):
@@ -171,6 +171,64 @@ function S.newEntry(p, why)
     S.store().chars[S.key(p)] = e
     return e
 end
+-- 1.6.0 gave 40 steps another ability. Whoever had opened step N of a profession has
+-- the new step N; an ability is the same step as before, so nothing is lost.
+-- 1.7.0: the same for the twelve that were still missing.
+S.JOBS = 17          -- 1.7.0
+S.STEPS15 = {
+    lumberjack = { "wood_sense", "efficient_chop", "clean_cut", "timber_line", "prime_timber" },
+    security_guard = { "alertness", "baton_training", "defensive_stance", "crowd_control", "hold_the_line" },
+    assault = { "magazine_awareness", "combat_reload", "tactical_reload", "mobile_assault", "breach_and_clear" },
+    gunner = { "weapon_familiarity", "steady_hands", "recoil_control", "trigger_discipline", "deadeye" },
+    hunter = { "animal_knowledge", "hunting_instinct", "mark_prey", "clean_kill", "trophy_hunt" },
+    tracker = { "footprint_reading", "trail_memory", "trail_analysis", "predict_movement", "hunting_ground" },
+    trapmaker = { "trap_inspection", "knot_mastery", "net_weaving", "trap_network", "live_capture" },
+    leatherworker = { "leather_grading", "careful_skinning", "reinforced_leather", "custom_fitting", "masterwork_backpack" },
+    livestock_producer = { "meat_estimation", "efficient_butchering", "special_cuts", "complete_harvest", "premium_meat" },
+    rancher = { "farm_management", "efficient_feeding", "organic_fertilizer", "selective_breeding", "pedigree_breeding" },
+    garden_chef = { "nutrition_insight", "zero_waste", "fresh_recipe", "meal_planning", "perfect_diet" },
+    seafood_chef = { "freshness_check", "clean_fillet", "seafood_preservation", "seafood_cuisine", "ocean_feast" },
+    stone_knapper = { "mineral_sense", "stone_seeker", "stone_refinement", "gem_prospecting", "geological_survey" },
+    traditional_healer = { "herbal_knowledge", "traditional_diagnosis", "herbal_formulation", "therapeutic_treatment", "grandmaster_of_herbs" },
+    paramedic = { "emergency_sense", "emergency_response", "stabilize", "rescue_carry", "golden_minute" },
+    courier = { "route_memory", "silent_running", "travel_rhythm", "delivery_contract", "second_wind" },
+    scout = { "noise_awareness", "soft_step", "recon_report", "low_profile", "ghost_route" },
+    assassin = { "blind_spot", "silent_blade", "ambush", "silent_takedown", "chain_execution" },
+    blade_instructor = { "blade_knowledge", "quick_draw", "combat_stance", "blade_training", "blade_dance" },
+    rescue_specialist = { "rescue_assessment", "emergency_breach", "rescue_swing", "emergency_escort", "last_stand" },
+}
+S.STEPS16 = {
+    furniture_maker = { "appraisal", "careful_removal", "space_optimization", "restoration", "masterwork_furniture" },
+    spear_maker = { "shaft_selection", "balanced_spear", "replaceable_head", "spear_balancing", "legendary_spear" },
+    toolmaker = { "tool_inspection", "precise_crafting", "modular_handle", "ergonomic_design", "master_toolkit" },
+    bladesmith = { "edge_inspection", "edge_retention", "precision_sharpening", "blade_refinement", "master_edge" },
+    weaponsmith = { "damage_analysis", "efficient_repair", "component_repair", "reconditioning", "reforge" },
+    metalsmith = { "metal_identification", "material_recovery", "advanced_alloy", "reinforced_components", "master_alloy" },
+    bodywork_mechanic = { "body_inspection", "efficient_welding", "panel_restoration", "custom_armor", "chassis_reinforcement" },
+    auto_electrician = { "electrical_diagnosis", "power_efficiency", "auxiliary_battery", "smart_control", "mobile_power_station" },
+    lighting_artisan = { "light_inspection", "energy_saving", "colored_lighting", "automatic_lighting", "smart_lighting" },
+    vessel_artisan = { "container_inspection", "material_saving", "sealed_container", "specialized_vessel", "master_preservation" },
+    kiln_builder = { "heat_reading", "heat_efficiency", "specialized_kiln", "thermal_upgrade", "industrial_furnace" },
+    demolition_worker = { "structural_inspection", "efficient_demolition", "selective_demolition", "salvage_expert", "clean_demolition" },
+}
+function S.newJobs(e)
+    local from = tonumber(e.jobs) or 0
+    e.jobs = S.JOBS
+    local to, n = {}, 0
+    for _, pr in ipairs(K.PROFS) do
+        for step, name in ipairs(from < 16 and S.STEPS15[pr.id] or from < 17 and S.STEPS16[pr.id] or {}) do to[pr.id .. "." .. name] = pr.abilities[step].id end
+    end
+    local ab, cd = {}, {}
+    for id, at in pairs(e.ab or {}) do
+        ab[to[id] or id] = at
+        if to[id] and to[id] ~= id then n = n + 1 end
+    end
+    for id, at in pairs(e.cd or {}) do if K.ABILITY[to[id] or id] then cd[to[id] or id] = at end end
+    e.ab, e.cd = ab, cd
+    for s = 1, K.ULT do if e.eq and e.eq[s] then e.eq[s] = to[e.eq[s]] or e.eq[s] end end
+    S.tidySlots(e)
+    if n > 0 then LOG("%s: %d opened abilities became the new ones of their step (1.7.0)", tostring(e.name), n) end
+end
 function S.ensure(p, why)
     local e = S.entry(p)
     if e and isOther(p, e) then
@@ -180,6 +238,7 @@ function S.ensure(p, why)
     if not e then return S.newEntry(p, why) end
     if e.dead then e.dead = nil end
     if not e.ultSlot then e.ultSlot = true; S.tidySlots(e) end
+    if e.jobs ~= S.JOBS then S.newJobs(e) end
     e.hours = math.max(e.hours or 0, hoursOf(p))
     return e
 end
@@ -207,16 +266,20 @@ end
 function S.stateOf(p, e)
     local st = { lv = K.copy(e.lv), xp = {}, ab = K.copy(e.ab), eq = K.copy(e.eq), start = K.copy(e.start), wasReset = e.wasReset == true, hasOld = e.old ~= nil }
     for _, id in ipairs(K.ALL) do st.xp[id] = S.realXp(p, id) end
+    st.tune = K.copy(K.tune)
+    if S.apState then st.ap = S.apState(p) end
     if K.FX and K.FX.state then K.FX.state(p, e, st) end
     return st
 end
+-- what the conditions of a level look at (one skill)
+function S.condState(p, e, id) return { p = p, lv = e.lv, xp = id and { [id] = S.realXp(p, id) } or {}, ab = e.ab, ap = S.apOf and S.apOf(p) or nil } end
 function S.push(p, e) K.toClient(p, "state", { st = S.stateOf(p, e) }) end
 -- told once per level
 function S.checkReady(p, e, id)
     if not K.locked(id) then return end
     local lv = e.lv[id] or 0
     if lv >= K.MAX or e.note[id] == lv + 1 then return end
-    local st = { lv = e.lv, xp = { [id] = S.realXp(p, id) } }
+    local st = S.condState(p, e, id)
     if not K.ready(st, id) then return end
     e.note[id] = lv + 1
     LOG("%s: %s can go to %d (XP %.0f)", S.key(p), id, lv + 1, st.xp[id])
@@ -303,8 +366,12 @@ function S.onDeath(p)
     if not K.authority() or not K.isPlayer(p) then return end
     local e = S.entry(p)
     if e and not e.dead then
+        local n = 0
+        for abId in pairs(e.ab or {}) do if K.active(e, abId) then n = n + 1; K.tally(abId, "die") end end
+        local kills = tonumber(call(p, "getZombieKills"))
+        K.ev("death", p, "", nil, hoursOf(p), n .. " abilities" .. (kills and " " .. string.format("%.0f", kills) .. " zombies killed" or ""))
         e.dead = true
-        LOG("%s (%s) died after %.1f hours -- the next character starts new", S.key(p), tostring(e.name), hoursOf(p))
+        LOG("%s (%s) died after %.1f hours -- the next character starts new (AP stay with the account)", S.key(p), tostring(e.name), hoursOf(p))
     end
 end
 
@@ -316,8 +383,17 @@ function S.levelUp(p, e, id, to)
     local lv = e.lv[id] or 0
     if lv >= K.MAX then return false, "IGUI_RNR_Why_max" end
     if to ~= nil and math.floor(tonumber(to) or -1) ~= lv + 1 then return false, "IGUI_RNR_Why_stale" end
-    local ok = K.levelCheck({ lv = e.lv, xp = { [id] = S.realXp(p, id) }, ab = e.ab }, id)
-    if not ok then return false, "IGUI_RNR_Why_xp" end
+    local ok, conds = K.levelCheck(S.condState(p, e, id), id)
+    if not ok then
+        for _, c in ipairs(conds) do if c.id == "ap" and not c.ok then return false, "IGUI_RNR_Why_ap", c.need end end
+        for _, c in ipairs(conds) do if c.id == "items" and not c.ok then return false, "IGUI_RNR_Why_items" end end
+        return false, "IGUI_RNR_Why_xp"
+    end
+    if S.apForLevel then
+        local paid, why, need = S.apForLevel(p, id, lv + 1)
+        if not paid then return false, why, need end
+    end
+    if S.payItems then S.payItems(p, K.itemNeeds("level", id, lv + 1)) end
     e.lv[id] = lv + 1      -- approved first: the event below passes our gate
     e.note[id] = nil
     call(p, "LevelPerk", K.perk(id))
@@ -328,19 +404,30 @@ function S.levelUp(p, e, id, to)
         return false, "IGUI_RNR_Why_failed"
     end
     -- extra XP can make the next level ready at once: no second message for it
-    if K.ready({ lv = e.lv, xp = { [id] = S.realXp(p, id) } }, id) then e.note[id] = lv + 2 end
+    if K.ready(S.condState(p, e, id), id) then e.note[id] = lv + 2 end
     S.nudge(p, id)
     LOG("%s: %s %d -> %d (pressed)", S.key(p), id, lv, lv + 1)
+    K.ev("level", p, id, lv + 1, math.floor(S.realXp(p, id)))
     return true
 end
 function S.openAbility(p, e, abId)
     local a = K.ABILITY[abId]
     if not a then return false, "IGUI_RNR_Why_unknown" end
     if e.ab[abId] ~= nil then return false, "IGUI_RNR_Why_already" end
-    local ok = K.abilityCheck({ lv = e.lv, ab = e.ab }, abId)
-    if not ok then return false, "IGUI_RNR_Why_conds" end
+    local ok, conds = K.abilityCheck(S.condState(p, e), abId)
+    if not ok then
+        for _, c in ipairs(conds) do if not c.ok and c.id ~= "ap" then return false, c.id == "items" and "IGUI_RNR_Why_items" or "IGUI_RNR_Why_conds" end end
+        return false, "IGUI_RNR_Why_ap", K.abPrice(a)
+    end
+    if S.apForAbility then
+        local paid, why, need = S.apForAbility(p, abId)
+        if not paid then return false, why, need end
+    end
+    if S.payItems then S.payItems(p, K.itemNeeds("ability", abId, a.step)) end
     e.ab[abId] = K.worldHours()
     LOG("%s opened %s (%d of %d)", S.key(p), abId, K.countOf(e.ab), K.countOf(K.ABILITY))
+    K.tally(abId, "open")
+    K.ev("open", p, abId, a.lv, K.countOf(e.ab))
     return true
 end
 -- how long the ultimate in its slot must stay there (ms): running or cooling down
@@ -363,6 +450,7 @@ function S.equip(p, e, slot, abId)
     for s = 1, K.ULT do if e.eq[s] == abId then e.eq[s] = nil end end
     e.eq[slot] = abId
     LOG("%s: slot %d = %s", S.key(p), slot, abId)
+    K.ev("slot", p, abId, nil, slot)
     return true
 end
 -- records from 1.1.0 may hold level 10 abilities in the four small slots
@@ -370,10 +458,10 @@ function S.tidySlots(e)
     if not e.eq then e.eq = {} end
     for s = 1, K.SLOTS do
         local ab = e.eq[s]
-        if ab and (not K.ABILITY[ab] or K.isUlt(K.ABILITY[ab])) then
+        if ab and (not K.ABILITY[ab] or K.isUlt(K.ABILITY[ab]) or not K.isHotbar(K.ABILITY[ab])) then
             e.eq[s] = nil
-            if K.ABILITY[ab] and not e.eq[K.ULT] then e.eq[K.ULT] = ab end
-            LOG("%s: %s left slot %d (ultimates have their own slot)", tostring(e.name), tostring(ab), s)
+            if K.ABILITY[ab] and K.isUlt(K.ABILITY[ab]) and not e.eq[K.ULT] then e.eq[K.ULT] = ab end
+            LOG("%s: %s left slot %d (it has another slot or needs none)", tostring(e.name), tostring(ab), s)
         end
     end
 end
@@ -394,6 +482,7 @@ S.ADMIN = {
         return true
     end,
     addXp = function(p, e, id, n) addXpNoMultiplier(p, K.perk(id), math.max(-100000, math.min(100000, tonumber(n) or 0))); return true end,
+    addXpAll = function(p, e, _, n) for _, id in ipairs(K.ALL) do S.ADMIN.addXp(p, e, id, n) end; return true end,
     setLevel = function(p, e, id, n)
         n = math.max(0, math.min(K.MAX, math.floor(tonumber(n) or 0)))
         e.lv[id], e.note[id] = n, nil
@@ -436,11 +525,12 @@ S.ADMIN = {
         LOG("dump %s: %s, %.1f hours, fresh %s, dead %s, %d abilities open", S.key(p), tostring(e.name), e.hours or 0, tostring(e.fresh), tostring(e.dead), K.countOf(e.ab))
         for _, id in ipairs(K.ALL) do
             local lv, xp = e.lv[id] or 0, S.realXp(p, id)
-            LOG("  %-15s approved %d, game %d, XP %.1f, next at %.0f%s", id, lv, S.realLevel(p, id), xp, K.total(id, math.min(10, lv + 1)), K.ready({ lv = e.lv, xp = { [id] = xp } }, id) and "  READY" or "")
+            LOG("  %-15s approved %d, game %d, XP %.1f, next at %.0f%s", id, lv, S.realLevel(p, id), xp, K.total(id, math.min(10, lv + 1)), K.ready(S.condState(p, e, id), id) and "  READY" or "")
         end
         return true
     end,
 }
+S.FOR_ALL = { addAp = true, addXp = true, addXpAll = true, fill = true, fillAll = true }
 local NEED_SKILL = { fill = true, addXp = true, setLevel = true }
 function S.admin(p, args)
     if not K.isAdmin(p) then
@@ -452,12 +542,36 @@ function S.admin(p, args)
         for _, x in ipairs(S.players()) do list[#list + 1] = K.nameOf(x) end
         return K.toClient(p, "players", { list = list })
     end
+    -- tools about the abilities, not about a player (RNR_Tune, RNR_Log): true / false say so, nil answered itself
+    if S.RAW and S.RAW[args.op] then
+        local ok, good = pcall(S.RAW[args.op], p, args)
+        if not ok then LOG("admin %s: %s ERROR %s", K.nameOf(p), tostring(args.op), tostring(good)) end
+        if not ok or good ~= nil then say(p, ok and good and "IGUI_RNR_Msg_adminOk" or "IGUI_RNR_Msg_adminNo", K.nameOf(p), nil, not (ok and good)) end
+        return
+    end
     local fn = S.ADMIN[args.op]
+    if args.all == true then
+        -- gifts only: nothing that takes something away may hit everybody
+        if not fn or not S.FOR_ALL[args.op] or (NEED_SKILL[args.op] and not K.KNOWN[args.id]) then return say(p, "IGUI_RNR_Why_notAll", nil, nil, true) end
+        local n, bad = 0, 0
+        for _, x in ipairs(S.players()) do
+            if not call(x, "isDead") then
+                local ex = S.ensure(x, "admin")
+                local ok, good = pcall(fn, x, ex, args.id, args.n)
+                if ok and good then n = n + 1 else bad = bad + 1; LOG("admin %s for %s failed: %s", tostring(args.op), S.key(x), tostring(good)) end
+                S.push(x, ex)
+            end
+        end
+        LOG("admin %s: %s (%s %s) for everyone online: %d done, %d not", K.nameOf(p), tostring(args.op), tostring(args.id), tostring(args.n), n, bad)
+        K.ev("admin", p, tostring(args.op), nil, tonumber(args.n), "for everyone, " .. n .. " player(s)")
+        return say(p, "IGUI_RNR_Msg_adminAll", n, bad, bad > 0)
+    end
     local who = findPlayer(args.who, p)
     if not fn or not who or (NEED_SKILL[args.op] and not K.KNOWN[args.id]) then return say(p, "IGUI_RNR_Why_unknown", nil, nil, true) end
     local e = S.ensure(who, "admin")
     local ok, good = pcall(fn, who, e, args.id, args.n)
     LOG("admin %s: %s on %s (%s %s) -> %s", K.nameOf(p), tostring(args.op), S.key(who), tostring(args.id), tostring(args.n), ok and tostring(good) or ("ERROR " .. tostring(good)))
+    if args.op ~= "dump" then K.ev("admin", p, tostring(args.op), nil, tonumber(args.n), "for " .. S.key(who) .. (args.id and " " .. tostring(args.id) or "")) end
     say(p, (ok and good) and "IGUI_RNR_Msg_adminOk" or "IGUI_RNR_Msg_adminNo", K.nameOf(who), nil, not (ok and good))
     S.push(who, e)
     if who ~= p then K.toClient(p, "view", { who = K.nameOf(who), st = S.stateOf(who, e) }) end
@@ -477,22 +591,24 @@ function S.handle(p, command, args)
             say(p, "IGUI_RNR_Msg_reset")
         end
     elseif command == "level" then
-        local ok, why = S.levelUp(p, e, args.id, args.to)
+        local ok, why, a1 = S.levelUp(p, e, args.id, args.to)
         S.push(p, e)
         if ok then K.toClient(p, "levelled", { list = { args.id } })
-        else say(p, why, nil, nil, true) end
+        else say(p, why, a1, nil, true) end
     elseif command == "levelAll" then
         local done = {}
         for _, id in ipairs(K.ALL) do
-            if K.locked(id) and K.ready({ lv = e.lv, xp = { [id] = S.realXp(p, id) }, ab = e.ab }, id) and S.levelUp(p, e, id) then done[#done + 1] = id end
+            -- never spends AP by itself: only points that are filled
+            local st = S.condState(p, e, id)
+            if K.locked(id) and K.ready(st, id) and (not K.apSettled or K.apSettled(st, id)) and S.levelUp(p, e, id) then done[#done + 1] = id end
         end
         S.push(p, e)
         if #done > 0 then K.toClient(p, "levelled", { list = done }) else say(p, "IGUI_RNR_Why_xp", nil, nil, true) end
     elseif command == "open" then
-        local ok, why = S.openAbility(p, e, args.ab)
+        local ok, why, a1 = S.openAbility(p, e, args.ab)
         if ok and K.FX and K.FX.teach then K.FX.teach(p, e) end
         S.push(p, e)
-        if ok then K.toClient(p, "opened", { ab = args.ab }) else say(p, why, nil, nil, true) end
+        if ok then K.toClient(p, "opened", { ab = args.ab }) else say(p, why, a1, nil, true) end
     elseif command == "equip" then
         local ok, why, a1 = S.equip(p, e, args.slot, args.ab)
         S.push(p, e)

@@ -2459,7 +2459,169 @@
   linked to two clients; runs the game's own ISChopTreeAction, ISForceOpen,
   ISUnbarricadeAction, ISEatFoodAction and trap functions, which are not in
   the repo).
+- 1.3.1 (owner 2026-12-24, in the real game: "cannot click a node"): two ways
+  a press on the wheel was lost without a word, both shown with the mock on
+  1.3.0: (1) 7 px of movement between press and release counted as dragging,
+  even with nothing to drag (zoom 1); now a drag needs zoom > 1 and 14 px,
+  and the place of the PRESS counts. (2) the click used what was under the
+  mouse when the window was last DRAWN; now W:clickWheel looks it up at the
+  press itself. Never keep "what is hovered" from render() for a click. Every
+  press answers on the message line (raised, what is missing, "Pressed: X")
+  and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
+  that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.10.0 (owner 2026-12-25: "log who raises and does what, for
+  later buffs and nerfs; everything as flexible as possible"):
+  - RNR_Log.lua (world side): `K.ev(event, player or account, what, level,
+    amount, note)` = one line in Zomboid/Lua/HARMONIE_RNR_log_YYYY-MM.csv
+    (buffer, written every 10 s); events level open fill back ap slot use
+    death admin balance. `K.tally(abId, field, n)` / `K.used(p, abId, note)` =
+    counters in ModData .stats (G.FIELDS). RNR_Core has empty stubs, so any
+    file may call them. A new ability that does its work OUTSIDE the shared
+    pipelines (FX.HITS, saveLook, FX.WORKS, onShove, N.HOOK shares, S.H.craft
+    / work, FX.use) must call K.tally itself or it shows 0. Pressing during a
+    cooldown is not counted as refused.
+  - RNR_Tune.lua: K.DIALS lists for each ability which constants an admin may
+    change ("Blade:DANCE:speed" = K.Blade.DANCE.speed). The change is written
+    into that table -> read such constants AT RUN TIME, never copy them into a
+    local or an FX.def field while loading. cd / dur go into FX.DEF (cd0 / dur0
+    = normal); LINK = lengths other code reads. Kept in ModData .tune, sent
+    with every state, clients apply it in C.handle("state").
+  - Descriptions: always `K.desc(abId)`, never T("IGUI_RNR_D_..."): it puts the
+    changed numbers in. A new dial needs its number in the text (EN and TH) or
+    the option nt; test_rnr1100 checks every one.
+  - Switched off (K.abOff): K.active is false, it cannot be opened, the AP come
+    back in full. b.ab[abId] keeps the PAID price now (true = from 1.9.0).
+  - Client: RNR_Balance.lua, tab "balance"; WIN.ADMIN lists admin-only tabs.
+    S.RAW = admin tools about abilities instead of a player. A change moves the
+    counters to .statsOld (before / after).
+  - Sandbox PlayLog, PlayStats (29 options). `node tools/art_rnr.cjs <name>`
+    draws one picture only.
+- ROCK N ROLE 1.9.0 (owner 2026-12-25), changes 1.8.0:
+  * Abilities cost AP too: 100/200/400/800/2000 by step (sandbox APAbility1-5),
+    fixed, NOT counted in the rising price of the round points. Paid ones are
+    in the account's `ab` and stay after death; the next character opens them
+    for nothing. Can be filled early; APRefund applies (closes the ability,
+    refused while it runs / an ultimate cools down).
+  * AbilityInOrder now defaults to false: the step before is not needed. A
+    world made before 1.9.0 keeps its saved true -> switch it off by hand.
+  * Right panel: W.sel = {id,k} or {ab} -> W:drawNode shows that point alone;
+    selectJob clears it (click a face, or the small face in the panel). A
+    click that would spend AP needs the point to be shown already, so the
+    first click never costs anything; without AP to pay one click is enough.
+  * Admin: target "*" = everyone online. Only S.FOR_ALL (addAp, addXp,
+    addXpAll, fill, fillAll); the server refuses the rest for all.
+  * Items as a condition: K.ITEMS.level["Axe:5"|"*:5"] and
+    K.ITEMS.ability[id|"*:step"] = {{type=,n=}}. EMPTY on purpose, only the
+    hook exists; shown, checked and taken by the server.
+  * Not tested in the real game.
+- ROCK N ROLE 1.8.0 (owner 2026-12-25): AP. A level = its XP (vanilla, new for
+  every character) AND AP put into its round point (K.addLevelCondition "ap").
+  shared RNR_AP.lua. AP and filled points belong to the ACCOUNT and stay after
+  death: ModData HARMONIE_RNR.ap[user] = { have, n, got, paid, seen }.
+  Price = the n-th point over ALL skills together: 100, +10 up to the 10th, +30
+  from the 11th, highest 500 (first 20 = 5000 = the fewest for one ultimate).
+  Points can be filled before the XP. Giving one back pays APRefund (50) percent
+  of the price of the LAST point (not of what that point cost), so any order of
+  filling and giving back loses AP, never makes it; a raised level goes down by
+  one, never below the trait level. Abilities, Strength, Fitness: no AP.
+  "Raise all" only takes filled points: it never spends AP.
+  FOR THE QUEST MOD (server side): HARMONIE_RNR.addAP(player or username, amount,
+  "quest", id) -> true, AP now / false, "client"|"who"|"amount"|"again". The
+  owner wants R1 100-200 AP, 7 quests in 24 h; the quest mod counts those.
+  NOT connected yet: until then AP only comes from the debug tab, so with
+  APSystem on (default) nobody can raise a skill without the admin.
+  Old rnr tests run with AP off (rnr_harness), test_rnrap180 with it on.
+- ROCK N ROLE 1.7.0 (owner 2026-12-25): the last 12 professions (02 15 16 24-32,
+  60 abilities) after the design document: all 165 abilities work. Old records:
+  S.STEPS16 (step N -> the new step N). Shared engine RNR_Make.lua (K.Make):
+  M.placeWork / M.itemWork = N.work on a standing / carried thing with choices
+  (id "x,y,z,index:choice" or "itemid:choice"); notes: modData RNR_o on a
+  standing thing, RNR_w on a weapon (works for whoever swings it; the client
+  gets it by "wnote"); M.built = after ISBuildIsoEntity.create; M.SCRAP = wraps
+  ISMoveableSpriteProps.addScrapItemToList; M.fuelBack. Recipe names by kind are
+  GENERATED: tools/recipes_rnr.py -> RNR_Recipes.lua. Cards: client RNR_Things.lua.
+  New items (server made): RNR_ToolKit, RNR_MultiTool, RNR_Alloy(+3),
+  RNR_BatteryPack, RNR_Sensor, RNR_SealedJar, RNR_FireBrick.
+  HOW, because the game has no direct way:
+  Phalanx = our own damage to the zombies in line behind (hit count is watched
+  by anti-cheat, never touched); less wear = part of the lost point is put back
+  half a second after the hit (max condition is never saved, so not raised);
+  Emergency Grid = a real IsoGenerator put down, kept fed and removed again (its
+  range is the server's GeneratorTileRange; place in S.store().grids, cleared
+  after a crash); jars = age put back every 5 s near a player, by the age
+  remembered in the jar; toolkit and multi-tool = tags, so recipes only (moving
+  furniture asks for tools by name); Material Estimate reads the game's build
+  list. None of these was tried in the real game yet.
+  TRAP in tests: Lua 5.5 refuses to assign to a loop variable; the game does not.
+- ROCK N ROLE 1.6.0 (owner 2026-12-25): 40 abilities that differed from the
+  design document were cut and made again after it (21 professions, 105 of 165
+  abilities work). Old records: S.newJobs maps step N -> the new step N
+  (S.STEPS15); ids of steps that stayed are the same. RNR_Takedown.lua is gone.
+  New files: shared RNR_Work.lua (hand work times, wraps getDuration/complete),
+  client RNR_Move.lua (attack speed + steps). New limits, each with abilities
+  behind it: CapAttackSpeed 20, CapMoveSpeed 15, CapWear 40.
+  HOW, because the game has no direct way:
+  attack speed = setCombatSpeed once at the start of an attack (own player only,
+  never hits or range: anti-cheat); steps = displacement setNextX/Y, own player,
+  not in a car; door strikes = client says "smash", the SERVER looks for the
+  door in front and strikes it once more (OnWeaponSwingHitPoint, one a swing);
+  shove force is fixed in Java, so zombies fall more often instead; fire harm =
+  setFireKillRate, put back when it is over; leather lining = bite/scratch
+  defence kept in modData and set again after loading (not saved by the game);
+  Double Trigger = the trap baits itself again once; Trap Alarm = a placed item
+  looked at only while its square is loaded; reload walking = steps 10 percent
+  faster while reloading. None of these was tried in the real game yet.
+  NEW TRAP: `a and f() or nil` (also `not a and f()`) keeps only the FIRST value
+  of f; a HUD line lost its pictures and hover text that way. Use if/return.
+  run functions of N.work may return ok, key, a1, a2 (a2 was lost before).
+- ROCK N ROLE 1.5.0 (owner 2026-12-25): the new design document (33 names,
+  tiers, 165 abilities). Owner rules: the ban on other mods means OUR OWN
+  mods only (LWS TWA GTP HTS MIL CFC ...); outside mods (MoodleFramework,
+  NeatUI) are allowed. Done: 25 professions renamed (rnr_data.json en/th; the
+  IDS stay -- saves and pictures use them, so "garden_chef" is Nutritionist);
+  Ambush 30, Trophy meat 30. NOT done yet: the other numbers, 37 abilities of
+  the document that differ from ours, action points, 12 professions.
+  LIMITS: sandbox CapEndurance 40, CapWorkTime 40, CapDamage 40, CapYield 30,
+  UltimateAboveCaps. Every bonus goes through K.capped(what, everyday, ult)
+  (RNR_Core); savers / FX.hand / onHit / N.forage split everyday and ultimate
+  by K.isUlt themselves. A new kind of bonus (attack speed, wear, move speed)
+  gets its option TOGETHER with the ability, no switch without effect.
+  c.luck (gunner) = a rare double hit, its CHANCE is what the limit counts.
+  Meat: md.RNR_more on the carcass = the hunter's share, the butcher's stops
+  at the rest. Endurance given back on the spot (chopping) is noted in
+  mem.got / mem.gotUlt so that the look once a second counts it.
+  MOODLES: require=MoodleFramework. One moodle per buff, list in
+  tools/rnr_moodles.json -> K.MOODLES, Moodles.json; pictures by
+  tools/moodles_rnr.py (run after abilities_rnr.py / icons_rnr.py) into
+  media/ui + media/ui/Moodles/128. RNR_Moodles.lua (client) shows them,
+  RNR_Hud leaves those lines out; without the framework the lines stay.
+- ROCK N ROLE 1.4.0 (owner 2026-12-24/25): phase 3 batch B, nature and food:
+  hunter, tracker, leatherworker, livestock_producer, rancher, garden_chef,
+  seafood_chef, spearfisher, stone_knapper (45 abilities; 105 of 165 work).
+  * Owner: "many pixel pictures and symbols, little text, long text only on
+    hover, several well-proportioned zones" -- for every page and window of
+    THIS mod. Kit = `client/RNR_Kit.lua` (W:zone / tile / chip / meter; tips:
+    first line gold, "|" = new line). A new window = zones of tiles; words go
+    into `tip`. HUD lines carry pictures, their words are in `.tip`.
+  * `shared/RNR_Nature.lua` (K.Nature) = the one place that wraps the game's
+    foraging, butchering, skinning, eating, cooking and crafting functions;
+    abilities hook in with N.on(what, abId, fn). Log line names what it found.
+    Nine `RNR_Job_*.lua`, windows `client/RNR_Cards / Bench / Farm / Spear.lua`.
+  * Vanilla facts read from the game's Lua: ButcheringUtil gives small animals
+    (hen, rabbit, mouse, rat, turkey: parts not in AnimalPartsDefinitions.meat)
+    in addAnimalPart, not giveMeatModified; a fish weighs kg x 2.2 in item
+    weight; a bag's weight reduction is saved but its room is not (put back
+    from modData RNR_bag every 10 s); HandWeapon / clothes keep ConditionMax
+    from the script.
+  * Text keys are also looked up by a short name (rk("Lk_size"),
+    "IGUI_RNR_" .. key): search for the short name before deleting a key.
+  * Not run in the real game: meat / hide counts on MP servers, bag room and
+    food values in MP, setMaleGenome / setFertilized / setPregnancyTime,
+    createFish on the server, animal / trough / plant numbers on MP clients.
+  Mock tests: scratchpad test_rnrfx140.py (103; real vanilla butchering and
+  fishing files under it), test_rnrui100.py (86).
+  Left: batch C (craft + repair: 02 15 16 24 25 26 29 30 31 32), D (27 28).
 ## Life With Style vending look (LWS 1.6.1, 2026-12-18)
 - Owner: "the placed vending machine looks like location_shop_accessories_01_16".
   LWS_Vending V.DEFAULT_SPRITE; V.findSprite order: an admin's saved choice

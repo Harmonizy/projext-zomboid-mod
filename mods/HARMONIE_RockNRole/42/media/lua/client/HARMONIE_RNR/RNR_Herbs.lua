@@ -28,7 +28,7 @@ function HB.open()
     local p = C.me()
     if not p or not C.st then return end
     if J.maxEffects(p) == 0 then return C.tell(T("IGUI_RNR_Why_notOpen"), true) end
-    local o = H:new(640, fh(M) + fh(S) * 17 + 200, T("IGUI_RNR_Hb_Title"))
+    local o = H:new(600, fh(M) + fh(S) * 4 + 414, T("IGUI_RNR_Hb_Title"))
     o.accent, o.phase, o.sel = GREEN, "pick", {}
     HB.box = o:show()
     o:read()
@@ -166,57 +166,48 @@ end
 function H:body(x, y, w, h)
     if self.phase == "game" or self.phase == "wait" then return self:drawGame(x, y, w, h) end
     if self.phase == "done" then return self:drawDone(x, y, w, h) end
-    local lb = T("IGUI_RNR_Refresh")
-    local rw = tw(lb) + 24
-    self:button(x + w - rw, y, lb, function() self:read() end, { w = rw, tip = T("IGUI_RNR_Hb_RefreshTip") })
-    self:txt(fit(T(self.max == 3 and "IGUI_RNR_Hb_Pick3" or "IGUI_RNR_Hb_Pick1"), w - rw - 12), x, y + 5, COL.text)
-    y = y + fh(S) + 18
-    -- six effects, two in a row
-    local cw, ch = math.floor((w - 10) / 2), fh(S) * 3 + 16
+    local bh = fh(S) + 16
+    local list = self:chosen()
+    -- the six effects
+    local cols = 3
+    local th = 104
+    local zh = WIN.ZONE() + th * 2 + 6
+    local ix, iy, iw = self:zone(x, y, w, zh, "leaf", T(self.max == 3 and "IGUI_RNR_Hb_Pick3" or "IGUI_RNR_Hb_Pick1"), { col = GREEN, right = #list .. " / " .. self.max })
+    local cw = math.floor((iw - 12) / cols)
     for i, q in ipairs(J.EFFECTS) do
-        local cx, cy = x + ((i - 1) % 2) * (cw + 10), y + math.floor((i - 1) / 2) * (ch + 8)
-        local sel, n = self.sel[q.id], self:count(q.id)
+        local n = self:count(q.id)
         local ok = n >= J.NEED
-        self:rect(cx, cy, cw, ch, sel and 1 or (self:over(cx, cy, cw, ch) and 0.95 or 0.75), sel and COL.gap or COL.panel)
-        self:frame(cx, cy, cw, ch, 1, sel and GREEN or COL.line)
-        local ic = HB.icons[q.id]
-        if ic then self:drawTextureScaled(ic, cx + 8, cy + (ch - 32) / 2, 32, 32, ok and 1 or 0.45, 1, 1, 1) end
-        local tx = cx + 48
-        local s = n .. " / " .. J.NEED
-        self:txtR(s, cx + cw - 10, cy + 5, ok and COL.good or COL.bad)
-        self:txt(fit(T("IGUI_RNR_Fx_" .. q.id), cw - 66 - tw(s)), tx, cy + 5, ok and COL.text or COL.dim)
-        self:txt(fit(BX.itemName(q.herbs[1]), cw - 58), tx, cy + 6 + fh(S), ok and COL.gold or COL.sub)
-        self:txt(fit(T("IGUI_RNR_Fx_" .. q.id .. "_t"), cw - 58), tx, cy + 7 + fh(S) * 2, COL.sub)
         local names = {}
         for k, t in ipairs(q.herbs) do names[k] = BX.itemName(t) end
-        self:hit(cx, cy, cw, ch, function() self:toggle(q.id) end, T("IGUI_RNR_Fx_" .. q.id) .. "|" .. T("IGUI_RNR_Fx_" .. q.id .. "_t") .. "|" .. T("IGUI_RNR_Hb_Uses", tostring(J.NEED), table.concat(names, " / ")))
+        self:tile(ix + ((i - 1) % cols) * (cw + 6), iy + math.floor((i - 1) / cols) * (th + 6), cw, th, "leaf", T("IGUI_RNR_Fx_" .. q.id), { tex = HB.icons[q.id] or nil, sub = n .. " / " .. J.NEED, sel = self.sel[q.id] == true, dim = not ok, badge = ok and (self.sel[q.id] and "yes" or nil) or "no", c = self.sel[q.id] and COL.gold or nil,
+            fn = function() self:toggle(q.id) end, tip = T("IGUI_RNR_Fx_" .. q.id) .. "|" .. T("IGUI_RNR_Fx_" .. q.id .. "_t") .. "|" .. T("IGUI_RNR_Hb_Uses", tostring(J.NEED), table.concat(names, " / ")) })
     end
-    y = y + 3 * (ch + 8) + 4
-    self:pic(self.mortar and "check" or "lock", x, y + 1, fh(S) - 2, fh(S) - 2, 1, self.mortar and COL.good or COL.bad)
-    self:txt(T(self.mortar and "IGUI_RNR_Hb_Mortar" or "IGUI_RNR_Why_mortar"), x + fh(S) + 4, y, self.mortar and COL.good or COL.bad)
-    y = y + fh(S) + 10
+    y = y + zh + 8
+    -- the tool, and for whom
+    local mw = self.max == 3 and 96 or w
+    zh = WIN.ZONE() + 46
+    ix, iy, iw = self:zone(x, y, mw, zh, "pot", mw > 200 and T("IGUI_RNR_Z_needs") or "", { col = GREEN })
+    self:tile(ix, iy, math.min(iw, 78), 46, "pot", "", { badge = self.mortar and "yes" or "no", tip = T(self.mortar and "IGUI_RNR_Hb_Mortar" or "IGUI_RNR_Why_mortar") })
     if self.max == 3 then
-        self:txt(T("IGUI_RNR_Hb_For"), x, y + 5, COL.dim)
-        local bx = x + tw(T("IGUI_RNR_Hb_For")) + 12
-        local list = { { nil, T("IGUI_RNR_Hb_Anyone") }, { K.nameOf(C.me()), T("IGUI_RNR_Slot_Me") } }
-        for i = 1, math.min(4, #self.near) do list[#list + 1] = { self.near[i].name, self.near[i].name } end
-        for _, q in ipairs(list) do
-            local bw = math.min(150, tw(q[2]) + 20)
-            if bx + bw > x + w then break end
-            self:button(bx, y, q[2], function() self.who = q[1] end, { w = bw, gold = self.who == q[1], col = GREEN, tip = T("IGUI_RNR_Hb_ForTip") })
-            bx = bx + bw + 6
+        ix, iy, iw = self:zone(x + mw + 8, y, w - mw - 8, zh, "person", T("IGUI_RNR_Hb_For"), { col = GREEN, tip = T("IGUI_RNR_Hb_ForTip") })
+        local bx = ix
+        local folk = { { nil, T("IGUI_RNR_Hb_Anyone"), "people" }, { K.nameOf(C.me()), T("IGUI_RNR_Slot_Me"), "person" } }
+        for i = 1, math.min(4, #self.near) do folk[#folk + 1] = { self.near[i].name, self.near[i].name, "person" } end
+        for _, q in ipairs(folk) do
+            local s = fit(q[2], 110)
+            if bx + tw(s) + 44 > ix + iw then break end
+            bx = bx + self:chip(bx, iy + 8, q[3], s, { h = 30, sel = self.who == q[1], tip = q[2] .. "|" .. T("IGUI_RNR_Hb_ForTip"), fn = function() self.who = q[1] end }) + 6
         end
-        y = y + fh(S) + 18
-        local ln = T("IGUI_RNR_Hb_Rename")
-        local bw = tw(ln) + 24
-        self:button(x + w - bw, y, ln, function() self:rename() end, { w = bw, tip = T("IGUI_RNR_Hb_RenameTip") })
-        self:txt(fit(self.name or self:autoName(), w - bw - 14), x, y + 5, COL.gold)
+    end
+    y = y + zh + 8
+    if self.max == 3 and #list > 0 then
+        self:chip(x, y, "book", fit(self.name or self:autoName(), w - 60), { h = 28, c = COL.gold, fn = function() self:rename() end, tip = T("IGUI_RNR_Hb_Rename") .. "|" .. T("IGUI_RNR_Hb_RenameTip") })
     end
     local why = self:why()
-    local bh = fh(S) + 16
     local by = self.height - bh - 12
     if why then self:txtC(fit(why, w), x + w / 2, by - fh(S) - 6, COL.bad) end
-    self:button(x + w * 0.25, by, T("IGUI_RNR_Hb_Start"), not why and function() self:begin() end or nil, { w = w * 0.5, h = bh, gold = true, col = GREEN, off = why ~= nil, tip = why or T("IGUI_RNR_Hb_StartTip") })
+    self:button(x, by, T("IGUI_RNR_Hb_Start"), not why and function() self:begin() end or nil, { w = w - bh - 10, h = bh, gold = true, col = GREEN, icon = "ic_pot", off = why ~= nil, tip = why or T("IGUI_RNR_Hb_StartTip") })
+    self:button(x + w - bh - 4, by, "", function() self:read() end, { w = bh + 4, h = bh, icon = "refresh", tip = T("IGUI_RNR_Hb_RefreshTip") })
 end
 function H:rename()
     if not ISTextBox then return end
