@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -245,6 +245,17 @@ function C.H.rad(a)
         local it = call(call(p, "getWornItems"), "getItemById", a.item)
         if it then call(it, "setUsedDelta", a.left) end
     end
+end
+-- no protective suit on? looked at once a second at most, only for the screen
+function C.bare()
+    local now = K.nowMs()
+    if now - (C.bareAt or 0) >= 1000 then C.bareAt = now; C.isBare = not K.Rad.suit(C.me()) end
+    return C.isBare
+end
+-- light air as it is everywhere at home: nothing to warn about
+function C.homeAir()
+    local z = C.rad and C.rad.zone
+    return z == "colony" or z == "safehouse" or z == "none"
 end
 function C.H.drop() K.dropShield(C.me()) end
 function C.H.msg(a)

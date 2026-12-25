@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -733,10 +733,12 @@ function S.ADMIN.bring(p, args)
     S.sendBack(args.who, t, "admin")
     return true
 end
--- for trying things out: my own radiation
+-- the radiation of somebody, or my own
 function S.ADMIN.rad(p, args)
     if type(args.v) ~= "number" or args.v ~= args.v then return false end
-    S.store().rad[K.nameOf(p)] = { v = K.clamp(args.v, 0, 100) }
+    local who = args.who or K.nameOf(p)
+    if type(who) ~= "string" or not S.online()[who] then return false end
+    S.store().rad[who] = { v = K.clamp(args.v, 0, 100) }
     return true
 end
 -- for trying things out: a new board; my missions done
@@ -788,6 +790,8 @@ function S.stateFor(p, name)
     if K.isAdmin(p) then
         st.trips = {}
         for n, o in pairs(d.people) do st.trips[#st.trips + 1] = { n, o.dir, o.stage, o.areaName, o.off ~= nil } end
+        st.people = {}
+        for m in pairs(map) do st.people[#st.people + 1] = { m, d.rad[m] and math.floor(d.rad[m].v) or 0, K.Rad.live[m] and K.Rad.live[m].lv or 0 } end
         st.alive = {}
         for id, a in pairs(d.areas) do st.alive[id] = { a.spawned or 0, a.alive or 0, a.lootBoxes or 0, a.lootItems or 0, a.carsMade or 0 } end
     end

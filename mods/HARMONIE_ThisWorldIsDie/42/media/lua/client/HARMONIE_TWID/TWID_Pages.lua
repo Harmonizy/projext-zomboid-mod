@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -364,7 +364,7 @@ function W:page_missions(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ body: radiation, mask, what is where
-local ZONES = { "colony", "normal", "contaminated", "danger", "outside", "expired" }
+local ZONES = { "colony", "safehouse", "normal", "contaminated", "danger", "outside", "expired" }
 function WIN.levelText(lv) return T("IGUI_TWID_Level_" .. lv) end
 -- "+5 every 30 s"
 function WIN.signed(n) return (n > 0 and "+" or "") .. string.format("%.0f", n) end
@@ -404,7 +404,9 @@ function W:page_body(x, y, w, h)
     -- the step comes on the clock of the server
     local wait = (r.next or 0) - (K.nowMs() - (r.at or K.nowMs())) / 1000
     wait = wait - math.floor(wait / K.Rad.PERIOD) * K.Rad.PERIOD
-    self:txtR(WIN.rate(r.step or 0) .. ((r.step or 0) ~= 0 and "   " .. T("IGUI_TWID_Rate_next", num(math.ceil(wait))) or ""), rx + lw - 16, yy + 4, COL.dim)
+    local bare = r.raw > 0 and not r.safe and C.bare()
+    local step = (r.step or 0) + (bare and K.num("RadNoSuit") or 0)
+    self:txtR(WIN.rate(step) .. (step ~= 0 and "   " .. T("IGUI_TWID_Rate_next", num(math.ceil(wait))) or ""), rx + lw - 16, yy + 4, COL.dim)
     yy = yy + fh(M) + 6
     self:txt(fit(T("IGUI_TWID_Body_place", T("IGUI_TWID_Zone_" .. r.zone)) .. (r.hot and "  " .. T("IGUI_TWID_Body_hot") or ""), lw - 32), rx + 16, yy, r.hot and COL.bad or COL.text)
     yy = yy + fh(S) + 4
@@ -421,7 +423,7 @@ function W:page_body(x, y, w, h)
         yy = yy + 18
     else yy = yy + fh(S) + 6 end
     self:para(T(r.mask and r.left > 0 and "IGUI_TWID_Mask_help" or "IGUI_TWID_Mask_need"), rx + 16, yy, lw - 32, COL.dim, nil, math.max(1, math.floor((y + top - yy - 6) / (fh(S) + 2))))
-    if r.skin or (r.burns or 0) > 0 then self:txt(fit(T("IGUI_TWID_Body_skin", tostring(r.burns or 0)), lw - 32), rx + 16, y + top - fh(S) - 10, COL.bad) end
+    if bare or (r.burns or 0) > 0 then self:txt(fit(bare and T("IGUI_TWID_Body_skin", string.format("%.0f", K.num("RadNoSuit")), string.format("%.0f", r.burns or 0)) or T("IGUI_TWID_Body_burns", string.format("%.0f", r.burns)), lw - 32), rx + 16, y + top - fh(S) - 10, COL.bad) end
     -- the table
     local ty = y + top + 14
     local th = h - top - 14

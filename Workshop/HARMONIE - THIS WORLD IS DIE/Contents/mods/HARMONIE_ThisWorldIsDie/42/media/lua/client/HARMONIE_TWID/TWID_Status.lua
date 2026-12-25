@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: radiation in the game's own displays
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: radiation in the game's own displays
 --
 -- Two different things, on purpose (owner 2026-12-25):
 --   Moodle Framework (Workshop 3396446795): how strong it is NOW, three

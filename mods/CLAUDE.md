@@ -2719,6 +2719,21 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   * ISWorldMap.render is wrapped for the colony sign; nothing is written into
     the player's map.
   * `x and false or nil` is always nil: write an if (Exit menu bug).
+- 0.7.0 (owner 2026-12-25), NOT yet tried in the real game. Replaces what is
+  said about radiation and burns further down:
+  * Level 0 is called Safe / "ปลอดภัย". NO place has a base of 0: colony,
+    safehouse (R.safehouse), no colony, option off, machine-off bunker = light;
+    a building (or a mask in light air) makes it safe = recovery.
+  * No HazmatSuit: + RadNoSuit (1) at the 30 s step where raw >= 1 and not safe.
+  * BURNS only at that step, only over BurnRadiation (50) in the body, without
+    a suit: BurnChance (20) percent. No check every second. BurnMinutes is gone.
+  * C.homeAir(): in the light air of home no HUD warning, counter sound or
+    screen effect; the moodle does show it.
+  * TABS: "explore" = opening areas (TWID_Admin.lua, A = K.AdminPage), "admin" =
+    everything else (TWID_Tools.lua): colony, teleport, players, small tools.
+    New admin things go into TWID_Tools.
+  * Mission page item search: groups (Q.CATS by getDisplayCategory), name and
+    id in one line.
 - 0.6.0 (owner 2026-12-25), NOT yet tried in the real game:
   * WAY HOME: no right-click. S.homing: standing within K.EXIT_REACH for
     ReturnSeconds; leaving stops it; t.homeArm = must have been away from a

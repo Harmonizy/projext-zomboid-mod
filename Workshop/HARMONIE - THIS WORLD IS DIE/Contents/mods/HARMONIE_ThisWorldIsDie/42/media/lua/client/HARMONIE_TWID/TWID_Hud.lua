@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the small window with the news of the
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: the small window with the news of the
 -- trip (client): time left, way out, missions, radiation, mask (LO.lines).
 --
 -- The bar can be dragged, folded and made clearer; all of it is kept on this
@@ -29,6 +29,7 @@ function HU.nextBg()
     for _, v in ipairs(HU.STEPS) do if v > HU.bg() then return HU.setBg(v) end end
     HU.setBg(HU.STEPS[1])
 end
+function HU.resetPlace() C.setPref("hx", nil); C.setPref("hy", nil) end
 function HU.fold() C.setPref("hmin", HU.folded() and "0" or "1") end
 
 local function red(q) return q[2] >= 1 and q[3] <= 0.56 end

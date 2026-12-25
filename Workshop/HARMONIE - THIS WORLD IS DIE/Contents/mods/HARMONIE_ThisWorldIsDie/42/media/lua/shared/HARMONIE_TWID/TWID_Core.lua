@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -18,6 +18,9 @@
 -- 0.6.0: standing at a way out counts down, buildings make the air one level
 -- better, radiation by steps every 30 s, a book of missions and a page to
 -- make own ones, logs for admins, sounds and effects for the player alone.
+-- 0.7.0: no place is free of radiation (a roof makes light air safe), a suit
+-- counts every 30 s, burns by chance over 50; a tab to open areas, another
+-- one for everything else of the admins.
 --
 -- This file has only pure rules: fields, random, geometry, checks.
 -- TWID_Server.lua decides, TWID_Zombies.lua fills, the client files draw.
@@ -25,7 +28,7 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.6.0"
+K.VERSION = "0.7.0"
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12
@@ -122,7 +125,7 @@ function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
 K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, ReturnSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20,
-    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadRecover = 1, RadLight = 1, RadDense = 5, RadSevere = 20, SoundTravel = 100, SoundRadiation = 100, SoundEffects = 100, ScreenEffects = 100, BurnMinutes = 3, Burns = true, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
+    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadRecover = 1, RadLight = 1, RadDense = 5, RadSevere = 20, RadNoSuit = 1, SoundTravel = 100, SoundRadiation = 100, SoundEffects = 100, ScreenEffects = 100, BurnRadiation = 50, BurnChance = 20, Burns = true, FilterMinutes = 30, DarkSky = true, DayDarkness = 55,
     AreaLoot = true, ContainersPerSecond = 60, AreaCars = true,
     Missions = true, MissionHours = 12, MissionOffers = 6, MissionsActive = 3,
     MissionReward1 = "Base.TinnedBeans 2/Base.AlcoholBandage 2/Base.RespiratorFilters 1",

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: what the player sees (client)
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: what the player sees (client)
 --
 -- Light at the edges of the screen, specks like on a film in bad air, a ring
 -- round the feet that fills while a count runs, sparks when a mission is
@@ -110,7 +110,7 @@ function P:draw()
     if not open then
         -- bad air
         local q = C.rad
-        local lv = q and not q.safe and not C.load and math.min(3, q.lv) or 0
+        local lv = q and not q.safe and not C.load and not C.homeAir() and math.min(3, q.lv) or 0
         local want = lv > 0 and FX.EDGE[lv] or 0
         local dt = math.min(0.2, (now - (self.at or now)) / 1000)
         self.e = (self.e or 0) + (want - (self.e or 0)) * math.min(1, dt * 1.6)

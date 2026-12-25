@@ -1,8 +1,8 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the full screen window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: the full screen window (client)
 --
--- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), admin
--- (TWID_Admin.lua). Closed with the button or ESC. The map and the name box
+-- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), explore
+-- (TWID_Admin.lua), admin (TWID_Tools.lua), one file for each of the others. Closed with the button or ESC. The map and the name box
 -- are parts of their own: they are drawn UNDER what render() draws, so the
 -- pages leave their place empty.
 --============================================================================
@@ -18,8 +18,8 @@ local W = ISPanel:derive("HARMONIE_TWID_Window")
 K.Window = K.Window or {}
 local WIN = K.Window
 WIN.Class = W
-WIN.TABS = { "map", "party", "missions", "body", "log", "guide", "sound", "admin", "make", "balance" }
-WIN.ADMIN = { admin = true, make = true, balance = true }
+WIN.TABS = { "map", "party", "missions", "body", "log", "guide", "sound", "explore", "make", "balance", "admin" }
+WIN.ADMIN = { explore = true, admin = true, make = true, balance = true }
 WIN.BOXES = { "box", "box2", "mbox", "mbox2", "ibox" }
 WIN.PARTS = { "map" }
 for _, k in ipairs(WIN.BOXES) do WIN.PARTS[#WIN.PARTS + 1] = k end

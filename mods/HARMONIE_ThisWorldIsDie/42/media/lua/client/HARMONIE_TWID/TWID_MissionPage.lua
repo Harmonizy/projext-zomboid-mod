@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: admins make missions (client)
+-- HARMONIE - THIS WORLD IS DIE 0.7.0: admins make missions (client)
 --
 -- Left: own missions, the book, the board of today. Middle: the form.
 -- Right: look for a thing of the game (reward, or what is wanted), and the
@@ -54,6 +54,18 @@ function Q.missing(d)
 end
 
 -- ------------------------------------------------------------------ all things of the game, once
+-- the game's display categories in a few groups; a word found in the category
+-- decides, the first group wins; what fits nowhere (other mods too) is "other"
+Q.CATS = { "all", "food", "weapon", "ammo", "clothes", "gear", "medical", "tool", "material", "book", "electric", "bag", "car", "home", "other", "mods" }
+local WORDS = { { "Weapon", "weapon" }, { "Explosives", "weapon" }, { "Ammo", "ammo" }, { "Food", "food" }, { "Cooking", "home" }, { "Water", "food" },
+    { "Clothing", "clothes" }, { "Accessory", "clothes" }, { "Appearance", "clothes" }, { "ProtectiveGear", "gear" }, { "FirstAid", "medical" }, { "Bandage", "medical" },
+    { "Tool", "tool" }, { "Fishing", "tool" }, { "Trapping", "tool" }, { "Camping", "tool" }, { "Gardening", "tool" }, { "FireSource", "tool" }, { "LightSource", "tool" },
+    { "Material", "material" }, { "Paint", "material" }, { "AnimalPart", "material" }, { "Literature", "book" }, { "Book", "book" }, { "Recipe", "book" }, { "Cartography", "book" },
+    { "Electronics", "electric" }, { "Communications", "electric" }, { "Bag", "bag" }, { "Container", "bag" }, { "Vehicle", "car" }, { "Furniture", "home" }, { "Household", "home" } }
+function Q.groupOf(cat)
+    for _, q in ipairs(WORDS) do if cat:find(q[1], 1, true) then return q[2] end end
+    return "other"
+end
 function Q.things()
     if Q.all then return Q.all end
     local l = {}
@@ -65,7 +77,7 @@ function Q.things()
             local ft, name = tostring(call(it, "getFullName") or ""), tostring(call(it, "getDisplayName") or "")
             if ft ~= "" then
                 if name == "" then name = ft end
-                l[#l + 1] = { ft, name, (name .. " " .. ft):lower() }
+                l[#l + 1] = { ft, name, (name .. " " .. ft):lower(), Q.groupOf(tostring(call(it, "getDisplayCategory") or "")) }
             end
         end
     end
@@ -74,14 +86,23 @@ function Q.things()
     Q.all = l
     return l
 end
-Q.SHOW = 80
+Q.SHOW = 100
+Q.cat = Q.cat or "all"
+-- -> the first ones that fit the words and the group, how many there are in all
 function Q.find(s)
     s = tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-    if Q.found and Q.foundFor == s then return Q.found end
-    local out = {}
-    if s ~= "" then for _, q in ipairs(Q.things()) do if #out < Q.SHOW and q[3]:find(s, 1, true) then out[#out + 1] = q end end end
-    Q.found, Q.foundFor = out, s
-    return out
+    if Q.found and Q.foundFor == s and Q.foundCat == Q.cat then return Q.found, Q.foundAll end
+    local out, all, cat = {}, 0, Q.cat
+    if s ~= "" or cat ~= "all" then
+        for _, q in ipairs(Q.things()) do
+            if (cat == "all" or q[4] == cat or cat == "mods" and q[1]:sub(1, 5) ~= "Base.") and (s == "" or q[3]:find(s, 1, true)) then
+                all = all + 1
+                if all <= Q.SHOW then out[all] = q end
+            end
+        end
+    end
+    Q.found, Q.foundFor, Q.foundCat, Q.foundAll = out, s, cat, all
+    return out, all
 end
 function Q.addReward(ft)
     local l = Q.get().rew
@@ -274,13 +295,23 @@ function W:makeRight(x, y, w, h)
     if not MM.FORM[card.kind].solo then card.solo = nil end
     if card.reward == "" then card.reward = nil end
     card.item = card.item or "?"
-    local ch = math.floor(h * 0.44)
+    local ch = math.floor(h * 0.34)
     local yy = self:zone(x, y, w, h - ch - 12, T("IGUI_TWID_Make_things"), "g_loot", { { x = x + 12, y = y + fh(WIN.M) + 18, w = w - 24, h = fh(S) + 14 } })
     local bh = fh(S) + 14
     self:place(self.ibox, x + 12, yy, w - 24, bh)
     yy = yy + bh + 6
-    local l = Q.find(self.ibox:getInternalText())
-    if #l == 0 then self:para(T(Q.foundFor == "" and "IGUI_TWID_Make_search" or "IGUI_TWID_Make_nothing"), x + 14, yy, w - 28, COL.dim)
+    -- the groups, as many in a row as fit
+    local cx, ch2 = x + 12, fh(S) + 8
+    for _, k in ipairs(Q.CATS) do
+        local label = T("IGUI_TWID_Cat_" .. k)
+        local cw = tw(label) + 14
+        if cx + cw > x + w - 12 then cx, yy = x + 12, yy + ch2 + 4 end
+        self:button(cx, yy, label, function() Q.cat = k; self.scroll.make_things = 0 end, { w = cw, h = ch2, gold = Q.cat == k })
+        cx = cx + cw + 4
+    end
+    yy = yy + ch2 + 6
+    local l, all = Q.find(self.ibox:getInternalText())
+    if #l == 0 then self:para(T(Q.foundFor == "" and Q.cat == "all" and "IGUI_TWID_Make_search" or "IGUI_TWID_Make_nothing"), x + 14, yy, w - 28, COL.dim)
     else
         local want = MM.FORM[d.kind].item == true
         self:scrolled("make_things", x + 6, yy, w - 12, y + h - ch - 12 - yy - 8, function(ly)
@@ -290,12 +321,18 @@ function W:makeRight(x, y, w, h)
                 self:rect(x + 10, ly, w - 28, rh, 1, COL.gap)
                 local b1, b2 = T("IGUI_TWID_Make_asreward"), T("IGUI_TWID_Make_aswanted")
                 local w1, w2 = tw(b1) + 16, want and tw(b2) + 16 or 0
-                self:txt(fit(q[2], w - 48 - w1 - w2), x + 18, ly + 6, COL.text)
+                -- name and id in one line; the id gets what the name leaves, half at least
+                local room = w - 50 - w1 - w2
+                local idw = q[2] == ft and 0 or math.min(tw(ft), math.floor(room / 2))
+                local name = fit(q[2], room - idw - 10)
+                self:txt(name, x + 18, ly + 6, COL.text)
+                if idw > 0 then self:txt(fit(ft, room - tw(name) - 10), x + 28 + tw(name), ly + 6, COL.dim) end
                 self:hit(x + 10, ly, w - 28, rh, nil, q[2] .. "|" .. ft, false)
                 self:button(x + w - 20 - w1, ly + 2, b1, function() Q.addReward(ft) end, { w = w1, h = rh - 4, quick = true })
                 if want then self:button(x + w - 24 - w1 - w2, ly + 2, b2, function() d.item = ft end, { w = w2, h = rh - 4, gold = d.item == ft }) end
                 ly = ly + rh + 3
             end
+            if all > #l then self:txt(fit(T("IGUI_TWID_Make_more", num(#l), num(all)), w - 40), x + 18, ly + 4, COL.dim); ly = ly + fh(S) + 10 end
             return ly
         end)
     end
