@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.3.0"
+K.VERSION = "1.10.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -78,7 +78,8 @@ end
 -- where the world lives: single player here, MP the server
 function K.authority() return not (isClient and isClient()) end
 function K.mp() return (isClient and isClient()) or (isServer and isServer()) end
-function K.isPlayer(p) return p ~= nil and instanceof ~= nil and instanceof(p, "IsoPlayer") end
+-- (an animal is a kind of IsoPlayer inside the game)
+function K.isPlayer(p) return p ~= nil and instanceof ~= nil and instanceof(p, "IsoPlayer") and not instanceof(p, "IsoAnimal") end
 function K.nameOf(p)
     local n = call(p, "getUsername")
     return n and tostring(n) ~= "" and tostring(n) or "player"
@@ -119,8 +120,20 @@ end
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
 K.svDefaults = {
     Enabled = true, LockPassive = true, KeepExtraXP = true, ResetOldCharacters = true,
-    AbilityInOrder = true, ReadyNotice = true, AbilityEffects = true, CooldownPercent = 100,
+    AbilityInOrder = false, ReadyNotice = true, AbilityEffects = true, CooldownPercent = 100,
+    CapEndurance = 40, CapWorkTime = 40, CapDamage = 40, CapYield = 30,
+    CapAttackSpeed = 20, CapMoveSpeed = 15, CapWear = 40, UltimateAboveCaps = true,
+    APSystem = true, APFirst = 100, APStep = 10, APStepLate = 30, APMost = 500, APRefund = 50,
+    APAbility1 = 100, APAbility2 = 200, APAbility3 = 400, APAbility4 = 800, APAbility5 = 2000,
+    PlayLog = true, PlayStats = true,
 }
+-- the play log and the counters (RNR_Log.lua puts the real ones here)
+function K.ev() end
+function K.tally() end
+function K.used() end
+-- what an admin changed on the abilities (RNR_Tune.lua)
+K.tune = { v = 0, off = {}, cd = {}, dur = {}, ap = {}, num = {} }
+function K.abOff(abId) return K.tune.off[abId] == true end
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]
     local v = t and t[name]
@@ -130,6 +143,17 @@ end
 function K.num(name)
     local t = SandboxVars and SandboxVars[K.SV]
     return tonumber(t and t[name]) or K.svDefaults[name]
+end
+
+-- ------------------------------------------------------------------ the most our own bonuses give together
+-- what = Endurance | WorkTime | Damage | Yield | AttackSpeed | MoveSpeed | Wear. everyday = the sum of what is always
+-- on or pressed often, ult = the sum of ultimates that run now (both as shares, 0.4 =
+-- 40 percent). Only bonuses of this mod are counted; the game's traits stay as they are.
+function K.cap(what) return math.max(0, K.num("Cap" .. what)) / 100 end
+function K.capped(what, everyday, ult)
+    local cap = K.cap(what)
+    if K.on("UltimateAboveCaps") then return math.min(cap, everyday) + (ult or 0) end
+    return math.min(cap, everyday + (ult or 0))
 end
 
 -- ------------------------------------------------------------------ skills
@@ -272,7 +296,7 @@ function K.opened(st, abId) return st ~= nil and st.ab ~= nil and st.ab[abId] ~=
 -- opened AND both skills still high enough (a lost level only pauses it)
 function K.active(st, abId)
     local a = K.ABILITY[abId]
-    return a ~= nil and K.opened(st, abId) and K.profLevel(st, a.prof) >= a.lv
+    return a ~= nil and not K.abOff(abId) and K.opened(st, abId) and K.profLevel(st, a.prof) >= a.lv
 end
 K.ABILITY_CONDS = K.ABILITY_CONDS or {}
 function K.addAbilityCondition(c) addTo(K.ABILITY_CONDS, c) end

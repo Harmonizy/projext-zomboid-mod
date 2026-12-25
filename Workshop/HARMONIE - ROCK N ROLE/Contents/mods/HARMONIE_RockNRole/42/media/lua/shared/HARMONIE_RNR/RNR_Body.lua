@@ -23,7 +23,7 @@ local S, FX, call = K.Server, K.FX, K.call
 local function LOG(fmt, ...) K.log("Body", fmt, ...) end
 FX.PULSE, FX.SAVERS, FX.TRAITS = FX.PULSE or {}, FX.SAVERS or {}, FX.TRAITS or {}
 FX.mem = FX.mem or {}            -- [character key] = things to remember between two looks (memory only)
-FX.SAVE_MIN, FX.SAVE_MAX = -0.5, 0.7
+FX.SAVE_MIN, FX.SAVE_MAX = -0.5, 0.9      -- the ends for everything together; the limit is the sandbox (K.capped)
 FX.TRAIT_HOLD = 4500             -- ms a trait stays after its reason ended (no packet at every stop)
 
 local function put(list, abId, q)
@@ -137,21 +137,29 @@ end
 function FX.saveLook(p, e, mem)
     local v = FX.stat(p, "ENDURANCE")
     if not v then return end
+    -- given back on the spot since the last look (a chopped tree): counts for the same limit
+    local got, gotUlt = mem.got or 0, mem.gotUlt or 0
+    mem.got, mem.gotUlt = nil, nil
     local drop = mem.en and mem.en - v or 0
     if drop > 0 then
-        local share = 0
+        local used = drop + got + gotUlt
+        local share, ult = got / used, gotUlt / used
         for _, q in ipairs(FX.SAVERS) do
             if K.has(p, q.ab) then
                 local ok, n = pcall(q.fn, p, e, mem)
-                if ok then share = share + (tonumber(n) or 0)
+                if ok and tonumber(n) and n > 0 then K.tally(q.ab, "hit"); K.tally(q.ab, "save", used * n * 100) end
+                if ok and K.isUlt(K.ABILITY[q.ab]) then ult = ult + (tonumber(n) or 0)
+                elseif ok then share = share + (tonumber(n) or 0)
                 else K.logOnce("saver:" .. q.ab, "Body", "%s FAILED: %s", q.ab, tostring(n)) end
             end
         end
-        share = math.max(FX.SAVE_MIN, math.min(FX.SAVE_MAX, share))
-        if share ~= 0 then
-            FX.stats(p, { ENDURANCE = drop * share })
+        if FX.guestSaver then share = share + FX.guestSaver(p, mem) end      -- a good meal (RNR_Nature)
+        share = math.max(FX.SAVE_MIN, math.min(FX.SAVE_MAX, K.capped("Endurance", share, ult)))
+        local back = used * share - got - gotUlt
+        if math.abs(back) > 0.000001 then
+            FX.stats(p, { ENDURANCE = back })
             v = FX.stat(p, "ENDURANCE")
-            mem.saved = (mem.saved or 0) + drop * share
+            mem.saved = (mem.saved or 0) + back
         end
     end
     mem.en = v
@@ -172,6 +180,7 @@ function FX.bodyTick()
                     if not ok then K.logOnce("pulse:" .. q.ab, "Body", "%s FAILED: %s", q.ab, tostring(err)) end
                 end
             end
+            if FX.guestLook then FX.guestLook(p, mem) end      -- a good meal (RNR_Nature)
             FX.saveLook(p, e, mem)
             FX.traitLook(p, e, mem, now)
         end

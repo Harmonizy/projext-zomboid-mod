@@ -36,36 +36,36 @@
     "lv": 4,
     "type": "P",
     "en": "Efficient Chop",
-    "th": "ตัดอย่างประหยัดแรง",
-    "den": "Chopping trees uses 20% less endurance.",
-    "dth": "ตัดต้นไม้เสีย Endurance น้อยลง 20%"
+    "th": "ลงขวาน",
+    "den": "Chopping trees uses 15% less endurance.",
+    "dth": "ตัดต้นไม้เสีย Endurance น้อยลง 15%"
    },
    {
     "id": "lumberjack.clean_cut",
     "lv": 6,
     "type": "P",
     "en": "Clean Cut",
-    "th": "ตัดได้เต็มท่อน",
-    "den": "25% chance of 1 extra log each time a tree falls to your axe.",
-    "dth": "ทุกครั้งที่คุณโค่นต้นไม้ มีโอกาส 25% ได้ท่อนไม้เพิ่ม 1 ท่อน"
+    "th": "เลือกแนวตัด",
+    "den": "20% chance of 1 extra log each time a tree falls to your axe.",
+    "dth": "ทุกครั้งที่โค่นต้นไม้ มีโอกาส 20% ได้ท่อนไม้เพิ่ม 1 ท่อน"
    },
    {
     "id": "lumberjack.timber_line",
     "lv": 8,
     "type": "A",
     "en": "Timber Line",
-    "th": "แนวโค่นไม้",
-    "den": "Press: you cut up to 5 of the nearest trees (within 10 tiles) one after another, with 35% less endurance. Walk away to stop.",
-    "dth": "กดใช้: ตัดต้นไม้ที่ใกล้สุดในระยะ 10 ช่องต่อเนื่องสูงสุด 5 ต้น เสีย Endurance น้อยลง 35% เดินออกเพื่อหยุด"
+    "th": "ชำนาญป่าไม้",
+    "den": "Press: you cut up to 5 of the nearest trees (within 10 tiles) one after another. While you own it, your axe wears 20% less when chopping.",
+    "dth": "กดใช้: ตัดต้นไม้ที่ใกล้สุดในระยะ 10 ช่องต่อเนื่องสูงสุด 5 ต้น และขวานสึกน้อยลง 20% ตอนตัดไม้เสมอ"
    },
    {
-    "id": "lumberjack.prime_timber",
+    "id": "lumberjack.timber_rush",
     "lv": 10,
     "type": "U",
-    "en": "Prime Timber",
-    "th": "ไม้คัดพิเศษ",
-    "den": "What you build with Carpentry has 50% more health, every tree gives 1 more log, and chopping costs half the endurance.",
-    "dth": "ของที่สร้างด้วยสกิล Carpentry แข็งแรงขึ้น 50% ต้นไม้ทุกต้นให้ไม้เพิ่ม 1 ท่อน และตัดไม้ใช้แรงแค่ครึ่งเดียว"
+    "en": "Timber Rush",
+    "th": "โหมโค่นไม้",
+    "den": "60 seconds: every strike of your axe on a tree counts twice, and chopping uses 60% less endurance.",
+    "dth": "60 วินาที: ฟันต้นไม้หนึ่งครั้งนับเป็นสองครั้ง และตัดไม้เสีย Endurance น้อยลง 60%"
    }
   ]
  },
@@ -97,45 +97,45 @@
     "lv": 2,
     "type": "P",
     "en": "Appraisal",
-    "th": "ประเมินเฟอร์นิเจอร์",
-    "den": "See capacity, strength and the materials you would get from dismantling.",
-    "dth": "ดูความจุ ความแข็งแรง และวัสดุโดยประมาณที่จะได้จากการรื้อ"
+    "th": "ประเมินโครงสร้าง",
+    "den": "Right-click furniture: how damaged it is, how much it holds, and what taking it apart gives and how often.",
+    "dth": "คลิกขวาที่เฟอร์นิเจอร์ จะเห็นความเสียหาย ความจุ และโอกาสได้วัสดุเมื่อรื้อ"
    },
    {
     "id": "furniture_maker.careful_removal",
     "lv": 4,
     "type": "P",
-    "en": "Careful Removal",
-    "th": "เคลื่อนย้ายอย่างระวัง",
-    "den": "30% less chance to damage furniture when you move it.",
-    "dth": "ลดโอกาสเสียหายขณะย้ายเฟอร์นิเจอร์ 30%"
+    "en": "Careful Hands",
+    "th": "มือประณีต",
+    "den": "Furniture breaks 20% less often when you pick it up.",
+    "dth": "โอกาสที่เฟอร์นิเจอร์จะพังตอนยกย้ายลดลง 20%"
    },
    {
-    "id": "furniture_maker.space_optimization",
+    "id": "furniture_maker.interior_design",
     "lv": 6,
-    "type": "C",
-    "en": "Space Optimization",
-    "th": "จัดพื้นที่เก็บของ",
-    "den": "Build cabinets and crates that hold 15% more.",
-    "dth": "ผลิตตู้และลังที่มีความจุเพิ่ม 15%"
+    "type": "P",
+    "en": "Interior Design",
+    "th": "ออกแบบภายใน",
+    "den": "Cupboards, crates and shelves you build hold 10% more (100 at most, the limit of the game).",
+    "dth": "ตู้ ลัง และชั้นที่คุณสร้างจุเพิ่ม 10% (สูงสุด 100 ตามเพดานของเกม)"
    },
    {
     "id": "furniture_maker.restoration",
     "lv": 8,
-    "type": "S",
+    "type": "C",
     "en": "Restoration",
     "th": "บูรณะ",
-    "den": "Repair standing furniture to full condition; materials depend on the damage.",
-    "dth": "ซ่อมเฟอร์นิเจอร์ที่มีอยู่กลับสู่สภาพสมบูรณ์โดยใช้วัสดุตามความเสียหาย"
+    "den": "Right-click built furniture to mend it with a plank and 4 nails. A bad bed becomes a normal one with 2 sheets and thread.",
+    "dth": "คลิกขวาที่เฟอร์นิเจอร์ที่ผู้เล่นสร้างเพื่อซ่อมด้วยไม้ 1 แผ่นกับตะปู 4 ตัว หรือเปลี่ยนเตียงแย่เป็นเตียงธรรมดาด้วยผ้าปู 2 ผืนกับด้าย"
    },
    {
-    "id": "furniture_maker.masterwork_furniture",
+    "id": "furniture_maker.masterpiece",
     "lv": 10,
     "type": "U",
-    "en": "Masterwork Furniture",
-    "th": "เฟอร์นิเจอร์ชั้นครู",
-    "den": "Build a bed that improves sleep, or a cabinet that holds 30% more (does not add to the level 6 ability).",
-    "dth": "สร้างเตียงที่นอนหลับดีขึ้น หรือตู้ที่จุเพิ่ม 30% (ไม่บวกกับความสามารถเลเวล 6)"
+    "en": "Masterpiece",
+    "th": "ผลงานชิ้นเอก",
+    "den": "The nearest cupboard holds 25% more for good (in place of the 10%), or the nearest bed gets one step better. Needs real material.",
+    "dth": "ตู้ที่ใกล้ที่สุดจุเพิ่ม 25% ถาวร (แทนที่ 10% ไม่บวกกัน) หรือเตียงที่ใกล้ที่สุดดีขึ้น 1 ขั้น ใช้วัสดุจริง"
    }
   ]
  },
@@ -167,36 +167,36 @@
     "lv": 2,
     "type": "P",
     "en": "Alertness",
-    "th": "ระวังหลัง",
+    "th": "ระวังภัย",
     "den": "Warns you on the screen when a zombie comes closer behind you. Never through walls.",
     "dth": "เตือนบนจอเมื่อมีซอมบี้เดินเข้ามาข้างหลัง ไม่เตือนทะลุกำแพง"
    },
    {
-    "id": "security_guard.baton_training",
+    "id": "security_guard.brace",
     "lv": 4,
     "type": "P",
-    "en": "Baton Training",
-    "th": "ฝึกกระบอง",
-    "den": "With a short blunt weapon in hand, fighting uses 15% less endurance.",
-    "dth": "ถืออาวุธทู่สั้นแล้วต่อสู้เหนื่อยน้อยลง 15%"
-   },
-   {
-    "id": "security_guard.defensive_stance",
-    "lv": 6,
-    "type": "A",
-    "en": "Defensive Stance",
+    "en": "Brace",
     "th": "ตั้งรับ",
-    "den": "One minute: a shove knocks a zombie down 25% more often. Everything costs 20% more endurance.",
-    "dth": "1 นาที: ผลักแล้วซอมบี้ล้มบ่อยขึ้น 25% แต่ทุกอย่างเหนื่อยเพิ่ม 20%"
+    "den": "Shoving uses 15% less endurance.",
+    "dth": "ผลักเสีย Endurance น้อยลง 15%"
    },
    {
-    "id": "security_guard.crowd_control",
+    "id": "security_guard.intercept",
+    "lv": 6,
+    "type": "P",
+    "en": "Intercept",
+    "th": "สกัดกั้น",
+    "den": "With a short blunt weapon in hand, a shove knocks a zombie down 20% more often.",
+    "dth": "ถืออาวุธทื่อสั้นอยู่ ผลักแล้วซอมบี้ล้มบ่อยขึ้น 20%"
+   },
+   {
+    "id": "security_guard.composure",
     "lv": 8,
     "type": "P",
-    "en": "Crowd Control",
-    "th": "คุมฝูง",
-    "den": "Short blunt hits stagger a zombie 25% more often.",
-    "dth": "ตีด้วยอาวุธทู่สั้นแล้วซอมบี้ผงะบ่อยขึ้น 25%"
+    "en": "Composure",
+    "th": "คุมสติ",
+    "den": "With 3 or more zombies within 8 tiles, your panic rises 30% slower.",
+    "dth": "มีซอมบี้ 3 ตัวขึ้นไปในระยะ 8 ช่อง ความตื่นตระหนกเพิ่มช้าลง 30%"
    },
    {
     "id": "security_guard.hold_the_line",
@@ -204,15 +204,15 @@
     "type": "U",
     "en": "Hold the Line",
     "th": "ยืนหยัดรักษาแนว",
-    "den": "15 seconds: shoves knock zombies down 60% more often, 40% less endurance used, less panic.",
-    "dth": "15 วินาที: ผลักแล้วซอมบี้ล้มบ่อยขึ้น 60% เหนื่อยน้อยลง 40% และตื่นตระหนกน้อยลง"
+    "den": "20 seconds: a shove knocks down 75% more often and pushes up to 3 zombies in front of you at once.",
+    "dth": "20 วินาที: ผลักแล้วล้มบ่อยขึ้น 75% และผลักซอมบี้ข้างหน้าได้สูงสุด 3 ตัวพร้อมกัน"
    }
   ]
  },
  {
   "id": "assault",
-  "en": "Assault",
-  "th": "พลจู่โจม",
+  "en": "Assault Trooper",
+  "th": "ทหารจู่โจม",
   "hex": "#C9C521",
   "left": "Nimble",
   "right": "Reloading",
@@ -237,7 +237,7 @@
     "lv": 2,
     "type": "P",
     "en": "Magazine Awareness",
-    "th": "ตรวจแม็กกาซีน",
+    "th": "ตรวจยุทโธปกรณ์",
     "den": "With a gun in hand: the rounds in every magazine you carry for it, on the screen.",
     "dth": "ถือปืนอยู่จะเห็นบนจอว่าแม็กกาซีนที่พกมามีกระสุนอันละกี่นัด"
    },
@@ -246,27 +246,27 @@
     "lv": 4,
     "type": "P",
     "en": "Combat Reload",
-    "th": "บรรจุเร่งด่วน",
+    "th": "เปลี่ยนแมกกาซีน",
     "den": "Everything about reloading takes 15% less time.",
     "dth": "ทุกขั้นตอนของการบรรจุกระสุนใช้เวลาน้อยลง 15%"
    },
    {
-    "id": "assault.tactical_reload",
+    "id": "assault.tactical_movement",
     "lv": 6,
-    "type": "A",
-    "en": "Tactical Reload",
-    "th": "เลือกแม็กกาซีน",
-    "den": "Puts in the fullest magazine you carry, 50% faster. The old one keeps its rounds.",
-    "dth": "ใส่แม็กกาซีนที่กระสุนเยอะที่สุดให้เลย เร็วขึ้น 50% อันเก่ายังมีกระสุนเท่าเดิม"
+    "type": "P",
+    "en": "Tactical Movement",
+    "th": "เคลื่อนที่เชิงยุทธวิธี",
+    "den": "You walk 10% faster while your hands are busy reloading.",
+    "dth": "เดินเร็วขึ้น 10% ขณะมือกำลังบรรจุกระสุน"
    },
    {
-    "id": "assault.mobile_assault",
+    "id": "assault.danger_zone",
     "lv": 8,
     "type": "P",
-    "en": "Mobile Assault",
-    "th": "จู่โจมเคลื่อนที่",
-    "den": "Moving spoils your aim only half as much.",
-    "dth": "เดินไปเล็งไป เสียความแม่นน้อยลงครึ่งหนึ่ง"
+    "en": "Danger Zone",
+    "th": "ฝ่าพื้นที่อันตราย",
+    "den": "Walking while aiming is 15% faster, and a jammed gun is cleared 20% faster.",
+    "dth": "เดินขณะเล็งเร็วขึ้น 15% และแก้ปืนติดขัดเร็วขึ้น 20%"
    },
    {
     "id": "assault.breach_and_clear",
@@ -274,8 +274,8 @@
     "type": "U",
     "en": "Breach & Clear",
     "th": "เข้ากวาดพื้นที่",
-    "den": "12 seconds: weapons in hand in 40% less time, reload in 35% less, moving does not spoil the aim.",
-    "dth": "12 วินาที: หยิบอาวุธเร็วขึ้น 40% บรรจุกระสุนเร็วขึ้น 35% และเดินแล้วไม่เสียความแม่น"
+    "den": "15 seconds: walking while aiming 40% faster, reload in half the time, a jam cleared 75% faster.",
+    "dth": "15 วินาที: เดินขณะเล็งเร็วขึ้น 40% บรรจุกระสุนใช้เวลาครึ่งเดียว แก้ปืนติดขัดเร็วขึ้น 75%"
    }
   ]
  },
@@ -303,40 +303,40 @@
   ],
   "abilities": [
    {
-    "id": "gunner.weapon_familiarity",
+    "id": "gunner.ballistics_check",
     "lv": 2,
     "type": "P",
-    "en": "Weapon Familiarity",
-    "th": "รู้สภาพปืน",
-    "den": "The gun in hand on the screen: ready or jammed, rounds and condition.",
-    "dth": "เห็นบนจอว่าปืนในมือพร้อมยิงหรือขัดลำ เหลือกี่นัด สภาพเท่าไร"
+    "en": "Ballistics Check",
+    "th": "ตรวจวิถีกระสุน",
+    "den": "With a gun in hand: the best range of that gun, and whether the nearest zombie in front is inside it.",
+    "dth": "ถือปืนอยู่ จะเห็นระยะยิงที่ดีที่สุดของปืนนั้น และซอมบี้ตัวใกล้สุดข้างหน้าอยู่ในระยะหรือไม่"
    },
    {
     "id": "gunner.steady_hands",
     "lv": 4,
     "type": "P",
     "en": "Steady Hands",
-    "th": "มือนิ่ง",
-    "den": "Reaching full aim takes 15% less time.",
-    "dth": "เล็งจนนิ่งใช้เวลาน้อยลง 15%"
+    "th": "ควบคุมลมหายใจ",
+    "den": "Reaching full aim takes 10% less time.",
+    "dth": "เล็งจนแม่นเต็มที่ใช้เวลาน้อยลง 10%"
    },
    {
     "id": "gunner.recoil_control",
     "lv": 6,
     "type": "P",
     "en": "Recoil Control",
-    "th": "คุมแรงถีบ",
-    "den": "After a shot the gun is back on target 20% sooner.",
-    "dth": "ยิงแล้วปืนกลับมาเข้าเป้าเร็วขึ้น 20%"
+    "th": "ควบคุมแรงถีบ",
+    "den": "After a shot the gun is back on target 15% sooner.",
+    "dth": "หลังยิง ปืนกลับมาตรงเป้าเร็วขึ้น 15%"
    },
    {
-    "id": "gunner.trigger_discipline",
+    "id": "gunner.battle_hardened",
     "lv": 8,
     "type": "P",
-    "en": "Trigger Discipline",
-    "th": "รอจังหวะยิง",
-    "den": "Standing still and aiming: one shot in ten does double damage.",
-    "dth": "ยืนนิ่งและเล็งอยู่ ยิงโดน 10 นัดจะแรงเป็นสองเท่าราว 1 นัด"
+    "en": "Battle Hardened",
+    "th": "มือปืนชำนาญ",
+    "den": "While you aim a gun, your panic rises 30% slower, so it spoils your aim less.",
+    "dth": "ขณะเล็งปืน ความตื่นตระหนกเพิ่มช้าลง 30% จึงรบกวนการเล็งน้อยลง"
    },
    {
     "id": "gunner.deadeye",
@@ -344,8 +344,8 @@
     "type": "U",
     "en": "Deadeye",
     "th": "สมาธิมือปืน",
-    "den": "10 seconds: recoil passes in 60% less time, aim in half the time. Drains endurance and stops when you run out.",
-    "dth": "10 วินาที: แรงถีบหายไวขึ้น (ใช้เวลาน้อยลง 60%) เล็งเร็วเป็นสองเท่า กินแรงไปเรื่อยๆ และหยุดเมื่อหมดแรง"
+    "den": "12 seconds: recoil passes in 70% less time, aim in half the time.",
+    "dth": "12 วินาที: แรงถีบหายเร็วขึ้น 70% และเล็งใช้เวลาครึ่งเดียว"
    }
   ]
  },
@@ -373,31 +373,31 @@
   ],
   "abilities": [
    {
-    "id": "hunter.animal_knowledge",
+    "id": "hunter.sign_reading",
     "lv": 2,
     "type": "P",
-    "en": "Animal Knowledge",
-    "th": "รู้จักสัตว์ป่า",
-    "den": "See the kind, rough age and condition of wild animals in view.",
-    "dth": "เห็นประเภท อายุโดยประมาณ และสภาพของสัตว์ป่าที่มองเห็น"
+    "en": "Sign Reading",
+    "th": "อ่านรอยสัตว์",
+    "den": "Tracks found while searching show which animal it was and how old they are.",
+    "dth": "รอยที่พบตอนค้นหา จะบอกชนิดสัตว์และความเก่าของรอย"
    },
    {
-    "id": "hunter.hunting_instinct",
+    "id": "hunter.held_breath",
     "lv": 4,
     "type": "P",
-    "en": "Hunting Instinct",
-    "th": "สัญชาตญาณพราน",
-    "den": "You notice animal signs from 25% further away.",
-    "dth": "เพิ่มระยะตรวจร่องรอยสัตว์ 25%"
+    "en": "Held Breath",
+    "th": "กลั้นหายใจ",
+    "den": "Standing still and aiming at a wild animal within 30 tiles: full aim in 15% less time.",
+    "dth": "ยืนนิ่งเล็งสัตว์ป่าในระยะ 30 ช่อง เล็งจนแม่นใช้เวลาน้อยลง 15%"
    },
    {
-    "id": "hunter.mark_prey",
+    "id": "hunter.vital_spot",
     "lv": 6,
-    "type": "A",
-    "en": "Mark Prey",
-    "th": "หมายเป้าหมาย",
-    "den": "Marks an animal you can see and keeps its last position on your own map.",
-    "dth": "ทำเครื่องหมายสัตว์ที่มองเห็น และจำตำแหน่งล่าสุดไว้บนแผนที่ของตัวเอง"
+    "type": "P",
+    "en": "Vital Spot",
+    "th": "จุดสำคัญ",
+    "den": "Your hits do 25% more damage to wild animals.",
+    "dth": "โจมตีสัตว์ป่าแรงขึ้น 25%"
    },
    {
     "id": "hunter.clean_kill",
@@ -405,8 +405,8 @@
     "type": "P",
     "en": "Clean Kill",
     "th": "ล่าอย่างประณีต",
-    "den": "Accurate kills keep the meat and hide in better shape until you butcher.",
-    "dth": "การล่าที่แม่นยำช่วยรักษาคุณภาพเนื้อและหนัง บันทึกคุณภาพไว้กับซากจนชำแหละ"
+    "den": "An animal you bring down with at most 2 hits gives 20% more meat.",
+    "dth": "สัตว์ที่คุณล้มได้ภายใน 2 ครั้ง ให้เนื้อเพิ่ม 20%"
    },
    {
     "id": "hunter.trophy_hunt",
@@ -414,15 +414,15 @@
     "type": "U",
     "en": "Trophy Hunt",
     "th": "ภารกิจล่าสัตว์พิเศษ",
-    "den": "Read the signs to start a hunt for one special animal with trophy materials, once per target.",
-    "dth": "วิเคราะห์ร่องรอยเพื่อเริ่มภารกิจสัตว์คุณภาพพิเศษและรับวัตถุดิบ Trophy หนึ่งครั้งต่อเป้าหมาย"
+    "den": "Follows the wild animal you face, up to 60 tiles away, for 10 minutes. Bring it down: 30% more meat, fine leather, a second hide when skinned, 40 XP for Aiming and Tracking.",
+    "dth": "ติดตามสัตว์ป่าที่คุณหันหน้าหา ไกลสุด 60 ช่อง นาน 10 นาที ล้มได้จะได้เนื้อเพิ่ม 30% หนังคุณภาพสูง หนังเพิ่มตอนถลก และ XP Aiming กับ Tracking อย่างละ 40"
    }
   ]
  },
  {
   "id": "tracker",
   "en": "Tracker",
-  "th": "พรานแกะรอย",
+  "th": "นักแกะรอย",
   "hex": "#74CF59",
   "left": "Tracking",
   "right": "Trapping",
@@ -447,36 +447,36 @@
     "lv": 2,
     "type": "P",
     "en": "Footprint Reading",
-    "th": "อ่านรอยเท้า",
-    "den": "Read the age and direction of animal tracks in more detail.",
-    "dth": "ดูอายุและทิศทางรอยเท้าสัตว์ละเอียดขึ้น"
+    "th": "อ่านร่องรอย",
+    "den": "Tracks found while searching show which way the animal went.",
+    "dth": "รอยที่พบตอนค้นหา จะบอกทิศที่สัตว์เดินไป"
    },
    {
-    "id": "tracker.trail_memory",
+    "id": "tracker.sharp_tracker",
     "lv": 4,
     "type": "P",
-    "en": "Trail Memory",
-    "th": "จดจำร่องรอย",
-    "den": "Signs you find stay on your own map for a while.",
-    "dth": "บันทึกร่องรอยที่พบลงแผนที่ส่วนตัวชั่วคราว"
+    "en": "Sharp Tracker",
+    "th": "แยกแยะรอย",
+    "den": "Tracks show up 15% more often while searching, and your search circle is 15% wider.",
+    "dth": "เจอรอยสัตว์บ่อยขึ้น 15% ตอนค้นหา และวงค้นหากว้างขึ้น 15%"
    },
    {
     "id": "tracker.trail_analysis",
     "lv": 6,
     "type": "A",
     "en": "Trail Analysis",
-    "th": "วิเคราะห์เส้นทาง",
-    "den": "Rates how good a spot is for a trap.",
-    "dth": "ประเมินความเหมาะสมของพื้นที่สำหรับวางกับดัก"
+    "th": "วิเคราะห์ถิ่นอาศัย",
+    "den": "Shows for every animal how good this place is for a trap.",
+    "dth": "บอกว่าที่ตรงนี้เหมาะวางกับดักสัตว์แต่ละชนิดแค่ไหน"
    },
    {
-    "id": "tracker.predict_movement",
+    "id": "tracker.wildlife_map",
     "lv": 8,
-    "type": "A",
-    "en": "Predict Movement",
-    "th": "คาดทางเดิน",
-    "den": "Estimates where animals will pass from several signs, shown as an area.",
-    "dth": "ประเมินบริเวณที่สัตว์น่าจะผ่านจากร่องรอยหลายจุด แสดงเป็นพื้นที่คาดการณ์"
+    "type": "C",
+    "en": "Wildlife Map",
+    "th": "แผนที่สัตว์ป่า",
+    "den": "Tracks you find stay on your map for 72 hours. Draw them on paper (1 sheet, pen or pencil): whoever reads that map has them on their own.",
+    "dth": "รอยที่พบจะอยู่บนแผนที่ของคุณ 72 ชั่วโมง และวาดลงกระดาษได้ (กระดาษ 1 แผ่น กับปากกาหรือดินสอ) ใครอ่านแผนที่นั้นจะเห็นรอยบนแผนที่ตัวเองด้วย"
    },
    {
     "id": "tracker.hunting_ground",
@@ -484,15 +484,15 @@
     "type": "U",
     "en": "Hunting Ground",
     "th": "เขตล่าสัตว์",
-    "den": "Set one hunting ground of your own: traps inside catch 25% more often. One ground at a time.",
-    "dth": "กำหนดเขตล่าสัตว์ของตัวเอง กับดักในเขตจับสัตว์ได้บ่อยขึ้น 25% มีได้ครั้งละหนึ่งเขต"
+    "den": "For 10 minutes 40 tiles around you are your hunting ground: your traps in it get a second try every hour, 25% of the time.",
+    "dth": "10 นาที: พื้นที่ 40 ช่องรอบตัวเป็นเขตล่าสัตว์ กับดักของคุณในเขตมีโอกาส 25% ได้ลุ้นซ้ำอีกครั้งทุกชั่วโมงเกม"
    }
   ]
  },
  {
   "id": "trapmaker",
-  "en": "Trapmaker",
-  "th": "ช่างทำกับดัก",
+  "en": "Trapper",
+  "th": "ผู้วางกับดัก",
   "hex": "#5BD46F",
   "left": "Trapping",
   "right": "Tailoring",
@@ -517,36 +517,36 @@
     "lv": 2,
     "type": "P",
     "en": "Trap Inspection",
-    "th": "ตรวจสภาพกับดัก",
-    "den": "Right-click a placed trap: strength, bait and its freshness, which animals can come, when, and the chance per hour.",
-    "dth": "คลิกขวาที่กับดักที่วางแล้ว จะเห็นความแข็งแรง เหยื่อสดไหม สัตว์อะไรมาได้ ช่วงเวลาไหน และโอกาสต่อชั่วโมง"
+    "th": "วิเคราะห์เหยื่อ",
+    "den": "Right-click a placed trap: strength, bait and its freshness, which animals can come, when, the chance per hour, and the bait each likes best.",
+    "dth": "คลิกขวาที่กับดัก จะเห็นความแข็งแรง เหยื่อและความสด สัตว์ที่มาได้ มาช่วงไหน โอกาสต่อชั่วโมง และเหยื่อที่สัตว์แต่ละชนิดชอบที่สุด"
    },
    {
     "id": "trapmaker.knot_mastery",
     "lv": 4,
     "type": "P",
     "en": "Knot Mastery",
-    "th": "เชี่ยวชาญเงื่อน",
-    "den": "Your traps have half the hourly risk of losing the bait or breaking, also while you are away.",
-    "dth": "กับดักของคุณเสี่ยงโดนขโมยเหยื่อหรือพังน้อยลงครึ่งหนึ่ง แม้ตอนคุณไม่อยู่"
+    "th": "ผูกเงื่อน",
+    "den": "Your traps have 15% less hourly risk of losing the bait or breaking, also while you are away.",
+    "dth": "กับดักของคุณเสี่ยงเสียเหยื่อหรือพังน้อยลง 15% ทุกชั่วโมงเกม แม้คุณไม่อยู่"
    },
    {
-    "id": "trapmaker.net_weaving",
+    "id": "trapmaker.double_trigger",
     "lv": 6,
-    "type": "C",
-    "en": "Net Weaving",
-    "th": "ถักตาข่าย",
-    "den": "You know how to make snares, stick, cage and box traps and fishing nets without a book. They are in the crafting window.",
-    "dth": "รู้วิธีทำบ่วง กับดักไม้ กรง กล่อง และแหจับปลาทันทีโดยไม่ต้องอ่านหนังสือ ทำได้ในหน้าคราฟต์ของเกม"
+    "type": "P",
+    "en": "Double Trigger",
+    "th": "กลไกซ้อน",
+    "den": "A bait you put into a trap works twice: when the first animal is taken out, the trap is set again.",
+    "dth": "เหยื่อที่คุณใส่กับดักใช้ได้ 2 ครั้ง: เอาสัตว์ตัวแรกออกแล้ว กับดักพร้อมใช้ต่อเอง"
    },
    {
-    "id": "trapmaker.trap_network",
+    "id": "trapmaker.alarm_system",
     "lv": 8,
-    "type": "A",
-    "en": "Trap Network",
-    "th": "เครือข่ายกับดัก",
-    "den": "Press: a list of your baited traps within 150 tiles: what was caught, which are empty, how far and which way.",
-    "dth": "กดใช้: ดูรายการกับดักของคุณในระยะ 150 ช่อง อันไหนจับได้ อันไหนเหยื่อหมด อยู่ทางไหน ไกลเท่าไร"
+    "type": "C",
+    "en": "Alarm System",
+    "th": "ระบบเตือนภัย",
+    "den": "Makes a string alarm from 2 empty tins and twine. Put it down: when a zombie comes within 3 tiles of it, you are told, wherever you are. 6 at most.",
+    "dth": "ทำสายเตือนภัยจากกระป๋องเปล่า 2 ใบกับเชือก วางแล้วถ้าซอมบี้เข้าใกล้ในระยะ 3 ช่อง คุณจะได้รับแจ้งไม่ว่าอยู่ไหน วางได้สูงสุด 6 จุด"
    },
    {
     "id": "trapmaker.live_capture",
@@ -554,15 +554,15 @@
     "type": "U",
     "en": "Live Capture",
     "th": "จับเป็น",
-    "den": "Calls animals to your traps: every baited trap of yours within 150 tiles gets 6 hours worth of chances at once. While it lasts, animals come out of a trap unharmed.",
-    "dth": "เรียกสัตว์เข้ากับดัก: กับดักของคุณที่ใส่เหยื่อไว้ในระยะ 150 ช่อง ได้ลุ้นจับทันทีเท่ากับ 6 ชั่วโมง ระหว่างที่ยังทำงาน เอาสัตว์ออกจากกับดักได้โดยไม่เจ็บ"
+    "den": "Rebuilds one of your own traps within 4 tiles: the next small animal in it comes out alive and unharmed, if there is a living kind of it.",
+    "dth": "ดัดแปลงกับดักของคุณ 1 อันในระยะ 4 ช่อง สัตว์เล็กตัวถัดไปที่ติดจะเอาออกมาได้เป็นๆ ไม่บาดเจ็บ ถ้าเกมมีสัตว์ชนิดนั้นแบบมีชีวิต"
    }
   ]
  },
  {
   "id": "leatherworker",
-  "en": "Leatherworker",
-  "th": "ช่างเครื่องหนัง",
+  "en": "Tanner",
+  "th": "คนฟอกหนัง",
   "hex": "#38D985",
   "left": "Tailoring",
   "right": "Butchering",
@@ -587,52 +587,52 @@
     "lv": 2,
     "type": "P",
     "en": "Leather Grading",
-    "th": "ประเมินหนัง",
-    "den": "Shows the quality and usable area of a hide.",
-    "dth": "แสดงคุณภาพและพื้นที่ใช้งานของหนังสัตว์"
+    "th": "ตรวจคุณภาพหนัง",
+    "den": "Right-click leather, leather clothes or a bag: size, strips it gives, condition, protection, room.",
+    "dth": "คลิกขวาที่หนัง เสื้อผ้าหนัง หรือกระเป๋า จะเห็นขนาด จำนวนแถบหนัง สภาพ การป้องกัน และความจุ"
    },
    {
     "id": "leatherworker.careful_skinning",
     "lv": 4,
     "type": "P",
     "en": "Careful Skinning",
-    "th": "เลาะหนังอย่างประณีต",
-    "den": "20% more whole hides from butchering.",
-    "dth": "เพิ่มผลผลิตหนังสมบูรณ์จากการชำแหละ 20%"
+    "th": "แล่หนัง",
+    "den": "15% chance of a second hide when you skin an animal.",
+    "dth": "ถลกหนังสัตว์มีโอกาส 15% ได้หนังเพิ่มอีกผืน"
    },
    {
-    "id": "leatherworker.reinforced_leather",
+    "id": "leatherworker.fine_tanning",
     "lv": 6,
     "type": "C",
-    "en": "Reinforced Leather",
-    "th": "หนังเสริมแรง",
-    "den": "Make reinforced leather that strengthens clothes and gear.",
-    "dth": "ผลิตหนังเพิ่มความแข็งแรงให้เสื้อผ้าและอุปกรณ์"
+    "en": "Fine Tanning",
+    "th": "ฟอกหนัง",
+    "den": "Works tanned hides with lard or butter into fine leather, for linings or for 8 leather strips each.",
+    "dth": "นำหนังที่ฟอกแล้วกับน้ำมันหมูหรือเนยมาทำหนังคุณภาพสูง ใช้เสริมชั้นหนัง หรือตัดเป็นเส้นหนังได้ผืนละ 8 เส้น"
    },
    {
-    "id": "leatherworker.custom_fitting",
+    "id": "leatherworker.leather_lining",
     "lv": 8,
-    "type": "S",
-    "en": "Custom Fitting",
-    "th": "ปรับให้พอดี",
-    "den": "Adjust bags, shoes and supported saddles so they work better.",
-    "dth": "ปรับกระเป๋า รองเท้า และอานม้าบางชนิดให้ใช้งานได้ดีขึ้น"
+    "type": "C",
+    "en": "Leather Lining",
+    "th": "เสริมชั้นหนัง",
+    "den": "Lines leather clothes, or clothes with a leather patch, with fine leather: 8 more bite and 15 more scratch defense, once per piece.",
+    "dth": "เสริมหนังคุณภาพสูงให้เสื้อผ้าหนัง หรือเสื้อผ้าที่ปะหนังไว้: กันกัดเพิ่ม 8 กันข่วนเพิ่ม 15 ทำได้ครั้งเดียวต่อชิ้น"
    },
    {
     "id": "leatherworker.masterwork_backpack",
     "lv": 10,
     "type": "U",
-    "en": "Masterwork Backpack",
-    "th": "กระเป๋าชั้นครู",
-    "den": "A backpack with one perk of your choice: more room, less weight, or longer life.",
-    "dth": "กระเป๋าที่เลือกคุณสมบัติได้หนึ่งอย่าง เพิ่มความจุ ลดน้ำหนักบรรทุก หรือเพิ่มความทนทาน"
+    "en": "Master Leatherwork",
+    "th": "งานหนังชั้นครู",
+    "den": "Turns the bag on your back into a masterwork, once per bag: 15% more room or 5 more weight reduction. Uses 6 leather strips and thread.",
+    "dth": "ทำกระเป๋าบนหลังให้เป็นงานชั้นครู ครั้งเดียวต่อใบ: จุเพิ่ม 15% หรือลดน้ำหนักเพิ่ม 5 จุด ใช้เส้นหนัง 6 เส้นกับด้าย"
    }
   ]
  },
  {
   "id": "livestock_producer",
-  "en": "Livestock Producer",
-  "th": "ผู้ผลิตเนื้อสัตว์",
+  "en": "Butcher",
+  "th": "พ่อค้าเนื้อ",
   "hex": "#21DA9B",
   "left": "Butchering",
   "right": "Husbandry",
@@ -657,45 +657,45 @@
     "lv": 2,
     "type": "P",
     "en": "Meat Estimation",
-    "th": "ประเมินผลผลิต",
-    "den": "Estimate the meat and fat you will get from an animal.",
-    "dth": "คาดปริมาณเนื้อและไขมันจากสัตว์"
+    "th": "ประเมินสัตว์",
+    "den": "Right-click an animal, alive or dead: how much meat, hide, bone and feathers it gives.",
+    "dth": "คลิกขวาที่สัตว์เป็นหรือซาก จะเห็นปริมาณเนื้อ หนัง กระดูก และขนที่จะได้"
    },
    {
-    "id": "livestock_producer.efficient_butchering",
+    "id": "livestock_producer.swift_butchering",
     "lv": 4,
     "type": "P",
-    "en": "Efficient Butchering",
-    "th": "ชำแหละคุ้มค่า",
-    "den": "15% more meat.",
-    "dth": "เพิ่มปริมาณเนื้อที่ได้ 15%"
-   },
-   {
-    "id": "livestock_producer.special_cuts",
-    "lv": 6,
-    "type": "C",
-    "en": "Special Cuts",
-    "th": "แยกชิ้นส่วนพิเศษ",
-    "den": "Sort meat by cut and grade without losing weight or nutrition.",
-    "dth": "แยกเนื้อเป็นประเภทและเกรด รักษามวลรวมและคุณค่าของวัตถุดิบ"
+    "en": "Swift Butchering",
+    "th": "ชำแหละคล่องมือ",
+    "den": "All work on a dead animal takes 20% less time.",
+    "dth": "งานชำแหละซากสัตว์ทุกอย่างใช้เวลาน้อยลง 20%"
    },
    {
     "id": "livestock_producer.complete_harvest",
-    "lv": 8,
+    "lv": 6,
     "type": "P",
     "en": "Complete Harvest",
-    "th": "ใช้ประโยชน์ครบส่วน",
-    "den": "More bone, hide, fat and offal from butchering.",
-    "dth": "เพิ่มผลผลิตกระดูก หนัง ไขมัน และเครื่องในจากการชำแหละ"
+    "th": "แยกชิ้นส่วน",
+    "den": "40% chance each for more sinew, bone, large bone and lard when you butcher.",
+    "dth": "มีโอกาส 40% ต่ออย่าง ที่จะได้เอ็น กระดูก กระดูกใหญ่ และไขมันเพิ่มเมื่อชำแหละ"
+   },
+   {
+    "id": "livestock_producer.special_cuts",
+    "lv": 8,
+    "type": "C",
+    "en": "Special Cuts",
+    "th": "ตัดแต่งเนื้อ",
+    "den": "Prepare a dead animal beside you with a knife: its meat fills 25% more.",
+    "dth": "ใช้มีดเตรียมซากสัตว์ข้างตัว เนื้อที่ได้จะอิ่มขึ้น 25%"
    },
    {
     "id": "livestock_producer.premium_meat",
     "lv": 10,
     "type": "U",
-    "en": "Premium Meat",
-    "th": "เนื้อเกรดสูง",
-    "den": "Premium meat from well-kept animals, for fine recipes.",
-    "dth": "ผลิตเนื้อ Premium จากสัตว์ที่เลี้ยงดูดี ใช้ในสูตรอาหารชั้นสูง"
+    "en": "Prime Cut",
+    "th": "เนื้อเกรดพิเศษ",
+    "den": "Prepares one dead animal within 3 tiles: 30% more meat, and all of it prime. Whoever eats prime meat gets endurance back and tires 15% less for 10 minutes.",
+    "dth": "เตรียมซากสัตว์ 1 ตัวในระยะ 3 ช่อง: ได้เนื้อเพิ่ม 30% และเป็นเนื้อเกรดพิเศษทั้งหมด ใครกินจะได้ Endurance คืน และเหนื่อยน้อยลง 15% นาน 10 นาที"
    }
   ]
  },
@@ -727,52 +727,52 @@
     "lv": 2,
     "type": "P",
     "en": "Farm Management",
-    "th": "ดูแลฟาร์ม",
-    "den": "One window for the health of the animals and crops you look after.",
-    "dth": "หน้าต่างรวมสถานะสุขภาพสัตว์และพืชในฟาร์มที่ดูแล"
+    "th": "ตรวจสุขภาพ",
+    "den": "One window for your farm: animals, troughs and plants within 40 tiles, those in need first. Right-click an animal: health, age, weight, stress and size.",
+    "dth": "หน้าต่างเดียวดูทั้งฟาร์ม: สัตว์ รางอาหาร และพืชในระยะ 40 ช่อง ที่ต้องดูแลขึ้นก่อน คลิกขวาที่สัตว์จะเห็นสุขภาพ อายุ น้ำหนัก ความเครียด และขนาด"
    },
    {
     "id": "rancher.efficient_feeding",
     "lv": 4,
     "type": "P",
     "en": "Efficient Feeding",
-    "th": "จัดสรรอาหารสัตว์",
-    "den": "Animals need 15% less feed for the same effect.",
-    "dth": "ลดปริมาณอาหารสัตว์ที่ใช้ 15% โดยคงผลการให้อาหาร"
+    "th": "จัดสรรอาหาร",
+    "den": "Feed you put into a trough counts 15% more.",
+    "dth": "อาหารที่คุณใส่รางนับเพิ่ม 15%"
    },
    {
-    "id": "rancher.organic_fertilizer",
+    "id": "rancher.farm_feed",
     "lv": 6,
     "type": "C",
-    "en": "Organic Fertilizer",
-    "th": "ปุ๋ยอินทรีย์",
-    "den": "Turn animal waste into good fertilizer.",
-    "dth": "แปรรูปของเสียจากสัตว์เป็นปุ๋ยคุณภาพสูง"
+    "en": "Farm Feed",
+    "th": "อาหารสูตรฟาร์ม",
+    "den": "Mixes 5 hay or grass and 1 grain for the tame animal within 3 tiles: it is full and grows a little, once a day.",
+    "dth": "ผสมหญ้า 5 กับธัญพืช 1 ให้สัตว์เลี้ยงในระยะ 3 ช่อง: อิ่มและโตขึ้นเล็กน้อย วันละครั้งต่อตัว"
    },
    {
     "id": "rancher.selective_breeding",
     "lv": 8,
     "type": "P",
     "en": "Selective Breeding",
-    "th": "คัดเลือกพ่อแม่พันธุ์",
-    "den": "See the traits the young can take from their parents.",
-    "dth": "แสดงคุณลักษณะที่ลูกมีโอกาสได้รับจากพ่อแม่"
+    "th": "คัดสายพันธุ์",
+    "den": "Right-click an animal: all its genes and the best partner within reach.",
+    "dth": "คลิกขวาที่สัตว์ จะเห็นพันธุกรรมทั้งหมดและคู่ที่ดีที่สุดในระยะ"
    },
    {
     "id": "rancher.pedigree_breeding",
     "lv": 10,
     "type": "U",
-    "en": "Pedigree Breeding",
-    "th": "พัฒนาสายพันธุ์",
-    "den": "Keep a pedigree and pair animals for better yield or strength.",
-    "dth": "บันทึกสายเลือดและจับคู่สัตว์ เพื่อให้ผลผลิตหรือความแข็งแรงดีขึ้น"
+    "en": "Pedigree",
+    "th": "สายพันธุ์แท้",
+    "den": "A tame female within 5 tiles gets young from the best male within 20 tiles. If one is pregnant already, a quarter of the time is saved.",
+    "dth": "ตัวเมียในระยะ 5 ช่องจะมีลูกจากพ่อพันธุ์ที่ดีที่สุดในระยะ 20 ช่อง ถ้ามีตัวที่ท้องอยู่แล้ว เวลาตั้งท้องลดลงหนึ่งในสี่"
    }
   ]
  },
  {
   "id": "garden_chef",
-  "en": "Garden Chef",
-  "th": "พ่อครัวสวนผัก",
+  "en": "Nutritionist",
+  "th": "นักโภชนาการ",
   "hex": "#21D0B8",
   "left": "Farming",
   "right": "Cooking",
@@ -797,52 +797,52 @@
     "lv": 2,
     "type": "P",
     "en": "Nutrition Insight",
-    "th": "อ่านโภชนาการ",
-    "den": "Shows calories, protein, fat and carbohydrates before you eat.",
-    "dth": "แสดงแคลอรี โปรตีน ไขมัน และคาร์โบไฮเดรตก่อนกิน"
+    "th": "วิเคราะห์สารอาหาร",
+    "den": "Right-click food: how filling, energy, protein, carbohydrates, fat, ingredients and freshness.",
+    "dth": "คลิกขวาที่อาหาร จะเห็นความอิ่ม พลังงาน โปรตีน คาร์โบไฮเดรต ไขมัน วัตถุดิบ และความสด"
    },
    {
     "id": "garden_chef.zero_waste",
     "lv": 4,
     "type": "P",
     "en": "Zero Waste",
-    "th": "ใช้ทุกส่วน",
-    "den": "15% less waste of ingredients when cooking.",
-    "dth": "ลดการสูญเสียวัตถุดิบจากการปรุง 15%"
+    "th": "รักษาคุณค่า",
+    "den": "10% chance that some of an ingredient is left when you cook with it.",
+    "dth": "มีโอกาส 10% ที่วัตถุดิบจะเหลืออยู่บางส่วนเมื่อใช้ทำอาหาร"
    },
    {
-    "id": "garden_chef.fresh_recipe",
+    "id": "garden_chef.diet_cooking",
     "lv": 6,
-    "type": "C",
-    "en": "Fresh Recipe",
-    "th": "เมนูจากสวน",
-    "den": "Unlocks fresh-harvest dishes that raise happiness and nutrition.",
-    "dth": "ปลดล็อกอาหารผลผลิตสดที่เพิ่มความสุขและคุณค่าทางอาหาร"
+    "type": "A",
+    "en": "Diet Cooking",
+    "th": "วางแผนอาหาร",
+    "den": "Makes a cooked dish you carry light (25% less energy, fat and carbohydrates) or rich (25% more). Protein stays. Once per dish.",
+    "dth": "ปรับอาหารปรุงสุกที่พกอยู่ให้เป็นแบบเบา (พลังงาน ไขมัน คาร์โบไฮเดรต ลด 25%) หรือแบบเข้มข้น (เพิ่ม 25%) โปรตีนเท่าเดิม ทำได้ครั้งเดียวต่อจาน"
    },
    {
     "id": "garden_chef.meal_planning",
     "lv": 8,
     "type": "A",
     "en": "Meal Planning",
-    "th": "วางแผนมื้ออาหาร",
-    "den": "Plan a meal for a nutrition goal and see what you have and what is missing.",
-    "dth": "ออกแบบเมนูตามเป้าหมายโภชนาการ ดูวัตถุดิบที่มีและที่ขาด"
+    "th": "ประเมินการเผาผลาญ",
+    "den": "Shows which way your weight is going, the energy your body has stored, and what the food you carry would change.",
+    "dth": "ดูแนวโน้มน้ำหนัก พลังงานสะสมในร่างกาย และอาหารที่พกอยู่จะเปลี่ยนมันอย่างไร"
    },
    {
     "id": "garden_chef.perfect_diet",
     "lv": 10,
     "type": "U",
-    "en": "Perfect Diet",
-    "th": "อาหารเฉพาะบุคคล",
-    "den": "A meal set for one chosen person: endurance recovery, or more Strength and Fitness XP.",
-    "dth": "ผลิตชุดอาหารสำหรับผู้รับที่เลือก เน้นฟื้น Endurance หรือเพิ่ม XP Strength และ Fitness"
+    "en": "Perfect Balance",
+    "th": "สมดุลสมบูรณ์",
+    "den": "Marks a cooked dish you carry. Whoever eats half of it gets hungry half as fast and rests 25% faster for 15 minutes.",
+    "dth": "กำหนดอาหารปรุงสุกที่พกอยู่ 1 จาน ใครกินครึ่งจานขึ้นไป จะหิวช้าลงครึ่งหนึ่ง และฟื้น Endurance เร็วขึ้น 25% นาน 15 นาที"
    }
   ]
  },
  {
   "id": "seafood_chef",
-  "en": "Seafood Chef",
-  "th": "พ่อครัวริมน้ำ",
+  "en": "Chef",
+  "th": "เชฟ",
   "hex": "#21C5C0",
   "left": "Cooking",
   "right": "Fishing",
@@ -867,52 +867,52 @@
     "lv": 2,
     "type": "P",
     "en": "Freshness Check",
-    "th": "ตรวจความสด",
-    "den": "Shows the age of a fish and how long it stays fresh.",
-    "dth": "แสดงอายุและความสดที่เหลือของปลาอย่างละเอียด"
+    "th": "ชิมรส",
+    "den": "Right-click food: days it stays fresh, days until it is rotten, raw or safe.",
+    "dth": "คลิกขวาที่อาหาร จะเห็นว่าสดได้อีกกี่วัน กี่วันจะเน่า ยังดิบหรือกินได้ปลอดภัย"
    },
    {
-    "id": "seafood_chef.clean_fillet",
+    "id": "seafood_chef.swift_prep",
     "lv": 4,
     "type": "P",
-    "en": "Clean Fillet",
-    "th": "แล่ปลาอย่างประณีต",
-    "den": "15% more meat from filleting fish.",
-    "dth": "เพิ่มปริมาณเนื้อปลาจากการแล่ 15%"
+    "en": "Swift Prep",
+    "th": "เตรียมวัตถุดิบ",
+    "den": "Adding ingredients and all cooking recipes take 20% less time.",
+    "dth": "ใส่วัตถุดิบและทำสูตรอาหารทุกอย่างใช้เวลาน้อยลง 20%"
    },
    {
-    "id": "seafood_chef.seafood_preservation",
+    "id": "seafood_chef.signature_dish",
     "lv": 6,
-    "type": "C",
-    "en": "Seafood Preservation",
-    "th": "ถนอมปลา",
-    "den": "Unlocks dried, smoked and pickled fish.",
-    "dth": "ปลดล็อกปลาแห้ง ปลารมควัน และปลาหมัก"
+    "type": "P",
+    "en": "Signature Dish",
+    "th": "สูตรเฉพาะตัว",
+    "den": "A dish you cook with 2 or more kinds of ingredients cheers up whoever eats it.",
+    "dth": "อาหารที่คุณปรุงด้วยวัตถุดิบ 2 ชนิดขึ้นไป ทำให้คนกินมีความสุขขึ้น"
    },
    {
-    "id": "seafood_chef.seafood_cuisine",
+    "id": "seafood_chef.pro_kitchen",
     "lv": 8,
-    "type": "C",
-    "en": "Seafood Cuisine",
-    "th": "เมนูปลาชั้นดี",
-    "den": "Fine fish dishes with more happiness and nutrition than usual.",
-    "dth": "ปรุงอาหารปลาคุณภาพสูง ให้ความสุขและคุณค่าทางอาหารมากกว่าเมนูปลาทั่วไป"
+    "type": "P",
+    "en": "Pro Kitchen",
+    "th": "ครัวมืออาชีพ",
+    "den": "A big dish of 4 or more ingredients counts as freshly made and feeds 10% more.",
+    "dth": "อาหารชุดใหญ่ที่ใส่วัตถุดิบ 4 อย่างขึ้นไป นับเป็นของสดใหม่ และให้คุณค่าเพิ่ม 10%"
    },
    {
     "id": "seafood_chef.ocean_feast",
     "lv": 10,
     "type": "U",
-    "en": "Ocean Feast",
-    "th": "สำรับริมน้ำ",
-    "den": "A feast in portions: whoever eats regains endurance and feels less tired for a while.",
-    "dth": "ผลิตอาหารแบ่งเสิร์ฟ ใครกินก็ฟื้น Endurance และลดความเหนื่อยล้าชั่วคราว จำกัดจำนวนเสิร์ฟจริง"
+    "en": "Grand Feast",
+    "th": "งานเลี้ยงใหญ่",
+    "den": "Divides a cooked dish you carry into up to 6 plates to hand out. Whoever eats a plate is less stressed and rests 25% faster for 10 minutes.",
+    "dth": "แบ่งอาหารปรุงสุกที่พกอยู่เป็นจานแจกได้สูงสุด 6 จาน ใครกินจะเครียดน้อยลง และฟื้น Endurance เร็วขึ้น 25% นาน 10 นาที"
    }
   ]
  },
  {
   "id": "spearfisher",
-  "en": "Spearfisher",
-  "th": "พรานฉมวก",
+  "en": "Fisherman",
+  "th": "ชาวประมง",
   "hex": "#21B9C4",
   "left": "Fishing",
   "right": "Spear",
@@ -937,18 +937,18 @@
     "lv": 2,
     "type": "P",
     "en": "Water Reading",
-    "th": "อ่านแหล่งน้ำ",
-    "den": "See how rich in fish the water is.",
-    "dth": "ดูระดับความอุดมสมบูรณ์ของปลา"
+    "th": "อ่านผิวน้ำ",
+    "den": "Right-click water: how many fish, which kinds, and how hour and weather change it.",
+    "dth": "คลิกขวาที่น้ำ จะเห็นจำนวนปลา ชนิดปลา และผลของเวลากับอากาศ"
    },
    {
     "id": "spearfisher.patient_fisher",
     "lv": 4,
     "type": "P",
     "en": "Patient Fisher",
-    "th": "ยืนรอจังหวะ",
-    "den": "Spear fishing uses 25% less endurance.",
-    "dth": "ลดการใช้ Endurance ขณะจับปลาด้วยหอก 25%"
+    "th": "ชำนาญสายน้ำ",
+    "den": "Standing by the water with a spear or rod, you use 15% less endurance. Spear fishing costs 15% less too.",
+    "dth": "ยืนริมน้ำถือหอกหรือเบ็ด เสีย Endurance น้อยลง 15% และแทงปลาก็เสียน้อยลง 15%"
    },
    {
     "id": "spearfisher.spearfishing",
@@ -956,17 +956,17 @@
     "type": "A",
     "en": "Spearfishing",
     "th": "แทงปลา",
-    "den": "A small game: pick a fish shadow and time your strike.",
-    "dth": "เปิดมินิเกมเลือกเงาปลาและกะจังหวะในแหล่งน้ำที่จับปลาได้"
+    "den": "With a spear in hand within 4 tiles of water: strike while the fish is in the light. Larger fish need more hits.",
+    "dth": "ถือหอกและอยู่ห่างน้ำไม่เกิน 4 ช่อง แทงตอนปลาอยู่ในแถบแสง ปลาตัวใหญ่ต้องแทงโดนหลายครั้ง"
    },
    {
     "id": "spearfisher.selective_catch",
     "lv": 8,
     "type": "P",
     "en": "Selective Catch",
-    "th": "เลือกขนาดปลา",
-    "den": "Judge the size and kind of the fish before you strike. No free re-roll.",
-    "dth": "ประเมินขนาดและชนิดปลาก่อนลงมือในมินิเกม ห้ามยกเลิกเพื่อสุ่มเป้าหมายใหม่ฟรี"
+    "th": "เลือกเหยื่อ",
+    "den": "Spear fishing shows the kind and size of the fish, you can let it go twice, and 20% of the time the larger of two fish comes.",
+    "dth": "ตอนแทงปลาจะเห็นชนิดและขนาด ปล่อยเพื่อรอตัวใหม่ได้ 2 ครั้ง และมีโอกาส 20% ที่ตัวใหญ่กว่าจะมาแทน"
    },
    {
     "id": "spearfisher.river_monster",
@@ -974,15 +974,15 @@
     "type": "U",
     "en": "River Monster",
     "th": "ยักษ์แห่งสายน้ำ",
-    "den": "Track and catch an extra large fish in a small game; each water needs time to recover.",
-    "dth": "ติดตามและจับปลาขนาดพิเศษผ่านมินิเกม จำกัดจำนวนและเวลาฟื้นตัวต่อแหล่งน้ำ"
+    "den": "Calls the largest kind of this water, 60% bigger: 5 hits in 8 strikes. The place then rests for 72 hours.",
+    "dth": "เรียกปลาชนิดใหญ่สุดของน้ำนี้ ตัวใหญ่กว่าปกติ 60% ต้องแทงโดน 5 จาก 8 ครั้ง แล้วที่นั้นต้องพัก 72 ชั่วโมง"
    }
   ]
  },
  {
   "id": "spear_maker",
-  "en": "Spear Maker",
-  "th": "ช่างทำหอก",
+  "en": "Spearman",
+  "th": "พลหอก",
   "hex": "#21B0CD",
   "left": "Spear",
   "right": "Carving",
@@ -1003,56 +1003,56 @@
   ],
   "abilities": [
    {
-    "id": "spear_maker.shaft_selection",
+    "id": "spear_maker.spear_reach",
     "lv": 2,
     "type": "P",
-    "en": "Shaft Selection",
-    "th": "คัดไม้ทำหอก",
-    "den": "Shows which wood suits a spear shaft.",
-    "dth": "ระบุไม้ที่เหมาะกับการทำด้ามหอก"
+    "en": "Spear Reach",
+    "th": "ระยะหอก",
+    "den": "With a spear in hand a line shows the distance of the nearest zombie and the reach of the spear. Green: the best distance.",
+    "dth": "ถือหอกแล้วจะเห็นระยะของซอมบี้ตัวใกล้สุดเทียบกับระยะหอก สีเขียวคือระยะที่ดีที่สุด"
    },
    {
-    "id": "spear_maker.balanced_spear",
+    "id": "spear_maker.firm_grip",
     "lv": 4,
     "type": "P",
-    "en": "Balanced Spear",
-    "th": "หอกสมดุล",
-    "den": "Spears you make last 20% longer.",
-    "dth": "หอกที่ผลิตมีความทนทานเพิ่ม 20%"
+    "en": "Firm Grip",
+    "th": "จับหอกมั่นคง",
+    "den": "Fighting with a spear uses 10% less endurance.",
+    "dth": "ต่อสู้ด้วยหอกเสีย Endurance น้อยลง 10%"
    },
    {
-    "id": "spear_maker.replaceable_head",
+    "id": "spear_maker.counter_thrust",
     "lv": 6,
-    "type": "C",
-    "en": "Replaceable Head",
-    "th": "หัวหอกเปลี่ยนได้",
-    "den": "Make spears whose head and shaft can be replaced separately.",
-    "dth": "ผลิตหอกที่แยกเปลี่ยนหัวและด้ามได้โดยรักษาสภาพแยกส่วน"
+    "type": "P",
+    "en": "Counter Thrust",
+    "th": "แทงสวน",
+    "den": "A zombie that comes at you and is hit by your spear is thrown back 50% and falls 20% of the time.",
+    "dth": "ซอมบี้ที่กำลังเข้าหาคุณแล้วโดนหอก มีโอกาสผงะ 50% และล้ม 20%"
    },
    {
-    "id": "spear_maker.spear_balancing",
+    "id": "spear_maker.keep_distance",
     "lv": 8,
-    "type": "S",
-    "en": "Spear Balancing",
-    "th": "ถ่วงสมดุลหอก",
-    "den": "Balance a spear so attacks use 15% less endurance.",
-    "dth": "ปรับหอกให้ใช้ Endurance ในการโจมตีลดลง 15%"
+    "type": "P",
+    "en": "Keep Distance",
+    "th": "รักษาระยะ",
+    "den": "20% more damage when you hit in the last third of the reach of the spear.",
+    "dth": "ดาเมจเพิ่ม 20% เมื่อแทงโดนในช่วงปลายสุดของระยะหอก"
    },
    {
-    "id": "spear_maker.legendary_spear",
+    "id": "spear_maker.phalanx",
     "lv": 10,
     "type": "U",
-    "en": "Legendary Spear",
-    "th": "หอกชั้นครู",
-    "den": "Make a light, heavy or hunting spear, each with its own strength.",
-    "dth": "ผลิตหอกเบา หอกหนัก หรือหอกล่าสัตว์ ที่มีข้อดีต่างกัน"
+    "en": "Phalanx",
+    "th": "ฟาแลงซ์",
+    "den": "15 seconds: a hit goes through up to 3 zombies standing in one line, and fighting with the spear uses 50% less endurance.",
+    "dth": "15 วินาที: แทงทะลุซอมบี้ที่ยืนแนวเดียวกันได้สูงสุด 3 ตัว และเสีย Endurance จากการใช้หอกน้อยลง 50%"
    }
   ]
  },
  {
   "id": "toolmaker",
-  "en": "Toolmaker",
-  "th": "ช่างทำเครื่องมือ",
+  "en": "Inventor",
+  "th": "นักประดิษฐ์",
   "hex": "#21AEE0",
   "left": "Carving",
   "right": "FlintKnapping",
@@ -1076,37 +1076,37 @@
     "id": "toolmaker.tool_inspection",
     "lv": 2,
     "type": "P",
-    "en": "Tool Inspection",
-    "th": "ตรวจเครื่องมือ",
-    "den": "Tells you roughly how much life a tool has left.",
-    "dth": "บอกอายุใช้งานโดยประมาณของเครื่องมือ"
+    "en": "Tool Analysis",
+    "th": "วิเคราะห์เครื่องมือ",
+    "den": "Right-click a tool: which kinds of work it does and what else can stand in for it.",
+    "dth": "คลิกขวาที่เครื่องมือ จะเห็นว่าใช้งานแบบไหนได้ และใช้อะไรแทนได้บ้าง"
    },
    {
-    "id": "toolmaker.precise_crafting",
+    "id": "toolmaker.modification",
     "lv": 4,
     "type": "P",
-    "en": "Precise Crafting",
-    "th": "ประกอบแม่นยำ",
-    "den": "Tools you make last 15% longer.",
-    "dth": "เครื่องมือที่ผลิตทนทานขึ้น 15%"
+    "en": "Modification",
+    "th": "ดัดแปลง",
+    "den": "Making tools and their parts takes 20% less time.",
+    "dth": "ผลิตเครื่องมือและชิ้นส่วนเครื่องมือใช้เวลาน้อยลง 20%"
    },
    {
-    "id": "toolmaker.modular_handle",
+    "id": "toolmaker.makeshift_tools",
     "lv": 6,
     "type": "C",
-    "en": "Modular Handle",
-    "th": "ด้ามถอดเปลี่ยน",
-    "den": "Make tool handles that can be swapped and repaired on their own.",
-    "dth": "ผลิตด้ามเครื่องมือที่ถอดเปลี่ยนและซ่อมแยกชิ้นได้"
+    "en": "Makeshift Tools",
+    "th": "เครื่องมือชั่วคราว",
+    "den": "Makes a hammer, screwdriver, saw, knife or tongs from sticks, stones and scrap.",
+    "dth": "ประดิษฐ์ค้อน ไขควง เลื่อย มีด หรือคีมจากกิ่งไม้ หิน และเศษโลหะ"
    },
    {
-    "id": "toolmaker.ergonomic_design",
+    "id": "toolmaker.multi_tool",
     "lv": 8,
-    "type": "S",
-    "en": "Ergonomic Design",
-    "th": "ปรับด้ามตามมือ",
-    "den": "Fit a tool to the hand: 15% less endurance in supported work.",
-    "dth": "ปรับเครื่องมือให้เข้ามือ ใช้ Endurance น้อยลง 15% ในงานบางประเภท"
+    "type": "C",
+    "en": "Multi-Tool",
+    "th": "อเนกประสงค์",
+    "den": "Joins four tools into one that is hammer, saw, screwdriver and pliers for recipes.",
+    "dth": "รวมเครื่องมือ 4 ชิ้นเป็นชิ้นเดียว ใช้แทนค้อน เลื่อย ไขควง และคีมในสูตรคราฟต์"
    },
    {
     "id": "toolmaker.master_toolkit",
@@ -1114,15 +1114,15 @@
     "type": "U",
     "en": "Master Toolkit",
     "th": "ชุดเครื่องมือชั้นครู",
-    "den": "Make a toolkit: crafting 20% faster and less wear when used.",
-    "dth": "ผลิตชุดเครื่องมือเพิ่มความเร็วงานช่าง 20% และลดการเสื่อมสภาพเมื่อใช้งานจริง"
+    "den": "Makes a kit that stands in for hammer, saw, screwdriver, wrench and pliers in 25 recipes. Needs a toolbox, scrap metal and screws.",
+    "dth": "ประกอบชุดที่ใช้แทนค้อน เลื่อย ไขควง ประแจ และคีมในสูตรคราฟต์ได้ 25 ครั้ง ใช้กล่องเครื่องมือ เศษโลหะ และสกรู"
    }
   ]
  },
  {
   "id": "stone_knapper",
-  "en": "Stone Knapper",
-  "th": "ช่างกะเทาะหิน",
+  "en": "Geologist",
+  "th": "นักธรณีวิทยา",
   "hex": "#21AEFA",
   "left": "FlintKnapping",
   "right": "PlantScavenging",
@@ -1143,40 +1143,40 @@
   ],
   "abilities": [
    {
-    "id": "stone_knapper.mineral_sense",
+    "id": "stone_knapper.stone_identification",
     "lv": 2,
     "type": "P",
-    "en": "Mineral Sense",
-    "th": "สัมผัสแร่",
-    "den": "See the quality of a stone before you use it.",
-    "dth": "ดูคุณภาพหินก่อนใช้งาน"
+    "en": "Stone Identification",
+    "th": "จำแนกหิน",
+    "den": "Right-click a stone, scrap or gem: what it is and what it is good for.",
+    "dth": "คลิกขวาที่หิน เศษโลหะ หรืออัญมณี จะเห็นว่าเป็นอะไรและใช้ทำอะไรได้"
    },
    {
     "id": "stone_knapper.stone_seeker",
     "lv": 4,
     "type": "P",
     "en": "Stone Seeker",
-    "th": "ค้นหาหิน",
-    "den": "25% better chance to forage stone and ore.",
-    "dth": "เพิ่มโอกาสพบหินและแร่จาก Foraging 25%"
+    "th": "สายตานักสำรวจ",
+    "den": "Stones are found 15% more often while searching.",
+    "dth": "ค้นหาแล้วเจอหินบ่อยขึ้น 15%"
+   },
+   {
+    "id": "stone_knapper.precise_knapping",
+    "lv": 6,
+    "type": "P",
+    "en": "Precise Knapping",
+    "th": "กะเทาะแม่นยำ",
+    "den": "20% chance of one more piece whenever you knap stone.",
+    "dth": "กะเทาะหินมีโอกาส 20% ได้ชิ้นเพิ่มอีกหนึ่งชิ้น"
    },
    {
     "id": "stone_knapper.stone_refinement",
-    "lv": 6,
+    "lv": 8,
     "type": "C",
     "en": "Stone Refinement",
-    "th": "คัดหินคุณภาพ",
-    "den": "Turn several poor stones into good ones by recipe.",
-    "dth": "แลกหินคุณภาพต่ำหลายชิ้นเป็นหินคุณภาพสูงโดยใช้สูตรที่กำหนด"
-   },
-   {
-    "id": "stone_knapper.gem_prospecting",
-    "lv": 8,
-    "type": "P",
-    "en": "Gem Prospecting",
-    "th": "ค้นหาหินมณี",
-    "den": "Better chance to forage high-grade stone and rare ore.",
-    "dth": "มีโอกาสพบหินคุณภาพสูงและแร่หายากจากการหาของป่าเพิ่มขึ้น"
+    "th": "แยกทรัพยากร",
+    "den": "Works stone into flakes, blades, flat stones and whetstones.",
+    "dth": "แปรหินเป็นสะเก็ดหิน ใบมีดหิน หินแบน และหินลับมีด"
    },
    {
     "id": "stone_knapper.geological_survey",
@@ -1184,8 +1184,8 @@
     "type": "U",
     "en": "Geological Survey",
     "th": "สำรวจแหล่งแร่",
-    "den": "Survey the area for stone and ore, shown as areas on the map. A used area needs time to recover.",
-    "dth": "สำรวจหาแหล่งหินและแร่รอบตัว แสดงเป็นพื้นที่บนแผนที่ แหล่งที่ใช้แล้วต้องรอฟื้นตัว"
+    "den": "Finds one special spot 15 to 45 tiles away and marks it. Go there within a day: flint, clay, scrap metal or, with luck, a gem.",
+    "dth": "ค้นหาจุดพิเศษ 1 จุด ห่าง 15 ถึง 45 ช่องและทำเครื่องหมายไว้ ไปให้ถึงภายใน 1 วันเกม จะได้หินเหล็กไฟ ดินเหนียว เศษโลหะ หรือถ้าโชคดีได้อัญมณี"
    }
   ]
  },
@@ -1217,25 +1217,25 @@
     "lv": 2,
     "type": "P",
     "en": "Herbal Knowledge",
-    "th": "ศาสตร์สมุนไพร",
+    "th": "ตำราสมุนไพร",
     "den": "You know every herb and find herbs 20% better when foraging. Right-click a herb: what it is for and if it is still good.",
     "dth": "รู้จักสมุนไพรทุกชนิด และหาสมุนไพรตอน Foraging เจอง่ายขึ้น 20% คลิกขวาที่สมุนไพรจะบอกว่าใช้ทำอะไรและยังใช้ได้ไหม"
    },
    {
-    "id": "traditional_healer.traditional_diagnosis",
+    "id": "traditional_healer.herb_keeping",
     "lv": 4,
-    "type": "A",
-    "en": "Traditional Diagnosis",
-    "th": "ตรวจธาตุ",
-    "den": "Press: read the four elements of yourself or a person beside you who agrees: pain, stiff muscles, hunger, tiredness, stress, cold and what helps.",
-    "dth": "กดใช้: ตรวจธาตุทั้งสี่ของตัวเองหรือคนข้างๆ ที่ยินยอม ดูอาการปวด กล้ามเนื้อตึง หิว เหนื่อย เครียด หวัด พร้อมบอกว่าอะไรช่วยได้"
+    "type": "P",
+    "en": "Herb Keeping",
+    "th": "เก็บรักษา",
+    "den": "Herbs and remedies you carry spoil 25% slower.",
+    "dth": "สมุนไพรและยาที่คุณพกอยู่เสื่อมช้าลง 25%"
    },
    {
     "id": "traditional_healer.herbal_formulation",
     "lv": 6,
     "type": "C",
     "en": "Herbal Formulation",
-    "th": "ปรุงตำรับ",
+    "th": "ปรุงยาตำรับ",
     "den": "Opens the herb table: grind 2 herbs with a mortar into a remedy with one effect. Better timing, stronger remedy.",
     "dth": "เปิดโต๊ะสมุนไพร ใช้สมุนไพร 2 ชิ้นกับครกบดเป็นยา 1 ผล ยิ่งตำตรงจังหวะ ยายิ่งแรง"
    },
@@ -1244,7 +1244,7 @@
     "lv": 8,
     "type": "S",
     "en": "Therapeutic Treatment",
-    "th": "หัตถบำบัด",
+    "th": "บำบัดร่างกาย",
     "den": "Press: a massage for yourself or a person beside you who agrees. All stiff muscles ease by 30%, once every 12 game hours per person.",
     "dth": "กดใช้: นวดให้ตัวเองหรือคนข้างๆ ที่ยินยอม กล้ามเนื้อที่ตึงดีขึ้น 30% ทำได้ทุก 12 ชั่วโมงในเกมต่อคน"
    },
@@ -1252,8 +1252,8 @@
     "id": "traditional_healer.grandmaster_of_herbs",
     "lv": 10,
     "type": "U",
-    "en": "Grandmaster of Herbs",
-    "th": "ปรมาจารย์สมุนไพร",
+    "en": "Elixir of Life",
+    "th": "ยาอายุวัฒนะ",
     "den": "Opens the herb table for one master remedy: up to 3 effects, made for one named person (25% stronger for them, half for others), with a name of your own. The cooldown starts when it is made.",
     "dth": "เปิดโต๊ะสมุนไพรเพื่อปรุงยาชั้นครู 1 ขวด: ใส่ได้สูงสุด 3 ผล เจาะจงให้คนเดียวได้ (แรงขึ้น 25% สำหรับคนนั้น คนอื่นได้ครึ่งเดียว) และตั้งชื่อเองได้ คูลดาวน์เริ่มเมื่อปรุงเสร็จ"
    }
@@ -1261,8 +1261,8 @@
  },
  {
   "id": "paramedic",
-  "en": "Paramedic",
-  "th": "หน่วยกู้ชีพ",
+  "en": "Field Medic",
+  "th": "แพทย์สนาม",
   "hex": "#79AAFC",
   "left": "Doctor",
   "right": "Sprinting",
@@ -1287,36 +1287,36 @@
     "lv": 2,
     "type": "P",
     "en": "Emergency Sense",
-    "th": "รับรู้เหตุฉุกเฉิน",
+    "th": "คัดแยกผู้บาดเจ็บ",
     "den": "Right-click: which wounds bleed, how badly and what to bandage first, on you or a player next to you.",
     "dth": "คลิกขวาเพื่อดูว่าแผลไหนเลือดออก หนักแค่ไหน ควรพันจุดไหนก่อน ทั้งของตัวเองและคนข้างๆ"
    },
    {
-    "id": "paramedic.emergency_response",
+    "id": "paramedic.swift_aid",
     "lv": 4,
     "type": "P",
-    "en": "Emergency Response",
-    "th": "เร่งเข้าช่วย",
-    "den": "Running uses 30% less endurance while you are bleeding or badly hurt.",
-    "dth": "วิ่งเหนื่อยน้อยลง 30% ตอนเลือดออกหรือบาดเจ็บหนัก"
+    "en": "Swift Aid",
+    "th": "ปฐมพยาบาลฉับไว",
+    "den": "Bandaging, stitching, splints and all other first aid take 20% less time.",
+    "dth": "พันแผล เย็บแผล เข้าเฝือก และปฐมพยาบาลทุกอย่างใช้เวลาน้อยลง 20%"
    },
    {
-    "id": "paramedic.stabilize",
+    "id": "paramedic.pressure_bandage",
     "lv": 6,
-    "type": "A",
-    "en": "Stabilize",
-    "th": "ประคองอาการ",
-    "den": "The worst open wound stops bleeding for 60 seconds, on you or a player who agrees. Then it bleeds on, unless it is bandaged.",
-    "dth": "แผลที่หนักที่สุดหยุดเลือด 60 วินาที ใช้กับตัวเองหรือคนที่ยินยอม ถ้ายังไม่พันแผลจะเลือดออกต่อ"
+    "type": "P",
+    "en": "Pressure Bandage",
+    "th": "ผ้าพันแผลฉุกเฉิน",
+    "den": "A bandage you put on halves the bleeding time of the wound under it.",
+    "dth": "พันแผลแล้ว เวลาเลือดไหลของแผลนั้นเหลือครึ่งเดียว"
    },
    {
-    "id": "paramedic.rescue_carry",
+    "id": "paramedic.calm_medic",
     "lv": 8,
-    "type": "A",
-    "en": "Rescue Carry",
-    "th": "เคลื่อนย้ายผู้บาดเจ็บ",
-    "den": "40 seconds next to a badly hurt player who agrees: they get endurance back, feel less pain and panic.",
-    "dth": "อยู่ข้างคนเจ็บหนักที่ยินยอม 40 วินาที เขาจะฟื้นแรง ปวดน้อยลง และตื่นตระหนกน้อยลง"
+    "type": "P",
+    "en": "Calm Medic",
+    "th": "รับเหตุฉุกเฉิน",
+    "den": "Your panic rises 30% slower, and first aid for someone below half health is 20% faster again.",
+    "dth": "ความตื่นตระหนกเพิ่มช้าลง 30% และปฐมพยาบาลคนที่พลังชีวิตต่ำกว่าครึ่งเร็วขึ้นอีก 20%"
    },
    {
     "id": "paramedic.golden_minute",
@@ -1324,15 +1324,15 @@
     "type": "U",
     "en": "Golden Minute",
     "th": "นาทีชีวิต",
-    "den": "Below 15% health: all bleeding stops and pain is gone for 60 seconds, on you or a player who agrees. No health is given back.",
-    "dth": "เลือดต่ำกว่า 15%: หยุดเลือดทุกแผลและหายปวด 60 วินาที ใช้กับตัวเองหรือคนที่ยินยอม ไม่เพิ่มเลือดให้"
+    "den": "You or one living player who agrees: for 60 seconds wounds lose 95% less blood. No health is given back.",
+    "dth": "ตัวคุณหรือผู้เล่นที่ยังมีชีวิต 1 คนที่ยินยอม: แผลเสียเลือดน้อยลง 95% นาน 60 วินาที ไม่ได้คืนพลังชีวิต"
    }
   ]
  },
  {
   "id": "courier",
-  "en": "Courier",
-  "th": "พลส่งสาร",
+  "en": "Postman",
+  "th": "บุรุษไปรษณีย์",
   "hex": "#8CA3FC",
   "left": "Sprinting",
   "right": "Lightfoot",
@@ -1357,36 +1357,36 @@
     "lv": 2,
     "type": "P",
     "en": "Route Memory",
-    "th": "จำเส้นทาง",
-    "den": "The last way you ran is drawn on your own map, up to 60 points.",
-    "dth": "เส้นทางที่วิ่งล่าสุดขึ้นบนแผนที่ของคุณเอง ไม่เกิน 60 จุด"
+    "th": "ประเมินเส้นทาง",
+    "den": "Your map shows the way you ran, and from you to the mouse: how far, and how long at the pace you really run.",
+    "dth": "แผนที่แสดงทางที่คุณวิ่งมา และระยะจากตัวคุณถึงเมาส์ พร้อมเวลาตามความเร็ววิ่งจริงของคุณ"
    },
    {
-    "id": "courier.silent_running",
+    "id": "courier.long_distance",
     "lv": 4,
     "type": "P",
-    "en": "Silent Running",
-    "th": "วิ่งเงียบ",
-    "den": "While you run, your steps are as quiet as with the game's trait Graceful (about 40% quieter).",
-    "dth": "ตอนวิ่ง เสียงฝีเท้าเบาเหมือนมี trait Graceful ของเกม (เบาลงราว 40%)"
+    "en": "Long Distance",
+    "th": "วิ่งทางไกล",
+    "den": "Running uses 12% less endurance.",
+    "dth": "วิ่งเสีย Endurance น้อยลง 12%"
    },
    {
-    "id": "courier.travel_rhythm",
+    "id": "courier.parcel_packing",
     "lv": 6,
-    "type": "P",
-    "en": "Travel Rhythm",
-    "th": "จังหวะเดินทาง",
-    "den": "Running without a stop saves more and more endurance, up to 25% after 20 seconds. Gone after 3 seconds of rest.",
-    "dth": "วิ่งไม่หยุดยิ่งนานยิ่งประหยัดแรง สูงสุด 25% เมื่อครบ 20 วินาที หยุดเกิน 3 วินาทีเริ่มใหม่"
+    "type": "C",
+    "en": "Parcel Packing",
+    "th": "จัดสัมภาระ",
+    "den": "Ties a parcel box well with twine: 10 more weight reduction for what is in it, once per parcel.",
+    "dth": "มัดกล่องพัสดุด้วยเชือกอย่างดี: ลดน้ำหนักของข้างในเพิ่ม 10 จุด ครั้งเดียวต่อกล่อง"
    },
    {
-    "id": "courier.delivery_contract",
+    "id": "courier.loaded_run",
     "lv": 8,
-    "type": "A",
-    "en": "Delivery Contract",
-    "th": "สัญญาส่งของ",
-    "den": "A place 120 to 250 tiles away: get there on foot in time for Sprinting and Lightfoot XP and a better mood.",
-    "dth": "ได้จุดหมายห่าง 120 ถึง 250 ช่อง ไปถึงด้วยเท้าทันเวลาจะได้ XP วิ่งเร็วและย่องเบา และอารมณ์ดีขึ้น"
+    "type": "P",
+    "en": "Loaded Run",
+    "th": "วิ่งส่งของ",
+    "den": "A heavy load slows you down 25% less.",
+    "dth": "แบกของหนักแล้วช้าลงน้อยกว่าเดิม 25%"
    },
    {
     "id": "courier.second_wind",
@@ -1394,8 +1394,8 @@
     "type": "U",
     "en": "Second Wind",
     "th": "แรงฮึด",
-    "den": "Below 50% endurance: 40% comes back at once and running costs half for 15 seconds.",
-    "dth": "แรงต่ำกว่า 50%: ได้แรงคืนทันที 40% และเหนื่อยน้อยลงครึ่งหนึ่ง 15 วินาที"
+    "den": "Below 60% endurance: 40% comes back at once and running uses 60% less for 20 seconds.",
+    "dth": "Endurance ต่ำกว่า 60%: ได้คืนทันที 40% และวิ่งเสียน้อยลง 60% นาน 20 วินาที"
    }
   ]
  },
@@ -1436,22 +1436,13 @@
     "lv": 4,
     "type": "P",
     "en": "Soft Step",
-    "th": "ก้าวเบา",
+    "th": "ฝีเท้าเงียบ",
     "den": "Walking and sneaking are as quiet as with the game's trait Graceful (about 40% quieter).",
     "dth": "เดินและย่องเบาเหมือนมี trait Graceful ของเกม (เบาลงราว 40%)"
    },
    {
-    "id": "scout.recon_report",
-    "lv": 6,
-    "type": "A",
-    "en": "Recon Report",
-    "th": "รายงานลาดตระเวน",
-    "den": "Marks the zombies you see right now on your own map, with the time.",
-    "dth": "ปักซอมบี้ที่เห็นตอนนี้ลงบนแผนที่ของคุณเอง พร้อมบอกว่านานแค่ไหนแล้ว"
-   },
-   {
     "id": "scout.low_profile",
-    "lv": 8,
+    "lv": 6,
     "type": "P",
     "en": "Low Profile",
     "th": "พรางตัว",
@@ -1459,20 +1450,29 @@
     "dth": "ตอนย่อง ซอมบี้สังเกตเห็นยากเหมือนมี trait Inconspicuous ของเกม"
    },
    {
+    "id": "scout.recon_report",
+    "lv": 8,
+    "type": "A",
+    "en": "Recon Report",
+    "th": "สำรวจสถานการณ์",
+    "den": "Marks the zombies you see right now on your own map, with the time.",
+    "dth": "ปักซอมบี้ที่เห็นตอนนี้ลงบนแผนที่ของคุณเอง พร้อมบอกว่านานแค่ไหนแล้ว"
+   },
+   {
     "id": "scout.ghost_route",
     "lv": 10,
     "type": "U",
     "en": "Ghost Route",
     "th": "เส้นทางเงา",
-    "den": "60 seconds: quiet steps, hard to notice, and zombies that lost sight of you stop coming. Ends when you run or attack.",
-    "dth": "60 วินาที: เดินเงียบ สังเกตเห็นยาก และซอมบี้ที่มองไม่เห็นคุณแล้วจะเลิกตาม จบทันทีเมื่อวิ่งหรือโจมตี"
+    "den": "30 seconds: quiet steps, hard to notice, and zombies that lost sight of you stop coming. Ends when you run or attack.",
+    "dth": "30 วินาที: ก้าวเงียบ ถูกสังเกตยาก และซอมบี้ที่มองไม่เห็นคุณแล้วเลิกตาม จบเมื่อวิ่งหรือโจมตี"
    }
   ]
  },
  {
   "id": "assassin",
   "en": "Assassin",
-  "th": "นักลอบสังหาร",
+  "th": "มือสังหาร",
   "hex": "#AE84FC",
   "left": "Sneak",
   "right": "SmallBlade",
@@ -1497,7 +1497,7 @@
     "lv": 2,
     "type": "P",
     "en": "Blind Spot",
-    "th": "มุมอับสายตา",
+    "th": "หาจุดอ่อน",
     "den": "The nearest zombie in front of you: has it noticed you, is its back turned? On the screen.",
     "dth": "ซอมบี้ตัวใกล้สุดข้างหน้าเห็นคุณหรือยัง หันหลังอยู่ไหม ดูได้บนจอ"
    },
@@ -1506,7 +1506,7 @@
     "lv": 4,
     "type": "P",
     "en": "Silent Blade",
-    "th": "มีดไร้เสียง",
+    "th": "ลงมือเงียบ",
     "den": "When you kill with a short blade, zombies near you that do not see you stop coming.",
     "dth": "ฆ่าด้วยมีดแล้ว ซอมบี้ใกล้ๆ ที่มองไม่เห็นคุณจะเลิกตาม"
    },
@@ -1515,34 +1515,34 @@
     "lv": 6,
     "type": "P",
     "en": "Ambush",
-    "th": "ซุ่มโจมตี",
-    "den": "Hits by hand do 50% more damage to a zombie that is not after you.",
-    "dth": "โจมตีระยะประชิดแรงขึ้น 50% กับซอมบี้ที่ยังไม่รู้ตัว"
+    "th": "จู่โจมด้านหลัง",
+    "den": "Hits by hand from behind do 30% more damage to a zombie that is not after you.",
+    "dth": "โจมตีด้วยมือจากด้านหลัง แรงขึ้น 30% ใส่ซอมบี้ที่ยังไม่ได้ไล่คุณ"
    },
    {
-    "id": "assassin.silent_takedown",
+    "id": "assassin.quick_recovery",
     "lv": 8,
-    "type": "A",
-    "en": "Silent Takedown",
-    "th": "กำจัดเงียบ",
-    "den": "Behind a zombie that has not noticed you, knife in hand: a short timing game. A hit kills it, a miss wakes it.",
-    "dth": "อยู่หลังซอมบี้ที่ยังไม่รู้ตัวและถือมีด จะมีมินิเกมจับจังหวะ กดตรงคือตาย พลาดคือมันรู้ตัว"
+    "type": "P",
+    "en": "Quick Recovery",
+    "th": "เก็บงาน",
+    "den": "For 3 seconds after a short blade kill the zombie did not see coming, you strike 20% faster.",
+    "dth": "ฆ่าซอมบี้ที่ไม่รู้ตัวด้วยมีดสั้นแล้ว 3 วินาทีต่อมาคุณโจมตีเร็วขึ้น 20%"
    },
    {
     "id": "assassin.chain_execution",
     "lv": 10,
     "type": "U",
-    "en": "Chain Execution",
-    "th": "ต่อเนื่องไร้เสียง",
-    "den": "15 seconds: short blade hits kill zombies that are not after you, five at most. Silent Takedown has no cooldown meanwhile.",
-    "dth": "15 วินาที: ฟันด้วยมีดโดนซอมบี้ที่ยังไม่รู้ตัวคือตายทันที สูงสุด 5 ตัว และกำจัดเงียบไม่ติดคูลดาวน์"
+    "en": "Silent Execution",
+    "th": "ลอบสังหาร",
+    "den": "15 seconds: short blade hits kill zombies that are not after you at once, 3 at most.",
+    "dth": "15 วินาที: มีดสั้นฆ่าซอมบี้ที่ยังไม่ได้ไล่คุณได้ในครั้งเดียว สูงสุด 3 ตัว"
    }
   ]
  },
  {
   "id": "blade_instructor",
-  "en": "Blade Instructor",
-  "th": "ครูฝึกอาวุธมีคม",
+  "en": "Swordsman",
+  "th": "นักดาบ",
   "hex": "#C47DF1",
   "left": "SmallBlade",
   "right": "LongBlade",
@@ -1567,36 +1567,36 @@
     "lv": 2,
     "type": "P",
     "en": "Blade Knowledge",
-    "th": "รู้จักคมดาบ",
+    "th": "อ่านคมดาบ",
     "den": "Right-click a knife or sword: damage, speed, reach, critical chance, wear and sharpness.",
     "dth": "คลิกขวาที่มีดหรือดาบ จะเห็นดาเมจ ความเร็ว ระยะ โอกาสคริติคอล การสึกหรอ และความคม"
    },
    {
-    "id": "blade_instructor.quick_draw",
+    "id": "blade_instructor.wrist_control",
     "lv": 4,
     "type": "P",
-    "en": "Quick Draw",
-    "th": "ชักอาวุธไว",
-    "den": "Taking a knife or sword in hand takes 35% less time.",
-    "dth": "หยิบมีดหรือดาบขึ้นมือเร็วขึ้น 35%"
+    "en": "Wrist Control",
+    "th": "ควบคุมข้อมือ",
+    "den": "Fighting with a knife or sword uses 10% less endurance.",
+    "dth": "สู้ด้วยมีดหรือดาบเสีย Endurance น้อยลง 10%"
    },
    {
-    "id": "blade_instructor.combat_stance",
+    "id": "blade_instructor.flowing_cuts",
     "lv": 6,
-    "type": "A",
-    "en": "Combat Stance",
-    "th": "ท่าต่อสู้",
-    "den": "Two minutes, pick one: Edge (more damage, more effort), Flow (less effort, thirstier) or Guard (more staggers, a little more effort).",
-    "dth": "เลือก 1 ท่า นาน 2 นาที: คมดาบ (แรงขึ้นแต่เหนื่อยขึ้น) ลื่นไหล (เหนื่อยน้อยแต่หิวน้ำ) ตั้งการ์ด (ซอมบี้ผงะบ่อยแต่เหนื่อยขึ้นนิดหน่อย)"
+    "type": "P",
+    "en": "Flowing Cuts",
+    "th": "ฟันต่อเนื่อง",
+    "den": "Each blade hit in a row makes you 3% faster, up to 12%. Gone after 4 seconds without a hit.",
+    "dth": "ฟันโดนต่อเนื่องแต่ละครั้งเร็วขึ้น 3% สูงสุด 12% หายไปเมื่อไม่โดนเกิน 4 วินาที"
    },
    {
-    "id": "blade_instructor.blade_training",
+    "id": "blade_instructor.blade_rhythm",
     "lv": 8,
-    "type": "S",
-    "en": "Blade Training",
-    "th": "ฝึกอาวุธมีคม",
-    "den": "10 minutes: players within 15 tiles of you get 25% more blade XP. Alone you get 10% more.",
-    "dth": "10 นาที: ผู้เล่นในระยะ 15 ช่องได้ XP มีดและดาบเพิ่ม 25% ถ้าอยู่คนเดียวคุณได้เพิ่ม 10%"
+    "type": "P",
+    "en": "Blade Rhythm",
+    "th": "จังหวะดาบ",
+    "den": "After 4 blade hits in a row, the next one does 30% more damage.",
+    "dth": "ฟันโดนต่อเนื่องครบ 4 ครั้ง ครั้งถัดไปแรงขึ้น 30%"
    },
    {
     "id": "blade_instructor.blade_dance",
@@ -1604,15 +1604,15 @@
     "type": "U",
     "en": "Blade Dance",
     "th": "ระบำดาบ",
-    "den": "45 seconds: every blade hit in a row adds 5% damage and saves 5% effort, up to 25%. Gone after 4 seconds without a hit or when you are hurt.",
-    "dth": "45 วินาที: ฟันโดนต่อเนื่องแต่ละครั้งดาเมจ +5% และประหยัดแรง +5% สูงสุด 25% หายเมื่อไม่ฟันโดนเกิน 4 วินาทีหรือโดนทำร้าย"
+    "den": "12 seconds with a blade: 30% faster, half the endurance. Every hit adds 1 second, up to 25 together.",
+    "dth": "12 วินาทีเมื่อถือดาบหรือมีด: โจมตีเร็วขึ้น 30% เสีย Endurance ครึ่งเดียว โดนแต่ละครั้งเพิ่ม 1 วินาที รวมสูงสุด 25"
    }
   ]
  },
  {
   "id": "bladesmith",
-  "en": "Bladesmith",
-  "th": "ช่างลับดาบ",
+  "en": "Blade Sharpener",
+  "th": "ช่างลับคม",
   "hex": "#DB7BE4",
   "left": "LongBlade",
   "right": "Maintenance",
@@ -1638,8 +1638,8 @@
     "type": "P",
     "en": "Edge Inspection",
     "th": "ตรวจคม",
-    "den": "Shows how sharp a blade is.",
-    "dth": "แสดงความคมและประสิทธิภาพใบดาบ"
+    "den": "Right-click a blade: how sharp and how worn it is and what was done to it.",
+    "dth": "คลิกขวาที่ใบมีด จะเห็นความคม จุดเสียหาย และสิ่งที่เคยปรับแต่งไว้"
    },
    {
     "id": "bladesmith.edge_retention",
@@ -1647,42 +1647,42 @@
     "type": "P",
     "en": "Edge Retention",
     "th": "รักษาคม",
-    "den": "Blades you sharpen stay sharp 20% longer.",
-    "dth": "ดาบที่ลับโดยช่างคนนี้เสียความคมช้าลง 20%"
+    "den": "Your blades lose their sharpness 15% slower.",
+    "dth": "ความคมของอาวุธที่คุณใช้เสื่อมช้าลง 15%"
    },
    {
     "id": "bladesmith.precision_sharpening",
     "lv": 6,
-    "type": "S",
-    "en": "Precision Sharpening",
-    "th": "ลับคมละเอียด",
-    "den": "A small sharpening game: a better edge for a while, by the quality of your work.",
-    "dth": "เปิดมินิเกมลับดาบเพิ่มประสิทธิภาพชั่วคราวตามคุณภาพงาน"
+    "type": "C",
+    "en": "Fine Sharpening",
+    "th": "ลับละเอียด",
+    "den": "With a whetstone and a rag: 5% more damage for 100 hits, for whoever swings it.",
+    "dth": "ใช้หินลับกับเศษผ้า ดาเมจเพิ่ม 5% นาน 100 ครั้งที่โดน ใครถือก็ได้ผล"
    },
    {
-    "id": "bladesmith.blade_refinement",
+    "id": "bladesmith.edge_angle",
     "lv": 8,
-    "type": "S",
-    "en": "Blade Refinement",
-    "th": "ปรับแนวคม",
-    "den": "Sharpen for damage or for long life; a new edge replaces the old one.",
-    "dth": "เลือกแนวลับเน้นความเสียหายหรือความทนทาน เปลี่ยนแล้วแทนผลเดิม"
+    "type": "C",
+    "en": "Edge Angle",
+    "th": "ปรับองศาคม",
+    "den": "Choose for a blade: 8% more damage, or 15% less wear. Can be changed later, never both.",
+    "dth": "เลือกให้ใบมีดหนึ่งเล่ม: ดาเมจเพิ่ม 8% หรือสึกหรอน้อยลง 15% เปลี่ยนทีหลังได้ แต่ไม่ได้พร้อมกัน"
    },
    {
     "id": "bladesmith.master_edge",
     "lv": 10,
     "type": "U",
     "en": "Master Edge",
-    "th": "คมระดับปรมาจารย์",
-    "den": "+15% damage and 25% less wear for a number of hits, counted on the item.",
-    "dth": "เพิ่มความเสียหาย 15% ลดการสึกหรอ 25% จำกัดตามจำนวนการโจมตี บันทึกจำนวนคงเหลือบนไอเท็ม"
+    "th": "คมชั้นครู",
+    "den": "The blade in your hand: 15% more damage and 25% less wear for 150 hits. Needs a whetstone.",
+    "dth": "ใบมีดในมือ: ดาเมจเพิ่ม 15% และสึกหรอน้อยลง 25% นาน 150 ครั้งที่โดน ต้องมีหินลับ"
    }
   ]
  },
  {
   "id": "weaponsmith",
-  "en": "Weaponsmith",
-  "th": "ช่างซ่อมอาวุธ",
+  "en": "Ordnance Specialist",
+  "th": "พลสรรพวุธ",
   "hex": "#F17BD2",
   "left": "Maintenance",
   "right": "Blacksmith",
@@ -1706,53 +1706,53 @@
     "id": "weaponsmith.damage_analysis",
     "lv": 2,
     "type": "P",
-    "en": "Damage Analysis",
-    "th": "วิเคราะห์ความเสียหาย",
-    "den": "Shows which parts are damaged and what the repair needs.",
-    "dth": "แสดงชิ้นส่วนเสียหายและวัสดุซ่อมที่ต้องใช้"
+    "en": "Weapon Inspection",
+    "th": "ตรวจสภาพอาวุธ",
+    "den": "Right-click a weapon: its state, how often it was mended, and what the next repair gives.",
+    "dth": "คลิกขวาที่อาวุธ จะเห็นความเสียหาย จำนวนครั้งที่ซ่อม และผลของการซ่อมครั้งต่อไป"
    },
    {
     "id": "weaponsmith.efficient_repair",
     "lv": 4,
     "type": "P",
-    "en": "Efficient Repair",
-    "th": "ซ่อมอย่างคุ้มค่า",
-    "den": "Repairs need 20% less material.",
-    "dth": "ลดต้นทุนวัสดุซ่อม 20%"
+    "en": "Upkeep",
+    "th": "บำรุงรักษา",
+    "den": "Repairing a weapon gives 15% more condition.",
+    "dth": "ซ่อมอาวุธได้สภาพคืนเพิ่ม 15%"
    },
    {
-    "id": "weaponsmith.component_repair",
+    "id": "weaponsmith.part_salvage",
     "lv": 6,
-    "type": "S",
-    "en": "Component Repair",
-    "th": "ซ่อมแยกชิ้น",
-    "den": "Repair the head, handle or parts of a weapon one by one, only what is damaged.",
-    "dth": "ซ่อมหัว ด้าม หรือชิ้นส่วนของอาวุธแยกกัน ใช้วัสดุเฉพาะส่วนที่เสียหาย"
+    "type": "C",
+    "en": "Part Salvage",
+    "th": "แยกอะไหล่",
+    "den": "Takes a broken weapon apart: scrap metal, screws or wood, by its weight. Needs a hammer.",
+    "dth": "แยกอาวุธที่พังเป็นเศษโลหะ สกรู หรือไม้ตามน้ำหนัก ต้องมีค้อน"
    },
    {
-    "id": "weaponsmith.reconditioning",
+    "id": "weaponsmith.weapon_balance",
     "lv": 8,
-    "type": "S",
-    "en": "Reconditioning",
-    "th": "ฟื้นสภาพ",
-    "den": "Gives back part of the maximum condition lost to repairs, never above the original.",
-    "dth": "คืนความทนทานสูงสุดบางส่วนที่หายไปจากการซ่อม แต่ไม่เกินค่าเดิมของชิ้นนั้น"
+    "type": "C",
+    "en": "Weapon Balance",
+    "th": "ปรับสมดุลอาวุธ",
+    "den": "Choose for a melee weapon: 10% less endurance, or 15% less wear. Can be changed later, never both.",
+    "dth": "เลือกให้อาวุธระยะประชิด: เสีย Endurance น้อยลง 10% หรือสึกหรอน้อยลง 15% เปลี่ยนทีหลังได้ แต่ไม่ได้พร้อมกัน"
    },
    {
     "id": "weaponsmith.reforge",
     "lv": 10,
     "type": "U",
     "en": "Reforge",
-    "th": "ตีคืนสภาพ",
-    "den": "Melt and restore a high-grade weapon with rare materials; it keeps its name and maker.",
-    "dth": "ใช้วัตถุดิบหายากหลอมคืนสภาพอาวุธระดับสูง รักษาชื่อและข้อมูลผู้ผลิตเดิม"
+    "th": "ตีขึ้นใหม่",
+    "den": "The melee weapon in your hand goes back to 90% and forgets one repair. Needs 3 scrap metal and a hammer.",
+    "dth": "อาวุธระยะประชิดในมือกลับมา 90% และประวัติซ่อมลดลง 1 ครั้ง ใช้เศษโลหะ 3 ชิ้นกับค้อน"
    }
   ]
  },
  {
   "id": "metalsmith",
-  "en": "Metalsmith",
-  "th": "ช่างโลหะ",
+  "en": "Blacksmith",
+  "th": "ช่างตีเหล็ก",
   "hex": "#FB76B9",
   "left": "Blacksmith",
   "right": "MetalWelding",
@@ -1776,37 +1776,37 @@
     "id": "metalsmith.metal_identification",
     "lv": 2,
     "type": "P",
-    "en": "Metal Identification",
-    "th": "จำแนกโลหะ",
-    "den": "Check the kind and quality of metal.",
-    "dth": "ตรวจชนิดและคุณภาพโลหะ"
+    "en": "Metal Analysis",
+    "th": "วิเคราะห์โลหะ",
+    "den": "Right-click metal: which kind it is, its weight and what it is good for.",
+    "dth": "คลิกขวาที่โลหะ จะเห็นชนิด น้ำหนัก และงานที่เหมาะ"
    },
    {
-    "id": "metalsmith.material_recovery",
+    "id": "metalsmith.heat_control",
     "lv": 4,
     "type": "P",
-    "en": "Material Recovery",
-    "th": "เก็บเศษโลหะ",
-    "den": "20% more material back from recycling metal.",
-    "dth": "เพิ่มวัสดุที่คืนจากการรีไซเคิลโลหะ 20% ป้องกันวงจรผลิตแล้วรื้อเพื่อเพิ่มของไม่จำกัด"
+    "en": "Heat Control",
+    "th": "ควบคุมความร้อน",
+    "den": "15% of the coal is left over when you work with fire.",
+    "dth": "ถ่านที่ใช้ในงานเตามีโอกาสเหลือคืนชิ้นละ 15%"
    },
    {
     "id": "metalsmith.advanced_alloy",
     "lv": 6,
     "type": "C",
-    "en": "Advanced Alloy",
-    "th": "โลหะผสมขั้นสูง",
-    "den": "Make alloys for high-level crafting.",
-    "dth": "ผลิตโลหะผสมสำหรับงานช่างระดับสูง"
+    "en": "Alloying",
+    "th": "หลอมผสม",
+    "den": "Makes steel from iron, and alloy from steel and copper. Needs coal and tongs.",
+    "dth": "หลอมเหล็กเป็นเหล็กกล้า และหลอมเหล็กกล้ากับทองแดงเป็นโลหะผสม ใช้ถ่านกับคีม"
    },
    {
     "id": "metalsmith.reinforced_components",
     "lv": 8,
-    "type": "C",
-    "en": "Reinforced Components",
-    "th": "ชิ้นส่วนเสริมแรง",
-    "den": "Make reinforced parts for supported weapons, vehicles and buildings.",
-    "dth": "ทำชิ้นส่วนเสริมความทนทานให้อาวุธ รถ และสิ่งก่อสร้างบางชนิด"
+    "type": "P",
+    "en": "Forged Parts",
+    "th": "ตีขึ้นรูป",
+    "den": "Weapons, heads and blades you forge wear 15% less, also in the weapon made of them.",
+    "dth": "อาวุธ หัวอาวุธ และใบมีดที่คุณตีสึกหรอน้อยลง 15% และติดไปกับอาวุธที่ประกอบจากมัน"
    },
    {
     "id": "metalsmith.master_alloy",
@@ -1814,15 +1814,15 @@
     "type": "U",
     "en": "Master Alloy",
     "th": "โลหะชั้นครู",
-    "den": "Make masterwork metal for the finest work, and for CFC car armor when it is installed.",
-    "dth": "ทำโลหะชั้นยอดสำหรับงานช่างชั้นสูง และเกราะรถ CFC ถ้าลงม็อดไว้"
+    "den": "Makes one special metal: light, strong or tough. Then right-click a metal weapon to work it in. Needs 2 alloy and 4 coal.",
+    "dth": "หลอมโลหะพิเศษ 1 ชิ้น เลือกเบา แข็งแกร่ง หรือทนสึกหรอ แล้วคลิกขวาที่อาวุธโลหะเพื่อใส่ ใช้โลหะผสม 2 กับถ่าน 4"
    }
   ]
  },
  {
   "id": "bodywork_mechanic",
-  "en": "Bodywork Mechanic",
-  "th": "ช่างตัวถังรถ",
+  "en": "Mechanic",
+  "th": "ช่างยนต์",
   "hex": "#FB6E9A",
   "left": "MetalWelding",
   "right": "Mechanics",
@@ -1843,56 +1843,56 @@
   ],
   "abilities": [
    {
-    "id": "bodywork_mechanic.body_inspection",
+    "id": "bodywork_mechanic.vehicle_diagnosis",
     "lv": 2,
     "type": "P",
-    "en": "Body Inspection",
-    "th": "ตรวจตัวถัง",
-    "den": "Colours the body parts by condition, with their name and damage.",
-    "dth": "แสดงสีตามสภาพชิ้นส่วนตัวถัง พร้อมชื่อและเปอร์เซ็นต์ความเสียหาย"
+    "en": "Car Diagnosis",
+    "th": "วินิจฉัยรถยนต์",
+    "den": "Right-click beside a car: engine, battery, every worn or missing part and what mends it.",
+    "dth": "คลิกขวาข้างรถ จะเห็นเครื่องยนต์ แบตเตอรี่ ชิ้นส่วนที่เสียหรือหายไป และอะไหล่ที่ต้องใช้"
    },
    {
-    "id": "bodywork_mechanic.efficient_welding",
+    "id": "bodywork_mechanic.quick_assembly",
     "lv": 4,
     "type": "P",
-    "en": "Efficient Welding",
-    "th": "เชื่อมประหยัด",
-    "den": "Body repairs use 20% less material and fuel.",
-    "dth": "ลดวัสดุและเชื้อเพลิงที่ใช้ซ่อมตัวถัง 20%"
+    "en": "Quick Assembly",
+    "th": "ถอดประกอบ",
+    "den": "Taking car parts off and putting them on takes 15% less time.",
+    "dth": "ถอดและติดตั้งชิ้นส่วนรถใช้เวลาน้อยลง 15%"
    },
    {
-    "id": "bodywork_mechanic.panel_restoration",
+    "id": "bodywork_mechanic.part_recovery",
     "lv": 6,
-    "type": "S",
-    "en": "Panel Restoration",
-    "th": "บูรณะตัวถัง",
-    "den": "Restore badly damaged body panels and keep the car's add-ons.",
-    "dth": "ฟื้นฟูแผงตัวถังที่พังหนัก ของแต่งรถเดิมยังอยู่"
+    "type": "C",
+    "en": "Part Recovery",
+    "th": "กู้คืนอะไหล่",
+    "den": "Takes a car part below half its condition apart for metal and screws. Needs a wrench.",
+    "dth": "แยกชิ้นส่วนรถที่สภาพต่ำกว่าครึ่งเป็นโลหะและสกรู ต้องมีประแจ"
    },
    {
-    "id": "bodywork_mechanic.custom_armor",
+    "id": "bodywork_mechanic.body_plates",
     "lv": 8,
     "type": "C",
-    "en": "Custom Armor",
-    "th": "เกราะสั่งทำ",
-    "den": "Make CFC car armor: light or strong.",
-    "dth": "ทำเกราะรถ CFC เลือกแบบเบาหรือแบบแข็งแรง"
+    "en": "Body Plates",
+    "th": "เสริมตัวถัง",
+    "den": "Plates on a hood, door or trunk lid: a quarter of what a crash costs that part comes back.",
+    "dth": "เชื่อมแผ่นเหล็กที่ฝากระโปรง ประตู หรือฝาท้าย ความเสียหายที่ชิ้นนั้นได้รับจะคืนมาหนึ่งในสี่"
    },
    {
-    "id": "bodywork_mechanic.chassis_reinforcement",
+    "id": "bodywork_mechanic.overhaul",
     "lv": 10,
     "type": "U",
-    "en": "Chassis Reinforcement",
-    "th": "เสริมโครงรถ",
-    "den": "25% less crash damage for more weight. Permanent, once per car.",
-    "dth": "ลดความเสียหายจากการชน 25% แลกน้ำหนักเพิ่ม บันทึกผลถาวรและติดตั้งได้ครั้งเดียวต่อรถ"
+    "en": "Overhaul",
+    "th": "ยกเครื่อง",
+    "den": "The car beside you: up to 5 of its worst parts, each mended 50% better than usual. Uses one real spare for each.",
+    "dth": "รถข้างตัว: ซ่อมชิ้นส่วนที่แย่ที่สุดสูงสุด 5 ชิ้น ได้ผลดีกว่าปกติ 50% ใช้อะไหล่จริงชิ้นละ 1"
    }
   ]
  },
  {
   "id": "auto_electrician",
-  "en": "Auto Electrician",
-  "th": "ช่างไฟรถยนต์",
+  "en": "Electrical Engineer",
+  "th": "วิศวกรไฟฟ้า",
   "hex": "#F7677C",
   "left": "Mechanics",
   "right": "Electricity",
@@ -1916,53 +1916,53 @@
     "id": "auto_electrician.electrical_diagnosis",
     "lv": 2,
     "type": "P",
-    "en": "Electrical Diagnosis",
-    "th": "ตรวจระบบไฟรถ",
-    "den": "One window for the battery and the electrical parts of the car.",
-    "dth": "หน้าต่างเดียวแสดงแบตเตอรี่และอุปกรณ์ไฟฟ้าของรถ"
+    "en": "Power Check",
+    "th": "ตรวจระบบไฟ",
+    "den": "Right-click a generator: fuel, state, what it powers and how many hours are left.",
+    "dth": "คลิกขวาที่เครื่องปั่นไฟ จะเห็นน้ำมัน สภาพ สิ่งที่ใช้ไฟ และใช้ได้อีกกี่ชั่วโมง"
    },
    {
     "id": "auto_electrician.power_efficiency",
     "lv": 4,
-    "type": "P",
-    "en": "Power Efficiency",
-    "th": "ประหยัดไฟรถ",
-    "den": "Electrical parts you install use 15% less power.",
-    "dth": "อุปกรณ์ไฟฟ้าที่คุณติดตั้งใช้ไฟน้อยลง 15%"
+    "type": "C",
+    "en": "Power Saving",
+    "th": "ประหยัดพลังงาน",
+    "den": "Tune a generator: 10% of the fuel it burns is saved, for good.",
+    "dth": "ปรับแต่งเครื่องปั่นไฟ ประหยัดน้ำมันที่เผา 10% ถาวร"
    },
    {
     "id": "auto_electrician.auxiliary_battery",
     "lv": 6,
     "type": "C",
-    "en": "Auxiliary Battery",
-    "th": "แบตเตอรี่เสริม",
-    "den": "Make and install a spare battery that keeps its real charge.",
-    "dth": "ผลิตและติดตั้งแบตเตอรี่สำรอง คงประจุจริงเมื่อถอดและติดตั้งใหม่"
+    "en": "Backup Power",
+    "th": "ระบบสำรองไฟ",
+    "den": "Makes a battery pack from a car battery. It keeps the charge.",
+    "dth": "ประกอบชุดสำรองไฟจากแบตเตอรี่รถ ไฟที่เหลือยังอยู่ครบ"
    },
    {
-    "id": "auto_electrician.smart_control",
+    "id": "auto_electrician.power_distribution",
     "lv": 8,
-    "type": "S",
-    "en": "Smart Control",
-    "th": "แผงควบคุมรถ",
-    "den": "Install a control panel for lights, neon and add-ons CFC supports.",
-    "dth": "ติดแผงควบคุมไฟรถ ไฟนีออน และอุปกรณ์เสริมของ CFC"
+    "type": "C",
+    "en": "Power Distribution",
+    "th": "ระบบจ่ายไฟ",
+    "den": "Links a battery pack to a generator: when the fuel is nearly gone, it runs on from the pack.",
+    "dth": "ต่อชุดสำรองไฟเข้ากับเครื่องปั่นไฟ เมื่อน้ำมันใกล้หมดจะเดินต่อด้วยไฟจากชุดสำรอง"
    },
    {
-    "id": "auto_electrician.mobile_power_station",
+    "id": "auto_electrician.emergency_grid",
     "lv": 10,
     "type": "U",
-    "en": "Mobile Power Station",
-    "th": "สถานีไฟเคลื่อนที่",
-    "den": "Turn a car into a power source for things nearby. Uses real charge and stops when empty.",
-    "dth": "ดัดแปลงรถจ่ายไฟให้อุปกรณ์ภายนอกในระยะ หักพลังงานจริง หยุดเมื่อพลังงานหมดหรือขาดการเชื่อมต่อ"
+    "en": "Emergency Grid",
+    "th": "ไฟฉุกเฉิน",
+    "den": "Power around you from a battery pack or the car beside you, up to 15 minutes, until it is empty. Out of doors. The range is that of the generators of the game.",
+    "dth": "จ่ายไฟรอบตัวจากชุดสำรองหรือแบตเตอรี่รถข้างตัว นานสุด 15 นาทีหรือจนไฟหมด ใช้กลางแจ้ง ระยะเท่าเครื่องปั่นไฟของเกม"
    }
   ]
  },
  {
   "id": "lighting_artisan",
-  "en": "Lighting Artisan",
-  "th": "ช่างทำโคมไฟ",
+  "en": "Electronics Technician",
+  "th": "ช่างอิเล็กทรอนิกส์",
   "hex": "#F56563",
   "left": "Electricity",
   "right": "Glassmaking",
@@ -1983,56 +1983,56 @@
   ],
   "abilities": [
    {
-    "id": "lighting_artisan.light_inspection",
+    "id": "lighting_artisan.circuit_check",
     "lv": 2,
     "type": "P",
-    "en": "Light Inspection",
-    "th": "ตรวจโคมไฟ",
-    "den": "See the life and power use of lights.",
-    "dth": "ดูอายุใช้งานและการกินไฟของอุปกรณ์ส่องสว่าง"
+    "en": "Circuit Check",
+    "th": "ตรวจวงจร",
+    "den": "Right-click a device: which parts come out of it.",
+    "dth": "คลิกขวาที่อุปกรณ์ จะเห็นชิ้นส่วนที่ถอดได้"
    },
    {
-    "id": "lighting_artisan.energy_saving",
+    "id": "lighting_artisan.part_extraction",
     "lv": 4,
     "type": "P",
-    "en": "Energy Saving",
-    "th": "หลอดประหยัดไฟ",
-    "den": "Bulbs you make use 20% less power.",
-    "dth": "หลอดไฟที่ผลิตใช้พลังงานลดลง 20%"
+    "en": "Careful Dismantling",
+    "th": "แยกชิ้นส่วน",
+    "den": "15% more often a part when you take electronics apart.",
+    "dth": "มีโอกาสได้ชิ้นส่วนเพิ่ม 15% เมื่อแยกอุปกรณ์ไฟฟ้า"
    },
    {
-    "id": "lighting_artisan.colored_lighting",
+    "id": "lighting_artisan.sensor_assembly",
     "lv": 6,
     "type": "C",
-    "en": "Colored Lighting",
-    "th": "แสงสี",
-    "den": "Make coloured bulbs, decorative lamps and neon.",
-    "dth": "สร้างหลอดไฟสี โคมตกแต่ง และไฟนีออน"
+    "en": "Sensors",
+    "th": "ประกอบเซนเซอร์",
+    "den": "Builds sensors, up to 3 on the ground: you are told when a zombie comes near and from where.",
+    "dth": "ประกอบเซนเซอร์ วางได้ 3 จุด จะแจ้งเมื่อมีซอมบี้เข้าใกล้และบอกทิศ"
    },
    {
-    "id": "lighting_artisan.automatic_lighting",
+    "id": "lighting_artisan.automation",
     "lv": 8,
-    "type": "C",
-    "en": "Automatic Lighting",
-    "th": "ไฟอัตโนมัติ",
-    "den": "Make lights that switch by time and daylight.",
-    "dth": "สร้างไฟเปิดปิดตามเวลาและความสว่างของสภาพแวดล้อม"
+    "type": "P",
+    "en": "Automation",
+    "th": "ระบบอัตโนมัติ",
+    "den": "A sensor that rings switches lights and radios within 5 tiles on for about a minute.",
+    "dth": "เมื่อเซนเซอร์ดัง ไฟและวิทยุในระยะ 5 ช่องจะเปิดเองราว 1 นาที"
    },
    {
-    "id": "lighting_artisan.smart_lighting",
+    "id": "lighting_artisan.surveillance_network",
     "lv": 10,
     "type": "U",
-    "en": "Smart Lighting",
-    "th": "ระบบไฟอัจฉริยะ",
-    "den": "A lighting network with zones, emergency light and motion sensors.",
-    "dth": "สร้างเครือข่ายไฟแยกโซน มีไฟฉุกเฉินและตัวจับการเคลื่อนไหว"
+    "en": "Surveillance Network",
+    "th": "เครือข่ายเฝ้าระวัง",
+    "den": "10 minutes: up to 5 sensors send the way and the number of zombies around them to the radio you carry.",
+    "dth": "10 นาที: เซนเซอร์สูงสุด 5 จุดส่งทิศและจำนวนซอมบี้รอบจุดมาที่วิทยุที่คุณพก"
    }
   ]
  },
  {
   "id": "vessel_artisan",
-  "en": "Vessel Artisan",
-  "th": "ช่างทำภาชนะ",
+  "en": "Potter",
+  "th": "นักปั้นหม้อ",
   "hex": "#F76C4D",
   "left": "Glassmaking",
   "right": "Pottery",
@@ -2053,56 +2053,56 @@
   ],
   "abilities": [
    {
-    "id": "vessel_artisan.container_inspection",
+    "id": "vessel_artisan.clay_check",
     "lv": 2,
     "type": "P",
-    "en": "Container Inspection",
-    "th": "ตรวจภาชนะ",
-    "den": "See a container's capacity, quality and how well it preserves.",
-    "dth": "ดูความจุ คุณภาพ และคุณสมบัติเก็บรักษา"
+    "en": "Clay Check",
+    "th": "ตรวจเนื้อดิน",
+    "den": "Right-click clay or a vessel: is it fired, how much it holds, how slowly food ages in it.",
+    "dth": "คลิกขวาที่ดินหรือภาชนะ จะเห็นว่าเผาแล้วหรือยัง จุเท่าไร และอาหารเน่าช้าลงแค่ไหน"
    },
    {
-    "id": "vessel_artisan.material_saving",
+    "id": "vessel_artisan.shaping",
     "lv": 4,
     "type": "P",
-    "en": "Material Saving",
-    "th": "ประหยัดวัตถุดิบ",
-    "den": "Containers cost 20% less material.",
-    "dth": "ลดต้นทุนการผลิตภาชนะ 20%"
+    "en": "Shaping",
+    "th": "ขึ้นรูป",
+    "den": "Pottery takes 20% less time.",
+    "dth": "งานปั้นและเผาใช้เวลาน้อยลง 20%"
+   },
+   {
+    "id": "vessel_artisan.glazing",
+    "lv": 6,
+    "type": "C",
+    "en": "Glazing",
+    "th": "เคลือบผิว",
+    "den": "A clay vessel for liquids holds 15% more, once.",
+    "dth": "ภาชนะดินเผาใส่ของเหลวจุเพิ่ม 15% ทำได้ครั้งเดียวต่อใบ"
    },
    {
     "id": "vessel_artisan.sealed_container",
-    "lv": 6,
-    "type": "C",
-    "en": "Sealed Container",
-    "th": "ภาชนะปิดผนึก",
-    "den": "Make sealed containers that slow food spoilage while sealed.",
-    "dth": "ผลิตภาชนะชะลอการเสื่อมของอาหารในเกม เฉพาะตอนปิดผนึก"
-   },
-   {
-    "id": "vessel_artisan.specialized_vessel",
     "lv": 8,
     "type": "C",
-    "en": "Specialized Vessel",
-    "th": "ภาชนะเฉพาะทาง",
-    "den": "Make containers for medicine, food, liquids and craft materials.",
-    "dth": "ทำภาชนะสำหรับยา อาหาร ของเหลว และวัตถุดิบช่าง"
+    "en": "Sealed Jar",
+    "th": "ปิดผนึก",
+    "den": "Makes a jar with a lid. Food in it ages 30% slower.",
+    "dth": "ทำโหลมีฝา อาหารข้างในเน่าช้าลง 30%"
    },
    {
-    "id": "vessel_artisan.master_preservation",
+    "id": "vessel_artisan.eternal_seal",
     "lv": 10,
     "type": "U",
-    "en": "Master Preservation",
-    "th": "ถนอมชั้นครู",
-    "den": "Food spoils 50% slower while sealed. Shows maker and date; opening does not reset the age.",
-    "dth": "ลดอัตราเน่าเสียในเกมรวม 50% เมื่อปิดผนึก ระบุเจ้าของและวันผลิต การเปิดปิดต้องไม่รีเซ็ตอายุอาหาร"
+    "en": "Eternal Seal",
+    "th": "ผนึกนิรันดร์",
+    "den": "Seals a jar with food you carry: it ages 80% slower until something is put in or taken out. Needs a candle.",
+    "dth": "ผนึกโหลใส่อาหารที่พกอยู่ อาหารเน่าช้าลง 80% จนกว่าจะใส่หรือหยิบของ ใช้เทียน 1 เล่ม"
    }
   ]
  },
  {
   "id": "kiln_builder",
-  "en": "Kiln Builder",
-  "th": "ช่างก่อเตา",
+  "en": "Bricklayer",
+  "th": "ช่างก่ออิฐ",
   "hex": "#FC7B3D",
   "left": "Pottery",
   "right": "Masonry",
@@ -2123,40 +2123,40 @@
   ],
   "abilities": [
    {
-    "id": "kiln_builder.heat_reading",
+    "id": "kiln_builder.material_estimate",
     "lv": 2,
     "type": "P",
-    "en": "Heat Reading",
-    "th": "อ่านความร้อน",
-    "den": "See a kiln's temperature, fuel and efficiency.",
-    "dth": "ดูอุณหภูมิ เชื้อเพลิง และประสิทธิภาพเตา"
+    "en": "Material Estimate",
+    "th": "ประเมินวัสดุ",
+    "den": "Right-click bricks, stone or mortar: which walls your material is enough for, and how many.",
+    "dth": "คลิกขวาที่อิฐ หิน หรือปูน จะเห็นว่าวัสดุที่มีพอสร้างอะไรได้กี่ชิ้น"
    },
    {
-    "id": "kiln_builder.heat_efficiency",
+    "id": "kiln_builder.mortar_mixing",
     "lv": 4,
     "type": "P",
-    "en": "Heat Efficiency",
-    "th": "เก็บความร้อน",
-    "den": "Kilns you build use 20% less fuel.",
-    "dth": "เตาที่ช่างสร้างใช้เชื้อเพลิงลดลง 20%"
+    "en": "Mortar Mixing",
+    "th": "ผสมปูน",
+    "den": "Mixing clay cement, concrete and plaster takes 20% less time.",
+    "dth": "ผสมปูนดิน คอนกรีต และปูนฉาบใช้เวลาน้อยลง 20%"
    },
    {
-    "id": "kiln_builder.specialized_kiln",
+    "id": "kiln_builder.fire_bricks",
     "lv": 6,
     "type": "C",
-    "en": "Specialized Kiln",
-    "th": "เตาเฉพาะทาง",
-    "den": "Build kilns for glass, pottery, metal or food.",
-    "dth": "สร้างเตาสำหรับงานแก้ว ดินเผา โลหะ หรืออาหารตามประเภท"
+    "en": "Fire Bricks",
+    "th": "อิฐทนไฟ",
+    "den": "Makes bricks that stand heat, for the Industrial Furnace.",
+    "dth": "ผลิตอิฐทนไฟ ใช้กับเตาอุตสาหกรรม"
    },
    {
-    "id": "kiln_builder.thermal_upgrade",
+    "id": "kiln_builder.reinforced_wall",
     "lv": 8,
-    "type": "S",
-    "en": "Thermal Upgrade",
-    "th": "ปรับปรุงเตา",
-    "den": "Improve a standing kiln: keeps heat better and works faster.",
-    "dth": "เพิ่มการเก็บความร้อนและความเร็วการทำงานของเตาที่มีอยู่"
+    "type": "P",
+    "en": "Reinforced Wall",
+    "th": "กำแพงเสริมแรง",
+    "den": "Walls you build with Masonry stand 20% more.",
+    "dth": "กำแพงที่คุณก่อด้วยสกิล Masonry ทนเพิ่ม 20%"
    },
    {
     "id": "kiln_builder.industrial_furnace",
@@ -2164,15 +2164,15 @@
     "type": "U",
     "en": "Industrial Furnace",
     "th": "เตาอุตสาหกรรม",
-    "den": "Process materials in batches; every batch uses real fuel and materials.",
-    "dth": "แปรรูปวัตถุดิบเป็นชุด ตรวจเชื้อเพลิงและวัตถุดิบจริงทุกชุด"
+    "den": "The nearest furnace, kiln or forge for good: 25% of the fuel is left over and work takes 20% less time, for everyone. Needs 6 fire bricks and mortar.",
+    "dth": "เตาที่ใกล้ที่สุด ถาวร: เชื้อเพลิงเหลือคืน 25% และทำงานเร็วขึ้น 20% สำหรับทุกคน ใช้อิฐทนไฟ 6 ก้อนกับปูน"
    }
   ]
  },
  {
   "id": "demolition_worker",
-  "en": "Demolition Worker",
-  "th": "ช่างรื้อถอน",
+  "en": "Contractor",
+  "th": "ผู้รับเหมา",
   "hex": "#FC9546",
   "left": "Masonry",
   "right": "Blunt",
@@ -2196,53 +2196,53 @@
     "id": "demolition_worker.structural_inspection",
     "lv": 2,
     "type": "P",
-    "en": "Structural Inspection",
-    "th": "สำรวจโครงสร้าง",
-    "den": "See the strength and materials of a structure.",
-    "dth": "ดูความแข็งแรงและวัสดุของสิ่งก่อสร้าง"
+    "en": "Site Survey",
+    "th": "สำรวจหน้างาน",
+    "den": "Right-click a wall or a thing: how strong it is and what taking it apart gives.",
+    "dth": "คลิกขวาที่กำแพงหรือสิ่งของ จะเห็นความแข็งแรงและวัสดุที่จะได้คืน"
    },
    {
     "id": "demolition_worker.efficient_demolition",
     "lv": 4,
     "type": "P",
-    "en": "Efficient Demolition",
-    "th": "รื้อถอนคุ้มแรง",
-    "den": "Demolition takes 20% less time and endurance.",
-    "dth": "ลดเวลารื้อและ Endurance ที่ใช้ 20%"
+    "en": "Skilled Labour",
+    "th": "แรงงานชำนาญ",
+    "den": "Taking apart and tearing down uses 20% less endurance.",
+    "dth": "งานรื้อถอนเสีย Endurance น้อยลง 20%"
    },
    {
     "id": "demolition_worker.selective_demolition",
     "lv": 6,
-    "type": "A",
-    "en": "Selective Demolition",
-    "th": "คิวรื้อถอน",
-    "den": "Pick several spots and preview them before you start; tools, range and safehouse rights are checked each time.",
-    "dth": "เลือกจุดรื้อหลายจุดและดูตัวอย่างก่อนเริ่ม ตรวจเครื่องมือ ระยะ และสิทธิ์ Safehouse ทุกจุด"
+    "type": "P",
+    "en": "Systematic Dismantling",
+    "th": "รื้ออย่างเป็นระบบ",
+    "den": "Material comes out 15% more often when you take things apart.",
+    "dth": "โอกาสได้วัสดุคืนจากการรื้อเพิ่ม 15%"
    },
    {
-    "id": "demolition_worker.salvage_expert",
+    "id": "demolition_worker.site_management",
     "lv": 8,
     "type": "P",
-    "en": "Salvage Expert",
-    "th": "ชำนาญกู้วัสดุ",
-    "den": "30% more material back from demolition.",
-    "dth": "เพิ่มวัสดุที่ได้คืนจากการรื้อ 30% จำกัดด้วยเพดานป้องกันปั๊มวัสดุ"
+    "en": "Site Management",
+    "th": "ควบคุมงาน",
+    "den": "Building takes 15% less time, and each piece of material has a 10% chance to be left over.",
+    "dth": "ก่อสร้างใช้เวลาน้อยลง 15% และวัสดุแต่ละชิ้นมีโอกาสเหลือคืน 10%"
    },
    {
-    "id": "demolition_worker.clean_demolition",
+    "id": "demolition_worker.controlled_demolition",
     "lv": 10,
     "type": "U",
-    "en": "Clean Demolition",
-    "th": "รื้อถอนประณีต",
-    "den": "60% quieter and more material back, but slower. Only on what you may demolish.",
-    "dth": "รื้อเงียบลง 60% และได้วัสดุคืนมากขึ้น แต่ใช้เวลานานขึ้น"
+    "en": "Controlled Demolition",
+    "th": "รื้อถอนควบคุม",
+    "den": "3 minutes in the 3 x 3 tiles around you: taking apart takes half the time and gives up to 80% of the material. Needs hammer, saw and screwdriver.",
+    "dth": "3 นาทีในพื้นที่ 3 x 3 ช่องรอบตัว: รื้อเร็วขึ้นเท่าตัว ได้วัสดุคืนสูงสุด 80% ต้องมีค้อน เลื่อย และไขควง"
    }
   ]
  },
  {
   "id": "rescue_specialist",
-  "en": "Rescue Specialist",
-  "th": "หน่วยกู้ภัย",
+  "en": "Firefighter",
+  "th": "นักดับเพลิง",
   "hex": "#FCAB52",
   "left": "Blunt",
   "right": "Axe",
@@ -2263,49 +2263,49 @@
   ],
   "abilities": [
    {
-    "id": "rescue_specialist.rescue_assessment",
+    "id": "rescue_specialist.fire_assessment",
     "lv": 2,
     "type": "P",
-    "en": "Rescue Assessment",
-    "th": "ประเมินทางช่วยเหลือ",
-    "den": "Right-click a door, window or barricade: locked or not, health, which tool opens it and the crowbar's chance.",
-    "dth": "คลิกขวาที่ประตู หน้าต่าง หรือไม้กั้น จะเห็นว่าล็อกไหม แข็งแรงแค่ไหน ใช้เครื่องมืออะไร และโอกาสงัดสำเร็จ"
+    "en": "Fire Assessment",
+    "th": "ประเมินอัคคีภัย",
+    "den": "Fire within 10 tiles on the screen: how hot, how far and which way.",
+    "dth": "ไฟในระยะ 10 ช่องแสดงบนจอ: ร้อนแค่ไหน ไกลเท่าไร อยู่ทางไหน"
    },
    {
-    "id": "rescue_specialist.emergency_breach",
+    "id": "rescue_specialist.demolition",
     "lv": 4,
     "type": "P",
-    "en": "Emergency Breach",
-    "th": "เปิดทางฉุกเฉิน",
-    "den": "Prying doors and windows with a crowbar fails half as often and opens 30% more often. Taking barricades off is 30% faster.",
-    "dth": "ใช้ชะแลงงัดประตูหน้าต่างพลาดน้อยลงครึ่งหนึ่งและมีโอกาสเปิดเพิ่ม 30% ถอดไม้กั้นเร็วขึ้น 30%"
+    "en": "Breaking In",
+    "th": "ชำนาญการทุบ",
+    "den": "Striking doors, windows and barricades uses 20% less endurance.",
+    "dth": "ทุบประตู หน้าต่าง และสิ่งกีดขวางเสีย Endurance น้อยลง 20%"
    },
    {
-    "id": "rescue_specialist.rescue_swing",
+    "id": "rescue_specialist.firefighter_gear",
     "lv": 6,
-    "type": "A",
-    "en": "Rescue Swing",
-    "th": "กวาดเปิดทาง",
-    "den": "Press, then swing within 10 seconds: the swing throws back up to 5 zombies in front, 2 of them fall. Costs endurance.",
-    "dth": "กดใช้แล้วเหวี่ยงอาวุธภายใน 10 วินาที ซอมบี้ด้านหน้าสูงสุด 5 ตัวจะผงะ และล้ม 2 ตัว เสีย Endurance"
+    "type": "P",
+    "en": "Firefighter Gear",
+    "th": "ฝ่าแนวเพลิง",
+    "den": "Wearing a firefighter's jacket and trousers: 20% less harm from fire, and 20% less endurance used while you are too hot.",
+    "dth": "ใส่เสื้อและกางเกงดับเพลิง: ไฟทำร้ายน้อยลง 20% และเสีย Endurance น้อยลง 20% ตอนร้อนเกินไป"
    },
    {
-    "id": "rescue_specialist.emergency_escort",
+    "id": "rescue_specialist.escape_route",
     "lv": 8,
-    "type": "A",
-    "en": "Emergency Escort",
-    "th": "พยุงอพยพ",
-    "den": "Press: for 60 seconds the nearest hurt player within 10 tiles gets endurance back and panics less. You too, at half.",
-    "dth": "กดใช้: 60 วินาที ผู้เล่นบาดเจ็บที่ใกล้สุดในระยะ 10 ช่องฟื้น Endurance และตื่นตระหนกน้อยลง ตัวคุณได้ครึ่งหนึ่ง"
+    "type": "P",
+    "en": "Escape Route",
+    "th": "เปิดทางหนี",
+    "den": "75% more damage to doors, windows and barricades, and fires are put out in 40% less time.",
+    "dth": "ทำลายประตู หน้าต่าง และสิ่งกีดขวางแรงขึ้น 75% และดับไฟใช้เวลาน้อยลง 40%"
    },
    {
     "id": "rescue_specialist.last_stand",
     "lv": 10,
     "type": "U",
     "en": "Last Stand",
-    "th": "ยืนหยัดช่วยทีม",
-    "den": "Press with 3 zombies close to you: you use 40% less endurance and half of your shoves knock a zombie down.",
-    "dth": "กดเมื่อมีซอมบี้ประชิด 3 ตัว: ใช้แรงน้อยลง 40% และการผลักมีโอกาสครึ่งหนึ่งที่ซอมบี้จะล้ม"
+    "th": "ยืนหยัดครั้งสุดท้าย",
+    "den": "25 seconds: 80% less harm from fire, 60% less endurance used, three times the damage to doors and barricades.",
+    "dth": "25 วินาที: ไฟทำร้ายน้อยลง 80% เสีย Endurance น้อยลง 60% ทำลายประตูและสิ่งกีดขวางแรงเป็นสามเท่า"
    }
   ]
  }

@@ -1,9 +1,9 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.1.0: 18 Traditional Healer (Foraging + First Aid)
+-- HARMONIE - ROCK N ROLE 1.6.0: 18 Traditional Healer (Foraging + First Aid)
 --
 --   Herbal Knowledge       herbs are found 20 percent better, all herbs are
 --                          known, right-click a herb: what it is for
---   Traditional Diagnosis  a report about a willing person (or oneself)
+--   Herb Keeping           herbs and remedies you carry spoil 25 percent slower
 --   Herbal Formulation     the herb table (client/RNR_Herbs.lua): one effect
 --   Therapeutic Treatment  massage: 30 percent off every stiff muscle, once
 --                          per 12 game hours and person
@@ -72,58 +72,46 @@ function J.wrapForage(why)
     LOG("foraging is watched (%s)", why)
 end
 
--- ------------------------------------------------------------------ diagnosis
--- a value -> 0 none, 1 a little, 2 clear, 3 strong
-local function grade(v, a, b, c)
-    v = tonumber(v) or 0
-    return v >= c and 3 or (v >= b and 2 or (v >= a and 1 or 0))
+-- ------------------------------------------------------------------ herbs that keep: 25 percent slower
+local KEEP = "traditional_healer.herb_keeping"
+FX.def(KEEP, {})
+J.SLOW, J.SWEEP_MS = 0.25, 10000
+J.ages = J.ages or {}          -- [player] = { [item id] = age at the last look }
+-- on the world side and in the owner's own game, so both see the same age
+function J.sweep(p)
+    local key = K.nameOf(p)
+    if not K.has(p, KEEP) then J.ages[key] = nil; return end
+    local was, now = J.ages[key] or {}, {}
+    local function walk(inv, depth)
+        local list = call(inv, "getItems")
+        for i = 0, (tonumber(call(list, "size")) or 0) - 1 do
+            local it = list:get(i)
+            local t = tostring(call(it, "getFullType"))
+            if J.HERB[t] or t == J.ITEM then
+                local id, age = tostring(call(it, "getID")), tonumber(call(it, "getAge"))
+                if age then
+                    local old = was[id]
+                    if old and age > old and it.setAge then
+                        age = old + (age - old) * (1 - J.SLOW)
+                        call(it, "setAge", age)
+                    end
+                    now[id] = age
+                end
+            elseif depth < 3 and instanceof(it, "InventoryContainer") then walk(call(it, "getInventory"), depth + 1) end
+        end
+    end
+    walk(call(p, "getInventory"), 0)
+    J.ages[key] = now
 end
-local TONE = { [0] = "good", "text", "gold", "bad" }
-function J.diagnose(target)
-    local rows, worst = {}, { earth = 0, water = 0, wind = 0, fire = 0 }
-    local st = function(n) return FX.stat(target, n) or 0 end
-    local function add(el, key, g, help)
-        worst[el] = math.max(worst[el], g)
-        rows[#rows + 1] = { el = el, key = "IGUI_RNR_Dg_" .. key, b = { "IGUI_RNR_Dg_g" .. g }, tone = TONE[g], tip = g > 0 and help and "IGUI_RNR_Dh_" .. help or nil }
-    end
-    -- earth: the body
-    add("earth", "pain", grade(st("PAIN"), 5, 25, 55), "pain")
-    local stiff = {}
-    for i, part in ipairs(FX.parts(target)) do
-        local v = tonumber(call(part, "getStiffness")) or 0
-        if v >= 5 then stiff[#stiff + 1] = { i = i - 1, v = v } end
-    end
-    table.sort(stiff, function(a, b) return a.v > b.v end)
-    add("earth", "stiff", stiff[1] and grade(stiff[1].v, 5, 25, 50) or 0, "muscle")
-    for i = 1, math.min(4, #stiff) do
-        rows[#rows + 1] = { el = "earth", key = "IGUI_RNR_Dg_part", a = { "part:" .. stiff[i].i }, b = { "IGUI_RNR_Dg_g" .. grade(stiff[i].v, 5, 25, 50) }, tone = "dim" }
-    end
-    -- water: what goes in
-    add("water", "thirst", grade(st("THIRST"), 0.12, 0.25, 0.70), "drink")
-    add("water", "hunger", grade(st("HUNGER"), 0.15, 0.25, 0.45), "eat")
-    add("water", "stomach", grade(st("FOOD_SICKNESS"), 5, 25, 60), "stomach")
-    -- wind: breath and mind
-    add("wind", "breath", grade(1 - st("ENDURANCE"), 0.25, 0.5, 0.75), "rest")
-    add("wind", "stress", grade(st("STRESS"), 0.25, 0.5, 0.75), "calm")
-    add("wind", "mood", grade(math.max(st("UNHAPPINESS"), st("BOREDOM")), 20, 45, 70), "calm")
-    -- fire: warmth and strength
-    add("fire", "tired", grade(st("FATIGUE"), 0.30, 0.60, 0.80), "sleep")
-    local bd = call(target, "getBodyDamage")
-    add("fire", "cold", call(bd, "isHasACold") and grade(call(bd, "getColdStrength"), 1, 30, 60) or 0, "cold")
-    local t = FX.stat(target, "TEMPERATURE") or 37
-    add("fire", "heat", grade(math.abs(t - 37), 0.6, 1.2, 2), t < 37 and "warm" or "cool")
-    return rows, worst
+if Events and Events.OnTick then
+    Events.OnTick.Add(function()
+        local now = K.nowMs()
+        if now < (J.sweepAt or 0) then return end
+        J.sweepAt = now + J.SWEEP_MS
+        if K.authority() then for _, p in ipairs(S.players()) do J.sweep(p) end
+        elseif K.Client and K.Client.me() then J.sweep(K.Client.me()) end
+    end)
 end
-FX.def("traditional_healer.traditional_diagnosis", {
-    cd = 30, person = J.REACH,
-    use = function(p, e, args, abId)
-        return FX.person(p, e, args, abId, J.REACH, function(_, _, target)
-            local rows, worst = J.diagnose(target)
-            K.toClient(p, "report", { title = "IGUI_RNR_A_traditional_healer_traditional_diagnosis", sub = "IGUI_RNR_Dg_sub", subA = { K.nameOf(target) }, rows = rows, elements = worst, foot = "IGUI_RNR_Dg_foot" })
-            return true
-        end)
-    end,
-})
 
 -- ------------------------------------------------------------------ massage
 FX.def("traditional_healer.therapeutic_treatment", {
@@ -158,7 +146,7 @@ FX.def("traditional_healer.therapeutic_treatment", {
 -- ------------------------------------------------------------------ the herb table
 local GRAND = "traditional_healer.grandmaster_of_herbs"
 FX.def(GRAND, {
-    window = "herbs", cd = 900,
+    window = "herbs", cd = 1800,
     use = function(p)
         K.toClient(p, "herbs", {})
         return nil         -- S.herbMake starts the cooldown
@@ -259,6 +247,7 @@ S.H.herbMake = function(p, e, args)
     local inv = call(p, "getInventory")
     call(inv, "AddItem", item)
     if isServer and isServer() and sendAddItemToContainer then pcall(sendAddItemToContainer, inv, item) end
+    K.used(p, master and GRAND or "traditional_healer.herbal_formulation", md.RNR_fx)
     LOG("%s made a remedy: %s, %s (%.2f)%s", S.key(p), md.RNR_fx, word, score, md.RNR_for and " for " .. md.RNR_for or "")
     K.toClient(p, "herbMade", { ok = true, word = word, fx = list })
 end

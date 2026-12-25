@@ -1,51 +1,72 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.3.0: 03 Security Guard (Short Blunt + Nimble)
+-- HARMONIE - ROCK N ROLE 1.6.0: 03 Security Guard (Short Blunt + Nimble)
 --
---   Alertness         a zombie comes closer behind you: a warning on the
---                     screen (client/RNR_Hud.lua); nothing between you and it
---   Baton Training    15 percent of the endurance comes back with a short
---                     blunt weapon in hand (not while running)
---   Defensive Stance  one minute: a shove makes a zombie fall 25 percent more
---                     often; everything costs 20 percent more endurance
---   Crowd Control     a short blunt hit staggers 25 percent more often
---   Hold the Line     15 seconds: 60 percent more falls, 40 percent of the
---                     endurance comes back, less panic
+--   Alertness      a zombie coming up behind you (client/RNR_Hud.lua)
+--   Brace          shoving uses 15 percent less endurance
+--   Intercept      with a short blunt weapon in hand a shove throws a zombie
+--                  down 20 percent more often
+--   Composure      three or more zombies near: panic rises 30 percent slower
+--   Hold the Line  ULTIMATE, 20 seconds: a shove throws down 75 percent more
+--                  often and pushes up to three zombies at once
+--
+-- The force of a shove is a fixed thing inside the game; how often the
+-- zombie falls is what a mod can change.
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Fight"
 local K = HARMONIE_RNR
-local FX = K.FX
+local FX, call = K.FX, K.call
 K.Guard = K.Guard or {}
 local J = K.Guard
 local ID = "security_guard."
-local BATON, STANCE, CROWD, LINE = ID .. "baton_training", ID .. "defensive_stance", ID .. "crowd_control", ID .. "hold_the_line"
-J.SAVE, J.STAGGER = 0.15, 25
-J.STANCE = { fall = 25, cost = -0.20 }
-J.LINE = { fall = 60, save = 0.40, calm = 40 }
+local BRACE, STOP, CALM, LINE = ID .. "brace", ID .. "intercept", ID .. "composure", ID .. "hold_the_line"
+J.SAVE, J.FALL, J.SHOVE_MS = 0.15, 20, 1500
+J.CALM = { range = 8, need = 3, share = 0.30 }
+J.LINE = { fall = 75, range = 2.2, front = 0.3, more = 2 }
 J.WATCH = { range = 8, behind = -0.25 }     -- Alertness: tiles, and how far behind (front = 1, back = -1)
 
 FX.def(ID .. "alertness", {})
-FX.def(BATON, {})
-FX.saver(BATON, function(p) return not FX.fast(p) and FX.holds(p, "SMALL_BLUNT") and J.SAVE or 0 end)
-FX.def(CROWD, {})
-FX.onHit(CROWD, function(p, e, z, w, c) if FX.weaponIs(w, "SMALL_BLUNT") then c.stagger = c.stagger + J.STAGGER end end)
+FX.def(BRACE, {})
+FX.saver(BRACE, function(p, e, mem)
+    return (call(p, "isDoShove") == true or K.nowMs() - (mem.shoveAt or 0) < J.SHOVE_MS) and J.SAVE or 0
+end)
+FX.def(STOP, {})
+FX.onShove(STOP, function(p) return FX.holds(p, "SMALL_BLUNT") and J.FALL or 0 end)
 
-FX.def(STANCE, {
-    cd = 90, dur = 60,
-    use = function(p) FX.start(p, STANCE); return true, "IGUI_RNR_Msg_stance" end,
-})
-FX.onShove(STANCE, function(p) return FX.running(p, STANCE) and J.STANCE.fall or 0 end)
-FX.saver(STANCE, function(p) return FX.running(p, STANCE) and J.STANCE.cost or 0 end)
+-- a part of the panic that came since the last look goes away again (also: Gunner, Field Medic)
+function FX.calmer(p, mem, key, share, when)
+    local v = FX.stat(p, "PANIC")
+    if not v then return end
+    local was = mem[key]
+    if was and v > was and when() then
+        FX.stats(p, { PANIC = -(v - was) * share })
+        v = FX.stat(p, "PANIC") or v
+    end
+    mem[key] = v
+end
+FX.def(CALM, {})
+FX.eachSecond(CALM, function(p, e, mem)
+    FX.calmer(p, mem, "guardPanic", J.CALM.share, function() return #FX.zombies(p, J.CALM.range) >= J.CALM.need end)
+end)
 
 FX.def(LINE, {
-    cd = 240, dur = 15,
-    use = function(p)
-        FX.start(p, LINE)
-        FX.stats(p, { PANIC = -J.LINE.calm })
-        return true, "IGUI_RNR_Msg_line"
-    end,
+    cd = 300, dur = 20,
+    use = function(p) FX.start(p, LINE); return true, "IGUI_RNR_Msg_line" end,
 })
-FX.onShove(LINE, function(p) return FX.running(p, LINE) and J.LINE.fall or 0 end)
-FX.saver(LINE, function(p) return FX.running(p, LINE) and J.LINE.save or 0 end)
+FX.onShove(LINE, function(p, e, mem, z)
+    if not FX.running(p, LINE) then return 0 end
+    -- one shove, up to two more zombies in front of you
+    if K.nowMs() - (mem.lineAt or 0) > 400 then
+        mem.lineAt = K.nowMs()
+        local more = {}
+        for _, q in ipairs(FX.zombies(p, J.LINE.range)) do
+            if q.z ~= z and q.front >= J.LINE.front and #more < J.LINE.more then
+                more[#more + 1] = { z = q.z, down = FX.rand(100) < J.LINE.fall or nil, back = true }
+            end
+        end
+        if #more > 0 then FX.zeds(p, more) end
+    end
+    return J.LINE.fall
+end)
 
 return J

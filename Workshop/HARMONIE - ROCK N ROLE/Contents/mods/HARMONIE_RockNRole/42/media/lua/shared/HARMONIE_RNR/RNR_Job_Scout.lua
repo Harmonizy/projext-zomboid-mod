@@ -1,12 +1,12 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.3.0: 21 Scout (Lightfoot + Sneak)
+-- HARMONIE - ROCK N ROLE 1.6.0: 21 Scout (Lightfoot + Sneak)
 --
 --   Noise Awareness  how far your steps are heard, in tiles, on the screen
 --                    (client/RNR_Hud.lua, the game's own calculation)
 --   Soft Step        the game's trait Graceful while you walk or sneak
---   Recon Report     the zombies you see right now, on your own map
 --   Low Profile      the game's trait Inconspicuous while you sneak
---   Ghost Route      one minute: both traits, and every second zombies that
+--   Recon Report     the zombies you see right now, on your own map
+--   Ghost Route      30 seconds: both traits, and every second zombies that
 --                    lost sight of you lose interest; running or a hit ends it
 --============================================================================
 
@@ -63,7 +63,7 @@ function J.over(p, e, key)
     FX.pushTimes(p, e)
 end
 FX.def(GHOST, {
-    cd = 300, dur = 60,
+    cd = 600, dur = 30,
     use = function(p)
         if FX.fast(p) or not FX.onFoot(p) then return false, "IGUI_RNR_Why_running2" end
         FX.start(p, GHOST)

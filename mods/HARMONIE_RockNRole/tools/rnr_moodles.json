@@ -1,0 +1,23 @@
+[
+ {"id": "RNR_security_guard_hold_the_line", "ab": "security_guard.hold_the_line", "good": 4},
+ {"id": "RNR_lumberjack_timber_rush", "ab": "lumberjack.timber_rush", "good": 4},
+ {"id": "RNR_assault_breach_and_clear", "ab": "assault.breach_and_clear", "good": 4},
+ {"id": "RNR_gunner_deadeye", "ab": "gunner.deadeye", "good": 4},
+ {"id": "RNR_tracker_hunting_ground", "ab": "tracker.hunting_ground", "good": 4},
+ {"id": "RNR_paramedic_golden_minute", "ab": "paramedic.golden_minute", "good": 4},
+ {"id": "RNR_courier_second_wind", "ab": "courier.second_wind", "good": 4},
+ {"id": "RNR_scout_ghost_route", "ab": "scout.ghost_route", "good": 4},
+ {"id": "RNR_assassin_quick_recovery", "ab": "assassin.quick_recovery", "good": 3, "num": true},
+ {"id": "RNR_assassin_chain_execution", "ab": "assassin.chain_execution", "good": 4},
+ {"id": "RNR_blade_instructor_flowing_cuts", "ab": "blade_instructor.flowing_cuts", "good": 2, "num": true},
+ {"id": "RNR_blade_instructor_blade_rhythm", "ab": "blade_instructor.blade_rhythm", "good": 3, "num": true},
+ {"id": "RNR_blade_instructor_blade_dance", "ab": "blade_instructor.blade_dance", "good": 4},
+ {"id": "RNR_rescue_specialist_last_stand", "ab": "rescue_specialist.last_stand", "good": 4},
+ {"id": "RNR_spearfisher_patient_fisher", "ab": "spearfisher.patient_fisher", "good": 1, "num": true},
+ {"id": "RNR_meal_fed", "meal": "fed", "pic": "ic_steak", "good": 2},
+ {"id": "RNR_meal_balance", "meal": "balance", "pic": "ic_level", "good": 4},
+ {"id": "RNR_meal_feast", "meal": "feast", "pic": "ic_dish", "good": 4},
+ {"id": "RNR_spear_maker_phalanx", "ab": "spear_maker.phalanx", "good": 4},
+ {"id": "RNR_auto_electrician_emergency_grid", "ab": "auto_electrician.emergency_grid", "good": 4},
+ {"id": "RNR_demolition_worker_controlled_demolition", "ab": "demolition_worker.controlled_demolition", "good": 4}
+]

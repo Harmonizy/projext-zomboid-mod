@@ -15,7 +15,8 @@ local W = ISPanel:derive("HARMONIE_RNR_Window")
 K.Window = K.Window or {}
 local WIN = K.Window
 WIN.Class = W
-WIN.TABS = { "tree", "active", "char", "guide", "debug" }
+WIN.TABS = { "tree", "active", "char", "guide", "balance", "debug" }
+WIN.ADMIN = { balance = true, debug = true }       -- pages only an admin sees
 local T = K.T
 local function LOG(fmt, ...) K.log("Window", fmt, ...) end
 
@@ -162,10 +163,10 @@ function W:new(w, h)
     return o
 end
 function W:setTab(id)
-    if id == "debug" and not C.admin() then id = "tree" end
+    if WIN.ADMIN[id] and not C.admin() then id = "tree" end
     for _, t in ipairs(WIN.TABS) do
         if t == id and self.tab ~= id then
-            self.tab, WIN.lastTab = id, id ~= "debug" and id or "tree"
+            self.tab, WIN.lastTab = id, not WIN.ADMIN[id] and id or "tree"
             LOG("tab %s", id)
             if id == "debug" then C.send("admin", { op = "players" }) end
         end
@@ -176,12 +177,14 @@ function W:selectJob(i, abId)
     self.job = (math.floor(i) - 1) % n + 1
     WIN.lastJob = self.job
     self.abil = abId
+    self.sel = nil      -- the whole profession on the right
 end
 function W:focusSkill(id)
     if K.INDEX[id] then
         self:selectJob(K.INDEX[id])
         if self.look then self:look(self.job) end
     end
+    if K.KNOWN[id] and C.st then self.sel = { id = id, k = math.min(K.MAX, K.lv(C.st, id) + 1) } end
     self.flash = { id = id, at = K.nowMs() }
 end
 
@@ -196,7 +199,7 @@ function W:onMouseDown(x, y)
     for i = #self.hits, 1, -1 do
         local h = self.hits[i]
         if x >= h.x and x < h.x + h.w and y >= h.y and y < h.y + h.h and (h.fn or h.solid or h.wheel) then
-            if h.wheel then self.drag = { x = x, y = y, far = false } end
+            if h.wheel then self.drag = { x = x, y = y, x0 = x, y0 = y, far = false } end
             break
         end
     end
@@ -206,8 +209,10 @@ function W:onMouseMove(dx, dy)
     local d = self.drag
     if not d then return end
     if isMouseButtonDown and not isMouseButtonDown(0) then self.drag = nil; return end
+    -- the whole wheel is on the screen: nothing to drag, so a press stays a press
+    if not self.goal or self.goal.z <= 1 then return end
     local x, y = self:getMouseX(), self:getMouseY()
-    if not d.far and math.abs(x - d.x) + math.abs(y - d.y) < 7 then return end
+    if not d.far and math.abs(x - d.x) + math.abs(y - d.y) < 14 then return end
     d.far = true
     self:dragWheel(x - d.x, y - d.y)
     d.x, d.y = x, y
@@ -217,9 +222,11 @@ function W:onMouseUpOutside(x, y) self.drag = nil end
 function W:onRightMouseDown(x, y) return true end
 function W:onRightMouseUp(x, y) return true end
 function W:onMouseUp(x, y)
-    local dragged = self.drag and self.drag.far
+    local d = self.drag
     self.drag = nil
-    if dragged then return true end
+    if d and d.far then return true end
+    -- what was pressed counts, not where the hand slipped to
+    if d then x, y = d.x0, d.y0 end
     for i = #self.hits, 1, -1 do
         local h = self.hits[i]
         if x >= h.x and x < h.x + h.w and y >= h.y and y < h.y + h.h then
@@ -241,7 +248,9 @@ function W:onMouseWheel(del)
         if g and x < g.px - 8 then self:zoom(self.goal.z * (del > 0 and 1 / 1.22 or 1.22), x, y)
         else self:goJob(self.job + (del > 0 and 1 or -1)) end
     else
-        self.scroll[self.tab] = math.max(0, (self.scroll[self.tab] or 0) + del * 60)
+        -- the Balance page has two parts that scroll
+        local id = self.tab == "balance" and self.balX and self:getMouseX() >= self.balX and "balRight" or self.tab
+        self.scroll[id] = math.max(0, (self.scroll[id] or 0) + del * 60)
     end
     return true
 end
@@ -264,7 +273,7 @@ function W:pic(name, x, y, w, h, a, c)
         local s = smallOf[name]
         if s == nil then
             local p = name:match("^(%a%a%a?%a?)_")
-            s = (SMALL[name] or p == "sk" or p == "type" or p == "on" or p == "of") and name .. "_s" or false
+            s = (SMALL[name] or p == "sk" or p == "type" or p == "on" or p == "of" or p == "ic") and name .. "_s" or false
             smallOf[name] = s
         end
         name = s or name
@@ -338,8 +347,8 @@ function W:para(s, x, y, w, c, f, max)
     end
     return y
 end
--- ten level boxes
-function W:pips(x, y, w, h, lv, c, ready)
+-- ten level boxes; paid = { [level] = true }: filled with AP, waits for its XP
+function W:pips(x, y, w, h, lv, c, ready, paid)
     local g = 3
     local bw = math.floor((w - g * 9) / 10)
     for i = 1, 10 do
@@ -347,6 +356,7 @@ function W:pips(x, y, w, h, lv, c, ready)
         if i <= lv then self:rect(bx, y, bw, h, 1, c)
         elseif i == lv + 1 and ready then self:rect(bx, y, bw, h, 0.45 + 0.45 * self.pulse, COL.white)
         else self:rect(bx, y, bw, h, 1, COL.gap) end
+        if i > lv and paid and paid[i] then self:frame(bx, y, bw, h, 1, COL.gold); self:rect(bx + 2, y + h - 3, bw - 4, 2, 1, COL.gold) end
     end
 end
 -- the XP bar of the running level + its words
@@ -394,9 +404,21 @@ function W:drawTop()
     local lr = T("IGUI_RNR_Refresh")
     local rw = tw(lr) + fh(S) + 34
     self:button(self.width - cw - rw - 22, by, lr, function() C.ask("refresh"); C.tell(T("IGUI_RNR_Refreshed")) end, { w = rw, h = bh, icon = "refresh", tip = T("IGUI_RNR_RefreshTip") })
-    local room = self.width - cw - rw - 40 - x
+    local right = self.width - cw - rw - 30
+    if K.apOn() and C.st then
+        -- the AP of the account: in sight on every page
+        local s = T("IGUI_RNR_Ap_n", tostring(K.apHave(C.st)))
+        local aw = tw(s, M) + 46
+        right = right - aw
+        self:rect(right, by, aw, bh, 1, COL.gap)
+        self:frame(right, by, aw, bh, 1, COL.gold)
+        self:icon("ap", right + 6, (h - 26) / 2, 26)
+        self:txt(s, right + 38, (h - fh(M)) / 2, COL.gold, M)
+        self:hit(right, by, aw, bh, nil, T("IGUI_RNR_Ap_have", tostring(K.apHave(C.st))) .. "|" .. T("IGUI_RNR_Ap_next", tostring(K.apCount(C.st) + 1), tostring(K.apNext(C.st))) .. "|" .. T("IGUI_RNR_Ap_stays"), true)
+    end
+    local room = right - 10 - x
     local list = {}
-    for _, id in ipairs(WIN.TABS) do if id ~= "debug" or C.admin() then list[#list + 1] = id end end
+    for _, id in ipairs(WIN.TABS) do if not WIN.ADMIN[id] or C.admin() then list[#list + 1] = id end end
     local need = 0
     for _, id in ipairs(list) do need = need + tw(T("IGUI_RNR_Tab_" .. id)) + fh(S) + 32 end
     local icons = need <= room
@@ -463,6 +485,7 @@ function W:drawAll()
     elseif self.tab == "active" then self:drawActive(x, y, w, h)
     elseif self.tab == "char" then self:drawChar(x, y, w, h)
     elseif self.tab == "guide" then self:drawGuide(x, y, w, h)
+    elseif self.tab == "balance" then self:drawBalance(x, y, w, h)
     elseif self.tab == "debug" then self:drawDebug(x, y, w, h) end
     self:drawMessage()
     self:drawTip()

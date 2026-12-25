@@ -1,3 +1,14 @@
 {
-    "Tooltip_RNR_HerbRemedy": "Made at the herb table. Right-click: what it does and how strong it is for you."
+    "Tooltip_RNR_MultiTool": "Hammer, saw, screwdriver and pliers for recipes.",
+    "Tooltip_RNR_ToolKit": "Hammer, saw, screwdriver, wrench and pliers for 25 recipes.",
+    "Tooltip_RNR_Alloy": "Two of them make a Master Alloy.",
+    "Tooltip_RNR_MasterAlloy": "A Blacksmith with Master Alloy works it into a metal weapon: right-click the weapon.",
+    "Tooltip_RNR_BatteryPack": "Backup for a generator, or power for the Emergency Grid.",
+    "Tooltip_RNR_Sensor": "Right-click to put it down. Tells its maker when a zombie comes near, and from where.",
+    "Tooltip_RNR_SealedJar": "Food in it ages slower.",
+    "Tooltip_RNR_FireBrick": "Six of them for an Industrial Furnace.",
+    "Tooltip_RNR_HerbRemedy": "Made at the herb table. Right-click: what it does and how strong it is for you.",
+    "Tooltip_RNR_FineLeather": "For Leather Lining, or cut it into 8 leather strips.",
+    "Tooltip_RNR_TrailMap": "Tracks of animals. Right-click to put them on your own map.",
+    "Tooltip_RNR_TrapAlarm": "Right-click to set it. Its maker is told when a zombie comes near."
 }

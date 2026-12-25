@@ -1,7 +1,8 @@
 --============================================================================
 -- HARMONIE - ROCK N ROLE 1.1.0: small windows (client)
 --   BX.Class   a movable box with a title and a close button (ESC closes it)
---   report     what an ability found out (diagnosis, trap network)
+--   card       zones of picture tiles, the words on the mouse
+--   report     what an ability found out (diagnosis, trap network), as a card
 --   ask        another player wants to do something to you: yes / no
 --============================================================================
 
@@ -99,6 +100,7 @@ function BX.word(v)
         local ok, name = pcall(function() return BodyPartType.getDisplayName(BodyPartType.FromIndex(tonumber(v:sub(6)))) end)
         return ok and name and tostring(name) or v
     end
+    if v:sub(1, 6) == "skill:" then return K.skillName(v:sub(7)) end
     if v:sub(1, 5) == "IGUI_" then return T(v) end
     return v
 end
@@ -108,64 +110,124 @@ function BX.line(key, a)
     return T(key, q[1], q[2], q[3], q[4])
 end
 
--- ------------------------------------------------------------------ report
--- { title, sub, subA, foot, elements = { earth = 0..3, ... }, rows = { { key, a, b = { key, args }, tone, tip, el } } }
+-- ------------------------------------------------------------------ a card: zones of picture tiles
+-- d = { title, col, sub, foot (key), w, zones = { { ic, title, tip, right, half, tw, th, tiles = { { ic | pic | tex, v, sub, c, bar, bc, tip, badge, fn, sel, dim } } } },
+--       buttons = { { label, icon, fn, gold, off, tip } }, keep = fn (still true -> stays open) }
 local R = B:derive("HARMONIE_RNR_Report")
-local TONE = { good = COL.good, bad = COL.bad, gold = COL.gold, text = COL.text, dim = COL.dim }
-local EL = { "earth", "water", "wind", "fire" }
-local ELC = { earth = { 0.80, 0.62, 0.38 }, water = { 0.38, 0.70, 0.98 }, wind = { 0.62, 0.86, 0.72 }, fire = { 0.98, 0.48, 0.32 } }
--- rows = { { l = left, r = right, c = colour, tip, el, dim } }, d = { title (text), sub (text), foot (key), elements }
-function BX.open(d, rows)
-    if BX.reportBox then BX.reportBox:close() end
-    local h = fh(M) + 70 + #rows * (fh(S) + 7) + (d.elements and 56 or 0) + (d.foot and fh(S) * 2 + 8 or 0) + fh(S)
-    local o = R:new(500, math.max(180, h), d.title)
-    o.rows, o.d, o.sub = rows, d, d.sub
-    BX.reportBox = o:show()
-    LOG("report %s: %d line(s)", tostring(d.title), #rows)
+BX.Card = R
+local GAP = 6
+-- the height of a zone that is w wide
+local function zoneH(z, w)
+    z.n, z.cw = WIN.grid(w - 18, z.tw or 84, GAP, z.most)
+    return math.max(1, math.ceil(#z.tiles / z.n)) * ((z.th or 76) + GAP) - GAP + WIN.ZONE()
 end
+-- zones one under the other, two halves beside each other -> height
+local function layout(d, w)
+    local y, i = 0, 1
+    while i <= #d.zones do
+        local z, q = d.zones[i], d.zones[i + 1]
+        if z.half and q and q.half then
+            local hw = math.floor((w - 8) / 2)
+            local h = math.max(zoneH(z, hw), zoneH(q, hw))
+            z.x, z.y, z.w, z.h = 0, y, hw, h
+            q.x, q.y, q.w, q.h = w - hw, y, hw, h
+            y, i = y + h + 8, i + 2
+        else
+            z.x, z.y, z.w, z.h = 0, y, w, zoneH(z, w)
+            y, i = y + z.h + 8, i + 1
+        end
+    end
+    return y
+end
+function BX.card(d)
+    if BX.reportBox then BX.reportBox:close() end
+    local w = d.w or 520
+    local zh = layout(d, w - 32)
+    local o = R:new(w, fh(M) + 40 + zh + (d.sub and fh(S) + 8 or 0) + (d.buttons and fh(S) + 24 or 0), d.title)
+    o.d, o.accent = d, d.col
+    BX.reportBox = o:show()
+    local n = 0
+    for _, z in ipairs(d.zones) do n = n + #z.tiles end
+    LOG("card %s: %d zone(s), %d picture(s)", tostring(d.title), #d.zones, n)
+    return o
+end
+function R:onClose() if BX.reportBox == self then BX.reportBox = nil end end
+function R:drawTiles(z, x, y, w)
+    for i, t in ipairs(z.tiles) do
+        local tx, ty = x + ((i - 1) % z.n) * (z.cw + GAP), y + math.floor((i - 1) / z.n) * ((z.th or 76) + GAP)
+        self:tile(tx, ty, z.cw, z.th or 76, t.ic, t.v, t)
+    end
+end
+function R:body(x, y, w, h)
+    local d = self.d
+    local bottom = y + h
+    if d.sub then self:txt(fit(d.sub, w), x, y, COL.dim); y = y + fh(S) + 8 end
+    if d.foot then self:icon("eye", x + w - fh(S) - 4, self.topH + 7, fh(S) + 2, 0.8); self:hit(x + w - fh(S) - 8, self.topH + 4, fh(S) + 10, fh(S) + 6, nil, T(d.foot)) end
+    if d.buttons then
+        local bh = fh(S) + 14
+        local n = #d.buttons
+        local bw = math.floor((w - (n - 1) * 8) / n)
+        bottom = bottom - bh - 8
+        for i, q in ipairs(d.buttons) do self:button(x + (i - 1) * (bw + 8), bottom + 8, q.label or "", not q.off and q.fn or nil, { w = bw, h = bh, icon = q.icon, gold = q.gold, col = d.col, tip = q.tip, off = q.off }) end
+    end
+    if self.layW ~= w then self.layW = w; layout(d, w - 8) end
+    self:scrolled("box", x, y, w, bottom - y, function(cy)
+        local last = cy
+        for _, z in ipairs(d.zones) do
+            if cy + z.y + z.h > y and cy + z.y < bottom then
+                local ix, iy, iw = self:zone(x + z.x, cy + z.y, z.w, z.h, z.ic, z.title, { col = z.col or d.col, tip = z.tip, right = z.right, rcol = z.rcol })
+                self:drawTiles(z, ix, iy, iw)
+            end
+            last = math.max(last, cy + z.y + z.h)
+        end
+        return last
+    end)
+end
+
+-- ------------------------------------------------------------------ report: rows of facts as pictures
+-- { title, sub, subA, foot, rows = { { key, a, b = { key, args }, tone, tip, ic, ic2, bar } } }
+local TONE = { good = COL.good, bad = COL.bad, gold = COL.gold, text = COL.text, dim = COL.dim }
+-- the symbol of a fact (the key without IGUI_RNR_)
+BX.ICON = {
+    Es_health = "health", Es_wound = "stress", Es_none = "yes",
+    Lk_size = "tree", Lk_health = "health", Lk_hits = "axe", Lk_noAxe = "axe", Lk_logs = "wall", Lk_logsNone = "warn", Lk_strength = "trap", Lk_caught = "cage", Lk_bait = "carrot", Lk_owner = "person", Lk_away = "run",
+    Lk_herbFor = "health", Lk_state = "leaf", Lk_herbNeed = "list", Lk_quality = "xp", Lk_power = "gauge", Lk_for = "person", Lk_by = "crown",
+    Lk_kind = "sword", Lk_damage = "fist", Lk_speed = "run", Lk_dps = "chart", Lk_crit = "aim", Lk_reach = "steps", Lk_cond = "shield", Lk_wear = "wait", Lk_sharp = "whet",
+}
+function BX.iconOf(key) return BX.ICON[tostring(key):gsub("^IGUI_RNR_", "")] end
+-- a row { l, r, c, tip, dim, ic, ic2, bar, tex } -> a tile
+function BX.tileOf(r)
+    local tip = r.l .. (r.r and "|" .. r.r or "") .. (r.tip and "|" .. r.tip or "")
+    local ic = r.ic and tostring(r.ic):gsub("^ic_", "") or "look"
+    local ic2 = r.ic2 and tostring(r.ic2):gsub("^ic_", "") or nil
+    return { ic = ic, badge = ic2, v = r.v or r.r or "", c = r.c, dim = r.dim and not r.r, tip = tip, bar = r.bar, bc = r.bar and r.c or nil, tex = r.tex }
+end
+function BX.open(d, rows)
+    local zones, tiles = {}, {}
+    for _, r in ipairs(rows) do tiles[#tiles + 1] = BX.tileOf(r) end
+    zones[1] = { ic = d.ic or "look", title = d.zone or T("IGUI_RNR_Z_facts"), tw = d.tw or 104, th = 78, tiles = tiles }
+    return BX.card({ title = d.title, sub = d.sub, foot = d.foot, col = d.col, zones = zones, w = 520 })
+end
+local GRADE = { 0.34, 0.67, 1 }
 function BX.report(d)
     local rows = {}
     for _, r in ipairs(d.rows or {}) do
-        rows[#rows + 1] = { l = BX.line(r.key, r.a), r = r.b and BX.line(r.b[1], { r.b[2] }) or nil, c = TONE[r.tone] or COL.text, tip = r.tip and T(r.tip) or nil, el = r.el, dim = r.tone == "dim" }
-    end
-    BX.open({ title = T(d.title), sub = d.sub and BX.line(d.sub, d.subA) or nil, foot = d.foot, elements = d.elements }, rows)
-end
-function R:onClose() if BX.reportBox == self then BX.reportBox = nil end end
-function R:body(x, y, w, h)
-    local bottom = y + h
-    if self.sub then self:txt(fit(self.sub, w), x, y, COL.text); y = y + fh(S) + 8 end
-    if self.d.elements then
-        -- the four elements of the old healers: the taller, the more out of balance
-        local cw = math.floor(w / 4)
-        for i, el in ipairs(EL) do
-            local g = tonumber(self.d.elements[el]) or 0
-            local cx = x + (i - 1) * cw
-            self:rect(cx, y, cw - 6, 40, 0.8, COL.panel)
-            self:rect(cx, y, 3, 40, 1, ELC[el])
-            self:txt(fit(T("IGUI_RNR_El_" .. el), cw - 18), cx + 9, y + 3, ELC[el])
-            for k = 1, 3 do self:rect(cx + 9 + (k - 1) * 18, y + 27, 15, 6, 1, k <= g and (g == 3 and COL.bad or ELC[el]) or COL.gap) end
-            self:hit(cx, y, cw - 6, 40, nil, T("IGUI_RNR_El_" .. el .. "_t"))
+        local q = { l = BX.line(r.key, r.a), r = r.b and BX.line(r.b[1], { r.b[2], r.b[3] }) or nil, c = TONE[r.tone] or COL.text, tip = r.tip and T(r.tip) or nil, dim = r.tone == "dim" }
+        q.ic, q.ic2, q.bar, q.v = r.ic or BX.iconOf(r.key), r.ic2, r.bar, r.v
+        for _, v in ipairs(r.a or {}) do
+            v = tostring(v)
+            local an, way = v:match("^IGUI_RNR_An_(%w+)$"), v:match("^IGUI_RNR_Way_(%u+)$")
+            if an then q.ic = K.Nature.icon(an); q.r = q.r or "" end
+            if way then q.ic2, q.v = "to_" .. way, tostring(r.a[2]) end
         end
-        y = y + 50
+        -- a grade 0 .. 3 is a bar, not a word
+        local g = tonumber(r.b and tostring(r.b[1]):match("^IGUI_RNR_%u%l_g(%d)$"))
+        if g then q.bar, q.v = GRADE[g] or 0, "" end
+        if g == 0 then q.c = COL.good end
+        rows[#rows + 1] = q
     end
-    local foot = self.d.foot and wrap(T(self.d.foot), w, S) or {}
-    local fy = bottom - #foot * (fh(S) + 1)
-    local rh = fh(S) + 7
-    self:scrolled("box", x, y, w, fy - y - 4, function(cy)
-        for _, r in ipairs(self.rows) do
-            if cy + rh > y and cy < fy then
-                self:rect(x, cy, w - 8, rh - 2, 0.55, COL.panel)
-                if r.el then self:rect(x, cy, 3, rh - 2, 1, ELC[r.el]) end
-                local rw = r.r and tw(r.r) + 12 or 0
-                self:txt(fit(r.l, w - 30 - rw), x + (r.dim and 26 or 11), cy + 2, r.dim and COL.dim or COL.text)
-                if r.r then self:txtR(r.r, x + w - 14, cy + 2, r.c) end
-                if r.tip then self:hit(x, cy, w - 8, rh - 2, nil, r.l .. "|" .. r.tip) end
-            end
-            cy = cy + rh
-        end
-        return cy
-    end)
-    for i, l in ipairs(foot) do self:txt(l, x, fy + (i - 1) * (fh(S) + 1), COL.sub) end
+    local a = d.ab and K.ABILITY[d.ab]
+    BX.open({ title = T(d.title), sub = d.sub and BX.line(d.sub, d.subA) or nil, foot = d.foot, col = a and K.PROFS[a.prof].rgb or nil }, rows)
 end
 
 -- ------------------------------------------------------------------ yes or no
@@ -173,7 +235,7 @@ local A = B:derive("HARMONIE_RNR_Ask")
 BX.ASK_MS = 30000
 function BX.ask(id, from, abId)
     if BX.askBox then BX.askBox:close() end
-    local o = A:new(430, fh(M) + fh(S) * 6 + 74, C.abilityName(abId))
+    local o = A:new(430, fh(M) + fh(S) + 186, C.abilityName(abId))
     o.id, o.from, o.ab, o.till = id, from, abId, K.nowMs() + BX.ASK_MS
     BX.askBox = o:show()
     LOG("%s asks for %s", tostring(from), tostring(abId))
@@ -191,13 +253,19 @@ end
 function A:body(x, y, w, h)
     local left = math.ceil((self.till - K.nowMs()) / 1000)
     if left <= 0 then return self:close() end
-    local cy = self:para(T("IGUI_RNR_Ask", self.from, C.abilityName(self.ab)), x, y, w, COL.text, S, 2) + 4
-    self:para(T("IGUI_RNR_D_" .. self.ab:gsub("%.", "_")), x, cy, w, COL.dim, S, 3)
-    local bh = fh(S) + 14
-    local by = y + h - bh
+    local a = K.ABILITY[self.ab]
+    self:artTile(x, y, 96, a, "on", { quiet = true })
+    self:icon("person", x + 110, y, 32)
+    self:txt(fit(self.from, w - 152, M), x + 148, y + (32 - fh(M)) / 2, COL.gold, M)
+    self:para(T("IGUI_RNR_Ask", self.from, C.abilityName(self.ab)), x + 110, y + 38, w - 112, COL.text, S, 3)
+    local by = y + 104
+    self:icon("wait", x, by - 2, 18)
+    self:meter(x + 24, by + 3, w - 24, 8, left * 1000 / BX.ASK_MS, left < 8 and COL.bad or COL.gold)
+    local bh = fh(S) + 16
+    by = y + h - bh
     local bw = math.floor((w - 10) / 2)
-    self:button(x, by, T("IGUI_RNR_Ask_Yes"), function() self:answer(true) end, { w = bw, h = bh, gold = true })
-    self:button(x + bw + 10, by, T("IGUI_RNR_Ask_No", tostring(left)), function() self:answer(false) end, { w = bw, h = bh })
+    self:button(x, by, T("IGUI_RNR_Ask_Yes"), function() self:answer(true) end, { w = bw, h = bh, gold = true, icon = "check" })
+    self:button(x + bw + 10, by, T("IGUI_RNR_Ask_No", tostring(left)), function() self:answer(false) end, { w = bw, h = bh, icon = "close" })
 end
 
 C.H.report = function(args) BX.report(args) end

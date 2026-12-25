@@ -21,4 +21,188 @@ module Base
         Medical = true,
         OnEat = HARMONIE_RNR_OnDrink,
     }
+
+    /* preserved fish of the Seafood Chef: only the server makes them */
+    item RNR_DriedFish
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Icon = RNR_DriedFish,
+        Weight = 0.15,
+        FoodType = Fish,
+        HungerChange = -22.0,
+        ThirstChange = 5.0,
+        Calories = 205.0,
+        Carbohydrates = 1.0,
+        Lipids = 12.0,
+        Proteins = 28.5,
+        DaysFresh = 120,
+        DaysTotallyRotten = 240,
+        EvolvedRecipe = Soup:15;Stew:15;Stir fry:15;Rice:15;Pasta:15;Salad:10;Sandwich:5,
+        EvolvedRecipeName = Fish,
+    }
+    item RNR_SmokedFish
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Icon = RNR_SmokedFish,
+        Weight = 0.2,
+        FoodType = Fish,
+        HungerChange = -25.0,
+        UnhappyChange = -5,
+        Calories = 215.0,
+        Carbohydrates = 1.0,
+        Lipids = 12.5,
+        Proteins = 28.5,
+        DaysFresh = 60,
+        DaysTotallyRotten = 120,
+        EvolvedRecipe = Pizza:15;Soup:15;Stew:15;Pie:15;Rice:15;Pasta:15;Salad:10;Sandwich:5;Burger:10,
+        EvolvedRecipeName = Fish,
+    }
+    item RNR_PickledFish
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Icon = RNR_PickledFish,
+        Weight = 0.6,
+        FoodType = Fish,
+        HungerChange = -48.0,
+        Calories = 420.0,
+        Carbohydrates = 4.0,
+        Lipids = 24.0,
+        Proteins = 57.0,
+        DaysFresh = 180,
+        DaysTotallyRotten = 360,
+        ReplaceOnUse = Base.EmptyJar,
+        WorldStaticModel = JarGlass_Ground,
+    }
+
+    /* 1.6.0: made by the Tanner, the Tracker, the Trapper and the Chef */
+    item RNR_FineLeather
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Icon = RNR_FineLeather,
+        Weight = 0.5,
+        Tooltip = Tooltip_RNR_FineLeather,
+    }
+    item RNR_TrailMap
+    {
+        DisplayCategory = Junk,
+        ItemType = base:normal,
+        Icon = RNR_TrailMap,
+        Weight = 0.1,
+        Tooltip = Tooltip_RNR_TrailMap,
+    }
+    item RNR_TrapAlarm
+    {
+        DisplayCategory = Trapping,
+        ItemType = base:normal,
+        Icon = RNR_TrapAlarm,
+        Weight = 0.5,
+        Tooltip = Tooltip_RNR_TrapAlarm,
+    }
+    /* a plate of the Grand Feast: its numbers come from the dish it was cut from */
+    item RNR_FeastPlate
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Icon = RNR_FeastPlate,
+        Weight = 0.4,
+        HungerChange = -10.0,
+        Calories = 100.0,
+        Carbohydrates = 10.0,
+        Lipids = 5.0,
+        Proteins = 5.0,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        CustomEatSound = Eat,
+    }
+
+    /* 1.7.0: workshop and building. Only the server makes them. The tags are the game's own kinds of tools */
+    item RNR_MultiTool
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 2.0,
+        Tags = base:hammer;base:saw;base:screwdriver;base:pliers,
+        Icon = RNR_MultiTool,
+        Tooltip = Tooltip_RNR_MultiTool,
+    }
+    item RNR_ToolKit
+    {
+        DisplayCategory = Tool,
+        ItemType = base:normal,
+        Weight = 4.0,
+        Tags = base:hammer;base:saw;base:screwdriver;base:wrench;base:pliers,
+        Icon = RNR_ToolKit,
+        Tooltip = Tooltip_RNR_ToolKit,
+    }
+    item RNR_Alloy
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_Alloy,
+        Tooltip = Tooltip_RNR_Alloy,
+    }
+    item RNR_AlloyLight
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_AlloyLight,
+        Tooltip = Tooltip_RNR_MasterAlloy,
+    }
+    item RNR_AlloyStrong
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_AlloyStrong,
+        Tooltip = Tooltip_RNR_MasterAlloy,
+    }
+    item RNR_AlloyTough
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_AlloyTough,
+        Tooltip = Tooltip_RNR_MasterAlloy,
+    }
+    item RNR_BatteryPack
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:drainable,
+        Weight = 6.0,
+        UseDelta = 0.00001,
+        Icon = RNR_BatteryPack,
+        Tooltip = Tooltip_RNR_BatteryPack,
+    }
+    item RNR_Sensor
+    {
+        DisplayCategory = Electronics,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = RNR_Sensor,
+        Tooltip = Tooltip_RNR_Sensor,
+    }
+    item RNR_SealedJar
+    {
+        DisplayCategory = Container,
+        ItemType = base:container,
+        Weight = 1.5,
+        Capacity = 6,
+        WeightReduction = 5,
+        Icon = RNR_SealedJar,
+        Tooltip = Tooltip_RNR_SealedJar,
+    }
+    item RNR_FireBrick
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = RNR_FireBrick,
+        Tooltip = Tooltip_RNR_FireBrick,
+    }
 }

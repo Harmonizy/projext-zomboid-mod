@@ -1,3 +1,20 @@
 {
-    "Base.RNR_HerbRemedy": "ยาสมุนไพร"
+    "Base.RNR_MultiTool": "เครื่องมืออเนกประสงค์",
+    "Base.RNR_ToolKit": "ชุดเครื่องมือชั้นครู",
+    "Base.RNR_Alloy": "โลหะผสม",
+    "Base.RNR_AlloyLight": "โลหะชั้นครู (เบา)",
+    "Base.RNR_AlloyStrong": "โลหะชั้นครู (แข็งแกร่ง)",
+    "Base.RNR_AlloyTough": "โลหะชั้นครู (ทนสึกหรอ)",
+    "Base.RNR_BatteryPack": "ชุดสำรองไฟ",
+    "Base.RNR_Sensor": "เซนเซอร์ตรวจซอมบี้",
+    "Base.RNR_SealedJar": "โหลปิดผนึก",
+    "Base.RNR_FireBrick": "อิฐทนไฟ",
+    "Base.RNR_HerbRemedy": "ยาสมุนไพร",
+    "Base.RNR_DriedFish": "ปลาแห้ง",
+    "Base.RNR_SmokedFish": "ปลารมควัน",
+    "Base.RNR_PickledFish": "ปลาดองในโหล",
+    "Base.RNR_FineLeather": "หนังคุณภาพสูง",
+    "Base.RNR_TrailMap": "แผนที่ร่องรอย",
+    "Base.RNR_TrapAlarm": "สายเตือนภัย",
+    "Base.RNR_FeastPlate": "จานงานเลี้ยง"
 }

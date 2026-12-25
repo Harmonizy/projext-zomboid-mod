@@ -227,7 +227,7 @@ function FX.use(p, e, args)
     local d = FX.DEF[abId]
     if not d or not d.use then return false, "IGUI_RNR_NoEffectYet" end
     if not K.on("AbilityEffects") then return false, "IGUI_RNR_Why_effectsOff" end
-    if not K.active(e, abId) then return false, "IGUI_RNR_Why_paused" end
+    if not K.active(e, abId) then return false, K.abOff(abId) and "IGUI_RNR_Cond_off" or "IGUI_RNR_Why_paused" end
     if call(p, "isDead") or call(p, "isAsleep") then return false, "IGUI_RNR_Why_notNow" end
     if FX.running(p, abId) then return false, "IGUI_RNR_Why_running" end
     local left = FX.left(e, abId)
@@ -236,8 +236,10 @@ function FX.use(p, e, args)
     if ok then
         FX.startCd(e, abId)
         LOG("%s used %s (cooldown %.0f s)", S.key(p), abId, FX.cooldown(abId))
+        K.used(p, abId)
     elseif ok == false then
         LOG("%s could not use %s: %s", S.key(p), abId, tostring(why))
+        K.tally(abId, "no")
     end
     return ok, why, a1, a2
 end
@@ -278,6 +280,7 @@ function FX.answer(target, args)
     if ok then
         FX.startCd(e, q.ab)
         LOG("%s used %s on %s", q.from, q.ab, q.to)
+        K.used(p, q.ab, "on " .. q.to)
     end
     if why then tell(p, why, a1, nil, ok == false) end
     FX.pushTimes(p, e)
@@ -335,6 +338,7 @@ function FX.onTick()
                 LOG("%s: %s ended", key, abId)
             else
                 n = n + 1
+                K.tally(abId, "on")
                 if d.tick then
                     local ok, err = pcall(d.tick, o.p, e, o)
                     if not ok then K.logOnce("tick:" .. abId, "Effects", "%s FAILED while running: %s", abId, tostring(err)) end
