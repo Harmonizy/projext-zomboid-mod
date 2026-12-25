@@ -43,5 +43,15 @@
     "Sandbox_RNR_APMost": "AP: highest price of a point",
     "Sandbox_RNR_APMost_tooltip": "No point costs more than this.",
     "Sandbox_RNR_APRefund": "AP: given back (percent)",
-    "Sandbox_RNR_APRefund_tooltip": "What a player gets for taking the AP out of a point. 0 = nothing, 100 = all."
+    "Sandbox_RNR_APRefund_tooltip": "What a player gets for taking the AP out of a point. 0 = nothing, 100 = all.",
+    "Sandbox_RNR_APAbility1": "AP: ability of level 2",
+    "Sandbox_RNR_APAbility1_tooltip": "Price of this ability of every profession. 0 = free.",
+    "Sandbox_RNR_APAbility2": "AP: ability of level 4",
+    "Sandbox_RNR_APAbility2_tooltip": "Price of this ability of every profession. 0 = free.",
+    "Sandbox_RNR_APAbility3": "AP: ability of level 6",
+    "Sandbox_RNR_APAbility3_tooltip": "Price of this ability of every profession. 0 = free.",
+    "Sandbox_RNR_APAbility4": "AP: ability of level 8",
+    "Sandbox_RNR_APAbility4_tooltip": "Price of this ability of every profession. 0 = free.",
+    "Sandbox_RNR_APAbility5": "AP: ability of level 10",
+    "Sandbox_RNR_APAbility5_tooltip": "Price of this ability of every profession. 0 = free."
 }

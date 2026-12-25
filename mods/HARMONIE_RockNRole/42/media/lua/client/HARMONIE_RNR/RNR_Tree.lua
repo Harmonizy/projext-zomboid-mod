@@ -209,6 +209,10 @@ function W:condWords(conds, st)
         elseif c.id == "left" or c.id == "right" then s = s .. T(c.text, K.skillName(c.extra), tostring(c.need), tostring(c.have))
         elseif c.id == "before" then s = s .. T(c.text, C.abilityName(c.extra))
         elseif c.id == "ap" then s = s .. (c.extra == "paid" and T("IGUI_RNR_Cond_apPaid") or T(c.text, tostring(c.need), tostring(c.have)))
+        elseif c.id == "items" then
+            local l = {}
+            for i, q in ipairs(c.extra or {}) do l[i] = K.Box.itemName(q.type) .. " " .. q.have .. "/" .. q.n end
+            s = s .. T(c.text, table.concat(l, ", "))
         else s = s .. T(c.text, c.have, c.need) end
     end
     return s
@@ -242,13 +246,18 @@ function W:clickLevel(id, k)
     local st = C.st
     local at, pr = K.INDEX[id], K.PROFS[self.job]
     if at and id ~= pr.left and id ~= pr.right then self:selectJob(at) end
+    -- the panel shows this point only. A press that would spend AP needs the
+    -- point to be shown already: the first one never costs anything
+    local again = self.sel ~= nil and self.sel.id == id and self.sel.k == k
+    self.sel = { id = id, k = k }
     self.flash = { id = id, at = K.nowMs() }
     local lv = K.lv(st, id)
     if k <= lv then C.tell(K.skillName(id) .. "  " .. T("IGUI_RNR_LvN", tostring(k)) .. ": " .. T("IGUI_RNR_LvDone")); return end
     if not K.locked(id) then C.tell(T("IGUI_RNR_NotHeld")); return end
     if k > lv + 1 then C.tell(T("IGUI_RNR_LvFirst", tostring(lv + 1)), true); return end
     local ok = K.levelCheck(st, id)
-    if ok then C.tell(T("IGUI_RNR_Sent", K.skillName(id) .. "  " .. T("IGUI_RNR_LvN", tostring(lv + 1)))); C.send("level", { id = id, to = lv + 1 })
+    if ok and not again and not K.apSettled(st, id) then C.tell(T("IGUI_RNR_Nd_again", tostring(K.apNext(st))))
+    elseif ok then C.tell(T("IGUI_RNR_Sent", K.skillName(id) .. "  " .. T("IGUI_RNR_LvN", tostring(lv + 1)))); C.send("level", { id = id, to = lv + 1 })
     else
         -- everything that is missing: XP, AP
         local _, conds = K.levelCheck(st, id)
@@ -259,8 +268,12 @@ function W:clickLevel(id, k)
 end
 function W:clickAbility(abId)
     local state = self:abilityState(C.st, abId)
-    self:selectJob(K.ABILITY[abId].prof, abId)
-    if state == "ready" then C.tell(T("IGUI_RNR_Sent", C.abilityName(abId))); C.send("open", { ab = abId })
+    local a = K.ABILITY[abId]
+    local again = self.sel ~= nil and self.sel.ab == abId
+    self:selectJob(a.prof, abId)
+    self.sel = { ab = abId }
+    if state == "ready" and not again and K.abPrice(a) > 0 and not K.abPaid(C.st, abId) then C.tell(T("IGUI_RNR_Nd_again", tostring(K.abPrice(a))))
+    elseif state == "ready" then C.tell(T("IGUI_RNR_Sent", C.abilityName(abId))); C.send("open", { ab = abId })
     elseif state == "locked" then
         -- the first thing that is missing
         local _, conds = K.abilityCheck(C.st, abId)
@@ -358,6 +371,11 @@ function W:drawWheel(g, st)
             if seen(p) then
                 local over = kind == "level" and what == id and at == k
                 local d = Q.node[k] * R * (over and 1.30 or 1)
+                if self.sel and self.sel.id == id and self.sel.k == k then
+                    local o = d * 2.1
+                    self:pic("glow", p[1] - o / 2, p[2] - o / 2, o, o, 1, COL.white)
+                    d = d * 1.25
+                end
                 if k <= lv then self:pic(ON[k], p[1] - d / 2, p[2] - d / 2, d, d, 1, c)
                 elseif k == lv + 1 then
                     if ready then
@@ -390,9 +408,11 @@ function W:drawWheel(g, st)
                     self:pic("glow", q[1] - o / 2, q[2] - o / 2, o, o, 0.95, p.rgb)
                     d = d * 1.12
                     self:pic(WIN.artOf(a), q[1] - d / 2, q[2] - d / 2, d, d, 1, COL.white)
-                elseif crisp or chosen or over then
+                elseif crisp or chosen or over or K.abPaid(st, a.id) then
                     self:pic(WIN.artOf(a), q[1] - d / 2, q[2] - d / 2, d, d, 1, WIN.tintOf((chosen or over) and "on" or state))
                 end
+                -- filled with AP, not open yet
+                if state ~= "on" and state ~= "paused" and K.abPaid(st, a.id) then self:icon("ap", q[1] + d * 0.12, q[2] + d * 0.12, d * 0.45) end
             end
         end
     end
@@ -547,24 +567,44 @@ function W:wingWords(g, st, q)
     self:levelButton(x, y + 4, ww, st, id, c)
 end
 
+-- taking AP back: from the highest filled point of a skill, or from an ability.
+-- -> what the press does (nil: nothing to take), its tip, pressed once already?
+function W:backOf(st, id, abId)
+    local key, fn, tip, ask
+    if abId then
+        local a = K.ABILITY[abId]
+        if not K.abPaid(st, abId) then return nil, T("IGUI_RNR_Why_apNone"), false end
+        local back = tostring(K.abBack(a))
+        key = abId
+        fn = function() C.send("apBack", { ab = abId }) end
+        tip = T("IGUI_RNR_Ap_backAb", C.abilityName(abId), back) .. (K.opened(st, abId) and "|" .. T("IGUI_RNR_Ap_backClose") or "")
+        ask = T("IGUI_RNR_Ap_sureAb", C.abilityName(abId), back)
+    else
+        local top, back = K.apTop(st, id), tostring(K.apBack(st))
+        if not top then return nil, T("IGUI_RNR_Why_apNone"), false end
+        key = id .. top
+        fn = function() C.send("apBack", { id = id, to = top }) end
+        tip = T("IGUI_RNR_Ap_back", K.skillName(id), tostring(top), back)
+        if top == K.lv(st, id) and top > K.lv({ lv = st.start }, id) then tip = tip .. "|" .. T("IGUI_RNR_Ap_backDown", tostring(top - 1)) end
+        ask = T("IGUI_RNR_Ap_sure", K.skillName(id), tostring(top), back)
+    end
+    local sure = self.apSure ~= nil and self.apSure.key == key and K.nowMs() - self.apSure.at <= 4000
+    return function()
+        if sure then self.apSure = nil; return fn() end
+        self.apSure = { key = key, at = K.nowMs() }
+        C.tell(ask, true)
+    end, tip .. "|" .. T("IGUI_RNR_Ap_twice"), sure
+end
+
 -- ------------------------------------------------------------------ AP: fill the next point early, take the last one back (two presses)
 function W:apButtons(x, y, d, st, id)
-    local k, top = K.apFill(st, id), K.apTop(st, id)
+    local k = K.apFill(st, id)
     local price, have = K.apNext(st), K.apHave(st)
     local can = k ~= nil and have >= price
     self:iconButton(x, y, d, "ap", can and function() C.send("apFill", { id = id, to = k }) end or nil,
         k and T("IGUI_RNR_Ap_fill", K.skillName(id), tostring(k), tostring(price)) .. "|" .. T(can and "IGUI_RNR_Ap_fillTip" or "IGUI_RNR_Ap_short", tostring(have)) or T("IGUI_RNR_Why_apFull"))
-    local sure = self.apSure
-    if sure and (sure.id ~= id or sure.k ~= top or K.nowMs() - sure.at > 4000) then sure = nil end
-    local back = K.apBack(st)
-    local tip = top and T("IGUI_RNR_Ap_back", K.skillName(id), tostring(top), tostring(back)) or T("IGUI_RNR_Why_apNone")
-    if top and top == K.lv(st, id) and top > K.lv({ lv = st.start }, id) then tip = tip .. "|" .. T("IGUI_RNR_Ap_backDown", tostring(top - 1)) end
-    if top then tip = tip .. "|" .. T("IGUI_RNR_Ap_twice") end
-    self:iconButton(x + d + 5, y, d, "apback", top and function()
-        if sure then self.apSure = nil; return C.send("apBack", { id = id, to = top }) end
-        self.apSure = { id = id, k = top, at = K.nowMs() }
-        C.tell(T("IGUI_RNR_Ap_sure", K.skillName(id), tostring(top), tostring(back)), true)
-    end or nil, tip)
+    local fn, tip, sure = self:backOf(st, id)
+    self:iconButton(x + d + 5, y, d, "apback", fn, tip)
     if sure then self:frame(x + d + 3, y - 2, d + 4, d + 4, 0.4 + 0.6 * self.pulse, COL.bad) end
 end
 
@@ -610,6 +650,8 @@ function W:drawPanel(g, st)
     local i = self.job
     local pr = K.PROFS[i]
     local c = pr.rgb
+    local sel = self.sel
+    if sel then return self:drawNode(x, y, w, h, st, sel) end
     self:card(x, y, w, h)
     self:hit(x, y, w, h, nil, nil, true)
     -- head: a tall one with the big picture when the panel has room for it,
@@ -692,6 +734,157 @@ function W:drawPanel(g, st)
     self:drawAbility(ix, cy, iw, y + h - cy - 8, st, K.ABILITY[self.abil], c)
 end
 -- the chosen ability in a zone of its own
+-- a condition in a few letters
+function W:condShort(q)
+    if q.id == "before" then return C.abilityName(q.extra) end
+    if q.id == "ap" then return q.extra == "paid" and T("IGUI_RNR_Cond_apPaid") or T("IGUI_RNR_Ap_n", tostring(q.need)) end
+    if q.id == "items" then return T("IGUI_RNR_Nd_items") end
+    return K.skillName(q.extra) .. " " .. tostring(q.have) .. "/" .. tostring(q.need)
+end
+-- the one thing that can be done with an ability now: { label, function, icon, tip }
+function W:abilityAct(st, a, state)
+    local open = state == "on" and C.windowOf(a.id) or nil
+    if state == "ready" then
+        local cost = K.apOn() and not K.abPaid(st, a.id) and K.abPrice(a) or 0
+        return { T("IGUI_RNR_Open") .. (cost > 0 and "  " .. T("IGUI_RNR_Ap_n", tostring(cost)) or ""), function() C.send("open", { ab = a.id }) end, "ic_unlock",
+            T("IGUI_RNR_OpenTip") .. (cost > 0 and "|" .. T("IGUI_RNR_Ap_tipPay", tostring(cost), tostring(K.apHave(st) - cost)) or "") }
+    elseif open then return { T(K.FX.DEF[a.id].window == "herbs" and "IGUI_RNR_Hb_Open" or "IGUI_RNR_OpenWindow"), open, "ic_tool", T("IGUI_RNR_OpenWindowTip") }
+    elseif state == "on" and K.isHotbar(a) and K.works(a.id) then
+        for s = 1, K.ULT do if st.eq[s] == a.id then return nil end end
+        return { T("IGUI_RNR_ToSlot"), function() self.pick = a.id; self:setTab("active") end, "ic_press", T("IGUI_RNR_ToSlotTip") }
+    end
+    return nil
+end
+
+-- ------------------------------------------------------------------ one point alone: the right side after a press on the wheel
+-- what it needs: a row for each condition
+function W:needRows(x, y, w, rows)
+    local rh = fh(S) + 24
+    for _, q in ipairs(rows) do
+        self:tile(x, y, w, rh, q[1], q[2], { badge = q.ok and "yes" or nil, c = q.ok and COL.good or COL.text, bar = q.bar, bc = q.ok and COL.good or COL.gold, tip = q.tip })
+        y = y + rh + 5
+    end
+    return y
+end
+function W:condRow(q, st)
+    local tip = self:condWords({ q }, st):sub(6)
+    if q.id == "ap" then return { "ap", tip, ok = q.ok, tip = T("IGUI_RNR_Ap_stays"), bar = q.extra ~= "paid" and math.min(1, q.have / math.max(1, q.need)) or nil } end
+    if q.id == "xp" then return { "xp", tip, ok = q.ok, tip = tip, bar = math.min(1, math.max(0, q.have) / math.max(1, q.need)) } end
+    if q.id == "items" then return { "bag", tip, ok = q.ok, tip = tip } end
+    if q.id == "before" then return { "gem", tip, ok = q.ok, tip = tip } end
+    return { "level", tip, ok = q.ok, tip = tip, bar = q.need and math.min(1, q.have / math.max(1, q.need)) or nil }
+end
+function W:drawNode(x, y, w, h, st, sel)
+    local a = sel.ab and K.ABILITY[sel.ab]
+    local id, k = sel.id, sel.k
+    local c = a and K.PROFS[a.prof].rgb or C.rgbOf(id)
+    local lv = id and K.lv(st, id) or 0
+    self:card(x, y, w, h)
+    self:hit(x, y, w, h, nil, nil, true)
+    -- head: the point large, its name, where it stands; back to the profession
+    local d = math.floor(math.max(72, math.min(128, h * 0.15, w * 0.3)))
+    local hh = d + 20
+    self:rect(x + 1, y + 1, w - 2, hh, 0.20, c)
+    self:rect(x + 1, y + 1, 4, hh, 1, c)
+    local state = a and self:abilityState(st, a.id) or k <= lv and "on" or k == lv + 1 and C.isReady(st, id) and "ready" or "locked"
+    if a then self:pic(WIN.artOf(a), x + 14, y + 10, d, d, 1, state == "paused" and WIN.tintOf(state) or COL.white)
+    else self:pic((k <= lv and ON or OF)[k], x + 14, y + 10, d, d, 1, k <= lv and c or state == "ready" and COL.white or K.apPaid(st, id, k) and COL.gold or COL.sub) end
+    local job = self.job
+    local face = fh(S) * 2 + 8
+    local bx, by = x + w - face - 10, y + 10
+    self:pic("p_" .. K.PROFS[job].id, bx, by, face, face)
+    self:frame(bx, by, face, face, 1, self:over(bx, by, face, face) and COL.white or K.PROFS[job].rgb)
+    self:hit(bx, by, face, face, function() self.sel = nil end, C.profName(job) .. "|" .. T("IGUI_RNR_Nd_over"), true)
+    local tx = x + d + 26
+    local room = bx - tx - 8
+    local name = a and C.abilityName(a.id) or K.skillName(id)
+    local f = tw(name, L) <= room and L or tw(name, M) <= room and M or S
+    local ty = y + 12
+    self:txt(fit(name, room, f), tx, ty, COL.text, f)
+    ty = ty + fh(f) + 2
+    self:txt(fit(a and C.profName(a.prof) .. "  " .. T("IGUI_RNR_LvN", tostring(a.lv)) or T("IGUI_RNR_LvN", tostring(k)), room), tx, ty, c)
+    ty = ty + fh(S) + 4
+    local word = a and T("IGUI_RNR_State_" .. state) or state == "on" and T("IGUI_RNR_LvDone") or state == "ready" and T("IGUI_RNR_Legend_ready") or K.apPaid(st, id, k) and T("IGUI_RNR_Legend_paid") or T("IGUI_RNR_Legend_locked")
+    self:icon(state == "on" and "yes" or state == "ready" and "unlock" or state == "paused" and "wait" or "lock", tx, ty, fh(S))
+    self:txt(fit(word, x + w - tx - fh(S) - 14), tx + fh(S) + 5, ty, state == "on" and COL.good or state == "ready" and COL.white or state == "paused" and COL.bad or COL.dim)
+    -- the buttons, from the bottom up
+    local bh = fh(S) + 14
+    local foot = y + h - 10
+    local zx, zw = x + 8, w - 16
+    local function press(label, fn, icon, tip, gold, red)
+        foot = foot - bh
+        self:button(zx, foot, label, fn, { w = zw, h = bh, gold = gold, col = c, icon = icon, tip = tip })
+        if red then self:frame(zx - 1, foot - 1, zw + 2, bh + 2, 0.4 + 0.6 * self.pulse, COL.bad) end
+        foot = foot - 6
+    end
+    if K.apOn() and (a and K.abPaid(st, a.id) or id and k == K.apTop(st, id)) then
+        local fn, tip, sure = self:backOf(st, id, a and a.id)
+        press(T("IGUI_RNR_Nd_back", tostring(a and K.abBack(a) or K.apBack(st))), fn, "ic_apback", tip, false, sure)
+    end
+    if a then
+        local bt = self:abilityAct(st, a, state)
+        if bt then press(bt[1], bt[2], bt[3], bt[4], true)
+        elseif state == "locked" and K.apOn() and not K.abPaid(st, a.id) then
+            local can = K.apHave(st) >= K.abPrice(a)
+            press(T("IGUI_RNR_Nd_fill", tostring(K.abPrice(a))), can and function() C.send("apFill", { ab = a.id }) end or nil, "ic_ap", T(can and "IGUI_RNR_Nd_fillAbTip" or "IGUI_RNR_Ap_short", tostring(K.apHave(st))))
+        end
+    elseif k > lv then
+        if k == lv + 1 then foot = foot - bh; self:levelButton(zx, foot, zw, st, id, c); foot = foot - 6 end
+        if k == K.apFill(st, id) and K.apFor(id) and state ~= "ready" then
+            local can = K.apHave(st) >= K.apNext(st)
+            press(T("IGUI_RNR_Nd_fill", tostring(K.apNext(st))), can and function() C.send("apFill", { id = id, to = k }) end or nil, "ic_ap", T(can and "IGUI_RNR_Ap_fillTip" or "IGUI_RNR_Ap_short", tostring(K.apHave(st))))
+        end
+    end
+    -- what it does / what it leads to
+    local cy = y + hh + 10
+    if a then
+        local ls = WIN.wrap(T("IGUI_RNR_D_" .. a.id:gsub("%.", "_")), zw - 18, S)
+        local chipsH = fh(S) + 12
+        local ix, iy, iw = self:zone(zx, cy, zw, WIN.ZONE() + chipsH + #ls * (fh(S) + 1) + 6, WIN.typeIcon(a), T("IGUI_RNR_Nd_does"), { col = K.isUlt(a) and COL.gold or c })
+        iy = self:chips(ix, iy, iw, C.factChips(a)) + 3
+        for i, l in ipairs(ls) do self:txt(l, ix, iy + (i - 1) * (fh(S) + 1), COL.text) end
+        cy = cy + WIN.ZONE() + chipsH + #ls * (fh(S) + 1) + 16
+    end
+    -- what it needs (nothing any more once it is there)
+    local rows = {}
+    if a then
+        if state == "locked" or state == "ready" then
+            local _, conds = K.abilityCheck(st, a.id)
+            for i, q in ipairs(conds) do rows[i] = self:condRow(q, st) end
+        elseif state == "paused" then rows[1] = { "wait", T("IGUI_RNR_PausedWhy", tostring(a.lv)), tip = T("IGUI_RNR_PausedWhy", tostring(a.lv)) } end
+    elseif k > lv and K.locked(id) then
+        if k > lv + 1 then rows[1] = { "level", T("IGUI_RNR_LvFirst", tostring(k - 1)), tip = T("IGUI_RNR_LvFirst", tostring(k - 1)) } end
+        local base = K.total(id, k - 1)
+        local have, need = math.max(0, K.xp(st, id) - base), K.total(id, k) - base
+        rows[#rows + 1] = self:condRow({ id = "xp", text = "IGUI_RNR_Cond_xp", ok = have >= need - 0.001, have = math.min(have, need), need = need }, st)
+        if K.apFor(id) then
+            local paid, next1 = K.apPaid(st, id, k), k == K.apFill(st, id)
+            if paid or next1 then rows[#rows + 1] = self:condRow({ id = "ap", text = "IGUI_RNR_Cond_ap", ok = paid or K.apHave(st) >= K.apNext(st), have = K.apHave(st), need = K.apNext(st), extra = paid and "paid" or nil }, st)
+            else rows[#rows + 1] = { "ap", T("IGUI_RNR_Nd_order"), tip = T("IGUI_RNR_Nd_order") } end
+        end
+        local _, conds = K.levelCheck({ lv = { [id] = k - 1 }, xp = st.xp, ap = st.ap }, id)
+        for _, q in ipairs(conds) do if q.id ~= "xp" and q.id ~= "ap" then rows[#rows + 1] = self:condRow(q, st) end end
+    end
+    if #rows > 0 then
+        local zh = WIN.ZONE() + #rows * (fh(S) + 29) + 2
+        local ix, iy, iw = self:zone(zx, cy, zw, zh, "list", T("IGUI_RNR_Nd_needs"), { col = c })
+        self:needRows(ix, iy, iw, rows)
+        cy = cy + zh + 10
+    end
+    if id and K.INDEX[id] and k % 2 == 0 and cy + WIN.ZONE() + 2 * 62 <= foot then
+        -- the two abilities this level belongs to
+        local ix, iy, iw = self:zone(zx, cy, zw, WIN.ZONE() + 2 * 62, "gem", T("IGUI_RNR_Nd_leads"), { col = c })
+        local i1, i2 = K.profsOf(id)
+        for n, i in ipairs({ i1, i2 }) do
+            local q = K.PROFS[i].abilities[k / 2]
+            local ry = iy + (n - 1) * 62
+            local other = K.PROFS[i].left == id and K.PROFS[i].right or K.PROFS[i].left
+            self:artTile(ix, ry, 56, q, self:abilityState(st, q.id), { fn = function() self:selectJob(q.prof, q.id); self.sel = { ab = q.id } end })
+            self:txt(fit(C.abilityName(q.id), iw - 68, M), ix + 66, ry + 4, COL.text, M)
+            self:txt(fit(C.profName(i) .. "  +  " .. K.skillName(other) .. " " .. K.lv(st, other) .. "/" .. q.lv, iw - 68), ix + 66, ry + 6 + fh(M), K.lv(st, other) >= q.lv and COL.good or COL.dim)
+        end
+    end
+end
 local STATE_IC = { on = "yes", ready = "unlock", paused = "wait", locked = "lock" }
 function W:drawAbility(x, y, w, h, st, a, c)
     local state = self:abilityState(st, a.id)
@@ -700,15 +893,7 @@ function W:drawAbility(x, y, w, h, st, a, c)
     local bh = fh(S) + 12
     local bottom = zy + zh
     -- one thing to press, at the bottom
-    local open = state == "on" and C.windowOf(a.id) or nil
-    local bt
-    if state == "ready" then bt = { T("IGUI_RNR_Open"), function() C.send("open", { ab = a.id }) end, "ic_unlock", T("IGUI_RNR_OpenTip") }
-    elseif open then bt = { T(K.FX.DEF[a.id].window == "herbs" and "IGUI_RNR_Hb_Open" or "IGUI_RNR_OpenWindow"), open, "ic_tool", T("IGUI_RNR_OpenWindowTip") }
-    elseif state == "on" and K.isHotbar(a) and K.works(a.id) then
-        local inSlot = false
-        for s = 1, K.ULT do if st.eq[s] == a.id then inSlot = true end end
-        if not inSlot then bt = { T("IGUI_RNR_ToSlot"), function() self.pick = a.id; self:setTab("active") end, "ic_press", T("IGUI_RNR_ToSlotTip") } end
-    end
+    local bt = self:abilityAct(st, a, state)
     if bt and zh > bh + 20 then
         self:button(zx, bottom - bh, bt[1], bt[2], { w = zw, h = bh, gold = true, col = c, icon = bt[3], tip = bt[4] })
         bottom = bottom - bh - 6
@@ -723,11 +908,7 @@ function W:drawAbility(x, y, w, h, st, a, c)
     local list = {}
     if state == "locked" or state == "ready" then
         local _, conds = K.abilityCheck(st, a.id)
-        for _, q in ipairs(conds) do
-            local before = q.id == "before"
-            list[#list + 1] = { q.ok and "yes" or "lock", before and C.abilityName(q.extra) or K.skillName(q.extra) .. " " .. tostring(q.have) .. "/" .. tostring(q.need),
-                { c = q.ok and COL.good or COL.text, tip = before and T(q.text, C.abilityName(q.extra)) or T(q.text, K.skillName(q.extra), tostring(q.need), tostring(q.have)) } }
-        end
+        for _, q in ipairs(conds) do list[#list + 1] = { q.ok and "yes" or "lock", self:condShort(q), { c = q.ok and COL.good or COL.text, tip = self:condWords({ q }, st):sub(6) } } end
     else
         for _, q in ipairs(C.factChips(a)) do list[#list + 1] = q end
         if state == "paused" then list[#list + 1] = { "wait", T("IGUI_RNR_State_paused"), { c = COL.bad, tip = T("IGUI_RNR_PausedWhy", tostring(a.lv)) } } end

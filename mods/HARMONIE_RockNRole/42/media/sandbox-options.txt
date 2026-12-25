@@ -35,7 +35,7 @@ option HARMONIE_RNR.ResetOldCharacters
 option HARMONIE_RNR.AbilityInOrder
 {
     type = boolean,
-    default = true,
+    default = false,
     page = HARMONIE_RNR,
     translation = RNR_AbilityInOrder,
 }
@@ -200,4 +200,54 @@ option HARMONIE_RNR.APRefund
     default = 50,
     page = HARMONIE_RNR,
     translation = RNR_APRefund,
+}
+
+option HARMONIE_RNR.APAbility1
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 100,
+    page = HARMONIE_RNR,
+    translation = RNR_APAbility1,
+}
+
+option HARMONIE_RNR.APAbility2
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 200,
+    page = HARMONIE_RNR,
+    translation = RNR_APAbility2,
+}
+
+option HARMONIE_RNR.APAbility3
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 400,
+    page = HARMONIE_RNR,
+    translation = RNR_APAbility3,
+}
+
+option HARMONIE_RNR.APAbility4
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 800,
+    page = HARMONIE_RNR,
+    translation = RNR_APAbility4,
+}
+
+option HARMONIE_RNR.APAbility5
+{
+    type = integer,
+    min = 0,
+    max = 100000,
+    default = 2000,
+    page = HARMONIE_RNR,
+    translation = RNR_APAbility5,
 }

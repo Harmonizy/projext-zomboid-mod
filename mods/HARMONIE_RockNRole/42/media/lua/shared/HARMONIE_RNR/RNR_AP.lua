@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - ROCK N ROLE 1.8.0: AP, the points that fill the skill points
+-- HARMONIE - ROCK N ROLE 1.9.0: AP, the points that fill the skill points
 -- (shared file; the numbers for both sides, the deciding part for the server)
 --
 -- A level needs two things: its XP (the game's own, gone with the character)
@@ -10,11 +10,13 @@
 --   * points can be filled before their XP is there, in order inside a skill
 --   * giving a point back pays a part of the price of the last one filled, so
 --     filling and giving back always loses the same part
+--   * an ability has a fixed price for its step (100, 200, 400, 800, 2000);
+--     it stays filled after death too, the next character opens it for nothing
 --   * levels from the profession and traits need no AP; Strength and Fitness
 --     neither
 --
 -- Store (server): global ModData "HARMONIE_RNR".ap = { [user] = {
---   have, n (points filled), got (all AP ever), paid = { [skill] = { [level] = true } },
+--   have, n (points filled), got (all AP ever), paid = { [skill] = { [level] = true } }, ab = { [ability] = true },
 --   seen = { ids of rewards already paid } } }
 --
 -- FOR OTHER MODS (server or single player only):
@@ -62,6 +64,9 @@ function K.apTop(st, id)
     for k = K.MAX, 1, -1 do if K.apPaid(st, id, k) then return k end end
     return nil
 end
+function K.abPrice(a) return a and K.apOn() and math.max(0, math.floor(K.num("APAbility" .. a.step))) or 0 end
+function K.abPaid(st, abId) return st ~= nil and st.ap ~= nil and st.ap.ab ~= nil and st.ap.ab[abId] == true end
+function K.abBack(a) return math.floor(K.abPrice(a) * math.max(0, math.min(100, K.num("APRefund"))) / 100) end
 -- goes up without spending AP now
 function K.apSettled(st, id) return not K.apFor(id) or K.apPaid(st, id, K.lv(st, id) + 1) end
 K.addLevelCondition({ id = "ap", text = "IGUI_RNR_Cond_ap", check = function(st, id, lv)
@@ -69,6 +74,41 @@ K.addLevelCondition({ id = "ap", text = "IGUI_RNR_Cond_ap", check = function(st,
     if K.apPaid(st, id, lv + 1) then return true, nil, nil, "paid" end
     return K.apHave(st) >= K.apNext(st), K.apHave(st), K.apNext(st)
 end })
+K.addAbilityCondition({ id = "ap", text = "IGUI_RNR_Cond_ap", check = function(st, a)
+    if not K.apOn() then return nil end
+    if K.abPaid(st, a.id) then return true, nil, nil, "paid" end
+    return K.apHave(st) >= K.abPrice(a), K.apHave(st), K.abPrice(a)
+end })
+
+-- ------------------------------------------------------------------ items a point asks for: EMPTY today, ready for later
+-- K.ITEMS.level["Axe:5"] or ["*:5"] (that level of every skill), K.ITEMS.ability["lumberjack.wood_sense"]
+-- or ["*:5"] (that step of every profession) = { { type = "Base.Nails", n = 5 }, ... }
+-- One entry is all it takes: both windows show it, the server checks it again and takes the items.
+K.ITEMS = K.ITEMS or { level = {}, ability = {} }
+function K.itemNeeds(kind, id, step)
+    local t = K.ITEMS[kind]
+    if kind == "level" then return t[tostring(id) .. ":" .. step] or t["*:" .. step] end
+    return t[id] or t["*:" .. step]
+end
+local function itemsOf(st, list)
+    if not list then return nil end
+    local p = st.p or K.Client and K.Client.me and K.Client.me()
+    local all, out = true, {}
+    for i, q in ipairs(list) do
+        local have = p and #K.Nature.find(p, { [q.type] = true }) or 0
+        out[i] = { type = q.type, n = q.n, have = have }
+        if have < q.n then all = false end
+    end
+    return all, nil, nil, out
+end
+K.addLevelCondition({ id = "items", text = "IGUI_RNR_Cond_items", check = function(st, id, lv) return itemsOf(st, K.itemNeeds("level", id, lv + 1)) end })
+K.addAbilityCondition({ id = "items", text = "IGUI_RNR_Cond_items", check = function(st, a) return itemsOf(st, K.itemNeeds("ability", a.id, a.step)) end })
+function S.payItems(p, list)
+    if not list then return end
+    local needs = {}
+    for i, q in ipairs(list) do needs[i] = { types = { [q.type] = true }, n = q.n } end
+    K.Nature.pay(p, { needs = needs })
+end
 
 -- ------------------------------------------------------------------ the account (server)
 function S.apBook(key)
@@ -76,13 +116,14 @@ function S.apBook(key)
     d.ap = d.ap or {}
     local b = d.ap[key]
     if not b then b = { have = 0, n = 0, got = 0, paid = {}, seen = {} }; d.ap[key] = b end
+    b.ab = b.ab or {}
     return b
 end
 function S.apOf(p) return S.apBook(S.key(p)) end
 -- for the state a client gets: never the list of reward ids
 function S.apState(p)
     local b = S.apOf(p)
-    return { have = b.have, n = b.n, got = b.got, paid = K.copy(b.paid) }
+    return { have = b.have, n = b.n, got = b.got, paid = K.copy(b.paid), ab = K.copy(b.ab) }
 end
 local function pay(p, id, k)
     local b = S.apOf(p)
@@ -108,6 +149,31 @@ function S.apFillNext(p, e, id, to)
     if math.floor(tonumber(to) or -1) ~= k then return false, "IGUI_RNR_Why_stale" end
     local ok, why, price = pay(p, id, k)
     return ok, why, price
+end
+-- an ability: with the Open button, or before its levels are there
+function S.apForAbility(p, abId)
+    local a, b = K.ABILITY[abId], S.apOf(p)
+    if not K.apOn() or b.ab[abId] then return true end
+    local price = K.abPrice(a)
+    if b.have < price then return false, "IGUI_RNR_Why_ap", price end
+    b.have = b.have - price
+    b.ab[abId] = true
+    LOG("%s: %s filled for %d AP (%d AP left)", S.key(p), abId, price, b.have)
+    return true, nil, price
+end
+function S.apBackAbility(p, e, abId)
+    local a, b = K.ABILITY[abId], S.apOf(p)
+    if not a or not K.apOn() then return false, "IGUI_RNR_Why_unknown" end
+    if not b.ab[abId] then return false, "IGUI_RNR_Why_apNone" end
+    -- one that runs or an ultimate that cools down stays where it is
+    if K.FX and K.FX.running and K.FX.running(p, abId) then return false, "IGUI_RNR_Why_apRuns" end
+    if e.eq[K.ULT] == abId and S.ultHeld(p, e) > 0 then return false, "IGUI_RNR_Why_ultHeld", math.ceil(S.ultHeld(p, e) / 1000) end
+    local back = K.abBack(a)
+    b.have = b.have + back
+    b.ab[abId], e.ab[abId] = nil, nil
+    for s = 1, K.ULT do if e.eq[s] == abId then e.eq[s] = nil end end
+    LOG("%s: %s given back for %d AP (%d AP)", S.key(p), abId, back, b.have)
+    return true, nil, back
 end
 -- take the AP out of the highest filled point. When it carries the level the
 -- character has now, that level goes down by one; the XP stays as it is
@@ -173,14 +239,24 @@ function K.addAP(who, amount, source, id)
 end
 
 -- ------------------------------------------------------------------ buttons
+local function abilityName(abId) return "IGUI_RNR_A_" .. tostring(abId):gsub("%.", "_") end
 S.H.apFill = function(p, e, args)
+    if args.ab ~= nil then
+        local ok, why, a1
+        if not K.ABILITY[args.ab] or not K.apOn() then ok, why = false, "IGUI_RNR_Why_unknown"
+        elseif S.apOf(p).ab[args.ab] or e.ab[args.ab] then ok, why = false, "IGUI_RNR_Why_already"
+        else ok, why, a1 = S.apForAbility(p, args.ab) end
+        S.push(p, e)
+        return K.toClient(p, "msg", ok and { key = "IGUI_RNR_Msg_apFilledAb", a1 = abilityName(args.ab) } or { key = why, a1 = a1 and tostring(a1) or nil, bad = true })
+    end
     local ok, why, a1 = S.apFillNext(p, e, args.id, args.to)
     S.push(p, e)
     if ok then K.toClient(p, "msg", { key = "IGUI_RNR_Msg_apFilled", a1 = "skill:" .. args.id, a2 = tostring(args.to) })
     else K.toClient(p, "msg", { key = why, a1 = a1 and tostring(a1) or nil, bad = true }) end
 end
 S.H.apBack = function(p, e, args)
-    local ok, why, a1 = S.apTakeBack(p, e, args.id, args.to)
+    local ok, why, a1
+    if args.ab ~= nil then ok, why, a1 = S.apBackAbility(p, e, args.ab) else ok, why, a1 = S.apTakeBack(p, e, args.id, args.to) end
     S.push(p, e)
     if ok then K.toClient(p, "msg", { key = "IGUI_RNR_Msg_apBack", a1 = tostring(a1) })
     else K.toClient(p, "msg", { key = why, a1 = a1 and tostring(a1) or nil, bad = true }) end

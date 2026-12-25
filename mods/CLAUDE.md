@@ -2470,6 +2470,24 @@
   and is logged: `[Window] click x, y: node <id> (zoom ..)`. Not confirmed yet
   that these were the owner's cause: no console.txt of that session.
 
+- ROCK N ROLE 1.9.0 (owner 2026-12-25), changes 1.8.0:
+  * Abilities cost AP too: 100/200/400/800/2000 by step (sandbox APAbility1-5),
+    fixed, NOT counted in the rising price of the round points. Paid ones are
+    in the account's `ab` and stay after death; the next character opens them
+    for nothing. Can be filled early; APRefund applies (closes the ability,
+    refused while it runs / an ultimate cools down).
+  * AbilityInOrder now defaults to false: the step before is not needed. A
+    world made before 1.9.0 keeps its saved true -> switch it off by hand.
+  * Right panel: W.sel = {id,k} or {ab} -> W:drawNode shows that point alone;
+    selectJob clears it (click a face, or the small face in the panel). A
+    click that would spend AP needs the point to be shown already, so the
+    first click never costs anything; without AP to pay one click is enough.
+  * Admin: target "*" = everyone online. Only S.FOR_ALL (addAp, addXp,
+    addXpAll, fill, fillAll); the server refuses the rest for all.
+  * Items as a condition: K.ITEMS.level["Axe:5"|"*:5"] and
+    K.ITEMS.ability[id|"*:step"] = {{type=,n=}}. EMPTY on purpose, only the
+    hook exists; shown, checked and taken by the server.
+  * Not tested in the real game.
 - ROCK N ROLE 1.8.0 (owner 2026-12-25): AP. A level = its XP (vanilla, new for
   every character) AND AP put into its round point (K.addLevelCondition "ap").
   shared RNR_AP.lua. AP and filled points belong to the ACCOUNT and stay after
