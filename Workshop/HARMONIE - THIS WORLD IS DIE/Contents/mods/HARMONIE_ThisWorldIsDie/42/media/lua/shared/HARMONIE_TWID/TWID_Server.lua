@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.1.0: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.2.0: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -7,6 +7,7 @@
 --   cleanup = { [id] = a closed area, until its last zombies are gone },
 --   presets = { [id] = { id, name, x, y, cfg, locks, ranges, by } },
 --   colony  = { x, y, w, h, px, py }      px, py = where people arrive
+--   rad     = { [user] = { v } }, sky     (TWID_Radiation, TWID_Sky)
 --   people  = { [user] = trip }, hist = { [user] = { ... } } }
 --
 -- A trip: { dir = "out" | "back", stage, area, to = {x,y,z}, from = {x,y,z}, n }
@@ -18,14 +19,21 @@
 -- Not there after 5 min -> back to where the trip began. Ready but nobody
 -- presses for 10 min -> back to the colony, the seat is free (sandbox).
 --
+-- Time is up: an area with people in it stays for OvertimeMinutes more
+-- (a.over, severe radiation), then the rest is brought back.
+-- a.exits = { { x, y, ok } }: one can only leave there (cfg.exits 0 = anywhere)
+-- a.hots  = { { x, y, r } }: hot spots, shown to admins only
+--
 -- Client -> server: hello, state, travel {area}, home, loaded {n}, enter,
 --   attacked, invite {who}, accept {id}, decline {id}, leave, kick {who},
 --   ready {on}, admin {op, ...}
--- Server -> client: state, presets, go, ready, entered, freed, shield, msg, note
+-- Server -> client: state, presets, go, ready, entered, freed, shield, msg, note, rad
 --============================================================================
 
 require "HARMONIE_TWID/TWID_Core"
 require "HARMONIE_TWID/TWID_Zombies"
+require "HARMONIE_TWID/TWID_Radiation"
+require "HARMONIE_TWID/TWID_Sky"
 local K = HARMONIE_TWID
 local call = K.call
 local Z = K.Zombies
@@ -44,8 +52,13 @@ S.partySeq = S.partySeq or 0
 function S.store()
     local d
     if ModData then d = ModData.getOrCreate("HARMONIE_TWID") else S.mem = S.mem or {}; d = S.mem end
-    if not d.v then d.v = 1 end
-    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist" }) do if type(d[k]) ~= "table" then d[k] = {} end end
+    if not d.v then d.v = 2 end
+    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad" }) do if type(d[k]) ~= "table" then d[k] = {} end end
+    if d.v < 2 then
+        -- areas from 0.1.0 had no ways out and no hot spots
+        for _, a in pairs(d.areas) do a.cfg = K.cleanCfg(a.cfg); a.cfg.exits, a.cfg.hot, a.exits, a.hots = 0, 0, {}, {} end
+        d.v = 2
+    end
     d.seq = d.seq or 0
     return d
 end
@@ -340,6 +353,7 @@ end
 function S.onDeath(p)
     if not K.authority() or not K.isPlayer(p) then return end
     local name = K.nameOf(p)
+    K.Rad.clear(S.store(), name)
     local t = S.store().people[name]
     if not t then return end
     history(name, t, "dead")
@@ -351,6 +365,7 @@ function S.onDeath(p)
 end
 -- a client came in (login, or a new character)
 function S.hello(p, name)
+    K.Rad.forget(name)
     local t = S.store().people[name]
     if t then
         t.off = nil
@@ -383,8 +398,10 @@ function S.openArea(by, args)
     a.id, a.by, a.openedAt = newId("a"), by, K.nowMs()
     a.endsAt = a.openedAt + a.cfg.minutes * 60000
     a.outfits, a.done, a.left, a.spawned = {}, {}, {}, 0
+    a.exits, a.hots = K.spread(a, a.cfg.exits), K.spread(a, a.cfg.hot)
+    for _, h in ipairs(a.hots) do h.r = K.rand(8, 16) end
     d.areas[a.id] = a
-    LOG("area %s \"%s\" opened by %s at %d,%d (%s %dx%d, %d min, %d people, up to %d zombies)", a.id, a.name, tostring(by), a.x, a.y, a.cfg.shape, a.cfg.w, a.cfg.h, a.cfg.minutes, a.cfg.people, K.zombieBudget(a.cfg))
+    LOG("area %s \"%s\" opened by %s at %d,%d (%s %dx%d, %d min, %d people, up to %d zombies, %s, %d ways out, %d hot spots)", a.id, a.name, tostring(by), a.x, a.y, a.cfg.shape, a.cfg.w, a.cfg.h, a.cfg.minutes, a.cfg.people, K.zombieBudget(a.cfg), a.cfg.kind, #a.exits, #a.hots)
     S.note("IGUI_TWID_Note_open", a.name, a.cfg.minutes)
     S.dirty = true
     return a
@@ -402,6 +419,57 @@ function S.closeArea(id, why)
     for _, name in ipairs(inside) do S.sendBack(name, d.people[name], "closed") end
     S.dirty = true
     return true
+end
+
+-- the time is up -> true when it stays a little for the people inside
+function S.overtime(id, a, map, now)
+    local d = S.store()
+    local inside, late = 0, {}
+    for name, t in pairs(d.people) do
+        if t.dir == "out" and t.area == id then
+            if (t.stage == "in" or t.stage == "guard") and map[name] then inside = inside + 1 else late[#late + 1] = name end
+        end
+    end
+    local ms = K.num("OvertimeMinutes") * 60000
+    if inside == 0 or now >= a.endsAt + ms then return false end
+    if not a.over then
+        a.over = true
+        LOG("area %s \"%s\": time is up, %d still inside, %d min more", id, a.name, inside, K.num("OvertimeMinutes"))
+        S.note("IGUI_TWID_Note_over", a.name, string.format("%.0f", K.num("OvertimeMinutes")), true)
+        -- who is still on the loading screen (or offline) does not go in any more
+        for _, name in ipairs(late) do S.sendBack(name, d.people[name], "closed") end
+        S.dirty = true
+    end
+    return true
+end
+-- a way out is chosen before its ground is loaded: put it on a free square as soon as it is
+function S.checkExits(a)
+    for _, e in ipairs(a.exits or {}) do
+        if not e.ok and Z.square(e.x, e.y, 0) then
+            local bx, by
+            for r = 0, 20 do
+                for dx = -r, r do
+                    for dy = -r, r do
+                        if not bx and math.max(math.abs(dx), math.abs(dy)) == r and K.inArea(a, e.x + dx, e.y + dy) and Z.usable(Z.square(e.x + dx, e.y + dy, 0)) then bx, by = e.x + dx, e.y + dy end
+                    end
+                end
+                if bx then break end
+            end
+            if bx then e.x, e.y, e.ok = bx, by, true
+            else
+                e.x, e.y = K.randomTile(a)
+                LOG("area %s: a way out had no free ground, moved to %d,%d", a.id, e.x, e.y)
+            end
+            S.dirty = true
+        end
+    end
+end
+-- may this person leave the area here? -> true, or false and the tiles to go
+function S.atExit(p, t)
+    local a = S.store().areas[t.area]
+    if not a or #(a.exits or {}) == 0 or K.isAdmin(p) then return true end
+    local _, far = K.nearExit(a, p:getX(), p:getY())
+    return far <= K.EXIT_REACH, far
 end
 
 -- ------------------------------------------------------------------ party
@@ -496,6 +564,7 @@ function S.ADMIN.extend(p, args)
     n = K.clamp(math.floor(n), -720, 720)
     a.endsAt = math.max(K.nowMs() + 30000, a.endsAt + n * 60000)
     if a.endsAt - K.nowMs() > a.cfg.warn * 60000 then a.warned = nil end
+    a.over = nil
     return true
 end
 local function presetFrom(args)
@@ -551,11 +620,18 @@ function S.ADMIN.bring(p, args)
     S.sendBack(args.who, t, "admin")
     return true
 end
+-- for trying things out: my own radiation
+function S.ADMIN.rad(p, args)
+    if type(args.v) ~= "number" or args.v ~= args.v then return false end
+    S.store().rad[K.nameOf(p)] = { v = K.clamp(args.v, 0, 100) }
+    return true
+end
 function S.ADMIN.dump(p)
     local d = S.store()
     for id, a in pairs(d.areas) do LOG("dump area %s \"%s\" %d,%d left %s seats %d zombies made %d loaded %d", id, a.name, a.x, a.y, K.clock(a.endsAt - K.nowMs()), S.seats(id), a.spawned or 0, a.alive or 0) end
     for id, c in pairs(d.cleanup) do LOG("dump clean-up %s: %d kinds left", id, K.countOf(c.outfits)) end
     for n, t in pairs(d.people) do LOG("dump trip %s: %s %s area %s to %d,%d shield %s", n, t.dir, t.stage, tostring(t.area), t.to.x, t.to.y, tostring(t.shield)) end
+    for n, r in pairs(d.rad) do LOG("dump radiation %s: %.1f", n, r.v) end
     for id, q in pairs(S.parties) do LOG("dump party %s: %s", id, table.concat(q.members, ", ")) end
     return true
 end
@@ -565,7 +641,8 @@ function S.stateFor(p, name)
     local d, now = S.store(), K.nowMs()
     local st = { v = K.VERSION, areas = {}, colony = d.colony, online = {}, invites = {}, hist = d.hist[name] or {} }
     for id, a in pairs(d.areas) do
-        st.areas[#st.areas + 1] = { id = id, name = a.name, x = a.x, y = a.y, cfg = a.cfg, left = a.endsAt - now, opened = now - a.openedAt, seats = S.seats(id) }
+        st.areas[#st.areas + 1] = { id = id, name = a.name, x = a.x, y = a.y, cfg = a.cfg, left = a.endsAt - now, opened = now - a.openedAt, seats = S.seats(id),
+            exits = a.exits, hots = K.isAdmin(p) and a.hots or nil, over = a.over, overLeft = a.over and a.endsAt + K.num("OvertimeMinutes") * 60000 - now or nil }
     end
     local t = d.people[name]
     if t then st.me = { dir = t.dir, stage = t.stage, area = t.area, name = t.areaName, guard = t.guardUntil and t.guardUntil - now or nil } end
@@ -632,6 +709,8 @@ function S.handle(p, command, args)
     local t = S.store().people[name]
     if command == "home" then
         if not t or t.dir ~= "out" or (t.stage ~= "in" and t.stage ~= "guard") then return say(p, "IGUI_TWID_Why_notin", nil, nil, true) end
+        local ok, far = S.atExit(p, t)
+        if not ok then return say(p, "IGUI_TWID_Why_noexit", math.ceil(far), nil, true) end
         return S.sendBack(name, t, "home")
     elseif command == "loaded" then
         if t and args.n == t.n then t.loaded = true end
@@ -657,7 +736,7 @@ function S.onTick()
     local ending = {}
     for id, a in pairs(d.areas) do
         local left = a.endsAt - now
-        if left <= 0 then ending[#ending + 1] = id
+        if left <= 0 then if not S.overtime(id, a, map, now) then ending[#ending + 1] = id end
         elseif not a.warned and left <= a.cfg.warn * 60000 then
             a.warned = true
             S.note("IGUI_TWID_Note_warn", a.name, math.max(1, math.ceil(left / 60000)), true)
@@ -677,6 +756,9 @@ function S.onTick()
             players[#players + 1] = { x = p:getX(), y = p:getY(), hidden = t ~= nil and t.stage ~= "in" and t.stage ~= "guard" }
         end
         Z.tick(d, now, players)
+        for _, a in pairs(d.areas) do S.checkExits(a) end
+        K.Rad.tick(d, now, map)
+        K.Sky.tick(d, now)
     end
     if S.dirty and now - (S.pushedAt or 0) >= 700 then S.pushAll() end
 end
@@ -688,6 +770,6 @@ if Events then
         Events.OnClientCommand.Add(function(module, command, p, args) if module == K.NET then S.handle(p, command, args) end end)
     end
 end
-LOG("THIS WORLD IS DIE %s loaded (phase 1)", K.VERSION)
+LOG("THIS WORLD IS DIE %s loaded (phase 2)", K.VERSION)
 
 return S

@@ -2637,9 +2637,9 @@ Owner's new season: survival EXTRACTION in a toxic world, the colony is the
 hub. Not a gate defence. Own code; the owner's reference mod (Dungeon Gate,
 no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
 - PHASES: 1 (0.1.0, done) window, admin page, areas, party, travel, loading
-  screen, zombies. 2 dark sky, radiation (Modern Status bar for the amount,
-  Moodle Framework for the 3 exposure levels), masks / filters, HUD,
-  extraction points. 3 loot refill + vehicles (tagged ones only). 4 missions,
+  screen, zombies. 2 (0.2.0, done) dark sky, radiation (Modern Status bar
+  for the amount, Moodle Framework for the 3 exposure levels), masks /
+  filters, HUD, extraction points. 3 loot refill + vehicles (tagged ones only). 4 missions,
   rewards, balance. Fields for later phases exist (`live = false` in
   K.FIELDS), are saved, and the page says they have no effect.
 - `shared/HARMONIE_TWID/`: TWID_Core (K.FIELDS, dice, geometry), TWID_Server
@@ -2660,7 +2660,23 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   "arrived" is < 1 tile (with 3 people stayed in the water; test_water).
 - Texts: tools/texts_twid.py (also sandbox-options.txt). Pictures:
   tools/art_twid.py; the owner may put own frames under the same names.
-- NOT tried in the real game: UIWorldMap inside our window (MapUtils names;
+- RADIATION (TWID_Radiation): table of places in its head; server counts once
+  a second, d.rad[user].v 0-100, client only shows ("rad"). 1 point = -1 %
+  endurance ceiling (server + own client clamp down, never add). Goes down
+  only in the colony (or where there is none at all); no colony set = no
+  radiation outside trips. Masks by the game's tags (gasmask, respirator,
+  improvisedgasmask, scba, hazmatsuit), getUsedDelta = what is LEFT.
+- WAYS OUT: a.exits, chosen at opening, moved to a free square once loaded;
+  leaving only within K.EXIT_REACH (admins anywhere). Time up with people
+  inside = a.over, OvertimeMinutes with severe radiation, then brought back.
+- SKY (TWID_Sky): climate ADMIN values of floats 2, 9, 11, set on the world
+  side only; d.sky = ours, given back when the option goes off.
+- mod.info requires MoodleFramework and ModernStatus; the Lua also runs
+  without them (TWID_Status).
+- NOT tried in the real game: masks' getUsedDelta / hasFilter and their sync,
+  the three climate values in MP and how dark they look (DayDarkness), the
+  syncPlayerStats mask, ReduceGeneralHealth on the server, WorldMarkers ring
+  and arrow, the Modern Status bar on an old config, UIWorldMap inside our window (MapUtils names;
   falls back to a grid, the log line says which), teleport against the
   anti-cheat of an MP server for non-admins, ghost / invulnerable flags in
   MP, zombie removal and doZombieSpeed on the server, the health argument of

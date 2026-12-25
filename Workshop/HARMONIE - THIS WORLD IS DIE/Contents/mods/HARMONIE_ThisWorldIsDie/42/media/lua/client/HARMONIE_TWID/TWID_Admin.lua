@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.1.0: the admin page (client)
+-- HARMONIE - THIS WORLD IS DIE 0.2.0: the admin page (client)
 --
 -- Three parts: saved settings and what is open now (left), the settings of a
 -- new area (middle), the map to choose its place (right). The draft lives
@@ -159,7 +159,7 @@ function W:adminLeft(x, y, w, h)
             local rh = fh(S) * 3 + 32
             self:rect(x + 10, ly, w - 24, rh, 1, COL.gap)
             self:hit(x + 10, ly, w - 24, rh, function() self.map:show(a.x, a.y, a.cfg.w * 1.5) end, a.name .. "|" .. T("IGUI_TWID_OpenLineTip"), true)
-            local cl = K.clock(C.left(a.left))
+            local cl = a.over and T("IGUI_TWID_TimeUp") or K.clock(C.left(a.left))
             self:txtR(cl, x + w - 22, ly + 6, COL.gold)
             self:txt(fit(a.name, w - 60 - tw(cl)), x + 18, ly + 6, COL.text)
             self:txt(fit(T("IGUI_TWID_OpenLine", a.seats .. "/" .. a.cfg.people, string.format("%.0f", n[1]), string.format("%.0f", n[2])), w - 48), x + 18, ly + 9 + fh(S), COL.dim)

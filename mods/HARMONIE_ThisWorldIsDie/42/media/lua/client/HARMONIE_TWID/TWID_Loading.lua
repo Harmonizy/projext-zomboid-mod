@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.1.0: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.2.0: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -182,6 +182,8 @@ end
 
 -- ------------------------------------------------------------------ small lines at the top of the screen while away
 local H = ISPanel:derive("HARMONIE_TWID_Line")
+-- the colours of the radiation levels 0 - 3
+LO.LEVEL = { { 0.52, 0.86, 0.46 }, { 0.96, 0.86, 0.36 }, { 1, 0.62, 0.28 }, { 1, 0.36, 0.30 } }
 function LO.lines()
     local out = {}
     local now = K.nowMs()
@@ -194,10 +196,25 @@ function LO.lines()
         if a then
             local left = C.left(a.left)
             local late = left < a.cfg.warn * 60000
-            out[#out + 1] = { T("IGUI_TWID_Hud_area", a.name, K.clock(left)), late and 1 or 0.92, late and 0.45 or 0.93, late and 0.36 or 0.88 }
+            if a.over then out[#out + 1] = { T("IGUI_TWID_Hud_over", K.clock(C.left(a.overLeft))), 1, 0.36, 0.30 }
+            else out[#out + 1] = { T("IGUI_TWID_Hud_area", a.name, K.clock(left)), late and 1 or 0.92, late and 0.45 or 0.93, late and 0.36 or 0.88 } end
             local p = C.me()
+            local e, far = nil, 0
+            if p then e, far = K.nearExit(a, p:getX(), p:getY()) end
+            if e and far <= K.EXIT_REACH then out[#out + 1] = { T("IGUI_TWID_Hud_atexit"), 0.52, 0.86, 0.46 }
+            elseif e then out[#out + 1] = { T("IGUI_TWID_Hud_exit", string.format("%.0f", far), T("IGUI_TWID_Dir_" .. K.compass(e.x - p:getX(), e.y - p:getY()))), 0.62, 0.84, 1 } end
             if p and not K.inArea(a, p:getX(), p:getY()) then out[#out + 1] = { T("IGUI_TWID_Hud_outside"), 1, 0.55, 0.42 } end
         end
+    end
+    local r = C.rad
+    if r and not C.load and (r.lv > 0 or r.v >= 1) then
+        local c = LO.LEVEL[r.lv + 1]
+        out[#out + 1] = { T("IGUI_TWID_Hud_rad", string.format("%.0f", math.floor(r.v)), T("IGUI_TWID_Level_" .. r.lv)), c[1], c[2], c[3], r.v / 100 }
+    end
+    if r and not C.load and r.raw > 0 then
+        if not r.mask then out[#out + 1] = { T("IGUI_TWID_Hud_nomask"), 1, 0.55, 0.42 }
+        elseif r.left <= 0 then out[#out + 1] = { T("IGUI_TWID_Hud_nofilter"), 1, 0.45, 0.36 }
+        else local low = r.left <= 0.25; out[#out + 1] = { T("IGUI_TWID_Hud_filter", string.format("%.0f", math.ceil(r.left * 100 - 0.001))), low and 1 or 0.72, low and 0.55 or 0.76, low and 0.42 or 0.70 } end
     end
     return out
 end
@@ -219,7 +236,7 @@ for _, m in ipairs({ "onMouseDown", "onMouseUp", "onRightMouseDown", "onRightMou
 function LO.showLines()
     if LO.hud then LO.hud:removeFromUIManager() end
     local w = 600
-    local h = H:new((getCore():getScreenWidth() - w) / 2, 64, w, 90)
+    local h = H:new((getCore():getScreenWidth() - w) / 2, 64, w, 220)
     h.background, h.moveWithMouse = false, false
     h:initialise()
     h:addToUIManager()

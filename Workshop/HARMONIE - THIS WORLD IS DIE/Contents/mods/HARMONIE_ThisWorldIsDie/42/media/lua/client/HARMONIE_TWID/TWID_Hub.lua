@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.1.0: joins the HARMONIE hub from here
+-- HARMONIE - THIS WORLD IS DIE 0.2.0: joins the HARMONIE hub from here
 -- (client). Same way as ROCK N ROLE: the hub files live in our other mods,
 -- this file adds to them at run time. Without the hub the mod works alone.
 --============================================================================
@@ -9,6 +9,8 @@ require "HARMONIE_TWID/TWID_Loading"
 require "HARMONIE_TWID/TWID_Pages"
 require "HARMONIE_TWID/TWID_Admin"
 require "HARMONIE_TWID/TWID_Float"
+require "HARMONIE_TWID/TWID_Status"
+require "HARMONIE_TWID/TWID_Exit"
 local K = HARMONIE_TWID
 local C = K.Client
 K.HubLink = K.HubLink or {}
@@ -31,6 +33,7 @@ function HL.debug(add, player, target)
     if target or not K.isAdmin(player) then return end
     add(K.T("IGUI_TWID_Dbg_Open"), function() K.openWindow("admin") end)
     add(K.T("IGUI_TWID_Dbg_Dump"), function() C.send("admin", { op = "dump" }) end)
+    for _, n in ipairs({ 0, 50, 95 }) do add(K.T("IGUI_TWID_Dbg_Rad", tostring(n)), function() C.send("admin", { op = "rad", v = n }) end) end
     add(K.T("IGUI_TWID_Dbg_Icon"), function() K.Float.resetPlace() end)
 end
 function HL.link(why)

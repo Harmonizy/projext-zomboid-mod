@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.1.0: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.2.0: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -165,6 +165,16 @@ function C.H.shield(a)
         if o then K.setShield(o, a.on == true) end
     end
 end
+function C.H.rad(a)
+    if a.off then C.rad = nil; return end
+    C.rad = a
+    -- the filter in our own bag shows the same as on the server
+    local p = C.me()
+    if a.item and a.left and isClient and isClient() then
+        local it = call(call(p, "getWornItems"), "getItemById", a.item)
+        if it then call(it, "setUsedDelta", a.left) end
+    end
+end
 function C.H.drop() K.dropShield(C.me()) end
 function C.H.msg(a) C.tell(K.T(a.key, a.a1, a.a2), a.bad) end
 function C.H.note(a) C.tell(K.T(a.key, a.a1, a.a2), a.bad) end
@@ -218,6 +228,14 @@ function C.onTick()
             C.tell(K.T("IGUI_TWID_Msg_silent"), true)
         end
     end
+    local q = C.rad
+    if q and q.v >= 1 then
+        K.Rad.capEndurance(p, q.v, 0)
+        if q.v >= 100 then
+            if call(p, "isRunning") then call(p, "setRunning", false) end
+            if call(p, "isSprinting") then call(p, "setSprinting", false) end
+        end
+    end
     if now - (C.slowAt or 0) >= 1000 then
         C.slowAt = now
         if C.mine then K.setShield(p, true) end
@@ -239,7 +257,7 @@ if Events then
     if Events.OnCreatePlayer then
         Events.OnCreatePlayer.Add(function(i)
             if (tonumber(i) or 0) ~= 0 then return end
-            C.load, C.guardUntil, C.mine, C.locked, C.others = nil, nil, false, nil, {}
+            C.load, C.guardUntil, C.mine, C.locked, C.others, C.rad = nil, nil, false, nil, {}, nil
             if K.Loading and K.Loading.close then K.Loading.close() end
             C.helloAt = K.nowMs() + 2500
         end)

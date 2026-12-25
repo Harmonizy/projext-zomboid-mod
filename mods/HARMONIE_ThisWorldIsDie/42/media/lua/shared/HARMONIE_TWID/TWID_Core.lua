@@ -1,13 +1,15 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.1.0: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.2.0: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
 -- players travel there by warp, search, and come back. Not a gate defence.
 --
--- PHASE 1 (this version): window, admin page with presets and random, areas
--- that open and close, people limit, party, random landing, loading screen
--- both ways, 10 s protection, our zombies appear and are taken away again.
+-- PHASE 1: window, admin page with presets and random, areas that open and
+-- close, people limit, party, random landing, loading screen both ways, 10 s
+-- protection, our zombies appear and are taken away again.
+-- PHASE 2 (this version): dark sky, radiation, masks and filters, ways out,
+-- the last minutes after the time is up.
 -- Fields with live = false are kept and shown, but do nothing yet.
 --
 -- This file has only pure rules: fields, random, geometry, checks.
@@ -16,7 +18,7 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.1.0"
+K.VERSION = "0.2.0"
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12
@@ -112,7 +114,8 @@ end
 function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
-K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20 }
+K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, TravelFromColonyOnly = true, ZombiesPerSecond = 20,
+    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadiationPercent = 100, RecoverSeconds = 30, RadiationHurtPerMinute = 10, FilterMinutes = 30, DarkSky = true, DayDarkness = 55 }
 function K.on(name)
     local t = SandboxVars and SandboxVars[K.SV]
     local v = t and t[name]
@@ -134,6 +137,8 @@ K.FIELDS = {
     { id = "h", g = "size", min = 40, max = 1200, step = 20, def = 300, r = { 160, 500 }, live = true },
     { id = "minutes", g = "time", min = 5, max = 720, step = 5, def = 60, r = { 30, 120 }, live = true },
     { id = "warn", g = "time", min = 1, max = 30, step = 1, def = 5, r = { 3, 10 }, live = true },
+    -- ways out; 0 = return from anywhere
+    { id = "exits", g = "time", min = 0, max = 8, step = 1, def = 3, r = { 2, 4 }, live = true },
     { id = "people", g = "people", min = 1, max = 200, step = 1, def = 20, r = { 8, 30 }, live = true },
     { id = "party", g = "people", min = 1, max = 20, step = 1, def = 4, r = { 2, 6 }, live = true },
     -- zombies on 100 x 100 tiles
@@ -143,8 +148,8 @@ K.FIELDS = {
     { id = "zsprint", g = "zombies", min = 0, max = 100, step = 5, def = 5, r = { 0, 25 }, live = true, unit = "pc" },
     { id = "zback", g = "zombies", opts = { "off", "on" }, def = "off", live = true },
     { id = "zbackmin", g = "zombies", min = 5, max = 120, step = 5, def = 20, r = { 10, 40 }, live = true },
-    { id = "kind", g = "type", opts = { "normal", "contaminated", "danger" }, def = "normal", live = false },
-    { id = "hot", g = "type", min = 0, max = 10, step = 1, def = 0, r = { 0, 4 }, live = false },
+    { id = "kind", g = "type", opts = { "normal", "contaminated", "danger" }, def = "normal", live = true },
+    { id = "hot", g = "type", min = 0, max = 10, step = 1, def = 0, r = { 0, 4 }, live = true },
     { id = "loot", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
     { id = "lfood", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
     { id = "lmed", g = "loot", min = 0, max = 500, step = 10, def = 100, r = { 50, 200 }, live = false, unit = "pc" },
@@ -255,6 +260,39 @@ function K.randomTile(a)
         if K.inArea(a, x, y, -6) then return math.floor(x), math.floor(y) end
     end
     return math.floor(a.x), math.floor(a.y)
+end
+-- n random places far from each other
+function K.spread(a, n)
+    local out = {}
+    for _ = 1, n do
+        local bx, by, best = nil, nil, -1
+        for _ = 1, 12 do
+            local x, y = K.randomTile(a)
+            local d = 99999
+            for _, o in ipairs(out) do d = math.min(d, K.dist(x, y, o.x, o.y)) end
+            if d > best then bx, by, best = x, y, d end
+        end
+        out[#out + 1] = { x = bx, y = by }
+    end
+    return out
+end
+-- the way out next to x, y -> it, tiles to go
+K.EXIT_REACH = 5
+function K.nearExit(a, x, y)
+    local e, best = nil, 99999
+    for _, q in ipairs(a.exits or {}) do
+        local d = K.dist(x, y, q.x + 0.5, q.y + 0.5)
+        if d < best then e, best = q, d end
+    end
+    return e, best
+end
+-- on the map north is up: 1 N, 2 NE, 3 E ... 8 NW
+function K.compass(dx, dy)
+    local ax, ay = math.abs(dx), math.abs(dy)
+    if ax > ay * 2.4 then return dx > 0 and 3 or 7 end
+    if ay > ax * 2.4 then return dy > 0 and 5 or 1 end
+    if dx > 0 then return dy > 0 and 4 or 2 end
+    return dy > 0 and 6 or 8
 end
 function K.dist(x1, y1, x2, y2) return math.sqrt((x1 - x2) ^ 2 + (y1 - y2) ^ 2) end
 -- 75 min -> "1:15:00", 62 s -> "01:02"

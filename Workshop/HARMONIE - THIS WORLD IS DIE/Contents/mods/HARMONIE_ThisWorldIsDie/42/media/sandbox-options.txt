@@ -55,3 +55,87 @@ option HARMONIE_TWID.ZombiesPerSecond
     page = HARMONIE_TWID,
     translation = TWID_ZombiesPerSecond,
 }
+
+option HARMONIE_TWID.OvertimeMinutes
+{
+    type = integer,
+    min = 0,
+    max = 30,
+    default = 5,
+    page = HARMONIE_TWID,
+    translation = TWID_OvertimeMinutes,
+}
+
+option HARMONIE_TWID.Radiation
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_Radiation,
+}
+
+option HARMONIE_TWID.RadiationOutside
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_RadiationOutside,
+}
+
+option HARMONIE_TWID.RadiationPercent
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 100,
+    page = HARMONIE_TWID,
+    translation = TWID_RadiationPercent,
+}
+
+option HARMONIE_TWID.RecoverSeconds
+{
+    type = integer,
+    min = 1,
+    max = 600,
+    default = 30,
+    page = HARMONIE_TWID,
+    translation = TWID_RecoverSeconds,
+}
+
+option HARMONIE_TWID.RadiationHurtPerMinute
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 10,
+    page = HARMONIE_TWID,
+    translation = TWID_RadiationHurtPerMinute,
+}
+
+option HARMONIE_TWID.FilterMinutes
+{
+    type = integer,
+    min = 1,
+    max = 600,
+    default = 30,
+    page = HARMONIE_TWID,
+    translation = TWID_FilterMinutes,
+}
+
+option HARMONIE_TWID.DarkSky
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_DarkSky,
+}
+
+option HARMONIE_TWID.DayDarkness
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 55,
+    page = HARMONIE_TWID,
+    translation = TWID_DayDarkness,
+}

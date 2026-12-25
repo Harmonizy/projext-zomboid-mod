@@ -39,7 +39,6 @@ t("Ready", "I am ready", "พร้อมแล้ว"); t("NotReady", "Not read
 # later
 t("Soon", "Comes in phase %1", "มาในเฟส %1")
 t("Soon_missions", "Missions given by the colony, with rewards when you return.", "ภารกิจจาก colony พร้อมรางวัลเมื่อกลับมา")
-t("Soon_body", "Radiation in your body, your mask and its filter. In this version there is no radiation yet.", "ค่ารังสีในร่างกาย หน้ากาก และฟิลเตอร์ ในเวอร์ชันนี้ยังไม่มีผลของรังสี")
 # log
 t("Log_title", "My trips", "การเดินทางของฉัน"); t("Log_none", "No trips yet.", "ยังไม่เคยเดินทาง")
 t("Log_inside", "%1 inside", "อยู่ในพื้นที่ %1"); t("Log_never", "never got in", "ไม่ได้เข้าพื้นที่")
@@ -52,7 +51,9 @@ G = [("open", "1. An area opens", "1. พื้นที่เปิด", "An ad
      ("load", "3. The loading screen", "3. หน้าโหลด", "When it says ready, press anywhere. If loading fails you are put back where you were. If you never press, you return to the colony and somebody else gets the seat.", "เมื่อขึ้นว่าพร้อมแล้ว กดตรงไหนก็ได้ ถ้าโหลดไม่สำเร็จจะพากลับจุดเดิม ถ้าไม่กดนานเกินไปจะกลับ colony และคืนที่ว่างให้คนอื่น"),
      ("guard", "4. Protection", "4. ช่วงป้องกัน", "After pressing, nothing can hurt or see you for some seconds. The line at the top counts down. Attacking ends it at once.", "หลังกดออกจากหน้าโหลด คุณจะเป็นอมตะและซอมบี้มองไม่เห็นไม่กี่วินาที มีตัวนับถอยหลังด้านบน ถ้าโจมตีจะหมดทันที"),
      ("search", "5. Search quietly", "5. ค้นหาอย่างเงียบๆ", "Take what you can carry and avoid the zombies. They stand everywhere in the area and do not come in waves.", "เก็บของเท่าที่ถือไหวและหลบซอมบี้ ซอมบี้กระจายอยู่ทั่วพื้นที่ ไม่ได้บุกมาเป็นระลอก"),
-     ("home", "6. Return in time", "6. กลับให้ทันเวลา", "Press Return on the Map tab. When the time is up the area closes, its zombies disappear and everybody left inside is brought back.", "กดกลับ colony ในแท็บแผนที่ เมื่อหมดเวลาพื้นที่จะปิด ซอมบี้ของพื้นที่หายไป และคนที่ยังอยู่จะถูกพากลับ")]
+     ("mask", "6. Wear a mask", "6. ใส่หน้ากาก", "The air outside is radioactive. A mask with a filter makes it one step weaker, and the filter is used up while you breathe. Take a spare one. Some places inside an area are stronger than the rest.", "อากาศข้างนอกมีกัมมันตรังสี หน้ากากที่มีฟิลเตอร์ช่วยลดความแรงลงหนึ่งระดับ แต่ฟิลเตอร์หมดไปเรื่อยๆ ระหว่างหายใจ ควรพกสำรองไว้ บางจุดในพื้นที่แรงกว่าที่อื่น"),
+     ("home", "7. Reach a way out", "7. ไปที่จุดถอนตัว", "The green squares on the map and the green arrow show the ways out. Stand there and right-click, or press Return on the Map tab. After the time is up you have a few minutes, but the radiation is severe and no mask helps.", "จุดเขียวบนแผนที่และลูกศรเขียวบอกจุดถอนตัว ไปยืนตรงนั้นแล้วคลิกขวา หรือกดกลับ colony ในแท็บแผนที่ เมื่อหมดเวลาจะเหลืออีกไม่กี่นาที แต่รังสีจะรุนแรงและหน้ากากช่วยไม่ได้"),
+     ("body", "8. Recover at home", "8. พักฟื้นที่บ้าน", "Every point of radiation takes one percent off your highest endurance. At 100 you cannot run and lose health. It goes down again only in the colony.", "รังสี 1 แต้ม ลดเพดาน endurance ลง 1{pc} เมื่อครบ 100 จะวิ่งไม่ได้และเลือดลดเรื่อยๆ ค่ารังสีจะลดลงเมื่ออยู่ใน colony")]
 for k, a, b, c, d in G: t("Guide_" + k, a, b); t("Guide_" + k + "_t", c, d)
 # loading screen
 t("Load_out", "To: %1", "ไปที่: %1"); t("Load_back", "Back from: %1", "กลับจาก: %1")
@@ -74,12 +75,35 @@ for i, (a, b) in enumerate([
     ("Small bites of the map: one street is enough for a trip.", "เอาทีละนิด หนึ่งรอบเก็บถนนเส้นเดียวก็พอ")], 1): t(f"Tip_{i}", a, b)
 t("Hud_guard", "Protected: %1 s (attacking ends it)", "อมตะและล่องหน: %1 วิ (โจมตีแล้วหมดทันที)")
 t("Hud_area", "%1   time left %2", "%1   เหลือเวลา %2"); t("Hud_outside", "You are outside the open area", "คุณอยู่นอกพื้นที่ที่เปิด")
+# phase 2: radiation, mask, ways out
+for i, (a, b) in enumerate([("None", "ไม่มี"), ("Light", "บางเบา"), ("Dense", "หนาแน่น"), ("Severe", "รุนแรง")]): t(f"Level_{i}", a, b)
+t("Rate_0", "no change", "ไม่เพิ่ม"); t("Rate_min", "+1 in %1 min", "+1 ทุก %1 นาที"); t("Rate_s", "+1 in %1 s", "+1 ทุก %1 วิ")
+for k, a, b in [("colony", "Colony", "Colony"), ("normal", "Area: normal", "พื้นที่ปกติ"), ("contaminated", "Area: contaminated", "พื้นที่ปนเปื้อน"), ("danger", "Area: high danger", "พื้นที่อันตรายสูง"), ("outside", "Outside of every area", "นอกพื้นที่ที่เปิด"),
+                ("expired", "Area whose time is up", "พื้นที่ที่หมดเวลาแล้ว"), ("none", "No radiation here", "ไม่มีรังสีที่นี่"), ("travel", "Travelling", "กำลังเดินทาง")]: t("Zone_" + k, a, b)
+for k, a, b in [("gasmask", "Gas mask", "หน้ากากกันแก๊ส"), ("respirator", "Half mask respirator", "หน้ากากครึ่งหน้า"), ("rag", "Improvised gas mask", "หน้ากากทำเอง"), ("tank", "Suit or mask with a tank", "ชุดหรือหน้ากากแบบใช้ถัง"), ("empty", "Mask without a filter", "หน้ากากไม่มีฟิลเตอร์"), ("none", "No mask", "ไม่ได้ใส่หน้ากาก")]: t("Mask_" + k, a, b)
+t("Mask_help", "The filter is used up while there is radiation, faster where it is strong. Homemade ones do not last long.", "ฟิลเตอร์หมดไปเรื่อยๆ เมื่ออยู่ในรังสี ยิ่งแรงยิ่งหมดเร็ว แบบทำเองใช้ได้ไม่นาน")
+t("Mask_need", "Wear a gas mask or a respirator with a filter. Put a new filter in with the game's own recipe (take the mask off first if needed).", "ใส่หน้ากากกันแก๊สหรือหน้ากากครึ่งหน้าที่มีฟิลเตอร์ เปลี่ยนฟิลเตอร์ด้วยสูตรของเกม (ถ้าทำไม่ได้ให้ถอดหน้ากากก่อน)")
+t("Body_rad", "Radiation in the body", "กัมมันตรังสีในร่างกาย"); t("Body_now", "The air here", "อากาศตรงนี้"); t("Body_place", "Place: %1", "ที่: %1"); t("Body_hot", "(hot spot)", "(จุดเข้มข้น)")
+t("Body_cap", "Highest endurance: %1{pc}", "เพดาน endurance: %1{pc}"); t("Body_help", "One point takes one percent off the highest endurance. It goes down in the colony.", "1 แต้ม ลดเพดาน endurance 1{pc} ค่านี้จะลดลงเมื่ออยู่ใน colony")
+t("Body_full", "Full: you cannot run and lose health. Go back to the colony.", "เต็มแล้ว: วิ่งไม่ได้และเลือดกำลังลด รีบกลับ colony"); t("Body_off", "Radiation is switched off in the sandbox.", "ปิดระบบกัมมันตรังสีไว้ใน sandbox")
+t("Table", "How strong it is", "ความแรงของแต่ละที่"); t("Table_mask", "With a mask and filter", "ใส่หน้ากากมีฟิลเตอร์"); t("Table_nomask", "Without", "ไม่ใส่")
+t("KindTip", "With a mask: %1. Without: %2.", "ใส่หน้ากาก: %1  ไม่ใส่: %2")
+t("Hud_rad", "Radiation %1   now: %2", "กัมมันตรังสี %1   ตอนนี้: %2"); t("Hud_filter", "Filter %1{pc}", "ฟิลเตอร์ %1{pc}"); t("Hud_nomask", "No mask!", "ไม่ได้ใส่หน้ากาก!"); t("Hud_nofilter", "The mask has no filter left!", "หน้ากากไม่มีฟิลเตอร์แล้ว!")
+t("Hud_exit", "Way out: %1 tiles, %2", "จุดถอนตัว: %1 ช่อง ทาง%2"); t("Hud_atexit", "Way out: right-click to return to the colony", "ถึงจุดถอนตัวแล้ว: คลิกขวาเพื่อกลับ colony")
+t("Hud_over", "TIME IS UP! Reach a way out: %1", "หมดเวลาแล้ว! รีบไปจุดถอนตัว: %1"); t("TimeUp", "time is up", "หมดเวลา")
+for i, (a, b) in enumerate([("north", "เหนือ"), ("north-east", "ตะวันออกเฉียงเหนือ"), ("east", "ตะวันออก"), ("south-east", "ตะวันออกเฉียงใต้"), ("south", "ใต้"), ("south-west", "ตะวันตกเฉียงใต้"), ("west", "ตะวันตก"), ("north-west", "ตะวันตกเฉียงเหนือ")], 1): t(f"Dir_{i}", a, b)
+t("CardExits", "%1 ways out", "จุดถอนตัว %1"); t("CardAnywhere", "leave anywhere", "กลับได้ทุกที่")
+t("ToExit", "Way out: %1 tiles away", "ต้องไปจุดถอนตัว อีก %1 ช่อง"); t("GoExitTip", "Return to the colony|Only at a way out (green on the map).", "กลับ colony|กดได้เมื่ออยู่ที่จุดถอนตัว (สีเขียวบนแผนที่)")
+t("Moodle_title", "Radiation: %1", "กัมมันตรังสี: %1"); t("Moodle_text", "In the body: %1 of 100", "ในร่างกาย: %1 จาก 100"); t("Bar", "Radiation (THIS WORLD IS DIE)", "กัมมันตรังสี (THIS WORLD IS DIE)")
+t("Msg_rad_25", "Radiation 25: you tire sooner.", "กัมมันตรังสี 25: เหนื่อยเร็วขึ้น"); t("Msg_rad_50", "Radiation 50: only half your endurance is left.", "กัมมันตรังสี 50: เหลือ endurance ได้แค่ครึ่งเดียว")
+t("Msg_rad_75", "Radiation 75: go home soon!", "กัมมันตรังสี 75: ควรรีบกลับ!"); t("Msg_rad_100", "Radiation 100: you cannot run and lose health!", "กัมมันตรังสี 100: วิ่งไม่ได้และเลือดกำลังลด!")
+t("Msg_filter", "Filter: %1{pc} left.", "ฟิลเตอร์เหลือ %1{pc}"); t("Msg_filterEmpty", "The filter is used up!", "ฟิลเตอร์หมดแล้ว!")
 # messages
 t("Msg_adminOk", "Done.", "เรียบร้อย"); t("Msg_home", "Back safely.", "กลับมาแล้ว"); t("Msg_backfail", "The way back took too long; the screen was closed.", "ขากลับโหลดนานเกินไป จึงปิดหน้าโหลดให้")
 t("Msg_invited", "Invitation sent to %1.", "ส่งคำเชิญให้ %1 แล้ว"); t("Msg_invite", "%1 invites you to a party (THIS WORLD IS DIE, Party tab)", "%1 เชิญคุณเข้าปาร์ตี้ (THIS WORLD IS DIE แท็บปาร์ตี้)")
 t("Msg_joined", "%1 joined your party.", "%1 เข้าปาร์ตี้แล้ว"); t("Msg_kicked", "You were taken out of the party.", "คุณถูกเอาออกจากปาร์ตี้")
 t("Msg_silent", "No word from the server for too long; the loading screen was closed.", "เซิร์ฟเวอร์ไม่ตอบนานเกินไป จึงปิดหน้าโหลดให้")
-t("Note_open", "Area open: %1 (%2 min)", "เปิดพื้นที่: %1 (%2 นาที)"); t("Note_warn", "%1 closes in %2 min", "%1 จะปิดในอีก %2 นาที"); t("Note_closed", "Area closed: %1", "ปิดพื้นที่แล้ว: %1")
+t("Note_open", "Area open: %1 (%2 min)", "เปิดพื้นที่: %1 (%2 นาที)"); t("Note_warn", "%1 closes in %2 min", "%1 จะปิดในอีก %2 นาที"); t("Note_over", "%1: time is up! %2 min to reach a way out.", "%1: หมดเวลาแล้ว! เหลือ %2 นาทีให้ไปจุดถอนตัว"); t("Note_closed", "Area closed: %1", "ปิดพื้นที่แล้ว: %1")
 for k, a, b in [
     ("off", "The mod is switched off in the sandbox.", "ม็อดถูกปิดไว้ใน sandbox"), ("closed", "This area is closed.", "พื้นที่นี้ปิดแล้ว"), ("late", "Closing now, too late to travel", "กำลังจะปิด เดินทางไม่ทันแล้ว"),
     ("leader", "Only the leader (%1) can start", "ให้หัวหน้า (%1) เป็นคนกดเดินทาง"), ("offline", "%1 is not online.", "%1 ไม่ได้ออนไลน์"), ("dead", "%1 is dead.", "%1 เสียชีวิตแล้ว"),
@@ -88,7 +112,7 @@ for k, a, b in [
     ("place", "Choose a place on the map first.", "เลือกจุดบนแผนที่ก่อน"), ("name", "Give it a name first.", "ตั้งชื่อก่อน"), ("many", "At most %1 areas at the same time.", "เปิดพร้อมกันได้ไม่เกิน %1 พื้นที่"),
     ("touch", "It touches \"%1\". Move it or make it smaller.", "ซ้อนกับ \"%1\" ให้ย้ายหรือลดขนาด"), ("touchcolony", "It touches the colony. Move it or make it smaller.", "ซ้อนกับ colony ให้ย้ายหรือลดขนาด"),
     ("manypresets", "At most %1 saved settings. Delete one first.", "เก็บได้ไม่เกิน %1 ชุด ลบของเก่าก่อน"), ("hasparty", "%1 is in a party already.", "%1 มีปาร์ตี้อยู่แล้ว"), ("invite", "This invitation is no longer valid.", "คำเชิญนี้หมดอายุแล้ว"),
-    ("notin", "You are not in an area.", "คุณไม่ได้อยู่ในพื้นที่"), ("admin", "Only for admins.", "เฉพาะแอดมิน"), ("unknown", "That did not work (see the server log).", "ทำไม่สำเร็จ (ดู log ของเซิร์ฟเวอร์)")]: t("Why_" + k, a, b)
+    ("noexit", "Go to a way out first (%1 tiles away).", "ต้องไปที่จุดถอนตัวก่อน (อีก %1 ช่อง)"), ("notin", "You are not in an area.", "คุณไม่ได้อยู่ในพื้นที่"), ("admin", "Only for admins.", "เฉพาะแอดมิน"), ("unknown", "That did not work (see the server log).", "ทำไม่สำเร็จ (ดู log ของเซิร์ฟเวอร์)")]: t("Why_" + k, a, b)
 # admin
 t("Presets", "Saved settings", "ชุดที่เซฟไว้"); t("SaveNew", "Save new", "เซฟชุดใหม่"); t("SaveNewTip", "Save as new|Keeps all values, locks, ranges and the place. Every admin sees it.", "เซฟเป็นชุดใหม่|เก็บทุกค่า ตัวล็อก ช่วงสุ่ม และตำแหน่ง แอดมินทุกคนเห็นร่วมกัน")
 t("SaveOver", "Overwrite", "เซฟทับ"); t("SaveOverTip", "Save changes|Writes over the chosen one.", "เซฟทับ|เขียนทับชุดที่เลือกอยู่")
@@ -110,27 +134,36 @@ t("Locked", "Locked: the dice leave it alone", "ล็อกอยู่: กา
 t("AsWidth", "same as width", "เท่าความกว้าง"); t("AnyOf", "any of them", "สุ่มจากทุกแบบ"); t("Budget", "Zombies for the whole area: up to %1.  Size: %2 tiles.", "ซอมบี้ทั้งพื้นที่: สูงสุด %1 ตัว  ขนาด: %2 ช่อง")
 t("NotYet", "Saved, but has no effect in this version yet.", "บันทึกได้ แต่ยังไม่ทำงานในเวอร์ชันนี้")
 for k, a, b in [("size", "Shape and size", "รูปทรงและขนาด"), ("time", "Time", "เวลา"), ("people", "People", "ผู้เล่น"), ("zombies", "Zombies", "ซอมบี้"), ("type", "Kind of area", "ประเภทพื้นที่"), ("loot", "Things to find", "ปริมาณของ"), ("cars", "Vehicles", "รถยนต์")]: t("G_" + k, a, b)
-for k, n in [("type", 2), ("loot", 3), ("cars", 3)]: t("Phase_" + k, f"not working yet (phase {n})", f"ยังไม่ทำงาน (เฟส {n})"); t("Phase_short_" + k, f"phase {n}", f"เฟส {n}")
+for k, n in [("loot", 3), ("cars", 3)]: t("Phase_" + k, f"not working yet (phase {n})", f"ยังไม่ทำงาน (เฟส {n})"); t("Phase_short_" + k, f"phase {n}", f"เฟส {n}")
 F = [("shape", "Shape", "รูปทรง", "Circle or rectangle.", "วงกลมหรือสี่เหลี่ยม"), ("w", "Width", "กว้าง", "In tiles, from edge to edge. Shift: ten steps at once.", "หน่วยเป็นช่อง จากขอบถึงขอบ กด Shift เพื่อเพิ่มทีละ 10 ขั้น"), ("h", "Height", "สูง", "In tiles. A circle uses only the width.", "หน่วยเป็นช่อง วงกลมใช้แค่ความกว้าง"),
-     ("minutes", "Open for (min)", "เปิดนาน (นาที)", "Real minutes.", "นาทีจริง"), ("warn", "Warn before (min)", "เตือนก่อนปิด (นาที)", "Everybody is told this long before the end.", "แจ้งทุกคนก่อนหมดเวลา"),
+     ("minutes", "Open for (min)", "เปิดนาน (นาที)", "Real minutes.", "นาทีจริง"), ("warn", "Warn before (min)", "เตือนก่อนปิด (นาที)", "Everybody is told this long before the end.", "แจ้งทุกคนก่อนหมดเวลา"), ("exits", "Ways out", "จุดถอนตัว", "Random places; one can only return from there. 0 = from anywhere.", "สุ่มตำแหน่ง ต้องไปที่จุดนี้ถึงจะกลับได้  0 = กลับได้จากทุกที่"),
      ("people", "Most people", "รับสูงสุด (คน)", "How many can be in the area at the same time.", "จำนวนคนที่อยู่ในพื้นที่พร้อมกันได้"), ("party", "Biggest party", "ปาร์ตี้สูงสุด (คน)", "A bigger party cannot travel here.", "ปาร์ตี้ที่ใหญ่กว่านี้เดินทางมาไม่ได้"),
      ("zdens", "Density", "ความหนาแน่น", "Zombies on 100 x 100 tiles.", "จำนวนซอมบี้ต่อ 100 x 100 ช่อง"), ("zmax", "At most in all", "รวมสูงสุด", "The whole area never gets more than this at the start.", "ตอนเปิดพื้นที่ จะไม่เกินจำนวนนี้"), ("zhealth", "Health", "เลือด", "100{pc} = as usual.", "100{pc} = ปกติ"),
      ("zsprint", "Sprinters", "ซอมบี้วิ่ง", "How many of them run.", "สัดส่วนตัวที่วิ่ง"), ("zback", "Come back", "เกิดเพิ่มระหว่างรอบ", "New ones appear, out of sight, where they were killed.", "จุดที่ถูกฆ่าไปแล้วจะมีตัวใหม่เกิดนอกสายตา"), ("zbackmin", "Come back after (min)", "เกิดเพิ่มทุก (นาที)", "Only when \"Come back\" is on.", "ใช้เมื่อเปิด \"เกิดเพิ่มระหว่างรอบ\""),
-     ("kind", "Kind", "ประเภท", "Decides how strong the radiation is, with and without a mask.", "กำหนดความแรงของรังสีตอนใส่และไม่ใส่หน้ากาก"), ("hot", "Hot spots", "จุดเข้มข้น", "Small places inside that are one step stronger.", "จุดเล็กๆ ในพื้นที่ที่แรงกว่าหนึ่งระดับ"),
+     ("kind", "Kind", "ประเภท", "Decides how strong the radiation is, with and without a mask.", "กำหนดความแรงของรังสีตอนใส่และไม่ใส่หน้ากาก"), ("hot", "Hot spots", "จุดเข้มข้น", "Small places inside that are one step stronger. Only admins see them on the map.", "จุดเล็กๆ ในพื้นที่ที่แรงกว่าหนึ่งระดับ เห็นบนแผนที่เฉพาะแอดมิน"),
      ("loot", "All things", "ของทั้งหมด", "Amount against the normal game.", "ปริมาณเทียบกับเกมปกติ"), ("lfood", "Food", "อาหาร", "Multiplies the amount above.", "คูณกับปริมาณรวม"), ("lmed", "Medicine", "ยา", "Multiplies the amount above.", "คูณกับปริมาณรวม"), ("lweapon", "Weapons", "อาวุธ", "Multiplies the amount above.", "คูณกับปริมาณรวม"), ("lammo", "Ammo", "กระสุน", "Multiplies the amount above.", "คูณกับปริมาณรวม"),
      ("ltool", "Tools", "เครื่องมือ", "Multiplies the amount above.", "คูณกับปริมาณรวม"), ("lwear", "Clothes", "เสื้อผ้า", "Multiplies the amount above.", "คูณกับปริมาณรวม"), ("lother", "Other", "อื่นๆ", "Multiplies the amount above.", "คูณกับปริมาณรวม"),
      ("cars", "Vehicles", "จำนวนรถ", "They disappear with the area.", "หายไปพร้อมพื้นที่"), ("ccond", "Condition", "สภาพรถ", "Average condition.", "สภาพโดยเฉลี่ย"), ("cfuel", "Fuel", "น้ำมัน", "Average fuel.", "น้ำมันโดยเฉลี่ย")]
 for k, a, b, c, d in F: t("F_" + k, a, b); t("F_" + k + "_t", c, d)
 for k, a, b in [("shape_circle", "Circle", "วงกลม"), ("shape_box", "Rectangle", "สี่เหลี่ยม"), ("zback_off", "No", "ไม่"), ("zback_on", "Yes", "ใช่"), ("kind_normal", "Normal", "ปกติ"), ("kind_contaminated", "Contaminated", "ปนเปื้อน"), ("kind_danger", "High danger", "อันตรายสูง")]: t("Opt_" + k, a, b)
 t("Hub_Name", "THIS WORLD IS DIE", "THIS WORLD IS DIE"); t("Hub_Desc", "Open areas, travel, party", "พื้นที่ที่เปิด เดินทาง ปาร์ตี้"); t("Hub_Want", "go out and search", "ออกไปหาของ")
-t("Dbg_Open", "Open the admin page", "เปิดหน้าแอดมิน"); t("Dbg_Dump", "Write everything to the server log", "เขียนสถานะทั้งหมดลง log ของเซิร์ฟเวอร์"); t("Dbg_Icon", "Icon back to its first place", "ย้ายไอคอนกลับที่เดิม")
+t("Dbg_Open", "Open the admin page", "เปิดหน้าแอดมิน"); t("Dbg_Rad", "My radiation: %1", "ตั้งรังสีของฉัน: %1"); t("Dbg_Dump", "Write everything to the server log", "เขียนสถานะทั้งหมดลง log ของเซิร์ฟเวอร์"); t("Dbg_Icon", "Icon back to its first place", "ย้ายไอคอนกลับที่เดิม")
 
 SB = [("Enabled", "boolean", True, None, "Mod on", "เปิดใช้ม็อด", "Off: nobody can travel.", "ปิด: เดินทางไม่ได้"),
       ("LoadTimeoutMinutes", "integer", 5, (1, 30), "Loading: give up after (min)", "โหลดไม่สำเร็จ ให้พากลับใน (นาที)", "The player is put back where the trip began.", "ผู้เล่นถูกพากลับจุดที่เดินทางมา"),
       ("IdleTimeoutMinutes", "integer", 10, (1, 60), "Ready but nobody presses (min)", "พร้อมแล้วแต่ไม่กด (นาที)", "The player goes back to the colony and the seat is free.", "ผู้เล่นกลับ colony และคืนที่ว่าง"),
       ("ProtectSeconds", "integer", 10, (0, 60), "Protection after the loading screen (s)", "อมตะและล่องหนหลังหน้าโหลด (วินาที)", "Starts when the player presses. Attacking ends it.", "เริ่มนับเมื่อผู้เล่นกด ถ้าโจมตีจะหมดทันที"),
       ("TravelFromColonyOnly", "boolean", True, None, "Travel only from the colony", "เดินทางได้จาก colony เท่านั้น", "Has effect once an admin has set the colony. Admins may always travel.", "มีผลเมื่อแอดมินตั้ง colony แล้ว แอดมินเดินทางได้จากทุกที่"),
-      ("ZombiesPerSecond", "integer", 20, (1, 100), "Zombies made in a second", "สร้างซอมบี้ต่อวินาที", "Lower it when the server stutters.", "ลดลงถ้าเซิร์ฟเวอร์กระตุก")]
+      ("ZombiesPerSecond", "integer", 20, (1, 100), "Zombies made in a second", "สร้างซอมบี้ต่อวินาที", "Lower it when the server stutters.", "ลดลงถ้าเซิร์ฟเวอร์กระตุก"),
+      ("OvertimeMinutes", "integer", 5, (0, 30), "Extra minutes after the time is up", "เวลาเพิ่มหลังหมดเวลา (นาที)", "For the people still inside, with severe radiation. Then they are brought back. 0: brought back at once.", "ให้คนที่ยังอยู่ข้างในหนีไปจุดถอนตัว ระหว่างนั้นรังสีรุนแรง แล้วจึงพากลับ 0 = พากลับทันที"),
+      ("Radiation", "boolean", True, None, "Radiation", "กัมมันตรังสี", "Off: no radiation, filters are not used up.", "ปิด: ไม่มีรังสี และฟิลเตอร์ไม่หมด"),
+      ("RadiationOutside", "boolean", True, None, "Radiation everywhere outside the colony", "มีรังสีทุกที่นอก colony", "Starts once an admin has set the colony. Off: only on trips.", "มีผลเมื่อแอดมินตั้ง colony แล้ว ปิด: มีเฉพาะตอนเดินทางไปพื้นที่"),
+      ("RadiationPercent", "integer", 100, (10, 500), "Speed of radiation (100 = normal)", "ความเร็วที่รังสีเพิ่ม (100 = ปกติ)", "Light +1 in 2 min, dense +1 in 30 s, severe +1 in 5 s at 100.", "ที่ 100: บางเบา +1 ทุก 2 นาที หนาแน่น +1 ทุก 30 วิ รุนแรง +1 ทุก 5 วิ"),
+      ("RecoverSeconds", "integer", 30, (1, 600), "Recovery in the colony: seconds for one point", "ฟื้นตัวใน colony: กี่วินาทีต่อ 1 แต้ม", "At 30, from 100 to 0 takes 50 minutes.", "ที่ 30 วิ จาก 100 ถึง 0 ใช้เวลา 50 นาที"),
+      ("RadiationHurtPerMinute", "integer", 10, (0, 100), "Health lost in a minute at 100 radiation", "เลือดที่ลดต่อนาทีเมื่อรังสีครบ 100", "0: only the endurance suffers.", "0: เสียแค่ endurance"),
+      ("FilterMinutes", "integer", 30, (1, 600), "A gas mask filter lasts (min)", "ฟิลเตอร์หน้ากากใช้ได้นาน (นาที)", "In dense radiation. Twice as long in light, half in severe. Respirators and homemade masks last less.", "เมื่ออยู่ในรังสีหนาแน่น บางเบานานเป็นสองเท่า รุนแรงเหลือครึ่งเดียว หน้ากากครึ่งหน้าและแบบทำเองใช้ได้สั้นกว่า"),
+      ("DarkSky", "boolean", True, None, "Dark sky", "ท้องฟ้ามืดตลอดเวลา", "Day like evening, night black.", "กลางวันเหมือนตอนเย็น กลางคืนมืดสนิท"),
+      ("DayDarkness", "integer", 55, (0, 100), "How dark the day is", "กลางวันมืดแค่ไหน", "0 = a normal day, 100 = as black as the night.", "0 = สว่างปกติ, 100 = มืดเท่ากลางคืน")]
 
 def dump(path, d):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -143,6 +176,11 @@ for i, lang in enumerate(("EN", "TH")):
     s = {"Sandbox_HARMONIE_TWID": "HARMONIE - THIS WORLD IS DIE"}
     for n, _, _, _, en, th, ten, tth in SB: s["Sandbox_TWID_" + n] = (en, th)[i]; s["Sandbox_TWID_" + n + "_tooltip"] = (ten, tth)[i]
     dump(os.path.join(base, "Sandbox.json"), s)
+    m = {}
+    for n in range(1, 5):
+        m[f"Moodles_TWID_Radiation_Bad_lvl{n}"] = ("Radiation: ", "กัมมันตรังสี: ")[i] + X[f"Level_{min(n, 3)}"][i]
+        m[f"Moodles_TWID_Radiation_Bad_desc_lvl{n}"] = "HARMONIE - THIS WORLD IS DIE"
+    dump(os.path.join(base, "Moodles.json"), m)
 o = "VERSION = 1,\n"
 for n, ty, d, r, *_ in SB:
     o += f"\noption HARMONIE_TWID.{n}\n{{\n    type = {ty},\n" + (f"    min = {r[0]},\n    max = {r[1]},\n" if r else "") + f"    default = {str(d).lower()},\n    page = HARMONIE_TWID,\n    translation = TWID_{n},\n}}\n"

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.1.0: the map inside our window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.2.0: the map inside our window (client)
 --
 -- A part of the window that shows the game's own world map (UIWorldMap, the
 -- same Java part as the map of the M key) with our areas drawn over it.
@@ -216,8 +216,14 @@ function M:draw()
         for _, a in ipairs(st.areas) do
             local col = KIND[a.cfg.kind] or KIND.normal
             self:shape(a.x, a.y, a.cfg.shape, a.cfg.w, a.cfg.h, col, a.id == self.picked and 0.40 or 0.22, a.id == self.picked and 3 or 1.5)
+            for _, q in ipairs(a.hots or {}) do self:shape(q.x, q.y, "circle", q.r * 2, q.r * 2, KIND.danger, 0.35, 1) end
             local x, y = self:ui(a.x, a.y)
-            self:label(x, y - 9, a.name .. "  " .. K.clock(C.left(a.left)), { 1, 1, 1 })
+            self:label(x, y - 9, a.name .. "  " .. (a.over and K.T("IGUI_TWID_TimeUp") or K.clock(C.left(a.left))), { 1, 1, 1 })
+            for _, e in ipairs(a.exits or {}) do
+                local ex, ey = self:ui(e.x, e.y)
+                self:drawRect(ex - 6, ey - 6, 13, 13, 1, 0.03, 0.04, 0.04)
+                self:drawRect(ex - 4, ey - 4, 9, 9, 1, 0.52, 0.86, 0.46)
+            end
         end
     end
     local d = self.draft

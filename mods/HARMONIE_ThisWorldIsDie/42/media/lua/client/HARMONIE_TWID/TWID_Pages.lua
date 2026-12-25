@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.1.0: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.2.0: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -21,7 +21,7 @@ local LEVEL = { COL.good, COL.good, COL.gold, COL.bad, COL.bad }
 
 -- ------------------------------------------------------------------ map
 function W:areaCard(a, x, y, w)
-    local h = fh(M) + fh(S) * 3 + 62
+    local h = fh(M) + fh(S) * 4 + 67
     local st, me = C.st, C.st.me
     local here = me and me.dir == "out" and me.area == a.id
     local sel = self.map.picked == a.id
@@ -29,7 +29,7 @@ function W:areaCard(a, x, y, w)
     self:hit(x, y, w, h, function() self.map.picked = a.id; self.map:show(a.x, a.y, a.cfg.w * 1.5) end, nil, true)
     local left = C.left(a.left)
     local late = left < a.cfg.warn * 60000
-    local clock = K.clock(left)
+    local clock = a.over and T("IGUI_TWID_TimeUp") or K.clock(left)
     self:txtR(clock, x + w - 12, y + 10, late and COL.bad or COL.text, M)
     self:txt(fit(a.name, w - tw(clock, M) - 36, M), x + 12, y + 10, COL.text, M)
     local yy = y + fh(M) + 18
@@ -40,16 +40,32 @@ function W:areaCard(a, x, y, w)
     local full = a.seats >= a.cfg.people
     self:txt(T("IGUI_TWID_Seats", tostring(a.seats), tostring(a.cfg.people)), x + w / 2 + 6 + fh(S), yy, full and COL.bad or COL.text)
     yy = yy + fh(S) + 5
+    local kc = K.Map.KIND[a.cfg.kind] or K.Map.KIND.normal
+    self:pic("ic_rad", x + 12, yy, fh(S), fh(S), 1, kc)
+    self:txt(fit(T("IGUI_TWID_Opt_kind_" .. a.cfg.kind), w / 2 - 30), x + 18 + fh(S), yy, kc)
+    self:hit(x, yy, w / 2, fh(S), nil, T("IGUI_TWID_Opt_kind_" .. a.cfg.kind) .. "|" .. WIN.kindTip(a.cfg.kind), false)
+    local ne = #(a.exits or {})
+    self:pic("ic_exit", x + w / 2, yy, fh(S), fh(S), 1, COL.dim)
+    self:txt(fit(ne > 0 and T("IGUI_TWID_CardExits", tostring(ne)) or T("IGUI_TWID_CardAnywhere"), w / 2 - fh(S) - 18), x + w / 2 + 6 + fh(S), yy, COL.text)
+    yy = yy + fh(S) + 5
     self:txt(fit(T("IGUI_TWID_CardParty", tostring(a.cfg.party)), w - 24), x + 12, yy, COL.dim)
     yy = yy + fh(S) + 8
     if here then
-        self:button(x + 12, yy, T("IGUI_TWID_GoHome"), function() C.send("home") end, { w = w - 24, gold = true, tip = T("IGUI_TWID_GoHomeTip") })
+        local p = C.me()
+        local e, far = nil, 0
+        if p then e, far = K.nearExit(a, p:getX(), p:getY()) end
+        local no = e ~= nil and far > K.EXIT_REACH and not C.admin()
+        self:button(x + 12, yy, no and T("IGUI_TWID_ToExit", string.format("%.0f", far)) or T("IGUI_TWID_GoHome"), not no and function() C.send("home") end or nil, { w = w - 24, gold = true, off = no, tip = T(e and "IGUI_TWID_GoExitTip" or "IGUI_TWID_GoHomeTip") })
     else
         local why = WIN.whyNot(a)
         self:button(x + 12, yy, why or T(st.party and #st.party.list > 1 and "IGUI_TWID_TravelParty" or "IGUI_TWID_Travel"), not why and function() C.send("travel", { area = a.id }) end or nil,
             { w = w - 24, gold = true, off = why ~= nil, tip = why and nil or T("IGUI_TWID_TravelTip") })
     end
     return y + h + 10
+end
+-- "with a mask: light, without: dense"
+function WIN.kindTip(zone)
+    return T("IGUI_TWID_KindTip", T("IGUI_TWID_Level_" .. K.Rad.level(zone, false, true)), T("IGUI_TWID_Level_" .. K.Rad.level(zone, false, false)))
 end
 -- why the button is grey (the server checks everything again)
 function WIN.whyNot(a)
@@ -172,7 +188,86 @@ function W:soon(x, y, w, h, id, icon, n)
     self:para(T("IGUI_TWID_Soon_" .. id), cx + 30, y + 166 + fh(M) + fh(S), cw - 60, COL.dim)
 end
 function W:page_missions(x, y, w, h) self:soon(x, y, w, h, "missions", "tab_missions", 4) end
-function W:page_body(x, y, w, h) self:soon(x, y, w, h, "body", "tab_body", 2) end
+
+-- ------------------------------------------------------------------ body: radiation, mask, what is where
+local ZONES = { "colony", "normal", "contaminated", "danger", "outside", "expired" }
+function WIN.levelText(lv) return T("IGUI_TWID_Level_" .. lv) end
+-- "+1 in 2 min"
+function WIN.rate(lv)
+    if lv == 0 then return T("IGUI_TWID_Rate_0") end
+    local s = K.Rad.SECONDS[lv] * 100 / math.max(1, K.num("RadiationPercent"))
+    if s >= 60 then return T("IGUI_TWID_Rate_min", (string.format("%.1f", s / 60):gsub("%.0$", ""))) end
+    return T("IGUI_TWID_Rate_s", (string.format("%.1f", s):gsub("%.0$", "")))
+end
+function W:page_body(x, y, w, h)
+    local r = C.rad
+    local LV = K.Loading.LEVEL
+    if not r then
+        local yy = self:zone(x, y, math.min(w, 760), 140, T("IGUI_TWID_Body_rad"), "ic_rad")
+        self:para(T(K.on("Radiation") and "IGUI_TWID_Wait" or "IGUI_TWID_Body_off"), x + 14, yy, math.min(w, 760) - 28, COL.dim)
+        return
+    end
+    local lw = math.floor((w - 14) / 2)
+    local top = math.min(math.floor(h * 0.46), 330)
+    -- in the body
+    local yy = self:zone(x, y, lw, top, T("IGUI_TWID_Body_rad"), "ic_rad")
+    local v = math.floor(r.v)
+    local vc = v >= 75 and LV[4] or v >= 50 and LV[3] or v >= 25 and LV[2] or LV[1]
+    self:txt(string.format("%d", v), x + 16, yy, vc, L)
+    self:txt("/ 100", x + 22 + tw(string.format("%d", v), L), yy + fh(L) - fh(S) - 3, COL.dim)
+    yy = yy + fh(L) + 8
+    self:rect(x + 16, yy, lw - 32, 14, 1, COL.gap)
+    self:rect(x + 16, yy, (lw - 32) * r.v / 100, 14, 1, vc)
+    yy = yy + 24
+    self:txt(fit(T("IGUI_TWID_Body_cap", string.format("%.0f", 100 - v)), lw - 32), x + 16, yy, COL.text)
+    yy = yy + fh(S) + 6
+    self:para(T(v >= 100 and "IGUI_TWID_Body_full" or "IGUI_TWID_Body_help"), x + 16, yy, lw - 32, v >= 100 and COL.bad or COL.dim, nil, math.max(1, math.floor((y + top - yy - 6) / (fh(S) + 2))))
+    -- now, and the mask
+    local rx = x + lw + 14
+    yy = self:zone(rx, y, lw, top, T("IGUI_TWID_Body_now"), "ic_mask")
+    local lc = LV[r.lv + 1]
+    self:rect(rx + 16, yy + 6, 12, 12, 1, lc)
+    self:txt(fit(WIN.levelText(r.lv), lw * 0.5, M), rx + 38, yy, lc, M)
+    self:txtR(WIN.rate(r.lv), rx + lw - 16, yy + 4, COL.dim)
+    yy = yy + fh(M) + 6
+    self:txt(fit(T("IGUI_TWID_Body_place", T("IGUI_TWID_Zone_" .. r.zone)) .. (r.hot and "  " .. T("IGUI_TWID_Body_hot") or ""), lw - 32), rx + 16, yy, r.hot and COL.bad or COL.text)
+    yy = yy + fh(S) + 14
+    local mask = r.mask and T("IGUI_TWID_Mask_" .. r.mask) or T("IGUI_TWID_Mask_none")
+    self:txt(fit(mask, lw - 100), rx + 16, yy, r.mask and COL.text or COL.bad)
+    if r.mask then
+        local low = r.left <= 0.25
+        self:txtR(string.format("%.0f", math.ceil(r.left * 100 - 0.001)) .. "%", rx + lw - 16, yy, low and COL.bad or COL.good)
+        yy = yy + fh(S) + 6
+        self:rect(rx + 16, yy, lw - 32, 10, 1, COL.gap)
+        self:rect(rx + 16, yy, (lw - 32) * r.left, 10, 1, low and COL.bad or COL.good)
+        yy = yy + 18
+    else yy = yy + fh(S) + 6 end
+    self:para(T(r.mask and r.left > 0 and "IGUI_TWID_Mask_help" or "IGUI_TWID_Mask_need"), rx + 16, yy, lw - 32, COL.dim, nil, math.max(1, math.floor((y + top - yy - 6) / (fh(S) + 2))))
+    -- the table
+    local ty = y + top + 14
+    local th = h - top - 14
+    yy = self:zone(x, ty, w, th, T("IGUI_TWID_Table"), "g_type")
+    local c1, c2 = x + w * 0.42, x + w * 0.71
+    self:txt(T("IGUI_TWID_Table_mask"), c1, yy, COL.dim)
+    self:txt(T("IGUI_TWID_Table_nomask"), c2, yy, COL.dim)
+    yy = yy + fh(S) + 6
+    self:scrolled("radtable", x + 6, yy, w - 12, ty + th - yy - 8, function(ly)
+        for _, z in ipairs(ZONES) do
+            local rh = fh(S) + 10
+            local here = r.zone == z
+            self:rect(x + 12, ly, w - 32, rh, 1, COL.gap)
+            if here then self:rect(x + 12, ly, 4, rh, 1, COL.gold) end
+            self:txt(fit(T("IGUI_TWID_Zone_" .. z), w * 0.42 - 40), x + 26, ly + 5, here and COL.gold or COL.text)
+            for i, cx in ipairs({ c1, c2 }) do
+                local lv = K.Rad.level(z, false, i == 1)
+                self:rect(cx, ly + rh / 2 - 5, 10, 10, 1, LV[lv + 1])
+                self:txt(fit(WIN.levelText(lv) .. "  " .. (lv > 0 and WIN.rate(lv) or ""), w * 0.27), cx + 18, ly + 5, LV[lv + 1])
+            end
+            ly = ly + rh + 4
+        end
+        return ly + 2
+    end)
+end
 
 -- ------------------------------------------------------------------ log
 function W:page_log(x, y, w, h)
@@ -198,7 +293,7 @@ function W:page_log(x, y, w, h)
 end
 
 -- ------------------------------------------------------------------ guide: one card a step
-WIN.GUIDE = { { "open", "tab_map" }, { "travel", "tab_party" }, { "load", "ic_clock" }, { "guard", "ic_shield" }, { "search", "ic_zombie" }, { "home", "ic_house" } }
+WIN.GUIDE = { { "open", "tab_map" }, { "travel", "tab_party" }, { "load", "ic_clock" }, { "guard", "ic_shield" }, { "search", "ic_zombie" }, { "mask", "ic_mask" }, { "home", "ic_exit" }, { "body", "ic_house" } }
 function W:page_guide(x, y, w, h)
     self:scrolled("guide", x, y, w, h, function(top)
         local cols = w > 1150 and 3 or 2
