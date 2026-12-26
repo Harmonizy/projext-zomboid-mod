@@ -171,6 +171,64 @@ ILL = {
    ("I taste metal...", "รู้สึกเหมือนมีรสโลหะในปาก..."), ("It is the radiation. I feel sick.", "คลื่นไส้... โดนรังสีเข้าแล้ว"), None),
 }
 for g, v in MED.items(): T["IGUI_HTSL_Med_" + g] = v
+# the guide window (HTSL_Guide.lua); numbers come from the data, never from here
+T.update({
+ "ContextMenu_HTSL_Guide": ("How to Survive LITE guide", "คู่มือ How to Survive LITE"),
+ "IGUI_HTSL_G_Title": ("HARMONIE - How to Survive LITE: guide", "HARMONIE - How to Survive LITE: คู่มือ"),
+ "IGUI_HTSL_G_Page_ills": ("Illnesses", "โรค"),
+ "IGUI_HTSL_G_Page_syms": ("Symptoms and relief", "อาการและตัวบรรเทา"),
+ "IGUI_HTSL_G_Page_meds": ("Treatments", "ยาและการรักษา"),
+ "IGUI_HTSL_G_Page_rules": ("How it works", "กฎการทำงาน"),
+ "IGUI_HTSL_G_Now": ("ill", "ป่วยอยู่"),
+ "IGUI_HTSL_G_H": ("%1 h", "%1 ชม."),
+ "IGUI_HTSL_G_Have": ("You have it now: %1 h left.", "คุณป่วยอยู่: เหลือ %1 ชม."),
+ "IGUI_HTSL_G_Done": ("Treated so far: %1 of %2 h.", "รักษาไปแล้ว %1 จาก %2 ชม."),
+ "IGUI_HTSL_G_Gauge": ("Your bar is at %1 of 100.", "หลอดของคุณอยู่ที่ %1 จาก 100"),
+ "IGUI_HTSL_G_Cause": ("Cause", "สาเหตุ"),
+ "IGUI_HTSL_G_Time": ("How long", "ระยะเวลา"),
+ "IGUI_HTSL_G_Hours": ("Lasts %1 h. Treated once treatment and rest have taken off %2 h.", "นาน %1 ชม. นับว่ารักษาแล้วเมื่อยาและการพักลดเวลารวมได้ %2 ชม."),
+ "IGUI_HTSL_G_After": ("Not treated when the time is over, you also get:", "ถ้าหมดเวลาโดยยังรักษาไม่พอ จะเป็นโรคนี้เพิ่ม:"),
+ "IGUI_HTSL_G_NoAfter": ("Goes away when the time is over. Nothing follows.", "ครบเวลาแล้วหายเอง ไม่มีโรคตามมา"),
+ "IGUI_HTSL_G_Syms": ("Symptoms, and what makes them weaker for a while", "อาการ และตัวบรรเทาชั่วคราว"),
+ "IGUI_HTSL_G_Cures": ("Treatment", "วิธีรักษา"),
+ "IGUI_HTSL_G_NoRest": ("Rest does not help here.", "การพักไม่ช่วยโรคนี้"),
+ "IGUI_HTSL_G_Off": ("-%1 h", "ลด %1 ชม."),
+ "IGUI_HTSL_G_Cd": ("again after %1 h", "ใช้ซ้ำได้ใน %1 ชม."),
+ "IGUI_HTSL_G_Wait": ("wait %1 h", "ต้องรออีก %1 ชม."),
+ "IGUI_HTSL_G_Stamina": ("stamina comes back to %1 at most", "แรงฟื้นได้สูงสุด %1"),
+ "IGUI_HTSL_G_Bleed": ("-%1 every hour, not below %2", "ลด %1 ทุกชั่วโมง ไม่ต่ำกว่า %2"),
+ "IGUI_HTSL_G_Noise": ("every %1 h, zombies hear it %2 tiles away", "ทุก %1 ชม. ซอมบี้ได้ยินไกล %2 ช่อง"),
+ "IGUI_HTSL_G_More": ("+%1 every hour", "เพิ่ม %1 ทุกชั่วโมง"),
+ "IGUI_HTSL_G_Least": ("never below %1", "ไม่ลดต่ำกว่า %1"),
+ "IGUI_HTSL_G_SymHow": ("Relief does not cure. Of several for the same symptom only the strongest counts.", "ตัวบรรเทาไม่ได้รักษาโรค ถ้าใช้หลายอย่างกับอาการเดียวกัน จะนับเฉพาะตัวที่แรงที่สุด"),
+ "IGUI_HTSL_G_Relief": ("Relief", "ตัวบรรเทา"),
+ "IGUI_HTSL_G_From": ("Illnesses with this symptom", "โรคที่มีอาการนี้"),
+ "IGUI_HTSL_G_UseMenu": ("Use: right-click it > Use as medicine.", "วิธีใช้: คลิกขวาที่ไอเทม > ใช้รักษา"),
+ "IGUI_HTSL_G_UseEat": ("Use: eat, drink or swallow it as always.", "วิธีใช้: กินหรือดื่มตามปกติของเกม"),
+ "IGUI_HTSL_G_Items": ("Items that count", "ไอเทมที่ใช้ได้"),
+ "IGUI_HTSL_G_Treats": ("Treats (hours off each time)", "รักษาโรค (เวลาที่ลดต่อครั้ง)"),
+ "IGUI_HTSL_G_Eases": ("Relieves", "บรรเทาอาการ"),
+ "IGUI_HTSL_G_EaseFor": ("-%1 for %2 h", "ลด %1 นาน %2 ชม."),
+ "IGUI_HTSL_G_Kinds": ("Kinds of treatment", "ประเภทของการรักษา"),
+ "IGUI_HTSL_G_Kind_modern": ("Pills", "ยาแผนปัจจุบัน"),
+ "IGUI_HTSL_G_Kind_skin": ("For wounds and skin", "ยาใช้ภายนอก"),
+ "IGUI_HTSL_G_Kind_fresh": ("Fresh herbs", "สมุนไพรสด"),
+ "IGUI_HTSL_G_Kind_trad": ("Dried herbs, charcoal", "สมุนไพรแห้งและถ่าน"),
+ "IGUI_HTSL_G_Kind_poultice": ("Poultices", "ยาพอก"),
+ "IGUI_HTSL_G_Kind_food": ("Food and drink", "อาหารและเครื่องดื่ม"),
+ "IGUI_HTSL_G_Kind_care": ("Care", "การบำบัด"),
+ "IGUI_HTSL_G_Rule1": ("Every cause fills the bar of its illness. Away from the cause the bar goes down.", "สาเหตุของโรคจะทำให้หลอดของโรคนั้นเพิ่มขึ้น เมื่อออกห่างจากสาเหตุ หลอดจะลดลงเอง"),
+ "IGUI_HTSL_G_Rule2": ("At 100 you are ill, and the bar is empty again. Full once more while you are ill: the time starts over.", "เมื่อหลอดถึง 100 จะป่วย และหลอดกลับไปเริ่มจากศูนย์ ถ้าเต็มอีกครั้งระหว่างป่วย เวลาของโรคจะเริ่มนับใหม่"),
+ "IGUI_HTSL_G_Rule3": ("An illness lasts a fixed time. Treatment and rest take hours off. Once they have taken off %1 of the whole time you are treated.", "โรคมีระยะเวลาตายตัว ยาและการพักช่วยลดเวลา เมื่อลดรวมได้ %1 ของเวลาทั้งหมด จะนับว่ารักษาแล้ว"),
+ "IGUI_HTSL_G_Rule4": ("Not treated when the time is over: some illnesses bring another one, and the first goes on from the start.", "ถ้าหมดเวลาโดยยังรักษาไม่พอ บางโรคจะมีโรคอื่นตามมา และโรคเดิมจะเริ่มนับเวลาใหม่"),
+ "IGUI_HTSL_G_Rule5": ("Every treatment has its own wait before it works again. Take turns with different ones.", "การรักษาแต่ละอย่างมีเวลารอของตัวเองก่อนจะได้ผลอีกครั้ง ใช้หลายอย่างสลับกันได้"),
+ "IGUI_HTSL_G_Rule6": ("A pill swallowed before its wait is over does nothing and adds %1 to the bar of Drug Addiction.", "ยาเม็ดแผนปัจจุบันที่กินก่อนครบเวลารอจะไม่ได้ผล และเพิ่มหลอด Drug Addiction %1"),
+ "IGUI_HTSL_G_Rule7": ("Rest does not work while the cause goes on.", "การพักไม่ได้ผลถ้ายังอยู่กับสาเหตุของโรค"),
+ "IGUI_HTSL_G_Rule8": ("Health does not fall below %1 through these illnesses.", "โรคจากม็อดนี้ไม่ทำให้เลือดลดต่ำกว่า %1"),
+ "IGUI_HTSL_G_Rule9": ("What an item does in the game itself stays the same. The zombie infection is not part of this and cannot be cured.", "ผลเดิมของไอเทมในเกมยังเหมือนเดิม ม็อดนี้ไม่เกี่ยวกับเชื้อซอมบี้และรักษาไม่ได้"),
+ "IGUI_HTSL_G_Key": ("Open the guide", "เปิดคู่มือ"),
+ "IGUI_HTSL_G_KeyTip": ("Also: right-click the ground.", "หรือคลิกขวาที่พื้นก็ได้"),
+})
 SB = [  # name, type, default, min, max, EN, TH, EN tip, TH tip
  ("Enabled", "boolean", True, 0, 0, "Mod on", "เปิดม็อด", "Off: no illness, no moodles, no bars.", "ปิด: ไม่มีโรค ไม่มี moodle และไม่มีหลอด"),
  ("HealthFloor", "integer", 40, 0, 60, "Illness: health stops falling at", "โรคลดเลือดต่ำสุดถึง", "0: an illness can kill.", "0: โรคทำให้ตายได้"),
@@ -185,6 +243,7 @@ for i, (opt, name, tip, desc, warn, fell, noise) in ILL.items():
     SB.append((opt, "boolean", True, 0, 0, name, name, tip[0], tip[1]))
     T["IGUI_HTSL_Bar_" + i] = T["IGUI_HTSL_Ill_" + i] = (name, name)
     T[f"IGUI_HTSL_Ill_{i}_desc"] = desc
+    T[f"IGUI_HTSL_Ill_{i}_cause"] = tip
     for what, v in (("warn", warn), ("ill", fell), ("noise", noise)):
         if v: T[f"IGUI_HTSL_Say_{what}_{i}"] = v
 o = "VERSION = 1,\n"
