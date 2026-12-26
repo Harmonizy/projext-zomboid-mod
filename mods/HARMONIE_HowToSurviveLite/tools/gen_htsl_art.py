@@ -113,24 +113,57 @@ def radiation(d):
     oval(d, 6, 6, 94, 94, (255, 214, 40, 255))
     for a in (30, 150, 270): d.pieslice(P(15, 15, 85, 85), a - 60 + 30, a + 30, fill=INK)
     oval(d, 37, 37, 63, 63, (255, 214, 40, 255), 0); oval(d, 42, 42, 58, 58, INK, 0)
-CHAINS = (("HTSL_Respiratory", lungs), ("HTSL_Wound", wound), ("HTSL_Gut", gut), ("HTSL_Toxin", toxin), ("HTSL_Corpse", corpse),
-        ("HTSL_Parasite", worm), ("HTSL_Scabies", mite), ("HTSL_Tetanus", tetanus), ("HTSL_Concussion", concussion),
-        ("HTSL_Delirium", delirium), ("HTSL_Insomnia", insomnia), ("HTSL_Painkiller", painkiller), ("HTSL_Radiation", radiation))
-STAGES = {"HTSL_Wound": 3, "HTSL_Gut": 3, "HTSL_Tetanus": 3}
-# later stages: a red corner with 2 or 3 dots
-def badge(d, n):
-    d.ellipse(P(58, 58, 100, 100), fill=(200, 30, 36, 255), outline=INK, width=int(N * .04))
-    for x in ((71, 87) if n == 2 else (68, 79, 90)): d.ellipse(P(x - 5, 74, x + 5, 84), fill=(255, 255, 255, 255))
+# small signs in the lower right corner tell the relatives apart
+def over(base, sign):
+    def f(d):
+        base(d); sign(d)
+    return f
+def drop(d, c=RED, x=74, y=70, r=17):
+    blob(d, [(x, y - r * 1.5), (x + r * .75, y - r * .2), (x + r * .8, y + r * .5), (x, y + r), (x - r * .8, y + r * .5), (x - r * .75, y - r * .2)], c, 4)
+def mould(d):
+    for x, y, r in ((30, 60, 9), (24, 76, 7), (40, 74, 6), (68, 58, 8), (76, 74, 10), (62, 74, 5)):
+        oval(d, x - r, y - r, x + r, y + r, (96, 130, 70, 255), 3); oval(d, x - r / 3, y - r / 3, x + r / 3, y + r / 3, (200, 220, 150, 255), 0)
+def fever(d):
+    d.rounded_rectangle(P(70, 34, 84, 78), radius=N * .07, fill=BONE, outline=INK, width=int(N * .035)); oval(d, 65, 68, 89, 92, RED, 3.5); d.rectangle(P(74, 48, 80, 76), fill=RED)
+def nose(d):
+    head(d); oval(d, 80, 48, 96, 64, RED, 4); drop(d, (120, 190, 240, 255), 88, 82, 11)
+    ln(d, [(56, 40), (68, 40)], INK, 5)
+def can(d):
+    d.rectangle(P(20, 22, 80, 86), fill=(170, 176, 184, 255), outline=INK, width=int(N * .05)); oval(d, 20, 76, 80, 96, (170, 176, 184, 255)); d.rectangle(P(23, 70, 77, 86), fill=(170, 176, 184, 255))
+    d.rectangle(P(23, 40, 77, 70), fill=(196, 90, 60, 255)); oval(d, 20, 12, 80, 34, (126, 160, 70, 255))
+    for x, y in ((38, 20), (56, 24), (64, 18)): oval(d, x - 4, y - 3, x + 4, y + 4, (70, 110, 40, 255), 0)
+    for x in (34, 50, 66): ln(d, [(x, 46), (x - 4, 53), (x + 4, 58), (x, 65)], GREEN, 4)
+def flake(d):
+    import math
+    for c, w in ((INK, 15), ((150, 220, 250, 255), 8)):
+        for a in (0, 60, 120):
+            x, y = 40 * math.sin(math.radians(a)), 40 * math.cos(math.radians(a)); ln(d, [(50 - x, 50 - y), (50 + x, 50 + y)], c, w)
+        for a in range(0, 360, 60):
+            p = lambda r, t: (50 + r * math.sin(math.radians(a + t)), 50 - r * math.cos(math.radians(a + t)))
+            ln(d, [p(36, 22), p(24, 0), p(36, -22)], c, w - 2)
+def sun(d):
+    star(d, 50, 50, 46, (255, 120, 30, 255)); oval(d, 24, 24, 76, 76, (255, 214, 60, 255))
+    for x in (38, 54): ln(d, [(x, 42), (x + 8, 50)], INK, 4); ln(d, [(x + 8, 42), (x, 50)], INK, 4)
+    d.arc(P(38, 56, 62, 76), 190, 350, fill=INK, width=int(N * .04))
+def leg(d):
+    blob(d, [(30, 6), (66, 6), (64, 60), (88, 78), (88, 92), (34, 92), (34, 60)], SKIN)
+    oval(d, 36, 22, 62, 60, (230, 80, 80, 255), 0); oval(d, 43, 32, 56, 50, (170, 20, 40, 255), 0)
+def blood(d):
+    drop(d, RED, 50, 60, 34)
+    for x, y in ((42, 60), (58, 66), (50, 78), (52, 46)): oval(d, x - 5, y - 5, x + 5, y + 5, GREEN, 2.5)
+ILLS = (("CommonCold", nose), ("Pneumonia", over(lungs, fever)), ("Tuberculosis", over(lungs, drop)), ("Aspergillosis", over(lungs, mould)), ("CorpseSickness", corpse),
+        ("FoodPoisoning", can), ("Gastroenteritis", gut), ("Dysentery", over(gut, drop)), ("ToxinPoisoning", toxin), ("Trichinosis", worm), ("Hypothermia", flake),
+        ("HeatStroke", sun), ("WoundInfection", wound), ("Cellulitis", leg), ("Sepsis", blood), ("Tetanus", tetanus), ("Scabies", mite), ("Concussion", concussion),
+        ("Delirium", delirium), ("Insomnia", insomnia), ("DrugAddiction", painkiller), ("Radiation", radiation))
 def clock(d):
     oval(d, 8, 8, 92, 92, BONE, 7); ln(d, [(50, 24), (50, 52), (68, 62)], INK, 8)
 def plus(d):
     d.rounded_rectangle(P(10, 10, 90, 90), radius=N * .16, fill=BONE, outline=INK, width=int(N * .06))
     d.rectangle(P(41, 24, 59, 76), fill=(60, 160, 80, 255)); d.rectangle(P(24, 41, 76, 59), fill=(60, 160, 80, 255))
-LIST = [(f"{n}_{k}", f, k) for n, f in CHAINS for k in range(1, STAGES.get(n, 2) + 1)]
-LIST += [(f"HTSL_Cool{k}", clock, 1) for k in range(1, 15)] + [(f"HTSL_Ease{k}", plus, 1) for k in range(1, 13)]
-for name, f, k in LIST:
+LIST = [("HTSL_" + n, f) for n, f in ILLS]
+LIST += [(f"HTSL_Cool{k}", clock) for k in range(1, 15)] + [(f"HTSL_Ease{k}", plus) for k in range(1, 13)]
+for name, f in LIST:
     im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); im = f(ImageDraw.Draw(im)) or im
-    if k > 1: badge(ImageDraw.Draw(im), k)
     os.makedirs(os.path.join(UI, "Moodles", "128"), exist_ok=True)
     im.resize((30, 30), Image.LANCZOS).save(os.path.join(UI, name + ".png"))
     im.resize((128, 128), Image.LANCZOS).save(os.path.join(UI, "Moodles", "128", name + ".png"))

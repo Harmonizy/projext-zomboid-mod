@@ -78,60 +78,124 @@ option HARMONIE_HTSL.CauseSpeed
     translation = HTSL_CauseSpeed,
 }
 
-option HARMONIE_HTSL.Respiratory
+option HARMONIE_HTSL.CommonCold
 {
     type = boolean,
     default = true,
     page = HARMONIE_HTSL,
-    translation = HTSL_Respiratory,
+    translation = HTSL_CommonCold,
 }
 
-option HARMONIE_HTSL.Wound
+option HARMONIE_HTSL.Pneumonia
 {
     type = boolean,
     default = true,
     page = HARMONIE_HTSL,
-    translation = HTSL_Wound,
+    translation = HTSL_Pneumonia,
 }
 
-option HARMONIE_HTSL.Gut
+option HARMONIE_HTSL.Tuberculosis
 {
     type = boolean,
     default = true,
     page = HARMONIE_HTSL,
-    translation = HTSL_Gut,
+    translation = HTSL_Tuberculosis,
 }
 
-option HARMONIE_HTSL.Toxin
+option HARMONIE_HTSL.Aspergillosis
 {
     type = boolean,
     default = true,
     page = HARMONIE_HTSL,
-    translation = HTSL_Toxin,
+    translation = HTSL_Aspergillosis,
 }
 
-option HARMONIE_HTSL.Corpse
+option HARMONIE_HTSL.CorpseSickness
 {
     type = boolean,
     default = true,
     page = HARMONIE_HTSL,
-    translation = HTSL_Corpse,
+    translation = HTSL_CorpseSickness,
 }
 
-option HARMONIE_HTSL.Parasite
+option HARMONIE_HTSL.FoodPoisoning
 {
     type = boolean,
     default = true,
     page = HARMONIE_HTSL,
-    translation = HTSL_Parasite,
+    translation = HTSL_FoodPoisoning,
 }
 
-option HARMONIE_HTSL.Scabies
+option HARMONIE_HTSL.Gastroenteritis
 {
     type = boolean,
     default = true,
     page = HARMONIE_HTSL,
-    translation = HTSL_Scabies,
+    translation = HTSL_Gastroenteritis,
+}
+
+option HARMONIE_HTSL.Dysentery
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Dysentery,
+}
+
+option HARMONIE_HTSL.ToxinPoisoning
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_ToxinPoisoning,
+}
+
+option HARMONIE_HTSL.Trichinosis
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Trichinosis,
+}
+
+option HARMONIE_HTSL.Hypothermia
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Hypothermia,
+}
+
+option HARMONIE_HTSL.HeatStroke
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_HeatStroke,
+}
+
+option HARMONIE_HTSL.WoundInfection
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_WoundInfection,
+}
+
+option HARMONIE_HTSL.Cellulitis
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Cellulitis,
+}
+
+option HARMONIE_HTSL.Sepsis
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Sepsis,
 }
 
 option HARMONIE_HTSL.Tetanus
@@ -140,6 +204,14 @@ option HARMONIE_HTSL.Tetanus
     default = true,
     page = HARMONIE_HTSL,
     translation = HTSL_Tetanus,
+}
+
+option HARMONIE_HTSL.Scabies
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_HTSL,
+    translation = HTSL_Scabies,
 }
 
 option HARMONIE_HTSL.Concussion
@@ -166,12 +238,12 @@ option HARMONIE_HTSL.Insomnia
     translation = HTSL_Insomnia,
 }
 
-option HARMONIE_HTSL.Painkiller
+option HARMONIE_HTSL.DrugAddiction
 {
     type = boolean,
     default = true,
     page = HARMONIE_HTSL,
-    translation = HTSL_Painkiller,
+    translation = HTSL_DrugAddiction,
 }
 
 option HARMONIE_HTSL.Radiation

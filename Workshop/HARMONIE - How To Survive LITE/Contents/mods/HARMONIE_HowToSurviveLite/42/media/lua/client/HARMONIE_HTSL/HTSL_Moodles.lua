@@ -1,7 +1,7 @@
 --============================================================================
 -- How to Survive LITE: the moodles (MoodleFramework, required in mod.info).
 -- They only SHOW the state; nothing is decided here.
---   bad side   one per illness (HTSL_<Chain>_<n>)
+--   bad side   one per illness (HTSL_<option>)
 --   bad side   HTSL_Cool<n>: one per treatment that cools down
 --   good side  HTSL_Ease<n>: one per treatment / rest that works right now
 -- Cool and Ease are places, not items: each gets the item's own picture and
@@ -28,7 +28,7 @@ local function left(h) return n0(math.max(1, math.ceil(h - 0.001))) end
 local function num(h) return math.abs(h - math.floor(h + 0.5)) < 0.05 and n0(h) or string.format("%.1f", h) end
 local function pc(x) return n0(x * 100) .. "%" end
 local function med(g) return T("IGUI_HTSL_Med_" .. g) end
-local function illName(d) return T("IGUI_HTSL_Ill_" .. d.key) end
+local function illName(d) return T("IGUI_HTSL_Ill_" .. d.id) end
 local function sym(s) return T("IGUI_HTSL_Sym_" .. s) end
 -- three on a line
 local function list(L, items)
@@ -36,16 +36,17 @@ local function list(L, items)
 end
 
 -- -> level, title, words | nil when the player does not have it
-function M.ill(st, key)
-    local d, ill = H.KEYS[key], st.sick[key]
+function M.ill(st, id)
+    local d, ill = H.ILLS[id], st.sick[id]
     if not ill then return nil end
-    local L = { T("IGUI_HTSL_Ill_" .. key .. "_desc"), "" }
+    local L = { T("IGUI_HTSL_Ill_" .. id .. "_desc"), "" }
     L[#L + 1] = T("IGUI_HTSL_Left", left(ill.t), n0(E.hours(d)))
-    if not d.nextKey then L[#L + 1] = T("IGUI_HTSL_LastOne")
+    local after = E.nextOf(d)
+    if not after then L[#L + 1] = T("IGUI_HTSL_LastOne")
     elseif E.treated(st, d) then L[#L + 1] = T("IGUI_HTSL_Treated")
     else
         L[#L + 1] = T("IGUI_HTSL_Untreated", num(ill.c or 0), num(E.goal(d)))
-        L[#L + 1] = T("IGUI_HTSL_Next", illName(H.KEYS[d.nextKey]))
+        L[#L + 1] = T("IGUI_HTSL_Next", illName(after))
     end
     local heals = {}
     for _, g in ipairs(H.MED_ORDER) do
@@ -55,7 +56,7 @@ function M.ill(st, key)
         end
     end
     if #heals > 0 then L[#L + 1] = T("IGUI_HTSL_Heals"); list(L, heals) end
-    if (d.stage.rest or 0) > 0 then L[#L + 1] = T("IGUI_HTSL_Rest_" .. d.def.how, num(d.stage.rest * (tonumber(H.sv("TreatPower")) or 100) / 100)) end
+    if (d.rest or 0) > 0 then L[#L + 1] = T("IGUI_HTSL_Rest_" .. d.how, num(d.rest * (tonumber(H.sv("TreatPower")) or 100) / 100)) end
     local mine, first = E.symptoms(d), true
     for _, s in ipairs(H.SYMPTOMS) do
         if mine[s] then
@@ -68,13 +69,13 @@ function M.ill(st, key)
         end
     end
     L[#L + 1] = T("IGUI_HTSL_Again")
-    return d.stage.level, illName(d), table.concat(L, "\n")
+    return d.level, illName(d), table.concat(L, "\n")
 end
 -- what a treatment does for the illnesses you have now (also the right-click)
 function M.does(st, g)
     local L, u, m = {}, E.uses(st, g), H.MEDS[g]
     for _, d in ipairs(u.heals) do L[#L + 1] = T("IGUI_HTSL_DoesHeal", illName(d), num(E.healOf(g, d))) end
-    for _, id in ipairs(u.gauges) do L[#L + 1] = T("IGUI_HTSL_DoesGauge", T("IGUI_HTSL_Ill_" .. id .. "_1"), num(m.gauge * (tonumber(H.sv("TreatPower")) or 100) / 100)) end
+    for _, id in ipairs(u.gauges) do L[#L + 1] = T("IGUI_HTSL_DoesGauge", T("IGUI_HTSL_Ill_" .. id), num(m.gauge * (tonumber(H.sv("TreatPower")) or 100) / 100)) end
     for _, s in ipairs(u.eases) do L[#L + 1] = T("IGUI_HTSL_DoesEase", sym(s), pc(E.easeOf(g, s)), n0(m.easeH)) end
     return L
 end
@@ -98,11 +99,12 @@ end
 -- rest that works: one moodle per kind of rest
 function M.rests(st, out)
     local by, order = {}, {}
-    for _, d in ipairs(H.LIST) do
-        if st.on[d.key] and st.sick[d.key] then
-            local how = d.def.how
+    for _, id in ipairs(H.ILL_ORDER) do
+        local d = H.ILLS[id]
+        if st.on[id] and st.sick[id] then
+            local how = d.how
             if not by[how] then by[how] = {}; order[#order + 1] = how end
-            by[how][#by[how] + 1] = "  " .. T("IGUI_HTSL_RestIll", illName(d), num(st.on[d.key]))
+            by[how][#by[how] + 1] = "  " .. T("IGUI_HTSL_RestIll", illName(d), num(st.on[id]))
         end
     end
     for _, how in ipairs(order) do
@@ -122,7 +124,7 @@ function M.easeList(st)
 end
 
 M.DEFS = {}
-for _, d in ipairs(H.LIST) do M.DEFS[#M.DEFS + 1] = { name = "HTSL_" .. d.def.option .. "_" .. d.s, side = BAD, key = d.key } end
+for _, id in ipairs(H.ILL_ORDER) do M.DEFS[#M.DEFS + 1] = { name = "HTSL_" .. H.ILLS[id].option, side = BAD, key = id } end
 for i = 1, M.COOL do M.DEFS[#M.DEFS + 1] = { name = "HTSL_Cool" .. i, side = BAD, list = "cool", i = i } end
 for i = 1, M.EASE do M.DEFS[#M.DEFS + 1] = { name = "HTSL_Ease" .. i, side = GOOD, list = "ease", i = i } end
 

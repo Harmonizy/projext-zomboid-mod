@@ -12,9 +12,13 @@ H.Bars = H.Bars or {}
 local B = H.Bars
 local function LOG(fmt, ...) H.log("Bars", fmt, ...) end
 B.COLOR = {
-    respiratory = { 0.45, 0.70, 0.95 }, wound = { 0.85, 0.20, 0.20 }, gut = { 0.70, 0.50, 0.20 }, toxin = { 0.45, 0.85, 0.25 },
-    corpse = { 0.50, 0.60, 0.45 }, parasite = { 0.95, 0.65, 0.70 }, scabies = { 0.85, 0.55, 0.35 }, tetanus = { 0.70, 0.45, 0.25 },
-    concussion = { 0.95, 0.80, 0.30 }, delirium = { 0.65, 0.45, 0.85 }, insomnia = { 0.35, 0.40, 0.80 }, painkiller = { 0.95, 0.50, 0.15 },
+    common_cold = { 0.45, 0.70, 0.95 }, pneumonia = { 0.25, 0.45, 0.90 }, tuberculosis = { 0.75, 0.35, 0.45 },
+    aspergillosis = { 0.45, 0.65, 0.30 }, corpse_sickness = { 0.50, 0.60, 0.45 }, food_poisoning = { 0.70, 0.50, 0.20 },
+    gastroenteritis = { 0.85, 0.65, 0.25 }, dysentery = { 0.60, 0.35, 0.15 }, toxin_poisoning = { 0.45, 0.85, 0.25 },
+    trichinosis = { 0.95, 0.65, 0.70 }, hypothermia = { 0.55, 0.90, 1.00 }, heat_stroke = { 1.00, 0.45, 0.10 },
+    wound_infection = { 0.85, 0.20, 0.20 }, cellulitis = { 0.95, 0.40, 0.45 }, sepsis = { 0.60, 0.05, 0.15 },
+    tetanus = { 0.70, 0.45, 0.25 }, scabies = { 0.85, 0.55, 0.35 }, concussion = { 0.95, 0.80, 0.30 },
+    delirium = { 0.65, 0.45, 0.85 }, insomnia = { 0.35, 0.40, 0.80 }, addiction = { 0.95, 0.50, 0.15 },
     radiation = { 0.95, 0.85, 0.15 },
 }
 function B.class(id) return "HARMONIE_HTSL_" .. H.ILLS[id].option .. "StatusIndicator" end
@@ -23,14 +27,14 @@ function B.value(p, id)
     local st = C.state(p)
     return math.max(0, math.min(1, (st and st.gauge[id] or 0) / 100))
 end
--- all bars start on the same default place: ours start in two rows. A bar the
+-- all bars start on the same default place: ours start in three rows. A bar the
 -- player has moved is left alone.
 local function place(c, class, i)
     local ok = pcall(function()
         local d = MSConfig.getDefaultIndicatorConfig(class).position
         if c.position.x == d.x and c.position.y == d.y then
             local size = (tonumber(c.circularSize) or 40) + 8
-            c.position.x, c.position.y = 100 + ((i - 1) % 7) * size, 100 + math.floor((i - 1) / 7) * size
+            c.position.x, c.position.y = 100 + ((i - 1) % 8) * size, 100 + math.floor((i - 1) / 8) * size
         end
     end)
     if not ok then H.logOnce("place", "Bars", "the bars could not be placed: they start where Modern Status puts them") end
@@ -47,7 +51,7 @@ function B.make(why)
             local c = B.COLOR[id]
             I.new = function(self, x, y, w, h, player)
                 local o = MS_StatusIndicator.new(self, x, y, w, h, player)
-                o.baseIconName, o.__type, o.indicatorColor = "HTSL_" .. H.ILLS[id].option .. "_1", name, { r = c[1], g = c[2], b = c[3] }
+                o.baseIconName, o.__type, o.indicatorColor = "HTSL_" .. H.ILLS[id].option, name, { r = c[1], g = c[2], b = c[3] }
                 return o
             end
             I.getValue = function(self) return B.value(self.player, id) end

@@ -74,10 +74,10 @@ end
 -- open / deep = wounds nobody looks after, infected = the game's own word,
 -- alcohol / garlic = strongest dressing on a wound
 function S.wounds(p)
-    local w = { open = 0, deep = 0, infected = false, alcohol = 0, garlic = 0, plantain = 0 }
+    local w = { open = 0, deep = 0, stuck = 0, stitched = 0, infected = false, alcohol = 0, garlic = 0, plantain = 0 }
     each(call(call(p, "getBodyDamage"), "getBodyParts"), function(b)
         local deep = call(b, "deepWounded") or call(b, "haveGlass") or call(b, "haveBullet") or call(b, "bitten")
-        local hurt = deep or call(b, "scratched") or call(b, "isCut") or call(b, "bleeding")
+        local hurt = deep or call(b, "scratched") or call(b, "isCut") or call(b, "bleeding") or call(b, "stitched") == true
         if call(b, "isInfectedWound") or (tonumber(call(b, "getWoundInfectionLevel")) or 0) > 0 then w.infected = true; hurt = true end
         if not hurt then return end
         local alcohol = tonumber(call(b, "getAlcoholLevel")) or 0
@@ -86,16 +86,20 @@ function S.wounds(p)
         w.plantain = math.max(w.plantain, tonumber(call(b, "getPlantainFactor")) or 0)
         if alcohol > 0 then return end
         if deep then w.deep = w.deep + 1 end
-        if not call(b, "bandaged") or call(b, "isBandageDirty") then w.open = w.open + 1 end
+        if call(b, "haveGlass") or call(b, "haveBullet") then w.stuck = w.stuck + 1 end
+        if not call(b, "bandaged") or call(b, "isBandageDirty") then
+            w.open = w.open + 1
+            if call(b, "stitched") == true then w.stitched = w.stitched + 1 end
+        end
     end)
     return w
 end
 -- what a face cover lets through (item types from the vanilla list)
 S.MASK = {
     ["Base.Hat_GasMask"] = 0, ["Base.Hat_ImprovisedGasMask"] = 0, ["Base.Hat_BuildersRespirator"] = 0,
-    ["Base.Hat_DustMask"] = 0.4, ["Base.Hat_SurgicalMask"] = 0.4, ["Base.Hat_GasMask_nofilter"] = 0.7,
+    ["Base.Hat_DustMask"] = 0.2, ["Base.Hat_SurgicalMask"] = 0.35, ["Base.Hat_GasMask_nofilter"] = 0.7,
     ["Base.Hat_ImprovisedGasMask_nofilter"] = 0.7, ["Base.Hat_BuildersRespirator_nofilter"] = 0.7,
-    ["Base.Hat_BandanaMask"] = 0.7, ["Base.Hat_BandanaMask_Green"] = 0.7, ["Base.Hat_BandanaMaskTINT"] = 0.7, ["Base.Hat_RagBandanaMask"] = 0.7,
+    ["Base.Hat_BandanaMask"] = 0.5, ["Base.Hat_BandanaMask_Green"] = 0.5, ["Base.Hat_BandanaMaskTINT"] = 0.5, ["Base.Hat_RagBandanaMask"] = 0.5,
 }
 local function airThrough(p)
     local f, worn = 1, call(p, "getWornItems")
@@ -104,31 +108,45 @@ local function airThrough(p)
     end
     return f
 end
-S.CORPSE_RADIUS, S.CORPSE_EVERY = 5, 5      -- tiles; game minutes between two looks
+S.CORPSE_RADIUS, S.FILTH_RADIUS, S.CORPSE_EVERY = 10, 5, 5      -- tiles; game minutes between two looks
 -- rubbish of the map (the bins themselves are not), or rotten food on the floor
 local function isFilth(o)
     if call(call(o, "getItem"), "isRotten") == true then return true end
     local n = tostring(call(call(o, "getSprite"), "getName") or ""):lower()
     return n:find("trash", 1, true) ~= nil and not n:find("trashcontainer", 1, true)
 end
--- -> corpses, tiles with blood, tiles with rubbish
+-- how much one body gives off, by its hours of being dead (as in the full mod)
+local function rot(body)
+    local at = tonumber(call(body, "getDeathTime"))
+    local age = at and at > 0 and hours() - at or 0
+    if age < 24 then return 1, 0 end
+    if age < 48 then return 2, 1 end
+    return 5, 2
+end
+-- -> { n = corpses, smell = what they give off, spores = mould on the old ones,
+--      blood = tiles with blood, filth = tiles with rubbish }
 function S.scan(p)
     local cell = getCell and getCell()
-    local n, blood, filth, R = 0, 0, 0, S.CORPSE_RADIUS
+    local s, R = { n = 0, smell = 0, spores = 0, blood = 0, filth = 0 }, S.CORPSE_RADIUS
     local x, y, z = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
     for dx = -R, R do
         for dy = -R, R do
             local sq = call(cell, "getGridSquare", x + dx, y + dy, z)
             if sq then
-                n = n + (tonumber(call(call(sq, "getDeadBodys"), "size")) or 0)
-                if call(sq, "haveBlood") == true then blood = blood + 1 end
-                local dirty = false
-                each(call(sq, "getObjects"), function(o) dirty = dirty or isFilth(o) end)
-                if dirty then filth = filth + 1 end
+                each(call(sq, "getDeadBodys"), function(b)
+                    local smell, spores = rot(b)
+                    s.n, s.smell, s.spores = s.n + 1, s.smell + smell, s.spores + spores
+                end)
+                if math.abs(dx) <= S.FILTH_RADIUS and math.abs(dy) <= S.FILTH_RADIUS then
+                    if call(sq, "haveBlood") == true then s.blood = s.blood + 1 end
+                    local dirty = false
+                    each(call(sq, "getObjects"), function(o) dirty = dirty or isFilth(o) end)
+                    if dirty then s.filth = s.filth + 1 end
+                end
             end
         end
     end
-    return n, blood, filth
+    return s
 end
 -- dirt + blood on the skin, 0..1; only = "hand": just the hands
 local function dirt(p, only)
@@ -200,9 +218,17 @@ local function look(p, r)
     local sq = call(p, "getCurrentSquare")
     local o = { wounds = S.wounds(p), poison = part(p, "POISON"), sick = part(p, "FOOD_SICKNESS"), stress = part(p, "STRESS"),
         unhappy = part(p, "UNHAPPINESS"), tired = part(p, "FATIGUE"), asleep = call(p, "isAsleep") == true,
-        gas = call(call(sq, "getBuilding"), "isToxic") == true, outside = call(sq, "isOutside") == true }
+        gas = call(call(sq, "getBuilding"), "isToxic") == true, outside = call(sq, "isOutside") == true and call(p, "getVehicle") == nil,
+        wet = stat(p, "WETNESS") or 0, body = stat(p, "TEMPERATURE") or 37, thirst = part(p, "THIRST"), st = r.st }
+    -- degrees; some builds and mods keep 0..1 with 0.5 = normal
+    if o.body < 2 then o.body = 37 + (o.body - 0.5) * 8 end
+    local climate = getClimateManager and getClimateManager()
+    -- includes a fire or a heater close by
+    o.airT = tonumber(call(climate, "getAirTemperatureForCharacter", p, false)) or tonumber(call(climate, "getTemperature")) or 20
+    o.rain = o.outside and call(climate, "isRaining") == true
     if r.tick % S.CORPSE_EVERY == 0 then
-        local n, blood, filth = S.scan(p)
+        local s = S.scan(p)
+        local n, blood, filth = s.n, s.blood, s.filth
         -- outdoors the air moves and the street is never clean
         local f = o.outside and 0.3 or 1
         local bloody, filthy = blood * f >= 5, filth * f >= 3
@@ -210,50 +236,93 @@ local function look(p, r)
             LOG("%s: the place has %d corpses, %d tiles of blood, %d of rubbish%s", H.nameOf(p), n, blood, filth, o.outside and " (outdoors)" or "")
             if bloody and not (r.blood and r.blood > 0) then say(p, "IGUI_HTSL_Say_bloody") elseif filthy and not (r.filth and r.filth > 0) then say(p, "IGUI_HTSL_Say_filthy") end
         end
-        r.corpses, r.blood, r.filth = n, bloody and blood * f or 0, filthy and filth * f or 0
+        r.corpses, r.smell, r.spores = n, s.smell, s.spores
+        r.blood, r.filth = bloody and blood * f or 0, filthy and filth * f or 0
         r.dirt = dirt(p)
     end
     o.blood, o.filth = r.blood or 0, r.filth or 0
     o.rad, o.radAir = S.radiation(p)
     o.corpses, o.dirt = r.corpses or 0, r.dirt or 0
+    o.smell, o.spores = r.smell or 0, r.spores or 0
     if o.corpses > 0 or o.blood > 0 or o.gas then o.air = airThrough(p) else o.air = 1 end
     -- the game's food sickness and poison do not say what they come from
+    o.badWater = r.badWater ~= nil and hours() - r.badWater < 12
     o.ateBad = r.badFood ~= nil and hours() - r.badFood < 12
     return o
 end
 
 -- ------------------------------------------------------------------ causes: gauge per hour, ill at once?
+-- The conditions are those of the full mod How to Survive. It rolls dice, this
+-- does not: a chance there is a speed here.
+local function hat(p)
+    local yes, worn = false, call(p, "getWornItems")
+    for i = 0, (tonumber(call(worn, "size")) or 0) - 1 do
+        yes = yes or tostring(call(call(worn, "getItemByIndex", i), "getBodyLocation") or ""):lower():find("hat", 1, true) ~= nil
+    end
+    return yes
+end
+-- sitting on grass or earth, not in winter
+local function onGround(p, o)
+    if not o.outside or call(p, "isSitOnGround") ~= true then return false end
+    local month = tonumber(call(getGameTime(), "getMonth")) or 6
+    if month == 11 or month <= 1 then return false end
+    local n = tostring(call(call(call(call(p, "getCurrentSquare"), "getFloor"), "getSprite"), "getName") or ""):lower()
+    return n:find("natural", 1, true) ~= nil or n:find("grass", 1, true) ~= nil or n:find("dirt", 1, true) ~= nil
+end
+local function freezing(o) return o.outside and o.airT <= 0 and o.wet > 30 end
 S.CAUSE = {
-    -- wet in the cold, or a cold body; worse when tired
-    respiratory = function(p, o)
-        local wet, body = stat(p, "WETNESS") or 0, stat(p, "TEMPERATURE") or 37
-        local climate = getClimateManager and getClimateManager()
-        local air = tonumber(call(climate, "getAirTemperatureForCharacter", p, false)) or 20
+    -- wet in the frost outdoors, or soaked to the skin; worse when tired
+    common_cold = function(p, o)
         local rate = 0
-        if wet >= 25 and air < 18 then rate = 8 + wet * 0.12 + math.min(20, (18 - air) * 0.8) end
-        if body < 36 then rate = rate + 15 end
-        if rate > 0 and o.tired > 0.6 then rate = rate * 1.5 end
-        local cold = (tonumber(call(call(p, "getBodyDamage"), "getColdStrength")) or 0) > 0
-        return rate, cold
+        if freezing(o) then rate = o.wet > 70 and 30 or 20 end
+        if o.wet >= 90 and o.airT < 25 then rate = math.max(rate, 20) end
+        if o.tired > 0.6 then rate = rate * 1.5 end
+        return rate, (tonumber(call(call(p, "getBodyDamage"), "getColdStrength")) or 0) > 0
+    end,
+    -- mostly an untreated cold; also wet and cold again while having one
+    pneumonia = function(p, o) return o.st.sick.common_cold and (freezing(o) or o.wet >= 90 and o.airT < 25) and 8 or 0 end,
+    -- many corpses for days
+    tuberculosis = function(p, o) return o.corpses >= 5 and math.min(4, o.corpses * 0.3) * (o.outside and 1 or 1.5) * o.air or 0 end,
+    -- mould of old corpses, only where it is damp or cold
+    aspergillosis = function(p, o)
+        local damp, cold = o.wet >= 30 or o.rain, o.airT <= 10
+        if not damp and not cold then return 0 end
+        return math.min(60, o.spores * 1.5) * (damp and 1.6 or 1) * (cold and 1.25 or 1) * (o.outside and 1 or 1.15) * o.air
+    end,
+    -- fresh 1, after a day 2, after two days 5 each hour; x 1.5 indoors. And blood all around.
+    corpse_sickness = function(p, o) return (math.min(100, o.smell * (o.outside and 1 or 1.5)) + math.min(12, o.blood * 0.6)) * o.air end,
+    food_poisoning = function(p, o) return 0, o.sick >= 0.25 and (o.ateBad or not o.badWater and (o.poison < 0.1 and o.corpses == 0 and not o.gas)) end,
+    -- eating with dirty hands (S.intake); rubbish and rotten food around
+    gastroenteritis = function(p, o) return math.min(6, o.filth * 0.6) end,
+    dysentery = function() return 0 end,            -- dirty water (S.intake)
+    toxin_poisoning = function(p, o) return o.gas and 60 * o.air or 0, o.poison >= 0.2 and not o.ateBad and not o.badWater end,
+    trichinosis = function() return 0 end,          -- raw game, pork (S.intake)
+    hypothermia = function(p, o) return o.body <= 35 and 50 + (35 - o.body) * 50 or 0 end,
+    -- from 30 degrees outdoors, 9 - 20 h: about 4 hours
+    heat_stroke = function(p, o)
+        local h = tonumber(call(getGameTime(), "getHour")) or 12
+        if not o.outside or o.airT < 30 or h < 9 or h >= 20 then return 0 end
+        local rate = 25 * math.min(1.75, 1 + (o.airT - 30) * 0.06)
+        if o.thirst > 0.4 then rate = rate * 1.15 end
+        if o.thirst > 0.7 then rate = rate * 1.25 end
+        if call(p, "isSprinting") == true or call(p, "isRunning") == true then rate = rate * 1.25 end
+        return hat(p) and rate * 0.3 or rate
     end,
     -- a wound without a clean bandage; the game says infected = at once
-    wound = function(p, o) return math.min(12, o.wounds.open * 4), o.wounds.infected end,
-    tetanus = function(p, o) return math.min(5, o.wounds.deep * 2), false end,
-    -- rubbish and rotten food around; the rest comes from eating and drinking
-    gut = function(p, o) return math.min(6, o.filth * 0.6), o.sick >= 0.25 and (o.ateBad or (o.poison < 0.1 and o.corpses == 0 and not o.gas)) end,
-    toxin = function(p, o) return o.gas and 60 * o.air or 0, o.poison >= 0.2 and not o.ateBad end,
-    corpse = function(p, o)
-        return (math.min(o.outside and 12 or 30, o.corpses * (o.outside and 1 or 3)) + math.min(12, o.blood * 0.6)) * o.air, false
-    end,
-    parasite = function() return 0, false end,      -- only from food (S.INTAKE)
-    scabies = function(p, o) return (o.dirt >= 0.35 and 1 + o.dirt * 2 or 0) + math.min(3, o.filth * 0.3), false end,
-    concussion = function() return 0, false end,    -- only from falls and crashes (S.watchFalls)
-    delirium = function(p, o) return (o.stress > 0.7 and 3 or 0) + (o.unhappy > 0.7 and 3 or 0), false end,
-    insomnia = function(p, o) return not o.asleep and o.tired > 0.8 and 5 or 0, false end,
-    painkiller = function() return 0, false end,    -- only from pills taken too soon (E.take)
-    radiation = function(p, o, r)
-        return (o.rad >= 25 and (o.rad - 15) * 0.25 or 0) + (r.st.dust >= E.DUST and r.st.dust * 0.15 or 0), false
-    end,
+    wound_infection = function(p, o) return math.min(12, o.wounds.open * 4), o.wounds.infected end,
+    -- stitched and then not kept clean
+    cellulitis = function(p, o) return math.min(8, o.wounds.stitched * 4) end,
+    -- an infection already there, and still nobody cleans it
+    sepsis = function(p, o) return (o.st.sick.wound_infection or o.st.sick.cellulitis) and o.wounds.open > 0 and 1.5 or 0 end,
+    -- deep wounds nobody disinfected, glass or a bullet in it worst
+    tetanus = function(p, o) return math.min(12, o.wounds.deep * 2 + o.wounds.stuck * 6) end,
+    -- sitting on grass and earth; dirty for days; living in rubbish
+    scabies = function(p, o) return (onGround(p, o) and 12 or 0) + (o.dirt >= 0.35 and 1 + o.dirt * 2 or 0) + math.min(3, o.filth * 0.3) end,
+    concussion = function() return 0 end,           -- falls and crashes (S.watchFalls)
+    delirium = function(p, o) return o.stress >= 0.95 and 8.5 or 0 end,                        -- 12 hours at the limit
+    insomnia = function(p, o) return not o.asleep and o.tired >= 0.8 and 8.5 or 0 end,         -- 12 hours
+    addiction = function() return 0 end,            -- pills taken too soon (E.take)
+    radiation = function(p, o, r) return (o.rad >= 25 and (o.rad - 15) * 0.25 or 0) + (r.st.dust >= E.DUST and r.st.dust * 0.15 or 0) end,
 }
 -- what counts as rest, 0..1 (never while the cause goes on)
 S.REST = {
@@ -262,6 +331,9 @@ S.REST = {
         if call(p, "isSitOnGround") or call(p, "isSittingOnFurniture") then return 0.5 end
         return 0
     end,
+    -- nothing cures these two but a normal body
+    warm = function(p, o) return o.body >= 35.5 and o.wet < 30 and 1 or 0 end,
+    cool = function(p, o) return (not o.outside or o.airT < 28) and 1 or 0 end,
     air = function(p, o) return o.corpses == 0 and o.blood == 0 and not o.gas and 1 or 0 end,
     clean = function(p, o) return o.dirt < 0.1 and 1 or 0 end,
     nocaf = function(p, o, r) return r.st.caf and 0 or 1 end,
@@ -272,16 +344,24 @@ S.REST = {
 local function restOf(p, o, r, id)
     local how = H.ILLS[id].how
     if not how then return 0 end
-    if id == "respiratory" and (stat(p, "WETNESS") or 0) >= 25 then return 0 end
+    if (id == "common_cold" or id == "pneumonia") and o.wet >= 30 then return 0 end
     return S.REST[how](p, o, r)
 end
 
 -- ------------------------------------------------------------------ one-off causes: what goes into the mouth
 -- read BEFORE the game uses the item up
+-- raw meat with worms in it (the full mod's list); other raw things only upset the stomach
+S.WORMS = { "rat", "mouse", "mice", "boar", "bear", "fox", "raccoon", "wolf", "rodent", "smallanimal", "pork", "bacon" }
+local function wormy(ft)
+    local n = tostring(ft):lower():gsub("^.*%.", "")
+    for _, w in ipairs(S.WORMS) do if n:find(w, 1, true) then return true end end
+    return false
+end
 function S.lookAt(item)
-    local cooked = call(item, "isCooked") == true or call(item, "isBurnt") == true
-    return { ft = H.typeOf(item), rotten = call(item, "isRotten") == true, poison = tonumber(call(item, "getPoisonPower")) or 0,
-        raw = not cooked and (call(item, "isbDangerousUncooked") == true or call(item, "isDangerousUncooked") == true) }
+    local burnt, ft = call(item, "isBurnt") == true, H.typeOf(item)
+    local raw = not burnt and call(item, "isCooked") ~= true and (call(item, "isbDangerousUncooked") == true or call(item, "isDangerousUncooked") == true)
+    return { ft = ft, rotten = call(item, "isRotten") == true, burnt = burnt, stale = call(item, "isFresh") == false,
+        poison = tonumber(call(item, "getPoisonPower")) or 0, raw = raw, worms = raw and wormy(ft) }
 end
 function S.intake(p, it, ev)
     local r = record(p)
@@ -290,16 +370,14 @@ function S.intake(p, it, ev)
         st.caf = H.CLEAN_HOURS
         E.bump(st, "insomnia", part(p, "FATIGUE") > 0.5 and 20 or 8, ev)
     end
-    if it.rotten then r.badFood = hours(); E.bump(st, "gut", 70, ev) end
-    if it.raw then
-        r.badFood = hours()
-        E.bump(st, "gut", 40, ev)
-        E.bump(st, "parasite", 45, ev)
-    end
+    if it.rotten or it.raw then r.badFood = hours() end
+    if it.worms then E.bump(st, "trichinosis", 70, ev) end
+    local bad = it.rotten and 70 or it.raw and not it.worms and 35 or it.food and (it.stale and 10 or it.burnt and 5) or 0
+    if bad > 0 then E.bump(st, "food_poisoning", bad, ev) end
     if it.tainted then
-        r.badFood = hours()
+        r.badWater = hours()
         LOG("%s drank dirty water", H.nameOf(p))
-        E.bump(st, "gut", 60, ev)
+        E.bump(st, "dysentery", 40, ev)
     end
     -- food with dirty or bloody hands (a cigarette is not food)
     if it.food and H.medOf[it.ft] ~= "tobacco" and H.medOf[it.ft] ~= "antibiotic" then
@@ -307,26 +385,26 @@ function S.intake(p, it, ev)
         if hand >= 0.2 then
             LOG("%s ate with dirty hands (%.2f)", H.nameOf(p), hand)
             say(p, "IGUI_HTSL_Say_hands")
-            E.bump(st, "gut", 10 + 20 * hand, ev)
+            E.bump(st, "gastroenteritis", 10 + 20 * hand, ev)
         end
     end
-    if it.poison > 0 and not it.rotten and not it.raw then E.bump(st, "toxin", 100, ev) end
+    if it.poison > 0 and not it.rotten and not it.raw then E.bump(st, "toxin_poisoning", 100, ev) end
 end
 
 -- ------------------------------------------------------------------ getting well also clears the game's own illness
 local function clearSick(p) setStat(p, "FOOD_SICKNESS", 0); setStat(p, "POISON", 0) end
-S.CURED = {
-    -- wound infection only; a zombie's infection is never touched
-    wound = function(p)
-        each(call(call(p, "getBodyDamage"), "getBodyParts"), function(b)
-            if call(b, "isInfectedWound") or (tonumber(call(b, "getWoundInfectionLevel")) or 0) > 0 then
-                call(b, "setWoundInfectionLevel", 0)
-                call(b, "setInfectedWound", false)
-            end
-        end)
-    end,
-    gut = clearSick, toxin = clearSick, corpse = clearSick,
-}
+-- wound infection only; a zombie's infection is never touched
+local function clearWounds(p, st)
+    if st.sick.wound_infection or st.sick.cellulitis or st.sick.sepsis then return end
+    each(call(call(p, "getBodyDamage"), "getBodyParts"), function(b)
+        if call(b, "isInfectedWound") or (tonumber(call(b, "getWoundInfectionLevel")) or 0) > 0 then
+            call(b, "setWoundInfectionLevel", 0)
+            call(b, "setInfectedWound", false)
+        end
+    end)
+end
+S.CURED = { gastroenteritis = clearSick, dysentery = clearSick, wound_infection = clearWounds, cellulitis = clearWounds, sepsis = clearWounds,
+    food_poisoning = clearSick, toxin_poisoning = clearSick, corpse_sickness = clearSick }
 
 -- ------------------------------------------------------------------ effects
 local function applyEffects(p, st, dt)
@@ -362,15 +440,9 @@ local function tell(p, ev)
             end
         else
             LOG("%s: %s %s (%s)", H.nameOf(p), e.what, tostring(e.id), tostring(e.x))
-            local d = H.KEYS[e.id]
-            if e.what == "well" then
-                -- the last illness of its kind is gone: the game's own too
-                local st, left = S.stateOf(p), false
-                for s = 1, #d.def.stages do left = left or st.sick[d.id .. "_" .. s] ~= nil end
-                if not left and S.CURED[d.id] then S.CURED[d.id](p) end
-            end
+            if e.what == "well" and S.CURED[e.id] then S.CURED[e.id](p, S.stateOf(p)) end
             if e.what == "well" or e.what == "again" then say(p, "IGUI_HTSL_Say_" .. e.what, "IGUI_HTSL_Ill_" .. e.id)
-            else say(p, "IGUI_HTSL_Say_" .. e.what .. "_" .. (d and d.id or e.id)) end
+            else say(p, "IGUI_HTSL_Say_" .. e.what .. "_" .. e.id) end
         end
     end
 end
@@ -402,12 +474,12 @@ local function minute(p)
         now = now == true
         -- the game's own illness counts once, when it starts. Seen for the
         -- first time after a login while already ill: not a new one.
-        if r.was[id] == nil then r.was[id] = now and r.st.sick[id .. "_1"] ~= nil end
+        if r.was[id] == nil then r.was[id] = now and r.st.sick[id] ~= nil end
         env.now[id] = now and not r.was[id]
         r.was[id] = now
         env.rest[id] = restOf(p, o, r, id)
     end
-    if env.now.respiratory and H.sv("Respiratory") == true then
+    if env.now.common_cold and H.sv("CommonCold") == true then
         S.clearVanillaCold(p)
         -- the client's copy too: its moodle is drawn from there
         toClient(p, "noCold", {})
@@ -464,7 +536,7 @@ function S.dose(p, g, ft, how)
     end
     local word, h = E.take(st, g, ft, ev)
     -- everyday food that did nothing: no word, no log
-    if word == "useless" or word == "cool" or word == "weak" then
+    if word == "useless" or word == "cool" then
         if H.MEDS[g].kind == "modern" then S.send(p) end
         return word
     end
@@ -594,7 +666,7 @@ end
 
 -- ------------------------------------------------------------------ debug (admins)
 S.DEBUG = {
-    ill = function(p, st, ev, a) if H.KEYS[a.id] then E.fallIll(st, a.id, ev) end end,
+    ill = function(p, st, ev, a) if H.ILLS[a.id] then E.fallIll(st, a.id, ev) end end,
     -- every gauge half full: to place the bars of Modern Status
     gauge = function(p, st) for _, id in ipairs(H.ILL_ORDER) do st.gauge[id] = 50 end end,
     -- hours pass for the illness and the medicines only

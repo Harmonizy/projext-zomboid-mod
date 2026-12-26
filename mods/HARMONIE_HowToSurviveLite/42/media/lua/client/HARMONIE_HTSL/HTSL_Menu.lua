@@ -48,7 +48,7 @@ function N.onItems(playerNum, context, items)
             local st = C.state(p)
             local why, word = N.whyNot(st, g, item)
             -- not in the way while there is nothing it could do
-            if not why or word == "server" or word == "weak" or E.uses(st, g).any then
+            if not why or word == "server" or E.uses(st, g).any then
                 local opt = context:addOption(T("ContextMenu_HTSL_Use"), p, N.use, item)
                 local tip = ISInventoryPaneContextMenu.addToolTip()
                 tip.description = why or N.treats(st, g)
@@ -62,7 +62,7 @@ end
 function N.debug(add, player, target)
     if target or not H.isAdmin(player) then return end
     local function op(args) return function(p) C.send(p, "debug", args) end end
-    for _, d in ipairs(H.LIST) do add("HTS LITE: " .. T("IGUI_HTSL_Ill_" .. d.key), op({ op = "ill", id = d.key })) end
+    for _, id in ipairs(H.ILL_ORDER) do add("HTS LITE: " .. T("IGUI_HTSL_Ill_" .. id), op({ op = "ill", id = id })) end
     add("HTS LITE: all gauges 50", op({ op = "gauge" }))
     add("HTS LITE: +8 h", op({ op = "skip", hours = 8 }))
     add("HTS LITE: +24 h", op({ op = "skip", hours = 24 }))
