@@ -5469,7 +5469,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
 - Medicine never pushes an untreated illness over its end (stops at 1 h, the
   hours still count). Rest alone must be well above 1 h/h, or it only reaches
   50 % when it starts in the first minute (corpse_sickness, addiction = 2).
-- Every treatment is its own MEDS row: kind, cd, gauge, ease {symptom}, easeH. How much it heals
+- Every treatment is its own MEDS row: kind, cd, gauge, ease {symptom = true}, easeH. How much it heals
   stands in H.ILLS[id].cure (heal is built from it). Modern pill during its cooldown = no
   effect, addiction gauge +35 (id `addiction`). Pills always start
   their cooldown, the rest only when it did something.
@@ -5511,7 +5511,9 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   per hour, ill at once?), a sandbox switch (H.DEFAULTS + texts_htsl.py SB),
   texts and a picture (tools/gen_htsl_art.py). `HTSL_Engine.lua` = the rules
   on plain tables. Do not put game calls in it.
-- Effects = the strongest, not the sum, x (1 - strongest relief); health floor 40.
+- Effects = the strongest, not the sum; health floor 40. 0.7.0 (owner): relief
+  STOPS its symptom completely for easeH hours (no strength any more), same
+  cooldown. Falling health starts again at the health of that moment (env.hp).
 - Time = hours played, at most 1 h a step (offline / sleep lag never counts).
 - The authority keeps the state in S.live[player] and writes it back into
   modData each minute (a client's own modData cannot overwrite it). MP packets:
@@ -5525,7 +5527,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   changed = change IGUI_HTSL_G_Rule1..9. build() once a second -> list of
   things to draw, render() draws the visible part.
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_v6.py (186 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_v7.py (202 checks: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, body TEMPERATURE, getDeathTime, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names, the bars, setPicture.

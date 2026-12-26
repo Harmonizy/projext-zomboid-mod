@@ -27,7 +27,7 @@
 --   cd      hours until it works again
 --   gauge   points off the gauge of the illnesses it cures (their `cure`);
 --           guard = { illness } also there
---   ease    { symptom = part taken away 0..1 } for easeH hours
+--   ease    { symptom = true }: stopped completely for easeH hours
 --   menu    gets the right-click "Use as medicine" (food is EATEN then, so the
 --           game's own effects count too; part = how much of it, else all)
 --   noEat   eating it is not using it          keep   not used up
@@ -52,11 +52,11 @@ H.MED_ORDER = {
 H.MEDS = {
     -- pills
     antibiotic = { items = { "Base.Antibiotics" }, kind = "modern", cd = 6, gauge = 40 },
-    painkiller = { items = { "Base.Pills" }, kind = "modern", cd = 6, ease = { pain = 0.8 }, easeH = 6 },
-    antidep = { items = { "Base.PillsAntiDep" }, kind = "modern", cd = 8, gauge = 40, ease = { sad = 0.7, talk = 0.7 }, easeH = 8 },
+    painkiller = { items = { "Base.Pills" }, kind = "modern", cd = 6, ease = { pain = true }, easeH = 6 },
+    antidep = { items = { "Base.PillsAntiDep" }, kind = "modern", cd = 8, gauge = 40, ease = { sad = true, talk = true }, easeH = 8 },
     sleeping = { items = { "Base.PillsSleepingTablets" }, kind = "modern", cd = 12, gauge = 50 },
-    beta = { items = { "Base.PillsBeta" }, kind = "modern", cd = 6, gauge = 40, ease = { stress = 0.7, panic = 0.8 }, easeH = 6 },
-    caffeine = { items = { "Base.PillsVitamins" }, kind = "modern", cd = 4, ease = { tired = 0.7 }, easeH = 4 },
+    beta = { items = { "Base.PillsBeta" }, kind = "modern", cd = 6, gauge = 40, ease = { stress = true, panic = true }, easeH = 6 },
+    caffeine = { items = { "Base.PillsVitamins" }, kind = "modern", cd = 4, ease = { tired = true }, easeH = 4 },
     disinfect = { items = { "Base.Disinfectant" }, kind = "skin", cd = 6, gauge = 50, guard = { "tetanus" }, menu = true },
     wipes = { items = { "Base.AlcoholWipes", "Base.AlcoholedCottonBalls" }, kind = "skin", cd = 6, gauge = 30, guard = { "tetanus" }, menu = true },
     -- fresh herbs
@@ -65,11 +65,11 @@ H.MEDS = {
     sageF = { items = { "Base.BlackSage", "Base.Sage" }, kind = "fresh", cd = 12, gauge = 20, menu = true },
     lemongrass = { items = { "Base.LemonGrass" }, kind = "fresh", cd = 12, gauge = 30, menu = true },
     oreganoF = { items = { "Base.Oregano" }, kind = "fresh", cd = 12, gauge = 15, menu = true },
-    chamomileF = { items = { "Base.Chamomile" }, kind = "fresh", cd = 12, gauge = 20, menu = true, ease = { stress = 0.5 }, easeH = 8 },
-    lavenderF = { items = { "Base.Lavender" }, kind = "fresh", cd = 12, gauge = 15, menu = true, ease = { stress = 0.6 }, easeH = 8 },
-    ginseng = { items = { "Base.Ginseng" }, kind = "fresh", cd = 12, gauge = 20, menu = true, ease = { stamina = 0.5 }, easeH = 8 },
+    chamomileF = { items = { "Base.Chamomile" }, kind = "fresh", cd = 12, gauge = 20, menu = true, ease = { stress = true }, easeH = 8 },
+    lavenderF = { items = { "Base.Lavender" }, kind = "fresh", cd = 12, gauge = 15, menu = true, ease = { stress = true }, easeH = 8 },
+    ginseng = { items = { "Base.Ginseng" }, kind = "fresh", cd = 12, gauge = 20, menu = true, ease = { stamina = true }, easeH = 8 },
     nettle = { items = { "Base.Nettles" }, kind = "fresh", cd = 12, gauge = 15, menu = true },
-    rosehip = { items = { "Base.Rosehips" }, kind = "fresh", cd = 12, gauge = 10, menu = true, ease = { bleed = 0.5 }, easeH = 8 },
+    rosehip = { items = { "Base.Rosehips" }, kind = "fresh", cd = 12, gauge = 10, menu = true, ease = { bleed = true }, easeH = 8 },
     mintF = { items = { "Base.MintHerb" }, kind = "fresh", cd = 12, gauge = 10, menu = true },
     thymeF = { items = { "Base.Thyme" }, kind = "fresh", cd = 12, gauge = 20, menu = true },
     -- dried herbs, charcoal, poultices
@@ -77,42 +77,42 @@ H.MEDS = {
     mallowD = { items = { "Base.CommonMallowDried" }, kind = "trad", cd = 8, gauge = 20, menu = true },
     sageD = { items = { "Base.BlackSageDried", "Base.SageDried" }, kind = "trad", cd = 8, gauge = 15, menu = true },
     oreganoD = { items = { "Base.OreganoDried" }, kind = "trad", cd = 8, gauge = 10, menu = true },
-    chamomileD = { items = { "Base.ChamomileDried" }, kind = "trad", cd = 8, gauge = 15, menu = true, ease = { stress = 0.4 }, easeH = 6 },
-    lavenderD = { items = { "Base.LavenderPetalsDried" }, kind = "trad", cd = 8, gauge = 10, menu = true, ease = { stress = 0.4 }, easeH = 6 },
+    chamomileD = { items = { "Base.ChamomileDried" }, kind = "trad", cd = 8, gauge = 15, menu = true, ease = { stress = true }, easeH = 6 },
+    lavenderD = { items = { "Base.LavenderPetalsDried" }, kind = "trad", cd = 8, gauge = 10, menu = true, ease = { stress = true }, easeH = 6 },
     mintD = { items = { "Base.MintHerbDried" }, kind = "trad", cd = 8, gauge = 5, menu = true },
     thymeD = { items = { "Base.ThymeDried" }, kind = "trad", cd = 8, gauge = 15, menu = true },
     charcoal = { items = { "Base.Charcoal", "Base.CharcoalCrafted" }, kind = "trad", cd = 8, gauge = 50, menu = true },
     garlicP = { items = { "Base.WildGarlicCataplasm" }, kind = "poultice", cd = 10, gauge = 30, menu = true },
     plantainP = { items = { "Base.PlantainCataplasm" }, kind = "poultice", cd = 10, gauge = 25, menu = true },
-    comfreyP = { items = { "Base.ComfreyCataplasm" }, kind = "poultice", cd = 10, gauge = 20, menu = true, ease = { pain = 0.4 }, easeH = 8 },
+    comfreyP = { items = { "Base.ComfreyCataplasm" }, kind = "poultice", cd = 10, gauge = 20, menu = true, ease = { pain = true }, easeH = 8 },
     -- food and drink
-    honey = { items = { "Base.Honey" }, kind = "food", cd = 6, gauge = 10, menu = true, part = 0.25, ease = { cough = 0.7 }, easeH = 4 },
+    honey = { items = { "Base.Honey" }, kind = "food", cd = 6, gauge = 10, menu = true, part = 0.25, ease = { cough = true }, easeH = 4 },
     hotdrink = { items = { "Base.HotDrinkTea", "Base.HotDrink", "Base.HotDrinkWhite", "Base.HotDrinkTumbler", "Base.HotDrinkRed", "Base.HotDrinkSpiffo", "Base.HotDrinkClay",
         "Base.HotDrinkMetal", "Base.HotDrinkTeaCeramic", "Base.HotDrinkCopper", "Base.HotDrinkGold", "Base.HotDrinkSilver" },
-        kind = "food", cd = 6, gauge = 5, ease = { cough = 0.5 }, easeH = 4 },
-    soup = { items = { "Base.SoupBowl", "Base.SoupBowlClay" }, kind = "food", cd = 6, gauge = 5, ease = { bleed = 0.4 }, easeH = 6 },
+        kind = "food", cd = 6, gauge = 5, ease = { cough = true }, easeH = 4 },
+    soup = { items = { "Base.SoupBowl", "Base.SoupBowlClay" }, kind = "food", cd = 6, gauge = 5, ease = { bleed = true }, easeH = 6 },
     citrus = { items = { "Base.Lemon", "Base.Orange" }, kind = "food", cd = 6, gauge = 5 },
-    rice = { items = { "Base.RiceBowl", "Base.RiceBowlClay" }, kind = "food", cd = 6, gauge = 5, ease = { hunger = 0.6 }, easeH = 6 },
-    crackers = { items = { "Base.Crackers" }, kind = "food", cd = 6, gauge = 5, ease = { hunger = 0.4 }, easeH = 6 },
+    rice = { items = { "Base.RiceBowl", "Base.RiceBowlClay" }, kind = "food", cd = 6, gauge = 5, ease = { hunger = true }, easeH = 6 },
+    crackers = { items = { "Base.Crackers" }, kind = "food", cd = 6, gauge = 5, ease = { hunger = true }, easeH = 6 },
     banana = { items = { "Base.Banana" }, kind = "food", cd = 6, gauge = 5 },
     yoghurt = { items = { "Base.Yoghurt" }, kind = "food", cd = 6, gauge = 10 },
     ginger = { items = { "Base.GingerRoot", "Base.GingerPickled" }, kind = "food", cd = 8, gauge = 10 },
-    juice = { items = { "Base.JuiceOrange", "Base.JuiceLemon", "Base.JuiceBoxOrange", "Base.WatermelonSliced" }, kind = "food", cd = 6, menu = true, ease = { thirst = 0.6 }, easeH = 6 },
+    juice = { items = { "Base.JuiceOrange", "Base.JuiceLemon", "Base.JuiceBoxOrange", "Base.WatermelonSliced" }, kind = "food", cd = 6, menu = true, ease = { thirst = true }, easeH = 6 },
     milk = { items = { "Base.Milk", "Base.Milk_Personalsized", "Base.CannedMilkOpen" }, kind = "food", cd = 6, gauge = 10, menu = true },
     pumpkinseed = { items = { "Base.PumpkinSeed" }, kind = "food", cd = 8, gauge = 15 },
     onion = { items = { "Base.Onion" }, kind = "food", cd = 8, gauge = 10 },
     seaweed = { items = { "Base.Seaweed" }, kind = "food", cd = 8, gauge = 15 },
-    chocolate = { items = { "Base.Chocolate" }, kind = "food", cd = 6, gauge = 5, ease = { sad = 0.5 }, easeH = 6 },
-    coffee = { items = { "Base.Coffee2" }, kind = "food", cd = 4, ease = { tired = 0.6 }, easeH = 4 },
+    chocolate = { items = { "Base.Chocolate" }, kind = "food", cd = 6, gauge = 5, ease = { sad = true }, easeH = 6 },
+    coffee = { items = { "Base.Coffee2" }, kind = "food", cd = 4, ease = { tired = true }, easeH = 4 },
     liquor = { items = { "Base.Whiskey", "Base.Vodka", "Base.Gin", "Base.Rum", "Base.Brandy", "Base.Tequila", "Base.Scotch" }, kind = "food", cd = 8, gauge = 15, menu = true },
     -- care: nothing to swallow
-    tobacco = { items = { "Base.CigaretteSingle", "Base.CigaretteRolled", "Base.TobaccoChewing" }, kind = "care", cd = 6, gauge = 5, menu = true, ease = { stress = 0.6 }, easeH = 4 },
+    tobacco = { items = { "Base.CigaretteSingle", "Base.CigaretteRolled", "Base.TobaccoChewing" }, kind = "care", cd = 6, gauge = 5, menu = true, ease = { stress = true }, easeH = 4 },
     soap = { items = { "Base.Soap2" }, kind = "care", cd = 8, gauge = 40, menu = true, noEat = true },
     vinegar = { items = { "Base.Vinegar2", "Base.Vinegar_Jug" }, kind = "care", cd = 8, gauge = 20, menu = true, noEat = true },
     bakingsoda = { items = { "Base.BakingSoda" }, kind = "care", cd = 8, gauge = 15, menu = true, noEat = true },
-    coldpack = { items = { "Base.Coldpack" }, kind = "care", cd = 8, gauge = 20, menu = true, ease = { pain = 0.4 }, easeH = 6 },
+    coldpack = { items = { "Base.Coldpack" }, kind = "care", cd = 8, gauge = 20, menu = true, ease = { pain = true }, easeH = 6 },
     maggots = { items = { "Base.Maggots" }, kind = "care", cd = 12, gauge = 15, menu = true, noEat = true },
-    plush = { items = { "Base.Spiffo", "Base.SpiffoBig", "Base.ToyBear", "Base.Pillow_Happyface" }, kind = "care", cd = 8, gauge = 10, menu = true, keep = true, ease = { sad = 0.4, talk = 0.5 }, easeH = 6 },
+    plush = { items = { "Base.Spiffo", "Base.SpiffoBig", "Base.ToyBear", "Base.Pillow_Happyface" }, kind = "care", cd = 8, gauge = 10, menu = true, keep = true, ease = { sad = true, talk = true }, easeH = 6 },
 }
 
 H.ILL_ORDER = {

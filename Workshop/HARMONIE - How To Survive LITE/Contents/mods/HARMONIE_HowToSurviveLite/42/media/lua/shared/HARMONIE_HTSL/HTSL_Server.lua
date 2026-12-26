@@ -467,7 +467,7 @@ local function minute(p)
     r.at = now
     local o = look(p, r)
     S.dust(p, r, o.radAir, dt)
-    local env = { cause = {}, now = {}, rest = {} }
+    local env = { cause = {}, now = {}, rest = {}, hp = tonumber(call(call(p, "getBodyDamage"), "getOverallBodyHealth")) }
     for _, id in ipairs(H.ILL_ORDER) do
         local now
         env.cause[id], now = S.CAUSE[id](p, o, r)

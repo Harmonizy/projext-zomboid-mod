@@ -131,8 +131,8 @@ end
 local function relief(w, s)
     local out = {}
     for _, g in ipairs(H.MED_ORDER) do
-        local x = E.easeOf(g, s)
-        if x > 0 then out[#out + 1] = { x = x, g = g, t = medPic(g), s = M.med(g) .. "  -" .. pc(x) .. ", " .. T("IGUI_HTSL_G_H", num(H.MEDS[g].easeH)), fn = function() w:go("meds", g) end } end
+        local x = E.easeHours(g)
+        if E.easesSym(g, s) then out[#out + 1] = { x = x, g = g, t = medPic(g), s = M.med(g) .. "  " .. T("IGUI_HTSL_G_H", num(x)), fn = function() w:go("meds", g) end } end
     end
     table.sort(out, function(a, b) if a.x ~= b.x then return a.x > b.x end return a.g < b.g end)
     return out
@@ -214,10 +214,9 @@ function G.medPage(w, b, g, st)
     end
     first = true
     for _, s in ipairs(H.SYMPTOMS) do
-        local x = E.easeOf(g, s)
-        if x > 0 then
+        if E.easesSym(g, s) then
             if first then b:head(T("IGUI_HTSL_G_Eases")); first = false end
-            b:row(nil, M.sym(s), T("IGUI_HTSL_G_EaseFor", pc(x), num(m.easeH)), function() w:go("syms", s) end)
+            b:row(nil, M.sym(s), T("IGUI_HTSL_G_EaseFor", num(E.easeHours(g))), function() w:go("syms", s) end)
         end
     end
 end

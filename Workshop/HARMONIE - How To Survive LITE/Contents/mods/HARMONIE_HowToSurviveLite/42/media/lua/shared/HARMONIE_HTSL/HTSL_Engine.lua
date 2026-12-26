@@ -9,7 +9,8 @@
 --    taken off half of the whole time (not the clock: treatment) it counts as
 --    TREATED. Time over: treated or nothing after it = well. Untreated = its
 --    `next` illness starts too, and this one goes on from the beginning.
---  * every treatment has a cooldown. Relief makes a symptom weaker.
+--  * every treatment has a cooldown. Relief stops a symptom completely for its
+--    time (owner 2026-12-26); it does not cure.
 --  * a pill swallowed while it cools down: no effect, gauge of addiction.
 --
 -- state = {
@@ -66,7 +67,9 @@ function E.nextOf(d)
 end
 function E.healOf(g, d) return (H.MEDS[g].heal and H.MEDS[g].heal[d.id] or 0) * pct("TreatPower") end
 function E.cooldown(g) return H.MEDS[g].cd * pct("CooldownTime") end
-function E.easeOf(g, sym) return math.min(0.95, (H.MEDS[g].ease and H.MEDS[g].ease[sym] or 0) * pct("ReliefPower")) end
+-- hours a treatment stops its symptoms (0 = it stops none)
+function E.easeHours(g) return (H.MEDS[g].ease and H.MEDS[g].easeH or 0) * pct("ReliefTime") end
+function E.easesSym(g, sym) return E.easeHours(g) > 0 and H.MEDS[g].ease[sym] == true end
 
 local function add(ev, what, id, x) ev[#ev + 1] = { what = what, id = id, x = x } end
 local function well(st, d, ev, how)
@@ -113,9 +116,8 @@ function E.symptoms(d)
 end
 -- how much of a symptom is taken away now (the strongest one counts)
 function E.relief(st, sym)
-    local r = 0
-    for g in pairs(st.ease) do r = math.max(r, E.easeOf(g, sym)) end
-    return r
+    for g in pairs(st.ease) do if E.easesSym(g, sym) then return true end end
+    return false
 end
 -- all illnesses together: the STRONGEST of each kind, never the sum
 function E.effects(st)
@@ -128,10 +130,10 @@ function E.effects(st)
             for stat, v in pairs(x[k] or {}) do fx[k][stat] = math.max(fx[k][stat] or 0, v) end
         end
     end
-    fx.stamina = 1 - (1 - fx.stamina) * (1 - E.relief(st, "stamina"))
-    fx.health = fx.health * (1 - E.relief(st, "bleed"))
+    if E.relief(st, "stamina") then fx.stamina = 1 end
+    if E.relief(st, "bleed") then fx.health = 0 end
     for _, k in ipairs({ "more", "least" }) do
-        for stat, v in pairs(fx[k]) do fx[k][stat] = v * (1 - E.relief(st, H.SYMPTOM[stat])) end
+        for stat, sym in pairs(H.SYMPTOM) do if E.relief(st, sym) then fx[k][stat] = nil end end
     end
     return fx
 end
@@ -155,7 +157,7 @@ function E.uses(st, g)
             if mine and (st.gauge[id] or 0) > 0 then out.gauges[#out.gauges + 1] = id end
         end
     end
-    for _, s in ipairs(H.SYMPTOMS) do if sym[s] and E.easeOf(g, s) > 0 then out.eases[#out.eases + 1] = s end end
+    for _, s in ipairs(H.SYMPTOMS) do if sym[s] and E.easesSym(g, s) then out.eases[#out.eases + 1] = s end end
     out.any = #out.heals > 0 or #out.gauges > 0 or #out.eases > 0
     return out
 end
@@ -193,7 +195,7 @@ function E.take(st, g, ft, ev)
         local v = st.gauge[id] - med.gauge * pct("TreatPower")
         st.gauge[id] = v > 0 and v or nil
     end
-    if #u.eases > 0 then st.ease[g] = med.easeH end
+    if #u.eases > 0 then st.ease[g] = E.easeHours(g) end
     return most > 0 and "heal" or #u.eases > 0 and "ease" or #u.gauges > 0 and "gauge" or "useless", most
 end
 
@@ -202,7 +204,7 @@ local function countDown(t, dt)
     for k, v in pairs(t) do t[k] = v > dt and v - dt or nil end
 end
 -- env = { cause = { [illness] = gauge per hour }, now = { [illness] = true:
--- full at once }, rest = { [illness] = 0..1 } } -> events
+-- full at once }, rest = { [illness] = 0..1 }, hp = health now } -> events
 function E.step(st, dt, env)
     local ev, new = {}, {}
     countDown(st.cd, dt)
@@ -230,11 +232,12 @@ function E.step(st, dt, env)
                     end
                 end
                 local noise = st.sick[id] and d.fx.noise
-                if noise then
+                if noise and E.relief(st, noise.kind) then ill.n = 0
+                elseif noise then
                     ill.n = (ill.n or 0) + dt
                     if ill.n >= noise.every then
                         ill.n = 0
-                        add(ev, "noise", id, math.floor(noise.radius * (1 - E.relief(st, noise.kind)) + 0.5))
+                        add(ev, "noise", id, noise.radius)
                     end
                 end
             end
@@ -246,8 +249,9 @@ function E.step(st, dt, env)
             end
         end
     end
+    -- starts at the health of that moment: after a relief it goes on from there
     local loss = E.effects(st).health
-    if loss > 0 then st.cap = math.max(tonumber(H.sv("HealthFloor")) or 40, (st.cap or 100) - loss * dt)
+    if loss > 0 then st.cap = math.max(tonumber(H.sv("HealthFloor")) or 40, (st.cap or env.hp or 100) - loss * dt)
     else st.cap = nil end
     return ev
 end

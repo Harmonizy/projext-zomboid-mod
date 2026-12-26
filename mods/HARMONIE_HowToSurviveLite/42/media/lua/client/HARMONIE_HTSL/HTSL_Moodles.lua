@@ -62,7 +62,7 @@ function M.ill(st, id)
     for _, s in ipairs(H.SYMPTOMS) do
         if mine[s] then
             local out = {}
-            for _, g in ipairs(H.MED_ORDER) do if E.easeOf(g, s) > 0 then out[#out + 1] = med(g) end end
+            for _, g in ipairs(H.MED_ORDER) do if E.easesSym(g, s) then out[#out + 1] = med(g) end end
             if #out > 0 then
                 if first then L[#L + 1] = T("IGUI_HTSL_Eases"); first = false end
                 L[#L + 1] = "  " .. T("IGUI_HTSL_EaseBy", sym(s), table.concat(out, ", "))
@@ -77,7 +77,7 @@ function M.does(st, g)
     local L, u, m = {}, E.uses(st, g), H.MEDS[g]
     for _, d in ipairs(u.heals) do L[#L + 1] = T("IGUI_HTSL_DoesHeal", illName(d), num(E.healOf(g, d))) end
     for _, id in ipairs(u.gauges) do L[#L + 1] = T("IGUI_HTSL_DoesGauge", T("IGUI_HTSL_Ill_" .. id), num(m.gauge * (tonumber(H.sv("TreatPower")) or 100) / 100)) end
-    for _, s in ipairs(u.eases) do L[#L + 1] = T("IGUI_HTSL_DoesEase", sym(s), pc(E.easeOf(g, s)), n0(m.easeH)) end
+    for _, s in ipairs(u.eases) do L[#L + 1] = T("IGUI_HTSL_DoesEase", sym(s), num(E.easeHours(g))) end
     return L
 end
 function M.cool(st, g)
@@ -90,10 +90,9 @@ function M.cool(st, g)
     return { title = T("IGUI_HTSL_CoolTitle", med(g)), words = table.concat(L, "\n"), ft = st.used[g] or m.items[1], level = 1 }
 end
 function M.ease(st, g)
-    local L = { T("IGUI_HTSL_EaseLeft", left(st.ease[g]), n0(H.MEDS[g].easeH)) }
+    local L = { T("IGUI_HTSL_EaseLeft", left(st.ease[g]), num(E.easeHours(g))) }
     for _, s in ipairs(H.SYMPTOMS) do
-        local x = E.easeOf(g, s)
-        if x > 0 then L[#L + 1] = "  " .. T("IGUI_HTSL_EaseSym", sym(s), pc(x)) end
+        if E.easesSym(g, s) then L[#L + 1] = "  " .. T("IGUI_HTSL_EaseSym", sym(s)) end
     end
     return { title = T("IGUI_HTSL_EaseTitle", med(g)), words = table.concat(L, "\n"), ft = st.used[g] or H.MEDS[g].items[1], level = 1 }
 end
