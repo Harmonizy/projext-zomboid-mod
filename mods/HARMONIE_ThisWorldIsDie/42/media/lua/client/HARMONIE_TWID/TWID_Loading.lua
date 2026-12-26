@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -132,8 +132,8 @@ function P:draw()
     self:drawRect(0, 0, self.width, self.height, a, 0.035, 0.045, 0.040)
     local y = self:scene(l, a) + 28
     local back = l.dir == "back"
-    self:mid(T(back and l.why ~= "born" and l.why ~= "colony" and "IGUI_TWID_Load_back" or "IGUI_TWID_Load_out", l.name or ""), math.max(16, self.height * 0.12 - fh(L) / 2), L, 0.96, 0.95, 0.88, a)
-    local calm = l.why == "born" or l.why == "colony"
+    self:mid(T(back and l.why ~= "born" and l.why ~= "colony" and l.why ~= "rescue" and "IGUI_TWID_Load_back" or "IGUI_TWID_Load_out", l.name or ""), math.max(16, self.height * 0.12 - fh(L) / 2), L, 0.96, 0.95, 0.88, a)
+    local calm = l.why == "born" or l.why == "colony" or l.why == "rescue"
     if l.why and l.why ~= "home" and back then self:mid(T("IGUI_TWID_Back_" .. l.why), self.height * 0.12 + fh(L) / 2 + 4, M, 1, calm and 0.86 or 0.55, calm and 0.36 or 0.42, a) end
     -- three steps
     local at = l.ready and 3 or (l.hereAt and 2 or 1)
@@ -255,6 +255,10 @@ function LO.lines()
             for _, list in ipairs({ go, done, no }) do for _, q in ipairs(list) do if n < 4 then n = n + 1; out[#out + 1] = q end end end
             if p and not K.inArea(a, p:getX(), p:getY()) then out[#out + 1] = { T("IGUI_TWID_Hud_outside"), 1, 0.55, 0.42 } end
         end
+    end
+    -- the emergency way home, without a trip
+    if not me and not C.load and C.homeUntil then
+        out[#out + 1] = { T("IGUI_TWID_Hud_rescue", string.format("%.0f", math.max(0, math.ceil((C.homeUntil - now) / 1000)))), 0.52, 0.86, 0.46, (C.homeUntil - now) / math.max(1, C.homeMs or 10000), top = true }
     end
     local r = C.rad
     if r and not C.load and (r.lv > 0 and not C.homeAir() or r.v >= 1) then

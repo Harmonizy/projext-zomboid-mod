@@ -2906,9 +2906,15 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   loading screen as a "back" trip with why = "born" | "colony": no history, no
   statistics. Colony travel is alone, free, only from inside a colony. The
   game's own choice of a town still shows; the player is taken away from there.
+- NOBODY IS STUCK (0.9.1, owner's rule): a shut gate and overtime do not touch the
+  ways out; a closed area brings everybody back; who is outside of every colony
+  WITHOUT a trip (way back not loaded, trip lost in a crash) has "home" = 30 s
+  standing still (S.rescue*, why = "rescue"), on the Map tab.
+- NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
+  complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
 - SKY (TWID_Sky, 0.8.1, owner 2026-12-26): day = the game's night, night = no
-  light at all. Sandbox DayLight 20 / NightLight 0 (DayDarkness is gone: a saved
-  55 would have kept the old look). World side: climate ADMIN values of floats
+  light at all. Sandbox LightByDay 5 (0.9.1, owner: "5%") / NightLight 0 (DayDarkness and
+  DayLight are gone: a saved value would have kept the old look). World side: climate ADMIN values of floats
   2, 9, 11 and colour 0 (= getColNight); d.sky / d.skyc = ours, given back when
   the option goes off. MP clients also write the FINAL values themselves on
   OnClimateTick / OnTick (Y.draw); console "[Sky] light at" shows what came from

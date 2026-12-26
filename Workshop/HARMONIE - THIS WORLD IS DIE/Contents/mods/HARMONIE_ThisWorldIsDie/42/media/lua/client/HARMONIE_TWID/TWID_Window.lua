@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: the full screen window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the full screen window (client)
 --
 -- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), explore
 -- (TWID_Admin.lua), admin (TWID_Tools.lua), one file for each of the others. Closed with the button or ESC. The map and the name box

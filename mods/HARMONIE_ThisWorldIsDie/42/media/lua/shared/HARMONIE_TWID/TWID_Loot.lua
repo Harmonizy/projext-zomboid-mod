@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: things to find in an open area
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: things to find in an open area
 -- (shared file; acts only where the world lives)
 --
 -- The game's own loot tables decide WHAT is in a cupboard; the area decides

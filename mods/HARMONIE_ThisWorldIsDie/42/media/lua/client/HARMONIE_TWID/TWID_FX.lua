@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: what the player sees (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: what the player sees (client)
 --
 -- Light at the edges of the screen, specks like on a film in bad air, a ring
 -- round the feet that fills while a count runs, sparks when a mission is

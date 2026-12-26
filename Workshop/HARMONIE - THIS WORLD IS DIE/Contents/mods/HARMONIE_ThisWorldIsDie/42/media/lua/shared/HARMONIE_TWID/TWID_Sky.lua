@@ -1,8 +1,8 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: the dark sky (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the dark sky (shared)
 --
 -- Owner 2026-12-26: the day looks like the game's night, and at night nothing
--- can be seen without a lamp. DayLight / NightLight = light of noon and of the
+-- can be seen without a lamp. LightByDay / NightLight = light of noon and of the
 -- night, 0 to 100 (100 = a normal day; the game's own night is about 15).
 --
 -- World side: the admin values of the climate manager. The game sends its
@@ -33,7 +33,7 @@ function Y.sun(hour)
 end
 local function share(name) return K.clamp(K.num(name), 0, 100) / 100 end
 function Y.light(hour)
-    local day, night = share("DayLight"), share("NightLight")
+    local day, night = share("LightByDay"), share("NightLight")
     return night + (day - night) * Y.sun(hour)
 end
 function Y.values(hour)
@@ -42,7 +42,7 @@ function Y.values(hour)
     return { { Y.NIGHT, 1 - day }, { Y.DAYLIGHT, day }, { Y.AMBIENT, l } }
 end
 -- the colour of the light too, unless the day is meant to be a day
-function Y.nightColor() return share("DayLight") <= 0.5 end
+function Y.nightColor() return share("LightByDay") <= 0.5 end
 local function hourNow() return tonumber(call(getGameTime and getGameTime(), "getTimeOfDay")) or 12 end
 local function fit(f, v) return K.clamp(v, tonumber(call(f, "getMin")) or 0, tonumber(call(f, "getMax")) or 1) end
 
@@ -73,7 +73,7 @@ function Y.tick(d, now)
         call(c, "setEnableAdmin", false)
         d.skyc = nil
     end
-    if (d.sky == true) ~= on then K.log("Sky", on and "dark sky on (light %d of 100 by day, %d at night)" or "dark sky off: the game's own light again", K.num("DayLight"), K.num("NightLight")) end
+    if (d.sky == true) ~= on then K.log("Sky", on and "dark sky on (light %d of 100 by day, %d at night)" or "dark sky off: the game's own light again", K.num("LightByDay"), K.num("NightLight")) end
     d.sky = on or nil
 end
 

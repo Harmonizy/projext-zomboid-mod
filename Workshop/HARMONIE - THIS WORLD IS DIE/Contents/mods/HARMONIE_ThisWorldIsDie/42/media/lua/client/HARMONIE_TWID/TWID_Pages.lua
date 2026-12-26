@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -167,6 +167,15 @@ function W:page_map(x, y, w, h)
     local lh = h - fh(M) - 10
     if st.me and not C.area(st.me.area) and st.me.dir == "back" then self:txt(T("IGUI_TWID_OnWayBack"), rx, ly, COL.dim); ly = ly + fh(S) + 8; lh = lh - fh(S) - 8 end
     local cols = K.on("ColonyTravel") and #st.colonies > 1
+    -- outside of every colony without a trip: nobody is stuck there
+    if not st.me and C.outside() then
+        local s = WIN.wrap(T("IGUI_TWID_Rescue_text"), rw - 24)
+        local ch = #s * (fh(S) + 2) + fh(S) + 36
+        self:card(rx, ly, rw, ch, COL.gold)
+        local cy = self:para(T("IGUI_TWID_Rescue_text"), rx + 12, ly + 10, rw - 24, COL.text)
+        self:button(rx + 12, cy + 6, T(C.homeUntil and "IGUI_TWID_Rescue_stop" or "IGUI_TWID_Rescue_go"), function() if not C.homeUntil then K.closeWindow() end; C.send("home") end, { w = rw - 24, gold = not C.homeUntil })
+        ly, lh = ly + ch + 10, lh - ch - 10
+    end
     if #st.areas == 0 and not cols then
         self:card(rx, ly, rw, 150)
         self:pic("ic_fog", rx + rw / 2 - 28, ly + 16, 56, 56, 1, COL.dim)

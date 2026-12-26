@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: the admin tab (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the admin tab (client)
 --
 -- Everything of the admins that is not opening areas (TWID_Admin), missions
 -- (TWID_MissionPage) or numbers (TWID_BalancePage): the colony and teleport

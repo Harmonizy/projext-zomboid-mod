@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -51,6 +51,7 @@ require "HARMONIE_TWID/TWID_Cars"
 require "HARMONIE_TWID/TWID_Missions"
 require "HARMONIE_TWID/TWID_Bunker"
 require "HARMONIE_TWID/TWID_Templates"
+require "HARMONIE_TWID/TWID_Protect"
 local K = HARMONIE_TWID
 local call = K.call
 local Z = K.Zombies
@@ -278,6 +279,42 @@ function S.colonyGo(p, name, id)
     if K.inColony(c, p:getX(), p:getY()) then return say(p, "IGUI_TWID_Why_there", nil, nil, true) end
     S.toColony(p, name, c, "colony")
 end
+-- The emergency way home, for who is outside of every colony without a trip:
+-- a way back that did not load, or a server that crashed and forgot the trip
+-- (the game keeps the place of the player, but the trip was not saved yet).
+-- Stand still for a while; nobody can be stuck out there.
+S.RESCUE_MS = 30000
+S.rescue = S.rescue or {}
+function S.rescueStop(name, p)
+    if not S.rescue[name] then return end
+    S.rescue[name] = nil
+    if p then K.toClient(p, "homing", {}) end
+end
+function S.rescueStart(p, name)
+    if S.rescue[name] then return S.rescueStop(name, p) end
+    if not K.on("Enabled") then return say(p, "IGUI_TWID_Why_off", nil, nil, true) end
+    if not S.colonyOf(name) then return say(p, "IGUI_TWID_Why_nocolony", nil, nil, true) end
+    if call(p, "isDead") then return end
+    if call(p, "getVehicle") then return say(p, "IGUI_TWID_Why_vehicle", name, nil, true) end
+    if K.colonyAt(S.store().colonies, p:getX(), p:getY()) then return say(p, "IGUI_TWID_Why_there", nil, nil, true) end
+    S.rescue[name] = { x = p:getX(), y = p:getY(), at = K.nowMs() + S.RESCUE_MS }
+    K.toClient(p, "homing", { ms = S.RESCUE_MS })
+    LOG("%s waits for the emergency way home at %.0f,%.0f", name, p:getX(), p:getY())
+end
+function S.rescueTick(map, now)
+    for _, name in ipairs(K.keys(S.rescue)) do
+        local q, p = S.rescue[name], map[name]
+        if not p then S.rescue[name] = nil
+        elseif S.store().people[name] or call(p, "isDead") or call(p, "getVehicle") or not S.colonyOf(name) then S.rescueStop(name, p)
+        elseif K.dist(p:getX(), p:getY(), q.x, q.y) > 1.5 then
+            S.rescueStop(name, p)
+            say(p, "IGUI_TWID_Msg_rescuemoved", nil, nil, true)
+        elseif now >= q.at then
+            S.rescueStop(name, p)
+            S.toColony(p, name, S.colonyOf(name), "rescue")
+        end
+    end
+end
 -- the colony somebody was in last is where they come back to
 function S.homesTick(map)
     local d = S.store()
@@ -476,7 +513,7 @@ end
 function S.enter(p, name)
     local t = S.store().people[name]
     if not t or t.stage ~= "ready" then return end
-    if t.dir == "back" then return S.finish(name, t, (t.why == "born" or t.why == "colony") and "IGUI_TWID_Msg_colony" or "IGUI_TWID_Msg_home") end
+    if t.dir == "back" then return S.finish(name, t, (t.why == "born" or t.why == "colony" or t.why == "rescue") and "IGUI_TWID_Msg_colony" or "IGUI_TWID_Msg_home") end
     local ms = K.num("ProtectSeconds") * 1000
     t.stage, t.inAt, t.guardUntil = "guard", K.nowMs(), K.nowMs() + ms
     K.Balance.entered(S.store(), name, t, p)
@@ -488,7 +525,7 @@ function S.onDeath(p)
     if not K.authority() or not K.isPlayer(p) then return end
     local name = K.nameOf(p)
     local t = S.store().people[name]
-    if t and t.why ~= "born" and t.why ~= "colony" then history(name, t, "dead") end
+    if t and t.why ~= "born" and t.why ~= "colony" and t.why ~= "rescue" then history(name, t, "dead") end
     S.store().born[name] = "new"
     K.Rad.clear(S.store(), name)
     if not t then return end
@@ -954,6 +991,7 @@ function S.handle(p, command, args)
     elseif command == "colony" then return S.colonyGo(p, name, args.id)
     elseif command == "enter" then return S.enter(p, name) end
     local t = S.store().people[name]
+    if command == "home" and not t then return S.rescueStart(p, name) end
     if command == "home" then
         if not t or t.dir ~= "out" or (t.stage ~= "in" and t.stage ~= "guard") then return say(p, "IGUI_TWID_Why_notin", nil, nil, true) end
         local ok, far = S.atExit(p, t)
@@ -1038,6 +1076,7 @@ function S.onTick()
         S.part("Exits", function() for _, a in pairs(d.areas) do S.checkExits(a) end end)
         S.part("Radiation", K.Rad.tick, d, now, map)
         S.part("Homes", S.homesTick, map)
+        S.part("Rescue", S.rescueTick, map, now)
         S.part("Sky", K.Sky.tick, d, now)
         S.part("Missions", K.Missions.tick, d, now, map)
     end

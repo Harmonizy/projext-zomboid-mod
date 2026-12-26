@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: the book of missions (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the book of missions (shared)
 --
 -- Ready made missions, each once: what to do, under which conditions, for
 -- what. Names and stories are texts "IGUI_TWID_Book_<id>" and "..._t"

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: the Exchange tab (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the Exchange tab (client)
 --
 -- Points for things. Everybody: the list in groups, what one can pay for is
 -- bright. Admins also: a form for one line of the list, and the search of

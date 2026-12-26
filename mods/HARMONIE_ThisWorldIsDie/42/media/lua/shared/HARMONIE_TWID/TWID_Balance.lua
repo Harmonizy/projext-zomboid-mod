@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.0: what is used, and how it ends (shared;
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: what is used, and how it ends (shared;
 -- it writes only where the world lives)
 --
 -- For the Balance page of admins: the last MAX things that happened, and
