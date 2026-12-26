@@ -285,6 +285,28 @@ function G.rulesPage(w, b)
     for _, k in ipairs(G.KINDS) do b:text(T("IGUI_HTSL_Kind_" .. k)) end
 end
 
+-- admins and -debug only (owner 2026-12-26): the same options as the right-click
+-- debug menu, as buttons, and below them what they did. The server checks again.
+function G.debugPage(w, b, st)
+    b:text(T("IGUI_HTSL_G_Page_debug"), COL.head, L)
+    b:text(T("IGUI_HTSL_D_Note"), COL.dim)
+    if H.call(w.player, "isGodMod") == true then b:text(T("IGUI_HTSL_Say_god"), COL.bad) end
+    local function go(fn) return function() fn(w.player); w.at = 0 end end
+    local ills, other = {}, {}
+    if H.Menu and H.Menu.debug then
+        H.Menu.debug(function(label, fn, folder, id)
+            local list = folder and ills or other
+            if not id or on(id) then list[#list + 1] = { s = label, t = id and illPic(id) or nil, c = id and st and st.sick[id] and COL.bad or nil, fn = go(fn) } end
+        end, w.player, nil)
+    end
+    b:head(T("IGUI_HTSL_Dbg_Ills"))
+    b:chips(ills, 0)
+    b:head(T("IGUI_HTSL_D_Other"))
+    b:chips(other, 0)
+    b:gap(1)
+    G.statusPage(w, b, w.people[1])
+end
+
 -- ------------------------------------------------------------------ window
 function W:new(x, y, w, h, p)
     local o = ISPanel.new(self, x, y, w, h)
@@ -322,11 +344,13 @@ function W:sizes()
     self.titleH, self.tabH, self.pad = f + 10, f + 12, 10
     self.top = self.titleH + self.tabH + self.pad
     self.bodyH = self.height - self.top - self.pad
-    self.leftW = self.page == "rules" and 0 or math.floor(self.width * 0.32)
+    self.leftW = (self.page == "rules" or self.page == "debug") and 0 or math.floor(self.width * 0.32)
     self.rx = self.leftW > 0 and self.pad * 2 + self.leftW or self.pad
     self.rw = self.width - self.rx - self.pad
 end
 function W:build()
+    self.admin = H.on() and H.isAdmin(self.player)
+    if self.page == "debug" and not self.admin then self.page, G.page = "me", "me" end
     self:sizes()
     local st = H.on() and C.state(self.player) or nil
     self.people = { { id = "me", name = T("IGUI_HTSL_S_You"), st = st } }
@@ -372,7 +396,8 @@ function W:build()
     elseif self.page == "ills" and pick then G.illPage(self, r, pick, st)
     elseif self.page == "syms" then G.symPage(self, r, pick)
     elseif self.page == "meds" then G.medPage(self, r, pick, st)
-    elseif self.page == "rules" then G.rulesPage(self, r) end
+    elseif self.page == "rules" then G.rulesPage(self, r)
+    elseif self.page == "debug" then G.debugPage(self, r, st) end
     r:gap(1)
     self.left, self.right = l, r
 end
@@ -424,7 +449,8 @@ function W:drawSide(side, mx, my)
 end
 function W:tabs()
     local out, x = {}, self.pad
-    for _, id in ipairs(G.PAGES) do
+    for i = 1, #G.PAGES + (self.admin and 1 or 0) do
+        local id = G.PAGES[i] or "debug"
         local s = T("IGUI_HTSL_G_Page_" .. id)
         out[#out + 1] = { id = id, s = s, x = x, y = self.titleH + 4, w = tw(s) + 24, h = self.tabH - 2 }
         x = x + tw(s) + 28

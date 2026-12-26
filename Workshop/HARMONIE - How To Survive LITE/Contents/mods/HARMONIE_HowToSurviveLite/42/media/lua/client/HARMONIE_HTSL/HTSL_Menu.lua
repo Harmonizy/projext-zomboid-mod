@@ -62,12 +62,15 @@ end
 function N.debug(add, player, target)
     if target or not H.isAdmin(player) then return end
     local function op(args) return function(p) C.send(p, "debug", args) end end
-    for _, id in ipairs(H.ILL_ORDER) do add("HTS LITE: " .. T("IGUI_HTSL_Ill_" .. id), op({ op = "ill", id = id })) end
-    add("HTS LITE: all gauges 50", op({ op = "gauge" }))
-    add("HTS LITE: +8 h", op({ op = "skip", hours = 8 }))
-    add("HTS LITE: +24 h", op({ op = "skip", hours = 24 }))
-    add("HTS LITE: radioactive dust", op({ op = "dust" }))
-    add("HTS LITE: clear all", op({ op = "clear" }))
+    -- the hub before version 5 has one flat list for all mods: say whose it is
+    local hub = HARMONIE_Hub and (tonumber(HARMONIE_Hub.VERSION) or 0)
+    local pre = hub and hub < 5 and "HTS LITE: " or ""
+    for _, id in ipairs(H.ILL_ORDER) do add(pre .. T("IGUI_HTSL_Ill_" .. id), op({ op = "ill", id = id }), T("IGUI_HTSL_Dbg_Ills"), id) end
+    add(pre .. "all gauges 50", op({ op = "gauge" }))
+    add(pre .. "+8 h", op({ op = "skip", hours = 8 }))
+    add(pre .. "+24 h", op({ op = "skip", hours = 24 }))
+    add(pre .. "radioactive dust", op({ op = "dust" }))
+    add(pre .. "clear all", op({ op = "clear" }))
 end
 function N.ownDebug(playerNum, context, _, test)
     if test or HARMONIE_Hub then return end
@@ -76,7 +79,18 @@ function N.ownDebug(playerNum, context, _, test)
     local parent = context:addOption("HARMONIE HTS LITE debug", nil, nil)
     local sub = ISContextMenu:getNew(context)
     context:addSubMenu(parent, sub)
-    N.debug(function(label, fn) sub:addOption(label, p, fn) end, p, nil)
+    local folders = {}
+    N.debug(function(label, fn, folder)
+        local menu = sub
+        if folder then
+            if not folders[folder] then
+                folders[folder] = ISContextMenu:getNew(sub)
+                sub:addSubMenu(sub:addOption(folder, nil, nil), folders[folder])
+            end
+            menu = folders[folder]
+        end
+        menu:addOption(label, p, fn)
+    end, p, nil)
 end
 
 local ours = HARMONIE_Ours or function(f) return f end
@@ -89,7 +103,7 @@ Events.OnGameStart.Add(function()
         N.nsAdded = true
         ns[#ns + 1] = { ns = "HARMONIE_HTSL", label = "How to Survive LITE" }
     end
-    if HARMONIE_RegisterDebug then HARMONIE_RegisterDebug("HTSL", N.debug) end
+    if HARMONIE_RegisterDebug then HARMONIE_RegisterDebug("HTSL", N.debug, "How to Survive LITE") end
     H.log("Menu", "ready (%s)", HARMONIE_Hub and "HARMONIE debug menu" or "own debug menu")
 end)
 return N
