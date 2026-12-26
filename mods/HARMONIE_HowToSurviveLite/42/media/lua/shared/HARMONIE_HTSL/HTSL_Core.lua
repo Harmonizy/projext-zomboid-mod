@@ -1,19 +1,18 @@
 --============================================================================
 -- HARMONIE - How to Survive LITE: helpers (shared)
 --
--- Owner 2026-12-25: "a cause that lasts gives an illness moodle; the moodle
--- hurts for as long as it is there; the right treatment takes it away; a
--- medicine of many doses is a moodle of its own until the course is done;
--- keep it simple" -- and "treat with vanilla items".
+-- Owner 2026-12-26: gauges fill, illnesses last a fixed time, treatments take
+-- hours off and cool down, relief weakens a symptom (rules: HTSL_Engine.lua).
+-- Keep it simple, treat with vanilla items.
 --
 --   HTSL_Data.lua    illnesses and medicines: a new one is a row there
 --   HTSL_Engine.lua  the rules on plain tables (no game calls)
 --   HTSL_Server.lua  SP / MP server: causes, effects, doses, sync
---   client/          moodles, right-click, debug -- they only show
+--   client/          moodles, Modern Status bars, right-click, debug -- they only show
 --============================================================================
 HARMONIE_HTSL = HARMONIE_HTSL or {}
 local H = HARMONIE_HTSL
-H.VERSION = "0.3.0"
+H.VERSION = "0.4.0"
 H.NET = "HARMONIE_HTSL"
 H.KEY = "HARMONIE_HTSL"     -- player modData
 
@@ -60,7 +59,7 @@ end
 function H.authority() return not (isClient and isClient()) end
 
 -- keep in step with sandbox-options.txt
-H.DEFAULTS = { Enabled = true, HealthFloor = 40, CauseSpeed = 100, WorsenSpeed = 100, DoseCount = 100,
+H.DEFAULTS = { Enabled = true, HealthFloor = 40, CauseSpeed = 100, IllnessTime = 100, TreatedAt = 50, TreatPower = 100, CooldownTime = 100, ReliefPower = 100,
     Respiratory = true, Wound = true, Gut = true, Toxin = true, Corpse = true, Parasite = true, Scabies = true, Tetanus = true,
     Concussion = true, Delirium = true, Insomnia = true, Painkiller = true, Radiation = true }
 function H.sv(name)

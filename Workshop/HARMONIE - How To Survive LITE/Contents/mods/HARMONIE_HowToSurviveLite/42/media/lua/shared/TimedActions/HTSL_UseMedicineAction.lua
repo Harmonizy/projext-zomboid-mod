@@ -46,7 +46,7 @@ function HTSL_UseMedicineAction:complete()
         H.log("Action", "%s: %s kept (%s)", H.nameOf(self.character), ft, why)
     else
         useUp(inv, self.item, H.MEDS[g])
-        H.Server.dose(self.character, g, "medicine menu")
+        H.Server.dose(self.character, g, ft, "medicine menu")
     end
     return true
 end

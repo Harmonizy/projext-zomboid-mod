@@ -18,6 +18,56 @@ option HARMONIE_HTSL.HealthFloor
     translation = HTSL_HealthFloor,
 }
 
+option HARMONIE_HTSL.IllnessTime
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 100,
+    page = HARMONIE_HTSL,
+    translation = HTSL_IllnessTime,
+}
+
+option HARMONIE_HTSL.TreatedAt
+{
+    type = integer,
+    min = 5,
+    max = 100,
+    default = 50,
+    page = HARMONIE_HTSL,
+    translation = HTSL_TreatedAt,
+}
+
+option HARMONIE_HTSL.TreatPower
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 100,
+    page = HARMONIE_HTSL,
+    translation = HTSL_TreatPower,
+}
+
+option HARMONIE_HTSL.ReliefPower
+{
+    type = integer,
+    min = 0,
+    max = 200,
+    default = 100,
+    page = HARMONIE_HTSL,
+    translation = HTSL_ReliefPower,
+}
+
+option HARMONIE_HTSL.CooldownTime
+{
+    type = integer,
+    min = 10,
+    max = 500,
+    default = 100,
+    page = HARMONIE_HTSL,
+    translation = HTSL_CooldownTime,
+}
+
 option HARMONIE_HTSL.CauseSpeed
 {
     type = integer,
@@ -26,26 +76,6 @@ option HARMONIE_HTSL.CauseSpeed
     default = 100,
     page = HARMONIE_HTSL,
     translation = HTSL_CauseSpeed,
-}
-
-option HARMONIE_HTSL.WorsenSpeed
-{
-    type = integer,
-    min = 0,
-    max = 500,
-    default = 100,
-    page = HARMONIE_HTSL,
-    translation = HTSL_WorsenSpeed,
-}
-
-option HARMONIE_HTSL.DoseCount
-{
-    type = integer,
-    min = 25,
-    max = 300,
-    default = 100,
-    page = HARMONIE_HTSL,
-    translation = HTSL_DoseCount,
 }
 
 option HARMONIE_HTSL.Respiratory

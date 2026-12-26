@@ -1,9 +1,9 @@
 name=HARMONIE - How to Survive LITE
 id=HARMONIE_HowToSurviveLite
-require=MoodleFramework
-description=Simple illnesses, treated with vanilla items. A cause that lasts gives you an illness moodle; it hurts for as long as it is there; the right treatment takes it away. Medicines of several doses are a moodle of their own until the course is done. Every moodle says what it does and what heals it. 13 illnesses: cold and pneumonia, wound infection, stomach infection, poisoning, corpse sickness, parasites, scabies, tetanus, concussion, delirium, insomnia, painkiller addiction, and radiation sickness with THIS WORLD IS DIE. Pills, herbs, home remedies or simply rest. No new items. Single player and multiplayer. English and Thai. Needs Moodle Framework. Do NOT use together with HARMONIE - How to Survive (the full version).
+require=MoodleFramework,ModernStatus
+description=Simple illnesses, treated with vanilla items. Causes fill a bar (Modern Status); a full bar makes you ill. An illness lasts a fixed time; treatment makes it shorter. Take half of it away and you are fine; do nothing and the next illness follows. Pills are strong and quick but cannot be made and are addictive when taken too soon; fresh herbs, dried herbs, poultices, food and care all work in their own way, each with its own cooldown. Relief makes symptoms weaker. Moodles show every illness, every cooldown and everything that works right now, with the numbers. 13 kinds of illness, 29 illnesses, 54 treatments; radiation only with THIS WORLD IS DIE. No new items. Single player and multiplayer. English and Thai. Needs Moodle Framework and Modern Status. Do NOT use together with HARMONIE - How to Survive (the full version).
 poster=poster.png
 icon=icon.png
-modversion=0.3.0
+modversion=0.4.0
 versionMin=42.13
 incompatible=\HARMONIE_HomeMedic,\ExtensiveHealthReworkEvolved

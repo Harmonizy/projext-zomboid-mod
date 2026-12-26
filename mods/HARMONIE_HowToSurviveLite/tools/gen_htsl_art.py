@@ -113,13 +113,24 @@ def radiation(d):
     oval(d, 6, 6, 94, 94, (255, 214, 40, 255))
     for a in (30, 150, 270): d.pieslice(P(15, 15, 85, 85), a - 60 + 30, a + 30, fill=INK)
     oval(d, 37, 37, 63, 63, (255, 214, 40, 255), 0); oval(d, 42, 42, 58, 58, INK, 0)
-LIST = (("HTSL_Respiratory", lungs), ("HTSL_Wound", wound), ("HTSL_Gut", gut), ("HTSL_Toxin", toxin), ("HTSL_Corpse", corpse),
+CHAINS = (("HTSL_Respiratory", lungs), ("HTSL_Wound", wound), ("HTSL_Gut", gut), ("HTSL_Toxin", toxin), ("HTSL_Corpse", corpse),
         ("HTSL_Parasite", worm), ("HTSL_Scabies", mite), ("HTSL_Tetanus", tetanus), ("HTSL_Concussion", concussion),
-        ("HTSL_Delirium", delirium), ("HTSL_Insomnia", insomnia), ("HTSL_Painkiller", painkiller), ("HTSL_Radiation", radiation),
-        ("HTSL_Course_antibiotic", pill), ("HTSL_Course_garlic", garlic), ("HTSL_Course_antidep", antidep),
-        ("HTSL_Course_sleeping", sleeping), ("HTSL_Course_beta", beta))
-for name, f in LIST:
+        ("HTSL_Delirium", delirium), ("HTSL_Insomnia", insomnia), ("HTSL_Painkiller", painkiller), ("HTSL_Radiation", radiation))
+STAGES = {"HTSL_Wound": 3, "HTSL_Gut": 3, "HTSL_Tetanus": 3}
+# later stages: a red corner with 2 or 3 dots
+def badge(d, n):
+    d.ellipse(P(58, 58, 100, 100), fill=(200, 30, 36, 255), outline=INK, width=int(N * .04))
+    for x in ((71, 87) if n == 2 else (68, 79, 90)): d.ellipse(P(x - 5, 74, x + 5, 84), fill=(255, 255, 255, 255))
+def clock(d):
+    oval(d, 8, 8, 92, 92, BONE, 7); ln(d, [(50, 24), (50, 52), (68, 62)], INK, 8)
+def plus(d):
+    d.rounded_rectangle(P(10, 10, 90, 90), radius=N * .16, fill=BONE, outline=INK, width=int(N * .06))
+    d.rectangle(P(41, 24, 59, 76), fill=(60, 160, 80, 255)); d.rectangle(P(24, 41, 76, 59), fill=(60, 160, 80, 255))
+LIST = [(f"{n}_{k}", f, k) for n, f in CHAINS for k in range(1, STAGES.get(n, 2) + 1)]
+LIST += [(f"HTSL_Cool{k}", clock, 1) for k in range(1, 15)] + [(f"HTSL_Ease{k}", plus, 1) for k in range(1, 13)]
+for name, f, k in LIST:
     im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); im = f(ImageDraw.Draw(im)) or im
+    if k > 1: badge(ImageDraw.Draw(im), k)
     os.makedirs(os.path.join(UI, "Moodles", "128"), exist_ok=True)
     im.resize((30, 30), Image.LANCZOS).save(os.path.join(UI, name + ".png"))
     im.resize((128, 128), Image.LANCZOS).save(os.path.join(UI, "Moodles", "128", name + ".png"))

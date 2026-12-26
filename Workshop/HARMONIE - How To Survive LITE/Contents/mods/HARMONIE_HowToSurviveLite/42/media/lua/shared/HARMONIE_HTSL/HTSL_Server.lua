@@ -24,7 +24,7 @@ local function record(p)
     local r = S.live[p]
     if not r then
         local md = p:getModData()
-        r = { st = E.fix(md[H.KEY]), at = hours(), tick = 0 }
+        r = { st = E.fix(md[H.KEY]), at = hours(), tick = 0, was = {} }
         md[H.KEY] = r.st
         S.live[p] = r
     end
@@ -74,7 +74,7 @@ end
 -- open / deep = wounds nobody looks after, infected = the game's own word,
 -- alcohol / garlic = strongest dressing on a wound
 function S.wounds(p)
-    local w = { open = 0, deep = 0, infected = false, alcohol = 0, garlic = 0 }
+    local w = { open = 0, deep = 0, infected = false, alcohol = 0, garlic = 0, plantain = 0 }
     each(call(call(p, "getBodyDamage"), "getBodyParts"), function(b)
         local deep = call(b, "deepWounded") or call(b, "haveGlass") or call(b, "haveBullet") or call(b, "bitten")
         local hurt = deep or call(b, "scratched") or call(b, "isCut") or call(b, "bleeding")
@@ -83,6 +83,7 @@ function S.wounds(p)
         local alcohol = tonumber(call(b, "getAlcoholLevel")) or 0
         w.alcohol = math.max(w.alcohol, alcohol)
         w.garlic = math.max(w.garlic, tonumber(call(b, "getGarlicFactor")) or 0)
+        w.plantain = math.max(w.plantain, tonumber(call(b, "getPlantainFactor")) or 0)
         if alcohol > 0 then return end
         if deep then w.deep = w.deep + 1 end
         if not call(b, "bandaged") or call(b, "isBandageDirty") then w.open = w.open + 1 end
@@ -249,7 +250,7 @@ S.CAUSE = {
     concussion = function() return 0, false end,    -- only from falls and crashes (S.watchFalls)
     delirium = function(p, o) return (o.stress > 0.7 and 3 or 0) + (o.unhappy > 0.7 and 3 or 0), false end,
     insomnia = function(p, o) return not o.asleep and o.tired > 0.8 and 5 or 0, false end,
-    painkiller = function() return 0, false end,    -- only from the pills (S.INTAKE)
+    painkiller = function() return 0, false end,    -- only from pills taken too soon (E.take)
     radiation = function(p, o, r)
         return (o.rad >= 25 and (o.rad - 15) * 0.25 or 0) + (r.st.dust >= E.DUST and r.st.dust * 0.15 or 0), false
     end,
@@ -263,16 +264,16 @@ S.REST = {
     end,
     air = function(p, o) return o.corpses == 0 and o.blood == 0 and not o.gas and 1 or 0 end,
     clean = function(p, o) return o.dirt < 0.1 and 1 or 0 end,
-    nocaf = function(p, o, r) return r.coffee and hours() - r.coffee < 12 and 0 or 1 end,
-    nopills = function(p, o, r) return r.pill and hours() - r.pill < 24 and 0 or 1 end,
+    nocaf = function(p, o, r) return r.st.caf and 0 or 1 end,
+    nopills = function(p, o, r) return r.st.abuse and 0 or 1 end,
+    dressed = function(p, o) return o.wounds.open == 0 and 1 or 0 end,
     rad = function(p, o, r) return o.rad < 25 and r.st.dust < E.DUST and o.radAir == 0 and 1 or 0 end,
-    aid = function() return 0 end,
 }
-local function restOf(p, o, r, st, id)
-    local stage = E.stage(st, id)
-    if not stage then return 0 end
+local function restOf(p, o, r, id)
+    local how = H.ILLS[id].how
+    if not how then return 0 end
     if id == "respiratory" and (stat(p, "WETNESS") or 0) >= 25 then return 0 end
-    return S.REST[stage.how or "sleep"](p, o, r)
+    return S.REST[how](p, o, r)
 end
 
 -- ------------------------------------------------------------------ one-off causes: what goes into the mouth
@@ -285,11 +286,8 @@ end
 function S.intake(p, it, ev)
     local r = record(p)
     local st = r.st
-    if it.ft == "Base.Pills" then
-        r.pill = hours()
-        E.bump(st, "painkiller", 20, ev)
-    elseif it.ft == "Base.Coffee2" or it.ft == "Base.PillsVitamins" or it.ft == "Base.ChocolateCoveredCoffeeBeans" then
-        r.coffee = hours()
+    if it.ft == "Base.Coffee2" or it.ft == "Base.PillsVitamins" or it.ft == "Base.ChocolateCoveredCoffeeBeans" then
+        st.caf = H.CLEAN_HOURS
         E.bump(st, "insomnia", part(p, "FATIGUE") > 0.5 and 20 or 8, ev)
     end
     if it.rotten then r.badFood = hours(); E.bump(st, "gut", 70, ev) end
@@ -304,7 +302,7 @@ function S.intake(p, it, ev)
         E.bump(st, "gut", 60, ev)
     end
     -- food with dirty or bloody hands (a cigarette is not food)
-    if it.food and H.medOf[it.ft] ~= "tobacco" then
+    if it.food and H.medOf[it.ft] ~= "tobacco" and H.medOf[it.ft] ~= "antibiotic" then
         local hand = dirt(p, "hand")
         if hand >= 0.2 then
             LOG("%s ate with dirty hands (%.2f)", H.nameOf(p), hand)
@@ -364,10 +362,15 @@ local function tell(p, ev)
             end
         else
             LOG("%s: %s %s (%s)", H.nameOf(p), e.what, tostring(e.id), tostring(e.x))
-            if e.what == "well" and S.CURED[e.id] then S.CURED[e.id](p) end
-            if e.what == "missed" then say(p, "IGUI_HTSL_Say_missed", "IGUI_HTSL_Med_" .. e.id)
-            elseif e.what == "well" then say(p, "IGUI_HTSL_Say_well", "IGUI_HTSL_Ill_" .. e.id .. "_1")
-            else say(p, "IGUI_HTSL_Say_" .. e.what .. "_" .. e.id) end
+            local d = H.KEYS[e.id]
+            if e.what == "well" then
+                -- the last illness of its kind is gone: the game's own too
+                local st, left = S.stateOf(p), false
+                for s = 1, #d.def.stages do left = left or st.sick[d.id .. "_" .. s] ~= nil end
+                if not left and S.CURED[d.id] then S.CURED[d.id](p) end
+            end
+            if e.what == "well" or e.what == "again" then say(p, "IGUI_HTSL_Say_" .. e.what, "IGUI_HTSL_Ill_" .. e.id)
+            else say(p, "IGUI_HTSL_Say_" .. e.what .. "_" .. (d and d.id or e.id)) end
         end
     end
 end
@@ -375,14 +378,13 @@ end
 -- ------------------------------------------------------------------ a wound dressed in the game's own health window
 -- alcohol / garlic that was not there a minute ago = a treatment
 function S.dressing(p, r, w)
-    local a, g = r.alcohol or w.alcohol, r.garlic or w.garlic
-    r.alcohol, r.garlic = w.alcohol, w.garlic
+    local a, g, pl = r.alcohol or w.alcohol, r.garlic or w.garlic, r.plantain or w.plantain
+    r.alcohol, r.garlic, r.plantain = w.alcohol, w.garlic, w.plantain
     if w.alcohol > a then
-        -- cleaned in time: half of the tetanus risk is gone
-        if r.st.gauge.tetanus then r.st.gauge.tetanus = r.st.gauge.tetanus / 2 end
-        S.dose(p, "wipes", "health window")
+        S.dose(p, "wipes", "Base.AlcoholWipes", "health window")
     end
-    if w.garlic > g then S.dose(p, "poultice", "health window") end
+    if w.garlic > g then S.dose(p, "garlicP", "Base.WildGarlicCataplasm", "health window") end
+    if w.plantain > pl then S.dose(p, "plantainP", "Base.PlantainCataplasm", "health window") end
 end
 
 -- ------------------------------------------------------------------ every game minute
@@ -395,8 +397,15 @@ local function minute(p)
     S.dust(p, r, o.radAir, dt)
     local env = { cause = {}, now = {}, rest = {} }
     for _, id in ipairs(H.ILL_ORDER) do
-        env.cause[id], env.now[id] = S.CAUSE[id](p, o, r)
-        env.rest[id] = restOf(p, o, r, r.st, id)
+        local now
+        env.cause[id], now = S.CAUSE[id](p, o, r)
+        now = now == true
+        -- the game's own illness counts once, when it starts. Seen for the
+        -- first time after a login while already ill: not a new one.
+        if r.was[id] == nil then r.was[id] = now and r.st.sick[id .. "_1"] ~= nil end
+        env.now[id] = now and not r.was[id]
+        r.was[id] = now
+        env.rest[id] = restOf(p, o, r, id)
     end
     if env.now.respiratory and H.sv("Respiratory") == true then
         S.clearVanillaCold(p)
@@ -446,20 +455,22 @@ function S.everyMinute()
 end
 
 -- ------------------------------------------------------------------ a dose
-function S.dose(p, g, how)
+function S.dose(p, g, ft, how)
     if not H.on() or not H.authority() then return nil end
     local st, ev = S.stateOf(p), {}
     if g == "soap" and st.dust >= E.DUST then
         S.washDust(p, record(p), "soap")
-        if not E.useful(st, g) then S.send(p) return "washed" end
+        if st.cd.soap or not E.uses(st, g).any then S.send(p) return "washed" end
     end
-    -- food and herbs are medicine only for the ill: no word about every orange
-    -- or garlic. Real pills count either way.
-    if (H.MEDS[g].menu or not H.MEDS[g].course) and not E.useful(st, g) then return "useless" end
-    local word = E.take(st, g, ev)
-    local c = st.course[g]
-    LOG("%s used %s (%s): %s, doses %s", H.nameOf(p), g, how, word, c and c.n .. "/" .. E.need(g) or "-")
-    say(p, "IGUI_HTSL_Say_" .. word, "IGUI_HTSL_Med_" .. g, c and c.n .. "/" .. E.need(g) or nil)
+    local word, h = E.take(st, g, ft, ev)
+    -- everyday food that did nothing: no word, no log
+    if word == "useless" or word == "cool" or word == "weak" then
+        if H.MEDS[g].kind == "modern" then S.send(p) end
+        return word
+    end
+    LOG("%s used %s (%s): %s, %.1f h off, cooldown %.1f h", H.nameOf(p), g, how, word, h or 0, st.cd[g] or 0)
+    if word == "heal" then say(p, "IGUI_HTSL_Say_heal", "IGUI_HTSL_Med_" .. g, string.format("%.0f", h))
+    elseif word ~= "gauge" then say(p, "IGUI_HTSL_Say_" .. word, "IGUI_HTSL_Med_" .. g) end
     tell(p, ev)
     S.send(p)
     return word
@@ -471,7 +482,7 @@ function S.swallow(p, it, how)
     S.intake(p, it, ev)
     if #ev > 0 then tell(p, ev); S.send(p) end
     local g = H.medOf[it.ft]
-    if g and not H.MEDS[g].noEat and not it.rotten then S.dose(p, g, how) end
+    if g and not H.MEDS[g].noEat and not it.rotten and not it.raw then S.dose(p, g, it.ft, how) end
 end
 
 -- the game's own take pill / eat actions: complete() runs on the authority
@@ -583,15 +594,9 @@ end
 
 -- ------------------------------------------------------------------ debug (admins)
 S.DEBUG = {
-    ill = function(p, st, ev, a)
-        if not H.ILLS[a.id] then return end
-        st.guard[a.id] = nil
-        E.fallIll(st, a.id, ev)
-        st.sick[a.id].s = math.max(1, math.min(#H.ILLS[a.id].stages, tonumber(a.stage) or 1))
-    end,
-    gauge = function(p, st, ev, a)
-        if H.ILLS[a.id] and not st.sick[a.id] then st.guard[a.id] = nil; st.gauge[a.id] = 95 end
-    end,
+    ill = function(p, st, ev, a) if H.KEYS[a.id] then E.fallIll(st, a.id, ev) end end,
+    -- every gauge half full: to place the bars of Modern Status
+    gauge = function(p, st) for _, id in ipairs(H.ILL_ORDER) do st.gauge[id] = 50 end end,
     -- hours pass for the illness and the medicines only
     skip = function(p, st, ev, a)
         for _ = 1, math.max(1, math.min(48, tonumber(a.hours) or 1)) do
@@ -599,7 +604,7 @@ S.DEBUG = {
         end
     end,
     dust = function(p, st) st.dust = 60; record(p).dusty = nil end,
-    clear = function(p, st) st.dust = 0; for _, k in ipairs({ "gauge", "sick", "course", "done", "guard" }) do st[k] = {} end end,
+    clear = function(p, st) E.clear(st) end,
 }
 function S.debug(p, args)
     local f = type(args) == "table" and S.DEBUG[args.op]

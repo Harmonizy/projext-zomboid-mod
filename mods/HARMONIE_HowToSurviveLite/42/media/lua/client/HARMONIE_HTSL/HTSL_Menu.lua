@@ -2,32 +2,35 @@
 -- How to Survive LITE: right-click "Use as medicine" on a herb, and the debug
 -- options (HARMONIE debug menu when the hub is there, else our own; admins)
 --============================================================================
-require "HARMONIE_HTSL/HTSL_Client"
+require "HARMONIE_HTSL/HTSL_Moodles"
 require "TimedActions/HTSL_UseMedicineAction"
 local H = HARMONIE_HTSL
 local E, C, T = H.Engine, H.Client, H.T
 H.Menu = H.Menu or {}
 local N = H.Menu
 
--- why this medicine is no use now (text) | nil = go ahead
+-- why this medicine is no use now (text, word) | nil = go ahead
 function N.whyNot(st, g, item)
-    if not st then return T("IGUI_HTSL_No_server") end
+    if not st then return T("IGUI_HTSL_No_server"), "server" end
     local why = H.unfit(item) or E.refuse(st, g)
-    if why == "early" then return T("IGUI_HTSL_NextIn", string.format("%.0f", math.ceil(H.MEDS[g].course.every - st.course[g].t))) end
-    return why and T("IGUI_HTSL_No_" .. why)
+    if why == "cool" then return T("IGUI_HTSL_No_cool", string.format("%.0f", math.max(1, math.ceil(st.cd[g])))), why end
+    return why and T("IGUI_HTSL_No_" .. why), why
 end
--- "Heals: ..." / "Helps: ..." for the illnesses you have now
+-- what it does for the illnesses you have now
 function N.treats(st, g)
-    local L = {}
-    for _, id in ipairs(H.ILL_ORDER) do
-        local stage, ill = E.stage(st, id)
-        local how = stage and (stage.cure[g] and (H.MEDS[g].course and "Course" or "Heals") or stage.aid and stage.aid[g] and "Helps")
-        if how then L[#L + 1] = T("IGUI_HTSL_Tip_" .. how, T("IGUI_HTSL_Ill_" .. id .. "_" .. ill.s)) end
-    end
-    if g == "soap" and (tonumber(st.dust) or 0) >= E.DUST then L[#L + 1] = T("IGUI_HTSL_Tip_dust") end
+    local L = H.Moodles.does(st, g)
+    if g == "soap" and st.dust >= E.DUST then L[#L + 1] = T("IGUI_HTSL_Tip_dust") end
+    L[#L + 1] = T("IGUI_HTSL_Tip_cd", string.format("%.0f", E.cooldown(g)))
     return table.concat(L, "\n")
 end
 function N.use(p, item)
+    local med = H.MEDS[H.medOf[H.typeOf(item)] or ""]
+    -- food: the game's own way of eating, so nothing it does is lost. The dose
+    -- is counted where every eaten thing is (HTSL_Server wrap).
+    if med and not med.noEat and not med.keep and H.call(item, "IsFood") == true and ISInventoryPaneContextMenu.eatItem then
+        ISInventoryPaneContextMenu.eatItem(item, med.part or 1, p:getPlayerNum())
+        return
+    end
     ISInventoryPaneContextMenu.transferIfNeeded(p, item)
     ISTimedActionQueue.add(HTSL_UseMedicineAction:new(p, item))
 end
@@ -43,9 +46,9 @@ function N.onItems(playerNum, context, items)
         if g and H.MEDS[g].menu and not done[g] then
             done[g] = true
             local st = C.state(p)
-            local why = N.whyNot(st, g, item)
-            -- everyday things (soap, milk, rice...) only when they would help
-            if not why or not H.MEDS[g].everyday then
+            local why, word = N.whyNot(st, g, item)
+            -- not in the way while there is nothing it could do
+            if not why or word == "server" or word == "weak" or E.uses(st, g).any then
                 local opt = context:addOption(T("ContextMenu_HTSL_Use"), p, N.use, item)
                 local tip = ISInventoryPaneContextMenu.addToolTip()
                 tip.description = why or N.treats(st, g)
@@ -59,11 +62,8 @@ end
 function N.debug(add, player, target)
     if target or not H.isAdmin(player) then return end
     local function op(args) return function(p) C.send(p, "debug", args) end end
-    for _, id in ipairs(H.ILL_ORDER) do
-        for s = 1, #H.ILLS[id].stages do
-            add("HTS LITE: " .. T("IGUI_HTSL_Ill_" .. id .. "_" .. s), op({ op = "ill", id = id, stage = s }))
-        end
-    end
+    for _, d in ipairs(H.LIST) do add("HTS LITE: " .. T("IGUI_HTSL_Ill_" .. d.key), op({ op = "ill", id = d.key })) end
+    add("HTS LITE: all gauges 50", op({ op = "gauge" }))
     add("HTS LITE: +8 h", op({ op = "skip", hours = 8 }))
     add("HTS LITE: +24 h", op({ op = "skip", hours = 24 }))
     add("HTS LITE: radioactive dust", op({ op = "dust" }))

@@ -5372,19 +5372,35 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   only, no favourites / worn); no tree or distance needed. Window 1120 wide.
 
 ## How to Survive LITE (HARMONIE_HowToSurviveLite, 2026-12-25)
-- Owner: "a simple version: a cause gives an illness moodle, it hurts while it
-  is there, the right treatment takes it away; medicines of many doses are a
-  moodle until the course is done, then every illness that wants it is cured";
-  "treat with vanilla items"; "many herbs to choose from, some illnesses need
-  no herb, use other things in the game". Never together with the full mod
-  (incompatible= + H.on() is false while EHR exists).
-- 0.2.0 = all 12 illnesses, by the treatment table the owner approved the same
-  day (cure / home remedy "aid" / no item needed = `rest` + `how`). Nothing of
-  it had run in the game when it was written.
+- **0.4.0 rules (owner 2026-12-26; replaced courses, `aid` and stages that swap):**
+  gauge 0..100 per chain = a Modern Status bar (HTSL_Bars.lua); full = ill and
+  0 again, full again while ill = the time starts over. An illness lasts a
+  fixed time. TREATED = treatment (medicine or rest, never the clock) took off
+  50 % of the whole time. Time over + untreated = the next illness starts too
+  and this one starts over; it does NOT go away. Each stage is an illness of
+  its own, "<chain>_<n>" (H.LIST / H.KEYS).
+- Medicine never pushes an untreated illness over its end (stops at 1 h, the
+  hours still count). Rest alone must be well above 1 h/h, or it only reaches
+  50 % when it starts in the first minute (corpse 1, addiction 1 = 2).
+- Every treatment is its own MEDS row: kind, cd, heal {chain = hours per
+  stage}, gauge, ease {symptom}, easeH. Modern pill during its cooldown = no
+  effect, addiction gauge +35 (chain id `painkiller`). Pills always start
+  their cooldown, the rest only when it did something.
+- Balance: pills best per hour, fresh herbs 12 h, dried / charcoal 8 h, food
+  weak help. Test prints hours-to-well of each treatment alone ("!" = fails).
+- Moodles: 29 illnesses + places HTSL_Cool1..14 / HTSL_Ease1..12 that borrow
+  the item's icon with MF setPicture. Never one moodle per item.
+- Vanilla effects of items are NOT touched: no item script is changed, eating
+  and pills run the game's complete() first. "Use as medicine" on food calls
+  the game's eatItem. Only our own timed action (things that are not food,
+  bottles) gives our effect alone.
+- Game illnesses (infected wound, food sickness, poison, cold) count once when
+  they START (r.was), else they would restart the time every minute.
+- Saves of 0.3 and older start with an empty state (st.v = 2).
 - Where a cause comes from: per minute `look()` + S.CAUSE (wet + cold, open
   wounds, corpses within 5 tiles every 5 game minutes x mask, skin dirt,
   generator fumes building:isToxic, stress, tiredness); eaten things S.intake
-  (rotten, raw, poison, coffee, Base.Pills); falls / crashes S.watchFalls
+  (rotten, raw, poison, coffee); falls / crashes S.watchFalls
   (500 ms: floor or speed lost AND health lost). FOOD_SICKNESS / POISON of
   the game -> gut or toxin at once (bad food in the last 12 h decides which).
 - S.CURED clears the game's own wound infection / food sickness / poison with
@@ -5392,7 +5408,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   game's health window counts as treatment (S.dressing, alcohol / garlic up).
 - E.refuse(st, group) = why using it would be a waste; the right-click and the
   action both ask it, so nothing is used up for no effect. MEDS flags: menu,
-  everyday (shown only while it helps), noEat, keep. Bottles: H.SIP litres,
+  noEat, keep, part. Bottles: H.SIP litres,
   refused when refilled with water (H.unfit).
 - 0.3.0 (owner): dirty water (S.wrapDrink: taint read in new(), counted in
   complete()), food with dirty hands, blood and rubbish around (S.scan, `trash`
@@ -5406,18 +5422,14 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   per hour, ill at once?), a sandbox switch (H.DEFAULTS + texts_htsl.py SB),
   texts and a picture (tools/gen_htsl_art.py). `HTSL_Engine.lua` = the rules
   on plain tables. Do not put game calls in it.
-- Rules: gauge 0..100 (no dice); a dose too early is used up but not counted
-  when eaten, kept when used from the right-click; later than 2 x the interval
-  = one dose back; on a fitting course the illness stands still; a finished
-  course works 24 h; no relapse for 24 h; effects = the strongest, not the
-  sum; health floor 40. `aid` = home remedy, counts as hours of rest.
+- Effects = the strongest, not the sum, x (1 - strongest relief); health floor 40.
 - Time = hours played, at most 1 h a step (offline / sleep lag never counts).
 - The authority keeps the state in S.live[player] and writes it back into
   modData each minute (a client's own modData cannot overwrite it). MP packets:
   "state" on change + every 10 game minutes while ill; "say"; "noCold".
 - The game's own cold is taken over (ours at once, the vanilla one cleared).
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_htsl.py (189 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_v4.py (110 checks: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
-  MP, whether PAIN set by us holds, fluid type names.
+  MP, whether PAIN set by us holds, fluid type names, the bars, setPicture.
