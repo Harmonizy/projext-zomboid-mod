@@ -435,3 +435,90 @@ LOG  : General      f:0> UI_Loading_Texturepack
 LOG  : General      f:0> Loading Translations
 ERROR: General      f:0 at AngelCodeFont.parseFnt              > AngelCodeFont failed to load page 0 texture C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/mainfont_0.png
 ERROR: General      f:0 at AngelCodeFont.parseFnt              > AngelCodeFont failed to load page 0 texture C:/Program Files (x86)/Steam/steamapps/common/ProjectZomboid/media/mainfont2_0.png
+LOG  : General      f:0> texturepack: loading UI
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว UI
+LOG  : General      f:0> texturepack: loading UI2
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว UI2
+LOG  : General      f:0> texturepack: loading IconsMoveables
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว IconsMoveables
+LOG  : General      f:0> texturepack: loading RadioIcons
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว RadioIcons
+LOG  : General      f:0> texturepack: loading ApComUI
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว ApComUI
+LOG  : General      f:0> texturepack: loading Mechanics
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว Mechanics
+LOG  : General      f:0> texturepack: loading WeatherFx
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว WeatherFx
+LOG  : General      f:0> กำลังโหลดสคริปต์
+ERROR: General      f:0 at FluidContainerScript.load           > Sanitizing container name 'Large Bucket', name may not contain whitespaces.
+ERROR: General      f:0 at FluidContainerScript.load           > Sanitizing container name 'Fuel Pump', name may not contain whitespaces.
+WARN : General      f:0 at XuiSkin$EntityUiStyle.Load          > Could not find icon: Build_AnvilStone, script = ทั่งหิน
+WARN : General      f:0 at XuiSkin$EntityUiStyle.LoadComponentInfo> Could not find icon: Build_AnvilStone
+WARN : General      f:0 at XuiSkin$EntityUiStyle.Load          > Could not find icon: Build_AnvilStone, script = ทั่งหิน
+WARN : General      f:0 at XuiSkin$EntityUiStyle.LoadComponentInfo> Could not find icon: Build_AnvilStone
+WARN : General      f:0 at XuiSkin$EntityUiStyle.Load          > Could not find icon: Build_AnvilStone, script = ทั่งหิน
+WARN : General      f:0 at XuiSkin$EntityUiStyle.LoadComponentInfo> Could not find icon: Build_AnvilStone
+WARN : General      f:0 at XuiSkin$EntityUiStyle.Load          > Could not find icon: Build_AnvilStone, script = ทั่งหิน
+WARN : General      f:0 at XuiSkin$EntityUiStyle.LoadComponentInfo> Could not find icon: Build_AnvilStone
+WARN : General      f:0 at TaggedObjectManager.createTagBits   > manager-> new tag discovered that was not preprocessed, tag: keyduplicator
+WARN : General      f:0 at TaggedObjectManager.createTagBits   > manager-> new tag discovered that was not preprocessed, tag: choppingblock
+WARN : General      f:0 at SoundManager.debugScriptSound       > no such sound "CorpseDrop" in item Base.CorpseFemale
+WARN : General      f:0 at SoundManager.debugScriptSound       > no such sound "CorpseDrop" in item Base.CorpseMale
+LOG  : General      f:0> กำลังโหลดเสื้อผ้า
+LOG  : General      f:0> 
+LOG  : General      f:0> กำลังโหลด Lua
+WARN : Lua          f:0 at Lua(Vanilla).corpseStorageCheck.lua > require("ISUI/ISInventoryPaneContextMenu") failed
+WARN : Lua          f:0 at Lua(Vanilla).corpseStorageCheck.lua > require("ISUI/ISVehicleMenu") failed
+WARN : Lua          f:0 at Lua(Vanilla).corpseStorageCheck.lua > require("ISUI/ISContextMenu") failed
+WARN : Lua          f:0 at Lua(Vanilla).ISCampingMenu.lua      > require("Camping/CCampfireSystem") failed
+WARN : Lua          f:0 at Lua(Vanilla).ISInventoryTransferUtil.lua> require("TimedActions/ISInventoryTransferAction") failed
+WARN : Lua          f:0 at Lua(Vanilla).ISInventoryTransferUtil.lua> require("ISUI/PlayerData/ISPlayerData") failed
+WARN : Lua          f:0 at Lua(Vanilla).ISAnimalContextMenu.lua> require("BuildingObjects/ISAnimalPickMateCursor") failed
+WARN : Lua          f:0 at Lua(Vanilla).TakeSameType.lua       > require("ISUI/InventoryWindow/ISLootWindowControlHandler") failed
+WARN : Lua          f:0 at Lua(Vanilla).FloorTakeSameType.lua  > require("ISUI/InventoryWindow/ISLootWindowControlHandler") failed
+WARN : Lua          f:0 at Lua(Vanilla).testUI.lua             > require("pzapi/ui/ui") failed
+WARN : Mod          f:0 at ChooseGameInfo.readModInfoAux       > broken modid "1299328280/ToadTraits" in C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\1299328280\mods\More Traits\42.20\mod.info: remove "/"; only A-Z, a-z, 0-9 and the separators _ . - are allowed. Until then this mod cannot use mod storage
+WARN : Mod          f:0 at ChooseGameInfo.readModInfoAux       > broken modid "1299328280/ToadTraitsDisablePrepared" in C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\1299328280\mods\More Traits - Disable Prepared Traits\42.13\mod.info: remove "/"; only A-Z, a-z, 0-9 and the separators _ . - are allowed. Until then this mod cannot use mod storage
+WARN : Mod          f:0 at ChooseGameInfo.readModInfoAux       > broken modid "1299328280/ToadTraitsDisableSpec" in C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\1299328280\mods\More Traits - Disable Specialization Traits\42.13\mod.info: remove "/"; only A-Z, a-z, 0-9 and the separators _ . - are allowed. Until then this mod cannot use mod storage
+WARN : Mod          f:0 at ChooseGameInfo.readModInfoAux       > broken modid "1299328280/ToadTraitsDynamic" in C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\1299328280\mods\More Traits - Dynamic\42.17\mod.info: remove "/"; only A-Z, a-z, 0-9 and the separators _ . - are allowed. Until then this mod cannot use mod storage
+WARN : Mod          f:0 at ChooseGameInfo.readModInfoAux       > broken modid "AuthenticZBackpacks+" in C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\2335368829\mods\Authentic Z - Backpacks+\42\mod.info: remove "+"; only A-Z, a-z, 0-9 and the separators _ . - are allowed. Until then this mod cannot use mod storage
+WARN : Mod          f:0 at ChooseGameInfo.readModInfoAux       > broken modid "Authentic Z - Current" in C:\Program Files (x86)\Steam\steamapps\workshop\content\108600\2335368829\mods\Authentic Z - Current\42\mod.info: remove " "; only A-Z, a-z, 0-9 and the separators _ . - are allowed. Until then this mod cannot use mod storage
+LOG  : Lua          f:0> OnLoadSoundbanks
+LOG  : General      f:0> texturepack: loading Tiles2x
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว Tiles2x
+LOG  : General      f:0> texturepack: loading Overlays2x
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว Overlays2x
+LOG  : General      f:0> texturepack: loading JumboTrees2x
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว JumboTrees2x
+LOG  : General      f:0> texturepack: loading JumboTreesBigs2x
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว JumboTreesBigs2x
+LOG  : General      f:0> texturepack: loading Tiles2x.floor
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว Tiles2x.floor
+LOG  : General      f:0> texturepack: loading B42ChunkCaching2x
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว B42ChunkCaching2x
+LOG  : General      f:0> texturepack: loading B42ChunkCaching2x.floor
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว B42ChunkCaching2x.floor
+LOG  : General      f:0> texturepack: loading Clock2x
+LOG  : General      f:0> กำลังโหลดแพ็กพื้นผิว Clock2x
+LOG  : General      f:0> กำลังโหลดโมเดลและแอนิเมชัน
+ERROR: General      f:0 at RenderContextQueueItem.invoke       > java.lang.NullPointerException: Cannot invoke "zombie.util.lambda.Invokers$Params3$ICallback.accept(Object, Object, Object)" because "this.invoker" is null thrown during invoke().
+ERROR: General      f:0> RenderContextQueueItem.invoke> Exception thrown
+	java.lang.NullPointerException: Cannot invoke "zombie.util.lambda.Invokers$Params3$ICallback.accept(Object, Object, Object)" because "this.invoker" is null at Invokers$Params3$CallbackStackItem.run(Invokers.java:172).
+	Stack trace:
+		zombie.util.lambda.Invokers$Params3$CallbackStackItem.run(Invokers.java:172)
+		zombie.core.opengl.RenderContextQueueItem.invoke(RenderContextQueueItem.java:63)
+		zombie.core.opengl.RenderThread.flushInvokeQueue(RenderThread.java:354)
+		zombie.core.opengl.RenderThread.renderLoop(RenderThread.java:144)
+		zombie.gameStates.MainScreenState.main(MainScreenState.java:321)
+WARN : General      f:0 at Invokers$Params2$CallbackStackItem.run> Cannot invoke null-invoker.
+WARN : General      f:0 at Invokers$Params2$CallbackStackItem.run> Cannot invoke null-invoker.
+WARN : General      f:0 at Invokers$Params2$CallbackStackItem.run> Cannot invoke null-invoker.
+WARN : General      f:0 at Invokers$Params2$CallbackStackItem.run> Cannot invoke null-invoker.
+LOG  : General      f:0> 1798266474786 fmod: globalSystem = 0xC212F458
+LOG  : General      f:0> 1798266474786 fmod: FMOD_System_GetRecordDriverInfo: nativeRate = 48000, nativeChannels = 1
+LOG  : General      f:0> 1798266474787 fmod: System create record sound: OK
+LOG  : General      f:0> 1798266474788 fmod: Create resampler: OK
+LOG  : General      f:0> 1798266474790 fmod: Create acoustic echo canceller: OK
+LOG  : General      f:0> 1798266474813 fmod: GetRecordNumDrivers id = 0, sound = 0xe2c2e7e8 loop=1
+LOG  : General      f:0> กำลังเริ่มเกม
+LOG  : General      f:0> GameThread exited.
