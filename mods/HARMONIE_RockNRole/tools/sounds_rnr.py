@@ -76,6 +76,9 @@ def drum():
 def go(): return mix(.6, (0, bell(523, .3, 9)), (.11, bell(659, .3, 9)), (.22, bell(1047, .38, 7)))
 def good(): return mix(1.0, (0, bell(523, .6, 6)), (.09, bell(659, .6, 6)), (.18, bell(784, .6, 6)), (.3, bell(1047, .7, 5)))
 def lull(): return mix(2.0, *[(i * .24, bell(f, .8, 4.5) * .8) for i, f in enumerate((784, 659, 523, 587, 523))])
+def alert():
+    def hit(f): x = t(.16); return np.tanh(2.2 * np.sin(2 * np.pi * f * x) * np.exp(-x * 13)) + .3 * np.sin(2 * np.pi * f * 2 * x) * np.exp(-x * 20)
+    return fade(mix(.5, (0, hit(740)), (.13, hit(740)), (.26, hit(990))), .002, .05)
 def ready(): return mix(.42, (0, bell(988, .2, 14)), (.09, bell(1319, .32, 11)))
 
 
@@ -83,7 +86,7 @@ def ready(): return mix(.42, (0, bell(988, .2, 14)), (.09, bell(1319, .32, 11)))
 SOUNDS = {
     'Whistle': (whistle, .6, 20), 'Horn': (horn, .8, 20), 'Radio': (radio, .5, 8), 'Heart': (heart, .9, 3), 'Draw': (draw, .55, 8), 'Breath': (breath, .55, 4),
     'Hone': (hone, .5, 6), 'Scrape': (scrape, .5, 6), 'Lid': (lid, .7, 6), 'Bell': (temple, .6, 14), 'Quiet': (quiet, .5, 3), 'Drum': (drum, .8, 16),
-    'Go': (go, .5, 8), 'Good': (good, .5, 8), 'Lull': (lull, .5, 10), 'Ready': (ready, .4, 3),
+    'Go': (go, .5, 8), 'Good': (good, .5, 8), 'Lull': (lull, .5, 10), 'Ready': (ready, .4, 3), 'Alert': (alert, .5, 3),
 }
 
 if __name__ == '__main__':
@@ -99,6 +102,6 @@ if __name__ == '__main__':
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
             w.writeframes((x * 32767).astype('<i2').tobytes())
         size += os.path.getsize(f)
-        txt += ['    sound RNR_' + name, '    {', '        category = %s,' % ('UI' if name == 'Ready' else 'Player'), '        clip', '        {', '            file = media/sound/RNR_%s.wav,' % name, '            distanceMax = %d,' % far, '        }', '    }', '']
+        txt += ['    sound RNR_' + name, '    {', '        category = %s,' % ('UI' if name in ('Ready', 'Alert') else 'Player'), '        clip', '        {', '            file = media/sound/RNR_%s.wav,' % name, '            distanceMax = %d,' % far, '        }', '    }', '']
     open(os.path.join(MEDIA, 'scripts', 'RNR_sounds.txt'), 'w', newline='\n').write('\n'.join(txt[:-1] + ['}', '']))
     print('%d sounds, %d KB' % (len(SOUNDS), size // 1024))

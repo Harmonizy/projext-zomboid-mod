@@ -208,6 +208,10 @@ function W:drawActive(x, y, w, h)
         self:iconButton(bx, iy, 40, "list", K.Hud.toggle, T(off and "IGUI_RNR_Act_HudOn" or "IGUI_RNR_Act_HudOff") .. "|" .. T("IGUI_RNR_Act_HudTip"), { on = not off, off = off })
         bx = bx + 48
     end
+    if K.Alert then
+        self:iconButton(bx, iy, 40, "warn", K.Alert.settings, T("IGUI_RNR_Hs_title") .. "|" .. T("IGUI_RNR_Hs_open"), {})
+        bx = bx + 48
+    end
     if K.Act and K.on("AbilitySounds") then
         local off = C.loadPrefs().snd == "0"
         self:iconButton(bx, iy, 40, "note", K.Act.toggle, T(off and "IGUI_RNR_Act_SndOn" or "IGUI_RNR_Act_SndOff") .. "|" .. T("IGUI_RNR_Act_SndTip"), { on = not off, off = off })

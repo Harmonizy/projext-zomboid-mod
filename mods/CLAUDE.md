@@ -5391,3 +5391,14 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   Sandbox: StrongAbilities, InsightXP, ExtraNeeds, CastPercent, AbilitySounds,
   AbilityNoise. New Active: add its line to FX.CAST. NOT tried in the game:
   animations and sounds in MP, posture on a server.
+- RNR 1.17.1 (owner 2026-12-26: the lines of passives are too small, make them
+  adjustable, a clearer indicator than text): RNR_Hud.lua lines in 4 sizes
+  (pref hsz, default 2), darkness hbg, hidden lines hno; danger rows beat, new
+  rows light up. A line's fn may return a 5th value `alert` = { kind =
+  "danger" | "guide" | "row", z | x,y, icon, d }: client/RNR_Alert.lua draws an
+  arrow beside the character, red light at that side of the screen and plays
+  RNR_Alert (prefs aar / aed / asn). Its panel is 1 x 1 at 0,0 and draws outside
+  itself so that it takes no clicks. Settings window: click (no drag) on the
+  gold bar or the "!" button in the Abilities tab. Pictures: tools/alert_rnr.py.
+  C.setPref writes only the keys in its list: a new pref must be added there
+  (the sound switch of 1.17.0 was not kept for that reason).

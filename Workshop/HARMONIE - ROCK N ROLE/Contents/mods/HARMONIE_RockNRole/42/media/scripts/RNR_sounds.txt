@@ -160,4 +160,14 @@ module Base
             distanceMax = 3,
         }
     }
+
+    sound RNR_Alert
+    {
+        category = UI,
+        clip
+        {
+            file = media/sound/RNR_Alert.wav,
+            distanceMax = 3,
+        }
+    }
 }

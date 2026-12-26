@@ -1263,6 +1263,20 @@ TIPS = {'Tooltip_RNR_MultiTool': ("Hammer, saw, screwdriver and pliers for recip
         'Tooltip_RNR_TrapAlarm': ("Right-click to set it. Its maker is told when a zombie comes near.", "คลิกขวาเพื่อวาง คนวางจะได้รับแจ้งเมื่อซอมบี้เข้าใกล้")}
 
 # option, default, (EN, TH), (EN tooltip, TH tooltip): keep in step with K.svDefaults in RNR_Core.lua
+# ------------------------------------------------------------------ 1.17.1: lines and alarm on the screen
+T.update({
+ 'Hs_title': ("Lines and alarm on the screen", "บรรทัดแจ้งเตือนบนจอ"),
+ 'Hs_open': ("Size, darkness, which lines, and the alarm around your character. A click on the gold bar of the lines opens this too.", "ปรับขนาด ความทึบ เลือกบรรทัด และสัญญาณเตือนรอบตัว คลิกแถบทองของบรรทัดก็เปิดได้"),
+ 'Hs_size': ("Size", "ขนาด"), 'Hs_size_1': ("Small", "เล็ก"), 'Hs_size_2': ("Medium", "กลาง"), 'Hs_size_3': ("Large", "ใหญ่"), 'Hs_size_4': ("Very large", "ใหญ่มาก"),
+ 'Hs_back': ("Background", "พื้นหลัง"), 'Hs_back_t': ("How dark it is behind the lines", "ความทึบด้านหลังบรรทัด"),
+ 'Hs_alarm': ("Alarm", "สัญญาณเตือน"), 'Hs_alarm_t': ("For danger only: a zombie behind you, a bleeding wound, great heat. Gold arrows lead to marked animals and places.", "เฉพาะเรื่องอันตราย: ซอมบี้ข้างหลัง แผลเลือดออก ไฟแรง ส่วนลูกศรทองนำทางไปหาสัตว์หรือจุดที่ทำเครื่องหมายไว้"),
+ 'Hs_arrow': ("Arrow beside your character", "ลูกศรข้างตัวละคร"), 'Hs_edge': ("Red light at that side of the screen", "แสงแดงที่ขอบจอด้านนั้น"), 'Hs_sound': ("Sound when it begins", "เสียงตอนเริ่มเตือน"),
+ 'Hs_isOn': ("On. Click to switch it off.", "เปิดอยู่ คลิกเพื่อปิด"), 'Hs_isOff': ("Off. Click to switch it on.", "ปิดอยู่ คลิกเพื่อเปิด"),
+ 'Hs_place': ("Back to its place", "คืนตำแหน่งเดิม"), 'Hs_place_t': ("Drag the gold bar on the left of the lines to move them.", "ลากแถบทองด้านซ้ายของบรรทัดเพื่อย้ายที่"),
+ 'Hs_lines': ("Which lines", "เลือกบรรทัดที่จะแสดง"), 'Hs_lines_t': ("Click a picture to switch its line and its alarm on or off.", "คลิกรูปเพื่อเปิดหรือปิดบรรทัดและสัญญาณเตือนของอบิลิตี้นั้น"),
+ 'Hs_notYet': ("You do not have this ability yet.", "คุณยังไม่มีอบิลิตี้นี้"), 'Hs_demo': ("An example while the settings are open", "ตัวอย่างระหว่างเปิดหน้าตั้งค่า"),
+})
+
 # ------------------------------------------------------------------ 1.17.0: how an Active is used
 T.update({
  'Insight': ("You also learn: %1{pc} more XP in %2 and %3.", "และได้ XP ทักษะ %2 กับ %3 เพิ่ม %1{pc}"),

@@ -70,7 +70,7 @@ function C.loadPrefs()
     if getFileReader then
         local ok, r = pcall(getFileReader, C.PREFS_FILE, false)
         if ok and r then
-            for _ = 1, 20 do
+            for _ = 1, 60 do
                 local line = r:readLine()
                 if not line then break end
                 local k, v = tostring(line):match("^(%w+)=(.*)$")
@@ -86,7 +86,7 @@ function C.setPref(k, v)
     if not getFileWriter then return end
     local ok, w = pcall(getFileWriter, C.PREFS_FILE, true, false)
     if not ok or not w then return end
-    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar", "hx", "hy", "hud", "barh", "mine", "key1", "key2", "key3", "key4" }) do
+    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar", "hx", "hy", "hud", "barh", "mine", "snd", "hsz", "hbg", "hno", "aar", "aed", "asn", "key1", "key2", "key3", "key4" }) do
         if C.prefs[key] then pcall(function() w:write(key .. "=" .. C.prefs[key] .. "\n") end) end
     end
     pcall(function() w:close() end)
