@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the admin page (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the tab where areas are opened (client)
 --
 -- Three parts: saved settings and what is open now (left), the settings of a
 -- new area (middle), the map to choose its place (right). The draft lives
@@ -19,7 +19,6 @@ K.AdminPage = K.AdminPage or {}
 local A = K.AdminPage
 
 function A.fresh() return { name = T("IGUI_TWID_NewName"), cfg = K.cleanCfg({}), locks = {}, ranges = K.cleanRanges({}) } end
-A.mode = A.mode or "area"       -- area | colony | tp: what a click on the map sets
 A.look = A.look or "value"      -- value | range
 function A.get() if not A.draft then A.draft = A.fresh() end; return A.draft end
 function A.load(q)
@@ -219,121 +218,37 @@ function W:adminLeft(x, y, w, h)
     end)
 end
 
--- ------------------------------------------------------------------ straight to a place
--- everything one can go to: { name, x, y, z }
-function A.places()
-    local st, l = C.st or {}, {}
-    local function add(name, x, y, z) l[#l + 1] = { name = name, x = math.floor(x), y = math.floor(y), z = z or 0 } end
-    local c = st.colony
-    if c then add(T("IGUI_TWID_Zone_colony"), c.px, c.py, c.pz) end
-    for _, a in ipairs(st.areas or {}) do
-        add(a.name, a.x, a.y)
-        for i, e in ipairs(a.exits or {}) do add(T("IGUI_TWID_Tp_exit", a.name, tostring(i)), e.x, e.y, e.z) end
-        local b = a.bk
-        if b and b.f then for i = 1, b.n do
-            local x, y, z = K.Bunker.spot(b, i, "up")
-            add(T("IGUI_TWID_Tp_floor", a.name, tostring(i)), x + 1, y + 1, z)
-        end end
-    end
-    for _, q in ipairs(K.PLACES) do add(q[1], q[2], q[3]) end
-    for _, q in ipairs(K.Templates.LIST) do add(K.Templates.name(q.id), q.x, q.y) end
-    return l
-end
-function A.go(q) C.send("admin", { op = "tp", x = q.x, y = q.y, z = q.z or 0 }); K.closeWindow() end
-function W:adminTp(x, y, w, h)
-    local mh = math.floor(h * 0.5)
-    self:place(self.map, x, y, w, mh)
-    self:frame(x - 1, y - 1, w + 2, mh + 2, 1, COL.line)
-    self.map.coords, self.map.picked, self.map.draft = true, nil, nil
-    self.map.hint = T("IGUI_TWID_PickTp")
-    self.map.onPick = function(wx, wy) A.go({ x = wx, y = wy }) end
-    local yy = y + mh + 8
-    self:txt(fit(T("IGUI_TWID_Tp_help"), w), x, yy, COL.dim)
-    yy = yy + fh(S) + 8
-    self:scrolled("tp", x, yy, w, h - (yy - y), function(ly)
-        for _, q in ipairs(A.places()) do
-            local rh = fh(S) + 12
-            if self:over(x, ly, w - 16, rh) then self:rect(x, ly, w - 16, rh, 1, COL.gap) end
-            local at = T("IGUI_TWID_Tp_point", tostring(q.x), tostring(q.y))
-            self:txt(fit(q.name, w - 110 - tw(at)), x + 8, ly + 6, COL.text)
-            self:txtR(at, x + w - 82, ly + 6, COL.dim)
-            self:hit(x, ly, w - 80, rh, function() self.map:show(q.x, q.y, 400) end, q.name, true)
-            self:button(x + w - 74, ly + 2, T("IGUI_TWID_Tp_go"), function() A.go(q) end, { w = 56, h = rh - 4, gold = true })
-            ly = ly + rh + 2
-        end
-        return ly
-    end)
-end
-
 -- ------------------------------------------------------------------ right: the map and the buttons that do something
 function W:adminRight(x, y, w, h)
-    local st, d = C.st, A.get()
-    local colony = A.mode == "colony"
+    local d = A.get()
     local bh = fh(S) + 10
-    local bw, b3 = math.floor((w - 6) / 2), math.floor((w - 12) / 3)
-    self:button(x, y, T("IGUI_TWID_ModeArea"), function() A.mode = "area" end, { w = b3, gold = A.mode == "area" })
-    self:button(x + (b3 + 6) * 2, y, T("IGUI_TWID_ModeTp"), function() A.mode = "tp" end, { w = b3, gold = A.mode == "tp" })
-    self:button(x + b3 + 6, y, T("IGUI_TWID_ModeColony"), function()
-        A.mode = "colony"
-        if not A.col then
-            local c = st.colony
-            A.col = c and { x = c.x, y = c.y, w = c.w, h = c.h, px = c.px, py = c.py, pz = c.pz } or { w = 80, h = 80 }
-        end
-    end, { w = b3, gold = colony })
-    if A.mode == "tp" then return self:adminTp(x, y + bh + 8, w, h - bh - 8) end
-    local my = y + bh + 8
-    local foot = colony and bh * 3 + 30 + fh(S) * 2 or bh * 3 + 32 + fh(S)
-    local mh = h - bh - 8 - foot
-    self:place(self.map, x, my, w, mh)
-    self:frame(x - 1, my - 1, w + 2, mh + 2, 1, COL.line)
+    local mh = h - bh * 2 - 34 - fh(S)
+    self:place(self.map, x, y, w, mh)
+    self:frame(x - 1, y - 1, w + 2, mh + 2, 1, COL.line)
     self.map.coords, self.map.picked = true, nil
-    self.map.hint = T(colony and "IGUI_TWID_PickColony" or "IGUI_TWID_PickArea")
-    local by = my + mh + 8
-    -- places to jump to, one after the other
-    self:button(x, by, T("IGUI_TWID_Jump_me"), function() local p = C.me(); if p then self.map:show(p:getX(), p:getY(), 400) end end, { w = bw })
+    self.map.hint = T("IGUI_TWID_PickArea")
+    self.map.draft = { x = d.x, y = d.y, shape = d.cfg.shape, w = d.cfg.w, h = d.cfg.h }
+    self.map.onPick = function(wx, wy) d.x, d.y = wx, wy end
+    local by = self:mapJumps(x, y + mh + 8, w)
+    self:txt(fit(d.x and T("IGUI_TWID_PlaceIs", tostring(d.x), tostring(d.y)) or T("IGUI_TWID_PlaceNone"), w), x, by, d.x and COL.text or COL.bad)
+    by = by + fh(S) + 8
+    self:button(x, by, T("IGUI_TWID_Open"), d.x and function() local q = A.pack(); q.op = "open"; C.send("admin", q) end or nil, { w = w, h = bh + 10, gold = true, off = not d.x, tip = T("IGUI_TWID_OpenTip") })
+end
+-- places to jump to, one after the other -> y below
+function W:mapJumps(x, y, w)
+    local bw = math.floor((w - 6) / 2)
+    self:button(x, y, T("IGUI_TWID_Jump_me"), function() local p = C.me(); if p then self.map:show(p:getX(), p:getY(), 400) end end, { w = bw })
     local at = A.town or 0
-    self:button(x + bw + 6, by, at > 0 and K.PLACES[at][1] or T("IGUI_TWID_Jump_town"), function()
+    self:button(x + bw + 6, y, at > 0 and K.PLACES[at][1] or T("IGUI_TWID_Jump_town"), function()
         A.town = at >= #K.PLACES and 1 or at + 1
         local q = K.PLACES[A.town]
         self.map:show(q[2], q[3], 900)
     end, { w = bw, tip = T("IGUI_TWID_Jump_townTip") })
-    by = by + bh + 8
-    if not colony then
-        self.map.draft = { x = d.x, y = d.y, shape = d.cfg.shape, w = d.cfg.w, h = d.cfg.h }
-        self.map.onPick = function(wx, wy) d.x, d.y = wx, wy end
-        self:txt(fit(d.x and T("IGUI_TWID_PlaceIs", tostring(d.x), tostring(d.y)) or T("IGUI_TWID_PlaceNone"), w), x, by, d.x and COL.text or COL.bad)
-        by = by + fh(S) + 8
-        self:button(x, by, T("IGUI_TWID_Open"), d.x and function() local q = A.pack(); q.op = "open"; C.send("admin", q) end or nil, { w = w, h = bh + 10, gold = true, off = not d.x, tip = T("IGUI_TWID_OpenTip") })
-        return
-    end
-    local c = A.col
-    self.map.draft = { x = c.x, y = c.y, shape = "box", w = c.w, h = c.h, colony = true }
-    self.map.onPick = function(wx, wy) c.x, c.y = wx, wy; if not K.inColony(c, c.px or -1, c.py or -1) then c.px, c.py, c.pz = wx, wy, 0 end end
-    local function size(k, sx, sw)
-        self:txt(T("IGUI_TWID_F_" .. k), sx, by + 5, COL.text)
-        local bx = sx + sw - 118
-        local function add(n) c[k] = K.clamp(c[k] + n * (shift() and 10 or 1), 10, 1000) end
-        self:button(bx, by, "-", function() add(-10) end, { w = 24, quick = true })
-        self:txtC(tostring(c[k]), bx + 59, by + 5, COL.gold)
-        self:button(bx + 94, by, "+", function() add(10) end, { w = 24, quick = true })
-    end
-    size("w", x, bw); size("h", x + bw + 6, bw)
-    by = by + bh + 6
-    self:txt(fit(c.px and T("IGUI_TWID_SpawnIs", tostring(c.px), tostring(c.py)) or T("IGUI_TWID_PlaceNone"), w), x, by, c.px and COL.text or COL.bad)
-    by = by + fh(S) + 6
-    local w3 = math.floor((w - 12) / 3)
-    self:button(x, by, T("IGUI_TWID_SpawnHere"), function()
-        local p = C.me()
-        if not p then return end
-        c.px, c.py, c.pz = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
-        if not c.x or not K.inColony(c, c.px, c.py) then c.x, c.y = c.px, c.py end
-    end, { w = w3, tip = T("IGUI_TWID_SpawnHereTip") })
-    self:button(x + w3 + 6, by, T("IGUI_TWID_ColonySave"), c.x and function() C.send("admin", { op = "colony", x = c.x, y = c.y, w = c.w, h = c.h, px = c.px, py = c.py, pz = c.pz }) end or nil, { w = w3, gold = true, off = not c.x })
-    self:button(x + w3 * 2 + 12, by, T("IGUI_TWID_ColonyClear"), st.colony and function() C.send("admin", { op = "colonyClear" }) end or nil, { w = w3, off = not st.colony })
+    return y + fh(S) + 18
 end
 
 -- ------------------------------------------------------------------ the page
-function W:page_admin(x, y, w, h)
+function W:page_explore(x, y, w, h)
     local d = A.get()
     local lw = math.max(230, math.min(320, w * 0.18))
     local rw = math.max(320, math.min(640, w * 0.32))

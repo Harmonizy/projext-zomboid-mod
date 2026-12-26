@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -9,6 +9,7 @@
 --   colony  = { x, y, w, h, px, py }      px, py = where people arrive
 --   rad     = { [user] = { v } }, sky     (TWID_Radiation, TWID_Sky)
 --   board, mis, stat                      (TWID_Missions)
+--   pts, shop                             (TWID_Shop)
 --   bunkers = { every block built under the ground and not yet taken away }
 --   log, bal                              (TWID_Balance)
 --   own, moff                             (missions made by admins, TWID_Missions)
@@ -35,7 +36,8 @@
 --
 -- Client -> server: hello, state, travel {area}, cancel, hatch {dir}, core, home, loaded {n}, enter,
 --   attacked, invite {who}, accept {id}, decline {id}, leave, kick {who},
---   ready {on}, mTake / mDrop / mGive / mClaim {id}, admin {op, ...}
+--   ready {on}, mTake / mDrop / mGive / mClaim {id}, mMode {mode},
+--   shop, sBuy {id}, admin {op, ...}
 -- Server -> client: state, presets, missions, balance, homing {ms}, go, ready, entered, freed, shield, msg, note, rad, jump
 --============================================================================
 
@@ -68,7 +70,7 @@ function S.store()
     local d
     if ModData then d = ModData.getOrCreate("HARMONIE_TWID") else S.mem = S.mem or {}; d = S.mem end
     if not d.v then d.v = 2 end
-    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad", "mis", "stat", "bunkers", "log", "own", "moff" }) do if type(d[k]) ~= "table" then d[k] = {} end end
+    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad", "mis", "stat", "bunkers", "log", "own", "moff", "pts" }) do if type(d[k]) ~= "table" then d[k] = {} end end
     if d.v < 2 then
         -- areas from 0.1.0 had no ways out and no hot spots
         for _, a in pairs(d.areas) do a.cfg = K.cleanCfg(a.cfg); a.cfg.exits, a.cfg.hot, a.exits, a.hots = 0, 0, {}, {} end
@@ -733,15 +735,24 @@ function S.ADMIN.bring(p, args)
     S.sendBack(args.who, t, "admin")
     return true
 end
--- for trying things out: my own radiation
+-- the radiation of somebody, or my own
 function S.ADMIN.rad(p, args)
     if type(args.v) ~= "number" or args.v ~= args.v then return false end
-    S.store().rad[K.nameOf(p)] = { v = K.clamp(args.v, 0, 100) }
+    local who = args.who or K.nameOf(p)
+    if type(who) ~= "string" or not S.online()[who] then return false end
+    S.store().rad[who] = { v = K.clamp(args.v, 0, 100) }
     return true
 end
 -- for trying things out: a new board; my missions done
-function S.ADMIN.missionRoll(p) K.Missions.roll(S.store(), K.nowMs()); return true end
+function S.ADMIN.missionRoll(p)
+    if not S.store().board then return false, "IGUI_TWID_Why_off" end
+    K.Missions.roll(S.store())
+    return true
+end
+-- as at 6:00
+function S.ADMIN.missionDay(p) K.Missions.newDay(S.store(), K.nowMs()); return true end
 for _, op in ipairs({ "mSave", "mDelete", "mToggle", "mPut", "mPull" }) do S.ADMIN[op] = function(p, args) return K.Missions.ADMIN[op](S.store(), p, args) end end
+for _, op in ipairs({ "sSave", "sDelete", "sPoints" }) do S.ADMIN[op] = function(p, args) return K.Shop.ADMIN[op](S.store(), p, args) end end
 function S.ADMIN.balReset(p) K.Balance.reset(S.store()); return true end
 function S.ADMIN.missionDone(p)
     local name = K.nameOf(p)
@@ -785,9 +796,12 @@ function S.stateFor(p, name)
     end
     for id, inv in pairs(S.invites[name] or {}) do st.invites[#st.invites + 1] = { id = id, by = inv.by } end
     K.Missions.state(st, d, name, now)
+    st.pts = K.Shop.of(d, name)
     if K.isAdmin(p) then
         st.trips = {}
         for n, o in pairs(d.people) do st.trips[#st.trips + 1] = { n, o.dir, o.stage, o.areaName, o.off ~= nil } end
+        st.people = {}
+        for m in pairs(map) do st.people[#st.people + 1] = { m, d.rad[m] and math.floor(d.rad[m].v) or 0, K.Rad.live[m] and K.Rad.live[m].lv or 0, K.Shop.of(d, m) } end
         st.alive = {}
         for id, a in pairs(d.areas) do st.alive[id] = { a.spawned or 0, a.alive or 0, a.lootBoxes or 0, a.lootItems or 0, a.carsMade or 0 } end
     end
@@ -865,6 +879,7 @@ function S.handle(p, command, args)
         return
     end
     if K.Missions.CMD[command] then return K.Missions.handle(p, name, command, args) end
+    if command == "shop" then return K.Shop.send(p) elseif command == "sBuy" then return K.Shop.buy(p, name, args) end
     if S.PARTY[command] then
         S.PARTY[command](p, name, args)
         S.dirty = true

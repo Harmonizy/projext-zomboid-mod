@@ -2771,6 +2771,49 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   * ISWorldMap.render is wrapped for the colony sign; nothing is written into
     the player's map.
   * `x and false or nil` is always nil: write an if (Exit menu bug).
+- 0.8.0 (owner 2026-12-25), NOT yet tried in the real game. Replaces what is
+  said about missions further down:
+  * MissionSlots (5) places per player; at the reset they are filled with
+    missions of the day (MissionDaily 5; m.daily = true, cannot be given up).
+    Done = its place is free at once (M.used), and a free place may be filled
+    from the BOARD: MissionBoard (8) cards for the whole server, a taken card is
+    gone, MissionCooldown (60 min) after each. All new at MissionHour (6) of
+    MissionZone (UTC+7), or by the game clock (MissionGameDay). Kept at the
+    reset: done but not claimed, and taken from the board (those keep their
+    place). On a trip: the new ones come when home.
+  * DRAW (M.draw): first the skulls by chance, MissionChance 35/30/20/10/5 for 1
+    to 5 (owner), then the best of that level. Board = always normal. Players
+    choose low / normal / high for their own (mMode, u.mode); it counts from the
+    next draw only, otherwise it would be a free new draw.
+  * LEVEL is never set by hand: M.level(m) = mean of M.parts, each 1-5 = skulls
+    (W:skulls). Conditions: night, team (party there at most, 1 = alone;
+    replaces solo), limit (minutes after arriving), melee (no guns, no cars),
+    bare (no working mask); one milder than the mean is not counted. Nothing to
+    do with the reward. M.BOOK has every kind at every level it can reach;
+    t_level wants 14 or more per level, 1 and 5 without a bunker.
+  * REWARD = points, called QP (QuestPoint) in every text (owner; radiation
+    keeps "points") (m.pts, else sandbox MissionPoints). TWID_Shop: d.pts[user]
+    (survives death), d.shop = list made by admins (start SH.START), "sBuy"
+    only in the colony, price must be the one the player saw. Things from the
+    exchange carry modData TWID_shop and do not count for "bring" missions,
+    or points would make points. Old item rewards: SH.worth in M.renew.
+  * TAB BAR (W:drawTop): players left, admins right behind a line; when narrow
+    the mod name goes first, then air, then the pictures. Must fit 1280 EN+TH.
+- 0.7.0 (owner 2026-12-25), NOT yet tried in the real game. Replaces what is
+  said about radiation and burns further down:
+  * Level 0 is called Safe / "ปลอดภัย". NO place has a base of 0: colony,
+    safehouse (R.safehouse), no colony, option off, machine-off bunker = light;
+    a building (or a mask in light air) makes it safe = recovery.
+  * No HazmatSuit: + RadNoSuit (1) at the 30 s step where raw >= 1 and not safe.
+  * BURNS only at that step, only over BurnRadiation (50) in the body, without
+    a suit: BurnChance (20) percent. No check every second. BurnMinutes is gone.
+  * C.homeAir(): in the light air of home no HUD warning, counter sound or
+    screen effect; the moodle does show it.
+  * TABS: "explore" = opening areas (TWID_Admin.lua, A = K.AdminPage), "admin" =
+    everything else (TWID_Tools.lua): colony, teleport, players, small tools.
+    New admin things go into TWID_Tools.
+  * Mission page item search: groups (Q.CATS by getDisplayCategory), name and
+    id in one line.
 - 0.6.0 (owner 2026-12-25), NOT yet tried in the real game:
   * WAY HOME: no right-click. S.homing: standing within K.EXIT_REACH for
     ReturnSeconds; leaving stops it; t.homeArm = must have been away from a
@@ -2780,7 +2823,7 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
     the mean of the 30 s is applied. R.inside (isInARoom / getRoom, player
     built too, never our own bunkers) = level - 1 for lungs, filter and skin.
     Level 0 anywhere = recovery. This replaces "only in the colony" below.
-  * MISSIONS: TWID_MissionBook M.BOOK (67, all different: test_book), kinds in
+  * MISSIONS: TWID_MissionBook M.BOOK (122, all different: test_book), kinds in
     M.KINDS / M.FORM; "zone" and MissionWanted1-3 are gone (old saves: renew).
     d.own = made by admins, d.moff = switched off, admin ops m*. TWID_MissionPage.
     Item lists come from the script manager on the client, checked on the server.

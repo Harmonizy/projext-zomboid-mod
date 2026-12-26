@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -236,7 +236,8 @@ function LO.lines()
             if C.homeUntil then out[#out + 1] = { T("IGUI_TWID_Hud_homing", string.format("%.0f", math.max(0, math.ceil((C.homeUntil - now) / 1000)))), 0.52, 0.86, 0.46, (C.homeUntil - now) / math.max(1, C.homeMs or 10000), top = true }
             elseif e and far <= K.EXIT_REACH then out[#out + 1] = { T(me.arm and "IGUI_TWID_Hud_atexit" or "IGUI_TWID_Hud_justhere"), 0.52, 0.86, 0.46 }
             elseif e then out[#out + 1] = { T("IGUI_TWID_Hud_exit", string.format("%.0f", far), T("IGUI_TWID_Dir_" .. K.compass(e.x - p:getX(), e.y - p:getY()))), 0.62, 0.84, 1 } end
-            -- missions that can move on here
+            -- missions that can move on here, then what is done, then what cannot; four at most
+            local go, done, no = {}, {}, {}
             for _, m in ipairs(C.st.mis and K.Window and K.Window.misProgress and C.st.mis.active or {}) do
                 if m.kind ~= "bring" then
                     local _, s, bad = K.Window.misProgress(m)
@@ -245,23 +246,30 @@ function LO.lines()
                         local q, d = K.nearExit({ exits = a.marks }, p:getX(), p:getY())
                         if q then more = "   " .. T("IGUI_TWID_Hud_mark", string.format("%.0f", d), T("IGUI_TWID_Dir_" .. K.compass(q.x - p:getX(), q.y - p:getY()))) end
                     end
-                    out[#out + 1] = { T("IGUI_TWID_Hud_mis", T("IGUI_TWID_Mshort_" .. m.kind), s) .. more, bad and 1 or m.done and 0.52 or 0.96, bad and 0.55 or m.done and 0.86 or 0.78, bad and 0.42 or m.done and 0.46 or 0.30 }
+                    local to = bad and no or m.done and done or go
+                    to[#to + 1] = { T("IGUI_TWID_Hud_mis", T("IGUI_TWID_Mshort_" .. m.kind), s) .. more, bad and 1 or m.done and 0.52 or 0.96, bad and 0.55 or m.done and 0.86 or 0.78, bad and 0.42 or m.done and 0.46 or 0.30 }
                 end
             end
+            local n = 0
+            for _, list in ipairs({ go, done, no }) do for _, q in ipairs(list) do if n < 4 then n = n + 1; out[#out + 1] = q end end end
             if p and not K.inArea(a, p:getX(), p:getY()) then out[#out + 1] = { T("IGUI_TWID_Hud_outside"), 1, 0.55, 0.42 } end
         end
     end
     local r = C.rad
-    if r and not C.load and (r.lv > 0 or r.v >= 1) then
+    if r and not C.load and (r.lv > 0 and not C.homeAir() or r.v >= 1) then
         local c = LO.LEVEL[r.lv + 1]
         out[#out + 1] = { T("IGUI_TWID_Hud_rad", string.format("%.0f", math.floor(r.v)), T("IGUI_TWID_Level_" .. r.lv)) .. (r.inside and "   " .. T("IGUI_TWID_Hud_inside") or ""), c[1], c[2], c[3], r.v / 100 }
     end
-    if r and not C.load and r.raw > 0 then
+    if r and not C.load and r.raw > 0 and not C.homeAir() then
         if not r.mask then out[#out + 1] = { T("IGUI_TWID_Hud_nomask"), 1, 0.55, 0.42 }
         elseif r.left <= 0 then out[#out + 1] = { T("IGUI_TWID_Hud_nofilter"), 1, 0.45, 0.36 }
-        elseif r.zone ~= "none" then local low = r.left <= 0.25; out[#out + 1] = { T("IGUI_TWID_Hud_filter", string.format("%.0f", math.ceil(r.left * 100 - 0.001))), low and 1 or 0.72, low and 0.55 or 0.76, low and 0.42 or 0.70 } end
+        else local low = r.left <= 0.25; out[#out + 1] = { T("IGUI_TWID_Hud_filter", string.format("%.0f", math.ceil(r.left * 100 - 0.001))), low and 1 or 0.72, low and 0.55 or 0.76, low and 0.42 or 0.70 } end
     end
-    if r and not C.load and r.skin then out[#out + 1] = { T("IGUI_TWID_Hud_skin"), 1, 0.45, 0.36 } end
+    if r and not C.load and r.raw > 0 and not r.safe and C.bare() then
+        local limit, more = K.num("BurnRadiation"), K.num("RadNoSuit")
+        if K.on("Burns") and r.v > limit then out[#out + 1] = { T("IGUI_TWID_Hud_skin"), 1, 0.45, 0.36 }
+        elseif more > 0 and not C.homeAir() then out[#out + 1] = { T("IGUI_TWID_Hud_nosuit", string.format("%.0f", more)), 1, 0.62, 0.28 } end
+    end
     return out
 end
 return LO
