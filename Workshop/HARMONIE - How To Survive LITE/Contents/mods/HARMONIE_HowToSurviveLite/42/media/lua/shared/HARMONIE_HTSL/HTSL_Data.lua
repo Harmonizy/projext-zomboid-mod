@@ -95,7 +95,7 @@ H.ILLS = {
     gut = { option = "Gut", moodle = "HTSL_Gut", down = 2, stages = {
         { level = 1, worsen = 24, rest = 14, cure = { lemongrass = true, antibiotic = true, garlic = true }, aid = { bland = 4 },
           fx = { stamina = 0.85, more = { THIRST = 0.03, HUNGER = 0.02 } } },
-        { level = 2, worsen = 36, cure = { antibiotic = true, garlic = true }, aid = { bland = 4 },
+        { level = 2, worsen = 36, cure = { antibiotic = true, garlic = true },
           fx = { stamina = 0.75, health = 1, more = { THIRST = 0.045, HUNGER = 0.025, FATIGUE = 0.01 }, least = { PAIN = 15 } } },
         { level = 4, cure = { antibiotic = true, garlic = true },
           fx = { stamina = 0.55, health = 3, more = { THIRST = 0.06, HUNGER = 0.03, FATIGUE = 0.015 }, least = { PAIN = 30 } } },

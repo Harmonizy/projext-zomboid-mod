@@ -5417,7 +5417,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   "state" on change + every 10 game minutes while ill; "say"; "noCold".
 - The game's own cold is taken over (ours at once, the vanilla one cleared).
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_htsl.py (188 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_htsl.py (189 checks: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names.
