@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.0: the colony on the game's own map (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.1: the colony on the game's own map (client)
 --
 -- Owner 2026-12-25: "a sign of the colony for everybody who opens the
 -- vanilla map". Drawn over the M map (and the small one, where the game has

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.0: ready made settings (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.8.1: ready made settings (shared)
 --
 -- Shown to admins next to their own saved ones. Read only: load one, change
 -- what you like, open it or save it as your own. Name and story are texts of
