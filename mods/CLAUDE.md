@@ -5513,7 +5513,8 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   on plain tables. Do not put game calls in it.
 - Effects = the strongest, not the sum; health floor 50 % (owner, 0.7.1). 0.7.0 (owner): relief
   STOPS its symptom completely for easeH hours (no strength any more), same
-  cooldown. Falling health starts again at the health of that moment (env.hp).
+  cooldown. easeH is always shorter than cd (owner, 0.7.2: about 2/3 of it), so
+  one treatment alone never keeps a symptom away for good. Falling health starts again at the health of that moment (env.hp).
 - Time = hours played, at most 1 h a step (offline / sleep lag never counts).
 - The authority keeps the state in S.live[player] and writes it back into
   modData each minute (a client's own modData cannot overwrite it). MP packets:
@@ -5527,7 +5528,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   changed = change IGUI_HTSL_G_Rule1..9. build() once a second -> list of
   things to draw, render() draws the visible part.
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_v7.py (202 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_v7.py (200 checks: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, body TEMPERATURE, getDeathTime, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names, the bars, setPicture.

@@ -11,7 +11,7 @@
     "Sandbox_HTSL_TreatPower": "แรงของการรักษา (เปอร์เซ็นต์)",
     "Sandbox_HTSL_TreatPower_tooltip": "ชั่วโมงที่ลดได้และค่าที่ลดจากหลอด",
     "Sandbox_HTSL_ReliefTime": "ระยะเวลาของการบรรเทา (เปอร์เซ็นต์)",
-    "Sandbox_HTSL_ReliefTime_tooltip": "100: ยาแก้ปวดหยุดความปวด 6 ชม. 0: ไม่มีอะไรหยุดอาการได้",
+    "Sandbox_HTSL_ReliefTime_tooltip": "100: ยาแก้ปวดหยุดความปวด 4 ชม. 0: ไม่มีอะไรหยุดอาการได้",
     "Sandbox_HTSL_CooldownTime": "คูลดาวน์การรักษา (เปอร์เซ็นต์)",
     "Sandbox_HTSL_CooldownTime_tooltip": "100: ยาแผนปัจจุบัน 4 - 12 ชม. สมุนไพรแห้ง 8 ชม. สมุนไพรสด 12 ชม.",
     "Sandbox_HTSL_CauseSpeed": "ความเร็วในการป่วย (เปอร์เซ็นต์)",

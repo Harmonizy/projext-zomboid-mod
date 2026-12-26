@@ -235,7 +235,7 @@ SB = [  # name, type, default, min, max, EN, TH, EN tip, TH tip
  ("IllnessTime", "integer", 100, 10, 500, "How long illnesses last (percent)", "ระยะเวลาของโรค (เปอร์เซ็นต์)", "100: a cold lasts 48 h.", "100: หวัดนาน 48 ชม."),
  ("TreatedAt", "integer", 50, 5, 100, "Treated at (percent of the time)", "ถือว่ารักษาแล้วเมื่อลดเวลาได้ (เปอร์เซ็นต์)", "Treatment must take off this much, or the next illness follows.", "การรักษาต้องลดเวลาโรคได้เท่านี้ ไม่อย่างนั้นโรคที่ตามมาจะเกิดขึ้น"),
  ("TreatPower", "integer", 100, 10, 500, "Treatment: strength (percent)", "แรงของการรักษา (เปอร์เซ็นต์)", "Hours taken off and bar taken off.", "ชั่วโมงที่ลดได้และค่าที่ลดจากหลอด"),
- ("ReliefTime", "integer", 100, 0, 500, "Relief: how long it lasts (percent)", "ระยะเวลาของการบรรเทา (เปอร์เซ็นต์)", "100: painkillers stop pain for 6 h. 0: nothing stops symptoms.", "100: ยาแก้ปวดหยุดความปวด 6 ชม. 0: ไม่มีอะไรหยุดอาการได้"),
+ ("ReliefTime", "integer", 100, 0, 500, "Relief: how long it lasts (percent)", "ระยะเวลาของการบรรเทา (เปอร์เซ็นต์)", "100: painkillers stop pain for 4 h. 0: nothing stops symptoms.", "100: ยาแก้ปวดหยุดความปวด 4 ชม. 0: ไม่มีอะไรหยุดอาการได้"),
  ("CooldownTime", "integer", 100, 10, 500, "Treatment: cooldown (percent)", "คูลดาวน์การรักษา (เปอร์เซ็นต์)", "100: pills 4 - 12 h, dried herbs 8 h, fresh herbs 12 h.", "100: ยาแผนปัจจุบัน 4 - 12 ชม. สมุนไพรแห้ง 8 ชม. สมุนไพรสด 12 ชม."),
  ("CauseSpeed", "integer", 100, 10, 500, "Falling ill: speed (percent)", "ความเร็วในการป่วย (เปอร์เซ็นต์)", "Lower: you can stay in the cause longer.", "น้อยลง: ทนอยู่กับสาเหตุได้นานขึ้น"),
 ]
