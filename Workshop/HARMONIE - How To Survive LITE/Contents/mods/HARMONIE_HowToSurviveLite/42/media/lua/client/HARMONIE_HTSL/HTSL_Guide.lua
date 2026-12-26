@@ -1,7 +1,7 @@
 --============================================================================
--- How to Survive LITE: the guide window (right-click the world, or a key from
--- Options > Mods). Pages: illnesses, symptoms and their relief, treatments,
--- the rules. Everything is read from H.ILLS / H.MEDS and the sandbox, so the
+-- How to Survive LITE: the guide window (the icon, right-click the world, or a
+-- key from Options > Mods). Pages: the state of you and of players near you,
+-- illnesses, symptoms and their relief, treatments, the rules. Everything is read from H.ILLS / H.MEDS and the sandbox, so the
 -- guide never says something else than the mod does; no numbers in the texts.
 --
 -- build() makes a list of things to draw (self.right / self.left) once a
@@ -14,7 +14,7 @@ local E, C, T, M = H.Engine, H.Client, H.T, H.Moodles
 local num, pc = M.num, M.pc
 H.Guide = H.Guide or {}
 local G = H.Guide
-G.PAGES = { "ills", "syms", "meds", "rules" }
+G.PAGES = { "me", "ills", "syms", "meds", "rules" }
 G.KINDS = { "modern", "skin", "fresh", "trad", "poultice", "food", "care" }
 local W = ISPanel:derive("HARMONIE_HTSL_Guide")
 G.Class = W
@@ -138,6 +138,59 @@ local function relief(w, s)
     return out
 end
 
+-- how somebody is now: you, or a player near you
+function G.statusPage(w, b, who)
+    b:text(who.name, COL.head, L)
+    local st = who.st
+    if not st then b:text(T("IGUI_HTSL_No_server"), COL.dim); return end
+    local function open(name, id) return function() w:go(name, id) end end
+    local first, any = true, false
+    for _, id in ipairs(H.ILL_ORDER) do
+        local ill, d = st.sick[id], H.ILLS[id]
+        if ill and on(id) then
+            if first then b:head(T("IGUI_HTSL_S_Ills")); first = false end
+            any = true
+            b:row(illPic(id), M.illName(d), T("IGUI_HTSL_S_Left", num(math.max(1, math.ceil(ill.t))), num(E.hours(d))), open("ills", id), COL.bad)
+            local after, x = E.nextOf(d), fh()
+            if not after then b:text(T("IGUI_HTSL_G_NoAfter"), COL.good, nil, x)
+            elseif E.treated(st, d) then b:text(T("IGUI_HTSL_Treated"), COL.good, nil, x)
+            else
+                b:text(T("IGUI_HTSL_Untreated", num(ill.c or 0), num(E.goal(d))), nil, nil, x)
+                b:text(T("IGUI_HTSL_Next", M.illName(after)), COL.head, nil, x)
+            end
+            if st.on[id] then b:text(T("IGUI_HTSL_S_Rest", num(st.on[id])), COL.good, nil, x) end
+            b:gap(0.3)
+        end
+    end
+    local sym = {}
+    for id in pairs(st.sick) do if on(id) then for s in pairs(E.symptoms(H.ILLS[id])) do sym[s] = true end end end
+    first = true
+    for _, s in ipairs(H.SYMPTOMS) do
+        if sym[s] then
+            if first then b:head(T("IGUI_HTSL_S_Syms")); first = false end
+            local h = 0
+            for g, left in pairs(st.ease) do if E.easesSym(g, s) then h = math.max(h, left) end end
+            b:row(nil, M.sym(s), h > 0 and T("IGUI_HTSL_S_Stopped", num(math.ceil(h))) or T("IGUI_HTSL_S_Active"), open("syms", s), h > 0 and COL.good or COL.bad)
+        end
+    end
+    first = true
+    for _, id in ipairs(H.ILL_ORDER) do
+        local v = st.gauge[id]
+        if v and on(id) then
+            if first then b:head(T("IGUI_HTSL_S_Bars")); first = false end
+            any = true
+            b:row(illPic(id), M.illName(H.ILLS[id]), num(v) .. "%", open("ills", id), v >= 60 and COL.head or nil)
+        end
+    end
+    if not any then b:gap(0.5); b:text(T("IGUI_HTSL_G_Healthy"), COL.good) end
+    first = true
+    for _, g in ipairs(H.MED_ORDER) do
+        if st.cd[g] then
+            if first then b:head(T("IGUI_HTSL_S_Wait")); first = false end
+            b:row(medPic(g), M.med(g), T("IGUI_HTSL_G_Wait", num(math.ceil(st.cd[g]))), open("meds", g))
+        end
+    end
+end
 function G.illPage(w, b, id, st)
     local d = H.ILLS[id]
     local top, big = b.y, fh() * 3
@@ -239,13 +292,15 @@ function W:new(x, y, w, h, p)
     o.moveWithMouse = true
     o.player = p
     o.scroll = { left = 0, right = 0 }
-    o.page, o.pick = G.page or "ills", G.pick or {}
+    o.people = {}
+    o.page, o.pick = G.page or "me", G.pick or {}
     return o
 end
 -- the list on the left: ids of this page
 function W:ids()
     local out = {}
-    if self.page == "ills" then for _, id in ipairs(H.ILL_ORDER) do if on(id) then out[#out + 1] = id end end
+    if self.page == "me" then for _, o in ipairs(self.people) do out[#out + 1] = o.id end
+    elseif self.page == "ills" then for _, id in ipairs(H.ILL_ORDER) do if on(id) then out[#out + 1] = id end end
     elseif self.page == "syms" then
         for _, s in ipairs(H.SYMPTOMS) do out[#out + 1] = s end
     elseif self.page == "meds" then
@@ -274,6 +329,8 @@ end
 function W:build()
     self:sizes()
     local st = H.on() and C.state(self.player) or nil
+    self.people = { { id = "me", name = T("IGUI_HTSL_S_You"), st = st } }
+    if self.page == "me" and H.on() then for _, o in ipairs(C.near(self.player)) do self.people[#self.people + 1] = o end end
     local ids = self:ids()
     local pick, there = self.pick[self.page], false
     for _, id in ipairs(ids) do there = there or id == pick end
@@ -285,9 +342,15 @@ function W:build()
     end
     local l, r = page(self.leftW - 12), page(self.rw - 14)
     local kind
-    for _, id in ipairs(ids) do
+    for i, id in ipairs(ids) do
         local s, t, c, right
-        if self.page == "ills" then
+        if self.page == "me" then
+            local o, n = self.people[i], 0
+            for _ in pairs(o.st and o.st.sick or {}) do n = n + 1 end
+            s = o.name
+            if n > 0 then c, right = COL.bad, T("IGUI_HTSL_S_N", tostring(n)) end
+            if id == pick then G.statusPage(self, r, o) end
+        elseif self.page == "ills" then
             s, t = M.illName(H.ILLS[id]), illPic(id)
             if st and st.sick[id] then c, right = COL.bad, T("IGUI_HTSL_G_Now")
             elseif st and st.gauge[id] then c, right = COL.head, num(st.gauge[id]) .. "%" end
@@ -302,7 +365,11 @@ function W:build()
         end
         l:row(t, s, right, function() self:go(self.page, id) end, c, id == pick)
     end
-    if self.page == "ills" and pick then G.illPage(self, r, pick, st)
+    if self.page == "me" then
+        local range = tonumber(H.sv("StatusRange")) or 0
+        l:gap(0.5)
+        l:text(range > 0 and T(#ids > 1 and "IGUI_HTSL_S_Range" or "IGUI_HTSL_S_Alone", num(range)) or T("IGUI_HTSL_S_Off"), COL.dim)
+    elseif self.page == "ills" and pick then G.illPage(self, r, pick, st)
     elseif self.page == "syms" then G.symPage(self, r, pick)
     elseif self.page == "meds" then G.medPage(self, r, pick, st)
     elseif self.page == "rules" then G.rulesPage(self, r) end
@@ -492,9 +559,10 @@ if PZAPI and PZAPI.ModOptions and not G.options then
     local ok, err = pcall(function()
         G.options = PZAPI.ModOptions:create("HARMONIE_HowToSurviveLite", "HARMONIE - How to Survive LITE")
         G.key = G.options:addKeyBind("guide", T("IGUI_HTSL_G_Key"), 0, T("IGUI_HTSL_G_KeyTip"))
+        G.iconOn = G.options:addTickBox("icon", T("IGUI_HTSL_I_Option"), true, T("IGUI_HTSL_I_OptionTip"))
         if PZAPI.ModOptions.load then PZAPI.ModOptions:load() end
     end)
-    LOG(ok and "key: Options > Mods" or "the key option could NOT be made (%s): right-click only", tostring(err))
+    LOG(ok and "key and icon: Options > Mods" or "the options could NOT be made (%s): icon and right-click only", tostring(err))
 end
 function G.onKey(key)
     local mine = tonumber(H.call(G.key, "getValue")) or 0

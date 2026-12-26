@@ -687,8 +687,34 @@ function S.debug(p, args)
     tell(p, ev)
     S.send(p)
 end
+-- the guide window asks who is near and how they are. The distance is measured
+-- HERE, never by the client; an invisible admin is not given away
+S.LOOK_MS = 1000
+function S.near(p, o, range)
+    if o == p or call(o, "isDead") or call(o, "isInvisible") == true then return false end
+    local dx, dy = (tonumber(call(p, "getX")) or 0) - (tonumber(call(o, "getX")) or 0), (tonumber(call(p, "getY")) or 0) - (tonumber(call(o, "getY")) or 0)
+    return dx * dx + dy * dy <= range * range and math.abs((tonumber(call(p, "getZ")) or 0) - (tonumber(call(o, "getZ")) or 0)) < 0.5
+end
+function S.look(p)
+    local r, now = record(p), getTimestampMs()
+    if not H.on() or now < (r.look or 0) then return end
+    r.look = now + S.LOOK_MS
+    local range, list = tonumber(H.sv("StatusRange")) or 0, {}
+    if range > 0 then
+        for _, o in ipairs(players()) do
+            if S.near(p, o, range) then
+                local st = S.stateOf(o)
+                list[#list + 1] = { id = H.nameOf(o) .. "#" .. tostring(call(o, isServer and isServer() and "getOnlineID" or "getPlayerNum") or ""), name = H.nameOf(o),
+                    st = { v = st.v, sick = st.sick, gauge = st.gauge, cd = st.cd, ease = st.ease, on = st.on } }
+                H.logOnce("look:" .. H.nameOf(p) .. ":" .. H.nameOf(o), "Server", "%s sees the state of %s (within %d tiles)", H.nameOf(p), H.nameOf(o), range)
+            end
+        end
+    end
+    toClient(p, "near", { list = list })
+end
 function S.handle(p, command, args)
     if command == "hello" then S.send(p)
+    elseif command == "look" then S.look(p)
     elseif command == "debug" then S.debug(p, args)
     else LOG("%s sent %s -- dropped", H.nameOf(p), tostring(command)) end
 end

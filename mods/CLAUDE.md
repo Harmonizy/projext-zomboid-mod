@@ -5527,8 +5527,18 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   by itself; only the cause is words (the sandbox tip in texts_htsl.py). Rules
   changed = change IGUI_HTSL_G_Rule1..9. build() once a second -> list of
   things to draw, render() draws the visible part.
+- 0.8.0 (owner): the window also opens with a movable icon (client/HTSL_Icon.lua;
+  place in Lua/HARMONIE_HTSL_icon.txt as a part of the screen; off in Options >
+  Mods) and starts on the page "me" = the state of you and of players near you.
+  Others: client command "look" every 2 s while that page is open -> server
+  S.look measures the distance itself (sandbox StatusRange, tiles, same floor,
+  default 3, 0 = off), leaves out dead / invisible players, answers "near" at
+  most once a second. Never let the client say who or how far.
+- OPEN: Modern Status "fill hidden gaps" does not skip our empty bars (we only
+  do not draw them). Its GitHub copy (Nov 2025) has no matrix; the files of the
+  installed version are needed before HTSL_Bars.lua is changed.
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_v7.py (200 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_v7.py (120 checks a language: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, body TEMPERATURE, getDeathTime, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names, the bars, setPicture.

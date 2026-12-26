@@ -8,11 +8,11 @@
 --   HTSL_Data.lua    illnesses and medicines: a new one is a row there
 --   HTSL_Engine.lua  the rules on plain tables (no game calls)
 --   HTSL_Server.lua  SP / MP server: causes, effects, doses, sync
---   client/          moodles, Modern Status bars, right-click, guide window, debug -- they only show
+--   client/          moodles, Modern Status bars, right-click, guide window, icon, debug -- they only show
 --============================================================================
 HARMONIE_HTSL = HARMONIE_HTSL or {}
 local H = HARMONIE_HTSL
-H.VERSION = "0.7.2"
+H.VERSION = "0.8.0"
 H.NET = "HARMONIE_HTSL"
 H.KEY = "HARMONIE_HTSL"     -- player modData
 
@@ -59,7 +59,7 @@ end
 function H.authority() return not (isClient and isClient()) end
 
 -- keep in step with sandbox-options.txt
-H.DEFAULTS = { Enabled = true, HealthFloor = 50, CauseSpeed = 100, IllnessTime = 100, TreatedAt = 50, TreatPower = 100, CooldownTime = 100, ReliefTime = 100,
+H.DEFAULTS = { Enabled = true, HealthFloor = 50, CauseSpeed = 100, IllnessTime = 100, TreatedAt = 50, TreatPower = 100, CooldownTime = 100, ReliefTime = 100, StatusRange = 3,
     CommonCold = true, Pneumonia = true, Tuberculosis = true, Aspergillosis = true, CorpseSickness = true, FoodPoisoning = true, Gastroenteritis = true, Dysentery = true,
     ToxinPoisoning = true, Trichinosis = true, Hypothermia = true, HeatStroke = true, WoundInfection = true, Cellulitis = true, Sepsis = true, Tetanus = true,
     Scabies = true, Concussion = true, Delirium = true, Insomnia = true, DrugAddiction = true, Radiation = true }

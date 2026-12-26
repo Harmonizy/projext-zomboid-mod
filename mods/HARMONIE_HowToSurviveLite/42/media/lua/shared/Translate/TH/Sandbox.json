@@ -14,6 +14,8 @@
     "Sandbox_HTSL_ReliefTime_tooltip": "100: ยาแก้ปวดหยุดความปวด 4 ชม. 0: ไม่มีอะไรหยุดอาการได้",
     "Sandbox_HTSL_CooldownTime": "คูลดาวน์การรักษา (เปอร์เซ็นต์)",
     "Sandbox_HTSL_CooldownTime_tooltip": "100: ยาแผนปัจจุบัน 4 - 12 ชม. สมุนไพรแห้ง 8 ชม. สมุนไพรสด 12 ชม.",
+    "Sandbox_HTSL_StatusRange": "ดูสถานะผู้เล่นอื่นได้ในระยะ (ช่อง)",
+    "Sandbox_HTSL_StatusRange_tooltip": "ต้องอยู่ใกล้แค่ไหนจึงเห็นโรคของผู้เล่นอื่นในคู่มือ 0: เห็นเฉพาะของตัวเอง",
     "Sandbox_HTSL_CauseSpeed": "ความเร็วในการป่วย (เปอร์เซ็นต์)",
     "Sandbox_HTSL_CauseSpeed_tooltip": "น้อยลง: ทนอยู่กับสาเหตุได้นานขึ้น",
     "Sandbox_HTSL_CommonCold": "Common Cold",
