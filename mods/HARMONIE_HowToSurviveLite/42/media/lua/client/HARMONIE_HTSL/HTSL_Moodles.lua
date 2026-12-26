@@ -30,6 +30,7 @@ local function pc(x) return n0(x * 100) .. "%" end
 local function med(g) return T("IGUI_HTSL_Med_" .. g) end
 local function illName(d) return T("IGUI_HTSL_Ill_" .. d.id) end
 local function sym(s) return T("IGUI_HTSL_Sym_" .. s) end
+M.num, M.pc, M.med, M.illName, M.sym = num, pc, med, illName, sym     -- HTSL_Guide
 -- three on a line
 local function list(L, items)
     for i = 1, #items, 3 do L[#L + 1] = "  " .. table.concat(items, " | ", i, math.min(i + 2, #items)) end

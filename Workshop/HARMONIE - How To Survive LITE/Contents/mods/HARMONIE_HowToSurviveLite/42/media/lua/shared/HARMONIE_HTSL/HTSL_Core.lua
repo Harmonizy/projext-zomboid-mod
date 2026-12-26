@@ -8,11 +8,11 @@
 --   HTSL_Data.lua    illnesses and medicines: a new one is a row there
 --   HTSL_Engine.lua  the rules on plain tables (no game calls)
 --   HTSL_Server.lua  SP / MP server: causes, effects, doses, sync
---   client/          moodles, Modern Status bars, right-click, debug -- they only show
+--   client/          moodles, Modern Status bars, right-click, guide window, debug -- they only show
 --============================================================================
 HARMONIE_HTSL = HARMONIE_HTSL or {}
 local H = HARMONIE_HTSL
-H.VERSION = "0.5.0"
+H.VERSION = "0.6.0"
 H.NET = "HARMONIE_HTSL"
 H.KEY = "HARMONIE_HTSL"     -- player modData
 
