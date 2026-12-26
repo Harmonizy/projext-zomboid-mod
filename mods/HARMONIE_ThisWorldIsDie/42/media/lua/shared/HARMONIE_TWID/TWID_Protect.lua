@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.2: no sledgehammer and no fire in a colony (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.9.3: no sledgehammer and no fire in a colony (shared)
 --
 -- The game's own action for destroying (ISDestroyStuffAction) is refused for
 -- everything that stands in a colony, by the client and by the server; the

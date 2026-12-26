@@ -6,7 +6,7 @@
     "Sandbox_TWID_LoadTimeoutMinutes_tooltip": "The player is put back where the trip began.",
     "Sandbox_TWID_IdleTimeoutMinutes": "Ready but nobody presses (min)",
     "Sandbox_TWID_IdleTimeoutMinutes_tooltip": "The player goes back to the colony and the seat is free.",
-    "Sandbox_TWID_ProtectSeconds": "Protection after the loading screen (s)",
+    "Sandbox_TWID_ProtectSeconds": "Unseen after the loading screen (s)",
     "Sandbox_TWID_ProtectSeconds_tooltip": "Starts when the player presses. Attacking ends it.",
     "Sandbox_TWID_ReturnSeconds": "Standing at a way out: travel home after (s)",
     "Sandbox_TWID_ReturnSeconds_tooltip": "Leaving the ring stops the count.",

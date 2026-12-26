@@ -2906,6 +2906,8 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   loading screen as a "back" trip with why = "born" | "colony": no history, no
   statistics. Colony travel is alone, free, only from inside a colony. The
   game's own choice of a town still shows; the player is taken away from there.
+- The shield (K.setShield, 0.9.3) is ghost mode ONLY, on the loading screen and
+  after it. Never setInvulnerable again (owner: heals wounds, bugs).
 - NOBODY IS STUCK (0.9.1, owner's rule): a shut gate and overtime do not touch the
   ways out; a closed area brings everybody back; who is outside of every colony
   WITHOUT a trip (way back not loaded, trip lost in a crash) has "home" = 30 s

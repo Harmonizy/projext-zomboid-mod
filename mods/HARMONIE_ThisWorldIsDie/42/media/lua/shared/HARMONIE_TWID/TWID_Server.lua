@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.2: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.9.3: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -123,23 +123,23 @@ function S.note(key, a1, a2, bad)
     for _, p in ipairs(list) do K.toClient(p, "note", { key = key, a1 = a1 and tostring(a1), a2 = a2 and tostring(a2), bad = bad == true }) end
 end
 
--- ------------------------------------------------------------------ protection: cannot be hurt, zombies do not see
+-- ------------------------------------------------------------------ protection: zombies do not see
+-- Only unseen, never invulnerable (owner 2026-12-26: that can heal wounds and
+-- brings other bugs).
 -- The same call is made on the server's copy and by every client on its own
 -- copy ("shield"), because zombies near a player are moved by the clients.
-K.shielded = K.shielded or {}      -- [name] = { ghost, inv } as they were before
+K.shielded = K.shielded or {}      -- [name] = { ghost } as it was before
 function K.setShield(p, on)
     if not p then return end
     local name = K.nameOf(p)
     local was = K.shielded[name]
     if on then
         if not was then
-            was = { ghost = call(p, "isGhostMode") == true, inv = call(p, "isInvulnerable") == true }
+            was = { ghost = call(p, "isGhostMode") == true }
             K.shielded[name] = was
         end
-        if not call(p, "isInvulnerable") then call(p, "setInvulnerable", true) end
         if not call(p, "isGhostMode") then call(p, "setGhostMode", true) end
     elseif was then
-        call(p, "setInvulnerable", was.inv)
         call(p, "setGhostMode", was.ghost)
         K.shielded[name] = nil
     end
@@ -148,7 +148,8 @@ end
 function K.dropShield(p)
     if not p then return end
     K.shielded[K.nameOf(p)] = nil
-    call(p, "setInvulnerable", false)
+    -- left over from a version before 0.9.3
+    if call(p, "isInvulnerable") == true and not K.isAdmin(p) then call(p, "setInvulnerable", false) end
     call(p, "setGhostMode", false)
 end
 function S.shield(name, t, on)

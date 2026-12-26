@@ -6,7 +6,7 @@
     "Sandbox_TWID_LoadTimeoutMinutes_tooltip": "ผู้เล่นถูกพากลับจุดที่เดินทางมา",
     "Sandbox_TWID_IdleTimeoutMinutes": "พร้อมแล้วแต่ไม่กด (นาที)",
     "Sandbox_TWID_IdleTimeoutMinutes_tooltip": "ผู้เล่นกลับ colony และคืนที่ว่าง",
-    "Sandbox_TWID_ProtectSeconds": "อมตะและล่องหนหลังหน้าโหลด (วินาที)",
+    "Sandbox_TWID_ProtectSeconds": "ล่องหนหลังหน้าโหลด (วินาที)",
     "Sandbox_TWID_ProtectSeconds_tooltip": "เริ่มนับเมื่อผู้เล่นกด ถ้าโจมตีจะหมดทันที",
     "Sandbox_TWID_ReturnSeconds": "ยืนที่จุดถอนตัวกี่วินาทีจึงกลับ",
     "Sandbox_TWID_ReturnSeconds_tooltip": "เดินออกจากวงจะหยุดนับ",

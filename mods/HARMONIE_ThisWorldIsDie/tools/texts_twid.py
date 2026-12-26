@@ -81,7 +81,7 @@ for k, a, b in [("home", "Returned by yourself", "กลับมาเอง"),
 G = [("open", "1. An area opens", "1. พื้นที่เปิด", "An admin opens a part of the map for a limited time. The Map tab shows the time left, how many people fit, and how many zombies to expect.", "แอดมินเปิดพื้นที่บนแผนที่ในเวลาจำกัด แท็บแผนที่บอกเวลาที่เหลือ จำนวนคนที่รับได้ และซอมบี้มากน้อยแค่ไหน"),
      ("travel", "2. Travel", "2. เดินทาง", "Press Travel in the colony. Alone you land at a random place. A party lands together: everybody presses ready, then the leader starts. With more than one colony, the Map tab also takes you from one to another.", "กดเดินทางตอนอยู่ใน colony ไปคนเดียวจะลงจุดสุ่ม ไปเป็นปาร์ตี้จะลงใกล้กัน โดยทุกคนกดพร้อม แล้วหัวหน้าเป็นคนกดเดินทาง ถ้ามีหลาย colony จะเดินทางหากันได้จากแท็บแผนที่"),
      ("load", "3. The loading screen", "3. หน้าโหลด", "When it says ready, press anywhere. If loading fails you are put back where you were. If you never press, you return to the colony and somebody else gets the seat.", "เมื่อขึ้นว่าพร้อมแล้ว กดตรงไหนก็ได้ ถ้าโหลดไม่สำเร็จจะพากลับจุดเดิม ถ้าไม่กดนานเกินไปจะกลับ colony และคืนที่ว่างให้คนอื่น"),
-     ("guard", "4. Protection", "4. ช่วงป้องกัน", "After pressing, nothing can hurt or see you for some seconds. The small window counts down. Attacking ends it at once.", "หลังกดออกจากหน้าโหลด คุณจะเป็นอมตะและซอมบี้มองไม่เห็นไม่กี่วินาที หน้าต่างเล็กจะนับถอยหลังให้ ถ้าโจมตีจะหมดทันที"),
+     ("guard", "4. Protection", "4. ช่วงป้องกัน", "After pressing, zombies do not see you for some seconds. You can still be hurt. The small window counts down. Attacking ends it at once.", "หลังกดออกจากหน้าโหลด ซอมบี้จะมองไม่เห็นคุณไม่กี่วินาที แต่ยังบาดเจ็บได้ หน้าต่างเล็กจะนับถอยหลังให้ ถ้าโจมตีจะหมดทันที"),
      ("search", "5. Search quietly", "5. ค้นหาอย่างเงียบๆ", "Take what you can carry and avoid the zombies. They stand everywhere in the area and do not come in waves. Vehicles of the area disappear with it: leave nothing in them.", "เก็บของเท่าที่ถือไหวและหลบซอมบี้ ซอมบี้กระจายอยู่ทั่วพื้นที่ ไม่ได้บุกมาเป็นระลอก รถของพื้นที่จะหายไปเมื่อพื้นที่ปิด อย่าทิ้งของไว้ในรถ"),
      ("mask", "6. Wear a mask", "6. ใส่หน้ากาก", "The air outside is radioactive. A mask with a filter makes it one step weaker, and the filter is used up while you breathe. Take a spare one. Any building makes it one step weaker again. Some places inside an area are stronger than the rest.", "อากาศข้างนอกมีกัมมันตรังสี หน้ากากที่มีฟิลเตอร์ช่วยลดความแรงลงหนึ่งระดับ แต่ฟิลเตอร์หมดไปเรื่อยๆ ระหว่างหายใจ ควรพกสำรองไว้ การอยู่ในอาคารช่วยลดลงได้อีกหนึ่งระดับ บางจุดในพื้นที่แรงกว่าที่อื่น"),
      ("home", "8. Reach a way out", "8. ไปที่จุดถอนตัว", "The green squares on the map and the green arrow show the ways out. Just stand in the green ring: after 10 seconds you travel home. Leaving the ring stops the count. After the time is up you have a few minutes, but the radiation is severe and no mask helps.", "จุดเขียวบนแผนที่และลูกศรเขียวบอกจุดถอนตัว แค่ไปยืนในวงสีเขียว นับครบ 10 วินาทีก็จะเดินทางกลับเอง ถ้าเดินออกจากวงจะหยุดนับ เมื่อหมดเวลาจะเหลืออีกไม่กี่นาที แต่รังสีจะรุนแรงและหน้ากากช่วยไม่ได้"),
@@ -93,7 +93,7 @@ for k, a, b, c, d in G: t("Guide_" + k, a, b); t("Guide_" + k + "_t", c, d)
 # loading screen
 t("Load_out", "To: %1", "ไปที่: %1"); t("Load_back", "Back from: %1", "กลับจาก: %1")
 t("Load_going", "Travelling", "กำลังเดินทาง"); t("Load_prep", "Getting the place ready", "กำลังเตรียมพื้นที่")
-t("Load_press", "Ready. Press anywhere.", "พร้อมแล้ว กดตรงไหนก็ได้"); t("Load_guard", "After pressing you are protected for %1 seconds.", "หลังกดจะเป็นอมตะและล่องหน %1 วินาที")
+t("Load_press", "Ready. Press anywhere.", "พร้อมแล้ว กดตรงไหนก็ได้"); t("Load_guard", "After pressing zombies do not see you for %1 seconds.", "หลังกดซอมบี้จะมองไม่เห็น %1 วินาที")
 t("Load_idle", "You go back to the colony in %1", "จะถูกส่งกลับ colony ใน %1"); t("Load_idleback", "This screen closes in %1", "หน้านี้จะปิดเองใน %1")
 t("Load_long", "Still loading: %1", "ยังโหลดอยู่: %1")
 t("Step_1", "Travel", "เดินทาง"); t("Step_2", "Prepare", "เตรียมพื้นที่"); t("Step_3", "Ready", "พร้อม")
@@ -108,7 +108,7 @@ for i, (a, b) in enumerate([
     ("Bandages first, food second.", "ผ้าพันแผลมาก่อน อาหารมาทีหลัง"),
     ("Stay close to your party: one watches, one searches.", "อยู่ใกล้ปาร์ตี้ไว้ คนหนึ่งเฝ้า คนหนึ่งค้น"),
     ("Small bites of the map: one street is enough for a trip.", "เอาทีละนิด หนึ่งรอบเก็บถนนเส้นเดียวก็พอ")], 1): t(f"Tip_{i}", a, b)
-t("Hud_guard", "Protected: %1 s (attacking ends it)", "อมตะและล่องหน: %1 วิ (โจมตีแล้วหมดทันที)")
+t("Hud_guard", "Unseen: %1 s (attacking ends it)", "ล่องหน: %1 วิ (โจมตีแล้วหมดทันที)")
 t("Hud_area", "%1   time left %2", "%1   เหลือเวลา %2"); t("Hud_outside", "You are outside the open area", "คุณอยู่นอกพื้นที่ที่เปิด")
 # phase 2: radiation, mask, ways out
 for i, (a, b) in enumerate([("Safe", "ปลอดภัย"), ("Light", "บางเบา"), ("Dense", "หนาแน่น"), ("Severe", "รุนแรง")]): t(f"Level_{i}", a, b)
@@ -253,7 +253,7 @@ t("Bk_here", "Right-click here", "คลิกขวาตรงนี้"); t("
 t("Msg_core", "%1 is switching the machine off. It is loud. Stay close to it!", "%1 กำลังปิดเครื่อง เสียงดังมาก อยู่ใกล้เครื่องไว้!")
 t("Msg_burnsoon", "Radiation over %1: without a protective suit your skin can burn.", "กัมมันตรังสีเกิน %1: ถ้าไม่ใส่ชุดป้องกัน ผิวอาจไหม้ได้"); t("Msg_burn", "The air burns your skin!", "อากาศที่นี่กัดผิวจนไหม้!"); t("Msg_burnbad", "Your burns get worse and worse. Get out of here!", "แผลไหม้หนักขึ้นเรื่อยๆ รีบออกไปจากที่นี่!")
 t("Hud_skin", "No protective suit: your skin can burn", "ไม่มีชุดป้องกัน: ผิวอาจไหม้ได้"); t("Hud_nosuit", "No protective suit: +%1 every 30 s", "ไม่มีชุดป้องกัน: +%1 ทุก 30 วิ"); t("Body_skin", "No protective suit: +%1. Burns: %2", "ไม่มีชุดป้องกัน: +%1  แผลไหม้ %2 แผล"); t("Body_burns", "Burns: %1", "แผลไหม้ %1 แผล")
-t("ModeTp", "Teleport", "เทเลพอร์ต"); t("PickTp", "Click the map: go there at once", "คลิกแผนที่: ไปที่นั่นทันที"); t("Tp_go", "Go", "ไป"); t("Tp_exit", "%1: way out %2", "%1: จุดถอนตัว %2"); t("Tp_floor", "%1: floor B%2", "%1: ชั้น B%2"); t("Tp_help", "For admins. No loading screen, no protection.", "สำหรับแอดมิน ไม่มีหน้าโหลดและไม่มีช่วงอมตะ")
+t("ModeTp", "Teleport", "เทเลพอร์ต"); t("PickTp", "Click the map: go there at once", "คลิกแผนที่: ไปที่นั่นทันที"); t("Tp_go", "Go", "ไป"); t("Tp_exit", "%1: way out %2", "%1: จุดถอนตัว %2"); t("Tp_floor", "%1: floor B%2", "%1: ชั้น B%2"); t("Tp_help", "For admins. No loading screen, no protection.", "สำหรับแอดมิน ไม่มีหน้าโหลดและไม่มีช่วงล่องหน")
 t("Tp_point", "%1, %2", "%1, %2"); t("Dbg_Tp", "Teleport: %1", "เทเลพอร์ต: %1"); t("Dbg_TpMore", "Teleport to ...", "เทเลพอร์ตไปที่อื่น ...")
 # the book of missions
 BOOK = [
@@ -433,7 +433,7 @@ for k, a, b in [("close", "closed an area", "ปิดพื้นที่"), (
 SB = [("Enabled", "boolean", True, None, "Mod on", "เปิดใช้ม็อด", "Off: nobody can travel.", "ปิด: เดินทางไม่ได้"),
       ("LoadTimeoutMinutes", "integer", 5, (1, 30), "Loading: give up after (min)", "โหลดไม่สำเร็จ ให้พากลับใน (นาที)", "The player is put back where the trip began.", "ผู้เล่นถูกพากลับจุดที่เดินทางมา"),
       ("IdleTimeoutMinutes", "integer", 10, (1, 60), "Ready but nobody presses (min)", "พร้อมแล้วแต่ไม่กด (นาที)", "The player goes back to the colony and the seat is free.", "ผู้เล่นกลับ colony และคืนที่ว่าง"),
-      ("ProtectSeconds", "integer", 10, (0, 60), "Protection after the loading screen (s)", "อมตะและล่องหนหลังหน้าโหลด (วินาที)", "Starts when the player presses. Attacking ends it.", "เริ่มนับเมื่อผู้เล่นกด ถ้าโจมตีจะหมดทันที"),
+      ("ProtectSeconds", "integer", 10, (0, 60), "Unseen after the loading screen (s)", "ล่องหนหลังหน้าโหลด (วินาที)", "Starts when the player presses. Attacking ends it.", "เริ่มนับเมื่อผู้เล่นกด ถ้าโจมตีจะหมดทันที"),
       ("ReturnSeconds", "integer", 10, (1, 120), "Standing at a way out: travel home after (s)", "ยืนที่จุดถอนตัวกี่วินาทีจึงกลับ", "Leaving the ring stops the count.", "เดินออกจากวงจะหยุดนับ"),
       ("TravelFromColonyOnly", "boolean", True, None, "Travel only from the colony", "เดินทางได้จาก colony เท่านั้น", "Has effect once an admin has set the colony. Admins may always travel.", "มีผลเมื่อแอดมินตั้ง colony แล้ว แอดมินเดินทางได้จากทุกที่"),
       ("SpawnInColony", "boolean", True, None, "New lives begin in the colony", "เกิดใหม่ที่ colony เท่านั้น", "New characters, also after death, are brought to the colony they were in last, or to the main one.", "ตัวละครใหม่และคนที่ตาย จะถูกพาไป colony ล่าสุดของตัวเอง หรือ colony หลัก"),
