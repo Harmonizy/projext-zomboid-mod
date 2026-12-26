@@ -202,7 +202,9 @@
   -- its options get the H icon and stay together (tag `"debug"` = last).
 - `Hub.CARDS[i].accent`: each card in its mod's window colour (Hub 3).
 - Admin / -debug only things go in the HARMONIE debug right-click
-  (`Hub.onDebugMenu`); a new window of ours gets a card in `Hub.CARDS`
+  (`Hub.onDebugMenu`), since 2026-12-26 in one submenu PER MOD (the id given
+  to HARMONIE_RegisterDebug = a card id in capitals, else a line in
+  `Hub.DEBUG_GROUP` / `DEBUG_NAME`; labels without the mod's name); a new window of ours gets a card in `Hub.CARDS`
   (with `need` when it needs a target first), a new sandbox page a line in
   `Hub.NAMESPACES`.
 - Every mod is 1.0.0 since 2026-11-12 (owner's 1.0.0 list: MP-safe items,

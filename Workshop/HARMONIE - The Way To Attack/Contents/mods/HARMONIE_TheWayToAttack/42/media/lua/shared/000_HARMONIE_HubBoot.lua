@@ -100,7 +100,8 @@ end
 --   add(label, function(player) ... end)   -- one option
 --   target = nil for the general part, or another player the click was on
 --            (then the options go under that player's name)
--- HARMONIE_Hub.lua draws them, admins and -debug only.
+-- HARMONIE_Hub.lua draws them, admins and -debug only, each mod in a submenu of
+-- its own (found by `id`: Hub.DEBUG_GROUP / the card with that id).
 HARMONIE_HubDebug = HARMONIE_HubDebug or {}
 function HARMONIE_RegisterDebug(id, fn)
     if type(id) ~= "string" or type(fn) ~= "function" then return end
