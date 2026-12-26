@@ -12,8 +12,8 @@ option HARMONIE_HTSL.HealthFloor
 {
     type = integer,
     min = 0,
-    max = 60,
-    default = 40,
+    max = 90,
+    default = 50,
     page = HARMONIE_HTSL,
     translation = HTSL_HealthFloor,
 }
@@ -48,14 +48,14 @@ option HARMONIE_HTSL.TreatPower
     translation = HTSL_TreatPower,
 }
 
-option HARMONIE_HTSL.ReliefPower
+option HARMONIE_HTSL.ReliefTime
 {
     type = integer,
     min = 0,
-    max = 200,
+    max = 500,
     default = 100,
     page = HARMONIE_HTSL,
-    translation = HTSL_ReliefPower,
+    translation = HTSL_ReliefTime,
 }
 
 option HARMONIE_HTSL.CooldownTime

@@ -110,7 +110,7 @@ local function on(id) return H.sv(H.ILLS[id].option) == true end
 function G.symText(s, d)
     local fx = d.fx
     if s == "stamina" then return T("IGUI_HTSL_G_Stamina", pc(fx.stamina)) end
-    if s == "bleed" then return T("IGUI_HTSL_G_Bleed", num(fx.health), num(tonumber(H.sv("HealthFloor")) or 40)) end
+    if s == "bleed" then return T("IGUI_HTSL_G_Bleed", num(fx.health), num(tonumber(H.sv("HealthFloor")) or 50) .. "%") end
     if fx.noise and fx.noise.kind == s then return T("IGUI_HTSL_G_Noise", num(fx.noise.every), num(fx.noise.radius)) end
     for stat, name in pairs(H.SYMPTOM) do
         if name == s then
@@ -131,8 +131,8 @@ end
 local function relief(w, s)
     local out = {}
     for _, g in ipairs(H.MED_ORDER) do
-        local x = E.easeOf(g, s)
-        if x > 0 then out[#out + 1] = { x = x, g = g, t = medPic(g), s = M.med(g) .. "  -" .. pc(x) .. ", " .. T("IGUI_HTSL_G_H", num(H.MEDS[g].easeH)), fn = function() w:go("meds", g) end } end
+        local x = E.easeHours(g)
+        if E.easesSym(g, s) then out[#out + 1] = { x = x, g = g, t = medPic(g), s = M.med(g) .. "  " .. T("IGUI_HTSL_G_H", num(x)), fn = function() w:go("meds", g) end } end
     end
     table.sort(out, function(a, b) if a.x ~= b.x then return a.x > b.x end return a.g < b.g end)
     return out
@@ -214,16 +214,15 @@ function G.medPage(w, b, g, st)
     end
     first = true
     for _, s in ipairs(H.SYMPTOMS) do
-        local x = E.easeOf(g, s)
-        if x > 0 then
+        if E.easesSym(g, s) then
             if first then b:head(T("IGUI_HTSL_G_Eases")); first = false end
-            b:row(nil, M.sym(s), T("IGUI_HTSL_G_EaseFor", pc(x), num(m.easeH)), function() w:go("syms", s) end)
+            b:row(nil, M.sym(s), T("IGUI_HTSL_G_EaseFor", num(E.easeHours(g))), function() w:go("syms", s) end)
         end
     end
 end
 function G.rulesPage(w, b)
     b:text(T("IGUI_HTSL_G_Page_rules"), COL.head, L)
-    local arg = { [3] = pc((tonumber(H.sv("TreatedAt")) or 50) / 100), [6] = num(H.ABUSE), [8] = num(tonumber(H.sv("HealthFloor")) or 40) }
+    local arg = { [3] = pc((tonumber(H.sv("TreatedAt")) or 50) / 100), [6] = num(H.ABUSE), [8] = num(tonumber(H.sv("HealthFloor")) or 50) .. "%" }
     for i = 1, 9 do
         b:gap(0.4)
         local text = arg[i] and T("IGUI_HTSL_G_Rule" .. i, arg[i]) or T("IGUI_HTSL_G_Rule" .. i)
