@@ -23,7 +23,7 @@ local J = K.Spearman
 local ID = "spear_maker."
 local GRIP, COUNTER, KEEP, PHALANX = ID .. "firm_grip", ID .. "counter_thrust", ID .. "keep_distance", ID .. "phalanx"
 J.SAVE, J.BACK, J.DOWN, J.FAR, J.ADD = 0.10, 50, 20, 0.70, 0.20
-J.LINE = { more = 2, long = 1.6, wide = 0.6, save = 0.50 }
+J.LINE = { more = 2, long = 1.6, wide = 0.6, save = 0.50, top = 30000 }
 local function spear(w) return FX.weaponIs(w, "SPEAR") end
 function J.reach(w) return tonumber(call(w, "getMaxRange")) or 1.2 end
 
@@ -65,7 +65,7 @@ FX.def(PHALANX, {
     cd = 300, dur = 15, lack = function(p) return FX.holds(p, "SPEAR") and {} or { { ic = "ic_lance", key = "IGUI_RNR_Need_spear" } } end,
     use = function(p)
         if not FX.holds(p, "SPEAR") then return false, "IGUI_RNR_Why_noSpear" end
-        FX.start(p, PHALANX)
+        FX.start(p, PHALANX, { from = K.nowMs() })
         return true, "IGUI_RNR_Msg_phalanx"
     end,
 })
@@ -73,6 +73,12 @@ FX.onHit(PHALANX, function(p, e, z, w, c)
     if c.shove or not spear(w) or not FX.running(p, PHALANX) then return end
     local list = J.behind(p, z, w)
     if #list > 0 then c.line = list end
+    -- three at once: the wall holds 2 seconds longer, 30 together at most
+    local on = FX.running(p, PHALANX)
+    if #list >= 2 and on.from and on.till - on.from < J.LINE.top then
+        on.till = math.min(on.from + J.LINE.top, on.till + 2000)
+        FX.pushTimes(p, e)
+    end
 end)
 FX.saver(PHALANX, function(p) return FX.running(p, PHALANX) and FX.holds(p, "SPEAR") and J.LINE.save or 0 end)
 

@@ -1,17 +1,19 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: radiation, masks and filters (shared;
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: radiation, masks and filters (shared;
 -- it counts only where the world lives, like TWID_Server)
 --
 -- Owner 2026-12-25: 0 - 100, TWO points take one percent off the top of the
 -- endurance (100 = half of it); it never takes health. It moves once every
--- 30 s, by how dense the air was in that time: 0 none -1, 1 light +1,
+-- 30 s, by how dense the air was in that time: 0 safe -1, 1 light +1,
 -- 2 dense +5, 3 severe +20 (sandbox). Who walks between two levels gets the
 -- middle of both. The place decides, and whether a mask with a filter (or a
--- suit with a tank) is worn:
+-- suit with a tank) is worn. No place on earth is free of it: only a roof
+-- makes light air safe.
 --
 --   place          with mask   without
---   colony            0           0      the body recovers here
---   anywhere, no colony set, or the option "outside" off: the same
+--   colony, a safehouse, anywhere with the option "outside" off or without
+--   a colony, below when the gas machine is off:
+--                     0           1
 --   normal area       0           1
 --   contaminated      1           2
 --   high danger       2           3
@@ -22,16 +24,19 @@
 --                     map or one built by players; not our own bunkers: there
 --                     the gas comes from inside.
 --
--- Burns: where the air is dense or severe (without a mask: the skin does not
--- wear one) and no protective suit is worn, the skin burns: after
--- BurnMinutes the first wound (half of it where it is severe), then one more
--- in ever shorter time, each deeper than the last. r.b = seconds of exposure,
--- r.n = wounds so far. A wound is the game's own burn: bandage and time.
--- The suit protects the skin only, the mask the lungs only.
+-- At the same check, every 30 s, where the air is not safe (without a mask:
+-- the skin does not wear one):
+--   no protective suit           RadNoSuit more (1)
+--   and over BurnRadiation (50)  BurnChance percent for a burn, each deeper
+--                                than the last
+-- The suit is looked at only then, burns only over 50. A wound is the game's
+-- own burn: bandage and time. The suit protects the skin only, the mask the
+-- lungs only.
 --
--- Store: d.rad[user] = { v, b, n, t, sum }: t = seconds of this half minute. Client gets "rad" when something it shows
--- changed. Nobody is harmed on the loading screen, while protected, or as an
--- admin in god mode.
+-- Store: d.rad[user] = { v, n, t, sum }: t = seconds of this half minute, n =
+-- wounds since it went over the limit. Client gets "rad" when something it
+-- shows changed. Nobody is harmed on the loading screen, while protected, or
+-- as an admin in god mode.
 --============================================================================
 
 require "HARMONIE_TWID/TWID_Core"
@@ -44,7 +49,7 @@ local function LOG(fmt, ...) K.log("Radiation", fmt, ...) end
 R.PERIOD = 30                       -- seconds between two steps
 R.STEPS = { "RadLight", "RadDense", "RadSevere" }
 R.TABLE = {                         -- { with mask, without }
-    colony = { 0, 0 }, none = { 0, 0 }, travel = { 0, 0 },
+    colony = { 0, 1 }, safehouse = { 0, 1 }, none = { 0, 1 }, travel = { 0, 0 },
     normal = { 0, 1 }, contaminated = { 1, 2 }, danger = { 2, 3 }, outside = { 2, 3 }, expired = { 3, 3 },
 }
 R.WEAR = { 0.5, 1, 2 }              -- how fast a filter is used up, by the level without a mask
@@ -56,6 +61,15 @@ function R.on() return K.on("Enabled") and K.on("Radiation") end
 function R.cap(v) return 1 - math.floor(K.clamp(v, 0, 100) / 2) / 100 end
 
 -- ------------------------------------------------------------------ where: -> place, on a hot spot, the area
+-- a safehouse that players have claimed (not inside an open area: there the area counts)
+function R.safehouse(x, y)
+    if not SafeHouse or not SafeHouse.getSafeHouse then return false end
+    local sq = K.Zombies.square(math.floor(x), math.floor(y), 0)
+    if not sq then return false end
+    local ok, h = pcall(SafeHouse.getSafeHouse, sq)
+    if not ok then K.logOnce("safehouse", "Radiation", "safehouses cannot be asked: %s", tostring(h)) end
+    return ok and h ~= nil
+end
 function R.zoneAt(d, x, y, away)
     if d.colony and K.inColony(d.colony, x, y) then return "colony", false, nil end
     for _, a in pairs(d.areas) do
@@ -69,6 +83,7 @@ function R.zoneAt(d, x, y, away)
         end
     end
     if away then return "outside", false, nil end
+    if R.safehouse(x, y) then return "safehouse", false, nil end
     if d.colony and K.on("RadiationOutside") then return "outside", false, nil end
     return "none", false, nil
 end
@@ -184,35 +199,15 @@ function R.burnOne(p, n)
     if isServer and isServer() and syncBodyPart then pcall(syncBodyPart, q, R.BURN_BITS) end
     return q, time
 end
--- seconds of exposure until wound number n + 1
-function R.burnAt(n)
-    local first, sum = K.num("BurnMinutes") * 60, 0
-    for i = 0, n do sum = sum + first * math.max(0.35, 1 - i * 0.15) end
-    return sum
-end
--- raw = how strong the air is here -> is the skin in danger now
-function R.burn(r, name, p, raw, safe, dt)
-    local open = K.on("Burns") and raw >= 2 and not safe and not R.suit(p)
-    local was = r.b or 0
-    if not open then
-        -- the skin calms down twice as fast; after that it starts from the beginning
-        if was > 0 then
-            r.b = math.max(0, was - dt * 2)
-            if r.b == 0 then r.b, r.n = nil, nil end
-        end
-        return false
-    end
-    r.b = was + dt * (raw >= 3 and 2 or 1)
-    local at = R.burnAt(r.n or 0)
-    if was < at * 0.4 and r.b >= at * 0.4 and (r.n or 0) == 0 then R.tell(p, "IGUI_TWID_Msg_burnsoon", nil, true) end
-    if r.b >= at then
-        r.n = (r.n or 0) + 1
-        K.Balance.count("burns", 1)
-        local q, time = R.burnOne(p, r.n)
-        LOG("%s: burn %d (%s, %.0f), level %d without a suit", name, r.n, tostring(call(q, "getType")), time or 0, raw)
-        R.tell(p, r.n >= 4 and "IGUI_TWID_Msg_burnbad" or "IGUI_TWID_Msg_burn", nil, true)
-    end
-    return true
+-- once every 30 s; bare = in bad air without a suit
+function R.burn(r, name, p, bare)
+    if r.v <= K.num("BurnRadiation") then r.n = nil; return end
+    if not bare or not K.on("Burns") or K.rand(1, 100) > K.num("BurnChance") then return end
+    r.n = (r.n or 0) + 1
+    K.Balance.count("burns", 1)
+    local q, time = R.burnOne(p, r.n)
+    LOG("%s: burn %d (%s, %.0f), radiation %.0f without a suit", name, r.n, tostring(call(q, "getType")), time or 0, r.v)
+    R.tell(p, r.n >= 4 and "IGUI_TWID_Msg_burnbad" or "IGUI_TWID_Msg_burn", nil, true)
 end
 
 -- ------------------------------------------------------------------ once a second, for everybody online
@@ -238,8 +233,12 @@ function R.stepOne(d, name, p, dt, now)
     local before = r.v
     r.t, r.sum = (r.t or 0) + dt, (r.sum or 0) + dt * step
     if r.t >= R.PERIOD then
-        r.v = K.clamp(r.v + math.floor(r.sum / r.t * 100 + 0.5) / 100, 0, 100)
-        r.t, r.sum = 0, 0
+        local bare = raw >= 1 and not safe and not R.suit(p)
+        r.v = K.clamp(r.v + math.floor(r.sum / r.t * 100 + 0.5) / 100 + (bare and K.num("RadNoSuit") or 0), 0, 100)
+        r.t, r.sum, r.b = 0, 0, nil
+        local limit = K.num("BurnRadiation")
+        if bare and K.on("Burns") and before <= limit and r.v > limit then R.tell(p, "IGUI_TWID_Msg_burnsoon", tostring(limit), true) end
+        R.burn(r, name, p, bare)
     end
     for _, n in ipairs({ 25, 50, 75, 100 }) do
         if before < n and r.v >= n then R.tell(p, "IGUI_TWID_Msg_rad_" .. n, nil, true); LOG("%s has %d radiation (%s, level %d)", name, n, zone, lv) end
@@ -257,14 +256,14 @@ function R.stepOne(d, name, p, dt, now)
     end
     -- the body
     if R.capEndurance(p, r.v, 0.01) and isServer and isServer() and syncPlayerStats then pcall(syncPlayerStats, p, bit()) end
-    local skin = R.burn(r, name, p, raw, safe, dt)
+    l.lv = lv
     -- the player's screen
     local pct = m and math.ceil(m.left * 100 - 0.001) or -1
-    local sig = table.concat({ math.floor(r.v), lv, zone, tostring(hot), m and m.kind or "-", pct, tostring(safe), tostring(skin), r.n or 0, tostring(inside), step }, "|")
+    local sig = table.concat({ math.floor(r.v), lv, zone, tostring(hot), m and m.kind or "-", pct, tostring(safe), r.n or 0, tostring(inside), step }, "|")
     if sig ~= l.sig or now - (l.at or 0) >= 15000 then
         l.sig, l.at = sig, now
         K.toClient(p, "rad", {
-            v = r.v, lv = lv, raw = raw, zone = zone, hot = hot, safe = safe == true, inside = inside, step = step, next = R.PERIOD - r.t, skin = skin, burns = r.n or 0,
+            v = r.v, lv = lv, raw = raw, zone = zone, hot = hot, safe = safe == true, inside = inside, step = step, next = R.PERIOD - r.t, burns = r.n or 0,
             mask = m and m.kind or nil, left = m and m.left or nil, item = m and tonumber(call(m.item, "getID")) or nil,
         })
     end

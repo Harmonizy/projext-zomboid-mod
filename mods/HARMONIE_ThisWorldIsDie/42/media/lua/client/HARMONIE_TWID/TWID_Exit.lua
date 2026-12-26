@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the ways out in the world (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the ways out in the world (client)
 --
 -- A green ring on the ground and the game's arrow towards the nearest way
 -- out while in an area. Nothing to press: who stands in the ring goes home

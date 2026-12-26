@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the vehicles of an open area
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the vehicles of an open area
 -- (shared file; acts only where the world lives)
 --
 -- Places are chosen when the area opens, from the game's own map: parking

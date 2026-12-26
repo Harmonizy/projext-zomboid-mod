@@ -84,6 +84,58 @@ option HARMONIE_RNR.CooldownPercent
     translation = RNR_CooldownPercent,
 }
 
+option HARMONIE_RNR.StrongAbilities
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_StrongAbilities,
+}
+
+option HARMONIE_RNR.InsightXP
+{
+    type = integer,
+    min = 0,
+    max = 200,
+    default = 20,
+    page = HARMONIE_RNR,
+    translation = RNR_InsightXP,
+}
+
+option HARMONIE_RNR.ExtraNeeds
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_ExtraNeeds,
+}
+
+option HARMONIE_RNR.CastPercent
+{
+    type = integer,
+    min = 0,
+    max = 300,
+    default = 100,
+    page = HARMONIE_RNR,
+    translation = RNR_CastPercent,
+}
+
+option HARMONIE_RNR.AbilitySounds
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_AbilitySounds,
+}
+
+option HARMONIE_RNR.AbilityNoise
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_RNR,
+    translation = RNR_AbilityNoise,
+}
+
 option HARMONIE_RNR.UseCaps
 {
     type = boolean,

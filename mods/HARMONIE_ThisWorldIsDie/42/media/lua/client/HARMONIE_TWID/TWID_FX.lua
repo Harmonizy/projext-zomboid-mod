@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: what the player sees (client)
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: what the player sees (client)
 --
 -- Light at the edges of the screen, specks like on a film in bad air, a ring
 -- round the feet that fills while a count runs, sparks when a mission is
@@ -38,7 +38,7 @@ function FX.add(kind, ms, c, text)
     FX.list[#FX.list + 1] = { kind = kind, at = K.nowMs(), ms = ms, c = c, text = text }
 end
 function FX.message(key, text)
-    if key == "IGUI_TWID_Msg_misdone" or key == "IGUI_TWID_Note_core" then FX.add("burst", 2600, FX.GOLD, text)
+    if key == "IGUI_TWID_Msg_misdone" or key == "IGUI_TWID_Msg_misall" or key == "IGUI_TWID_Note_core" then FX.add("burst", 2600, FX.GOLD, text)
     elseif key == "IGUI_TWID_Msg_mispaid" then FX.add("burst", 1600, FX.GREEN)
     elseif key == "IGUI_TWID_Msg_burn" or key == "IGUI_TWID_Msg_burnbad" then FX.add("flash", 1100, FX.RED)
     elseif key == "IGUI_TWID_Note_over" or key == "IGUI_TWID_Msg_rad_100" or key == "IGUI_TWID_Msg_filterEmpty" then FX.add("flash", 1500, FX.RED) end
@@ -110,7 +110,7 @@ function P:draw()
     if not open then
         -- bad air
         local q = C.rad
-        local lv = q and not q.safe and not C.load and math.min(3, q.lv) or 0
+        local lv = q and not q.safe and not C.load and not C.homeAir() and math.min(3, q.lv) or 0
         local want = lv > 0 and FX.EDGE[lv] or 0
         local dt = math.min(0.2, (now - (self.at or now)) / 1000)
         self.e = (self.e or 0) + (want - (self.e or 0)) * math.min(1, dt * 1.6)

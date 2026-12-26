@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.6.0: the small icon that is always there
+-- HARMONIE - THIS WORLD IS DIE 0.8.0: the small icon that is always there
 -- Click = open / close the window, drag = move it (the place is kept).
 -- Yellow number = areas that are open now.
 --============================================================================

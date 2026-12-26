@@ -225,14 +225,23 @@ end
 -- Without a choice made yet: nothing is missing as long as one choice works.
 function FX.lack(p, abId, pick)
     local d = FX.DEF[abId]
-    if not p or not d or not d.lack then return {} end
+    if not p or not d then return {} end
+    -- more to be so or to have (RNR_Cast.lua)
+    local more = FX.extra and FX.extra(p, abId, pick) or {}
+    if not d.lack then return more end
     local best
     for _, x in ipairs(pick and { pick } or d.picks or { false }) do
         local ok, list = pcall(d.lack, p, x or nil)
         if not ok then K.logOnce("lack:" .. abId, "Effects", "%s could not look for its things: %s", abId, tostring(list)); return {} end
         if not best or #list < #best then best = list end
     end
-    return best or {}
+    best = best or {}
+    for _, m in ipairs(more) do
+        local have = false
+        for _, b in ipairs(best) do have = have or b.key == m.key end
+        if not have then best[#best + 1] = m end
+    end
+    return best
 end
 -- for a message: the player's own game puts the words in (RNR_Box: BX.word)
 function FX.lackWord(list)
@@ -242,10 +251,8 @@ function FX.lackWord(list)
 end
 
 -- ------------------------------------------------------------------ pressing a slot
-function FX.use(p, e, args)
-    local slot = math.floor(tonumber(args.slot) or 0)
-    local abId = e.eq and e.eq[slot]
-    if not abId then return false, "IGUI_RNR_Why_emptySlot" end
+-- everything that is asked before it is done -> true, or false, key, a1
+function FX.ready(p, e, abId, pick)
     local d = FX.DEF[abId]
     if not d or not d.use then return false, "IGUI_RNR_NoEffectYet" end
     if not K.on("AbilityEffects") then return false, "IGUI_RNR_Why_effectsOff" end
@@ -254,11 +261,24 @@ function FX.use(p, e, args)
     if FX.running(p, abId) then return false, "IGUI_RNR_Why_running" end
     local left = FX.left(e, abId)
     if left > 0 then return false, "IGUI_RNR_Why_cooldown", math.ceil(left / 1000) end
-    local lack = FX.lack(p, abId, args.pick)
-    local ok, why, a1, a2
-    if #lack > 0 then ok, why, a1 = false, "IGUI_RNR_Why_lack", FX.lackWord(lack)
-    else ok, why, a1, a2 = d.use(p, e, args, abId) end
+    local lack = FX.lack(p, abId, pick)
+    if #lack > 0 then return false, "IGUI_RNR_Why_lack", FX.lackWord(lack), true end
+    return true
+end
+function FX.use(p, e, args)
+    local abId = e.eq and e.eq[math.floor(tonumber(args.slot) or 0)]
+    if not abId then return false, "IGUI_RNR_Why_emptySlot" end
+    local ok, why, a1, a2 = FX.ready(p, e, abId, args.pick)
+    -- refused before anything was looked for: said, not counted
+    if not ok and not a2 then return false, why, a1 end
+    a2 = nil
     if ok then
+        if not FX.worked(p, abId) then ok, why = false, "IGUI_RNR_Why_castFirst"
+        else ok, why, a1, a2 = FX.DEF[abId].use(p, e, args, abId) end
+    end
+    if ok ~= false then FX.payFor(p, abId, "begin") end
+    if ok then
+        FX.did(p, abId)
         FX.startCd(e, abId)
         LOG("%s used %s (cooldown %.0f s)", S.key(p), abId, FX.cooldown(abId))
         K.used(p, abId)
@@ -301,8 +321,11 @@ function FX.answer(target, args)
     local e = S.ensure(p, "answer")
     if not K.has(p, q.ab) or FX.left(e, q.ab) > 0 then return end
     if FX.dist(p, target) > q.range then return tell(p, "IGUI_RNR_Why_far", K.nameOf(target), nil, true) end
+    local lack = FX.extra(p, q.ab)
+    if #lack > 0 then return tell(p, "IGUI_RNR_Why_lack", FX.lackWord(lack), nil, true) end
     local ok, why, a1 = q.run(p, e, target)
     if ok then
+        FX.did(p, q.ab)
         FX.startCd(e, q.ab)
         LOG("%s used %s on %s", q.from, q.ab, q.to)
         K.used(p, q.ab, "on " .. q.to)
@@ -381,6 +404,7 @@ S.H.use = function(p, e, args)
     if now - (FX.usedAt and FX.usedAt[S.key(p)] or 0) < 300 then return end
     FX.usedAt = FX.usedAt or {}
     FX.usedAt[S.key(p)] = now
+    FX.heard(p, args)
     local ok, why, a1, a2 = FX.use(p, e, args)
     if why then tell(p, why, a1, a2, ok == false) end
     FX.pushTimes(p, e)

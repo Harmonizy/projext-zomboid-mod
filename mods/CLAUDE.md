@@ -2772,6 +2772,49 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   * ISWorldMap.render is wrapped for the colony sign; nothing is written into
     the player's map.
   * `x and false or nil` is always nil: write an if (Exit menu bug).
+- 0.8.0 (owner 2026-12-25), NOT yet tried in the real game. Replaces what is
+  said about missions further down:
+  * MissionSlots (5) places per player; at the reset they are filled with
+    missions of the day (MissionDaily 5; m.daily = true, cannot be given up).
+    Done = its place is free at once (M.used), and a free place may be filled
+    from the BOARD: MissionBoard (8) cards for the whole server, a taken card is
+    gone, MissionCooldown (60 min) after each. All new at MissionHour (6) of
+    MissionZone (UTC+7), or by the game clock (MissionGameDay). Kept at the
+    reset: done but not claimed, and taken from the board (those keep their
+    place). On a trip: the new ones come when home.
+  * DRAW (M.draw): first the skulls by chance, MissionChance 35/30/20/10/5 for 1
+    to 5 (owner), then the best of that level. Board = always normal. Players
+    choose low / normal / high for their own (mMode, u.mode); it counts from the
+    next draw only, otherwise it would be a free new draw.
+  * LEVEL is never set by hand: M.level(m) = mean of M.parts, each 1-5 = skulls
+    (W:skulls). Conditions: night, team (party there at most, 1 = alone;
+    replaces solo), limit (minutes after arriving), melee (no guns, no cars),
+    bare (no working mask); one milder than the mean is not counted. Nothing to
+    do with the reward. M.BOOK has every kind at every level it can reach;
+    t_level wants 14 or more per level, 1 and 5 without a bunker.
+  * REWARD = points, called QP (QuestPoint) in every text (owner; radiation
+    keeps "points") (m.pts, else sandbox MissionPoints). TWID_Shop: d.pts[user]
+    (survives death), d.shop = list made by admins (start SH.START), "sBuy"
+    only in the colony, price must be the one the player saw. Things from the
+    exchange carry modData TWID_shop and do not count for "bring" missions,
+    or points would make points. Old item rewards: SH.worth in M.renew.
+  * TAB BAR (W:drawTop): players left, admins right behind a line; when narrow
+    the mod name goes first, then air, then the pictures. Must fit 1280 EN+TH.
+- 0.7.0 (owner 2026-12-25), NOT yet tried in the real game. Replaces what is
+  said about radiation and burns further down:
+  * Level 0 is called Safe / "ปลอดภัย". NO place has a base of 0: colony,
+    safehouse (R.safehouse), no colony, option off, machine-off bunker = light;
+    a building (or a mask in light air) makes it safe = recovery.
+  * No HazmatSuit: + RadNoSuit (1) at the 30 s step where raw >= 1 and not safe.
+  * BURNS only at that step, only over BurnRadiation (50) in the body, without
+    a suit: BurnChance (20) percent. No check every second. BurnMinutes is gone.
+  * C.homeAir(): in the light air of home no HUD warning, counter sound or
+    screen effect; the moodle does show it.
+  * TABS: "explore" = opening areas (TWID_Admin.lua, A = K.AdminPage), "admin" =
+    everything else (TWID_Tools.lua): colony, teleport, players, small tools.
+    New admin things go into TWID_Tools.
+  * Mission page item search: groups (Q.CATS by getDisplayCategory), name and
+    id in one line.
 - 0.6.0 (owner 2026-12-25), NOT yet tried in the real game:
   * WAY HOME: no right-click. S.homing: standing within K.EXIT_REACH for
     ReturnSeconds; leaving stops it; t.homeArm = must have been away from a
@@ -2781,7 +2824,7 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
     the mean of the 30 s is applied. R.inside (isInARoom / getRoom, player
     built too, never our own bunkers) = level - 1 for lungs, filter and skin.
     Level 0 anywhere = recovery. This replaces "only in the colony" below.
-  * MISSIONS: TWID_MissionBook M.BOOK (67, all different: test_book), kinds in
+  * MISSIONS: TWID_MissionBook M.BOOK (122, all different: test_book), kinds in
     M.KINDS / M.FORM; "zone" and MissionWanted1-3 are gone (old saves: renew).
     d.own = made by admins, d.moff = switched off, admin ops m*. TWID_MissionPage.
     Item lists come from the script manager on the client, checked on the server.
@@ -5370,6 +5413,39 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   toys / 5 balls / 2 Santa hats = 1 pair, 1 star = 10 (sandbox SwapNeed* /
   SwapStarGives, 0 = off). Same item rules as giving (E.carried: event drops
   only, no favourites / worn); no tree or distance needed. Window 1120 wide.
+- RNR 1.17.0 (owner 2026-12-25: "do the plan" for the 50 Actives + "abilities
+  that hardly do anything"): (1) shared/RNR_Power.lua K.POWER = stronger
+  numbers by dial name (139; files and D_ texts keep the old ones, `d.text`
+  in RNR_Tune.lua is what the text says and is swapped for the one in use;
+  K.NUMTEXT = short texts with such numbers, K.T is wrapped for them);
+  K.INSIGHT = 36 "only shows something" abilities also give InsightXP (20 %)
+  more XP in their two skills (flag K.addingXP, shared with Lifestyle).
+  (2) shared/RNR_Cast.lua FX.CAST: seconds, anim, loop / go sound, emote,
+  noise, things {icon, need, test}, q (material / tools), pay, pre, after,
+  game. FX.lack adds FX.extra; FX.ready = every check before the use; the
+  server keeps mem.cast (S.H.cast at the start, FX.worked at the end: 65 % of
+  the time must have passed). Aim / sneak / sit: getter OR args.say of the
+  player's own game (servers may be behind). (3) client/RNR_Act.lua: own
+  action class, sounds, gestures, chime "ready again", switch in the
+  Abilities tab; client/RNR_Hone.lua: Master Edge = 3 strokes (150-180).
+  (4) follow-ups: phalanx +2 s per 3 zombies hit (30 s most), Big Show /
+  Masterwork end when the music stops, Big Show +30 s once, lullaby half
+  without an instrument. (5) own sounds are computed by tools/sounds_rnr.py
+  (numpy) -> media/sound/RNR_*.wav + scripts/RNR_sounds.txt.
+  Sandbox: StrongAbilities, InsightXP, ExtraNeeds, CastPercent, AbilitySounds,
+  AbilityNoise. New Active: add its line to FX.CAST. NOT tried in the game:
+  animations and sounds in MP, posture on a server.
+- RNR 1.17.1 (owner 2026-12-26: the lines of passives are too small, make them
+  adjustable, a clearer indicator than text): RNR_Hud.lua lines in 4 sizes
+  (pref hsz, default 2), darkness hbg, hidden lines hno; danger rows beat, new
+  rows light up. A line's fn may return a 5th value `alert` = { kind =
+  "danger" | "guide" | "row", z | x,y, icon, d }: client/RNR_Alert.lua draws an
+  arrow beside the character, red light at that side of the screen and plays
+  RNR_Alert (prefs aar / aed / asn). Its panel is 1 x 1 at 0,0 and draws outside
+  itself so that it takes no clicks. Settings window: click (no drag) on the
+  gold bar or the "!" button in the Abilities tab. Pictures: tools/alert_rnr.py.
+  C.setPref writes only the keys in its list: a new pref must be added there
+  (the sound switch of 1.17.0 was not kept for that reason).
 
 ## How to Survive LITE (HARMONIE_HowToSurviveLite, 2026-12-25)
 - **0.4.0 rules (owner 2026-12-26; replaced courses, `aid` and stages that swap):**
@@ -5429,7 +5505,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   "state" on change + every 10 game minutes while ill; "say"; "noCold".
 - The game's own cold is taken over (ours at once, the vanilla one cleared).
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_v4.py (110 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_v4.py (112 checks: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names, the bars, setPicture.

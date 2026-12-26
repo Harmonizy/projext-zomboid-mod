@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.16.1"
+K.VERSION = "1.17.1"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -129,6 +129,7 @@ K.svDefaults = {
     PassiveAP = true, LifestyleWheel = true,
     ExchangeOn = true, ExchangeMoney = 10, ExchangeAP = 1, ExchangeDay = 0, BetaTest = false, BetaAP = 100,
     PlayLog = true, PlayStats = true,
+    StrongAbilities = true, InsightXP = 20, ExtraNeeds = true, CastPercent = 100, AbilitySounds = true, AbilityNoise = true,
 }
 -- the play log and the counters (RNR_Log.lua puts the real ones here)
 function K.ev() end
