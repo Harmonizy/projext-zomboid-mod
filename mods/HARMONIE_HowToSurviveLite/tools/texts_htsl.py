@@ -12,6 +12,7 @@ T = {  # key: (EN, TH)
  "IGUI_HTSL_Say_hands": ("I should have washed my hands first.", "น่าจะล้างมือก่อนกิน"),
  "IGUI_HTSL_Say_bloody": ("Blood everywhere. Someone should clean this.", "เลือดเต็มไปหมด ต้องทำความสะอาดแล้ว"),
  "IGUI_HTSL_Say_filthy": ("What a filthy place.", "ที่นี่สกปรกมาก"),
+ "IGUI_HTSL_Say_god": ("God mode is on: no illnesses.", "เปิดโหมดอมตะอยู่ จะไม่ป่วย"),
  "IGUI_HTSL_No_rotten": ("It is rotten.", "เน่าแล้ว ใช้ไม่ได้"),
  "IGUI_HTSL_No_empty": ("Not enough of it left.", "เหลือไม่พอใช้"),
  "IGUI_HTSL_No_server": ("One moment, waiting for the server.", "รอข้อมูลจากเซิร์ฟเวอร์สักครู่"),
