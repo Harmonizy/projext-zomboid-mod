@@ -1,0 +1,17 @@
+version=1
+title=HARMONIE - How to Survive LITE
+description=Simple illnesses, treated with vanilla items.
+description=
+description=22 illnesses: Common Cold, Pneumonia, Tuberculosis, Cadaveric Aspergillosis, Corpse Exposure Illness, Food Poisoning, Gastroenteritis, Dysentery, Toxin Poisoning, Trichinosis, Hypothermia, Heat Stroke, Wound Infection, Cellulitis, Sepsis, Tetanus, Hyperkeratotic Scabies, Concussion, Delirium, Insomnia, Drug Addiction, and Radiation Sickness (only together with THIS WORLD IS DIE). Each has its own switch in the sandbox options.
+description=
+description=How it works: every cause (wet in the cold, near corpses, dirty for days, eating raw meat or with dirty hands, dirty water, a home full of blood or rubbish...) fills a bar. When it is full you are ill. An illness lasts a fixed time. Treatment makes it shorter: take away half of the whole time and you will be fine. Do nothing and some lead to another one on top: a cold to pneumonia, an infected wound to cellulitis and then sepsis. If the bar fills up again while you are ill, the time starts over.
+description=
+description=56 treatments from the game, each with its own strength and cooldown. Pills are strongest and quickest, but they cannot be made, and swallowing one before its cooldown is over leads to addiction. Fresh herbs are strong but slow, dried herbs keep for long, poultices are made by hand, food is weak but everywhere, and rest, fresh air or a wash count too. Other things ease the symptoms: pain, weakness, tiredness, stress, coughing...
+description=
+description=Moodles show every illness, every cooldown and everything that works right now, with the exact numbers. Right-click > Use as medicine. What the items do in the game itself is not changed. No new items.
+description=
+description=Needs Moodle Framework and Modern Status. Single player and multiplayer. English and Thai. Do NOT use together with HARMONIE - How to Survive (the full version).
+description=
+description=Mod ID: HARMONIE_HowToSurviveLite
+tags=Build 42;Balance;Multiplayer
+visibility=private
