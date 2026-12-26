@@ -18,6 +18,8 @@
     "Sandbox_TWID_ColonyTravel_tooltip": "Needs two colonies or more.",
     "Sandbox_TWID_ProtectColony": "No sledgehammer in a colony",
     "Sandbox_TWID_ProtectColony_tooltip": "Nobody but an admin can destroy walls and things there.",
+    "Sandbox_TWID_NoFireInColony": "No fire in a colony",
+    "Sandbox_TWID_NoFireInColony_tooltip": "Fires in a colony go out by themselves. Campfires, stoves and fireplaces stay.",
     "Sandbox_TWID_ZombiesPerSecond": "Zombies made in a second",
     "Sandbox_TWID_ZombiesPerSecond_tooltip": "Lower it when the server stutters.",
     "Sandbox_TWID_OvertimeMinutes": "Extra minutes after the time is up",

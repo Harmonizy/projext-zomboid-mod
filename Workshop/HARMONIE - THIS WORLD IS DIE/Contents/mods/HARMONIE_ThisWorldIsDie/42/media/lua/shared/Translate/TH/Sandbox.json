@@ -18,6 +18,8 @@
     "Sandbox_TWID_ColonyTravel_tooltip": "ต้องมีตั้งแต่ 2 colony ขึ้นไป",
     "Sandbox_TWID_ProtectColony": "ห้ามใช้ค้อนปอนด์ใน colony",
     "Sandbox_TWID_ProtectColony_tooltip": "ทุบกำแพงและสิ่งของใน colony ไม่ได้ ยกเว้นแอดมิน",
+    "Sandbox_TWID_NoFireInColony": "กันไฟไหม้ใน colony",
+    "Sandbox_TWID_NoFireInColony_tooltip": "ไฟที่ไหม้ใน colony จะดับเอง ส่วนกองไฟ เตา และเตาผิงใช้ได้ปกติ",
     "Sandbox_TWID_ZombiesPerSecond": "สร้างซอมบี้ต่อวินาที",
     "Sandbox_TWID_ZombiesPerSecond_tooltip": "ลดลงถ้าเซิร์ฟเวอร์กระตุก",
     "Sandbox_TWID_OvertimeMinutes": "เวลาเพิ่มหลังหมดเวลา (นาที)",

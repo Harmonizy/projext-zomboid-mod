@@ -2912,6 +2912,9 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   standing still (S.rescue*, why = "rescue"), on the Map tab.
 - NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
   complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
+  FIRE (0.9.2, NoFireInColony): OnNewFire (next tick) + every 500 ms IsoFireManager.FireStack;
+  fires in a colony are put out (stopFire + transmitStopFire), not campfires /
+  permanent ones; players who burn there: StopBurning. Not seen in the real game.
 - SKY (TWID_Sky, 0.8.1, owner 2026-12-26): day = the game's night, night = no
   light at all. Sandbox LightByDay 5 (0.9.1, owner: "5%") / NightLight 0 (DayDarkness and
   DayLight are gone: a saved value would have kept the old look). World side: climate ADMIN values of floats

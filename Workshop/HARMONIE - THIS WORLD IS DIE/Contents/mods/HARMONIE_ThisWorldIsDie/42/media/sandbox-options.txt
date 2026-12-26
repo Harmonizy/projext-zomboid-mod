@@ -80,6 +80,14 @@ option HARMONIE_TWID.ProtectColony
     translation = TWID_ProtectColony,
 }
 
+option HARMONIE_TWID.NoFireInColony
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_NoFireInColony,
+}
+
 option HARMONIE_TWID.ZombiesPerSecond
 {
     type = integer,

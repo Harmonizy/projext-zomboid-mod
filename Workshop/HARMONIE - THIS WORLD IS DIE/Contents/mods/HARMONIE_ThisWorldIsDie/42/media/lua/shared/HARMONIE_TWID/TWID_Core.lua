@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.1: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.9.2: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -31,7 +31,7 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.9.1"
+K.VERSION = "0.9.2"
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12
@@ -128,7 +128,7 @@ end
 function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
-K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, ReturnSeconds = 10, TravelFromColonyOnly = true, SpawnInColony = true, ColonyTravel = true, ProtectColony = true, ZombiesPerSecond = 20,
+K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, ReturnSeconds = 10, TravelFromColonyOnly = true, SpawnInColony = true, ColonyTravel = true, ProtectColony = true, NoFireInColony = true, ZombiesPerSecond = 20,
     OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadRecover = 1, RadLight = 1, RadDense = 5, RadSevere = 20, RadNoSuit = 1, SoundTravel = 100, SoundRadiation = 100, SoundEffects = 100, ScreenEffects = 100, BurnRadiation = 50, BurnChance = 20, Burns = true, FilterMinutes = 30, DarkSky = true, LightByDay = 5, NightLight = 0,
     AreaLoot = true, ContainersPerSecond = 60, AreaCars = true,
     Missions = true, MissionSlots = 5, MissionDaily = 5, MissionBoard = 8, MissionCooldown = 60,
