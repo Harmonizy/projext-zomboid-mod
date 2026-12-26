@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.0: the small window with the news of the
+-- HARMONIE - THIS WORLD IS DIE 0.8.1: the small window with the news of the
 -- trip (client): time left, way out, missions, radiation, mask (LO.lines).
 --
 -- The bar can be dragged, folded and made clearer; all of it is kept on this

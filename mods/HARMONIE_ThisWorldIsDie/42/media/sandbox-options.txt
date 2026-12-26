@@ -228,14 +228,24 @@ option HARMONIE_TWID.DarkSky
     translation = TWID_DarkSky,
 }
 
-option HARMONIE_TWID.DayDarkness
+option HARMONIE_TWID.DayLight
 {
     type = integer,
     min = 0,
     max = 100,
-    default = 55,
+    default = 20,
     page = HARMONIE_TWID,
-    translation = TWID_DayDarkness,
+    translation = TWID_DayLight,
+}
+
+option HARMONIE_TWID.NightLight
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = HARMONIE_TWID,
+    translation = TWID_NightLight,
 }
 
 option HARMONIE_TWID.AreaLoot

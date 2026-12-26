@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.0: points and the exchange
+-- HARMONIE - THIS WORLD IS DIE 0.8.1: points and the exchange
 -- (shared file; decides only where the world lives)
 --
 -- Missions pay points. In the colony they are exchanged for things: a list

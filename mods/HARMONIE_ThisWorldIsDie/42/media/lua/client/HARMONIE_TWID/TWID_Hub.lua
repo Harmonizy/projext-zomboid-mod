@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.0: joins the HARMONIE hub from here
+-- HARMONIE - THIS WORLD IS DIE 0.8.1: joins the HARMONIE hub from here
 -- (client). Same way as ROCK N ROLE: the hub files live in our other mods,
 -- this file adds to them at run time. Without the hub the mod works alone.
 --============================================================================

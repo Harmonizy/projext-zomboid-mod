@@ -2895,8 +2895,13 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
 - WAYS OUT: a.exits, chosen at opening, moved to a free square once loaded;
   leaving only within K.EXIT_REACH (admins anywhere). Time up with people
   inside = a.over, OvertimeMinutes with severe radiation, then brought back.
-- SKY (TWID_Sky): climate ADMIN values of floats 2, 9, 11, set on the world
-  side only; d.sky = ours, given back when the option goes off.
+- SKY (TWID_Sky, 0.8.1, owner 2026-12-26): day = the game's night, night = no
+  light at all. Sandbox DayLight 20 / NightLight 0 (DayDarkness is gone: a saved
+  55 would have kept the old look). World side: climate ADMIN values of floats
+  2, 9, 11 and colour 0 (= getColNight); d.sky / d.skyc = ours, given back when
+  the option goes off. MP clients also write the FINAL values themselves on
+  OnClimateTick / OnTick (Y.draw); console "[Sky] light at" shows what came from
+  the server. NOT yet seen in the real game.
 - mod.info requires MoodleFramework and ModernStatus; the Lua also runs
   without them (TWID_Status).
 - NOT tried in the real game: getAttackedBy at OnZombieDead on an MP server
