@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: radiation, masks and filters (shared;
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: radiation, masks and filters (shared;
 -- it counts only where the world lives, like TWID_Server)
 --
 -- Owner 2026-12-25: 0 - 100, TWO points take one percent off the top of the
@@ -71,7 +71,7 @@ function R.safehouse(x, y)
     return ok and h ~= nil
 end
 function R.zoneAt(d, x, y, away)
-    if d.colony and K.inColony(d.colony, x, y) then return "colony", false, nil end
+    if K.colonyAt(d.colonies, x, y) then return "colony", false, nil end
     for _, a in pairs(d.areas) do
         if K.inArea(a, x, y) then
             if a.over then return "expired", false, a end
@@ -84,7 +84,7 @@ function R.zoneAt(d, x, y, away)
     end
     if away then return "outside", false, nil end
     if R.safehouse(x, y) then return "safehouse", false, nil end
-    if d.colony and K.on("RadiationOutside") then return "outside", false, nil end
+    if K.countOf(d.colonies or {}) > 0 and K.on("RadiationOutside") then return "outside", false, nil end
     return "none", false, nil
 end
 function R.level(zone, hot, protected, inside)

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: admins make missions (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: admins make missions (client)
 --
 -- Left: own missions, the book, the board of today. Middle: the form.
 -- Right: look for a thing of the game (what is wanted), and the

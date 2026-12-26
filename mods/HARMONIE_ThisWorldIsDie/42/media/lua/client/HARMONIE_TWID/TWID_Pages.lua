@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -112,8 +112,35 @@ function WIN.whyNot(a)
         for _, m in ipairs(st.party.list) do if m.name ~= st.party.leader and not m.ready then return T("IGUI_TWID_Why_notready", m.name) end end
     end
     local p = C.me()
-    if st.colony and K.on("TravelFromColonyOnly") and not C.admin() and p and not K.inColony(st.colony, p:getX(), p:getY()) then return T("IGUI_TWID_Why_notcolony", K.nameOf(p)) end
+    if K.on("TravelFromColonyOnly") and C.outside() then return T("IGUI_TWID_Why_notcolony", K.nameOf(p)) end
     return nil
+end
+function W:showColony(c) self.map:show(c.x, c.y, math.max(c.w, c.h) * 2) end
+-- the way from one colony to another
+function W:colonyCard(x, y, w)
+    local st, p = C.st, C.me()
+    local rh = fh(S) + 14
+    local h = fh(M) + 24 + #st.colonies * (rh + 4)
+    self:card(x, y, w, h, COL.line)
+    self:txt(T("IGUI_TWID_Col_title"), x + 12, y + 10, COL.gold, M)
+    local why = st.me and T("IGUI_TWID_Why_away", K.nameOf(p)) or K.on("TravelFromColonyOnly") and C.outside() and T("IGUI_TWID_Why_notcolony", K.nameOf(p)) or nil
+    local yy = y + fh(M) + 16
+    local bw = math.max(tw(T("IGUI_TWID_Col_go")), tw(T("IGUI_TWID_Col_here"))) + 20
+    for _, c in ipairs(st.colonies) do
+        local here = p and K.inColony(c, p:getX(), p:getY())
+        self:rect(x + 8, yy, w - 16, rh, 1, COL.gap)
+        local room = w - bw - 44
+        if c.id == st.home then
+            self:pic("ic_house", x + 14, yy + 7, fh(S), fh(S), 1, COL.good)
+            self:hit(x + 8, yy, fh(S) + 12, rh, nil, T("IGUI_TWID_Col_homeTip"), false)
+        end
+        self:txt(fit(c.name, room - fh(S)), x + 22 + fh(S), yy + 7, here and COL.good or COL.text)
+        self:hit(x + 22 + fh(S), yy, room - fh(S), rh, function() self:showColony(c) end, nil, true)
+        local no = here or why ~= nil
+        self:button(x + w - bw - 12, yy + 3, T(here and "IGUI_TWID_Col_here" or "IGUI_TWID_Col_go"), not no and function() C.send("colony", { id = c.id }) end or nil, { w = bw, h = rh - 6, gold = not here, off = no, tip = not here and (why or T("IGUI_TWID_Col_goTip")) or nil })
+        yy = yy + rh + 4
+    end
+    return y + h + 10
 end
 function W:page_map(x, y, w, h)
     local st = C.st
@@ -130,13 +157,26 @@ function W:page_map(x, y, w, h)
         return bw
     end
     jump(T("IGUI_TWID_Jump_me"), function() local p = C.me(); if p then self.map:show(p:getX(), p:getY(), 400) end end)
-    if st.colony then jump(T("IGUI_TWID_Colony"), function() self.map:show(st.colony.x, st.colony.y, math.max(st.colony.w, st.colony.h) * 2) end) end
+    if #st.colonies > 0 then jump(T("IGUI_TWID_Colony"), function()
+        self.colAt = self.colAt and self.colAt < #st.colonies and self.colAt + 1 or 1
+        self:showColony(st.colonies[self.colAt])
+    end) end
     local rx = x + mw + 14
     self:txt(T("IGUI_TWID_OpenAreas", tostring(#st.areas)), rx, y, COL.gold, M)
     local ly = y + fh(M) + 10
     local lh = h - fh(M) - 10
     if st.me and not C.area(st.me.area) and st.me.dir == "back" then self:txt(T("IGUI_TWID_OnWayBack"), rx, ly, COL.dim); ly = ly + fh(S) + 8; lh = lh - fh(S) - 8 end
-    if #st.areas == 0 then
+    local cols = K.on("ColonyTravel") and #st.colonies > 1
+    -- outside of every colony without a trip: nobody is stuck there
+    if not st.me and C.outside() then
+        local s = WIN.wrap(T("IGUI_TWID_Rescue_text"), rw - 24)
+        local ch = #s * (fh(S) + 2) + fh(S) + 36
+        self:card(rx, ly, rw, ch, COL.gold)
+        local cy = self:para(T("IGUI_TWID_Rescue_text"), rx + 12, ly + 10, rw - 24, COL.text)
+        self:button(rx + 12, cy + 6, T(C.homeUntil and "IGUI_TWID_Rescue_stop" or "IGUI_TWID_Rescue_go"), function() if not C.homeUntil then K.closeWindow() end; C.send("home") end, { w = rw - 24, gold = not C.homeUntil })
+        ly, lh = ly + ch + 10, lh - ch - 10
+    end
+    if #st.areas == 0 and not cols then
         self:card(rx, ly, rw, 150)
         self:pic("ic_fog", rx + rw / 2 - 28, ly + 16, 56, 56, 1, COL.dim)
         local yy = ly + 82
@@ -144,6 +184,8 @@ function W:page_map(x, y, w, h)
         return
     end
     self:scrolled("areas", rx, ly, rw, lh, function(yy)
+        if cols then yy = self:colonyCard(rx, yy, rw - 8) end
+        if #st.areas == 0 then return self:para(T("IGUI_TWID_NoAreas"), rx + 8, yy + 6, rw - 24, COL.dim) end
         for _, a in ipairs(st.areas) do yy = self:areaCard(a, rx, yy, rw - 8) end
         return yy
     end)
@@ -294,7 +336,7 @@ function WIN.misReward(m) return T("IGUI_TWID_Points", num(K.Missions.points(m))
 function WIN.misWhy()
     local st, p = C.st, C.me()
     if st.me then return T("IGUI_TWID_Why_away", K.nameOf(p)) end
-    if st.colony and not C.admin() and p and not K.inColony(st.colony, p:getX(), p:getY()) then return T("IGUI_TWID_Mis_incolony") end
+    if C.outside() then return T("IGUI_TWID_Mis_incolony") end
     return nil
 end
 -- why no card can be taken now

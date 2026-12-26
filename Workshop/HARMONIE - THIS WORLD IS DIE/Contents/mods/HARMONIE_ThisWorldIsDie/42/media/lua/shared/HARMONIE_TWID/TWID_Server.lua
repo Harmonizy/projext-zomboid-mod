@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -51,6 +51,7 @@ require "HARMONIE_TWID/TWID_Cars"
 require "HARMONIE_TWID/TWID_Missions"
 require "HARMONIE_TWID/TWID_Bunker"
 require "HARMONIE_TWID/TWID_Templates"
+require "HARMONIE_TWID/TWID_Protect"
 local K = HARMONIE_TWID
 local call = K.call
 local Z = K.Zombies
@@ -70,13 +71,20 @@ function S.store()
     local d
     if ModData then d = ModData.getOrCreate("HARMONIE_TWID") else S.mem = S.mem or {}; d = S.mem end
     if not d.v then d.v = 2 end
-    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad", "mis", "stat", "bunkers", "log", "own", "moff", "pts" }) do if type(d[k]) ~= "table" then d[k] = {} end end
+    for _, k in ipairs({ "areas", "cleanup", "presets", "people", "hist", "rad", "mis", "stat", "bunkers", "log", "own", "moff", "pts", "colonies", "homes", "born" }) do if type(d[k]) ~= "table" then d[k] = {} end end
     if d.v < 2 then
         -- areas from 0.1.0 had no ways out and no hot spots
         for _, a in pairs(d.areas) do a.cfg = K.cleanCfg(a.cfg); a.cfg.exits, a.cfg.hot, a.exits, a.hots = 0, 0, {}, {} end
         d.v = 2
     end
     d.seq = d.seq or 0
+    -- up to 0.8.1 there was only one colony
+    if d.colony then
+        local c = d.colony
+        c.id, c.name, c.n = "c0", "Colony", 0
+        d.colonies.c0, d.main, d.colony = c, "c0", nil
+        LOG("the colony of an older version is the first of the list now")
+    end
     return d
 end
 local function newId(prefix)
@@ -185,8 +193,20 @@ local function moveTo(name, t, x, y, z, p)
     t.stage, t.loaded, t.prepAt = "go", false, nil
     sendGo(name, t, p)
 end
-function S.home()
-    local c = S.store().colony
+-- the colonies in the order they were made
+function S.colonies()
+    local l = {}
+    for _, c in pairs(S.store().colonies) do l[#l + 1] = c end
+    table.sort(l, function(a, b) return a.n < b.n end)
+    return l
+end
+-- where this person belongs: the colony they were in last, else the main one
+function S.colonyOf(name)
+    local d = S.store()
+    return d.colonies[d.homes[name] or ""] or d.colonies[d.main or ""] or S.colonies()[1]
+end
+function S.home(name)
+    local c = S.colonyOf(name)
     if c then return c.px or c.x, c.py or c.y, c.pz or 0 end
     return nil
 end
@@ -194,7 +214,7 @@ end
 function S.sendBack(name, t, why, origin)
     local map = S.online()
     local p = map[name]
-    local x, y, z = S.home()
+    local x, y, z = S.home(name)
     if origin or not x then x, y, z = t.from.x, t.from.y, t.from.z end
     LOG("%s goes back (%s) from %s, stage %s, to %d,%d", name, tostring(why), tostring(t.areaName), tostring(t.stage), x, y)
     if why == "home" then K.Missions.onHome(S.store(), name, t) end
@@ -211,10 +231,99 @@ function S.finish(name, t, key, bad)
     local p = S.online()[name]
     S.shield(name, t, false)
     S.store().people[name] = nil
+    -- a new character is done only when it really stands in the colony
+    if t.why == "born" and not bad then S.store().born[name] = t.h or 0 end
     K.toClient(p, "freed", {})
     if key and p then say(p, key, nil, nil, bad) end
     LOG("%s: trip over (%s)", name, tostring(t.why))
     S.dirty = true
+end
+-- ------------------------------------------------------------------ to a colony: a new life, or from one to another
+-- d.born[name] = "new" (died, or on the way for the first time), or the hours
+-- this character had lived when it last came in
+S.NEW_HOURS = 1
+function S.toColony(p, name, c, why, hours)
+    local t = {
+        dir = "back", why = why, areaName = c.name, at = K.nowMs(), seat = false, n = 0, fix = 0, h = hours,
+        from = { x = math.floor(p:getX()), y = math.floor(p:getY()), z = math.floor(p:getZ()) },
+    }
+    S.store().people[name] = t
+    S.shield(name, t, true)
+    moveTo(name, t, c.px, c.py, c.pz or 0, p)
+    LOG("%s goes to the colony \"%s\" (%s)", name, c.name, why)
+    S.dirty = true
+end
+-- is this a character that has not been in the world before?
+function S.isNew(name, hours)
+    local was = S.store().born[name]
+    if was == "new" then return true end
+    return hours ~= nil and hours < S.NEW_HOURS and (was == nil or hours < was)
+end
+function S.checkBorn(p, name, hours)
+    local d = S.store()
+    if call(p, "isDead") then return end
+    if not K.on("Enabled") or not K.on("SpawnInColony") or not S.colonyOf(name) then d.born[name] = hours or 0; return end
+    if not S.isNew(name, hours) then d.born[name] = hours or d.born[name]; return end
+    local t = d.people[name]
+    if t and t.why == "born" then return end
+    if t then S.onDeath(p) end      -- the one before died unseen
+    d.born[name] = "new"
+    S.toColony(p, name, S.colonyOf(name), "born", hours)
+end
+function S.colonyGo(p, name, id)
+    local c = S.store().colonies[id or ""]
+    if not K.on("Enabled") or not K.on("ColonyTravel") then return say(p, "IGUI_TWID_Why_off", nil, nil, true) end
+    if not c then return say(p, "IGUI_TWID_Why_nocolony", nil, nil, true) end
+    local why = S.cannotGo(p, name)
+    if why then return say(p, "IGUI_TWID_Why_" .. why, name, nil, true) end
+    if K.inColony(c, p:getX(), p:getY()) then return say(p, "IGUI_TWID_Why_there", nil, nil, true) end
+    S.toColony(p, name, c, "colony")
+end
+-- The emergency way home, for who is outside of every colony without a trip:
+-- a way back that did not load, or a server that crashed and forgot the trip
+-- (the game keeps the place of the player, but the trip was not saved yet).
+-- Stand still for a while; nobody can be stuck out there.
+S.RESCUE_MS = 30000
+S.rescue = S.rescue or {}
+function S.rescueStop(name, p)
+    if not S.rescue[name] then return end
+    S.rescue[name] = nil
+    if p then K.toClient(p, "homing", {}) end
+end
+function S.rescueStart(p, name)
+    if S.rescue[name] then return S.rescueStop(name, p) end
+    if not K.on("Enabled") then return say(p, "IGUI_TWID_Why_off", nil, nil, true) end
+    if not S.colonyOf(name) then return say(p, "IGUI_TWID_Why_nocolony", nil, nil, true) end
+    if call(p, "isDead") then return end
+    if call(p, "getVehicle") then return say(p, "IGUI_TWID_Why_vehicle", name, nil, true) end
+    if K.colonyAt(S.store().colonies, p:getX(), p:getY()) then return say(p, "IGUI_TWID_Why_there", nil, nil, true) end
+    S.rescue[name] = { x = p:getX(), y = p:getY(), at = K.nowMs() + S.RESCUE_MS }
+    K.toClient(p, "homing", { ms = S.RESCUE_MS })
+    LOG("%s waits for the emergency way home at %.0f,%.0f", name, p:getX(), p:getY())
+end
+function S.rescueTick(map, now)
+    for _, name in ipairs(K.keys(S.rescue)) do
+        local q, p = S.rescue[name], map[name]
+        if not p then S.rescue[name] = nil
+        elseif S.store().people[name] or call(p, "isDead") or call(p, "getVehicle") or not S.colonyOf(name) then S.rescueStop(name, p)
+        elseif K.dist(p:getX(), p:getY(), q.x, q.y) > 1.5 then
+            S.rescueStop(name, p)
+            say(p, "IGUI_TWID_Msg_rescuemoved", nil, nil, true)
+        elseif now >= q.at then
+            S.rescueStop(name, p)
+            S.toColony(p, name, S.colonyOf(name), "rescue")
+        end
+    end
+end
+-- the colony somebody was in last is where they come back to
+function S.homesTick(map)
+    local d = S.store()
+    for name, p in pairs(map) do
+        local dead = call(p, "isDead") == true
+        if dead then d.born[name] = "new" end      -- however the death was noticed
+        local c = not dead and not d.people[name] and K.colonyAt(d.colonies, p:getX(), p:getY())
+        if c and d.homes[name] ~= c.id then d.homes[name] = c.id; S.dirty = true end
+    end
 end
 -- may this person leave now? -> nil or the reason
 function S.cannotGo(p, name)
@@ -222,8 +331,8 @@ function S.cannotGo(p, name)
     if call(p, "isDead") then return "dead" end
     if S.store().people[name] then return "away" end
     if call(p, "getVehicle") then return "vehicle" end
-    local c = S.store().colony
-    if c and K.on("TravelFromColonyOnly") and not K.isAdmin(p) and not K.inColony(c, p:getX(), p:getY()) then return "notcolony" end
+    local l = S.store().colonies
+    if K.countOf(l) > 0 and K.on("TravelFromColonyOnly") and not K.isAdmin(p) and not K.colonyAt(l, p:getX(), p:getY()) then return "notcolony" end
     return nil
 end
 -- a landing point far from the people who are there already
@@ -404,7 +513,7 @@ end
 function S.enter(p, name)
     local t = S.store().people[name]
     if not t or t.stage ~= "ready" then return end
-    if t.dir == "back" then return S.finish(name, t, "IGUI_TWID_Msg_home") end
+    if t.dir == "back" then return S.finish(name, t, (t.why == "born" or t.why == "colony" or t.why == "rescue") and "IGUI_TWID_Msg_colony" or "IGUI_TWID_Msg_home") end
     local ms = K.num("ProtectSeconds") * 1000
     t.stage, t.inAt, t.guardUntil = "guard", K.nowMs(), K.nowMs() + ms
     K.Balance.entered(S.store(), name, t, p)
@@ -416,7 +525,8 @@ function S.onDeath(p)
     if not K.authority() or not K.isPlayer(p) then return end
     local name = K.nameOf(p)
     local t = S.store().people[name]
-    if t then history(name, t, "dead") end
+    if t and t.why ~= "born" and t.why ~= "colony" and t.why ~= "rescue" then history(name, t, "dead") end
+    S.store().born[name] = "new"
     K.Rad.clear(S.store(), name)
     if not t then return end
     S.shield(name, t, false)
@@ -426,8 +536,9 @@ function S.onDeath(p)
     S.dirty = true
 end
 -- a client came in (login, or a new character)
-function S.hello(p, name)
+function S.hello(p, name, args)
     K.Rad.forget(name)
+    S.checkBorn(p, name, args and tonumber(args.h) or nil)
     local t = S.store().people[name]
     if t then
         S.cameBack(t)
@@ -456,7 +567,7 @@ function S.openArea(by, args)
     if a.name == "" then return nil, "IGUI_TWID_Why_name" end
     if K.countOf(d.areas) >= K.MAX_AREAS then return nil, "IGUI_TWID_Why_many", K.MAX_AREAS end
     for _, o in pairs(d.areas) do if K.touch(a, o) then return nil, "IGUI_TWID_Why_touch", o.name end end
-    if d.colony and K.touch(a, d.colony) then return nil, "IGUI_TWID_Why_touchcolony" end
+    for _, c in pairs(d.colonies) do if K.touch(a, c) then return nil, "IGUI_TWID_Why_touchcolony" end end
     a.id, a.by, a.openedAt = newId("a"), by, K.nowMs()
     a.opensAt = a.openedAt + a.cfg.delay * 60000
     a.endsAt = a.opensAt + a.cfg.minutes * 60000
@@ -720,15 +831,38 @@ end
 function S.ADMIN.colony(p, args)
     local x, y, w, h = tonumber(args.x), tonumber(args.y), tonumber(args.w), tonumber(args.h)
     if not x or not y or not w or not h then return false end
+    local d = S.store()
+    local old = args.id and d.colonies[args.id]
+    if args.id and not old then return false, "IGUI_TWID_Why_nocolony" end
+    if not old and K.countOf(d.colonies) >= K.MAX_COLONIES then return false, "IGUI_TWID_Why_manycolonies", K.MAX_COLONIES end
     local c = { x = math.floor(x), y = math.floor(y), w = K.clamp(math.floor(w), 10, 1000), h = K.clamp(math.floor(h), 10, 1000) }
+    for _, o in pairs(d.colonies) do if o ~= old and K.touch(c, o) then return false, "IGUI_TWID_Why_touch", o.name end end
     for _, o in pairs(S.store().areas) do if K.touch(c, o) then return false, "IGUI_TWID_Why_touch", o.name end end
     local px, py = tonumber(args.px) or c.x, tonumber(args.py) or c.y
     if not K.inColony(c, px, py) then px, py = c.x, c.y end
     c.px, c.py, c.pz = math.floor(px), math.floor(py), math.floor(tonumber(args.pz) or 0)
-    S.store().colony = c
+    c.id = old and old.id or newId("c")
+    c.n = old and old.n or d.seq
+    c.name = K.cleanName(args.name)
+    if c.name == "" then c.name = old and old.name or K.countOf(d.colonies) == 0 and "Colony" or "Colony " .. string.format("%.0f", K.countOf(d.colonies) + 1) end
+    d.colonies[c.id] = c
+    if not d.colonies[d.main or ""] then d.main = c.id end
     return true
 end
-function S.ADMIN.colonyClear(p) S.store().colony = nil; return true end
+-- who belonged there belongs to the main one now
+function S.ADMIN.colonyClear(p, args)
+    local d = S.store()
+    if not d.colonies[args.id or ""] then return false, "IGUI_TWID_Why_nocolony" end
+    d.colonies[args.id] = nil
+    if d.main == args.id then d.main = S.colonies()[1] and S.colonies()[1].id or nil end
+    return true
+end
+-- where new players begin
+function S.ADMIN.colonyMain(p, args)
+    if not S.store().colonies[args.id or ""] then return false, "IGUI_TWID_Why_nocolony" end
+    S.store().main = args.id
+    return true
+end
 function S.ADMIN.bring(p, args)
     local t = S.store().people[args.who]
     if not t or t.dir ~= "out" then return false end
@@ -773,7 +907,7 @@ end
 -- ------------------------------------------------------------------ what a client sees
 function S.stateFor(p, name)
     local d, now = S.store(), K.nowMs()
-    local st = { v = K.VERSION, areas = {}, colony = d.colony, online = {}, invites = {}, hist = d.hist[name] or {} }
+    local st = { v = K.VERSION, areas = {}, colonies = S.colonies(), main = d.main, home = S.colonyOf(name) and S.colonyOf(name).id or nil, online = {}, invites = {}, hist = d.hist[name] or {} }
     for id, a in pairs(d.areas) do
         local gate, gateLeft = K.gate(a, now)
         local bk = K.Bunker.state(a)
@@ -837,7 +971,7 @@ function S.admin(p, args)
     local fn = S.ADMIN[args.op]
     if not fn then return say(p, "IGUI_TWID_Why_unknown", nil, nil, true) end
     -- the name of an area, before it is gone
-    local what = type(args.id) == "string" and S.store().areas[args.id]
+    local what = type(args.id) == "string" and (S.store().areas[args.id] or S.store().colonies[args.id])
     what = what and what.name
     local ok, good, why, a1 = pcall(fn, p, args)
     LOG("admin %s: %s %s -> %s", K.nameOf(p), tostring(args.op), tostring(args.id or args.name or args.who or ""), ok and tostring(good) .. " " .. tostring(why or "") or "ERROR " .. tostring(good))
@@ -850,11 +984,14 @@ function S.handle(p, command, args)
     args = type(args) == "table" and args or {}
     local name = K.nameOf(p)
     if command == "admin" then return S.admin(p, args)
-    elseif command == "hello" then return S.hello(p, name)
+    elseif command == "hello" then return S.hello(p, name, args)
+    elseif command == "died" then S.store().born[name] = "new"; return
     elseif command == "state" then return S.push(p, name)
     elseif command == "travel" then return S.travel(p, args.area)
+    elseif command == "colony" then return S.colonyGo(p, name, args.id)
     elseif command == "enter" then return S.enter(p, name) end
     local t = S.store().people[name]
+    if command == "home" and not t then return S.rescueStart(p, name) end
     if command == "home" then
         if not t or t.dir ~= "out" or (t.stage ~= "in" and t.stage ~= "guard") then return say(p, "IGUI_TWID_Why_notin", nil, nil, true) end
         local ok, far = S.atExit(p, t)
@@ -938,6 +1075,8 @@ function S.onTick()
         S.part("Zombies", Z.tick, d, now, players)
         S.part("Exits", function() for _, a in pairs(d.areas) do S.checkExits(a) end end)
         S.part("Radiation", K.Rad.tick, d, now, map)
+        S.part("Homes", S.homesTick, map)
+        S.part("Rescue", S.rescueTick, map, now)
         S.part("Sky", K.Sky.tick, d, now)
         S.part("Missions", K.Missions.tick, d, now, map)
     end

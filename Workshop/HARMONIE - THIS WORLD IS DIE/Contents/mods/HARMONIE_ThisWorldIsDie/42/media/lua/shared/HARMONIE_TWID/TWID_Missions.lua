@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: missions of the colony
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: missions of the colony
 -- (shared file; decides only where the world lives)
 --
 -- Every player has MissionSlots places for missions. At MissionHour (6:00) they
@@ -385,7 +385,7 @@ function M.cannot(p, name)
     if not M.on() then return "off" end
     if call(p, "isDead") then return "dead" end
     if d.people[name] then return "away" end
-    if d.colony and not K.isAdmin(p) and not K.inColony(d.colony, p:getX(), p:getY()) then return "notcolony" end
+    if K.countOf(d.colonies) > 0 and not K.isAdmin(p) and not K.colonyAt(d.colonies, p:getX(), p:getY()) then return "notcolony" end
     return nil
 end
 -- carried things of one type: never favourite, worn, in hand, on the belt, rotten,

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the full screen window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: the full screen window (client)
 --
 -- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), explore
 -- (TWID_Admin.lua), admin (TWID_Tools.lua), one file for each of the others. Closed with the button or ESC. The map and the name box
@@ -21,7 +21,7 @@ WIN.Class = W
 -- players on the left, admins on the right of the bar
 WIN.TABS = { "map", "party", "missions", "shop", "body", "log", "guide", "sound", "explore", "make", "balance", "admin" }
 WIN.ADMIN = { explore = true, admin = true, make = true, balance = true }
-WIN.BOXES = { "box", "box2", "mbox", "mbox2", "ibox" }
+WIN.BOXES = { "box", "box2", "mbox", "mbox2", "ibox", "cbox" }
 WIN.PARTS = { "map" }
 for _, k in ipairs(WIN.BOXES) do WIN.PARTS[#WIN.PARTS + 1] = k end
 local function LOG(fmt, ...) K.log("Window", fmt, ...) end
@@ -172,7 +172,7 @@ function W:createChildren()
     local p = C.me()
     if p then self.map:show(p:getX(), p:getY(), 900) end
     local A, Q = K.AdminPage, K.MissionPage
-    local start = { box = A and A.get().name, box2 = A and A.storyText(), mbox = Q and Q.get().title, mbox2 = Q and Q.get().story }
+    local start = { box = A and A.get().name, box2 = A and A.storyText(), mbox = Q and Q.get().title, mbox2 = Q and Q.get().story, cbox = A and A.col and A.col.name }
     for _, k in ipairs(WIN.BOXES) do
         local b = ISTextEntryBox:new(start[k] or "", 0, 0, 200, 24)
         b:initialise()

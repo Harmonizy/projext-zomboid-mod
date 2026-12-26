@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: what the player hears (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.1: what the player hears (client)
 --
 -- Only for the ears of this player: played on the own character with
 -- playSoundImpl (never sent to others) and without addSound, so no zombie

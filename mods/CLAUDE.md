@@ -2895,9 +2895,26 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
 - WAYS OUT: a.exits, chosen at opening, moved to a free square once loaded;
   leaving only within K.EXIT_REACH (admins anywhere). Time up with people
   inside = a.over, OvertimeMinutes with severe radiation, then brought back.
+- COLONIES (0.9.0, owner 2026-12-26: "everybody who dies or is born must begin in
+  the colony; travel between colonies"): d.colonies[id] = {id,n,name,x,y,w,h,px,
+  py,pz}, d.main, at most 12; the old d.colony is taken over in S.store(). Never
+  read d.colony / st.colony again: K.colonyAt(list, x, y), C.outside().
+  d.homes[name] = the colony somebody was in last (S.homesTick) = where trips end
+  and new lives begin; else d.main. New life: client "hello" sends its hours;
+  d.born[name] = "new" (died / not arrived yet) or the hours at the last login;
+  new = "new", or under 1 h and fewer than noted (S.isNew). Both ways use the
+  loading screen as a "back" trip with why = "born" | "colony": no history, no
+  statistics. Colony travel is alone, free, only from inside a colony. The
+  game's own choice of a town still shows; the player is taken away from there.
+- NOBODY IS STUCK (0.9.1, owner's rule): a shut gate and overtime do not touch the
+  ways out; a closed area brings everybody back; who is outside of every colony
+  WITHOUT a trip (way back not loaded, trip lost in a crash) has "home" = 30 s
+  standing still (S.rescue*, why = "rescue"), on the Map tab.
+- NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
+  complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
 - SKY (TWID_Sky, 0.8.1, owner 2026-12-26): day = the game's night, night = no
-  light at all. Sandbox DayLight 20 / NightLight 0 (DayDarkness is gone: a saved
-  55 would have kept the old look). World side: climate ADMIN values of floats
+  light at all. Sandbox LightByDay 5 (0.9.1, owner: "5%") / NightLight 0 (DayDarkness and
+  DayLight are gone: a saved value would have kept the old look). World side: climate ADMIN values of floats
   2, 9, 11 and colour 0 (= getColNight); d.sky / d.skyc = ours, given back when
   the option goes off. MP clients also write the FINAL values themselves on
   OnClimateTick / OnTick (Y.draw); console "[Sky] light at" shows what came from

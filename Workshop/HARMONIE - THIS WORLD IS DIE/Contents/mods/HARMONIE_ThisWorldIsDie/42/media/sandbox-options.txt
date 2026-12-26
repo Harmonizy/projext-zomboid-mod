@@ -56,6 +56,30 @@ option HARMONIE_TWID.TravelFromColonyOnly
     translation = TWID_TravelFromColonyOnly,
 }
 
+option HARMONIE_TWID.SpawnInColony
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_SpawnInColony,
+}
+
+option HARMONIE_TWID.ColonyTravel
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_ColonyTravel,
+}
+
+option HARMONIE_TWID.ProtectColony
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_ProtectColony,
+}
+
 option HARMONIE_TWID.ZombiesPerSecond
 {
     type = integer,
@@ -228,14 +252,14 @@ option HARMONIE_TWID.DarkSky
     translation = TWID_DarkSky,
 }
 
-option HARMONIE_TWID.DayLight
+option HARMONIE_TWID.LightByDay
 {
     type = integer,
     min = 0,
     max = 100,
-    default = 20,
+    default = 5,
     page = HARMONIE_TWID,
-    translation = TWID_DayLight,
+    translation = TWID_LightByDay,
 }
 
 option HARMONIE_TWID.NightLight
