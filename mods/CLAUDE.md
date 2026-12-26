@@ -5412,3 +5412,36 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   toys / 5 balls / 2 Santa hats = 1 pair, 1 star = 10 (sandbox SwapNeed* /
   SwapStarGives, 0 = off). Same item rules as giving (E.carried: event drops
   only, no favourites / worn); no tree or distance needed. Window 1120 wide.
+- RNR 1.17.0 (owner 2026-12-25: "do the plan" for the 50 Actives + "abilities
+  that hardly do anything"): (1) shared/RNR_Power.lua K.POWER = stronger
+  numbers by dial name (139; files and D_ texts keep the old ones, `d.text`
+  in RNR_Tune.lua is what the text says and is swapped for the one in use;
+  K.NUMTEXT = short texts with such numbers, K.T is wrapped for them);
+  K.INSIGHT = 36 "only shows something" abilities also give InsightXP (20 %)
+  more XP in their two skills (flag K.addingXP, shared with Lifestyle).
+  (2) shared/RNR_Cast.lua FX.CAST: seconds, anim, loop / go sound, emote,
+  noise, things {icon, need, test}, q (material / tools), pay, pre, after,
+  game. FX.lack adds FX.extra; FX.ready = every check before the use; the
+  server keeps mem.cast (S.H.cast at the start, FX.worked at the end: 65 % of
+  the time must have passed). Aim / sneak / sit: getter OR args.say of the
+  player's own game (servers may be behind). (3) client/RNR_Act.lua: own
+  action class, sounds, gestures, chime "ready again", switch in the
+  Abilities tab; client/RNR_Hone.lua: Master Edge = 3 strokes (150-180).
+  (4) follow-ups: phalanx +2 s per 3 zombies hit (30 s most), Big Show /
+  Masterwork end when the music stops, Big Show +30 s once, lullaby half
+  without an instrument. (5) own sounds are computed by tools/sounds_rnr.py
+  (numpy) -> media/sound/RNR_*.wav + scripts/RNR_sounds.txt.
+  Sandbox: StrongAbilities, InsightXP, ExtraNeeds, CastPercent, AbilitySounds,
+  AbilityNoise. New Active: add its line to FX.CAST. NOT tried in the game:
+  animations and sounds in MP, posture on a server.
+- RNR 1.17.1 (owner 2026-12-26: the lines of passives are too small, make them
+  adjustable, a clearer indicator than text): RNR_Hud.lua lines in 4 sizes
+  (pref hsz, default 2), darkness hbg, hidden lines hno; danger rows beat, new
+  rows light up. A line's fn may return a 5th value `alert` = { kind =
+  "danger" | "guide" | "row", z | x,y, icon, d }: client/RNR_Alert.lua draws an
+  arrow beside the character, red light at that side of the screen and plays
+  RNR_Alert (prefs aar / aed / asn). Its panel is 1 x 1 at 0,0 and draws outside
+  itself so that it takes no clicks. Settings window: click (no drag) on the
+  gold bar or the "!" button in the Abilities tab. Pictures: tools/alert_rnr.py.
+  C.setPref writes only the keys in its list: a new pref must be added there
+  (the sound switch of 1.17.0 was not kept for that reason).

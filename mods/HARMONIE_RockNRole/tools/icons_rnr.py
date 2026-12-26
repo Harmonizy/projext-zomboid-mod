@@ -352,6 +352,7 @@ IC = {
     'axe': (GOLD, lambda p: axe(p, 0, 0, 1.0, 30)),
     'lance': (GOLD, lambda p: lance(p, 0, 0, 1.0)),
     'radio': (GOLD, lambda p: radio(p, 0, 0, 1.0)),
+    'note': (GOLD, lambda p: note(p, 0, 0, 1.15)),
     'sword': (GOLD, lambda p: sword(p, 0, 0, 1.0, 40)),
     'key': (GOLD, lambda p: switch(p, 0, 0, 1.0)),
     'door': (GOLD, lambda p: door(p, 0, 0, 1.0)),

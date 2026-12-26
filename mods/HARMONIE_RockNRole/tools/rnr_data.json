@@ -134,8 +134,8 @@
     "type": "U",
     "en": "Masterpiece",
     "th": "ผลงานชิ้นเอก",
-    "den": "The nearest cupboard holds 25% more for good (in place of the 10%), or the nearest bed gets one step better. Needs real material.",
-    "dth": "ตู้ที่ใกล้ที่สุดจุเพิ่ม 25% ถาวร (แทนที่ 10% ไม่บวกกัน) หรือเตียงที่ใกล้ที่สุดดีขึ้น 1 ขั้น ใช้วัสดุจริง"
+    "den": "The nearest cupboard holds 25% more for good (in place of Interior Design, not on top), or the nearest bed gets one step better. Needs real material.",
+    "dth": "ตู้ที่ใกล้ที่สุดจุเพิ่ม 25% ถาวร (แทนที่ของออกแบบภายใน ไม่บวกกัน) หรือเตียงที่ใกล้ที่สุดดีขึ้น 1 ขั้น ใช้วัสดุจริง"
    }
   ]
  },
@@ -746,8 +746,8 @@
     "type": "C",
     "en": "Farm Feed",
     "th": "อาหารสูตรฟาร์ม",
-    "den": "Mixes 5 hay or grass and 1 grain for the tame animal within 3 tiles: it is full and grows a little, once a day.",
-    "dth": "ผสมหญ้า 5 กับธัญพืช 1 ให้สัตว์เลี้ยงในระยะ 3 ช่อง: อิ่มและโตขึ้นเล็กน้อย วันละครั้งต่อตัว"
+    "den": "Mixes 5 hay or grass and 1 grain for the tame animal within 3 tiles: it is full and grows 5% of its way to full size, once a day.",
+    "dth": "ผสมหญ้า 5 กับธัญพืช 1 ให้สัตว์เลี้ยงในระยะ 3 ช่อง: อิ่มและโตขึ้น 5% ของขนาดเต็มวัย วันละครั้งต่อตัว"
    },
    {
     "id": "rancher.selective_breeding",
@@ -764,8 +764,8 @@
     "type": "U",
     "en": "Pedigree",
     "th": "สายพันธุ์แท้",
-    "den": "A tame female within 5 tiles gets young from the best male within 20 tiles. If one is pregnant already, a quarter of the time is saved.",
-    "dth": "ตัวเมียในระยะ 5 ช่องจะมีลูกจากพ่อพันธุ์ที่ดีที่สุดในระยะ 20 ช่อง ถ้ามีตัวที่ท้องอยู่แล้ว เวลาตั้งท้องลดลงหนึ่งในสี่"
+    "den": "A tame female within 5 tiles gets young from the best male within 20 tiles. If one is pregnant already, 25% of the time is saved.",
+    "dth": "ตัวเมียในระยะ 5 ช่องจะมีลูกจากพ่อพันธุ์ที่ดีที่สุดในระยะ 20 ช่อง ถ้ามีตัวที่ท้องอยู่แล้ว เวลาตั้งท้องลดลง 25%"
    }
   ]
  },
@@ -1306,8 +1306,8 @@
     "type": "P",
     "en": "Pressure Bandage",
     "th": "ผ้าพันแผลฉุกเฉิน",
-    "den": "A bandage you put on halves the bleeding time of the wound under it.",
-    "dth": "พันแผลแล้ว เวลาเลือดไหลของแผลนั้นเหลือครึ่งเดียว"
+    "den": "A bandage you put on cuts the bleeding time of the wound under it by 50%.",
+    "dth": "พันแผลแล้ว เวลาเลือดไหลของแผลนั้นลดลง 50%"
    },
    {
     "id": "paramedic.calm_medic",
@@ -1875,8 +1875,8 @@
     "type": "C",
     "en": "Body Plates",
     "th": "เสริมตัวถัง",
-    "den": "Plates on a hood, door or trunk lid: a quarter of what a crash costs that part comes back.",
-    "dth": "เชื่อมแผ่นเหล็กที่ฝากระโปรง ประตู หรือฝาท้าย ความเสียหายที่ชิ้นนั้นได้รับจะคืนมาหนึ่งในสี่"
+    "den": "Plates on a hood, door or trunk lid: 25% of what a crash costs that part comes back.",
+    "dth": "เชื่อมแผ่นเหล็กที่ฝากระโปรง ประตู หรือฝาท้าย ความเสียหายที่ชิ้นนั้นได้รับจะคืนมา 25%"
    },
    {
     "id": "bodywork_mechanic.overhaul",

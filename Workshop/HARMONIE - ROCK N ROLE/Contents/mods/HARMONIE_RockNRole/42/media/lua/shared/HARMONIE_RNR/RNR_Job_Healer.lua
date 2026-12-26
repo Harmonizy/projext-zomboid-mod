@@ -247,6 +247,7 @@ S.H.herbMake = function(p, e, args)
     local master = max == 3 and (#list > 1 or (args.who and args.who ~= "") or (args.name and args.name ~= ""))
     if master then
         FX.startCd(e, GRAND)
+        FX.did(p, GRAND)
         FX.pushTimes(p, e)
         LOG("%s used %s", S.key(p), GRAND)
     end

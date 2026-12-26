@@ -46,6 +46,7 @@ J.COLORS = 3
 J.WORDS = { range = 3, stress = 30, sad = 20 }
 J.CIRCLE = { range = 12, calm = 3 }
 J.GROUP = 12
+J.ENCORE = 30        -- seconds more for a show played to its end
 J.JOY, J.IDEA = 3, 0.10
 J.LULLABY = { range = 12, panic = 40, stress = 20 }
 J.MASTER = { range = 12, xp = 0.20 }
@@ -125,8 +126,25 @@ FX.def("performer.rally", {
     end,
 })
 local BIG = "performer.big_show"
+-- a show lasts as long as somebody plays: stop and it is over, play it through and it goes on once more
+-- (with the sandbox ExtraNeeds off it just runs)
+local function show(more)
+    return function(p, e, on)
+        if not K.on("ExtraNeeds") then return end
+        if J.does(p, "music", more and "dance" or nil) then on.quiet = 0 else on.quiet = (on.quiet or 0) + 1 end
+        if on.quiet >= 3 then
+            on.till = 0
+            return FX.tell(p, "IGUI_RNR_Msg_lfOver", nil, nil, true)
+        end
+        if more and not on.more and on.till - K.nowMs() < 1500 then
+            on.more, on.till = true, on.till + J.ENCORE * 1000
+            FX.tell(p, "IGUI_RNR_Msg_lfEncore", J.ENCORE)
+            FX.pushTimes(p, e)
+        end
+    end
+end
 FX.def(BIG, {
-    cd = 1800, dur = 60,
+    cd = 1800, dur = 60, tick = show(true),
     use = function(p)
         FX.start(p, BIG)
         return true, "IGUI_RNR_Msg_lfNear", forAll(p, J.BIG.range, "IGUI_RNR_Msg_lfShow", function() end)
@@ -267,12 +285,14 @@ FX.def("artist.inspiration", {})
 FX.def("artist.lullaby", {
     cd = 300,
     use = function(p)
-        return true, "IGUI_RNR_Msg_lfNear", forAll(p, J.LULLABY.range, "IGUI_RNR_Msg_lfLullaby", function(q) ease(q, { PANIC = J.LULLABY.panic, STRESS = J.LULLABY.stress }) end)
+        -- only sung: half of it
+        local part = (not K.on("ExtraNeeds") or FX.instrument(p)) and 1 or 0.5
+        return true, "IGUI_RNR_Msg_lfNear", forAll(p, J.LULLABY.range, "IGUI_RNR_Msg_lfLullaby", function(q) ease(q, { PANIC = J.LULLABY.panic * part, STRESS = J.LULLABY.stress * part }) end)
     end,
 })
 local MASTER = "artist.masterwork"
 FX.def(MASTER, {
-    cd = 2400, dur = 60,
+    cd = 2400, dur = 60, tick = show(false),
     use = function(p)
         FX.start(p, MASTER)
         return true, "IGUI_RNR_Msg_lfNear", forAll(p, J.MASTER.range, "IGUI_RNR_Msg_lfWork", function() end)
@@ -281,16 +301,16 @@ FX.def(MASTER, {
 -- a part on top of XP that somebody gets; what we add ourselves is not counted again
 function J.onXP(p, perk, amount)
     amount = tonumber(amount) or 0
-    if J.adding or S.nudging or amount <= 0 or not K.authority() or not K.isPlayer(p) then return end
+    if K.addingXP or S.nudging or amount <= 0 or not K.authority() or not K.isPlayer(p) then return end
     local id = K.idOf(perk)
     if not id then return end
     local share = 0
     if (id == "Music" or id == "Art") and K.has(p, "artist.inspiration") then share = share + J.IDEA; K.tally("artist.inspiration", "hit") end
     if J.under(p, MASTER, J.MASTER.range) then share = share + J.MASTER.xp; K.tally(MASTER, "hit") end
     if share <= 0 then return end
-    J.adding = true
+    K.addingXP = true
     pcall(FX.xp, p, id, amount * share)
-    J.adding = false
+    K.addingXP = false
 end
 if Events and Events.AddXP then Events.AddXP.Add(function(p, perk, amount) J.onXP(p, perk, amount) end) end
 
