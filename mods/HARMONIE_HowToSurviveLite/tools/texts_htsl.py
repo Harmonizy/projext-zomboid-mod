@@ -231,7 +231,7 @@ T.update({
 })
 SB = [  # name, type, default, min, max, EN, TH, EN tip, TH tip
  ("Enabled", "boolean", True, 0, 0, "Mod on", "เปิดม็อด", "Off: no illness, no moodles, no bars.", "ปิด: ไม่มีโรค ไม่มี moodle และไม่มีหลอด"),
- ("HealthFloor", "integer", 40, 0, 60, "Illness: health stops falling at", "โรคลดเลือดต่ำสุดถึง", "0: an illness can kill.", "0: โรคทำให้ตายได้"),
+ ("HealthFloor", "integer", 50, 0, 90, "Illness: health does not fall below (percent)", "โรคลดเลือดไม่ต่ำกว่า (เปอร์เซ็นต์)", "0: an illness can kill.", "0: โรคทำให้ตายได้"),
  ("IllnessTime", "integer", 100, 10, 500, "How long illnesses last (percent)", "ระยะเวลาของโรค (เปอร์เซ็นต์)", "100: a cold lasts 48 h.", "100: หวัดนาน 48 ชม."),
  ("TreatedAt", "integer", 50, 5, 100, "Treated at (percent of the time)", "ถือว่ารักษาแล้วเมื่อลดเวลาได้ (เปอร์เซ็นต์)", "Treatment must take off this much, or the next illness follows.", "การรักษาต้องลดเวลาโรคได้เท่านี้ ไม่อย่างนั้นโรคที่ตามมาจะเกิดขึ้น"),
  ("TreatPower", "integer", 100, 10, 500, "Treatment: strength (percent)", "แรงของการรักษา (เปอร์เซ็นต์)", "Hours taken off and bar taken off.", "ชั่วโมงที่ลดได้และค่าที่ลดจากหลอด"),

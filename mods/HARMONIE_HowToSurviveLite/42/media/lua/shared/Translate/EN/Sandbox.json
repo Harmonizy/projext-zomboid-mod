@@ -2,7 +2,7 @@
     "Sandbox_HARMONIE_HTSL": "HARMONIE - How to Survive LITE",
     "Sandbox_HTSL_Enabled": "Mod on",
     "Sandbox_HTSL_Enabled_tooltip": "Off: no illness, no moodles, no bars.",
-    "Sandbox_HTSL_HealthFloor": "Illness: health stops falling at",
+    "Sandbox_HTSL_HealthFloor": "Illness: health does not fall below (percent)",
     "Sandbox_HTSL_HealthFloor_tooltip": "0: an illness can kill.",
     "Sandbox_HTSL_IllnessTime": "How long illnesses last (percent)",
     "Sandbox_HTSL_IllnessTime_tooltip": "100: a cold lasts 48 h.",

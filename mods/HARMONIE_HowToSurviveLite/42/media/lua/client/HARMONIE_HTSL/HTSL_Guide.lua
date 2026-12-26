@@ -110,7 +110,7 @@ local function on(id) return H.sv(H.ILLS[id].option) == true end
 function G.symText(s, d)
     local fx = d.fx
     if s == "stamina" then return T("IGUI_HTSL_G_Stamina", pc(fx.stamina)) end
-    if s == "bleed" then return T("IGUI_HTSL_G_Bleed", num(fx.health), num(tonumber(H.sv("HealthFloor")) or 40)) end
+    if s == "bleed" then return T("IGUI_HTSL_G_Bleed", num(fx.health), num(tonumber(H.sv("HealthFloor")) or 50) .. "%") end
     if fx.noise and fx.noise.kind == s then return T("IGUI_HTSL_G_Noise", num(fx.noise.every), num(fx.noise.radius)) end
     for stat, name in pairs(H.SYMPTOM) do
         if name == s then
@@ -222,7 +222,7 @@ function G.medPage(w, b, g, st)
 end
 function G.rulesPage(w, b)
     b:text(T("IGUI_HTSL_G_Page_rules"), COL.head, L)
-    local arg = { [3] = pc((tonumber(H.sv("TreatedAt")) or 50) / 100), [6] = num(H.ABUSE), [8] = num(tonumber(H.sv("HealthFloor")) or 40) }
+    local arg = { [3] = pc((tonumber(H.sv("TreatedAt")) or 50) / 100), [6] = num(H.ABUSE), [8] = num(tonumber(H.sv("HealthFloor")) or 50) .. "%" }
     for i = 1, 9 do
         b:gap(0.4)
         local text = arg[i] and T("IGUI_HTSL_G_Rule" .. i, arg[i]) or T("IGUI_HTSL_G_Rule" .. i)

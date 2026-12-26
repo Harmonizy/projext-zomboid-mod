@@ -251,7 +251,7 @@ function E.step(st, dt, env)
     end
     -- starts at the health of that moment: after a relief it goes on from there
     local loss = E.effects(st).health
-    if loss > 0 then st.cap = math.max(tonumber(H.sv("HealthFloor")) or 40, (st.cap or env.hp or 100) - loss * dt)
+    if loss > 0 then st.cap = math.max(tonumber(H.sv("HealthFloor")) or 50, (st.cap or env.hp or 100) - loss * dt)
     else st.cap = nil end
     return ev
 end

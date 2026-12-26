@@ -5511,7 +5511,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   per hour, ill at once?), a sandbox switch (H.DEFAULTS + texts_htsl.py SB),
   texts and a picture (tools/gen_htsl_art.py). `HTSL_Engine.lua` = the rules
   on plain tables. Do not put game calls in it.
-- Effects = the strongest, not the sum; health floor 40. 0.7.0 (owner): relief
+- Effects = the strongest, not the sum; health floor 50 % (owner, 0.7.1). 0.7.0 (owner): relief
   STOPS its symptom completely for easeH hours (no strength any more), same
   cooldown. Falling health starts again at the health of that moment (env.hp).
 - Time = hours played, at most 1 h a step (offline / sleep lag never counts).

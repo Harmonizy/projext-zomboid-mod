@@ -2,7 +2,7 @@
     "Sandbox_HARMONIE_HTSL": "HARMONIE - How to Survive LITE",
     "Sandbox_HTSL_Enabled": "เปิดม็อด",
     "Sandbox_HTSL_Enabled_tooltip": "ปิด: ไม่มีโรค ไม่มี moodle และไม่มีหลอด",
-    "Sandbox_HTSL_HealthFloor": "โรคลดเลือดต่ำสุดถึง",
+    "Sandbox_HTSL_HealthFloor": "โรคลดเลือดไม่ต่ำกว่า (เปอร์เซ็นต์)",
     "Sandbox_HTSL_HealthFloor_tooltip": "0: โรคทำให้ตายได้",
     "Sandbox_HTSL_IllnessTime": "ระยะเวลาของโรค (เปอร์เซ็นต์)",
     "Sandbox_HTSL_IllnessTime_tooltip": "100: หวัดนาน 48 ชม.",

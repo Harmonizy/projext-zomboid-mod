@@ -4,6 +4,6 @@ require=MoodleFramework,ModernStatus
 description=Simple illnesses, treated with vanilla items. Causes fill a bar (Modern Status); a full bar makes you ill. An illness lasts a fixed time; treatment makes it shorter. Take half of it away and you are fine; do nothing and some lead to a worse one. Pills are strong and quick but cannot be made and are addictive when taken too soon; fresh herbs, dried herbs, poultices, food and care all work in their own way, each with its own cooldown. Relief stops a symptom completely for some hours. Moodles show every illness, every cooldown and everything that works right now, with the numbers. 22 illnesses, 56 treatments; radiation only with THIS WORLD IS DIE. A guide in the game (right-click) explains every illness, symptom and treatment. No new items. Single player and multiplayer. English and Thai. Needs Moodle Framework and Modern Status. Do NOT use together with HARMONIE - How to Survive (the full version).
 poster=poster.png
 icon=icon.png
-modversion=0.7.0
+modversion=0.7.1
 versionMin=42.13
 incompatible=\HARMONIE_HomeMedic,\ExtensiveHealthReworkEvolved
