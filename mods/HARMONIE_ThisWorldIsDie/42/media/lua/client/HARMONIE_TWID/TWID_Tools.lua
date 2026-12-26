@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the admin tab (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.0: the admin tab (client)
 --
 -- Everything of the admins that is not opening areas (TWID_Admin), missions
 -- (TWID_MissionPage) or numbers (TWID_BalancePage): the colony and teleport
@@ -21,8 +21,7 @@ local function shift() return isShiftKeyDown and isShiftKeyDown() or false end
 function A.places()
     local st, l = C.st or {}, {}
     local function add(name, x, y, z) l[#l + 1] = { name = name, x = math.floor(x), y = math.floor(y), z = z or 0 } end
-    local c = st.colony
-    if c then add(T("IGUI_TWID_Zone_colony"), c.px, c.py, c.pz) end
+    for _, c in ipairs(st.colonies or {}) do add(c.name, c.px, c.py, c.pz) end
     for _, a in ipairs(st.areas or {}) do
         add(a.name, a.x, a.y)
         for i, e in ipairs(a.exits or {}) do add(T("IGUI_TWID_Tp_exit", a.name, tostring(i)), e.x, e.y, e.z) end
@@ -64,21 +63,41 @@ end
 
 
 -- ------------------------------------------------------------------ left: the map
+-- the colony in work: a copy of one of the list, or a new one (nil)
+function W:pickColony(q)
+    A.col = q and { id = q.id, name = q.name, x = q.x, y = q.y, w = q.w, h = q.h, px = q.px, py = q.py, pz = q.pz } or { w = 80, h = 80, name = "" }
+    self.cbox:setText(A.col.name)
+    if q then self:showColony(q) end
+end
 function W:toolsColony(x, y, w, h)
     local st = C.st
-    if not A.col then
-        local q = st.colony
-        A.col = q and { x = q.x, y = q.y, w = q.w, h = q.h, px = q.px, py = q.py, pz = q.pz } or { w = 80, h = 80 }
-    end
+    local l = st.colonies
+    local at = 0
+    for i, q in ipairs(l) do if A.col and q.id == A.col.id then at = i end end
+    if not A.col or A.col.id and at == 0 then self:pickColony(l[1]); at = #l > 0 and 1 or 0
+    elseif A.colWait and #l > A.colWait then self:pickColony(l[#l]); at = #l end
+    if A.col.id then A.colWait = nil end
     local bh = fh(S) + 10
     local bw = math.floor((w - 6) / 2)
-    local mh = h - bh * 3 - 38 - fh(S)
+    local mh = h - bh * 5 - 50 - fh(S)
     self:place(self.map, x, y, w, mh)
     self:frame(x - 1, y - 1, w + 2, mh + 2, 1, COL.line)
     self.map.coords, self.map.picked = true, nil
     self.map.hint = T("IGUI_TWID_PickColony")
     local by = self:mapJumps(x, y + mh + 8, w)
     local c = A.col
+    c.name = self.cbox:getInternalText()
+    -- which one
+    local b4 = math.floor((w - 12) / 4)
+    self:button(x, by, fit(at > 0 and T("IGUI_TWID_Col_pick", l[at].name, tostring(at), tostring(#l)) or T("IGUI_TWID_Col_new", tostring(#l)), b4 * 2 - 12), #l > 0 and function() self:pickColony(l[at < #l and at + 1 or 1]) end or nil, { w = b4 * 2, off = #l == 0, tip = T("IGUI_TWID_Col_pickTip") })
+    self:button(x + b4 * 2 + 6, by, T("IGUI_TWID_Col_add"), at > 0 and #l < K.MAX_COLONIES and function() self:pickColony(nil) end or nil, { w = b4, off = at == 0 or #l >= K.MAX_COLONIES, tip = T("IGUI_TWID_Col_addTip") })
+    local main = at > 0 and st.main == c.id
+    self:button(x + b4 * 3 + 12, by, T(main and "IGUI_TWID_Col_ismain" or "IGUI_TWID_Col_main"), at > 0 and not main and function() C.send("admin", { op = "colonyMain", id = c.id }) end or nil, { w = b4, off = at == 0 or main, tip = T("IGUI_TWID_Col_mainTip") })
+    by = by + bh + 6
+    self:txt(T("IGUI_TWID_Name"), x, by + 5, COL.text)
+    local nx = tw(T("IGUI_TWID_Name")) + 14
+    self:place(self.cbox, x + nx, by, w - nx, bh)
+    by = by + bh + 6
     self.map.draft = { x = c.x, y = c.y, shape = "box", w = c.w, h = c.h, colony = true }
     self.map.onPick = function(wx, wy) c.x, c.y = wx, wy; if not K.inColony(c, c.px or -1, c.py or -1) then c.px, c.py, c.pz = wx, wy, 0 end end
     local function size(k, sx, sw)
@@ -100,8 +119,12 @@ function W:toolsColony(x, y, w, h)
         c.px, c.py, c.pz = math.floor(p:getX()), math.floor(p:getY()), math.floor(p:getZ())
         if not c.x or not K.inColony(c, c.px, c.py) then c.x, c.y = c.px, c.py end
     end, { w = w3, tip = T("IGUI_TWID_SpawnHereTip") })
-    self:button(x + w3 + 6, by, T("IGUI_TWID_ColonySave"), c.x and function() C.send("admin", { op = "colony", x = c.x, y = c.y, w = c.w, h = c.h, px = c.px, py = c.py, pz = c.pz }) end or nil, { w = w3, gold = true, off = not c.x })
-    self:button(x + w3 * 2 + 12, by, T("IGUI_TWID_ColonyClear"), st.colony and function() C.send("admin", { op = "colonyClear" }) end or nil, { w = w3, off = not st.colony })
+    self:button(x + w3 + 6, by, T("IGUI_TWID_ColonySave"), c.x and function() if not c.id then A.colWait = #l end; C.send("admin", { op = "colony", id = c.id, name = c.name, x = c.x, y = c.y, w = c.w, h = c.h, px = c.px, py = c.py, pz = c.pz }) end or nil, { w = w3, gold = true, off = not c.x })
+    local key = "col" .. tostring(c.id)
+    local sure = A.sure == key and K.nowMs() - A.sureAt < 3000
+    self:button(x + w3 * 2 + 12, by, T(sure and "IGUI_TWID_CloseSure" or "IGUI_TWID_ColonyClear"), at > 0 and function()
+        if sure then C.send("admin", { op = "colonyClear", id = c.id }); A.sure = nil else A.sure, A.sureAt = key, K.nowMs() end
+    end or nil, { w = w3, bad = sure, off = at == 0, tip = T("IGUI_TWID_ColonyClearTip") })
 end
 function W:toolsMap(x, y, w, h)
     local bw = math.floor((w - 6) / 2)

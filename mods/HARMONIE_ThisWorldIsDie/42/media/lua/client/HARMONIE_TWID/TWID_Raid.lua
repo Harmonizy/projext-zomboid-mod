@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the bunker as the player sees it (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.0: the bunker as the player sees it (client)
 --
 -- Light in the rooms, rings at the hatches and the machine, the right-click
 -- entries and the lines of the display. What really happens is decided by

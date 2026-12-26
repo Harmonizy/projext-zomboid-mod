@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the Balance page of admins (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.0: the Balance page of admins (client)
 --
 -- What was used and how it ended: sums at the top, tables on the left, the
 -- log on the right. The server keeps all of it (TWID_Balance); this page asks

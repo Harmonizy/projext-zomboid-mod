@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the dark sky (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.9.0: the dark sky (shared)
 --
 -- Owner 2026-12-26: the day looks like the game's night, and at night nothing
 -- can be seen without a lamp. DayLight / NightLight = light of noon and of the

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the map inside our window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.0: the map inside our window (client)
 --
 -- A part of the window that shows the game's own world map (UIWorldMap, the
 -- same Java part as the map of the M key) with our areas drawn over it.
@@ -208,11 +208,10 @@ function M:draw()
     end
     local st = C.st
     if st then
-        local c = st.colony
-        if c then
+        for _, c in ipairs(st.colonies) do
             self:shape(c.x, c.y, "box", c.w, c.h, { 0.42, 0.74, 0.98 }, 0.22)
             local x, y = self:ui(c.x, c.y)
-            self:label(x, y - 9, K.T("IGUI_TWID_Colony"), { 0.62, 0.84, 1 })
+            self:label(x, y - 9, c.name, { 0.62, 0.84, 1 })
         end
         for _, a in ipairs(st.areas) do
             local col = KIND[a.cfg.kind] or KIND.normal

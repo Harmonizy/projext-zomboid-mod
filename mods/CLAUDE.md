@@ -2895,6 +2895,17 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
 - WAYS OUT: a.exits, chosen at opening, moved to a free square once loaded;
   leaving only within K.EXIT_REACH (admins anywhere). Time up with people
   inside = a.over, OvertimeMinutes with severe radiation, then brought back.
+- COLONIES (0.9.0, owner 2026-12-26: "everybody who dies or is born must begin in
+  the colony; travel between colonies"): d.colonies[id] = {id,n,name,x,y,w,h,px,
+  py,pz}, d.main, at most 12; the old d.colony is taken over in S.store(). Never
+  read d.colony / st.colony again: K.colonyAt(list, x, y), C.outside().
+  d.homes[name] = the colony somebody was in last (S.homesTick) = where trips end
+  and new lives begin; else d.main. New life: client "hello" sends its hours;
+  d.born[name] = "new" (died / not arrived yet) or the hours at the last login;
+  new = "new", or under 1 h and fewer than noted (S.isNew). Both ways use the
+  loading screen as a "back" trip with why = "born" | "colony": no history, no
+  statistics. Colony travel is alone, free, only from inside a colony. The
+  game's own choice of a town still shows; the player is taken away from there.
 - SKY (TWID_Sky, 0.8.1, owner 2026-12-26): day = the game's night, night = no
   light at all. Sandbox DayLight 20 / NightLight 0 (DayDarkness is gone: a saved
   55 would have kept the old look). World side: climate ADMIN values of floats

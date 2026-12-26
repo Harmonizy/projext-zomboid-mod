@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.0: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -32,6 +32,12 @@ function C.left(ms) return ms and math.max(0, ms - (K.nowMs() - (C.stAt or K.now
 function C.area(id)
     for _, a in ipairs(C.st and C.st.areas or {}) do if a.id == id then return a end end
     return nil
+end
+function C.colonies() return C.st and C.st.colonies or {} end
+-- outside of every colony, where it matters (there is one, and I am no admin)
+function C.outside()
+    local p = C.me()
+    return p ~= nil and #C.colonies() > 0 and not C.admin() and not K.colonyAt(C.colonies(), p:getX(), p:getY())
 end
 function C.away() return C.st and C.st.me ~= nil end
 
@@ -295,7 +301,7 @@ function C.onTick()
     if not p then return end
     if C.helloAt and now >= C.helloAt then
         C.helloAt = nil
-        C.send("hello")
+        C.send("hello", { h = tonumber(call(p, "getHoursSurvived")) })
     end
     local l = C.load
     if l then
@@ -350,6 +356,8 @@ if Events then
             C.helloAt = K.nowMs() + 2500
         end)
     end
+    -- the server may not hear of a death outside of an area
+    if Events.OnPlayerDeath then Events.OnPlayerDeath.Add(function(p) if p == C.me() then C.send("died") end end) end
     if Events.OnWeaponSwing then Events.OnWeaponSwing.Add(function(p) C.onSwing(p) end) end
 end
 

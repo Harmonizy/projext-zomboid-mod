@@ -56,6 +56,22 @@ option HARMONIE_TWID.TravelFromColonyOnly
     translation = TWID_TravelFromColonyOnly,
 }
 
+option HARMONIE_TWID.SpawnInColony
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_SpawnInColony,
+}
+
+option HARMONIE_TWID.ColonyTravel
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_ColonyTravel,
+}
+
 option HARMONIE_TWID.ZombiesPerSecond
 {
     type = integer,

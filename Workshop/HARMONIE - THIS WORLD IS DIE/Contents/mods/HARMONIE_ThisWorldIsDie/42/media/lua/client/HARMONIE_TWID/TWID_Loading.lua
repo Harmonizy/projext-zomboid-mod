@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.9.0: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -132,8 +132,9 @@ function P:draw()
     self:drawRect(0, 0, self.width, self.height, a, 0.035, 0.045, 0.040)
     local y = self:scene(l, a) + 28
     local back = l.dir == "back"
-    self:mid(T(back and "IGUI_TWID_Load_back" or "IGUI_TWID_Load_out", l.name or ""), math.max(16, self.height * 0.12 - fh(L) / 2), L, 0.96, 0.95, 0.88, a)
-    if l.why and l.why ~= "home" and back then self:mid(T("IGUI_TWID_Back_" .. l.why), self.height * 0.12 + fh(L) / 2 + 4, M, 1, 0.55, 0.42, a) end
+    self:mid(T(back and l.why ~= "born" and l.why ~= "colony" and "IGUI_TWID_Load_back" or "IGUI_TWID_Load_out", l.name or ""), math.max(16, self.height * 0.12 - fh(L) / 2), L, 0.96, 0.95, 0.88, a)
+    local calm = l.why == "born" or l.why == "colony"
+    if l.why and l.why ~= "home" and back then self:mid(T("IGUI_TWID_Back_" .. l.why), self.height * 0.12 + fh(L) / 2 + 4, M, 1, calm and 0.86 or 0.55, calm and 0.36 or 0.42, a) end
     -- three steps
     local at = l.ready and 3 or (l.hereAt and 2 or 1)
     local names = {}

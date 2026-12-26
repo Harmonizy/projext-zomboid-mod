@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.8.1: the colony on the game's own map (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.0: the colony on the game's own map (client)
 --
 -- Owner 2026-12-25: "a sign of the colony for everybody who opens the
 -- vanilla map". Drawn over the M map (and the small one, where the game has
@@ -17,9 +17,12 @@ local function LOG(fmt, ...) K.log("WorldMap", fmt, ...) end
 WM.wrapped = WM.wrapped or {}
 
 function WM.draw(map, small)
-    local c = C.st and C.st.colony
+    if not map.mapAPI then return false end
+    for _, c in ipairs(C.colonies()) do WM.sign(map, small, c) end
+    return true
+end
+function WM.sign(map, small, c)
     local api = map.mapAPI
-    if not c or not api then return false end
     local ox, oy = 0, 0
     -- the small map: its part inside a frame has its own numbers, the same for both calls
     local x, y = api:worldToUIX(c.x, c.y) + ox, api:worldToUIY(c.x, c.y) + oy
@@ -50,8 +53,8 @@ function WM.draw(map, small)
     map:drawRectBorder(px - half - 3, py - half - 3, size + 6, size + 6, 1, 0.52, 0.86, 0.46)
     if WM.tex == nil then WM.tex = getTexture("media/textures/HARMONIE_TWID/ic_house.png") or false end
     if WM.tex then map:drawTextureScaled(WM.tex, px - half, py - half, size, size, out and 0.6 or 1, 0.62, 1, 0.56) end
-    if small then return true end
-    local s, f = K.T("IGUI_TWID_Zone_colony"), UIFont.Small
+    if small then return end
+    local s, f = c.name, UIFont.Small
     local tm = getTextManager()
     local tw, th = tm:MeasureStringX(f, s), tm:getFontHeight(f)
     local ty = py + half + 6
@@ -59,7 +62,6 @@ function WM.draw(map, small)
     local tx = K.clamp(px - tw / 2, 6, math.max(6, w - tw - 6))
     map:drawRect(tx - 5, ty, tw + 10, th + 2, 0.86, 0.05, 0.08, 0.06)
     map:drawText(s, tx, ty + 1, 0.80, 1, 0.74, 1, f)
-    return true
 end
 function WM.wrap(name, small, why)
     local class = _G[name]
