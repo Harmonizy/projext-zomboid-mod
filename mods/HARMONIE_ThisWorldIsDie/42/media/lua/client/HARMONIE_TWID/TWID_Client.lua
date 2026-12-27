@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.3: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.4: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -238,7 +238,7 @@ function C.H.shield(a)
     else
         C.others[a.who] = a.on and true or nil
         local o = C.find(a.who)
-        if o then K.setShield(o, a.on == true) end
+        if o then K.setShield(o, a.on == true, true) end
     end
 end
 function C.H.rad(a)
@@ -292,6 +292,26 @@ function C.enter()
     C.send("enter")
 end
 
+-- ------------------------------------------------------------------ protected, but the game refused ghost mode
+-- The zombies this client moves and that are after this player lose their
+-- target, again and again until the protection ends. Those of other clients
+-- are done there (forced ghost on their copy of this player).
+C.FORGET_MS = 200
+function C.forget(p, now)
+    if not C.mine or now - (C.forgetAt or 0) < C.FORGET_MS then return end
+    C.forgetAt = now
+    if call(p, "isGhostMode") == true then return end
+    K.logOnce("noghost", "Client", "the game refuses ghost mode for this player: zombies are made to forget instead")
+    local list = getCell and call(getCell(), "getZombieList")
+    for i = 0, (list and list:size() or 0) - 1 do
+        local z = list:get(i)
+        if z and call(z, "getTarget") == p and call(z, "isRemoteZombie") ~= true then
+            call(z, "setTarget", nil)
+            call(z, "setTargetSeenTime", 0)
+        end
+    end
+end
+
 -- ------------------------------------------------------------------ every moment
 function C.onTick()
     local now = K.nowMs()
@@ -330,12 +350,13 @@ function C.onTick()
         K.Rad.capEndurance(p, q.v, 0)
     end
     if C.jump then C.jumpTick() end
+    C.forget(p, now)
     if now - (C.slowAt or 0) >= 1000 then
         C.slowAt = now
         if C.mine then K.setShield(p, true) end
         for name in pairs(C.others) do
             local o = C.find(name)
-            if o then K.setShield(o, true) end
+            if o then K.setShield(o, true, true) end
         end
     end
 end
