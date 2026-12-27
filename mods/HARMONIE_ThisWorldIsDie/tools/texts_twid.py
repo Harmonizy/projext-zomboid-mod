@@ -15,6 +15,7 @@ t("Tab_body", "Body", "ร่างกาย"); t("Tab_log", "Log", "บัน�
 t("Tab_sound", "Sound", "เสียง"); t("Tab_shop", "Exchange", "แลกเปลี่ยน"); t("Close", "Close", "ปิด"); t("CloseTip", "Close the window (ESC)", "ปิดหน้าต่าง (ESC)")
 t("Wait", "Waiting for the server ...", "กำลังรอข้อมูลจากเซิร์ฟเวอร์ ...")
 t("DrawError", "Part \"%1\" could not be drawn (the reason is in console.txt)", "วาดส่วน \"%1\" ไม่ได้ (ดูสาเหตุใน console.txt)")
+t("OpenMenu", "THIS WORLD IS DIE", "THIS WORLD IS DIE"); t("OpenKey", "Open the window", "เปิดหน้าต่าง"); t("OpenKeyTip", "Opens and closes THIS WORLD IS DIE.", "เปิดและปิดหน้าต่าง THIS WORLD IS DIE")
 t("Hud_drag", "Drag: move", "ลาก: ย้ายที่"); t("Hud_fold", "Fold", "ย่อ"); t("Hud_unfold", "Unfold", "ขยาย"); t("Hud_clear", "Background %1{pc}. Click or turn the wheel", "พื้นหลัง %1{pc} คลิกหรือหมุนล้อเมาส์"); t("FloatHelp", "Click: open. Drag: move.", "คลิก: เปิด  ลาก: ย้ายที่")
 # map
 t("OpenAreas", "Open areas: %1", "พื้นที่ที่เปิดอยู่: %1"); t("Colony", "Colony", "Colony")

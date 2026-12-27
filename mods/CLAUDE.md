@@ -2947,6 +2947,11 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
     not get less in 120 s, FilterMinutes counts for it (R.broken). The real speed is
     logged once ("the game's own wear of a ..."). Not yet seen on a real server.
     Favourites of the exchange: pref "fav" (item types) in HARMONIE_TWID_ui.txt.
+- 0.9.8: setGhostMode takes ONE argument from Lua in 42.23 (the JavaDocs also list
+  a forced one): "expected 1 argument, got 2" every second, red error counter, the
+  TWID_Core.lua:64 report. Now only one, and C.forget covers other protected players.
+  A player could not open the TWID and HTSL windows any more (RNR could), no error:
+  cause unknown. FL.watch logs what lies over the icon ("did not reach the icon").
 - NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
   complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
   FIRE (0.9.2, NoFireInColony): OnNewFire (next tick) + every 500 ms IsoFireManager.FireStack;

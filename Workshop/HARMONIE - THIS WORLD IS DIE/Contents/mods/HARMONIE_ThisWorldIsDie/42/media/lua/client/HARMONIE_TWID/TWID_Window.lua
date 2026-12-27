@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.7: the full screen window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.8: the full screen window (client)
 --
 -- Tabs: map, party, missions, body, log, guide (TWID_Pages.lua), explore
 -- (TWID_Admin.lua), admin (TWID_Tools.lua), one file for each of the others. Closed with the button or ESC. The map and the name box
@@ -124,7 +124,7 @@ WIN.tex = tex
 
 -- ------------------------------------------------------------------ open / close
 function K.openWindow(tab)
-    if C.load then return end
+    if C.load then LOG("not opened: still travelling (%s, ready %s)", tostring(C.load.dir), tostring(C.load.ready)) return end
     local w = WIN.instance
     if not w then
         w = W:new(0, 0, getCore():getScreenWidth(), getCore():getScreenHeight())

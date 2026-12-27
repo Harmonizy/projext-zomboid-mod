@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.7: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.8: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -244,7 +244,7 @@ function C.H.shield(a)
     else
         C.others[a.who] = a.on and true or nil
         local o = C.find(a.who)
-        if o then K.setShield(o, a.on == true, true) end
+        if o then K.setShield(o, a.on == true) end
     end
 end
 function C.H.rad(a)
@@ -313,14 +313,22 @@ end
 -- are done there (forced ghost on their copy of this player).
 C.FORGET_MS = 200
 function C.forget(p, now)
-    if not C.mine or now - (C.forgetAt or 0) < C.FORGET_MS then return end
+    if now - (C.forgetAt or 0) < C.FORGET_MS then return end
     C.forgetAt = now
-    if call(p, "isGhostMode") == true then return end
+    -- me, and the others who are protected now: whoever the game did not hide
+    local hide, any = {}, false
+    if C.mine and call(p, "isGhostMode") ~= true then hide[p], any = true, true end
+    for name in pairs(C.others) do
+        local o = C.find(name)
+        if o and o ~= p and call(o, "isGhostMode") ~= true then hide[o], any = true, true end
+    end
+    if not any then return end
     K.logOnce("noghost", "Client", "the game refuses ghost mode for this player: zombies are made to forget instead")
     local list = getCell and call(getCell(), "getZombieList")
     for i = 0, (list and list:size() or 0) - 1 do
         local z = list:get(i)
-        if z and call(z, "getTarget") == p and call(z, "isRemoteZombie") ~= true then
+        local at = z and call(z, "getTarget")
+        if at and hide[at] and call(z, "isRemoteZombie") ~= true then
             call(z, "setTarget", nil)
             call(z, "setTargetSeenTime", 0)
         end
@@ -371,7 +379,7 @@ function C.onTick()
         if C.mine then K.setShield(p, true) end
         for name in pairs(C.others) do
             local o = C.find(name)
-            if o then K.setShield(o, true, true) end
+            if o then K.setShield(o, true) end
         end
     end
 end
