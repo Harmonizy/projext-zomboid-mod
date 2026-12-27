@@ -41,7 +41,7 @@ function FX.workShare(name, action)
         if K.has(p, q.ab) then
             local ok, n = pcall(q.fn, p, action)
             if not ok then K.logOnce("work:" .. q.ab, "Work", "%s FAILED: %s", q.ab, tostring(n))
-            elseif K.isUlt(K.ABILITY[q.ab]) then ult = ult + (tonumber(n) or 0)
+            elseif K.isBig(K.ABILITY[q.ab]) then ult = ult + (tonumber(n) or 0)
             else day = day + (tonumber(n) or 0) end
             -- the game asks for the time of one action more than once
             if ok and tonumber(n) and n > 0 and not action.RNR_counted then K.tally(q.ab, "hit"); mine = true end
@@ -126,7 +126,7 @@ function FX.sum(list, what, p, a)
         if K.has(p, abId) then
             local ok, n = pcall(fn, p, a)
             if not ok then K.logOnce("sum:" .. abId, "Work", "%s FAILED: %s", abId, tostring(n))
-            elseif K.isUlt(K.ABILITY[abId]) then ult = ult + (tonumber(n) or 0)
+            elseif K.isBig(K.ABILITY[abId]) then ult = ult + (tonumber(n) or 0)
             else day = day + (tonumber(n) or 0) end
         end
     end

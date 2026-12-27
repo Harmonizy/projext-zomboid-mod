@@ -178,7 +178,7 @@ function AL.settings()
     if AL.box then return AL.box:close() end
     K.closeWindow()
     local _, sh = getCore():getScreenWidth(), getCore():getScreenHeight()
-    local o = V:new(470, math.min(sh - 40, fh(M) + 32 + WIN.ZONE() * 4 + 20 * 2 + 62 + 44 * 2 + 150), T("IGUI_RNR_Hs_title"))
+    local o = V:new(470, math.min(sh - 40, fh(M) + 32 + WIN.ZONE() * 5 + 20 * 2 + 62 + 44 * 2 + 78 + 150), T("IGUI_RNR_Hs_title"))
     AL.box = o:show()
     -- to the side: the character stays in sight
     o:setX(20)
@@ -211,12 +211,29 @@ function V:body(x, y, w, h)
     y = y + z + 44
     -- the alarm
     ix, iy = self:zone(x, y, w, z + 44, "warn", T("IGUI_RNR_Hs_alarm"), { tip = T("IGUI_RNR_Hs_alarm_t") })
-    for i, q in ipairs({ { "arrow", "way" }, { "edge", "bulb" }, { "sound", "note" } }) do
-        local on = AL.on(q[1])
-        self:iconButton(ix + (i - 1) * 52, iy, 44, q[2], function() AL.flip(q[1]); if q[1] == "sound" and AL.on("sound") and K.Act then K.Act.ui("RNR_Alert") end end, T("IGUI_RNR_Hs_" .. q[1]) .. "|" .. T(on and "IGUI_RNR_Hs_isOn" or "IGUI_RNR_Hs_isOff"), { on = on, off = not on })
+    for i, q in ipairs({ { "arrow", "way" }, { "edge", "bulb" }, { "sound", "note" }, { "ring", "gauge" } }) do
+        local ring = q[1] == "ring"
+        local on
+        if ring then on = K.Aura and K.Aura.on() else on = AL.on(q[1]) end
+        self:iconButton(ix + (i - 1) * 52, iy, 44, q[2], function() if ring then return K.Aura and K.Aura.flip() end; AL.flip(q[1]); if q[1] == "sound" and AL.on("sound") and K.Act then K.Act.ui("RNR_Alert") end end, T("IGUI_RNR_Hs_" .. q[1]) .. "|" .. T(on and "IGUI_RNR_Hs_isOn" or "IGUI_RNR_Hs_isOff"), { on = on, off = not on })
     end
-    self:button(ix + 164, iy + 6, T("IGUI_RNR_Hs_place"), HU.home, { w = w - 18 - 164, h = 32, icon = "ic_pin", tip = T("IGUI_RNR_Hs_place_t") })
+    self:button(ix + 216, iy + 6, T("IGUI_RNR_Hs_place"), HU.home, { w = w - 18 - 216, h = 32, icon = "ic_pin", tip = T("IGUI_RNR_Hs_place_t") })
     y = y + z + 52
+    -- where the lines stand: nine places; dragging puts them anywhere
+    ix, iy = self:zone(x, y, w, z + 70, "pin", T("IGUI_RNR_Hs_where"), { tip = T("IGUI_RNR_Hs_place_t") })
+    local pr = C.loadPrefs()
+    local hx, hy = tonumber(pr.hx) or 0.5, tonumber(pr.hy) or 0.8
+    for r, py in ipairs({ 0.1, 0.45, 0.8 }) do
+        for c, px in ipairs({ 0.02, 0.5, 0.98 }) do
+            local bx, by = ix + (c - 1) * 54, iy + (r - 1) * 23
+            local sel = math.abs(hx - px) < 0.01 and math.abs(hy - py) < 0.01
+            self:rect(bx, by, 50, 20, 1, sel and COL.gold or self:over(bx, by, 50, 20) and COL.line or COL.gap)
+            self:frame(bx, by, 50, 20, 1, COL.line)
+            self:hit(bx, by, 50, 20, function() HU.put(px, py) end, T("IGUI_RNR_Hs_where_t"), true)
+        end
+    end
+    self:para(T("IGUI_RNR_Hs_place_t"), ix + 172, iy + 4, w - 18 - 176, COL.dim, S, 4)
+    y = y + z + 78
     -- which lines: a picture each
     ix, iy = self:zone(x, y, w, self.height - y - 10, "list", T("IGUI_RNR_Hs_lines"), { tip = T("IGUI_RNR_Hs_lines_t") })
     local d, p = 40, C.me()

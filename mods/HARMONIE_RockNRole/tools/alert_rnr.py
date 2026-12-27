@@ -28,3 +28,10 @@ y = np.sin(np.pi * (np.arange(h) + .5) / h) ** .7
 al = (x ** 2)[None, :] * y[:, None] * 255
 Image.fromarray(np.dstack([np.full((h, w), 255.)] * 3 + [al]).astype('uint8'), 'RGBA').save(os.path.join(OUT, 'al_edge.png'), optimize=True)
 print('al_arrow, al_edge')
+# al_ring.png: a piece of a border; clear at its top (inside), bright at its lower edge (1.18.0)
+w, h = 16, 64
+y = np.arange(h) / (h - 1)
+al = np.where(y > .86, 1, .42 * (y / .86) ** 2.2)
+al[-1] = al[-2] = .55          # the outer edge is soft
+Image.fromarray(np.dstack([np.full((h, w), 255.)] * 3 + [np.repeat(al[:, None], w, 1) * 255]).astype('uint8'), 'RGBA').save(os.path.join(OUT, 'al_ring.png'), optimize=True)
+print('al_ring')

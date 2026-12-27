@@ -207,7 +207,7 @@ end
 function C.windowOf(abId)
     local d = K.FX.DEF[abId]
     if not d or not K.has(C.me(), abId) then return nil end
-    if d.window == "herbs" and K.Herbs then return function() K.closeWindow(); K.Herbs.open() end end
+    if K.ABILITY[abId].type ~= "C" and d.window == "herbs" and K.Herbs then return function() K.closeWindow(); K.Herbs.open() end end
     if K.Bench and not K.isHotbar(K.ABILITY[abId]) and K.Bench.has(abId) then return function() K.closeWindow(); K.Bench.openAny(abId) end end
     return nil
 end

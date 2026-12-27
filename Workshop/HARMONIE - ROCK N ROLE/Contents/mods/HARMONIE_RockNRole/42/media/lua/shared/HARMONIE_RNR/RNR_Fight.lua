@@ -110,7 +110,7 @@ function FX.hitZombie(z, p, w)
                 K.tally(q.ab, "hit")
                 if c.add > was then by[q.ab] = c.add - was end
             end
-            if K.isUlt(K.ABILITY[q.ab]) then ult, c.add = ult + c.add - was, was end
+            if K.isBig(K.ABILITY[q.ab]) then ult, c.add = ult + c.add - was, was end
         end
     end
     -- what somebody did to the weapon itself counts for whoever swings it (RNR_Make)
@@ -198,7 +198,7 @@ function FX.speed(what, p, item)
         if K.has(p, q.ab) then
             local ok, n = pcall(q.fn, p, item)
             if ok and tonumber(n) and n > 0 then
-                if K.isUlt(K.ABILITY[q.ab]) then ult = ult * n else f = f * n end
+                if K.isBig(K.ABILITY[q.ab]) then ult = ult * n else f = f * n end
             end
         end
     end

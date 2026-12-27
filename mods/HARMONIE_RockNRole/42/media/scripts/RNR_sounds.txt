@@ -1,13 +1,173 @@
 /* made by tools/sounds_rnr.py */
 module Base
 {
+    sound RNR_Use
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Use.wav,
+            distanceMax = 25,
+        }
+    }
+
+    sound RNR_Ult
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Ult.wav,
+            distanceMax = 30,
+        }
+    }
+
+    sound RNR_Got
+    {
+        category = UI,
+        clip
+        {
+            file = media/sound/RNR_Got.wav,
+            distanceMax = 3,
+        }
+    }
+
+    sound RNR_Power
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Power.wav,
+            distanceMax = 28,
+        }
+    }
+
+    sound RNR_Whoosh
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Whoosh.wav,
+            distanceMax = 25,
+        }
+    }
+
+    sound RNR_Shock
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Shock.wav,
+            distanceMax = 28,
+        }
+    }
+
+    sound RNR_Slam
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Slam.wav,
+            distanceMax = 30,
+        }
+    }
+
+    sound RNR_Guard
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Guard.wav,
+            distanceMax = 26,
+        }
+    }
+
+    sound RNR_Herd
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Herd.wav,
+            distanceMax = 28,
+        }
+    }
+
+    sound RNR_Flash
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Flash.wav,
+            distanceMax = 28,
+        }
+    }
+
+    sound RNR_Smoke
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Smoke.wav,
+            distanceMax = 25,
+        }
+    }
+
+    sound RNR_Anthem
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Anthem.wav,
+            distanceMax = 28,
+        }
+    }
+
+    sound RNR_Feast
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Feast.wav,
+            distanceMax = 25,
+        }
+    }
+
+    sound RNR_Calm
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Calm.wav,
+            distanceMax = 25,
+        }
+    }
+
+    sound RNR_Craft
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Craft.wav,
+            distanceMax = 25,
+        }
+    }
+
+    sound RNR_Hammer
+    {
+        category = Player,
+        clip
+        {
+            file = media/sound/RNR_Hammer.wav,
+            distanceMax = 26,
+        }
+    }
+
     sound RNR_Whistle
     {
         category = Player,
         clip
         {
             file = media/sound/RNR_Whistle.wav,
-            distanceMax = 20,
+            distanceMax = 28,
         }
     }
 
@@ -17,7 +177,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Horn.wav,
-            distanceMax = 20,
+            distanceMax = 30,
         }
     }
 
@@ -27,7 +187,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Radio.wav,
-            distanceMax = 8,
+            distanceMax = 25,
         }
     }
 
@@ -37,7 +197,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Heart.wav,
-            distanceMax = 3,
+            distanceMax = 12,
         }
     }
 
@@ -47,7 +207,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Draw.wav,
-            distanceMax = 8,
+            distanceMax = 25,
         }
     }
 
@@ -57,7 +217,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Breath.wav,
-            distanceMax = 4,
+            distanceMax = 14,
         }
     }
 
@@ -67,7 +227,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Hone.wav,
-            distanceMax = 6,
+            distanceMax = 10,
         }
     }
 
@@ -77,7 +237,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Scrape.wav,
-            distanceMax = 6,
+            distanceMax = 10,
         }
     }
 
@@ -87,7 +247,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Lid.wav,
-            distanceMax = 6,
+            distanceMax = 20,
         }
     }
 
@@ -97,7 +257,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Bell.wav,
-            distanceMax = 14,
+            distanceMax = 28,
         }
     }
 
@@ -107,7 +267,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Quiet.wav,
-            distanceMax = 3,
+            distanceMax = 12,
         }
     }
 
@@ -117,7 +277,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Drum.wav,
-            distanceMax = 16,
+            distanceMax = 28,
         }
     }
 
@@ -127,7 +287,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Go.wav,
-            distanceMax = 8,
+            distanceMax = 25,
         }
     }
 
@@ -137,7 +297,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Good.wav,
-            distanceMax = 8,
+            distanceMax = 25,
         }
     }
 
@@ -147,7 +307,7 @@ module Base
         clip
         {
             file = media/sound/RNR_Lull.wav,
-            distanceMax = 10,
+            distanceMax = 25,
         }
     }
 

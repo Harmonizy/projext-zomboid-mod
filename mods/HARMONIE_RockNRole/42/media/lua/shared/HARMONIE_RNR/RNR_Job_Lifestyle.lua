@@ -50,6 +50,8 @@ J.ENCORE = 30        -- seconds more for a show played to its end
 J.JOY, J.IDEA = 3, 0.10
 J.LULLABY = { range = 12, panic = 40, stress = 20 }
 J.MASTER = { range = 12, xp = 0.20 }
+J.STILL = { range = 15, near = 3, save = 0.60 }
+J.STEADY = { range = 8, slow = 0.50 }
 
 -- ------------------------------------------------------------------ what somebody does now
 -- this player's own game: the first action of the queue
@@ -109,19 +111,19 @@ FX.eachSecond("performer.street_show", function(p)
         if q ~= p and (FX.stat(q, "BOREDOM") or 0) > 0 then ease(q, { BOREDOM = J.SHOW.calm / 10 }); K.tally("performer.street_show", "hit") end
     end
 end)
--- fn for everybody near; the others are told who did it
-local function forAll(p, range, key, fn)
+-- fn for everybody near; the others are told whose ability it was
+local function forAll(p, abId, range, key, fn)
     local list = J.near(p, range)
     for _, q in ipairs(list) do
         fn(q)
-        if q ~= p then FX.tell(q, key, K.nameOf(p)) end
+        FX.receive(q, abId, p, nil, key, K.nameOf(p))
     end
     return #list
 end
 FX.def("performer.rally", {
     cd = 300,
     use = function(p)
-        local n = forAll(p, J.RALLY.range, "IGUI_RNR_Msg_lfRally", function(q) FX.stats(q, { ENDURANCE = J.RALLY.give }) end)
+        local n = forAll(p, "performer.rally", J.RALLY.range, "IGUI_RNR_Msg_lfRally", function(q) FX.stats(q, { ENDURANCE = J.RALLY.give }) end)
         return true, "IGUI_RNR_Msg_lfNear", n
     end,
 })
@@ -144,10 +146,10 @@ local function show(more)
     end
 end
 FX.def(BIG, {
-    cd = 1800, dur = 60, tick = show(true),
+    cd = 1800, dur = 60, tick = show(true), aura = function() return J.BIG.range end, told = "IGUI_RNR_Msg_lfShow",
     use = function(p)
         FX.start(p, BIG)
-        return true, "IGUI_RNR_Msg_lfNear", forAll(p, J.BIG.range, "IGUI_RNR_Msg_lfShow", function() end)
+        return true, "IGUI_RNR_Msg_lfNear", #J.near(p, J.BIG.range)
     end,
 })
 -- is somebody near who runs this? (world side; himself included)
@@ -249,11 +251,42 @@ local STILL = "temple_kid.still_mind"
 local function still(p) ease(p, { PANIC = 100, STRESS = 100 }) end
 FX.def(STILL, {
     cd = 1800, dur = 60, tick = still,
-    use = function(p) still(p); FX.start(p, STILL); return true, "IGUI_RNR_Msg_lfStill" end,
+    use = function(p)
+        still(p)
+        FX.start(p, STILL)
+        -- the far ones lose the one who stands still (RNR_Survive.lua is read later)
+        local n = K.Survive and K.Survive.lose(p, J.STILL.range, J.STILL.near) or 0
+        LOG("%s stands still: %d zombie(s) lost sight", K.nameOf(p), n)
+        return true, "IGUI_RNR_Msg_lfStill"
+    end,
 })
+FX.saver(STILL, function(p) return FX.running(p, STILL) and J.STILL.save or 0 end)
 
 -- ------------------------------------------------------------------ therapist
-FX.def("therapist.read_mood", {})       -- the line on the screen: client/RNR_Life.lua
+-- what makes people sad or bored takes longer: a part of every rise is taken back
+local STEADY = "therapist.steady_heart"
+FX.def(STEADY, {})
+FX.eachSecond(STEADY, function(p)
+    local now = K.nowMs()
+    for _, q in ipairs(J.near(p, J.STEADY.range)) do
+        local m = FX.memOf(q)
+        local was = m.steady
+        -- two therapists: once is enough
+        if not was or now - was.at > 700 then
+            local c, hit = { at = now }, false
+            for _, name in ipairs({ "UNHAPPINESS", "BOREDOM" }) do
+                local v = FX.stat(q, name) or 0
+                if was and now - was.at < 5000 and v > was[name] then
+                    FX.stats(q, { [name] = -(v - was[name]) * J.STEADY.slow })
+                    v, hit = FX.stat(q, name) or v, true
+                end
+                c[name] = v
+            end
+            m.steady = c
+            if hit then K.tally(STEADY, "hit") end
+        end
+    end
+end)
 whileDoing("therapist.soothing_colors", "STRESS", function() return J.COLORS end, "art")
 FX.def("therapist.kind_words", {
     cd = 300, person = J.WORDS.range,
@@ -261,7 +294,7 @@ FX.def("therapist.kind_words", {
         return FX.person(p, e, args, abId, J.WORDS.range, function(_, _, target)
             if (FX.stat(target, "STRESS") or 0) < 0.01 and (FX.stat(target, "UNHAPPINESS") or 0) < 1 then return false, "IGUI_RNR_Why_lfFine" end
             ease(target, { STRESS = J.WORDS.stress, UNHAPPINESS = J.WORDS.sad })
-            if target ~= p then FX.tell(target, "IGUI_RNR_Msg_lfKind", K.nameOf(p)) end
+            FX.receive(target, abId, p, nil, "IGUI_RNR_Msg_lfKind", K.nameOf(p))
             return true, "IGUI_RNR_Msg_lfKindDone", K.nameOf(target)
         end)
     end,
@@ -275,7 +308,7 @@ end)
 FX.def("therapist.group_session", {
     cd = 2400,
     use = function(p)
-        return true, "IGUI_RNR_Msg_lfNear", forAll(p, J.GROUP, "IGUI_RNR_Msg_lfGroup", function(q) ease(q, { STRESS = 100, BOREDOM = 100, UNHAPPINESS = 100 }) end)
+        return true, "IGUI_RNR_Msg_lfNear", forAll(p, "therapist.group_session", J.GROUP, "IGUI_RNR_Msg_lfGroup", function(q) ease(q, { STRESS = 100, BOREDOM = 100, UNHAPPINESS = 100 }) end)
     end,
 })
 
@@ -287,15 +320,15 @@ FX.def("artist.lullaby", {
     use = function(p)
         -- only sung: half of it
         local part = (not K.on("ExtraNeeds") or FX.instrument(p)) and 1 or 0.5
-        return true, "IGUI_RNR_Msg_lfNear", forAll(p, J.LULLABY.range, "IGUI_RNR_Msg_lfLullaby", function(q) ease(q, { PANIC = J.LULLABY.panic * part, STRESS = J.LULLABY.stress * part }) end)
+        return true, "IGUI_RNR_Msg_lfNear", forAll(p, "artist.lullaby", J.LULLABY.range, "IGUI_RNR_Msg_lfLullaby", function(q) ease(q, { PANIC = J.LULLABY.panic * part, STRESS = J.LULLABY.stress * part }) end)
     end,
 })
 local MASTER = "artist.masterwork"
 FX.def(MASTER, {
-    cd = 2400, dur = 60, tick = show(false),
+    cd = 2400, dur = 60, tick = show(false), aura = function() return J.MASTER.range end, told = "IGUI_RNR_Msg_lfWork",
     use = function(p)
         FX.start(p, MASTER)
-        return true, "IGUI_RNR_Msg_lfNear", forAll(p, J.MASTER.range, "IGUI_RNR_Msg_lfWork", function() end)
+        return true, "IGUI_RNR_Msg_lfNear", #J.near(p, J.MASTER.range)
     end,
 })
 -- a part on top of XP that somebody gets; what we add ourselves is not counted again

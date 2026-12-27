@@ -60,9 +60,9 @@ local function rod(p)
     return t == "Base.FishingRod" or t == "Base.CraftedFishingRod"
 end
 FX.eachSecond(PATIENT, function(p, e, mem)
-    if call(p, "isPlayerMoving") == true or not FX.onFoot(p) or not (FX.holds(p, "SPEAR") or rod(p)) then mem.shore = nil; return FX.num(p, PATIENT, 0) end
+    if call(p, "isPlayerMoving") == true or not FX.onFoot(p) or not (FX.holds(p, "SPEAR") or rod(p)) then mem.shore = nil; return FX.num(p, ID .. "water_reading", 0) end
     if mem.shore == nil then mem.shore = J.water(p, J.REACH) ~= nil end
-    FX.num(p, PATIENT, mem.shore and 1 or 0)
+    FX.num(p, ID .. "water_reading", mem.shore and 1 or 0)
 end)
 FX.saver(PATIENT, function(p, e, mem) return mem.shore and J.SAVE or 0 end)
 

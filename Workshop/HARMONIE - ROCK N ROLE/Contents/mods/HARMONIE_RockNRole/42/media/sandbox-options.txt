@@ -128,12 +128,12 @@ option HARMONIE_RNR.AbilitySounds
     translation = RNR_AbilitySounds,
 }
 
-option HARMONIE_RNR.AbilityNoise
+option HARMONIE_RNR.SkillsHeard
 {
     type = boolean,
     default = true,
     page = HARMONIE_RNR,
-    translation = RNR_AbilityNoise,
+    translation = RNR_SkillsHeard,
 }
 
 option HARMONIE_RNR.UseCaps

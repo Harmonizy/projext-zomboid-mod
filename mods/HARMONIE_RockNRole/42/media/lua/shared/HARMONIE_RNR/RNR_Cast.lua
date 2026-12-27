@@ -8,7 +8,6 @@
 --   anim     the game's own action animation; "@Read" = CharacterActionAnims.Read
 --   loop     sound while working        go     sound when it happens
 --   emote    a gesture when it happens (not while aiming)
---   noise    zombies within so many tiles hear it (when it happens)
 --   things   { { icon, need, test(p) } } what must be so right now: in the hand,
 --            near, being done ... Missing = the slot is grey, only that is said
 --   q        { needs, tool, tools } as everywhere: material and tools
@@ -18,7 +17,7 @@
 --   game     name of a small client game in place of the work
 -- }
 -- The server keeps when the work began and refuses one that was too short.
--- Sandbox: ExtraNeeds, CastPercent, AbilitySounds, AbilityNoise.
+-- Sandbox: ExtraNeeds, CastPercent, AbilitySounds, SkillsHeard. No zombie hears any of it (1.18.0).
 -- Sounds RNR_* are our own (tools/sounds_rnr.py), all others are the game's.
 --============================================================================
 
@@ -141,15 +140,15 @@ end
 local function set(list) for id, q in pairs(list) do FX.CAST[id] = q end end
 -- fighting: at once, the character is never held
 set({
-    ["security_guard.hold_the_line"] = { go = "RNR_Whistle", emote = "shout", noise = 15, things = { ARMED } },
+    ["security_guard.hold_the_line"] = { go = "RNR_Whistle", emote = "shout", things = { ARMED } },
     ["assault.breach_and_clear"] = { go = "RNR_Radio", emote = "moveout", things = { GUN } },
     ["gunner.deadeye"] = { go = "RNR_Heart", things = { { "ic_aim", "aiming", function(p) return FX.pose(p, "aim") end } } },
-    ["spear_maker.phalanx"] = { go = "RNR_Horn", emote = "shout", noise = 12 },
+    ["spear_maker.phalanx"] = { go = "RNR_Horn", emote = "shout" },
     ["assassin.chain_execution"] = { go = "RNR_Quiet", things = { SNEAK } },
     ["scout.ghost_route"] = { go = "RNR_Quiet", things = { SNEAK } },
     ["blade_instructor.blade_dance"] = { go = "RNR_Draw" },
     ["courier.second_wind"] = { go = "RNR_Breath" },
-    ["rescue_specialist.last_stand"] = { go = "RNR_Horn", emote = "shout", noise = 12, things = { { "ic_fire", "danger", function(p)
+    ["rescue_specialist.last_stand"] = { go = "RNR_Horn", emote = "shout", things = { { "ic_fire", "danger", function(p)
         return fireNear(p) or #FX.zombies(p, 8) > 0 or M.nearest(p, 3, function(o) return K.Rescue.breakable(o) end) ~= nil
     end } } },
     ["lumberjack.timber_rush"] = { go = "ChopTree", things = { AXE, TREE } },
@@ -157,19 +156,19 @@ set({
 })
 -- the workshop
 set({
-    ["furniture_maker.masterpiece"] = { sec = 12, anim = "@Build", loop = "Hammering", go = "RNR_Good", noise = 10 },
-    ["toolmaker.master_toolkit"] = { sec = 10, anim = "Craft", loop = "RepairWithWrench", go = "RNR_Good", noise = 5 },
+    ["furniture_maker.masterpiece"] = { sec = 12, anim = "@Build", loop = "Hammering", go = "RNR_Good" },
+    ["toolmaker.master_toolkit"] = { sec = 10, anim = "Craft", loop = "RepairWithWrench", go = "RNR_Good" },
     ["bladesmith.master_edge"] = { sec = 3, game = "hone", anim = "Craft", go = "RNR_Draw" },
-    ["weaponsmith.reforge"] = { sec = 15, anim = "@Build", loop = "Hammering", go = "RNR_Good", noise = 10, things = { FORGE } },
-    ["metalsmith.master_alloy"] = { sec = 15, anim = "Craft", loop = "BlowTorch", go = "RNR_Good", noise = 5, things = { FORGE } },
-    ["bodywork_mechanic.overhaul"] = { sec = 20, anim = "VehicleWorkOnMid", loop = "RepairWithWrench", go = "RNR_Good", noise = 8 },
-    ["auto_electrician.emergency_grid"] = { sec = 5, anim = "Loot", go = "GeneratorConnect", noise = 5, things = { OUT } },
+    ["weaponsmith.reforge"] = { sec = 15, anim = "@Build", loop = "Hammering", go = "RNR_Good", things = { FORGE } },
+    ["metalsmith.master_alloy"] = { sec = 15, anim = "Craft", loop = "BlowTorch", go = "RNR_Good", things = { FORGE } },
+    ["bodywork_mechanic.overhaul"] = { sec = 20, anim = "VehicleWorkOnMid", loop = "RepairWithWrench", go = "RNR_Good" },
+    ["auto_electrician.emergency_grid"] = { sec = 5, anim = "Loot", go = "GeneratorConnect", things = { OUT } },
     ["lighting_artisan.surveillance_network"] = { sec = 3, anim = "Craft", go = "RadioButton" },
     ["vessel_artisan.eternal_seal"] = { sec = 6, anim = "@Pour", go = "RNR_Lid", q = { needs = {}, tool = FLAME } },
-    ["kiln_builder.industrial_furnace"] = { sec = 20, anim = "@Paint", loop = "Plastering", go = "RNR_Good", noise = 5 },
-    ["demolition_worker.controlled_demolition"] = { sec = 3, anim = "Forage", go = "HitObjectWithSledgehammer", noise = 12 },
+    ["kiln_builder.industrial_furnace"] = { sec = 20, anim = "@Paint", loop = "Plastering", go = "RNR_Good" },
+    ["demolition_worker.controlled_demolition"] = { sec = 3, anim = "Forage", go = "HitObjectWithSledgehammer" },
     ["leatherworker.masterwork_backpack"] = { sec = 12, anim = "SewingCloth", loop = "Sewing", go = "RNR_Good" },
-    ["stone_knapper.geological_survey"] = { sec = 6, anim = "Forage", loop = "CraftMineralDepositHit", go = "MapAddSymbol", noise = 5, things = { OUT }, q = { needs = {}, tool = { types = N.HAMMER, ic = "ic_flint", key = "IGUI_RNR_Need_hammer" } } },
+    ["stone_knapper.geological_survey"] = { sec = 6, anim = "Forage", loop = "CraftMineralDepositHit", go = "MapAddSymbol", things = { OUT }, q = { needs = {}, tool = { types = N.HAMMER, ic = "ic_flint", key = "IGUI_RNR_Need_hammer" } } },
 })
 -- outdoors and kitchen
 set({
@@ -197,20 +196,30 @@ set({
 -- Lifestyle
 local PLAY = { "ic_note", "music", function(p) return does(p, "music") end }
 set({
-    ["performer.rally"] = { go = "RNR_Drum", emote = "clap", noise = 8, things = { { "ic_note", "stage", function(p) return does(p, "music", "dance") or FX.instrument(p) end } } },
+    ["performer.rally"] = { go = "RNR_Drum", emote = "clap", things = { { "ic_note", "stage", function(p) return does(p, "music", "dance") or FX.instrument(p) end } } },
     ["performer.big_show"] = { go = "RNR_Drum", things = { { "ic_note", "perform", function(p) return does(p, "music", "dance") end } } },
     ["housekeeper.hurry_up"] = { go = "RNR_Go", emote = "clap" },
     ["housekeeper.cleaning_storm"] = { sec = 8, anim = "ScrubFloor_Mop", loop = "CleanBloodScrub", go = "RNR_Good", things = { { "ic_water", "blood", bloodNear } }, q = { needs = {}, tool = { types = N.set({ "Mop", "Broom", "Broom_Twig" }), ic = "ic_tool", key = "IGUI_RNR_Need_mop" } } },
     ["temple_kid.composed_mind"] = { sec = 2, go = "RNR_Breath", things = { STILL } },
-    ["temple_kid.still_mind"] = { go = "RNR_Bell", things = { { "ic_chair", "sit", function(p) return FX.pose(p, "sit") or does(p, "zen") end } } },
+    ["temple_kid.still_mind"] = { go = "RNR_Bell" },
     ["therapist.kind_words"] = { sec = 4, go = "RNR_Good" },
     ["therapist.group_session"] = { sec = 10, go = "RNR_Bell", things = { { "ic_chair", "sit", function(p) return FX.pose(p, "sit") or does(p, "zen") end }, { "ic_people", "people", function(p) return not (srv() or (isClient and isClient())) or others(p, K.Life.GROUP) end } } },
     ["artist.lullaby"] = { sec = 6, go = "RNR_Lull" },
     ["artist.masterwork"] = { go = "RNR_Lull", things = { PLAY } },
 })
 
+-- done quickly in the field (RNR_Quick.lua)
+set({
+    ["livestock_producer.special_cuts"] = { sec = 5, anim = "Loot", loop = "ButcheringSkinCorpse", go = "RNR_Craft" },
+    ["rancher.farm_feed"] = { sec = 5, anim = "AnimalLure", loop = "LureAnimal", go = "RNR_Craft" },
+    ["toolmaker.makeshift_tools"] = { sec = 5, anim = "Craft", go = "RNR_Craft" },
+    ["bodywork_mechanic.body_plates"] = { sec = 8, anim = "VehicleWorkOnMid", loop = "BlowTorch", go = "RNR_Craft" },
+    ["auto_electrician.power_efficiency"] = { sec = 6, anim = "Craft", go = "RNR_Craft" },
+})
+
 -- ------------------------------------------------------------------ asked by FX.lack, the slots and the texts
-for _, q in pairs(FX.CAST) do if q.things or q.q then q.lack = N.lacks(q.q, q.things) end end
+function FX.castLacks() for _, q in pairs(FX.CAST) do if q.things or q.q then q.lack = N.lacks(q.q, q.things) end end end
+FX.castLacks()
 function FX.extra(p, abId, pick)
     local q = FX.CAST[abId]
     if not q or not q.lack or not K.on("ExtraNeeds") then return {} end
@@ -237,7 +246,7 @@ end
 -- the work begins: could it work at all? Said now, not after ten seconds of hammering
 S.H.cast = function(p, e, args)
     FX.heard(p, args)
-    local abId = e.eq and e.eq[math.floor(tonumber(args.slot) or 0)]
+    local abId = FX.abOf(e, args)
     local mem = FX.memOf(p)
     mem.cast = nil
     if not abId or FX.castSec(abId) <= 0 then return end
@@ -273,18 +282,54 @@ function FX.payFor(p, abId, when)
     local q = FX.CAST[abId]
     if q and q.pay == when and K.on("ExtraNeeds") then N.pay(p, q.q) end
 end
--- it happened: sound and gesture on the player's own game, noise for the zombies
+-- it happened. The player's own game: sound and gesture. Everybody within
+-- hearing: the same sound from where it was done, and its border on the ground.
+-- Nothing of it is a noise of the world, so no zombie hears it.
+FX.HEAR = 25
 function FX.did(p, abId)
     local q = FX.CAST[abId]
     FX.payFor(p, abId, true)
-    if not q then return end
-    K.toClient(p, "fx", { ab = abId })
-    if q.noise and K.on("AbilityNoise") and addSound then
-        local x, y, z = FX.pos(p)
-        local ok, err = pcall(addSound, p, math.floor(x), math.floor(y), z, q.noise, q.noise)
-        if not ok then K.logOnce("noise", "Cast", "the game took no noise: %s", tostring(err)) end
+    local x, y, z = FX.pos(p)
+    local o = FX.running(p, abId)
+    local r = FX.ringOf(abId)
+    local ring = r and { r = r.r(p, o), hold = r.hold or nil, ms = math.floor(1000 * (o and (o.till - K.nowMs()) / 1000 or r.sec or 3)) } or nil
+    K.toClient(p, "fx", { ab = abId, ring = ring, x = x, y = y, z = z })
+    if not K.on("SkillsHeard") then return end
+    for _, w in ipairs(S.players()) do
+        if w ~= p then
+            local a, b, c = FX.pos(w)
+            if math.abs(c - z) <= 1 and (a - x) ^ 2 + (b - y) ^ 2 <= FX.HEAR * FX.HEAR then
+                K.toClient(w, "fx", { ab = abId, ring = ring, x = x, y = y, z = z, by = K.nameOf(p), who = tonumber(call(p, "getOnlineID")) })
+            end
+        end
     end
 end
+
+-- ------------------------------------------------------------------ how far it reaches: shown as a border on the ground
+-- r(p) = tiles; hold = stays where it was laid; sec = shown that long when nothing runs on
+FX.RING = FX.RING or {}
+function FX.ringOf(abId) return FX.RING[abId] end
+local function ring(list) for id, fn in pairs(list) do FX.RING[id] = { r = fn } end end
+ring({
+    ["security_guard.composure"] = function() return K.Guard.CALM.range end,
+    ["lumberjack.timber_line"] = function() return K.Lumber.RANGE end,
+    ["tracker.hunting_ground"] = function() return K.Tracker.GROUND end,
+    ["trapmaker.live_capture"] = function() return K.Trapper.REACH end,
+    ["scout.ghost_route"] = function() return K.Scout.GHOST_RANGE end,
+    ["scout.recon_report"] = function() return K.Scout.RANGE end,
+    ["performer.rally"] = function() return K.Life.RALLY.range end,
+    ["performer.big_show"] = function() return K.Life.BIG.range end,
+    ["housekeeper.cleaning_storm"] = function() return K.Life.STORM end,
+    ["therapist.kind_words"] = function() return K.Life.WORDS.range end,
+    ["therapist.group_session"] = function() return K.Life.GROUP end,
+    ["artist.lullaby"] = function() return K.Life.LULLABY.range end,
+    ["artist.masterwork"] = function() return K.Life.MASTER.range end,
+    ["demolition_worker.controlled_demolition"] = function() return 1.5 end,
+    ["temple_kid.still_mind"] = function() return K.Life.STILL.range end,
+})
+FX.RING["tracker.hunting_ground"].hold = true
+FX.RING["demolition_worker.controlled_demolition"].hold = true
+FX.ring = function(abId, fn, hold, sec) FX.RING[abId] = { r = fn, hold = hold, sec = sec } end
 LOG("%d Actives with a way of using them", K.countOf(FX.CAST))
 
 return FX.CAST

@@ -22,7 +22,8 @@ K.Spearman = K.Spearman or {}
 local J = K.Spearman
 local ID = "spear_maker."
 local GRIP, COUNTER, KEEP, PHALANX = ID .. "firm_grip", ID .. "counter_thrust", ID .. "keep_distance", ID .. "phalanx"
-J.SAVE, J.BACK, J.DOWN, J.FAR, J.ADD = 0.10, 50, 20, 0.70, 0.20
+J.SAVE, J.BACK, J.DOWN, J.FAR, J.ADD = 0.10, 50, 20, 0.45, 0.20
+J.LEAD = 0.7     -- a zombie walks so many tiles while the spear is on its way: the sign to thrust comes that much earlier
 J.LINE = { more = 2, long = 1.6, wide = 0.6, save = 0.50, top = 30000 }
 local function spear(w) return FX.weaponIs(w, "SPEAR") end
 function J.reach(w) return tonumber(call(w, "getMaxRange")) or 1.2 end

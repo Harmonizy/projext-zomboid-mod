@@ -334,7 +334,7 @@ function N.wrap(why)
                 for _, q in ipairs(N.HOOK.forage) do
                     if q.cats[cat.name] and K.has(character, q.ab) then
                         local m = type(q.mult) == "function" and q.mult(character) or q.mult
-                        if K.isUlt(K.ABILITY[q.ab]) then ult = ult * m else f = f * m end
+                        if K.isBig(K.ABILITY[q.ab]) then ult = ult * m else f = f * m end
                     end
                 end
                 v = v * (1 + K.capped("Yield", f - 1, f * (ult - 1)))
@@ -540,6 +540,8 @@ function N.craft(abId, list)
     for _, q in ipairs(list) do q.sec, q.n = q.sec or 4, q.n or 1 end
 end
 local function usesOf(it) return tonumber(call(it, "getCurrentUses")) or 1 end
+-- done by a press of a slot, not in the crafting window (RNR_Quick.lua)
+function N.isQuick(abId) local a = K.ABILITY[abId]; return a ~= nil and K.isHotbar(a) end
 -- have we got it? -> ok, { have }, tools there, { what is missing: ic, key, n = how many more }
 -- q = { needs = { ... }, tool = one, tools = { several } }; the bags are walked once
 function N.stock(p, q)
@@ -604,7 +606,7 @@ S.H.craft = function(p, e, args)
         K.toClient(p, "crafted", { ok = false, ab = args.ab })
         return FX.tell(p, key, a1, nil, true)
     end
-    if not q or not K.has(p, args.ab) then return no("IGUI_RNR_Why_notOpen") end
+    if not q or N.isQuick(args.ab) or not K.has(p, args.ab) then return no("IGUI_RNR_Why_notOpen") end
     if not b or b.id ~= q.id or b.ab ~= args.ab or K.nowMs() - b.at < q.sec * 1000 - 400 or K.nowMs() - b.at > 120000 then return no("IGUI_RNR_Why_craftTime") end
     local ok, _, _, out = N.stock(p, q)
     if not ok then return no("IGUI_RNR_Why_lack", FX.lackWord(out)) end
@@ -665,7 +667,7 @@ S.H.work = function(p, e, args)
         K.toClient(p, "crafted", { ok = ok == true, ab = ab })
         return FX.tell(p, key, a1, a2, not ok)
     end
-    if not q or not K.has(p, ab) then return done(false, "IGUI_RNR_Why_notOpen") end
+    if not q or N.isQuick(ab) or not K.has(p, ab) then return done(false, "IGUI_RNR_Why_notOpen") end
     local gone = b and K.nowMs() - b.at or 0
     if not b or b.ab ~= ab or b.id ~= tostring(args.id) or gone < q.sec * 1000 - 400 or gone > 120000 then return done(false, "IGUI_RNR_Why_craftTime") end
     local it, pick

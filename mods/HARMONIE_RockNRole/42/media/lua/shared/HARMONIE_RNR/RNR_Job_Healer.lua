@@ -164,19 +164,15 @@ FX.def(GRAND, {
         return nil         -- S.herbMake starts the cooldown
     end,
 })
--- the ultimate is in a slot and ready (both sides)
-local function inSlot(eq)
-    for s = 1, K.SLOTS do if eq[s] == GRAND then return true end end
-    return false
-end
+-- three effects in one remedy: the ability is open and ready (both sides). A craft since 1.18: no slot
 function J.masterReady(p)
     if not K.has(p, GRAND) then return false end
     if K.authority() then
         local e = S.entry(p)
-        return e ~= nil and inSlot(e.eq) and FX.left(e, GRAND) <= 0
+        return e ~= nil and FX.left(e, GRAND) <= 0
     end
     local C = K.Client
-    return inSlot(C.st.eq) and math.max(K.Slots.left(K.Slots.cd, GRAND), K.Slots.left(K.Slots.on, GRAND)) <= 0
+    return C.st ~= nil and math.max(K.Slots.left(K.Slots.cd, GRAND), K.Slots.left(K.Slots.on, GRAND)) <= 0
 end
 -- how many effects may this character put into one remedy?
 function J.maxEffects(p)
