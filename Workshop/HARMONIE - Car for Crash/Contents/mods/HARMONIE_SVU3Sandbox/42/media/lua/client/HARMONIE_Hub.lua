@@ -33,7 +33,7 @@ HARMONIE_Hub = HARMONIE_Hub or {}
 local Hub = HARMONIE_Hub
 if Hub.loaded then return end
 Hub.loaded = true
-Hub.VERSION = 4
+Hub.VERSION = 5
 local Boot = HARMONIE_HubBoot or {}
 
 -- ------------------------------------------------------------------ log
@@ -792,30 +792,44 @@ local function playersAt(worldobjects, me)
     return list
 end
 
+-- Hub 5 (owner 2026-12-26: "the debug menu needs a sub menu for every mod, it
+-- is too much now"): HARMONIE debug > the mod > its options. Which card (name,
+-- H colour) a registered id belongs to; else the id itself in small letters
+-- (RNR -> rnr), else the name it gave to HARMONIE_RegisterDebug
+Hub.DEBUG_CARD = { HTSDebug = "hm", TOC = "hm", LWSV = "lws" }
+Hub.DEBUG_NAME = { lat = "Lifestyle Audio Tune" }
+function Hub.debugGroup(id) return Hub.DEBUG_CARD[id] or tostring(id):lower() end
+local function groupName(group, name)
+    for _, card in ipairs(Hub.CARDS) do if card.id == group then return T(card.name) end end
+    return name or Hub.DEBUG_NAME[group] or group
+end
+
 -- the built-in options of our own mods (each shows only if that mod is loaded)
-local function ownOptions(add, player, target)
+local function ownOptions(top, groupAdd, player, target)
     if target then return end
-    add(T("IGUI_HUB_DebugSandbox"), function(p) Hub.openSandbox(p) end)
+    top(T("IGUI_HUB_DebugSandbox"), function(p) Hub.openSandbox(p) end)
     -- Garden to Plate
     if HARMONIE_AdminPanel and HARMONIE_AdminPanel.Open then
-        add(T("IGUI_HUB_DebugGTP"), function(p) HARMONIE_AdminPanel.Open(p) end)
+        groupAdd("gtp")(T("IGUI_HUB_DebugGTP"), function(p) HARMONIE_AdminPanel.Open(p) end)
     end
     -- The Way to Attack: the weapon in hand
     if TWAWeaponDebugWindow and TWAWeaponDebugWindow.open then
         local w = call(player, "getPrimaryHandItem")
-        if w and instanceof(w, "HandWeapon") then add(T("IGUI_HUB_DebugTWA"), function(p) TWAWeaponDebugWindow.open(p, w) end) end
+        if w and instanceof(w, "HandWeapon") then groupAdd("twa")(T("IGUI_HUB_DebugTWA"), function(p) TWAWeaponDebugWindow.open(p, w) end) end
     end
-    -- How to Survive (EHR debug window)
-    if EHR and EHR.DebugV2 and EHR.DebugV2.Toggle then
-        add(T("IGUI_HUB_DebugHM"), function() EHR.DebugV2.Toggle() end)
+    -- How to Survive (EHR debug window); newer versions register it themselves
+    local registered = false
+    for _, e in ipairs(HARMONIE_HubDebug or {}) do registered = registered or e.id == "HTSDebug" end
+    if not registered and EHR and EHR.DebugV2 and EHR.DebugV2.Toggle then
+        groupAdd("hm")(T("IGUI_HUB_DebugHM"), function() EHR.DebugV2.Toggle() end)
     end
     -- Mercenary Is Life: the workbench without a gun in hand
     if HMLWorkbench and HMLWorkbench.open then
-        add(T("IGUI_HUB_DebugMIL"), function(p) HMLWorkbench.open(p, nil, true) end)
+        groupAdd("mfs")(T("IGUI_HUB_DebugMIL"), function(p) HMLWorkbench.open(p, nil, true) end)
     end
     -- Car for Crash: re-apply the vehicle tiers (after a sandbox change)
     if HARMONIE_SVU3SkillCap and HARMONIE_SVU3SkillCap.applyTiers then
-        add(T("IGUI_HUB_DebugSVU"), function() HARMONIE_SVU3SkillCap.applyTiers() end)
+        groupAdd("svu")(T("IGUI_HUB_DebugSVU"), function() HARMONIE_SVU3SkillCap.applyTiers() end)
     end
 end
 
@@ -830,33 +844,63 @@ function Hub.onDebugMenu(playerNum, context, worldobjects, test)
     local sub = ISContextMenu:getNew(context)
     context:addSubMenu(parent, sub)
     local icon = Boot.icon and Boot.icon()
-    local function adder(menu)
-        return function(label, fn)
+    -- a sub menu of `menu`, made when its first option comes
+    local function child(menu, label, pic)
+        local o = menu:addOption(label, nil, nil)
+        if pic and o then o.iconTexture = pic end
+        local m = ISContextMenu:getNew(menu)
+        menu:addSubMenu(o, m)
+        return m
+    end
+    -- add(label, fn) or add(label, fn, "folder"): one more sub menu
+    local function adder(getMenu, pic)
+        local folders = {}
+        return function(label, fn, folder)
+            local menu = getMenu()
+            if folder then
+                folders[folder] = folders[folder] or child(menu, folder, pic)
+                menu = folders[folder]
+            end
             local o = menu:addOption(label, player, function(p)
                 log("%s: debug > %s", nameOf(p), label)
                 local ok, err = pcall(fn, p)
                 if not ok then log("debug > %s FAILED: %s", label, tostring(err)) end
             end)
-            if icon and o then o.iconTexture = icon end
+            if pic and o then o.iconTexture = pic end
             return o
         end
     end
-    local function run(add, target)
-        local okO, errO = pcall(ownOptions, add, player, target)
+    local function run(menu, target)
+        local adds, menus, count = {}, {}, 0
+        local function groupAdd(group, name)
+            if not adds[group] then
+                local pic = tex("media/ui/HARMONIE_H_" .. group .. ".png") or icon
+                adds[group] = adder(function()
+                    if not menus[group] then
+                        menus[group] = child(menu, groupName(group, name), pic)
+                        count = count + 1
+                    end
+                    return menus[group]
+                end, pic)
+            end
+            return adds[group]
+        end
+        local okO, errO = pcall(ownOptions, adder(function() return menu end, icon), groupAdd, player, target)
         if not okO then logOnce("dbgown", "debug: own options failed: %s", tostring(errO)) end
         for _, e in ipairs(HARMONIE_HubDebug or {}) do
-            local ok, err = pcall(e.fn, add, player, target)
+            local ok, err = pcall(e.fn, groupAdd(Hub.debugGroup(e.id), e.name), player, target)
             if not ok then logOnce("dbg:" .. e.id, "debug: %s options failed: %s", e.id, tostring(err)) end
         end
+        logOnce("dbgmods:" .. count, "debug menu: %d mod(s), each with its own sub menu", count)
     end
-    run(adder(sub), nil)
+    run(sub, nil)
     -- the other players under the click: their own part
     for _, target in ipairs(playersAt(worldobjects, player)) do
         local tOpt = sub:addOption(T("IGUI_HUB_DebugPlayer", nameOf(target)), nil, nil)
         if icon and tOpt then tOpt.iconTexture = icon end
         local tSub = ISContextMenu:getNew(sub)
         sub:addSubMenu(tOpt, tSub)
-        run(adder(tSub), target)
+        run(tSub, target)
         if #(tSub.options or {}) == 0 then tSub:addOption(T("IGUI_HUB_DebugNothing"), nil, nil) end
     end
 end

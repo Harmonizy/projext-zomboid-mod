@@ -70,7 +70,7 @@ for _, id in ipairs({
     "courier.route_memory", "scout.noise_awareness", "assassin.blind_spot", "blade_instructor.blade_knowledge", "bladesmith.edge_inspection",
     "weaponsmith.damage_analysis", "metalsmith.metal_identification", "bodywork_mechanic.vehicle_diagnosis", "auto_electrician.electrical_diagnosis",
     "lighting_artisan.circuit_check", "vessel_artisan.clay_check", "kiln_builder.material_estimate", "demolition_worker.structural_inspection",
-    "rescue_specialist.fire_assessment", "therapist.read_mood",
+    "rescue_specialist.fire_assessment",
 }) do K.INSIGHT[id] = true end
 
 -- { text key = { dials in the order their old numbers stand in the text } }

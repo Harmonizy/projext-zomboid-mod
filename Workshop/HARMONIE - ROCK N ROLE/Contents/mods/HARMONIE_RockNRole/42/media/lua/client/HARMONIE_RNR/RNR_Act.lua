@@ -1,13 +1,14 @@
 --============================================================================
 -- HARMONIE - ROCK N ROLE 1.17.0: working, sounds and gestures of an Active (client)
 --
---   AC.go(slot, args)    from a slot: asks the server at once, or first lets
+--   AC.go(slot, args)    from a slot (or a craft ability by its name, from the crafting window): asks the server at once, or first lets
 --                        the character work (a real action with its bar)
 --   C.H.fx               it happened: its sound, its gesture
 --   C.H.castNo           the server says it could not work: the action stops
 --   AC.tick              tells when a slot is ready again
--- Table and seconds: FX.CAST (shared/RNR_Cast.lua). A sound played on the own
--- character is heard by people near through the game itself.
+-- Table and seconds: FX.CAST (shared/RNR_Cast.lua). The server tells everybody
+-- within hearing (FX.HEAR), and each computer plays the sound at the one who
+-- did it; none of it is a noise of the world, so no zombie hears it (1.18.0).
 --============================================================================
 
 require "HARMONIE_RNR/RNR_Box"
@@ -31,6 +32,13 @@ function AC.sound(name)
     local ok, id = pcall(function() return p:getEmitter():playSound(name) end)
     if not ok then K.logOnce("snd:" .. name, "Act", "the sound %s was not played: %s", name, tostring(id)); return nil end
     return id
+end
+-- of an ability somebody used, from where that character stands; only this computer plays it
+function AC.hear(q, name)
+    if not name or not q or AC.mute() then return false end
+    local ok, err = pcall(function() q:playSoundLocal(name) end)
+    if not ok then K.logOnce("at:" .. name, "Act", "the sound %s was not played there: %s", name, tostring(err)) end
+    return ok
 end
 function AC.quiet(id)
     local p = C.me()
@@ -138,11 +146,12 @@ function AC.work(abId, sec, args, name, loop, show)
 end
 
 function AC.go(slot, args)
-    local ab = C.st and C.st.eq[slot]
+    local byName = type(slot) == "string"
+    local ab = byName and slot or C.st and C.st.eq[slot]
     local p = C.me()
     if not ab or not p then return end
     args = args or {}
-    args.slot = slot
+    if byName then args.ab = ab else args.slot = slot end
     if AC.working() then return C.tell(T("IGUI_RNR_Why_casting"), true) end
     local q, sec = FX.CAST[ab], FX.castSec(ab)
     if sec > 0 then
@@ -156,10 +165,21 @@ end
 
 -- ------------------------------------------------------------------ answers of the server
 C.H.fx = function(args)
-    local q = FX.CAST[tostring(args.ab)]
+    local a = K.ABILITY[tostring(args.ab)]
+    local q = a and FX.CAST[a.id]
     local p = C.me()
     if not q or not p then return end
-    AC.sound(q.go)
+    if args.ring and K.Aura then K.Aura.show(a.id, args.ring, args) end
+    -- somebody else: heard from there; the gesture is theirs
+    local who = p
+    if args.who then
+        who = getPlayerByOnlineID and getPlayerByOnlineID(args.who) or nil
+        K.logOnce("ears", "Act", "abilities of others are heard: %s used %s, %s (logged once)", tostring(args.by), a.id, who and "in sight of the game" or "not known here")
+    end
+    AC.hear(who, K.isUlt(a) and "RNR_Ult" or "RNR_Use")
+    AC.hear(who, q.go)
+    if args.who then return end
+    if K.Bench then K.Bench.used(a.id) end
     if q.emote and p.playEmote and call(p, "isAiming") ~= true and call(p, "getVehicle") == nil then call(p, "playEmote", q.emote) end
     if q.after and K.num("CastPercent") > 0 then AC.work(args.ab, q.after[1], {}, q.after[2], nil, true) end
 end

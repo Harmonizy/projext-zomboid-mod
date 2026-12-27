@@ -4,8 +4,8 @@
 -- What an open ability has to say right now: a zombie behind you, rounds in
 -- the magazines, how far your steps are heard ... one line each, with the
 -- ability's own picture. Nothing to say = nothing on the screen.
--- Drag the gold bar on its left to move it, click it for size, darkness, which
--- lines and the alarm (RNR_Alert.lua). Looked up a few times a second, drawn from memory.
+-- Drag it anywhere to move it (not while aiming), click it for size, darkness,
+-- which lines, its place and the alarm (RNR_Alert.lua). Looked up a few times a second, drawn from memory.
 --   HU.add(ability, order, fn(p) -> text, colour, icons, tip, alert)   nil = no line
 --   alert = { kind = "danger" | "guide", ... } also shows around the character
 --   icons = { "an_deer", "to_NW" } before the text; tip = the long words,
@@ -42,7 +42,7 @@ end
 -- size, darkness, which lines: kept on this computer
 HU.SIZES = { { font = S, row = 22, icon = 20, arrow = 40 }, { font = M, row = 36, icon = 32, arrow = 56 }, { font = L, row = 48, icon = 44, arrow = 74 }, { font = L, row = 64, icon = 60, arrow = 96 } }
 HU.BACK = { 0, 35, 62, 90 }
-function HU.sizeNo() return math.max(1, math.min(#HU.SIZES, math.floor(tonumber(C.loadPrefs().hsz) or 2))) end
+function HU.sizeNo() return math.max(1, math.min(#HU.SIZES, math.floor(tonumber(C.loadPrefs().hsz) or 1))) end
 function HU.size() return HU.SIZES[HU.sizeNo()] end
 function HU.back() return tonumber(C.loadPrefs().hbg) or 62 end
 function HU.set(k, v)
@@ -54,6 +54,13 @@ end
 function HU.home()
     C.setPref("hx", "0.5")
     C.setPref("hy", "0.8")
+    if HU.panel then HU.panel.replace = true end
+end
+-- one of nine places: x, y as parts of the screen
+function HU.put(x, y)
+    C.setPref("hx", tostring(x))
+    C.setPref("hy", tostring(y))
+    LOG("the lines stand at %s, %s", tostring(x), tostring(y))
     if HU.panel then HU.panel.replace = true end
 end
 function HU.hidden(abId) return ("," .. (C.loadPrefs().hno or "") .. ","):find("," .. abId .. ",", 1, true) ~= nil end
@@ -140,8 +147,9 @@ function P:render()
     local rh, d = math.max(z.row, fh(z.font) + 4), z.icon
     local now = K.nowMs()
     self:drawRect(0, 0, self.width, self.height, HU.back() / 100, COL.dark[1], COL.dark[2], COL.dark[3])
-    local over = self.drag or (self:isMouseOver() and self:getMouseX() <= HU.GRIP + 3)
+    local over = self.drag or self:isMouseOver()
     self:drawRect(0, 0, over and HU.GRIP or 3, self.height, 1, COL.gold[1], COL.gold[2], COL.gold[3])
+    if over then self:drawRectBorder(0, 0, self.width, self.height, 1, COL.gold[1], COL.gold[2], COL.gold[3]) end
     for i, l in ipairs(HU.lines or {}) do
         local y = 2 + (i - 1) * rh
         -- danger beats in its colour, a new line lights up once
@@ -180,9 +188,9 @@ function P:render()
         self:drawText(s, x + 8, y + 5 + (i - 1) * lh, c[1], c[2], c[3], 1, S)
     end
 end
--- only the bar on the left takes the mouse; a click on a line goes to the game
+-- the whole panel can be held; while aiming every click belongs to the game
 function P:onMouseDown(x, y)
-    if x > HU.GRIP + 3 then return false end
+    if call(C.me(), "isAiming") == true then return false end
     self.down, self.drag, self.moved = true, true, 0
     self:setCapture(true)
     return true
@@ -198,10 +206,15 @@ function P:onMouseUp(x, y)
     if not self.drag then return false end
     self:setCapture(false)
     self.down, self.drag = nil, nil
-    -- only clicked: the settings
-    if (self.moved or 0) < 4 then if K.Alert then K.Alert.settings() end; return true end
+    -- hardly moved: a click, the settings
+    if (self.moved or 0) < 5 then
+        self.replace = true
+        if K.Alert then K.Alert.settings() end
+        return true
+    end
     C.setPref("hx", string.format("%.4f", self:getX() / math.max(1, (self.sw or 1920) - self.width)))
     C.setPref("hy", string.format("%.4f", self:getY() / math.max(1, (self.sh or 1080) - self.height)))
+    LOG("the lines were moved to %.0f, %.0f", self:getX(), self:getY())
     return true
 end
 function P:onMouseUpOutside(x, y) return self:onMouseUp(x, y) end
@@ -424,8 +437,8 @@ HU.add("tracker.footprint_reading", 7, function(p)
     return sign()
 end)
 -- 14 calm by the water
-HU.add("spearfisher.patient_fisher", 8, function()
-    if (HU.num["spearfisher.patient_fisher"] or 0) <= 0 then return nil end
+HU.add("spearfisher.water_reading", 8, function()
+    if (HU.num["spearfisher.water_reading"] or 0) <= 0 then return nil end
     return "+", COL.good, { "water", "energy" }, T("IGUI_RNR_Hud_patient")
 end)
 -- a good meal: yours or one a cook made for you

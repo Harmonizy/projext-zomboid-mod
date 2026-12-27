@@ -103,7 +103,7 @@ FX.def(GOLD, {
             if #FX.bleeding(target) == 0 then return false, "IGUI_RNR_Why_noBlood" end
             local n = J.hold(target, FX.bleeding(target), J.HOLD * J.STOPS)
             FX.start(p, GOLD, { to = target })
-            if target ~= p then FX.tell(target, "IGUI_RNR_Msg_goldenFor", K.nameOf(p)) end
+            FX.receive(target, abId, p, J.HOLD, "IGUI_RNR_Msg_goldenFor", K.nameOf(p))
             LOG("%s: golden minute for %s, %d wound(s) held", K.nameOf(p), K.nameOf(target), n)
             return true, "IGUI_RNR_Msg_golden", tostring(n)
         end)

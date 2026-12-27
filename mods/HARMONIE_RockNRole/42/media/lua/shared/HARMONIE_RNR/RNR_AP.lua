@@ -123,8 +123,9 @@ function S.apBook(key)
     local d = S.store()
     d.ap = d.ap or {}
     local b = d.ap[key]
-    if not b then b = { have = 0, n = 0, got = 0, paid = {}, seen = {} }; d.ap[key] = b end
+    if not b then b = { have = 0, n = 0, got = 0, paid = {}, seen = {}, jobs = S.JOBS }; d.ap[key] = b end
     b.ab = b.ab or {}
+    if (tonumber(b.jobs) or 0) < 18 then S.newPaid(b, key) end
     return b
 end
 function S.apOf(p) return S.apBook(S.key(p)) end
@@ -177,7 +178,7 @@ function S.apBackAbility(p, e, abId)
     if not b.ab[abId] then return false, "IGUI_RNR_Why_apNone" end
     -- one that runs or an ultimate that cools down stays where it is
     if K.FX and K.FX.running and K.FX.running(p, abId) then return false, "IGUI_RNR_Why_apRuns" end
-    local wait = K.isUlt(a) and K.FX and K.FX.left and K.FX.left(e, abId) or 0
+    local wait = K.isBig(a) and K.FX and K.FX.left and K.FX.left(e, abId) or 0
     if wait > 0 then return false, "IGUI_RNR_Why_ultHeld", math.ceil(wait / 1000) end
     local back = K.abBack(a, { ap = b })
     b.have = b.have + back
@@ -254,7 +255,7 @@ function K.addAP(who, amount, source, id)
 end
 
 -- ------------------------------------------------------------------ buttons
-local function abilityName(abId) return "IGUI_RNR_A_" .. tostring(abId):gsub("%.", "_") end
+local function abilityName(abId) return "IGUI_RNR_A_" .. tostring(K.MERGED[abId] or abId):gsub("%.", "_") end
 S.H.apFill = function(p, e, args)
     if args.ab ~= nil then
         local ok, why, a1

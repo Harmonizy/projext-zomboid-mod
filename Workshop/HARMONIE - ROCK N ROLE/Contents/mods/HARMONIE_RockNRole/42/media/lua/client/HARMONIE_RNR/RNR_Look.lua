@@ -205,6 +205,7 @@ function LK.world(playerNum, context, objects, test)
     if test or (tonumber(playerNum) or 0) ~= 0 or not C.st then return end
     local p = C.me()
     if not p or call(p, "getVehicle") then return end
+    if K.Bench then K.Bench.ground(context) end
     LK.sense(context, p)
     local wood, trapEye = K.has(p, "lumberjack.wood_sense"), K.has(p, "trapmaker.trap_inspection")
     local tree, trap

@@ -68,7 +68,7 @@ M.SAYS = {
     ["blade_instructor.blade_rhythm"] = function() return T("IGUI_RNR_Hud_rhythm") end,
     ["assassin.quick_recovery"] = function() return T("IGUI_RNR_Hud_quick") end,
     ["assassin.chain_execution"] = function(n) return T("IGUI_RNR_Hud_chain", whole(n)) end,
-    ["spearfisher.patient_fisher"] = function() return T("IGUI_RNR_Hud_patient") end,
+    ["spearfisher.water_reading"] = function() return T("IGUI_RNR_Hud_patient") end,
 }
 
 function M.tick()

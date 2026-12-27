@@ -2,17 +2,17 @@
 -- HARMONIE - How to Survive LITE: helpers (shared)
 --
 -- Owner 2026-12-26: gauges fill, illnesses last a fixed time, treatments take
--- hours off and cool down, relief weakens a symptom (rules: HTSL_Engine.lua).
+-- hours off and cool down, relief stops a symptom (rules: HTSL_Engine.lua).
 -- Keep it simple, treat with vanilla items.
 --
 --   HTSL_Data.lua    illnesses and medicines: a new one is a row there
 --   HTSL_Engine.lua  the rules on plain tables (no game calls)
 --   HTSL_Server.lua  SP / MP server: causes, effects, doses, sync
---   client/          moodles, Modern Status bars, right-click, guide window, debug -- they only show
+--   client/          moodles, Modern Status bars, right-click, guide window, icon, debug -- they only show
 --============================================================================
 HARMONIE_HTSL = HARMONIE_HTSL or {}
 local H = HARMONIE_HTSL
-H.VERSION = "0.6.0"
+H.VERSION = "0.8.3"
 H.NET = "HARMONIE_HTSL"
 H.KEY = "HARMONIE_HTSL"     -- player modData
 
@@ -40,6 +40,11 @@ function H.call(o, m, ...)
     return nil
 end
 function H.nameOf(p) return tostring(H.call(p, "getUsername") or "?") end
+-- the same word for a player on the server and on every client
+function H.idOf(p)
+    local mp = (isClient and isClient()) or (isServer and isServer())
+    return H.nameOf(p) .. "#" .. tostring(H.call(p, mp and "getOnlineID" or "getPlayerNum") or "")
+end
 function H.typeOf(item) return H.call(item, "getFullType") end
 function H.T(key, ...)
     local ok, s = pcall(getText, key, ...)
@@ -59,7 +64,7 @@ end
 function H.authority() return not (isClient and isClient()) end
 
 -- keep in step with sandbox-options.txt
-H.DEFAULTS = { Enabled = true, HealthFloor = 40, CauseSpeed = 100, IllnessTime = 100, TreatedAt = 50, TreatPower = 100, CooldownTime = 100, ReliefPower = 100,
+H.DEFAULTS = { Enabled = true, HealthFloor = 50, CauseSpeed = 100, IllnessTime = 100, TreatedAt = 50, TreatPower = 100, CooldownTime = 100, ReliefTime = 100, StatusRange = 3,
     CommonCold = true, Pneumonia = true, Tuberculosis = true, Aspergillosis = true, CorpseSickness = true, FoodPoisoning = true, Gastroenteritis = true, Dysentery = true,
     ToxinPoisoning = true, Trichinosis = true, Hypothermia = true, HeatStroke = true, WoundInfection = true, Cellulitis = true, Sepsis = true, Tetanus = true,
     Scabies = true, Concussion = true, Delirium = true, Insomnia = true, DrugAddiction = true, Radiation = true }

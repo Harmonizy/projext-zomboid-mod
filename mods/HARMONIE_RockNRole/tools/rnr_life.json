@@ -79,21 +79,12 @@
     "type": "P",
     "en": "Quick Broom",
     "th": "ไม้กวาดไว",
-    "den": "Cleaning takes 15% less time.",
-    "dth": "ทำความสะอาดใช้เวลาน้อยลง 15%"
-   },
-   {
-    "id": "housekeeper.easy_back",
-    "lv": 4,
-    "type": "P",
-    "en": "Easy on the Back",
-    "th": "ไม่ปวดหลัง",
-    "den": "Cleaning uses 25% less endurance.",
-    "dth": "ทำความสะอาดเสีย Endurance น้อยลง 25%"
+    "den": "Cleaning takes 15% less time. Cleaning uses 25% less endurance.",
+    "dth": "ทำความสะอาดใช้เวลาน้อยลง 15% ทำความสะอาดเสีย Endurance น้อยลง 25%"
    },
    {
     "id": "housekeeper.spotless_mood",
-    "lv": 6,
+    "lv": 4,
     "type": "P",
     "en": "Spotless Mood",
     "th": "สะอาดแล้วสบายใจ",
@@ -102,7 +93,7 @@
    },
    {
     "id": "housekeeper.hurry_up",
-    "lv": 8,
+    "lv": 6,
     "type": "A",
     "en": "Hurry Up",
     "th": "เร่งมือ",
@@ -111,12 +102,21 @@
    },
    {
     "id": "housekeeper.cleaning_storm",
-    "lv": 10,
-    "type": "U",
+    "lv": 8,
+    "type": "A",
     "en": "Cleaning Storm",
     "th": "พายุทำความสะอาด",
     "den": "All blood on the floor within 8 tiles is gone at once.",
     "dth": "คราบเลือดบนพื้นในระยะ 8 ช่องหายไปทันที"
+   },
+   {
+    "id": "housekeeper.clean_sweep",
+    "lv": 10,
+    "type": "U",
+    "en": "Clean Sweep",
+    "th": "กวาดเรียบ",
+    "den": "10 seconds: each second up to 6 zombies in front of you within 3 tiles are swept back.",
+    "dth": "10 วินาที: ทุกวินาที ซอมบี้ข้างหน้าในระยะ 3 ช่อง สูงสุด 6 ตัว ถูกกวาดถอยไป"
    }
   ],
   "circle": "lifestyle"
@@ -176,8 +176,8 @@
     "type": "U",
     "en": "Still Mind",
     "th": "ใจนิ่ง",
-    "den": "60 seconds: no panic and no stress.",
-    "dth": "60 วินาที: ไม่ตื่นตระหนกและไม่เครียดเลย"
+    "den": "60 seconds: no panic, no stress, and everything uses 60% less endurance. Zombies within 15 tiles that are farther than 3 tiles away lose you when you begin.",
+    "dth": "60 วินาที: ไม่ตื่นตระหนก ไม่เครียด และเสีย Endurance น้อยลง 60% ตอนเริ่ม ซอมบี้ในระยะ 15 ช่องที่ไกลกว่า 3 ช่องจะคลาดจากคุณ"
    }
   ],
   "circle": "lifestyle"
@@ -196,13 +196,13 @@
   "sth": "พกกล่องสีเทียนหักๆ ติดตัว ยื่นให้เลือกแท่งนึงก่อนจะถามอะไรเสมอ",
   "abilities": [
    {
-    "id": "therapist.read_mood",
+    "id": "therapist.steady_heart",
     "lv": 2,
     "type": "P",
-    "en": "Read Your Mood",
-    "th": "อ่านใจตัวเอง",
-    "den": "Your stress, boredom and unhappiness as numbers on the screen.",
-    "dth": "เห็นความเครียด ความเบื่อ และความเศร้าของตัวเองเป็นตัวเลขบนจอ"
+    "en": "Steady Heart",
+    "th": "ใจนิ่งพอให้พิง",
+    "den": "Unhappiness and boredom rise 50% slower for you and everybody within 8 tiles.",
+    "dth": "ความเศร้าและความเบื่อของคุณและทุกคนในระยะ 8 ช่องเพิ่มขึ้นช้าลง 50%"
    },
    {
     "id": "therapist.soothing_colors",
@@ -210,8 +210,8 @@
     "type": "P",
     "en": "Soothing Colours",
     "th": "สีบำบัด",
-    "den": "Stress falls by 3 every 10 seconds while you paint or sculpt.",
-    "dth": "ความเครียดลดลง 3 ทุก 10 วินาที ระหว่างวาดรูปหรือปั้น"
+    "den": "Stress falls by 3 every 10 seconds while you paint or sculpt. Others who meditate or do yoga within 12 tiles of you lose 3 more stress every 10 seconds.",
+    "dth": "ความเครียดลดลง 3 ทุก 10 วินาที ระหว่างวาดรูปหรือปั้น คนอื่นที่นั่งสมาธิหรือเล่นโยคะในระยะ 12 ช่องเครียดน้อยลงเพิ่มอีก 3 ทุก 10 วินาที"
    },
    {
     "id": "therapist.kind_words",
@@ -223,22 +223,22 @@
     "dth": "คนหนึ่งคนในระยะ 3 ช่องเครียดน้อยลง 30 และเศร้าน้อยลง 20 ถ้าเป็นผู้เล่นอื่นจะถามเขาก่อน"
    },
    {
-    "id": "therapist.quiet_circle",
-    "lv": 8,
-    "type": "P",
-    "en": "Quiet Circle",
-    "th": "วงสมาธิ",
-    "den": "Others who meditate or do yoga within 12 tiles of you lose 3 more stress every 10 seconds.",
-    "dth": "คนอื่นที่นั่งสมาธิหรือเล่นโยคะในระยะ 12 ช่องเครียดน้อยลงเพิ่มอีก 3 ทุก 10 วินาที"
-   },
-   {
     "id": "therapist.group_session",
-    "lv": 10,
-    "type": "U",
+    "lv": 8,
+    "type": "A",
     "en": "Group Session",
     "th": "บำบัดหมู่",
     "den": "Stress, boredom and unhappiness of everybody within 12 tiles are gone at once.",
     "dth": "ความเครียด ความเบื่อ และความเศร้าของทุกคนในระยะ 12 ช่องหายไปทันที"
+   },
+   {
+    "id": "therapist.calm_storm",
+    "lv": 10,
+    "type": "U",
+    "en": "Eye of the Storm",
+    "th": "ใจกลางพายุ",
+    "den": "45 seconds: you and everybody within 10 tiles feel no panic and no stress, and use 40% less endurance.",
+    "dth": "45 วินาที: คุณและทุกคนในระยะ 10 ช่องไม่ตื่นตระหนก ไม่เครียด และเสีย Endurance น้อยลง 40%"
    }
   ],
   "circle": "lifestyle"
@@ -262,8 +262,8 @@
     "type": "P",
     "en": "Joyful Work",
     "th": "งานสร้างสุข",
-    "den": "Unhappiness falls by 3 more every 10 seconds while you paint, sculpt or play music.",
-    "dth": "ความเศร้าลดเพิ่ม 3 ทุก 10 วินาที ระหว่างวาดรูป ปั้น หรือเล่นดนตรี"
+    "den": "Unhappiness falls by 3 more every 10 seconds while you paint, sculpt or play music. Finishing a painting or a sculpture takes away all boredom.",
+    "dth": "ความเศร้าลดเพิ่ม 3 ทุก 10 วินาที ระหว่างวาดรูป ปั้น หรือเล่นดนตรี วาดรูปหรือปั้นงานเสร็จหนึ่งชิ้น ความเบื่อหายหมดทันที"
    },
    {
     "id": "artist.inspiration",
@@ -275,17 +275,8 @@
     "dth": "ได้ XP ดนตรีและศิลปะเพิ่ม 10%"
    },
    {
-    "id": "artist.finished_piece",
-    "lv": 6,
-    "type": "P",
-    "en": "Finished Piece",
-    "th": "ผลงานเสร็จ",
-    "den": "Finishing a painting or a sculpture takes away all boredom.",
-    "dth": "วาดรูปหรือปั้นงานเสร็จหนึ่งชิ้น ความเบื่อหายหมดทันที"
-   },
-   {
     "id": "artist.lullaby",
-    "lv": 8,
+    "lv": 6,
     "type": "A",
     "en": "Lullaby",
     "th": "เพลงกล่อม",
@@ -294,12 +285,21 @@
    },
    {
     "id": "artist.masterwork",
-    "lv": 10,
-    "type": "U",
+    "lv": 8,
+    "type": "A",
     "en": "Masterwork",
     "th": "เพลงเอก",
     "den": "60 seconds: you and everybody within 12 tiles get 20% more XP in every skill.",
     "dth": "60 วินาที: คุณและทุกคนในระยะ 12 ช่องได้ XP ทุกสกิลเพิ่ม 20%"
+   },
+   {
+    "id": "artist.anthem",
+    "lv": 10,
+    "type": "U",
+    "en": "Anthem",
+    "th": "เพลงปลุกใจ",
+    "den": "45 seconds: you and everybody within 12 tiles get 2% endurance back every second and hit 20% harder.",
+    "dth": "45 วินาที: คุณและทุกคนในระยะ 12 ช่องได้ Endurance คืนวินาทีละ 2% และโจมตีแรงขึ้น 20%"
    }
   ],
   "circle": "lifestyle"

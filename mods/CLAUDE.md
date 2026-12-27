@@ -200,6 +200,11 @@
 - Register every right-click handler of ours through it:
   `Events.OnFill...ContextMenu.Add((HARMONIE_Ours or function(f) return f end)(handler, "TAG"))`
   -- its options get the H icon and stay together (tag `"debug"` = last).
+- Hub 5 (owner 2026-12-26: "a sub menu for every mod"): HARMONIE debug > the
+  mod > its options. `Hub.debugGroup(id)` finds the mod of a registered id
+  (Hub.DEBUG_CARD, else the card with that id); no card = the third argument of
+  `HARMONIE_RegisterDebug(id, fn, name)`. `add(label, fn, "folder")` = one sub
+  menu deeper. Sandbox values stay on top.
 - `Hub.CARDS[i].accent`: each card in its mod's window colour (Hub 3).
 - Admin / -debug only things go in the HARMONIE debug right-click
   (`Hub.onDebugMenu`); a new window of ours gets a card in `Hub.CARDS`
@@ -2895,9 +2900,31 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
 - WAYS OUT: a.exits, chosen at opening, moved to a free square once loaded;
   leaving only within K.EXIT_REACH (admins anywhere). Time up with people
   inside = a.over, OvertimeMinutes with severe radiation, then brought back.
+- COLONIES (0.9.0, owner 2026-12-26: "everybody who dies or is born must begin in
+  the colony; travel between colonies"): d.colonies[id] = {id,n,name,x,y,w,h,px,
+  py,pz}, d.main, at most 12; the old d.colony is taken over in S.store(). Never
+  read d.colony / st.colony again: K.colonyAt(list, x, y), C.outside().
+  d.homes[name] = the colony somebody was in last (S.homesTick) = where trips end
+  and new lives begin; else d.main. New life: client "hello" sends its hours;
+  d.born[name] = "new" (died / not arrived yet) or the hours at the last login;
+  new = "new", or under 1 h and fewer than noted (S.isNew). Both ways use the
+  loading screen as a "back" trip with why = "born" | "colony": no history, no
+  statistics. Colony travel is alone, free, only from inside a colony. The
+  game's own choice of a town still shows; the player is taken away from there.
+- The shield (K.setShield, 0.9.3) is ghost mode ONLY, on the loading screen and
+  after it. Never setInvulnerable again (owner: heals wounds, bugs).
+- NOBODY IS STUCK (0.9.1, owner's rule): a shut gate and overtime do not touch the
+  ways out; a closed area brings everybody back; who is outside of every colony
+  WITHOUT a trip (way back not loaded, trip lost in a crash) has "home" = 30 s
+  standing still (S.rescue*, why = "rescue"), on the Map tab.
+- NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
+  complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
+  FIRE (0.9.2, NoFireInColony): OnNewFire (next tick) + every 500 ms IsoFireManager.FireStack;
+  fires in a colony are put out (stopFire + transmitStopFire), not campfires /
+  permanent ones; players who burn there: StopBurning. Not seen in the real game.
 - SKY (TWID_Sky, 0.8.1, owner 2026-12-26): day = the game's night, night = no
-  light at all. Sandbox DayLight 20 / NightLight 0 (DayDarkness is gone: a saved
-  55 would have kept the old look). World side: climate ADMIN values of floats
+  light at all. Sandbox LightByDay 5 (0.9.1, owner: "5%") / NightLight 0 (DayDarkness and
+  DayLight are gone: a saved value would have kept the old look). World side: climate ADMIN values of floats
   2, 9, 11 and colour 0 (= getColNight); d.sky / d.skyc = ours, given back when
   the option goes off. MP clients also write the FINAL values themselves on
   OnClimateTick / OnTick (Y.draw); console "[Sky] light at" shows what came from
@@ -5451,6 +5478,33 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   gold bar or the "!" button in the Abilities tab. Pictures: tools/alert_rnr.py.
   C.setPref writes only the keys in its list: a new pref must be added there
   (the sound switch of 1.17.0 was not kept for that reason).
+- RNR 1.18.0 (owner 2026-12-26): an ultimate = gets you out of a tight spot on
+  the road (fight, escape, hold on, help the others). 26 of 38 are new:
+  shared/RNR_Survive.lua (numbers V.*). The old 26 ultimates went to step 4 as
+  Active or craft and stay outside the common limits (K.BIG / K.isBig, use
+  isBig, not isUlt, where strength is counted). To make room 26 small passives
+  were merged into a neighbour: K.MERGED[old id] = host, K.ABILITY and K.has
+  understand the old id, each keeps its own FX.def; therapist.read_mood is gone
+  (steady_heart). Old characters: S.JOBS 18, S.newJobs / S.newPaid (the old
+  ultimate stays, the new one comes with it).
+  * Others: FX.did sends "fx" to everybody within FX.HEAR 25 tiles (sandbox
+    SkillsHeard); each computer plays it at the caster with playSoundLocal.
+    addSound is never called: no zombie hears an ability. FX.receive(q, ab,
+    from, sec) = "somebody's ability reached you" (card + RNR_Got); d.aura =
+    fn -> tiles does it for everyone who walks in ("got") or out ("gotOff").
+  * Borders: FX.ring(ability, fn, hold, sec) -> client/RNR_Aura.lua, 48 quads
+    from isoToScreenX/Y (pref arn). hold = stays where it was laid.
+  * Crafting: every type C ability is in ONE window (client/RNR_Bench.lua),
+    opened by right-click on the ground; BN.KIND = its group. Crafts with a
+    cooldown go in no slot, they are asked by name (args.ab, only type C).
+    BN.both = makes AND works in (master_alloy). Quick crafts of the field are
+    Actives: shared/RNR_Quick.lua N.quick.
+  * The lines of passives: default size 1, the whole panel drags (not while
+    aiming), nine places in the settings. Spear: good distance from 45 % of the
+    reach on (J.FAR), the sign comes J.LEAD 0.7 tiles earlier.
+  * tools/sounds_rnr.py: 33 layered sounds, 44.1 kHz. Mock test: scratchpad
+    test_rnr1180.py. NOT tried in the game: zombies losing their target for
+    good, border on upper floors, planks / fire / tyres in MP, the sounds.
 
 ## How to Survive LITE (HARMONIE_HowToSurviveLite, 2026-12-25)
 - **0.5.0 (owner 2026-12-26): no stages. 22 illnesses, each stands for itself**
@@ -5469,7 +5523,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
 - Medicine never pushes an untreated illness over its end (stops at 1 h, the
   hours still count). Rest alone must be well above 1 h/h, or it only reaches
   50 % when it starts in the first minute (corpse_sickness, addiction = 2).
-- Every treatment is its own MEDS row: kind, cd, gauge, ease {symptom}, easeH. How much it heals
+- Every treatment is its own MEDS row: kind, cd, gauge, ease {symptom = true}, easeH. How much it heals
   stands in H.ILLS[id].cure (heal is built from it). Modern pill during its cooldown = no
   effect, addiction gauge +35 (id `addiction`). Pills always start
   their cooldown, the rest only when it did something.
@@ -5511,7 +5565,10 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   per hour, ill at once?), a sandbox switch (H.DEFAULTS + texts_htsl.py SB),
   texts and a picture (tools/gen_htsl_art.py). `HTSL_Engine.lua` = the rules
   on plain tables. Do not put game calls in it.
-- Effects = the strongest, not the sum, x (1 - strongest relief); health floor 40.
+- Effects = the strongest, not the sum; health floor 50 % (owner, 0.7.1). 0.7.0 (owner): relief
+  STOPS its symptom completely for easeH hours (no strength any more), same
+  cooldown. easeH is always shorter than cd (owner, 0.7.2: about 2/3 of it), so
+  one treatment alone never keeps a symptom away for good. Falling health starts again at the health of that moment (env.hp).
 - Time = hours played, at most 1 h a step (offline / sleep lag never counts).
 - The authority keeps the state in S.live[player] and writes it back into
   modData each minute (a client's own modData cannot overwrite it). MP packets:
@@ -5524,8 +5581,28 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   by itself; only the cause is words (the sandbox tip in texts_htsl.py). Rules
   changed = change IGUI_HTSL_G_Rule1..9. build() once a second -> list of
   things to draw, render() draws the visible part.
+- 0.8.0 (owner): the window also opens with a movable icon (client/HTSL_Icon.lua;
+  place in Lua/HARMONIE_HTSL_icon.txt as a part of the screen; off in Options >
+  Mods) and starts on the page "me" = the state of you and of players near you.
+  Others: client command "look" every 2 s while that page is open -> server
+  S.look measures the distance itself (sandbox StatusRange, tiles, same floor,
+  default 3, 0 = off), leaves out dead / invisible players, answers "near" at
+  most once a second. Never let the client say who or how far.
+- 0.8.1 (owner): god mode (isGodMod) = no effects at once, everything cleared
+  after 2 s (S.watchGod, on the 0.5 s tick); doses, falls and the debug options
+  do nothing meanwhile. Before: the game reset the stats, we set them again each
+  minute, so its moodles blinked. isInvulnerable is NOT looked at.
+- 0.8.3 (owner: "debug must work on yourself and on others"): debug commands take
+  `who` = H.idOf(player); the server checks the admin and finds the player among
+  everybody online. The debug page lists them all ("look" with all = true, admins
+  only); the hub's Player: <name> menu has our options too (N.debug's target).
+- 0.8.2 (owner): page "debug" in the guide window, only when H.isAdmin (admin or
+  -debug): the options of N.debug (HTSL_Menu.lua) as buttons + your state.
+- OPEN: Modern Status "fill hidden gaps" does not skip our empty bars (we only
+  do not draw them). Its GitHub copy (Nov 2025) has no matrix; the files of the
+  installed version are needed before HTSL_Bars.lua is changed.
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_v6.py (186 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_v7.py (137 checks a language: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, body TEMPERATURE, getDeathTime, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names, the bars, setPicture.

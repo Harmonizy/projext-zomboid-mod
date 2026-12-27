@@ -421,7 +421,6 @@ function TH.world(context, p, objects)
     if v then try("car", context, true, function() return TH.car(p, v) end) end
     if K.Bench then
         K.Bench.world(context, p, objects)
-        if K.has(p, "bodywork_mechanic.body_plates") and M.vehicle(p) then K.Bench.option(context, "bodywork_mechanic.body_plates", nil, true) end
     end
 end
 function TH.item(context, p, it, t)
@@ -442,9 +441,11 @@ HU.add("spear_maker.spear_reach", 3, function(p)
     local J = K.Spearman
     local far = J.reach(call(p, "getPrimaryHandItem"))
     local reach = r1(far)
-    for _, q in ipairs(FX.zombies(p, far + 4)) do
+    for _, q in ipairs(FX.zombies(p, far + 5)) do
         if q.front > 0.5 and call(p, "CanSee", q.z) then
-            local best, ok, d = q.d >= far * J.FAR and q.d <= far, q.d <= far, r1(q.d)
+            -- it walks on while the spear is on its way: the sign comes that much earlier
+            local lead = far + J.LEAD
+            local best, ok, d = q.d >= far * J.FAR and q.d <= lead, q.d <= lead, r1(q.d)
             return d .. " / " .. reach, best and COL.good or ok and COL.gold or COL.text, { "spear", best and "yes" or ok and "aim" or "wait" }, T(best and "IGUI_RNR_Hud_spearBest" or ok and "IGUI_RNR_Hud_spearNear" or "IGUI_RNR_Hud_spearFar", d, reach)
         end
     end
