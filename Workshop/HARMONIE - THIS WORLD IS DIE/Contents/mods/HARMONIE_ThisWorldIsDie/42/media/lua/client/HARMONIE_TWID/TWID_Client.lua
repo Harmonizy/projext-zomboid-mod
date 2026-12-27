@@ -278,8 +278,17 @@ function C.H.msg(a)
     if K.FX then K.FX.message(a.key, text) end
 end
 C.H.note = C.H.msg
+-- names of ready made places come as keys: everybody reads them in their own language
+local function names(t, deep)
+    for k, v in pairs(t) do
+        if type(v) == "string" then
+            if v:sub(1, 14) == "IGUI_TWID_Tpl_" then t[k] = K.T(v) end
+        elseif type(v) == "table" and deep < 8 then names(v, deep + 1) end
+    end
+end
 function C.handle(command, args)
     local fn = C.H[command]
+    if type(args) == "table" and isClient and isClient() then names(args, 0) end
     if fn then fn(type(args) == "table" and args or {}) end
 end
 function C.find(name)

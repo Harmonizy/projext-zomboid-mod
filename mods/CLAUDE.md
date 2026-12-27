@@ -2934,8 +2934,11 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   1 (0.9.5, done): the way back can be stopped after 15 s ("cancel", K.BACK_CANCEL_MS),
     party of any size (field "party" is gone; only cfg.people limits), the travel card
     never tells the number of vehicles, d.v = 3 switches every book mission on once.
-  2 (open): the server keeps 6 areas open by itself, drawn at random from the
-    templates; one that closes is replaced by another one; admins can still open more.
+  2 (0.9.5, done): S.rotateTick keeps "AutoAreas" (6) areas open (a.auto), drawn from
+    K.Templates.LIST; needs a colony; not on safehouses, players, colonies, other
+    areas, nor the last 8 places. K.MAX_AREAS counts only those of admins. On a
+    dedicated server a.name is the KEY "IGUI_TWID_Tpl_<id>"; C.handle translates
+    every such string that comes over the net. Mock tests run with AutoAreas = 0.
   3 (open): party: where each member is, names on the map, small arrows at the
     edge of the screen for members who are near.
   4 (open): filters of masks go down as in vanilla; favourites in the exchange.

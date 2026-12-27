@@ -576,7 +576,10 @@ function S.openArea(by, args)
     local a = { x = math.floor(tonumber(args.x) or -1), y = math.floor(tonumber(args.y) or -1), cfg = K.cleanCfg(args.cfg), name = K.cleanName(args.name), desc = K.cleanDesc(args.desc), tpl = K.Templates.id(args.tpl) }
     if a.x < 0 or a.y < 0 or a.x > 100000 or a.y > 100000 then return nil, "IGUI_TWID_Why_place" end
     if a.name == "" then return nil, "IGUI_TWID_Why_name" end
-    if K.countOf(d.areas) >= K.MAX_AREAS then return nil, "IGUI_TWID_Why_many", K.MAX_AREAS end
+    a.auto = args.auto == true or nil
+    local mine = 0
+    for _, o in pairs(d.areas) do if not o.auto then mine = mine + 1 end end
+    if not a.auto and mine >= K.MAX_AREAS then return nil, "IGUI_TWID_Why_many", K.MAX_AREAS end
     for _, o in pairs(d.areas) do if K.touch(a, o) then return nil, "IGUI_TWID_Why_touch", o.name end end
     for _, c in pairs(d.colonies) do if K.touch(a, c) then return nil, "IGUI_TWID_Why_touchcolony" end end
     a.id, a.by, a.openedAt = newId("a"), by, K.nowMs()
@@ -768,6 +771,7 @@ end
 -- return true, or false + reason key + argument
 S.ADMIN = {}
 function S.ADMIN.open(p, args)
+    args.auto = nil
     local a, why, a1 = S.openArea(K.nameOf(p), args)
     if not a then return false, why, a1 end
     return true
@@ -1053,6 +1057,66 @@ function S.part(name, fn, ...)
     if b.n >= 3 then b.n, b.rest = 0, K.nowMs() + 60000 end
     K.logOnce("part:" .. name .. tostring(err), "Server", "ERROR in %s: %s", name, tostring(err))
 end
+-- ------------------------------------------------------------------ areas the server opens by itself
+-- Always "AutoAreas" of them, drawn from the ready made places. One that closes
+-- (time, admin, bunker that cannot be built) is replaced by another place.
+-- Admins open what they like besides them.
+S.ROTATE_MS = 5000
+S.ROTATE_REST = 8      -- the places drawn last are not drawn again so soon
+local function claimed(a)
+    if not SafeHouse or not SafeHouse.getSafehouseList then return false end
+    local ok, l = pcall(SafeHouse.getSafehouseList)
+    if not ok or not l then K.logOnce("houses", "Server", "safehouses cannot be listed: %s", tostring(l)); return false end
+    for i = 0, l:size() - 1 do
+        local h = l:get(i)
+        local w, t = tonumber(K.call(h, "getW")) or 0, tonumber(K.call(h, "getH")) or 0
+        local x, y = tonumber(K.call(h, "getX")), tonumber(K.call(h, "getY"))
+        if x and y and K.touch(a, { x = x + w / 2, y = y + t / 2, w = w, h = t }) then return true end
+    end
+    return false
+end
+local function placeFree(d, q, map)
+    local a = { x = q.x, y = q.y, cfg = K.cleanCfg(q.cfg) }
+    for _, o in pairs(d.areas) do if o.tpl == q.id or K.touch(a, o) then return false end end
+    for _, c in pairs(d.colonies) do if K.touch(a, c) then return false end end
+    -- not on top of somebody, nor of a safehouse
+    for _, p in pairs(map) do if K.inArea(a, p:getX(), p:getY(), 50) then return false end end
+    return not claimed(a)
+end
+function S.rotateTick(d, now, map)
+    if now - (S.rotateAt or 0) < S.ROTATE_MS then return end
+    S.rotateAt = now
+    local want = K.num("AutoAreas")
+    -- without a colony there is no place to come from
+    if want < 1 or K.countOf(d.colonies) == 0 then return end
+    local n = 0
+    for _, id in ipairs(K.keys(d.areas)) do
+        local a = d.areas[id]
+        if a.auto and a.bk and a.bk.bad then S.closeArea(id, "no bunker")
+        elseif a.auto then n = n + 1 end
+    end
+    if n >= want then return end
+    d.drawn = d.drawn or {}
+    local rest, fresh, free = {}, {}, {}
+    for _, id in ipairs(d.drawn) do rest[id] = true end
+    for _, q in ipairs(K.Templates.LIST) do
+        if placeFree(d, q, map) then
+            free[#free + 1] = q
+            if not rest[q.id] then fresh[#fresh + 1] = q end
+        end
+    end
+    local from = #fresh > 0 and fresh or free
+    if #from == 0 then K.logOnce("rotate", "Server", "no ready made place is free for an area"); return end
+    local q = from[K.rand(1, #from)]
+    -- one at a time: the next one follows in a few seconds
+    local key = "IGUI_TWID_Tpl_" .. q.id
+    -- a server does not know the languages of the players: they get the key (C.handle)
+    local a, why = S.openArea(nil, { x = q.x, y = q.y, cfg = q.cfg, tpl = q.id, auto = true, name = isServer and isServer() and key or K.T(key) })
+    d.drawn[#d.drawn + 1] = q.id
+    while #d.drawn > S.ROTATE_REST do table.remove(d.drawn, 1) end
+    if not a then LOG("place %s could not be opened: %s", q.id, tostring(why)) end
+end
+
 function S.onTick()
     if not K.authority() then return end
     local now = K.nowMs()
@@ -1091,6 +1155,7 @@ function S.onTick()
         S.part("Exits", function() for _, a in pairs(d.areas) do S.checkExits(a) end end)
         S.part("Radiation", K.Rad.tick, d, now, map)
         S.part("Homes", S.homesTick, map)
+        S.part("Rotate", S.rotateTick, d, now, map)
         S.part("Rescue", S.rescueTick, map, now)
         S.part("Sky", K.Sky.tick, d, now)
         S.part("Missions", K.Missions.tick, d, now, map)
