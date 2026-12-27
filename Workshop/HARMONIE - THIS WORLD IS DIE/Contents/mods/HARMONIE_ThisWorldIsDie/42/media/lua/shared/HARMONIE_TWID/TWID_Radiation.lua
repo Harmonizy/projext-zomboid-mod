@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.5: radiation, masks and filters (shared;
+-- HARMONIE - THIS WORLD IS DIE 0.9.6: radiation, masks and filters (shared;
 -- it counts only where the world lives, like TWID_Server)
 --
 -- Owner 2026-12-25: 0 - 100, TWO points take one percent off the top of the

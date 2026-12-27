@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.5: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.9.6: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -741,6 +741,30 @@ function S.PARTY.kick(p, name, args)
     end
 end
 function S.PARTY.ready(p, name, args) local q = S.partyOf(name); if q then q.ready[name] = args.on == true or nil end end
+-- where the others are, for everybody in a party (TWID_Party.lua)
+function S.matesTick(d, map)
+    for _, q in pairs(S.parties) do
+        local l = {}
+        for _, m in ipairs(q.members) do
+            local p, t = map[m], d.people[m]
+            if p and #q.members > 1 then
+                local e = { n = m, x = math.floor(p:getX()), y = math.floor(p:getY()), z = math.floor(p:getZ()), w = "out" }
+                if t and t.stage ~= "in" and t.stage ~= "guard" then e.w = "travel"
+                elseif t and t.dir == "out" then e.w, e.a = "area", t.areaName
+                else
+                    local c = K.colonyAt(d.colonies, e.x, e.y)
+                    if c then e.w, e.a = "colony", c.name end
+                end
+                l[#l + 1] = e
+            end
+        end
+        for _, m in ipairs(l) do
+            local others = {}
+            for _, o in ipairs(l) do if o ~= m then others[#others + 1] = o end end
+            K.toClient(map[m.n], "mates", { l = others })
+        end
+    end
+end
 function S.partyTick(map, now)
     for _, qid in ipairs(K.keys(S.parties)) do
         local q = S.parties[qid]
@@ -1155,6 +1179,7 @@ function S.onTick()
         S.part("Exits", function() for _, a in pairs(d.areas) do S.checkExits(a) end end)
         S.part("Radiation", K.Rad.tick, d, now, map)
         S.part("Homes", S.homesTick, map)
+        S.part("Mates", S.matesTick, d, map)
         S.part("Rotate", S.rotateTick, d, now, map)
         S.part("Rescue", S.rescueTick, map, now)
         S.part("Sky", K.Sky.tick, d, now)

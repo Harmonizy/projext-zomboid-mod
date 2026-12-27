@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.5: the colony on the game's own map (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.6: the colony on the game's own map (client)
 --
 -- Owner 2026-12-25: "a sign of the colony for everybody who opens the
 -- vanilla map". Drawn over the M map (and the small one, where the game has
@@ -19,7 +19,23 @@ WM.wrapped = WM.wrapped or {}
 function WM.draw(map, small)
     if not map.mapAPI then return false end
     for _, c in ipairs(C.colonies()) do WM.sign(map, small, c) end
+    for _, m in ipairs(K.Party and K.Party.spots() or {}) do WM.mate(map, small, m) end
     return true
+end
+-- somebody of the party: a dot and the name (the small map: only the dot)
+function WM.mate(map, small, m)
+    local x, y = map.mapAPI:worldToUIX(m.x, m.y), map.mapAPI:worldToUIY(m.x, m.y)
+    local w, h, c = map:getWidth(), map:getHeight(), K.Party.COL
+    if x < 4 or y < 4 or x > w - 4 or y > h - 4 then return end
+    map:drawRect(x - 5, y - 5, 10, 10, 0.95, 0.03, 0.04, 0.04)
+    map:drawRect(x - 3, y - 3, 6, 6, 1, c[1], c[2], c[3])
+    if small then return end
+    local tm, f = getTextManager(), UIFont.Small
+    local tw, th = tm:MeasureStringX(f, m.n), tm:getFontHeight(f)
+    local tx, ty = K.clamp(x - tw / 2, 6, math.max(6, w - tw - 6)), y + 9
+    if ty + th > h - 4 then ty = y - 11 - th end
+    map:drawRect(tx - 5, ty, tw + 10, th + 2, 0.86, 0.05, 0.08, 0.06)
+    map:drawText(m.n, tx, ty + 1, c[1], c[2], c[3], 1, f)
 end
 function WM.sign(map, small, c)
     local api = map.mapAPI

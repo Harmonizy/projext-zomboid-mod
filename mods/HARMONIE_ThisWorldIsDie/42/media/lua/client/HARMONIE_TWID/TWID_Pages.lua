@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.5: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.6: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -220,7 +220,11 @@ function W:page_party(x, y, w, h)
             self:rect(x + 22, yy + rh / 2 - 5, 10, 10, 1, not m.online and COL.off or ok and COL.good or COL.gold)
             self:txt(fit(m.name, lw - 330), x + 42, yy + 9, COL.text)
             local s = not m.online and "offline" or m.stage and (m.stage == "in" or m.stage == "guard") and "inarea" or m.stage and "travel" or m.name == q.leader and "leader" or m.ready and "isready" or "waiting"
-            self:txtR(T("IGUI_TWID_Party_" .. s), x + lw - (lead and 110 or 24), yy + 9, COL.dim)
+            -- where they are; whether they are ready says the square, and the words while they are in a colony
+            local mate = m.online and K.Party and K.Party.of(m.name)
+            local words = T("IGUI_TWID_Party_" .. s)
+            if mate and mate.w == "area" then words = K.Party.where(mate) elseif mate and mate.w ~= "travel" then words = K.Party.where(mate) .. " / " .. words end
+            self:txtR(fit(words, lw - (lead and 160 or 74) - math.min(tw(m.name), lw - 330)), x + lw - (lead and 110 or 24), yy + 9, COL.dim)
             if lead and m.name ~= me then self:button(x + lw - 98, yy + 4, T("IGUI_TWID_Kick"), function() C.send("kick", { who = m.name }) end, { w = 80, h = rh - 8 }) end
             yy = yy + rh + 6
         end

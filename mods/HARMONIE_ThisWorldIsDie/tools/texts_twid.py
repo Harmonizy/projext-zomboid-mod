@@ -33,6 +33,7 @@ t("Party_help", "Press \"I am ready\". The leader then starts the trip for every
 t("Party_helplead", "You lead this party. When everybody is ready, choose an area on the Map tab and press Travel. Either all go or nobody.", "คุณเป็นหัวหน้าปาร์ตี้ เมื่อทุกคนพร้อม ให้เลือกพื้นที่ในแท็บแผนที่แล้วกดเดินทาง ถ้าที่ว่างไม่พอทั้งปาร์ตี้ จะไม่มีใครถูกส่งไป")
 t("Party_offline", "offline", "ออฟไลน์"); t("Party_inarea", "in the area", "อยู่ในพื้นที่"); t("Party_travel", "travelling", "กำลังเดินทาง")
 t("Party_leader", "leader", "หัวหน้า"); t("Party_isready", "ready", "พร้อม"); t("Party_waiting", "not ready", "ยังไม่พร้อม")
+t("Mate_travel", "travelling", "กำลังเดินทาง"); t("Mate_out", "outside", "อยู่ข้างนอก"); t("Mate_more", "and %1 more", "และอีก %1 คน")
 t("Party_ready", "ready", "พร้อมแล้ว"); t("Party_loading", "loading", "กำลังโหลด")
 t("Accept", "Accept", "รับ"); t("Decline", "Decline", "ปฏิเสธ"); t("Kick", "Remove", "เอาออก"); t("Leave", "Leave the party", "ออกจากปาร์ตี้")
 t("Ready", "I am ready", "พร้อมแล้ว"); t("NotReady", "Not ready yet", "ยังไม่พร้อม"); t("Invite", "Invite", "เชิญ"); t("InParty", "In a party", "มีปาร์ตี้แล้ว")

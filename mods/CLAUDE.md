@@ -2939,8 +2939,9 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
     areas, nor the last 8 places. K.MAX_AREAS counts only those of admins. On a
     dedicated server a.name is the KEY "IGUI_TWID_Tpl_<id>"; C.handle translates
     every such string that comes over the net. Mock tests run with AutoAreas = 0.
-  3 (open): party: where each member is, names on the map, small arrows at the
-    edge of the screen for members who are near.
+  3 (0.9.6, done): S.matesTick sends "mates" once a second to everybody in a party;
+    TWID_Party.lua keeps it (PA.mates, PA.spots) for the small window, the Party tab,
+    both maps and the arrows at the edge of the screen (PA.NEAR = 120 tiles).
   4 (open): filters of masks go down as in vanilla; favourites in the exchange.
 - NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
   complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
