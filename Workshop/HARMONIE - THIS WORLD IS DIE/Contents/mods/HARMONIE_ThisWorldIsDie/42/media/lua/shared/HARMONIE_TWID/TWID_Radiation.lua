@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.6: radiation, masks and filters (shared;
+-- HARMONIE - THIS WORLD IS DIE 0.9.7: radiation, masks and filters (shared;
 -- it counts only where the world lives, like TWID_Server)
 --
 -- Owner 2026-12-25: 0 - 100, TWO points take one percent off the top of the
@@ -56,6 +56,7 @@ R.WEAR = { 0.5, 1, 2 }              -- how fast a filter is used up, by the leve
 -- how long a filter lasts against the one of a gas mask
 R.QUALITY = { gasmask = 1, respirator = 0.75, rag = 0.25, tank = 1.5 }
 R.live = R.live or {}
+R.broken = R.broken or {}          -- kinds of masks the game does not use up when asked to
 
 function R.on() return K.on("Enabled") and K.on("Radiation") end
 function R.cap(v) return 1 - math.floor(K.clamp(v, 0, 100) / 2) / 100 end
@@ -244,16 +245,32 @@ function R.stepOne(d, name, p, dt, now)
         if before < n and r.v >= n then R.tell(p, "IGUI_TWID_Msg_rad_" .. n, nil, true); LOG("%s has %d radiation (%s, level %d)", name, n, zone, lv) end
     end
     -- the filter
-    if m and m.ok and raw > 0 and not safe then
-        local was = m.left
-        m.left = math.max(0, was - dt * R.WEAR[raw] / (K.num("FilterMinutes") * 60 * R.QUALITY[m.kind]))
-        if m.left < 0.0005 then m.left = 0 end
+    local own = m and K.on("FilterVanilla") and not R.broken[m.kind]
+    local known = own and l.wear == m.item
+    if m and raw > 0 and not safe and (m.ok or known and l.left > 0) then
+        local was = known and l.left or m.left
+        if own then
+            -- the game itself uses it up (R.wearTick), here is only looked what is left
+            if not known or m.left ~= was then l.same = 0 else l.same = l.same + dt end
+            if l.same >= 120 then
+                R.broken[m.kind] = true
+                LOG("the game does not use up the filter of a %s: the minutes of the sandbox count instead", m.kind)
+            end
+            if not known then l.wore, l.first = 0, m.left end
+            l.wore = l.wore + dt
+            if l.wore >= 60 and m.left < l.first then K.logOnce("rate:" .. m.kind, "Radiation", "the game's own wear of a %s: %.2f percent a minute", m.kind, (l.first - m.left) / l.wore * 6000) end
+            l.wear, l.how, l.wearAt, l.left = m.item, m.kind == "tank" and "drainSCBA" or "drainGasMask", now, m.left
+        else
+            l.wear = nil
+            m.left = math.max(0, was - dt * R.WEAR[raw] / (K.num("FilterMinutes") * 60 * R.QUALITY[m.kind]))
+            if m.left < 0.0005 then m.left = 0 end
+        end
         R.setLeft(p, m.item, m.left, math.floor(was * 50) ~= math.floor(m.left * 50) or m.left == 0)
         for _, n in ipairs({ 25, 10 }) do
             if was > n / 100 and m.left <= n / 100 then R.tell(p, "IGUI_TWID_Msg_filter", tostring(n), true) end
         end
         if m.left == 0 then m.ok = false; K.Balance.count("filters", 1); R.tell(p, "IGUI_TWID_Msg_filterEmpty", nil, true); LOG("%s: filter used up (%s)", name, m.kind) end
-    end
+    else l.wear = nil end
     -- the body
     if R.capEndurance(p, r.v, 0.01) and isServer and isServer() and syncPlayerStats then pcall(syncPlayerStats, p, bit()) end
     l.lv = lv
@@ -268,6 +285,13 @@ function R.stepOne(d, name, p, dt, now)
         })
     end
 end
+-- every tick, as the game does it in bad air of its own: its own method, its own speed
+function R.wearTick()
+    if not K.authority() then return end
+    local now = K.nowMs()
+    for _, l in pairs(R.live) do if l.wear and now - l.wearAt < 2500 then call(l.wear, l.how) end end
+end
+if Events and Events.OnTick then Events.OnTick.Add(function() R.wearTick() end) end
 function R.tick(d, now, map)
     local dt = R.at and math.min(5, (now - R.at) / 1000) or 0
     R.at = now

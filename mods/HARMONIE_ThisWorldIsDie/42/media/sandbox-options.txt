@@ -252,6 +252,14 @@ option HARMONIE_TWID.BurnChance
     translation = TWID_BurnChance,
 }
 
+option HARMONIE_TWID.FilterVanilla
+{
+    type = boolean,
+    default = true,
+    page = HARMONIE_TWID,
+    translation = TWID_FilterVanilla,
+}
+
 option HARMONIE_TWID.FilterMinutes
 {
     type = integer,

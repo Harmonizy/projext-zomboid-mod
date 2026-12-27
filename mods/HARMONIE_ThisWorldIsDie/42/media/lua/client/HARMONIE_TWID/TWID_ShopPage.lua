@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.6: the Exchange tab (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.7: the Exchange tab (client)
 --
 -- Points for things. Everybody: the list in groups, what one can pay for is
 -- bright. Admins also: a form for one line of the list, and the search of
@@ -32,11 +32,29 @@ function P.info(ft)
     end
     return q
 end
--- cheap ones first
+-- favourites: kept on this computer, by the type of the thing
+function P.favs()
+    local s = C.loadPrefs().fav or ""
+    if P.favOf ~= s then
+        P.favOf, P.favSet = s, {}
+        for ft in s:gmatch("[^,]+") do P.favSet[ft] = true end
+    end
+    return P.favSet
+end
+function P.toggle(ft)
+    local f, l = P.favs(), {}
+    for k in pairs(f) do if k ~= ft then l[#l + 1] = k end end
+    if not f[ft] then l[#l + 1] = ft end
+    table.sort(l)
+    C.setPref("fav", #l > 0 and table.concat(l, ",") or nil)
+end
+-- favourites first, then cheap ones first
 function P.shown()
-    local l = {}
-    for _, q in ipairs(P.list or {}) do if P.cat == "all" or P.info(q.item).group == P.cat then l[#l + 1] = q end end
-    table.sort(l, function(a, b) if a.price ~= b.price then return a.price < b.price end return a.id < b.id end)
+    local l, f = {}, P.favs()
+    for _, q in ipairs(P.list or {}) do if P.cat == "all" or P.cat == "fav" and f[q.item] or P.info(q.item).group == P.cat then l[#l + 1] = q end end
+    table.sort(l, function(a, b)
+        if (f[a.item] == true) ~= (f[b.item] == true) then return f[a.item] == true end
+        if a.price ~= b.price then return a.price < b.price end return a.id < b.id end)
     return l
 end
 function W:shopRow(q, x, y, w, why)
@@ -59,6 +77,9 @@ function W:shopRow(q, x, y, w, why)
         bx = bx - 38
         self:button(bx, y + (h - bh) / 2, "", function() P.draft = { id = q.id, item = q.item, n = q.n, price = q.price } end, { w = 34, h = bh, icon = "tab_make", tip = T("IGUI_TWID_Shop_edit") })
     end
+    bx = bx - 38
+    local fav = P.favs()[q.item] == true
+    self:button(bx, y + (h - bh) / 2, "", function() P.toggle(q.item) end, { w = 34, h = bh, icon = "ic_star", gold = fav, tip = T(fav and "IGUI_TWID_Shop_unfav" or "IGUI_TWID_Shop_fav") })
     local room = bx - x - 58
     self:txt(fit((q.n > 1 and num(q.n) .. " x " or "") .. WIN.itemName(q.item), room), x + 48, y + 6, can and COL.text or COL.dim)
     self:txt(T("IGUI_TWID_Points", num(q.price)), x + 48, y + 10 + fh(S), can and COL.gold or COL.off)
@@ -74,10 +95,12 @@ function W:shopList(x, y, w, h)
     yy = yy + fh(S) + 8
     -- only groups that have something in them
     local has = { all = true }
-    for _, q in ipairs(P.list or {}) do has[P.info(q.item).group] = true end
+    for _, q in ipairs(P.list or {}) do has[P.info(q.item).group] = true; if P.favs()[q.item] then has.fav = true end end
     if not has[P.cat] then P.cat = "all" end
     local cx, ch = x + 12, fh(S) + 8
-    for _, k in ipairs(Q.CATS) do
+    local cats = { "all", "fav" }
+    for i = 2, #Q.CATS do cats[#cats + 1] = Q.CATS[i] end
+    for _, k in ipairs(cats) do
         if has[k] then
             local label = T("IGUI_TWID_Cat_" .. k)
             local cw = tw(label) + 18
