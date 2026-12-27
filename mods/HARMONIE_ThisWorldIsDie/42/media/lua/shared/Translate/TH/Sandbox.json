@@ -22,6 +22,8 @@
     "Sandbox_TWID_NoFireInColony_tooltip": "ไฟที่ไหม้ใน colony จะดับเอง ส่วนกองไฟ เตา และเตาผิงใช้ได้ปกติ",
     "Sandbox_TWID_ZombiesPerSecond": "สร้างซอมบี้ต่อวินาที",
     "Sandbox_TWID_ZombiesPerSecond_tooltip": "ลดลงถ้าเซิร์ฟเวอร์กระตุก",
+    "Sandbox_TWID_AutoAreas": "จำนวนพื้นที่ที่เซิร์ฟเวอร์สุ่มเปิดเอง",
+    "Sandbox_TWID_AutoAreas_tooltip": "สุ่มจากแม่แบบ อันไหนปิดจะเปิดที่ใหม่แทน เริ่มเมื่อมี colony แล้ว  0: แอดมินเปิดเองเท่านั้น",
     "Sandbox_TWID_OvertimeMinutes": "เวลาเพิ่มหลังหมดเวลา (นาที)",
     "Sandbox_TWID_OvertimeMinutes_tooltip": "ให้คนที่ยังอยู่ข้างในหนีไปจุดถอนตัว ระหว่างนั้นรังสีรุนแรง แล้วจึงพากลับ 0 = พากลับทันที",
     "Sandbox_TWID_Radiation": "กัมมันตรังสี",

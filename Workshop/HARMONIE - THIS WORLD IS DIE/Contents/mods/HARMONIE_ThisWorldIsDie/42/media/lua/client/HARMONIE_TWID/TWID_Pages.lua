@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 
@@ -26,7 +26,7 @@ function W:areaCard(a, x, y, w)
     local story = WIN.wrap(K.Templates.storyOf(a), w - 24)
     if story[1] == "" then story = {} end
     local lines = math.min(#story, sel and 12 or 3)
-    local h = fh(M) + fh(S) * 6 + 77 + lines * (fh(S) + 2) + (lines > 0 and 6 or 0)
+    local h = fh(M) + fh(S) * 5 + 72 + lines * (fh(S) + 2) + (lines > 0 and 6 or 0)
     local st, me = C.st, C.st.me
     local here = me and me.dir == "out" and me.area == a.id
     self:card(x, y, w, h, (here or sel) and COL.gold or COL.line)
@@ -67,10 +67,8 @@ function W:areaCard(a, x, y, w)
     local lv2 = WIN.lootLevel(a.cfg)
     self:pic("g_loot", x + 12, yy, fh(S), fh(S), 1, COL.dim)
     self:txt(fit(T("IGUI_TWID_Loot_" .. lv2), w / 2 - 30), x + 18 + fh(S), yy, lv2 == 3 and COL.good or COL.text)
-    self:pic("g_cars", x + w / 2, yy, fh(S), fh(S), 1, COL.dim)
-    self:txt(fit(a.bk and T("IGUI_TWID_Bk_card", tostring(a.bk.n)) or T("IGUI_TWID_CardCars", string.format("%.0f", K.on("AreaCars") and a.cfg.cars or 0)), w / 2 - fh(S) - 18), x + w / 2 + 6 + fh(S), yy, COL.text)
-    yy = yy + fh(S) + 5
-    self:txt(fit(T("IGUI_TWID_CardParty", tostring(a.cfg.party)), w - 24), x + 12, yy, COL.dim)
+    -- how many vehicles there are is not told (owner)
+    if a.bk then self:txt(fit(T("IGUI_TWID_Bk_card", tostring(a.bk.n)), w / 2 - fh(S) - 18), x + w / 2 + 6 + fh(S), yy, COL.text) end
     yy = yy + fh(S) + 8
     if here then
         local p = C.me()
@@ -105,7 +103,6 @@ function WIN.whyNot(a)
     if a.bk and a.bk.bad then return T("IGUI_TWID_Why_nobunker") end
     if a.gate == "soon" then return T("IGUI_TWID_Why_soon") elseif a.gate == "shut" then return T("IGUI_TWID_Why_shut") end
     if C.left(a.left) < 60000 then return T("IGUI_TWID_Why_late") end
-    if n > a.cfg.party then return T("IGUI_TWID_Why_partybig", tostring(a.cfg.party)) end
     if a.seats + n > a.cfg.people then return T("IGUI_TWID_Why_full", tostring(math.max(0, a.cfg.people - a.seats))) end
     if n > 1 and st.party.leader ~= K.nameOf(C.me()) then return T("IGUI_TWID_Why_leader", st.party.leader) end
     if n > 1 then
@@ -212,9 +209,12 @@ function W:page_party(x, y, w, h)
         yy = self:para(T("IGUI_TWID_Party_none"), x + 14, yy, lw - 28, COL.dim)
     else
         local mine
+        for _, m in ipairs(q.list) do if m.name == me then mine = m end end
+        -- any number of people: the list scrolls when it is longer than the page
+        local rh = fh(S) + 18
+        local listH = math.min(#q.list * (rh + 6) + 4, math.max(rh * 2, y + h - yy - fh(S) * 6 - 60))
+        self:scrolled("party", x + 4, yy, lw - 8, listH, function(yy)
         for _, m in ipairs(q.list) do
-            if m.name == me then mine = m end
-            local rh = fh(S) + 18
             self:rect(x + 12, yy, lw - 24, rh, 1, COL.gap)
             local ok = m.ready or m.name == q.leader
             self:rect(x + 22, yy + rh / 2 - 5, 10, 10, 1, not m.online and COL.off or ok and COL.good or COL.gold)
@@ -224,7 +224,9 @@ function W:page_party(x, y, w, h)
             if lead and m.name ~= me then self:button(x + lw - 98, yy + 4, T("IGUI_TWID_Kick"), function() C.send("kick", { who = m.name }) end, { w = 80, h = rh - 8 }) end
             yy = yy + rh + 6
         end
-        yy = yy + 8
+        return yy
+        end)
+        yy = yy + listH + 8
         if not lead and mine then
             self:button(x + 12, yy, T(mine.ready and "IGUI_TWID_NotReady" or "IGUI_TWID_Ready"), function() C.send("ready", { on = not mine.ready }) end, { w = lw / 2 - 16, h = fh(S) + 16, gold = not mine.ready })
         end

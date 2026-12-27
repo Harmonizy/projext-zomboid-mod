@@ -2930,6 +2930,18 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   ways out; a closed area brings everybody back; who is outside of every colony
   WITHOUT a trip (way back not loaded, trip lost in a crash) has "home" = 30 s
   standing still (S.rescue*, why = "rescue"), on the Map tab.
+- OWNER'S LIST 2026-12-27, one PR per round:
+  1 (0.9.5, done): the way back can be stopped after 15 s ("cancel", K.BACK_CANCEL_MS),
+    party of any size (field "party" is gone; only cfg.people limits), the travel card
+    never tells the number of vehicles, d.v = 3 switches every book mission on once.
+  2 (0.9.5, done): S.rotateTick keeps "AutoAreas" (6) areas open (a.auto), drawn from
+    K.Templates.LIST; needs a colony; not on safehouses, players, colonies, other
+    areas, nor the last 8 places. K.MAX_AREAS counts only those of admins. On a
+    dedicated server a.name is the KEY "IGUI_TWID_Tpl_<id>"; C.handle translates
+    every such string that comes over the net. Mock tests run with AutoAreas = 0.
+  3 (open): party: where each member is, names on the map, small arrows at the
+    edge of the screen for members who are near.
+  4 (open): filters of masks go down as in vanilla; favourites in the exchange.
 - NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
   complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
   FIRE (0.9.2, NoFireInColony): OnNewFire (next tick) + every 500 ms IsoFireManager.FireStack;

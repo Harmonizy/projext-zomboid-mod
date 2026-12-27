@@ -98,6 +98,16 @@ option HARMONIE_TWID.ZombiesPerSecond
     translation = TWID_ZombiesPerSecond,
 }
 
+option HARMONIE_TWID.AutoAreas
+{
+    type = integer,
+    min = 0,
+    max = 12,
+    default = 6,
+    page = HARMONIE_TWID,
+    translation = TWID_AutoAreas,
+}
+
 option HARMONIE_TWID.OvertimeMinutes
 {
     type = integer,

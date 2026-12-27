@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -31,10 +31,11 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.9.4"
+K.VERSION = "0.9.5"
+K.BACK_CANCEL_MS = 15000      -- the way back can be stopped when it takes longer than this
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
-K.MAX_AREAS = 12
+K.MAX_AREAS = 12          -- opened by admins; those the server opens by itself come on top
 K.MAX_COLONIES = 12
 K.MAX_PRESETS = 60
 
@@ -129,7 +130,7 @@ function K.clamp(v, a, b) return math.max(a, math.min(b, v)) end
 
 -- ------------------------------------------------------------------ sandbox (keep in step with sandbox-options.txt)
 K.svDefaults = { Enabled = true, LoadTimeoutMinutes = 5, IdleTimeoutMinutes = 10, ProtectSeconds = 10, ReturnSeconds = 10, TravelFromColonyOnly = true, SpawnInColony = true, ColonyTravel = true, ProtectColony = true, NoFireInColony = true, ZombiesPerSecond = 20,
-    OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadRecover = 1, RadLight = 1, RadDense = 5, RadSevere = 20, RadNoSuit = 1, SoundTravel = 100, SoundRadiation = 100, SoundEffects = 100, ScreenEffects = 100, BurnRadiation = 50, BurnChance = 20, Burns = true, FilterMinutes = 30, DarkSky = true, LightByDay = 5, NightLight = 0,
+    AutoAreas = 6, OvertimeMinutes = 5, Radiation = true, RadiationOutside = true, RadRecover = 1, RadLight = 1, RadDense = 5, RadSevere = 20, RadNoSuit = 1, SoundTravel = 100, SoundRadiation = 100, SoundEffects = 100, ScreenEffects = 100, BurnRadiation = 50, BurnChance = 20, Burns = true, FilterMinutes = 30, DarkSky = true, LightByDay = 5, NightLight = 0,
     AreaLoot = true, ContainersPerSecond = 60, AreaCars = true,
     Missions = true, MissionSlots = 5, MissionDaily = 5, MissionBoard = 8, MissionCooldown = 60,
     MissionChance = "35/30/20/10/5", MissionChanceLow = "50/30/13/5/2", MissionChanceHigh = "5/10/20/30/35",
@@ -162,7 +163,6 @@ K.FIELDS = {
     -- ways out; 0 = return from anywhere
     { id = "exits", g = "time", min = 0, max = 8, step = 1, def = 3, r = { 2, 4 } },
     { id = "people", g = "people", min = 1, max = 200, step = 1, def = 20, r = { 8, 30 } },
-    { id = "party", g = "people", min = 1, max = 20, step = 1, def = 4, r = { 2, 6 } },
     -- zombies on 100 x 100 tiles
     { id = "zdens", g = "zombies", min = 0, max = 200, step = 5, def = 20, r = { 10, 60 } },
     { id = "zmax", g = "zombies", min = 0, max = 1500, step = 25, def = 300, r = { 150, 500 } },
@@ -207,7 +207,6 @@ function K.cleanCfg(c)
     -- a bunker is always one square block of rooms, without a street for cars
     if o.mode == "bunker" then o.shape, o.w, o.h, o.cars, o.hot = "box", 40, 40, 0, 0 end
     if o.shape == "circle" then o.h = o.w end
-    o.party = math.min(o.party, o.people)
     o.warn = math.min(o.warn, math.max(1, math.floor(o.minutes / 2)))
     return o
 end

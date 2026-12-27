@@ -22,6 +22,8 @@
     "Sandbox_TWID_NoFireInColony_tooltip": "Fires in a colony go out by themselves. Campfires, stoves and fireplaces stay.",
     "Sandbox_TWID_ZombiesPerSecond": "Zombies made in a second",
     "Sandbox_TWID_ZombiesPerSecond_tooltip": "Lower it when the server stutters.",
+    "Sandbox_TWID_AutoAreas": "Areas the server keeps open",
+    "Sandbox_TWID_AutoAreas_tooltip": "Drawn at random from the ready made places. One that closes is replaced by another. Starts once a colony is set. 0: only admins open areas.",
     "Sandbox_TWID_OvertimeMinutes": "Extra minutes after the time is up",
     "Sandbox_TWID_OvertimeMinutes_tooltip": "For the people still inside, with severe radiation. Then they are brought back. 0: brought back at once.",
     "Sandbox_TWID_Radiation": "Radiation",

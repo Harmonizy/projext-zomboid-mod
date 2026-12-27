@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -175,8 +175,8 @@ function P:draw()
     end
     -- out of here again
     self.cancelBox = nil
-    if not back then
-        local s = T("IGUI_TWID_Cancel")
+    if C.canCancel() then
+        local s = T(back and "IGUI_TWID_CancelBack" or "IGUI_TWID_Cancel")
         local bw, bh = tw(s, S) + 40, fh(S) + 18
         local bx, by = self.width - bw - 28, self.height - bh - 24
         local mx, my = self:getMouseX(), self:getMouseY()
@@ -189,8 +189,11 @@ function P:draw()
     -- the others of the party
     local q = C.st and C.st.party
     if q and #q.list > 1 and not back then
-        local py = self.height - 40 - #q.list * (fh(S) + 4)
-        for _, m in ipairs(q.list) do
+        -- a big party: as many as fit in a third of the screen
+        local most = math.min(#q.list, math.max(3, math.floor(self.height / 3 / (fh(S) + 4))))
+        local py = self.height - 40 - most * (fh(S) + 4)
+        for i, m in ipairs(q.list) do
+            if i > most then break end
             local ok = m.stage == "ready" or m.stage == "guard" or m.stage == "in"
             self:drawRect(28, py + 4, 8, 8, a, ok and 0.52 or 0.96, ok and 0.86 or 0.78, ok and 0.46 or 0.30)
             self:drawText(m.name .. "  " .. T(ok and "IGUI_TWID_Party_ready" or "IGUI_TWID_Party_loading"), 44, py, 0.86, 0.87, 0.82, a, S)

@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -203,10 +203,16 @@ function C.jumpTick()
     end
     C.move(j)
 end
+-- the way back can be stopped too, when it does not work (the server checks it)
+function C.canCancel()
+    local l = C.load
+    if not l then return false end
+    return l.dir == "out" or not l.ready and K.nowMs() - l.at >= K.BACK_CANCEL_MS + 1000
+end
 -- away from the loading screen, back to where the trip began
 function C.cancel()
     local l = C.load
-    if not l or l.dir ~= "out" or K.nowMs() - (l.cancelAt or 0) < 1500 then return end
+    if not l or not C.canCancel() or K.nowMs() - (l.cancelAt or 0) < 1500 then return end
     l.cancelAt = K.nowMs()
     LOG("trip cancelled by the player")
     C.send("cancel")
@@ -272,8 +278,17 @@ function C.H.msg(a)
     if K.FX then K.FX.message(a.key, text) end
 end
 C.H.note = C.H.msg
+-- names of ready made places come as keys: everybody reads them in their own language
+local function names(t, deep)
+    for k, v in pairs(t) do
+        if type(v) == "string" then
+            if v:sub(1, 14) == "IGUI_TWID_Tpl_" then t[k] = K.T(v) end
+        elseif type(v) == "table" and deep < 8 then names(v, deep + 1) end
+    end
+end
 function C.handle(command, args)
     local fn = C.H[command]
+    if type(args) == "table" and isClient and isClient() then names(args, 0) end
     if fn then fn(type(args) == "table" and args or {}) end
 end
 function C.find(name)
