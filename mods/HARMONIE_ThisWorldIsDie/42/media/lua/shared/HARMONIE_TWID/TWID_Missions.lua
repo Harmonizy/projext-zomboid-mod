@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.7: missions of the colony
+-- HARMONIE - THIS WORLD IS DIE 0.9.8: missions of the colony
 -- (shared file; decides only where the world lives)
 --
 -- Every player has MissionSlots places for missions. At MissionHour (6:00) they

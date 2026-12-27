@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.7: the small icon that is always there
+-- HARMONIE - THIS WORLD IS DIE 0.9.8: the small icon that is always there
 -- Click = open / close the window, drag = move it (the place is kept).
 -- Yellow number = areas that are open now.
 --============================================================================
@@ -7,7 +7,7 @@
 require "ISUI/ISPanel"
 require "HARMONIE_TWID/TWID_Client"
 local K = HARMONIE_TWID
-local C = K.Client
+local C, call = K.Client, K.call
 local F = ISPanel:derive("HARMONIE_TWID_Float")
 K.Float = K.Float or {}
 local FL = K.Float
@@ -50,7 +50,7 @@ function F:render()
     end
 end
 function F:onMouseDown(x, y)
-    self.down, self.moved = true, 0
+    self.down, self.moved, FL.hitAt = true, 0, K.nowMs()
     self:setCapture(true)
     self:bringToTop()
     return true
@@ -100,7 +100,70 @@ function FL.resetPlace()
     C.setPref("fx", nil); C.setPref("fy", nil)
     if FL.panel then FL.panel.replace = true end
 end
+-- 2026-12-27: a player could not open the window any more, without any error.
+-- When something lies over the icon and takes its clicks: say in the log what
+-- it is, and put the icon on top again. The window also has a key and a line in
+-- the right-click menu.
+function FL.over(x, y)
+    local l = UIManager and UIManager.getUI and UIManager.getUI()
+    local out = {}
+    for i = (l and l:size() or 0) - 1, 0, -1 do
+        local u = l:get(i)
+        local ux, uy, w, h = tonumber(call(u, "getX")), tonumber(call(u, "getY")), tonumber(call(u, "getWidth")), tonumber(call(u, "getHeight"))
+        if ux and uy and w and h and call(u, "isVisible") ~= false and x >= ux and y >= uy and x < ux + w and y < uy + h and #out < 6 then
+            local t = call(u, "getTable")
+            out[#out + 1] = string.format("%s at %.0f, %.0f size %.0f x %.0f", tostring(t and t.Type or "?"), ux, uy, w, h)
+        end
+    end
+    return table.concat(out, " | ")
+end
+function FL.watch()
+    local f = FL.panel
+    if not f or not isMouseButtonDown then return end
+    local down, now = isMouseButtonDown(0) == true, K.nowMs()
+    if down and not FL.wasDown then
+        local x, y = getMouseX(), getMouseY()
+        if not (K.Window and K.Window.instance) and x >= f:getX() and y >= f:getY() and x < f:getX() + FL.SIZE and y < f:getY() + FL.SIZE then FL.press = { x = x, y = y, at = now } end
+    end
+    FL.wasDown = down
+    local q = FL.press
+    if q and now - q.at >= 200 then
+        FL.press = nil
+        -- the game may tell the icon a moment before or after this tick
+        if math.abs((FL.hitAt or 0) - q.at) > 400 then
+            FL.told = (FL.told or 0) + 1
+            if FL.told <= 5 then
+                local ok, s = pcall(FL.over, q.x, q.y)
+                K.log("Icon", "a click at %.0f, %.0f did not reach the icon. On top of each other there: %s", q.x, q.y, tostring(s))
+            end
+            f:bringToTop()
+        end
+    end
+end
+-- Options > Mods: no key until the player picks one
+if PZAPI and PZAPI.ModOptions and not FL.options then
+    local ok, err = pcall(function()
+        FL.options = PZAPI.ModOptions:create("HARMONIE_ThisWorldIsDie", "HARMONIE - THIS WORLD IS DIE")
+        FL.key = FL.options:addKeyBind("window", K.T("IGUI_TWID_OpenKey"), 0, K.T("IGUI_TWID_OpenKeyTip"))
+        if PZAPI.ModOptions.load then PZAPI.ModOptions:load() end
+    end)
+    if not ok then K.log("Icon", "the key could not be offered in the options: %s", tostring(err)) end
+end
+function FL.onKey(key)
+    local mine = tonumber(call(FL.key, "getValue")) or 0
+    if mine ~= 0 and key == mine and K.on("Enabled") and C.me() and not call(C.me(), "isDead") then K.toggleWindow() end
+end
+function FL.menu(num, context, _, test)
+    if test or (tonumber(num) or 0) ~= 0 or not K.on("Enabled") then return end
+    context:addOption(K.T("IGUI_TWID_OpenMenu"), nil, function() K.openWindow() end)
+end
 if Events then
+    if Events.OnTick then Events.OnTick.Add(FL.watch) end
+    if Events.OnKeyPressed then Events.OnKeyPressed.Add(FL.onKey) end
+    if Events.OnFillWorldObjectContextMenu then
+        local ours = HARMONIE_Ours or function(f) return f end
+        Events.OnFillWorldObjectContextMenu.Add(ours(FL.menu, "TWID window"))
+    end
     if Events.OnCreatePlayer then Events.OnCreatePlayer.Add(function(i) if (tonumber(i) or 0) == 0 then FL.show() end end) end
     if Events.OnPlayerDeath then Events.OnPlayerDeath.Add(function(p) if p == C.me() then FL.hide() end end) end
 end

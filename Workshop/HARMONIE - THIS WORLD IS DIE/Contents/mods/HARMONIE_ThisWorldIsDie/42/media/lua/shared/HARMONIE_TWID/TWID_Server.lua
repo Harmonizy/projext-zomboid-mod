@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.7: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.9.8: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -135,11 +135,11 @@ end
 -- copy ("shield"), because zombies near a player are moved by the clients.
 -- In multiplayer the game may refuse ghost mode for who has no right to it
 -- (Capability ToggleInvisibleHimself: everybody but admins), without an error.
--- others = p is somebody else's copy on this client: there it is forced. Never
--- forced on the own player or on the server: the game's anti-cheat looks at it.
--- The own client then makes the zombies forget (C.forget).
+-- Every client then makes the zombies it moves forget (C.forget). The second
+-- parameter of setGhostMode (forced) cannot be used from Lua in 42.23: an error
+-- a second for everybody who saw somebody travel (0.9.4 - 0.9.7).
 K.shielded = K.shielded or {}      -- [name] = { ghost } as it was before
-function K.setShield(p, on, others)
+function K.setShield(p, on)
     if not p then return end
     local name = K.nameOf(p)
     local was = K.shielded[name]
@@ -149,9 +149,8 @@ function K.setShield(p, on, others)
             K.shielded[name] = was
         end
         if not call(p, "isGhostMode") then call(p, "setGhostMode", true) end
-        if others and not call(p, "isGhostMode") then was.forced = true; call(p, "setGhostMode", true, true) end
     elseif was then
-        if was.forced then call(p, "setGhostMode", was.ghost, true) else call(p, "setGhostMode", was.ghost) end
+        call(p, "setGhostMode", was.ghost)
         K.shielded[name] = nil
     end
 end
