@@ -5,6 +5,7 @@
 !/Workshop/
 !/.gitignore
 !/LICENSE
+!/tools/
 # Claude Code project permissions (only this one file of .claude/)
 !/.claude/
 /.claude/*

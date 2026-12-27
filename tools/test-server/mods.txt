@@ -1,0 +1,27 @@
+# Mods on the test server, in load order:   ModID = WorkshopID
+# Testers get the WORKSHOP version, not the files in mods/. Upload first.
+# "#" in front of a line turns that mod off.
+
+# Libraries
+MoodleFramework = 3396446795
+ModernStatus = 3451167732
+NeatUI_Framework = 3508537032
+
+# HARMONIE
+HARMONIE_HomeMedic = 3797963650
+HARMONIE_GardenToPlate = 3797403022
+HARMONIE_EventNorEated = 3858288980
+HARMONIE_LifeWithStyle = 3823386545
+HARMONIE_ModernFirearmsSystemFix = 3801634449
+HARMONIE_TheWayToAttack = 3809350242
+HARMONIE_RockNRole = 3862402025
+HARMONIE_ThisWorldIsDie = 3862915832
+
+# Optional: take the "#" away from both lines of a pair
+# LifestyleHobbies = 3403870858
+# HARMONIE_LifestyleAudioTune = 3800990276
+# INVENTORY_TETRIS = 3775513231
+# HARMONIE_TIF = 3855429266
+
+# HARMONIE_HowToSurviveLite is not on the Workshop yet, and cannot run
+# together with HARMONIE_HomeMedic.
