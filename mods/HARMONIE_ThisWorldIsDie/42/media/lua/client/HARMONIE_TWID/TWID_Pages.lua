@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.6: the pages of a player (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.7: the pages of a player (client)
 -- map, party, missions, body, log, guide
 --============================================================================
 

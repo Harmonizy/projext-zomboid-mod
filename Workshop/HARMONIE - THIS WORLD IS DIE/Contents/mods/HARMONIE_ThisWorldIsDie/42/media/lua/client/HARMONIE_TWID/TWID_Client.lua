@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.6: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.7: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -65,7 +65,7 @@ function C.setPref(k, v)
     if not getFileWriter then return end
     local ok, w = pcall(getFileWriter, C.PREFS_FILE, true, false)
     if not ok or not w then return end
-    for _, key in ipairs({ "fx", "fy", "vtravel", "vrad", "vfx", "vscreen", "hx", "hy", "hmin", "hbg" }) do if C.prefs[key] then w:write(key .. "=" .. C.prefs[key] .. "\n") end end
+    for _, key in ipairs({ "fx", "fy", "vtravel", "vrad", "vfx", "vscreen", "hx", "hy", "hmin", "hbg", "fav" }) do if C.prefs[key] then w:write(key .. "=" .. C.prefs[key] .. "\n") end end
     pcall(function() w:close() end)
 end
 

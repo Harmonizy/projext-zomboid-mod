@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.6: where the others of the party are (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.7: where the others of the party are (client)
 --
 -- The server tells it once a second ("mates", S.matesTick): name, place on the
 -- map, and what that place is. Shown in the small window of the trip, on the

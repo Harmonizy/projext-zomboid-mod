@@ -2942,7 +2942,11 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   3 (0.9.6, done): S.matesTick sends "mates" once a second to everybody in a party;
     TWID_Party.lua keeps it (PA.mates, PA.spots) for the small window, the Party tab,
     both maps and the arrows at the edge of the screen (PA.NEAR = 120 tiles).
-  4 (open): filters of masks go down as in vanilla; favourites in the exchange.
+  4 (0.9.7, done): sandbox "FilterVanilla" (on): R.wearTick calls the game's own
+    drainGasMask() / drainSCBA() every tick while there is radiation; when a kind does
+    not get less in 120 s, FilterMinutes counts for it (R.broken). The real speed is
+    logged once ("the game's own wear of a ..."). Not yet seen on a real server.
+    Favourites of the exchange: pref "fav" (item types) in HARMONIE_TWID_ui.txt.
 - NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
   complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
   FIRE (0.9.2, NoFireInColony): OnNewFire (next tick) + every 500 ms IsoFireManager.FireStack;
