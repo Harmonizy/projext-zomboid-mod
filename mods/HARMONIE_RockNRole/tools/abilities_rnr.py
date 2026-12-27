@@ -462,6 +462,37 @@ PIC.update({
     'masterwork': lambda p: (rays(p, 0, 0, 17, 25, 12, 'gold', 2), guitar(p, 0, 2, .92, 22), crown(p, -10, -14, .42), note(p, 14, -9, .42)),
 })
 
+# 1.18.0: the ultimates to survive with, and what the therapist has instead of numbers
+PIC.update({
+    'felling_swing': lambda p: (turn(p, 0, 0, 1.14, 0, mat='gold', a0=-150, a1=40), axe(p, 0, 2, .98, 34), burst(p, 13, 11, .40)),
+    'barricade_rush': lambda p: (window(p, 0, 0, .98), plank(p, 0, -6, .92, 14), plank(p, 0, 7, .92, -12), hammer(p, 13, 12, .52, 30)),
+    'predator_instinct': lambda p: (rays(p, 0, 0, 17, 25, 12, 'red', 2), eye(p, 0, -3, 1.04), slash(p, 7, 9, .62)),
+    'lost_trail': lambda p: (footprint(p, -11, 10, .50), footprint(p, -1, 1, .44), runner(p, 11, -7, .62), cross(p, -11, -10, .40)),
+    'snare_field': lambda p: (ripples(p, 0, 8, 1.12), snare(p, 0, -3, .84), knot(p, -14, 11, .36), knot(p, 14, 11, .36)),
+    'thick_hide': lambda p: (hide(p, 0, 0, 1.06), shield(p, 0, 1, .62)),
+    'cleaver_frenzy': lambda p: (cleaver(p, -6, -2, .88, -22), cleaver(p, 9, 5, .66, 28), drop(p, 14, -12, .44, mat='blood'), drop(p, -13, 14, .34, mat='blood')),
+    'stampede': lambda p: (cow(p, 2, -1, .96), speed(p, -15, 0, .52), smoke(p, -11, 13, .44)),
+    'field_ration': lambda p: (sack(p, -5, 1, .90), apple(p, 10, -8, .48), carrot(p, 11, 9, .54, 20), plus(p, -14, -13, .34)),
+    'hot_broth': lambda p: (pot(p, 0, 6, .90), smoke(p, -6, -12, .46), smoke(p, 7, -13, .46), flame(p, 0, 18, .40)),
+    'harpoon': lambda p: (speed(p, -14, 10, .50), spear(p, 0, 0, 1.12, 45), skull(p, -7, -7, .44), skull(p, 8, 9, .40)),
+    'quick_fix': lambda p: (gear(p, 0, 0, 1.02), wrench(p, 0, 0, .80, 36), bolt(p, 14, -12, .46)),
+    'flint_shower': lambda p: (hand(p, -11, 10, .66), shard(p, 2, -2, .48), shard(p, 12, -10, .44), shard(p, 14, 4, .36), shard(p, 0, -15, .34)),
+    'smelling_salts': lambda p: (bottle(p, -5, 4, .92), waves(p, 10, -8, .60), heart(p, 13, 11, .40)),
+    'razor_edge': lambda p: (katana(p, 0, 0, 1.08, 40), skull(p, 10, 9, .52), sparks(p, (-12, -13, 6), (14, -13, 4))),
+    'overdrive': lambda p: (rays(p, 0, 0, 16, 25, 14, 'fire', 2.2), fist(p, 0, 2, .92), bolt(p, 13, -12, .48)),
+    'iron_body': lambda p: (rays(p, 0, 0, 18, 25, 8, 'steel', 2.4), person(p, 0, 1, .94, mat='steel'), anvil(p, 0, 15, .42)),
+    'getaway': lambda p: (car(p, 3, 2, .98), speed(p, -15, 8, .52), bolt(p, 12, -13, .44)),
+    'shock_wave': lambda p: (ripples(p, 0, 7, 1.10), bolt(p, 0, -4, 1.02), sparks(p, (-14, -4, 5), (14, -4, 5))),
+    'blinding_flash': lambda p: (rays(p, 0, 0, 12, 25, 16, 'gold', 2.4), bulb(p, 0, 0, .84), slash(p, 11, 11, .40)),
+    'smoke_pot': lambda p: (vase(p, 0, 10, .74), smoke(p, -9, -8, .72), smoke(p, 8, -10, .80)),
+    'firebreak': lambda p: (wall(p, 0, 8, .88), flame(p, 0, -9, .72), ban(p, 0, -8, .82)),
+    'ground_slam': lambda p: (burst(p, 0, 12, .74), sledge(p, 3, -5, .90, 18), stone(p, -14, 10, .36), stone(p, 14, 12, .32)),
+    'clean_sweep': lambda p: (turn(p, 0, 0, 1.14, 0, mat='gold', a0=-120, a1=60), broom(p, -2, 1, .90, 36), zombie(p, 12, -8, .46)),
+    'calm_storm': lambda p: (turn(p, 0, 0, 1.18, 0, mat='water', a0=-170, a1=-20), turn(p, 0, 0, 1.18, 0, mat='water', a0=10, a1=160), heart(p, 0, -4, .60), person(p, 0, 11, .46)),
+    'anthem': lambda p: (rays(p, -3, 0, 15, 24, 11, 'gold', 2), mic(p, -4, 3, .84), note(p, 11, -9, .56), note(p, 13, 8, .44)),
+    'steady_heart': lambda p: (heart(p, 0, 0, 1.06), check(p, 1, 0, .60, mat='pale')),
+})
+
 
 def draw():
     data = [p for f in ('rnr_data.json', 'rnr_life.json') for p in json.load(open(os.path.join(HERE, f), encoding='utf-8'))]

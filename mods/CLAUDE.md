@@ -391,6 +391,12 @@
   CraftTrigger), HARMONIE_SVU3PartWear.HotkeyOpenWindow, LifeWithStyle
   .HotkeyOpenWindow. Each logs once when it swallows a key. Mock test:
   scratchpad test_rightclick1123.py.
+- Hub 5.9 (Hub.VERSION 5, owner 2026-12-26: "the HARMONIE debug menu is too
+  long, make it sub-menus per mod"): Hub.DEBUG = one row per mod { id, ids =
+  registered HARMONIE_RegisterDebug ids, own = the hub's own options }, name
+  IGUI_HUB_Dbg_<id>, icon Boot.iconFor(id). An id nobody knows gets its own
+  row; a mod with nothing to offer has none. Same under "Player: ...". A new
+  mod: add a line there and the name. Mock test: scratchpad test_hub5.py.
 - Hub 5.7 (2026-12-10, MIL 2.0): the "mfs" card has no gun check any more
   (IGUI_HUB_NeedGun gone, heldGun removed), texts MFS_Desc / MFS_Want /
   DebugMIL say Fitness, Hub.NAMESPACES keeps only
@@ -5451,6 +5457,33 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   gold bar or the "!" button in the Abilities tab. Pictures: tools/alert_rnr.py.
   C.setPref writes only the keys in its list: a new pref must be added there
   (the sound switch of 1.17.0 was not kept for that reason).
+- RNR 1.18.0 (owner 2026-12-26): an ultimate = gets you out of a tight spot on
+  the road (fight, escape, hold on, help the others). 26 of 38 are new:
+  shared/RNR_Survive.lua (numbers V.*). The old 26 ultimates went to step 4 as
+  Active or craft and stay outside the common limits (K.BIG / K.isBig, use
+  isBig, not isUlt, where strength is counted). To make room 26 small passives
+  were merged into a neighbour: K.MERGED[old id] = host, K.ABILITY and K.has
+  understand the old id, each keeps its own FX.def; therapist.read_mood is gone
+  (steady_heart). Old characters: S.JOBS 18, S.newJobs / S.newPaid (the old
+  ultimate stays, the new one comes with it).
+  * Others: FX.did sends "fx" to everybody within FX.HEAR 25 tiles (sandbox
+    SkillsHeard); each computer plays it at the caster with playSoundLocal.
+    addSound is never called: no zombie hears an ability. FX.receive(q, ab,
+    from, sec) = "somebody's ability reached you" (card + RNR_Got); d.aura =
+    fn -> tiles does it for everyone who walks in ("got") or out ("gotOff").
+  * Borders: FX.ring(ability, fn, hold, sec) -> client/RNR_Aura.lua, 48 quads
+    from isoToScreenX/Y (pref arn). hold = stays where it was laid.
+  * Crafting: every type C ability is in ONE window (client/RNR_Bench.lua),
+    opened by right-click on the ground; BN.KIND = its group. Crafts with a
+    cooldown go in no slot, they are asked by name (args.ab, only type C).
+    BN.both = makes AND works in (master_alloy). Quick crafts of the field are
+    Actives: shared/RNR_Quick.lua N.quick.
+  * The lines of passives: default size 1, the whole panel drags (not while
+    aiming), nine places in the settings. Spear: good distance from 45 % of the
+    reach on (J.FAR), the sign comes J.LEAD 0.7 tiles earlier.
+  * tools/sounds_rnr.py: 33 layered sounds, 44.1 kHz. Mock test: scratchpad
+    test_rnr1180.py. NOT tried in the game: zombies losing their target for
+    good, border on upper floors, planks / fire / tyres in MP, the sounds.
 
 ## How to Survive LITE (HARMONIE_HowToSurviveLite, 2026-12-25)
 - **0.5.0 (owner 2026-12-26): no stages. 22 illnesses, each stands for itself**

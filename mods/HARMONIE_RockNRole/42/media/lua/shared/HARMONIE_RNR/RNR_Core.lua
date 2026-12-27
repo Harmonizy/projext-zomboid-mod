@@ -23,7 +23,7 @@
 
 HARMONIE_RNR = HARMONIE_RNR or {}
 local K = HARMONIE_RNR
-K.VERSION = "1.17.1"
+K.VERSION = "1.18.0"
 K.NET = "HARMONIE_RNR"
 K.SV = "HARMONIE_RNR"
 K.MAX = 10
@@ -129,7 +129,7 @@ K.svDefaults = {
     PassiveAP = true, LifestyleWheel = true,
     ExchangeOn = true, ExchangeMoney = 10, ExchangeAP = 1, ExchangeDay = 0, BetaTest = false, BetaAP = 100,
     PlayLog = true, PlayStats = true,
-    StrongAbilities = true, InsightXP = 20, ExtraNeeds = true, CastPercent = 100, AbilitySounds = true, AbilityNoise = true,
+    StrongAbilities = true, InsightXP = 20, ExtraNeeds = true, CastPercent = 100, AbilitySounds = true, SkillsHeard = true,
 }
 -- the play log and the counters (RNR_Log.lua puts the real ones here)
 function K.ev() end
@@ -173,17 +173,51 @@ end
 -- the wheel; the professions of a circle (K.CIRCLE_PROFS) come after them.
 K.PASSIVE = { "Strength", "Fitness" }
 K.isPassive = { Strength = true, Fitness = true }
+-- 1.18.0: an ability that became a part of another one: whoever has the second has the first.
+-- K.ABILITY["the first"] answers with the second; its own FX.DEF, hits and numbers stay as they are.
+K.MERGED = {
+    ["lumberjack.efficient_chop"] = "lumberjack.wood_sense",
+    ["furniture_maker.careful_removal"] = "furniture_maker.appraisal",
+    ["hunter.clean_kill"] = "hunter.vital_spot",
+    ["tracker.sharp_tracker"] = "tracker.footprint_reading",
+    ["trapmaker.knot_mastery"] = "trapmaker.trap_inspection",
+    ["leatherworker.careful_skinning"] = "leatherworker.leather_grading",
+    ["livestock_producer.swift_butchering"] = "livestock_producer.meat_estimation",
+    ["rancher.efficient_feeding"] = "rancher.farm_management",
+    ["garden_chef.zero_waste"] = "garden_chef.nutrition_insight",
+    ["seafood_chef.swift_prep"] = "seafood_chef.freshness_check",
+    ["spearfisher.patient_fisher"] = "spearfisher.water_reading",
+    ["toolmaker.modification"] = "toolmaker.tool_inspection",
+    ["stone_knapper.stone_seeker"] = "stone_knapper.stone_identification",
+    ["traditional_healer.herb_keeping"] = "traditional_healer.herbal_knowledge",
+    ["bladesmith.edge_retention"] = "bladesmith.edge_inspection",
+    ["weaponsmith.efficient_repair"] = "weaponsmith.damage_analysis",
+    ["metalsmith.heat_control"] = "metalsmith.metal_identification",
+    ["bodywork_mechanic.quick_assembly"] = "bodywork_mechanic.vehicle_diagnosis",
+    ["auto_electrician.power_distribution"] = "auto_electrician.power_efficiency",
+    ["lighting_artisan.part_extraction"] = "lighting_artisan.circuit_check",
+    ["vessel_artisan.shaping"] = "vessel_artisan.clay_check",
+    ["kiln_builder.mortar_mixing"] = "kiln_builder.material_estimate",
+    ["demolition_worker.efficient_demolition"] = "demolition_worker.structural_inspection",
+    ["housekeeper.easy_back"] = "housekeeper.quick_broom",
+    ["therapist.quiet_circle"] = "therapist.soothing_colors",
+    ["artist.finished_piece"] = "artist.joyful_work",
+    ["therapist.read_mood"] = "therapist.steady_heart",
+}
+local ALIAS = {}
 function K.setup()
     K.ALL, K.INDEX, K.KNOWN = {}, {}, {}
     for _, id in ipairs(K.PASSIVE) do K.ALL[#K.ALL + 1] = id; K.KNOWN[id] = true end
     for i, id in ipairs(K.ORDER or {}) do K.ALL[#K.ALL + 1] = id; K.INDEX[id] = i; K.KNOWN[id] = true end
-    K.ABILITY = {}
+    ALIAS = {}
+    K.ABILITY = setmetatable({}, { __index = ALIAS })
     for i in ipairs(K.PROFS or {}) do K.setupProf(i) end
 end
 function K.setupProf(i)
     for j, a in ipairs(K.PROFS[i].abilities) do
         a.prof, a.step = i, j
         K.ABILITY[a.id] = a
+        for old, new in pairs(K.MERGED) do if new == a.id then ALIAS[old] = a end end
     end
 end
 function K.perk(id) return Perks and Perks[id] or nil end
@@ -371,7 +405,7 @@ function K.opened(st, abId) return st ~= nil and st.ab ~= nil and st.ab[abId] ~=
 -- opened AND both skills still high enough (a lost level only pauses it)
 function K.active(st, abId)
     local a = K.ABILITY[abId]
-    return a ~= nil and not K.abOff(abId) and K.opened(st, abId) and K.profLevel(st, a.prof) >= a.lv
+    return a ~= nil and not K.abOff(a.id) and K.opened(st, a.id) and K.profLevel(st, a.prof) >= a.lv
 end
 K.ABILITY_CONDS = K.ABILITY_CONDS or {}
 function K.addAbilityCondition(c) addTo(K.ABILITY_CONDS, c) end
@@ -428,9 +462,24 @@ end
 
 -- ------------------------------------------------------------------ slots
 -- pressed ones: active, support (done to somebody), and the ultimates. The
--- fifth ability of every profession is its ultimate: always pressed, always
+-- fifth ability of every profession is its ultimate: something that helps out there
+-- right now (1.18.0), always pressed, always
 -- with a long cooldown. It goes into the slots like every other one (1.12.0).
 function K.isUlt(a) return a ~= nil and a.lv >= K.MAX end
+-- the ultimates of 1.17 and before: one step lower since 1.18, as strong as they were. What an
+-- ultimate gives is added on top of the common limits; that stays so for these too
+K.BIG = {
+    ["therapist.group_session"] = true, ["housekeeper.cleaning_storm"] = true, ["artist.masterwork"] = true,
+    ["lumberjack.timber_rush"] = true, ["furniture_maker.masterpiece"] = true, ["hunter.trophy_hunt"] = true, ["tracker.hunting_ground"] = true,
+    ["trapmaker.live_capture"] = true, ["leatherworker.masterwork_backpack"] = true, ["livestock_producer.premium_meat"] = true,
+    ["rancher.pedigree_breeding"] = true, ["garden_chef.perfect_diet"] = true, ["seafood_chef.ocean_feast"] = true,
+    ["spearfisher.river_monster"] = true, ["toolmaker.master_toolkit"] = true, ["stone_knapper.geological_survey"] = true,
+    ["traditional_healer.grandmaster_of_herbs"] = true, ["bladesmith.master_edge"] = true, ["weaponsmith.reforge"] = true,
+    ["metalsmith.master_alloy"] = true, ["bodywork_mechanic.overhaul"] = true, ["auto_electrician.emergency_grid"] = true,
+    ["lighting_artisan.surveillance_network"] = true, ["vessel_artisan.eternal_seal"] = true, ["kiln_builder.industrial_furnace"] = true,
+    ["demolition_worker.controlled_demolition"] = true,
+}
+function K.isBig(a) return K.isUlt(a) or a ~= nil and K.BIG[a.id] == true end
 function K.isHotbar(a) return a ~= nil and (a.type == "A" or a.type == "A+C" or a.type == "S" or K.isUlt(a)) end
 -- -> ok, reason key. Moving an ability that is in another slot is allowed.
 -- The cooldown belongs to the ability, not to the slot: changing slots saves no time.

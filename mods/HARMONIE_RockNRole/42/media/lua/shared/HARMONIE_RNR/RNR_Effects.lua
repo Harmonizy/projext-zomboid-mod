@@ -194,6 +194,7 @@ function FX.start(p, abId, more)
 end
 function FX.stop(p, abId)
     local t = FX.on[S.key(p)]
+    if t and t[abId] and t[abId].felt then FX.auraEnd(t[abId], abId) end
     if t then t[abId] = nil end
 end
 -- ms left of both, for the client's four slots
@@ -250,6 +251,46 @@ function FX.lackWord(list)
     return "lack:" .. table.concat(out, ";")
 end
 
+-- ------------------------------------------------------------------ somebody else's ability reaches you: you are told (1.18.0)
+-- sec = how long it lasts (nil: at once and over). key, a1 = what it did, in words
+function FX.receive(q, abId, from, sec, key, a1)
+    if q == from or call(q, "isDead") then return end
+    K.toClient(q, "got", { ab = abId, from = K.nameOf(from), ms = sec and math.floor(sec * 1000) or nil, key = key, a1 = a1 ~= nil and tostring(a1) or nil })
+    K.tally(abId, "other")
+end
+-- d.aura = fn(p, o) -> tiles (d.told = the words of it, or only whose it is): who comes in is told and who goes out as well
+-- (o.at = { x, y, z }: the place it was laid down, else it goes along with p)
+function FX.inside(p, o, q, range)
+    if not o.at then return q == p or FX.dist(p, q) <= range end
+    local x, y, z = FX.pos(q)
+    return z == o.at[3] and (x - o.at[1]) ^ 2 + (y - o.at[2]) ^ 2 <= range * range
+end
+function FX.auraTick(p, o, abId, range)
+    o.felt = o.felt or {}
+    local now = {}
+    for _, q in ipairs(S.players()) do
+        if q ~= p and not call(q, "isDead") and FX.inside(p, o, q, range) then
+            local k = S.key(q)
+            now[k] = q
+            if not o.felt[k] then FX.receive(q, abId, p, (o.till - K.nowMs()) / 1000, FX.DEF[abId].told, K.nameOf(p)) end
+        end
+    end
+    for k, q in pairs(o.felt) do if not now[k] then K.toClient(q, "gotOff", { ab = abId }) end end
+    o.felt = now
+end
+function FX.auraEnd(o, abId)
+    for _, q in pairs(o.felt) do K.toClient(q, "gotOff", { ab = abId }) end
+    o.felt = nil
+end
+-- everybody it reaches right now, the owner first
+function FX.around(p, o, range)
+    local out = {}
+    for _, q in ipairs(S.players()) do if not call(q, "isDead") and FX.inside(p, o or {}, q, range) then
+        if q == p then table.insert(out, 1, q) else out[#out + 1] = q end
+    end end
+    return out
+end
+
 -- ------------------------------------------------------------------ pressing a slot
 -- everything that is asked before it is done -> true, or false, key, a1
 function FX.ready(p, e, abId, pick)
@@ -265,8 +306,16 @@ function FX.ready(p, e, abId, pick)
     if #lack > 0 then return false, "IGUI_RNR_Why_lack", FX.lackWord(lack), true end
     return true
 end
+-- what a press means: a slot, or (from the crafting window) a craft ability by its name
+function FX.abOf(e, args)
+    if args.ab ~= nil then
+        local a, d = K.ABILITY[args.ab], FX.DEF[args.ab]
+        return a and a.id == args.ab and a.type == "C" and d and d.use and args.ab or nil
+    end
+    return e.eq and e.eq[math.floor(tonumber(args.slot) or 0)] or nil
+end
 function FX.use(p, e, args)
-    local abId = e.eq and e.eq[math.floor(tonumber(args.slot) or 0)]
+    local abId = FX.abOf(e, args)
     if not abId then return false, "IGUI_RNR_Why_emptySlot" end
     local ok, why, a1, a2 = FX.ready(p, e, abId, args.pick)
     -- refused before anything was looked for: said, not counted
@@ -383,10 +432,12 @@ function FX.onTick()
             if now >= o.till or gone then
                 list[abId] = nil
                 if d.done and not gone then pcall(d.done, o.p, e, o) end
+                if o.felt then FX.auraEnd(o, abId) end
                 LOG("%s: %s ended", key, abId)
             else
                 n = n + 1
                 K.tally(abId, "on")
+                if d.aura then FX.auraTick(o.p, o, abId, d.aura(o.p, o)) end
                 if d.tick then
                     local ok, err = pcall(d.tick, o.p, e, o)
                     if not ok then K.logOnce("tick:" .. abId, "Effects", "%s FAILED while running: %s", abId, tostring(err)) end

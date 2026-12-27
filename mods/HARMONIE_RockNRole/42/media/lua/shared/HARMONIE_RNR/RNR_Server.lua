@@ -174,7 +174,7 @@ end
 -- 1.6.0 gave 40 steps another ability. Whoever had opened step N of a profession has
 -- the new step N; an ability is the same step as before, so nothing is lost.
 -- 1.7.0: the same for the twelve that were still missing.
-S.JOBS = 17          -- 1.7.0
+S.JOBS = 18          -- 1.18.0
 S.STEPS15 = {
     lumberjack = { "wood_sense", "efficient_chop", "clean_cut", "timber_line", "prime_timber" },
     security_guard = { "alertness", "baton_training", "defensive_stance", "crowd_control", "hold_the_line" },
@@ -211,23 +211,98 @@ S.STEPS16 = {
     kiln_builder = { "heat_reading", "heat_efficiency", "specialized_kiln", "thermal_upgrade", "industrial_furnace" },
     demolition_worker = { "structural_inspection", "efficient_demolition", "selective_demolition", "salvage_expert", "clean_demolition" },
 }
+-- 1.7.0 - 1.17.1. In 1.18.0 26 professions got an ultimate to survive with: the old one moved
+-- down a step and one of the small abilities became a part of another (K.MERGED).
+S.STEPS17 = {
+    lumberjack = { "wood_sense", "efficient_chop", "clean_cut", "timber_line", "timber_rush" },
+    furniture_maker = { "appraisal", "careful_removal", "interior_design", "restoration", "masterpiece" },
+    security_guard = { "alertness", "brace", "intercept", "composure", "hold_the_line" },
+    assault = { "magazine_awareness", "combat_reload", "tactical_movement", "danger_zone", "breach_and_clear" },
+    gunner = { "ballistics_check", "steady_hands", "recoil_control", "battle_hardened", "deadeye" },
+    hunter = { "sign_reading", "held_breath", "vital_spot", "clean_kill", "trophy_hunt" },
+    tracker = { "footprint_reading", "sharp_tracker", "trail_analysis", "wildlife_map", "hunting_ground" },
+    trapmaker = { "trap_inspection", "knot_mastery", "double_trigger", "alarm_system", "live_capture" },
+    leatherworker = { "leather_grading", "careful_skinning", "fine_tanning", "leather_lining", "masterwork_backpack" },
+    livestock_producer = { "meat_estimation", "swift_butchering", "complete_harvest", "special_cuts", "premium_meat" },
+    rancher = { "farm_management", "efficient_feeding", "farm_feed", "selective_breeding", "pedigree_breeding" },
+    garden_chef = { "nutrition_insight", "zero_waste", "diet_cooking", "meal_planning", "perfect_diet" },
+    seafood_chef = { "freshness_check", "swift_prep", "signature_dish", "pro_kitchen", "ocean_feast" },
+    spearfisher = { "water_reading", "patient_fisher", "spearfishing", "selective_catch", "river_monster" },
+    spear_maker = { "spear_reach", "firm_grip", "counter_thrust", "keep_distance", "phalanx" },
+    toolmaker = { "tool_inspection", "modification", "makeshift_tools", "multi_tool", "master_toolkit" },
+    stone_knapper = { "stone_identification", "stone_seeker", "precise_knapping", "stone_refinement", "geological_survey" },
+    traditional_healer = { "herbal_knowledge", "herb_keeping", "herbal_formulation", "therapeutic_treatment", "grandmaster_of_herbs" },
+    paramedic = { "emergency_sense", "swift_aid", "pressure_bandage", "calm_medic", "golden_minute" },
+    courier = { "route_memory", "long_distance", "parcel_packing", "loaded_run", "second_wind" },
+    scout = { "noise_awareness", "soft_step", "low_profile", "recon_report", "ghost_route" },
+    assassin = { "blind_spot", "silent_blade", "ambush", "quick_recovery", "chain_execution" },
+    blade_instructor = { "blade_knowledge", "wrist_control", "flowing_cuts", "blade_rhythm", "blade_dance" },
+    bladesmith = { "edge_inspection", "edge_retention", "precision_sharpening", "edge_angle", "master_edge" },
+    weaponsmith = { "damage_analysis", "efficient_repair", "part_salvage", "weapon_balance", "reforge" },
+    metalsmith = { "metal_identification", "heat_control", "advanced_alloy", "reinforced_components", "master_alloy" },
+    bodywork_mechanic = { "vehicle_diagnosis", "quick_assembly", "part_recovery", "body_plates", "overhaul" },
+    auto_electrician = { "electrical_diagnosis", "power_efficiency", "auxiliary_battery", "power_distribution", "emergency_grid" },
+    lighting_artisan = { "circuit_check", "part_extraction", "sensor_assembly", "automation", "surveillance_network" },
+    vessel_artisan = { "clay_check", "shaping", "glazing", "sealed_container", "eternal_seal" },
+    kiln_builder = { "material_estimate", "mortar_mixing", "fire_bricks", "reinforced_wall", "industrial_furnace" },
+    demolition_worker = { "structural_inspection", "efficient_demolition", "selective_demolition", "site_management", "controlled_demolition" },
+    rescue_specialist = { "fire_assessment", "demolition", "firefighter_gear", "escape_route", "last_stand" },
+    performer = { "joy_of_stage", "light_feet", "street_show", "rally", "big_show" },
+    housekeeper = { "quick_broom", "easy_back", "spotless_mood", "hurry_up", "cleaning_storm" },
+    temple_kid = { "calm_sweeping", "deep_breath", "even_temper", "composed_mind", "still_mind" },
+    therapist = { "read_mood", "soothing_colors", "kind_words", "quiet_circle", "group_session" },
+    artist = { "joyful_work", "inspiration", "finished_piece", "lullaby", "masterwork" },
+}
+-- [old ultimate] = the new one of the same profession
+function S.newUlts()
+    if S.ULTS then return S.ULTS end
+    S.ULTS = {}
+    local function add(pr)
+        local was, now = pr.id .. "." .. S.STEPS17[pr.id][5], pr.abilities[5].id
+        if was ~= now then S.ULTS[was] = now end
+    end
+    for _, pr in ipairs(K.PROFS) do if S.STEPS17[pr.id] then add(pr) end end
+    for _, list in pairs(K.CIRCLE_PROFS or {}) do for _, pr in ipairs(list) do if S.STEPS17[pr.id] then add(pr) end end end
+    return S.ULTS
+end
 function S.newJobs(e)
     local from = tonumber(e.jobs) or 0
     e.jobs = S.JOBS
     local to, n = {}, 0
-    for _, pr in ipairs(K.PROFS) do
-        for step, name in ipairs(from < 16 and S.STEPS15[pr.id] or from < 17 and S.STEPS16[pr.id] or {}) do to[pr.id .. "." .. name] = pr.abilities[step].id end
+    for id, now in pairs(S.STEPS17) do
+        for step, name in ipairs(from < 16 and S.STEPS15[id] or from < 17 and S.STEPS16[id] or {}) do to[id .. "." .. name] = id .. "." .. now[step] end
     end
-    local ab, cd = {}, {}
+    local function newOf(id) id = to[id] or id; return K.MERGED[id] or id end
+    local ab, cd, ults = {}, {}, S.newUlts()
     for id, at in pairs(e.ab or {}) do
-        ab[to[id] or id] = at
-        if to[id] and to[id] ~= id then n = n + 1 end
+        local new = newOf(id)
+        ab[new] = ab[new] or at
+        if new ~= id then n = n + 1 end
+        -- the old ultimate stays, the new one comes with it
+        local ult = ults[to[id] or id]
+        if ult then ab[ult] = at; n = n + 1 end
     end
-    for id, at in pairs(e.cd or {}) do if K.ABILITY[to[id] or id] then cd[to[id] or id] = at end end
+    for id, at in pairs(e.cd or {}) do if K.ABILITY[newOf(id)] then cd[newOf(id)] = at end end
     e.ab, e.cd = ab, cd
-    for s = 1, S.OLDSLOTS do if e.eq and e.eq[s] then e.eq[s] = to[e.eq[s]] or e.eq[s] end end
+    for s = 1, S.OLDSLOTS do if e.eq and e.eq[s] then e.eq[s] = newOf(e.eq[s]) end end
     S.tidySlots(e)
-    if n > 0 then LOG("%s: %d opened abilities became the new ones of their step (1.7.0)", tostring(e.name), n) end
+    if n > 0 then LOG("%s: %d opened abilities became the new ones of 1.18.0", tostring(e.name), n) end
+end
+-- what an account paid for abilities, once: nothing of it is lost
+function S.newPaid(b, key)
+    b.jobs = S.JOBS
+    local ab, back = {}, 0
+    for id, price in pairs(b.ab or {}) do if not K.MERGED[id] then ab[id] = price end end
+    for id, price in pairs(b.ab or {}) do
+        local host = K.MERGED[id]
+        if host then
+            if ab[host] == nil or ab[host] == false then ab[host] = price else back = back + (tonumber(price) or 0) end
+        end
+    end
+    -- the new ultimate takes over the price, the old one is paid with it
+    for was, now in pairs(S.newUlts()) do if ab[was] and ab[now] == nil then ab[now], ab[was] = ab[was], 0 end end
+    b.ab, b.have = ab, (b.have or 0) + back
+    if back > 0 then LOG("%s: %d AP back for abilities that became a part of another", tostring(key), back) end
 end
 -- a skill this record does not know yet (another mod came later): taken as it is
 local function newSkills(p, e)

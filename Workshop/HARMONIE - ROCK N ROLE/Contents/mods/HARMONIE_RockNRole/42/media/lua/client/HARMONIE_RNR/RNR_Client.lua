@@ -48,6 +48,8 @@ require "HARMONIE_RNR/RNR_Job_Potter"
 require "HARMONIE_RNR/RNR_Job_Bricklayer"
 require "HARMONIE_RNR/RNR_Job_Contractor"
 require "HARMONIE_RNR/RNR_Job_Lifestyle"
+require "HARMONIE_RNR/RNR_Survive"
+require "HARMONIE_RNR/RNR_Quick"
 require "HARMONIE_RNR/RNR_Tune"
 require "HARMONIE_RNR/RNR_Exchange"
 local K = HARMONIE_RNR
@@ -86,7 +88,7 @@ function C.setPref(k, v)
     if not getFileWriter then return end
     local ok, w = pcall(getFileWriter, C.PREFS_FILE, true, false)
     if not ok or not w then return end
-    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar", "hx", "hy", "hud", "barh", "mine", "snd", "hsz", "hbg", "hno", "aar", "aed", "asn", "key1", "key2", "key3", "key4" }) do
+    for _, key in ipairs({ "fx", "fy", "pin", "sx", "sy", "bar", "hx", "hy", "hud", "barh", "mine", "snd", "hsz", "hbg", "hno", "aar", "aed", "asn", "arn", "bnall", "key1", "key2", "key3", "key4" }) do
         if C.prefs[key] then pcall(function() w:write(key .. "=" .. C.prefs[key] .. "\n") end) end
     end
     pcall(function() w:close() end)
@@ -153,7 +155,7 @@ function C.tell(text, bad)
         elseif HaloTextHelper.addGoodText then pcall(HaloTextHelper.addGoodText, p, tostring(text)) end
     end
 end
-function C.abilityName(abId) return K.T("IGUI_RNR_A_" .. tostring(abId):gsub("%.", "_")) end
+function C.abilityName(abId) return K.T("IGUI_RNR_A_" .. tostring(K.MERGED[abId] or abId):gsub("%.", "_")) end
 -- what the person of its profession says about it (tools/rnr_quotes.py)
 -- "what they say" - who says it
 function C.quote(abId)
@@ -168,7 +170,7 @@ local function span(sec) return sec >= 120 and K.T("IGUI_RNR_Fact_min", string.f
 function C.abilityFacts(a)
     local s = K.T("IGUI_RNR_Type_" .. a.type:sub(1, 1))
     local d = K.FX.DEF[a.id]
-    if d and K.isHotbar(a) then
+    if d and (K.isHotbar(a) or d.use) then
         if (d.dur or 0) > 0 and not d.hideDur then s = s .. ", " .. K.T("IGUI_RNR_Fact_dur", span(d.dur)) end
         local cd = K.FX.cooldown(a.id)
         if cd > 0 then s = s .. ", " .. K.T("IGUI_RNR_Fact_cd", span(cd)) end
@@ -180,8 +182,6 @@ function C.abilityFacts(a)
             for i, m in ipairs(needs) do w[i] = K.T(m.key) .. (m.n and m.n > 1 and " x " .. tostring(m.n) or "") end
             s = s .. "|" .. K.T("IGUI_RNR_Fact_needs", table.concat(w, ", "))
         end
-        local q = K.FX.CAST[a.id]
-        if q and q.noise and K.on("AbilityNoise") then s = s .. "|" .. K.T("IGUI_RNR_Fact_noise", tostring(q.noise)) end
     end
     return s
 end
@@ -189,7 +189,7 @@ end
 function C.factChips(a)
     local out = { { K.isUlt(a) and "crown" or K.isHotbar(a) and "press" or a.type:sub(1, 1) == "C" and "tool" or "eye", K.T("IGUI_RNR_Type_" .. a.type:sub(1, 1)), { tip = K.T("IGUI_RNR_Type_" .. a.type:sub(1, 1) .. "_t") } } }
     local d = K.FX.DEF[a.id]
-    if d and K.isHotbar(a) then
+    if d and (K.isHotbar(a) or d.use) then
         if (d.dur or 0) > 0 and not d.hideDur then out[#out + 1] = { "clock", span(d.dur), { tip = K.T("IGUI_RNR_Fact_dur", span(d.dur)) } } end
         local cd = K.FX.cooldown(a.id)
         if cd > 0 then out[#out + 1] = { "wait", span(cd), { tip = K.T("IGUI_RNR_Fact_cd", span(cd)) } } end
@@ -200,8 +200,6 @@ function C.factChips(a)
         end
         -- what must be so: a picture each, the words when you point at it
         for _, m in ipairs(K.FX.needsOf(a.id)) do out[#out + 1] = { m.ic:sub(4), m.n and m.n > 1 and "x" .. m.n or "", { tip = K.T("IGUI_RNR_Fact_needs", K.T(m.key)) } } end
-        local q = K.FX.CAST[a.id]
-        if q and q.noise and K.on("AbilityNoise") then out[#out + 1] = { "warn", tostring(q.noise), { tip = K.T("IGUI_RNR_Fact_noise", tostring(q.noise)) } } end
     end
     return out
 end

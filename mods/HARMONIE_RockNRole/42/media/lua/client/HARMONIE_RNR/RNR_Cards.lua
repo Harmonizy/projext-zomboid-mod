@@ -4,7 +4,7 @@
 -- A right-click on the thing itself opens a card: zones of pictures, the
 -- words come with the mouse.
 --   an animal     Farm Management, Meat Estimation, Selective Breeding
---   a dead one    Meat Estimation, Special Cuts
+--   a dead one    Meat Estimation
 --   food          Nutrition Insight, Freshness Check, what a cook put on it
 --   leather, bag  Leather Grading, Leather Lining
 --   a stone       Stone Identification
@@ -48,8 +48,6 @@ local function rgb(abId) return K.PROFS[K.ABILITY[abId].prof].rgb end
 
 -- ------------------------------------------------------------------ an animal
 local KNOW, EST, BREED = "rancher.farm_management", "livestock_producer.meat_estimation", "rancher.selective_breeding"
-local CUTS = "livestock_producer.special_cuts"
-local MIX = "rancher.farm_feed"
 local GENE_IC = { maxSize = "gauge", meatRatio = "meat", strength = "fist", resistance = "shield", fertility = "baby", lifeExpectancy = "days", hungerResistance = "hunger", thirstResistance = "water", ageToGrow = "clock",
     maxMilk = "milk", milkInc = "milk", maxWool = "wool", woolInc = "wool", eggSize = "egg", eggsPerDay = "egg", eggClutch = "egg", stress = "stress", aggressiveness = "fist", maxWeight = "weight" }
 function CD.kindName(t)
@@ -128,7 +126,7 @@ function CD.carcass(p, b)
     local md = call(b, "getModData") or {}
     local t = tostring(md.AnimalType or call(b, "getAnimalType") or "")
     local e = K.has(p, EST) and K.Livestock.estimate(call(b, "getCarcassName"), num(b, "getAnimalSize"), md.meatRatio, call(p, "getPerkLevel", K.perk("Butchering"))) or nil
-    local zones, buttons = {}, nil
+    local zones = {}
     if e then
         zones[1] = zone("meat", "meat", meatTiles(e), { col = rgb(EST), tip = T("IGUI_RNR_Z_meat_t") })
         if md.RNR_trophy then zones[1].tiles[#zones[1].tiles + 1] = tile("crown", "trophy", "", { say = tostring(md.RNR_trophy), c = COL.gold }) end
@@ -136,10 +134,7 @@ function CD.carcass(p, b)
         if md.RNR_cuts then zones[1].tiles[#zones[1].tiles + 1] = tile("knife", "cuts", "", { badge = "yes", say = tostring(md.RNR_cuts), help = "cuts_t" }) end
     end
     if #zones == 0 then return nil end
-    if K.has(p, CUTS) and not md.RNR_cuts and not md.RNR_cut and K.Bench then
-        buttons = { { label = C.abilityName(CUTS), icon = "ic_knife", gold = true, tip = C.abilityTip(CUTS), fn = function() if BX.reportBox then BX.reportBox:close() end K.Bench.open(CUTS) end } }
-    end
-    return { title = T("IGUI_RNR_Ca_dead", CD.kindName(t)), zones = zones, buttons = buttons, w = 480, col = zones[1].col }
+    return { title = T("IGUI_RNR_Ca_dead", CD.kindName(t)), zones = zones, w = 480, col = zones[1].col }
 end
 
 -- ------------------------------------------------------------------ food
@@ -327,13 +322,12 @@ function CD.world(context, p, objects)
     if K.Farm then K.Farm.world(context, p, objects) end
     if K.Things then K.Things.world(context, p, objects) end
     if K.has(p, READ) and K.Spearfisher.isWater(sq) then try("water", context, true, function() return CD.water(p, sq) end) end
-    if K.has(p, EST) or K.has(p, CUTS) then
+    if K.has(p, EST) then
         local list = call(sq, "getDeadBodys")
         for i = 0, math.min(3, (num(list, "size") or 0)) - 1 do
             local b = list:get(i)
             if b and call(b, "isAnimal") == true and call(b, "isAnimalSkeleton") ~= true then
                 try("dead", context, true, function() return CD.carcass(p, b) end)
-                if K.Bench and K.has(p, CUTS) then K.Bench.option(context, CUTS, nil, true) end
                 return
             end
         end
@@ -360,9 +354,8 @@ end
 function CD.animals(playerNum, context, animals, test)
     if test or (tonumber(playerNum) or 0) ~= 0 or not C.st then return end
     local p = C.me()
-    if not p or not (K.has(p, KNOW) or K.has(p, EST) or K.has(p, BREED) or K.has(p, MIX)) then return end
+    if not p or not (K.has(p, KNOW) or K.has(p, EST) or K.has(p, BREED)) then return end
     if K.Farm and K.has(p, KNOW) and #(animals or {}) > 0 then K.Farm.option(context) end
-    if K.Bench and K.has(p, MIX) and #(animals or {}) > 0 then K.Bench.option(context, MIX, nil, true) end
     for i, a in ipairs(animals or {}) do
         if i <= 4 and instanceof(a, "IsoAnimal") and not call(a, "isDead") then try("animal", context, true, function() return CD.animal(p, a) end) end
     end

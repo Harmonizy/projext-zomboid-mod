@@ -100,7 +100,7 @@ local function book(abId)
 end
 function K.tally(abId, field, n)
     if not K.authority() or not K.ABILITY[abId] or not K.on("PlayStats") then return end
-    local b = book(abId)
+    local b = book(K.ABILITY[abId].id)
     b[field] = (b[field] or 0) + (n or 1)
 end
 -- pressed with success, or something made with it

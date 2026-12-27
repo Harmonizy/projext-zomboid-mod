@@ -159,6 +159,12 @@ function SL.go(i, args)
     args.slot = i
     C.send("use", args)
 end
+-- a choice: its own words, or the thing that is made (N.quick)
+function SL.pickName(d, id)
+    local q = d.pickOf and d.pickOf(id)
+    return q and K.Box.itemName(q.out) or T("IGUI_RNR_Pick_" .. id)
+end
+function SL.pickTip(d, ab, id) return d.pickOf and K.desc(ab) or T("IGUI_RNR_Pick_" .. id .. "_t") end
 function SL.press(i)
     local ab = C.st and C.st.eq[i]
     if not ab then return end
@@ -176,11 +182,11 @@ function SL.press(i)
         local m = ISContextMenu.get(0, getMouseX(), getMouseY())
         if m then
             for _, id in ipairs(d.picks) do
-                local o = m:addOption(T("IGUI_RNR_Pick_" .. id), i, function(s) SL.go(s, { pick = id }) end)
+                local o = m:addOption(SL.pickName(d, id), i, function(s) SL.go(s, { pick = id }) end)
                 local tt = ISWorldObjectContextMenu and ISWorldObjectContextMenu.addToolTip and ISWorldObjectContextMenu.addToolTip()
                 local out = FX.lack(C.me(), ab, id)
                 if o and #out > 0 then o.notAvailable, o.onSelect = true, nil end
-                if tt and o then tt.description = #out > 0 and T("IGUI_RNR_Why_lack", K.Box.lackText(out)) or T("IGUI_RNR_Pick_" .. id .. "_t"); o.toolTip = tt end
+                if tt and o then tt.description = #out > 0 and T("IGUI_RNR_Why_lack", K.Box.lackText(out)) or SL.pickTip(d, ab, id); o.toolTip = tt end
             end
             return
         end
@@ -325,6 +331,7 @@ function P:render()
     local over = self:isMouseOver() and not self.drag and self:at(self:getMouseX(), self:getMouseY()) or nil
     for i = 1, K.SLOTS do drawBox(self, i, over == i) end
     if not over then return end
+    if C.st.eq[over] and K.Aura then K.Aura.preview(C.st.eq[over]) end      -- how far it reaches, on the ground
     local ls = wrap(SL.tip(over), 300, S)
     local bad = C.st.eq[over] and SL.left(SL.on, C.st.eq[over]) <= 0 and #SL.lack(C.st.eq[over]) > 0
     local w, lh = 0, fh(S) + 1
@@ -376,6 +383,12 @@ function P:onMouseUp(x, y)
     return true
 end
 function P:onMouseUpOutside(x, y) return self:onMouseUp(x, y) end
+-- right button: the settings of the lines, the alarm and the borders
+function P:onRightMouseDown() if call(C.me(), "isAiming") == true then return false end; return true end
+function P:onRightMouseUp()
+    if K.Alert then K.Alert.settings() end
+    return true
+end
 function SL.sync()
     local want = SL.wanted()
     if want and not SL.panel then
