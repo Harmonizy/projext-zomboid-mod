@@ -2920,6 +2920,12 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   game's own choice of a town still shows; the player is taken away from there.
 - The shield (K.setShield, 0.9.3) is ghost mode ONLY, on the loading screen and
   after it. Never setInvulnerable again (owner: heals wounds, bugs).
+  0.9.4: setGhostMode has a second form (value, isForced) and there is a
+  Capability ToggleInvisibleHimself, so the plain call very likely does nothing
+  for non-admins in MP (from the JavaDocs, not seen in the game). Forced ONLY on
+  copies of OTHER players; never on the own player or the server (anti-cheat).
+  The own client makes its zombies forget instead (C.forget; the log line "the
+  game refuses ghost mode" tells that this way is in use). Test: t_refuse.
 - NOBODY IS STUCK (0.9.1, owner's rule): a shut gate and overtime do not touch the
   ways out; a closed area brings everybody back; who is outside of every colony
   WITHOUT a trip (way back not loaded, trip lost in a crash) has "home" = 30 s
