@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.3: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.9.4: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -128,8 +128,13 @@ end
 -- brings other bugs).
 -- The same call is made on the server's copy and by every client on its own
 -- copy ("shield"), because zombies near a player are moved by the clients.
+-- In multiplayer the game may refuse ghost mode for who has no right to it
+-- (Capability ToggleInvisibleHimself: everybody but admins), without an error.
+-- others = p is somebody else's copy on this client: there it is forced. Never
+-- forced on the own player or on the server: the game's anti-cheat looks at it.
+-- The own client then makes the zombies forget (C.forget).
 K.shielded = K.shielded or {}      -- [name] = { ghost } as it was before
-function K.setShield(p, on)
+function K.setShield(p, on, others)
     if not p then return end
     local name = K.nameOf(p)
     local was = K.shielded[name]
@@ -139,8 +144,9 @@ function K.setShield(p, on)
             K.shielded[name] = was
         end
         if not call(p, "isGhostMode") then call(p, "setGhostMode", true) end
+        if others and not call(p, "isGhostMode") then was.forced = true; call(p, "setGhostMode", true, true) end
     elseif was then
-        call(p, "setGhostMode", was.ghost)
+        if was.forced then call(p, "setGhostMode", was.ghost, true) else call(p, "setGhostMode", was.ghost) end
         K.shielded[name] = nil
     end
 end
