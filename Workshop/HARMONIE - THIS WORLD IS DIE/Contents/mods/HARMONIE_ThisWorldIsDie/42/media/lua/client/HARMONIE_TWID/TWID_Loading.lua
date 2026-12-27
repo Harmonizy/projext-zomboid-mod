@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.5: the loading screen + the small lines
+-- HARMONIE - THIS WORLD IS DIE 0.9.6: the loading screen + the small lines
 -- on the screen while away (client)
 --
 -- Pictures: tools/art_twid.py (our own pixel art; frames, no gif). Out: a
@@ -263,6 +263,7 @@ function LO.lines()
     if not me and not C.load and C.homeUntil then
         out[#out + 1] = { T("IGUI_TWID_Hud_rescue", string.format("%.0f", math.max(0, math.ceil((C.homeUntil - now) / 1000)))), 0.52, 0.86, 0.46, (C.homeUntil - now) / math.max(1, C.homeMs or 10000), top = true }
     end
+    if K.Party then for _, q in ipairs(K.Party.lines()) do out[#out + 1] = q end end
     local r = C.rad
     if r and not C.load and (r.lv > 0 and not C.homeAir() or r.v >= 1) then
         local c = LO.LEVEL[r.lv + 1]

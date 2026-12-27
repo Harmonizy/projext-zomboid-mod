@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.5: the map inside our window (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.6: the map inside our window (client)
 --
 -- A part of the window that shows the game's own world map (UIWorldMap, the
 -- same Java part as the map of the M key) with our areas drawn over it.
@@ -240,6 +240,14 @@ function M:draw()
         local x, y = self:ui(d.x, d.y)
         self:drawRect(x - 8, y - 1, 17, 3, 1, col[1], col[2], col[3])
         self:drawRect(x - 1, y - 8, 3, 17, 1, col[1], col[2], col[3])
+    end
+    for _, m in ipairs(K.Party and K.Party.spots() or {}) do
+        local x, y = self:ui(m.x, m.y)
+        if x > 0 and y > 0 and x < self.width and y < self.height then
+            self:drawRect(x - 5, y - 5, 10, 10, 1, 0.03, 0.04, 0.04)
+            self:drawRect(x - 3, y - 3, 6, 6, 1, K.Party.COL[1], K.Party.COL[2], K.Party.COL[3])
+            self:label(x, y + 7, m.n, K.Party.COL)
+        end
     end
     local p = C.me()
     if p then
