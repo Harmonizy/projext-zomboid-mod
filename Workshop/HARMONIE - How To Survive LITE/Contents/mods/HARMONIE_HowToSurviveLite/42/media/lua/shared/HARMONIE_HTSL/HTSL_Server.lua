@@ -708,45 +708,59 @@ S.DEBUG = {
 function S.debug(p, args)
     local f = type(args) == "table" and S.DEBUG[args.op]
     if not f or not H.isAdmin(p) then LOG("debug %s from %s REFUSED", tostring(args and args.op), H.nameOf(p)); return end
-    if S.god(p) and args.op ~= "clear" then
-        LOG("debug %s: %s is in god mode, not done", tostring(args.op), H.nameOf(p))
-        say(p, "IGUI_HTSL_Say_god")
+    -- on whom: nobody named = the admin
+    local o = p
+    if args.who then
+        o = nil
+        for _, x in ipairs(players()) do if H.idOf(x) == args.who and not call(x, "isDead") then o = x end end
+        if not o then
+            LOG("debug %s from %s: %s is not here", args.op, H.nameOf(p), tostring(args.who))
+            say(p, "IGUI_HTSL_Say_gone")
+            return
+        end
+    end
+    if S.god(o) and args.op ~= "clear" then
+        LOG("debug %s: %s is in god mode, not done", args.op, H.nameOf(o))
+        say(p, o == p and "IGUI_HTSL_Say_god" or "IGUI_HTSL_Say_godOther")
         return
     end
-    local st, ev = S.stateOf(p), {}
-    f(p, st, ev, args)
-    LOG("%s debug %s %s", H.nameOf(p), args.op, tostring(args.id or args.hours or ""))
-    tell(p, ev)
-    S.send(p)
+    local st, ev = S.stateOf(o), {}
+    f(o, st, ev, args)
+    LOG("%s debug %s %s on %s", H.nameOf(p), args.op, tostring(args.id or args.hours or ""), H.nameOf(o))
+    tell(o, ev)
+    S.send(o)
+    if o ~= p then S.look(p, true, true) end
 end
 -- the guide window asks who is near and how they are. The distance is measured
 -- HERE, never by the client; an invisible admin is not given away
 S.LOOK_MS = 1000
+-- `all` (the debug page): everybody online, admins only
 function S.near(p, o, range)
     if o == p or call(o, "isDead") or call(o, "isInvisible") == true then return false end
     local dx, dy = (tonumber(call(p, "getX")) or 0) - (tonumber(call(o, "getX")) or 0), (tonumber(call(p, "getY")) or 0) - (tonumber(call(o, "getY")) or 0)
     return dx * dx + dy * dy <= range * range and math.abs((tonumber(call(p, "getZ")) or 0) - (tonumber(call(o, "getZ")) or 0)) < 0.5
 end
-function S.look(p)
-    local r, now = record(p), getTimestampMs()
-    if not H.on() or now < (r.look or 0) then return end
-    r.look = now + S.LOOK_MS
+function S.look(p, all, atOnce)
+    all = all == true and H.isAdmin(p)
+    local r, now, key = record(p), getTimestampMs(), all and "lookAll" or "look"
+    if not H.on() or (now < (r[key] or 0) and not atOnce) then return end
+    r[key] = now + S.LOOK_MS
     local range, list = tonumber(H.sv("StatusRange")) or 0, {}
-    if range > 0 then
+    if range > 0 or all then
         for _, o in ipairs(players()) do
-            if S.near(p, o, range) then
+            if all and o ~= p and not call(o, "isDead") or not all and S.near(p, o, range) then
                 local st = S.stateOf(o)
-                list[#list + 1] = { id = H.nameOf(o) .. "#" .. tostring(call(o, isServer and isServer() and "getOnlineID" or "getPlayerNum") or ""), name = H.nameOf(o),
+                list[#list + 1] = { id = H.idOf(o), name = H.nameOf(o), god = all and S.god(o) or nil,
                     st = { v = st.v, sick = st.sick, gauge = st.gauge, cd = st.cd, ease = st.ease, on = st.on } }
-                H.logOnce("look:" .. H.nameOf(p) .. ":" .. H.nameOf(o), "Server", "%s sees the state of %s (within %d tiles)", H.nameOf(p), H.nameOf(o), range)
+                H.logOnce("look:" .. H.nameOf(p) .. ":" .. H.nameOf(o), "Server", "%s sees the state of %s (%s)", H.nameOf(p), H.nameOf(o), all and "admin" or "within " .. range .. " tiles")
             end
         end
     end
-    toClient(p, "near", { list = list })
+    toClient(p, "near", { list = list, all = all })
 end
 function S.handle(p, command, args)
     if command == "hello" then S.send(p)
-    elseif command == "look" then S.look(p)
+    elseif command == "look" then S.look(p, type(args) == "table" and args.all)
     elseif command == "debug" then S.debug(p, args)
     else LOG("%s sent %s -- dropped", H.nameOf(p), tostring(command)) end
 end

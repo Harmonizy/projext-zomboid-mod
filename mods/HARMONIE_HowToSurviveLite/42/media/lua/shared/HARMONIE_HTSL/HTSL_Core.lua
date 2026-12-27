@@ -12,7 +12,7 @@
 --============================================================================
 HARMONIE_HTSL = HARMONIE_HTSL or {}
 local H = HARMONIE_HTSL
-H.VERSION = "0.8.2"
+H.VERSION = "0.8.3"
 H.NET = "HARMONIE_HTSL"
 H.KEY = "HARMONIE_HTSL"     -- player modData
 
@@ -40,6 +40,11 @@ function H.call(o, m, ...)
     return nil
 end
 function H.nameOf(p) return tostring(H.call(p, "getUsername") or "?") end
+-- the same word for a player on the server and on every client
+function H.idOf(p)
+    local mp = (isClient and isClient()) or (isServer and isServer())
+    return H.nameOf(p) .. "#" .. tostring(H.call(p, mp and "getOnlineID" or "getPlayerNum") or "")
+end
 function H.typeOf(item) return H.call(item, "getFullType") end
 function H.T(key, ...)
     local ok, s = pcall(getText, key, ...)

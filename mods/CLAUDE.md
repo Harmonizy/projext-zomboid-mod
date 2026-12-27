@@ -5543,13 +5543,17 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   after 2 s (S.watchGod, on the 0.5 s tick); doses, falls and the debug options
   do nothing meanwhile. Before: the game reset the stats, we set them again each
   minute, so its moodles blinked. isInvulnerable is NOT looked at.
+- 0.8.3 (owner: "debug must work on yourself and on others"): debug commands take
+  `who` = H.idOf(player); the server checks the admin and finds the player among
+  everybody online. The debug page lists them all ("look" with all = true, admins
+  only); the hub's Player: <name> menu has our options too (N.debug's target).
 - 0.8.2 (owner): page "debug" in the guide window, only when H.isAdmin (admin or
   -debug): the options of N.debug (HTSL_Menu.lua) as buttons + your state.
 - OPEN: Modern Status "fill hidden gaps" does not skip our empty bars (we only
   do not draw them). Its GitHub copy (Nov 2025) has no matrix; the files of the
   installed version are needed before HTSL_Bars.lua is changed.
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_v7.py (127 checks a language: SP EN / TH, MP server,
+- Mock test: scratchpad test_v7.py (137 checks a language: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, body TEMPERATURE, getDeathTime, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names, the bars, setPicture.

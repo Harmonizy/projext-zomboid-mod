@@ -287,24 +287,26 @@ end
 
 -- admins and -debug only (owner 2026-12-26): the same options as the right-click
 -- debug menu, as buttons, and below them what they did. The server checks again.
-function G.debugPage(w, b, st)
-    b:text(T("IGUI_HTSL_G_Page_debug"), COL.head, L)
+function G.debugPage(w, b, who)
+    local me, st = who.id == "me", who.st
+    b:text(T("IGUI_HTSL_G_Page_debug") .. ": " .. who.name, COL.head, L)
     b:text(T("IGUI_HTSL_D_Note"), COL.dim)
-    if H.call(w.player, "isGodMod") == true then b:text(T("IGUI_HTSL_Say_god"), COL.bad) end
+    if me and H.call(w.player, "isGodMod") == true then b:text(T("IGUI_HTSL_Say_god"), COL.bad)
+    elseif who.god then b:text(T("IGUI_HTSL_Say_godOther"), COL.bad) end
     local function go(fn) return function() fn(w.player); w.at = 0 end end
     local ills, other = {}, {}
-    if H.Menu and H.Menu.debug then
-        H.Menu.debug(function(label, fn, folder, id)
+    if H.Menu and H.Menu.options then
+        H.Menu.options(function(label, fn, folder, id)
             local list = folder and ills or other
             if not id or on(id) then list[#list + 1] = { s = label, t = id and illPic(id) or nil, c = id and st and st.sick[id] and COL.bad or nil, fn = go(fn) } end
-        end, w.player, nil)
+        end, w.player, not me and who.id or nil)
     end
     b:head(T("IGUI_HTSL_Dbg_Ills"))
     b:chips(ills, 0)
     b:head(T("IGUI_HTSL_D_Other"))
     b:chips(other, 0)
     b:gap(1)
-    G.statusPage(w, b, w.people[1])
+    G.statusPage(w, b, who)
 end
 
 -- ------------------------------------------------------------------ window
@@ -321,7 +323,7 @@ end
 -- the list on the left: ids of this page
 function W:ids()
     local out = {}
-    if self.page == "me" then for _, o in ipairs(self.people) do out[#out + 1] = o.id end
+    if self.page == "me" or self.page == "debug" then for _, o in ipairs(self.people) do out[#out + 1] = o.id end
     elseif self.page == "ills" then for _, id in ipairs(H.ILL_ORDER) do if on(id) then out[#out + 1] = id end end
     elseif self.page == "syms" then
         for _, s in ipairs(H.SYMPTOMS) do out[#out + 1] = s end
@@ -344,7 +346,7 @@ function W:sizes()
     self.titleH, self.tabH, self.pad = f + 10, f + 12, 10
     self.top = self.titleH + self.tabH + self.pad
     self.bodyH = self.height - self.top - self.pad
-    self.leftW = (self.page == "rules" or self.page == "debug") and 0 or math.floor(self.width * 0.32)
+    self.leftW = self.page == "rules" and 0 or math.floor(self.width * 0.32)
     self.rx = self.leftW > 0 and self.pad * 2 + self.leftW or self.pad
     self.rw = self.width - self.rx - self.pad
 end
@@ -354,7 +356,7 @@ function W:build()
     self:sizes()
     local st = H.on() and C.state(self.player) or nil
     self.people = { { id = "me", name = T("IGUI_HTSL_S_You"), st = st } }
-    if self.page == "me" and H.on() then for _, o in ipairs(C.near(self.player)) do self.people[#self.people + 1] = o end end
+    if (self.page == "me" or self.page == "debug") and H.on() then for _, o in ipairs(C.near(self.player, self.page == "debug")) do self.people[#self.people + 1] = o end end
     local ids = self:ids()
     local pick, there = self.pick[self.page], false
     for _, id in ipairs(ids) do there = there or id == pick end
@@ -368,12 +370,12 @@ function W:build()
     local kind
     for i, id in ipairs(ids) do
         local s, t, c, right
-        if self.page == "me" then
+        if self.page == "me" or self.page == "debug" then
             local o, n = self.people[i], 0
             for _ in pairs(o.st and o.st.sick or {}) do n = n + 1 end
             s = o.name
             if n > 0 then c, right = COL.bad, T("IGUI_HTSL_S_N", tostring(n)) end
-            if id == pick then G.statusPage(self, r, o) end
+            if id == pick then (self.page == "debug" and G.debugPage or G.statusPage)(self, r, o) end
         elseif self.page == "ills" then
             s, t = M.illName(H.ILLS[id]), illPic(id)
             if st and st.sick[id] then c, right = COL.bad, T("IGUI_HTSL_G_Now")
@@ -397,7 +399,10 @@ function W:build()
     elseif self.page == "syms" then G.symPage(self, r, pick)
     elseif self.page == "meds" then G.medPage(self, r, pick, st)
     elseif self.page == "rules" then G.rulesPage(self, r)
-    elseif self.page == "debug" then G.debugPage(self, r, st) end
+    elseif self.page == "debug" then
+        l:gap(0.5)
+        l:text(T("IGUI_HTSL_D_All"), COL.dim)
+    end
     r:gap(1)
     self.left, self.right = l, r
 end

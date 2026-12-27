@@ -59,9 +59,13 @@ function N.onItems(playerNum, context, items)
     end
 end
 
-function N.debug(add, player, target)
-    if target or not H.isAdmin(player) then return end
-    local function op(args) return function(p) C.send(p, "debug", args) end end
+-- who = H.idOf(another player) | nil = the admin
+function N.options(add, player, who)
+    if not H.isAdmin(player) then return end
+    local function op(args)
+        args.who = who
+        return function(p) C.send(p, "debug", args) end
+    end
     -- the hub before version 5 has one flat list for all mods: say whose it is
     local hub = HARMONIE_Hub and (tonumber(HARMONIE_Hub.VERSION) or 0)
     local pre = hub and hub < 5 and "HTS LITE: " or ""
@@ -72,6 +76,8 @@ function N.debug(add, player, target)
     add(pre .. "radioactive dust", op({ op = "dust" }))
     add(pre .. "clear all", op({ op = "clear" }))
 end
+-- the hub calls it for you and for every player under the click
+function N.debug(add, player, target) N.options(add, player, target and H.idOf(target) or nil) end
 function N.ownDebug(playerNum, context, _, test)
     if test or HARMONIE_Hub then return end
     local p = getSpecificPlayer(playerNum)
