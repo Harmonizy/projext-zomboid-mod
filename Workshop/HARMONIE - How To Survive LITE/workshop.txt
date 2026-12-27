@@ -1,4 +1,5 @@
 version=1
+id=3864341488
 title=HARMONIE - How to Survive LITE
 description=Simple illnesses, treated with vanilla items.
 description=
@@ -14,4 +15,4 @@ description=Needs Moodle Framework and Modern Status. Single player and multipla
 description=
 description=Mod ID: HARMONIE_HowToSurviveLite
 tags=Build 42;Balance;Multiplayer
-visibility=private
+visibility=public
