@@ -17,7 +17,7 @@
 
 HARMONIE_HubBoot = HARMONIE_HubBoot or {}
 local B = HARMONIE_HubBoot
-B.VERSION = 2
+B.VERSION = 3
 
 function B.icon()
     if B.tex == nil then
@@ -97,16 +97,17 @@ end
 -- of our mods (and the bundled ones, like The Only Cure) adds its admin /
 -- -debug options to the ONE "HARMONIE debug" right-click menu instead of a
 -- menu of its own. fn(add, player, target):
---   add(label, function(player) ... end)   -- one option
+--   add(label, function(player) ... end)   -- one option, in the sub menu of the mod
+--   add(label, fn, "folder")               -- one sub menu deeper (hub 5)
+--   name = shown when the hub has no card for this mod
 --   target = nil for the general part, or another player the click was on
 --            (then the options go under that player's name)
--- HARMONIE_Hub.lua draws them, admins and -debug only, each mod in a submenu of
--- its own (found by `id`: Hub.DEBUG_GROUP / the card with that id).
+-- HARMONIE_Hub.lua draws them, admins and -debug only.
 HARMONIE_HubDebug = HARMONIE_HubDebug or {}
-function HARMONIE_RegisterDebug(id, fn)
+function HARMONIE_RegisterDebug(id, fn, name)
     if type(id) ~= "string" or type(fn) ~= "function" then return end
     for _, e in ipairs(HARMONIE_HubDebug) do
-        if e.id == id then e.fn = fn; return end
+        if e.id == id then e.fn, e.name = fn, name; return end
     end
-    HARMONIE_HubDebug[#HARMONIE_HubDebug + 1] = { id = id, fn = fn }
+    HARMONIE_HubDebug[#HARMONIE_HubDebug + 1] = { id = id, fn = fn, name = name }
 end
