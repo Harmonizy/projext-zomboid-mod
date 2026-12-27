@@ -888,17 +888,5 @@
     "IGUI_LWS_Msg_DeerNoPlant": "You carry no fruit or vegetable the buck can eat.",
     "IGUI_LWS_PetAbility_deer": "Glows red: it lights the dark around it for you and your friends.",
     "IGUI_LWS_Guide_Gift_Title": "Battered Gift Box",
-    "IGUI_LWS_Guide_Gift_Body": "A gacha item the admins give at events. Event window > Open gifts (or Gacha items tab, pick it, Open): three battered boxes stand before you, already packed. Click the one you want, click it again (or Open this one) and it is yours. The other two are gone and nobody learns what was in them. Every box comes with a cookie. Close the window before that and the same three wait for you: nothing is used up.\nInside: costume pieces made from the game's own clothes, as fashion. Common: Police officer, Doctor, Football player, Hippie. Rare: Bunny, Witch, Wizard, Mummy, Hockey-mask killer. Epic: Santa, Spiffo, Chicken. Legendary: a pet buck that glows red. And now and then a lump of coal. The window shows the chance of each on this server. While the box shakes, its light tells how good it is: white, blue, purple, red. The same piece can come twice: trade it.\nPeeking Glasses (also given by admins) look into a box before you choose: click the glasses on the floor, then a box. One pair works twice (sandbox), also over two gift boxes.",
-    "IGUI_HUB_Dbg_GTP": "From Garden to Plate",
-    "IGUI_HUB_Dbg_TWA": "The Way To Attack",
-    "IGUI_HUB_Dbg_HM": "How to Survive",
-    "IGUI_HUB_Dbg_HTSL": "How to Survive LITE",
-    "IGUI_HUB_Dbg_SVU": "Car for Crash",
-    "IGUI_HUB_Dbg_MFS": "Mercenary Is Life",
-    "IGUI_HUB_Dbg_LWS": "Life With Style",
-    "IGUI_HUB_Dbg_LAT": "Lifestyle Audio Tune",
-    "IGUI_HUB_Dbg_RNR": "ROCK N ROLE",
-    "IGUI_HUB_Dbg_EVT": "Event Nor Eated",
-    "IGUI_HUB_Dbg_TWID": "THIS WORLD IS DIE",
-    "IGUI_HUB_Dbg_TIF": "TETRIS IS FUN"
+    "IGUI_LWS_Guide_Gift_Body": "A gacha item the admins give at events. Event window > Open gifts (or Gacha items tab, pick it, Open): three battered boxes stand before you, already packed. Click the one you want, click it again (or Open this one) and it is yours. The other two are gone and nobody learns what was in them. Every box comes with a cookie. Close the window before that and the same three wait for you: nothing is used up.\nInside: costume pieces made from the game's own clothes, as fashion. Common: Police officer, Doctor, Football player, Hippie. Rare: Bunny, Witch, Wizard, Mummy, Hockey-mask killer. Epic: Santa, Spiffo, Chicken. Legendary: a pet buck that glows red. And now and then a lump of coal. The window shows the chance of each on this server. While the box shakes, its light tells how good it is: white, blue, purple, red. The same piece can come twice: trade it.\nPeeking Glasses (also given by admins) look into a box before you choose: click the glasses on the floor, then a box. One pair works twice (sandbox), also over two gift boxes."
 }

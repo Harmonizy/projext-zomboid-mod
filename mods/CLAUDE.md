@@ -391,12 +391,6 @@
   CraftTrigger), HARMONIE_SVU3PartWear.HotkeyOpenWindow, LifeWithStyle
   .HotkeyOpenWindow. Each logs once when it swallows a key. Mock test:
   scratchpad test_rightclick1123.py.
-- Hub 5.9 (Hub.VERSION 5, owner 2026-12-26: "the HARMONIE debug menu is too
-  long, make it sub-menus per mod"): Hub.DEBUG = one row per mod { id, ids =
-  registered HARMONIE_RegisterDebug ids, own = the hub's own options }, name
-  IGUI_HUB_Dbg_<id>, icon Boot.iconFor(id). An id nobody knows gets its own
-  row; a mod with nothing to offer has none. Same under "Player: ...". A new
-  mod: add a line there and the name. Mock test: scratchpad test_hub5.py.
 - Hub 5.7 (2026-12-10, MIL 2.0): the "mfs" card has no gun check any more
   (IGUI_HUB_NeedGun gone, heldGun removed), texts MFS_Desc / MFS_Want /
   DebugMIL say Fitness, Hub.NAMESPACES keeps only

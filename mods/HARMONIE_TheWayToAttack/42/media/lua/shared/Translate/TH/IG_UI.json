@@ -1093,17 +1093,5 @@
     "IGUI_TWA_ProcWhy_Gemcutting": "ทำเพื่อ: เปลี่ยนหินให้เป็นอัญมณีสำหรับช่องอาวุธ ทำได้ดีจะมีโอกาสได้อัญมณีที่ดีกว่า",
     "IGUI_TWA_ProcWhy_Tailoring": "ทำเพื่อ: เย็บของเสริมกระเป๋าให้จุหรือพกได้ดีขึ้น ทำได้ดีจะเพิ่มคุณภาพงาน",
     "IGUI_TWA_RegradeMasteryOn": "ความชำนาญ: ตีเหล็ก %1 -- โอกาส %2 เปอร์เซ็นต์ที่ได้สุ่มซ้ำ แล้วเก็บเกรดที่ดีกว่า",
-    "IGUI_TWA_RegradeMasteryOff": "ความชำนาญ: ตีเหล็ก %1 -- ถ้าถึง 6-10 การรีเกรดจะมีโอกาสได้สุ่มซ้ำ แล้วเก็บเกรดที่ดีกว่า",
-    "IGUI_HUB_Dbg_GTP": "From Garden to Plate",
-    "IGUI_HUB_Dbg_TWA": "The Way To Attack",
-    "IGUI_HUB_Dbg_HM": "How to Survive",
-    "IGUI_HUB_Dbg_HTSL": "How to Survive LITE",
-    "IGUI_HUB_Dbg_SVU": "Car for Crash",
-    "IGUI_HUB_Dbg_MFS": "Mercenary Is Life",
-    "IGUI_HUB_Dbg_LWS": "Life With Style",
-    "IGUI_HUB_Dbg_LAT": "Lifestyle Audio Tune",
-    "IGUI_HUB_Dbg_RNR": "ROCK N ROLE",
-    "IGUI_HUB_Dbg_EVT": "Event Nor Eated",
-    "IGUI_HUB_Dbg_TWID": "THIS WORLD IS DIE",
-    "IGUI_HUB_Dbg_TIF": "TETRIS IS FUN"
+    "IGUI_TWA_RegradeMasteryOff": "ความชำนาญ: ตีเหล็ก %1 -- ถ้าถึง 6-10 การรีเกรดจะมีโอกาสได้สุ่มซ้ำ แล้วเก็บเกรดที่ดีกว่า"
 }
