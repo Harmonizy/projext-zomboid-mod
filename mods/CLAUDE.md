@@ -192,6 +192,13 @@
   release, load every changed .lua once (lupa `load()` is enough).
 
 
+- NEVER wrap `new` of a timed action of the game with "..." (2026-12-27, broke MP
+  for everybody but the host: RNR 1.3.0 - 1.18.0 "take in hand", HTSL 0.3.0 - 0.8.3
+  "drink from a sink"). In MP the game makes the action again on the server from
+  the parameters of `new`, found by their NAMES: a wrapper must repeat every name
+  of the original, or better wrap getDuration / start / serverStart / isValid /
+  complete instead. Single player shows nothing of it.
+
 ## HARMONIE Hub (shared by our mods)
 - Master copy: `mods/_HarmonieHub/` -- edit there, then
   `bash mods/_HarmonieHub/install.sh` (copies it into GTP, TWA, HomeMedic,
