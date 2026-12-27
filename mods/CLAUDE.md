@@ -200,6 +200,11 @@
 - Register every right-click handler of ours through it:
   `Events.OnFill...ContextMenu.Add((HARMONIE_Ours or function(f) return f end)(handler, "TAG"))`
   -- its options get the H icon and stay together (tag `"debug"` = last).
+- Hub 5 (owner 2026-12-26: "a sub menu for every mod"): HARMONIE debug > the
+  mod > its options. `Hub.debugGroup(id)` finds the mod of a registered id
+  (Hub.DEBUG_CARD, else the card with that id); no card = the third argument of
+  `HARMONIE_RegisterDebug(id, fn, name)`. `add(label, fn, "folder")` = one sub
+  menu deeper. Sandbox values stay on top.
 - `Hub.CARDS[i].accent`: each card in its mod's window colour (Hub 3).
 - Admin / -debug only things go in the HARMONIE debug right-click
   (`Hub.onDebugMenu`); a new window of ours gets a card in `Hub.CARDS`
@@ -5469,7 +5474,7 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
 - Medicine never pushes an untreated illness over its end (stops at 1 h, the
   hours still count). Rest alone must be well above 1 h/h, or it only reaches
   50 % when it starts in the first minute (corpse_sickness, addiction = 2).
-- Every treatment is its own MEDS row: kind, cd, gauge, ease {symptom}, easeH. How much it heals
+- Every treatment is its own MEDS row: kind, cd, gauge, ease {symptom = true}, easeH. How much it heals
   stands in H.ILLS[id].cure (heal is built from it). Modern pill during its cooldown = no
   effect, addiction gauge +35 (id `addiction`). Pills always start
   their cooldown, the rest only when it did something.
@@ -5511,7 +5516,10 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   per hour, ill at once?), a sandbox switch (H.DEFAULTS + texts_htsl.py SB),
   texts and a picture (tools/gen_htsl_art.py). `HTSL_Engine.lua` = the rules
   on plain tables. Do not put game calls in it.
-- Effects = the strongest, not the sum, x (1 - strongest relief); health floor 40.
+- Effects = the strongest, not the sum; health floor 50 % (owner, 0.7.1). 0.7.0 (owner): relief
+  STOPS its symptom completely for easeH hours (no strength any more), same
+  cooldown. easeH is always shorter than cd (owner, 0.7.2: about 2/3 of it), so
+  one treatment alone never keeps a symptom away for good. Falling health starts again at the health of that moment (env.hp).
 - Time = hours played, at most 1 h a step (offline / sleep lag never counts).
 - The authority keeps the state in S.live[player] and writes it back into
   modData each minute (a client's own modData cannot overwrite it). MP packets:
@@ -5524,8 +5532,28 @@ TWA 1.8.20, SVU 2.1.8, MIL 2.1.4, new mod HARMONIE_AutoAllPatch 1.0.0.
   by itself; only the cause is words (the sandbox tip in texts_htsl.py). Rules
   changed = change IGUI_HTSL_G_Rule1..9. build() once a second -> list of
   things to draw, render() draws the visible part.
+- 0.8.0 (owner): the window also opens with a movable icon (client/HTSL_Icon.lua;
+  place in Lua/HARMONIE_HTSL_icon.txt as a part of the screen; off in Options >
+  Mods) and starts on the page "me" = the state of you and of players near you.
+  Others: client command "look" every 2 s while that page is open -> server
+  S.look measures the distance itself (sandbox StatusRange, tiles, same floor,
+  default 3, 0 = off), leaves out dead / invisible players, answers "near" at
+  most once a second. Never let the client say who or how far.
+- 0.8.1 (owner): god mode (isGodMod) = no effects at once, everything cleared
+  after 2 s (S.watchGod, on the 0.5 s tick); doses, falls and the debug options
+  do nothing meanwhile. Before: the game reset the stats, we set them again each
+  minute, so its moodles blinked. isInvulnerable is NOT looked at.
+- 0.8.3 (owner: "debug must work on yourself and on others"): debug commands take
+  `who` = H.idOf(player); the server checks the admin and finds the player among
+  everybody online. The debug page lists them all ("look" with all = true, admins
+  only); the hub's Player: <name> menu has our options too (N.debug's target).
+- 0.8.2 (owner): page "debug" in the guide window, only when H.isAdmin (admin or
+  -debug): the options of N.debug (HTSL_Menu.lua) as buttons + your state.
+- OPEN: Modern Status "fill hidden gaps" does not skip our empty bars (we only
+  do not draw them). Its GitHub copy (Nov 2025) has no matrix; the files of the
+  installed version are needed before HTSL_Bars.lua is changed.
 - Texts + sandbox: edit tools/texts_htsl.py and run it, never its outputs.
-- Mock test: scratchpad test_v6.py (186 checks: SP EN / TH, MP server,
+- Mock test: scratchpad test_v7.py (137 checks a language: SP EN / TH, MP server,
   client). NOT run in the real game yet: stat scales, body TEMPERATURE, getDeathTime, the health ceiling, both
   dose hooks in MP, isToxic, getDeadBodys, skin dirt on the server, falls in
   MP, whether PAIN set by us holds, fluid type names, the bars, setPicture.

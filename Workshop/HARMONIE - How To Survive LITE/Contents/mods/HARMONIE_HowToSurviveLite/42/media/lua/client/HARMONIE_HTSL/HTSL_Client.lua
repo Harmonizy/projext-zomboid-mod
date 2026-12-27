@@ -24,6 +24,10 @@ function C.handle(command, args, p)
             p:getModData()[H.KEY] = C.copy
         end
         C.changed = true
+    elseif command == "near" then
+        local list = {}
+        for _, o in ipairs(type(args.list) == "table" and args.list or {}) do list[#list + 1] = { id = tostring(o.id), name = tostring(o.name), god = o.god == true, st = H.Engine.fix(o.st) } end
+        C.others, C.othersAt, C.othersAll = list, getTimestampMs(), args.all == true
     elseif command == "noCold" then
         H.Server.clearVanillaCold(p)
     elseif command == "say" then
@@ -35,12 +39,26 @@ function C.handle(command, args, p)
         H.log("Client", "unknown command %s -- dropped", tostring(command))
     end
 end
+-- players near you, while the status page is open -> { { id, name, st } }
+-- asked every 2 s; an answer older than 6 s is not shown any more
+-- all = everybody online (the debug page; the server gives it to admins only)
+function C.near(p, all)
+    all = all == true
+    if not all and (tonumber(H.sv("StatusRange")) or 0) <= 0 then return {} end
+    local now = getTimestampMs()
+    if now >= (C.lookAt or 0) or C.lookAll ~= all then
+        C.lookAt, C.lookAll = now + 2000, all
+        C.send(p, "look", { all = all })
+    end
+    return C.others and C.othersAll == all and now - (C.othersAt or 0) < 6000 and C.others or {}
+end
 
 Events.OnServerCommand.Add(function(module, command, args)
     if module == H.NET then C.handle(command, args or {}) end
 end)
 Events.OnCreatePlayer.Add(function(_, p)
     if not H.authority() then C.copy = nil; C.asked = nil end
+    C.others = nil
 end)
 -- ask once the player is really in the world
 Events.EveryOneMinute.Add(function()

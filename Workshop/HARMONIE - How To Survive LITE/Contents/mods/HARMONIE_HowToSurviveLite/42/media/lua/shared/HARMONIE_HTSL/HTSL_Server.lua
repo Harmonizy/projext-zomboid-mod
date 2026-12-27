@@ -460,14 +460,39 @@ function S.dressing(p, r, w)
 end
 
 -- ------------------------------------------------------------------ every game minute
+-- god mode (owner 2026-12-26): no illness at all. The game sets the stats back
+-- all the time and we set them again each minute: its moodles blinked. Nothing
+-- works from the first moment; after 2 s (not a flag that is only there while
+-- somebody joins) everything is cleared
+S.GOD_LOOKS = 4
+function S.god(p) return call(p, "isGodMod") == true end
+function S.watchGod(p)
+    local r = record(p)
+    if not S.god(p) then
+        if r.god and r.god >= S.GOD_LOOKS then LOG("%s: god mode off, illnesses count again", H.nameOf(p)) end
+        r.god = nil
+        return
+    end
+    r.god = (r.god or 0) + 1
+    if r.god < S.GOD_LOOKS then return end
+    if r.god == S.GOD_LOOKS then LOG("%s: god mode, no illnesses", H.nameOf(p)) end
+    if E.active(r.st) or r.st.cap or r.st.caf or r.st.abuse then
+        E.clear(r.st)
+        r.was, r.dusty, r.active = {}, nil, false
+        p:getModData()[H.KEY] = r.st
+        LOG("%s: everything cleared (god mode)", H.nameOf(p))
+        S.send(p)
+    end
+end
 local function minute(p)
     local r = record(p)
     local now = hours()
     local dt = math.max(0, math.min(S.MAX_STEP, now - r.at))
     r.at = now
+    if S.god(p) then return end
     local o = look(p, r)
     S.dust(p, r, o.radAir, dt)
-    local env = { cause = {}, now = {}, rest = {} }
+    local env = { cause = {}, now = {}, rest = {}, hp = tonumber(call(call(p, "getBodyDamage"), "getOverallBodyHealth")) }
     for _, id in ipairs(H.ILL_ORDER) do
         local now
         env.cause[id], now = S.CAUSE[id](p, o, r)
@@ -528,7 +553,7 @@ end
 
 -- ------------------------------------------------------------------ a dose
 function S.dose(p, g, ft, how)
-    if not H.on() or not H.authority() then return nil end
+    if not H.on() or not H.authority() or S.god(p) then return nil end
     local st, ev = S.stateOf(p), {}
     if g == "soap" and st.dust >= E.DUST then
         S.washDust(p, record(p), "soap")
@@ -549,7 +574,7 @@ function S.dose(p, g, ft, how)
 end
 -- something eaten or swallowed the normal way: a cause, a medicine or both
 function S.swallow(p, it, how)
-    if not H.on() or not it.ft then return end
+    if not H.on() or not it.ft or S.god(p) then return end
     local ev = {}
     S.intake(p, it, ev)
     if #ev > 0 then tell(p, ev); S.send(p) end
@@ -639,7 +664,9 @@ function S.watchFalls()
     local now = getTimestampMs()
     if now < fallAt then return end
     fallAt = now + S.FALL_MS
-    if not H.on() or H.sv("Concussion") ~= true then return end
+    if not H.on() then return end
+    for _, p in ipairs(players()) do if not call(p, "isDead") then S.watchGod(p) end end
+    if H.sv("Concussion") ~= true then return end
     local seen = {}
     for _, p in ipairs(players()) do
         local car = call(p, "getVehicle")
@@ -650,7 +677,7 @@ function S.watchFalls()
         local fell = math.max(o.z1, a and a.z1 or o.z) - o.z
         local lost = math.max(o.hp1, a and a.hp1 or o.hp) - o.hp
         local slowed = math.max(o.v1, a and a.v1 or 0) - o.v
-        if (fell >= 0.9 and lost >= 3) or (slowed >= 35 and lost >= 2) then
+        if not S.god(p) and ((fell >= 0.9 and lost >= 3) or (slowed >= 35 and lost >= 2)) then
             local x = (lost >= 12 or fell >= 1.9 or slowed >= 60) and 100 or 60
             LOG("%s: %s, health -%.0f -> concussion +%d", H.nameOf(p), fell >= 0.9 and "fell" or "crashed", lost, x)
             local ev = {}
@@ -681,14 +708,59 @@ S.DEBUG = {
 function S.debug(p, args)
     local f = type(args) == "table" and S.DEBUG[args.op]
     if not f or not H.isAdmin(p) then LOG("debug %s from %s REFUSED", tostring(args and args.op), H.nameOf(p)); return end
-    local st, ev = S.stateOf(p), {}
-    f(p, st, ev, args)
-    LOG("%s debug %s %s", H.nameOf(p), args.op, tostring(args.id or args.hours or ""))
-    tell(p, ev)
-    S.send(p)
+    -- on whom: nobody named = the admin
+    local o = p
+    if args.who then
+        o = nil
+        for _, x in ipairs(players()) do if H.idOf(x) == args.who and not call(x, "isDead") then o = x end end
+        if not o then
+            LOG("debug %s from %s: %s is not here", args.op, H.nameOf(p), tostring(args.who))
+            say(p, "IGUI_HTSL_Say_gone")
+            return
+        end
+    end
+    if S.god(o) and args.op ~= "clear" then
+        LOG("debug %s: %s is in god mode, not done", args.op, H.nameOf(o))
+        say(p, o == p and "IGUI_HTSL_Say_god" or "IGUI_HTSL_Say_godOther")
+        return
+    end
+    local st, ev = S.stateOf(o), {}
+    f(o, st, ev, args)
+    LOG("%s debug %s %s on %s", H.nameOf(p), args.op, tostring(args.id or args.hours or ""), H.nameOf(o))
+    tell(o, ev)
+    S.send(o)
+    if o ~= p then S.look(p, true, true) end
+end
+-- the guide window asks who is near and how they are. The distance is measured
+-- HERE, never by the client; an invisible admin is not given away
+S.LOOK_MS = 1000
+-- `all` (the debug page): everybody online, admins only
+function S.near(p, o, range)
+    if o == p or call(o, "isDead") or call(o, "isInvisible") == true then return false end
+    local dx, dy = (tonumber(call(p, "getX")) or 0) - (tonumber(call(o, "getX")) or 0), (tonumber(call(p, "getY")) or 0) - (tonumber(call(o, "getY")) or 0)
+    return dx * dx + dy * dy <= range * range and math.abs((tonumber(call(p, "getZ")) or 0) - (tonumber(call(o, "getZ")) or 0)) < 0.5
+end
+function S.look(p, all, atOnce)
+    all = all == true and H.isAdmin(p)
+    local r, now, key = record(p), getTimestampMs(), all and "lookAll" or "look"
+    if not H.on() or (now < (r[key] or 0) and not atOnce) then return end
+    r[key] = now + S.LOOK_MS
+    local range, list = tonumber(H.sv("StatusRange")) or 0, {}
+    if range > 0 or all then
+        for _, o in ipairs(players()) do
+            if all and o ~= p and not call(o, "isDead") or not all and S.near(p, o, range) then
+                local st = S.stateOf(o)
+                list[#list + 1] = { id = H.idOf(o), name = H.nameOf(o), god = all and S.god(o) or nil,
+                    st = { v = st.v, sick = st.sick, gauge = st.gauge, cd = st.cd, ease = st.ease, on = st.on } }
+                H.logOnce("look:" .. H.nameOf(p) .. ":" .. H.nameOf(o), "Server", "%s sees the state of %s (%s)", H.nameOf(p), H.nameOf(o), all and "admin" or "within " .. range .. " tiles")
+            end
+        end
+    end
+    toClient(p, "near", { list = list, all = all })
 end
 function S.handle(p, command, args)
     if command == "hello" then S.send(p)
+    elseif command == "look" then S.look(p, type(args) == "table" and args.all)
     elseif command == "debug" then S.debug(p, args)
     else LOG("%s sent %s -- dropped", H.nameOf(p), tostring(command)) end
 end

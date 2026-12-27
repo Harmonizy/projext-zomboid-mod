@@ -160,7 +160,13 @@ def clock(d):
 def plus(d):
     d.rounded_rectangle(P(10, 10, 90, 90), radius=N * .16, fill=BONE, outline=INK, width=int(N * .06))
     d.rectangle(P(41, 24, 59, 76), fill=(60, 160, 80, 255)); d.rectangle(P(24, 41, 76, 59), fill=(60, 160, 80, 255))
-LIST = [("HTSL_" + n, f) for n, f in ILLS]
+def guide(d):
+    d.rounded_rectangle(P(4, 4, 96, 96), radius=N * .2, fill=(38, 96, 74, 255), outline=INK, width=int(N * .05))
+    d.rounded_rectangle(P(24, 16, 76, 88), radius=N * .05, fill=BONE, outline=INK, width=int(N * .04))
+    d.rounded_rectangle(P(38, 10, 62, 24), radius=N * .04, fill=(150, 158, 170, 255), outline=INK, width=int(N * .03))
+    d.rectangle(P(45, 30, 55, 58), fill=RED); d.rectangle(P(36, 39, 64, 49), fill=RED)
+    for y in (67, 77): ln(d, [(34, y), (66, y)], (110, 118, 130, 255), 4)
+LIST = [("HTSL_Guide", guide)] + [("HTSL_" + n, f) for n, f in ILLS]
 LIST += [(f"HTSL_Cool{k}", clock) for k in range(1, 15)] + [(f"HTSL_Ease{k}", plus) for k in range(1, 13)]
 for name, f in LIST:
     im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); im = f(ImageDraw.Draw(im)) or im
