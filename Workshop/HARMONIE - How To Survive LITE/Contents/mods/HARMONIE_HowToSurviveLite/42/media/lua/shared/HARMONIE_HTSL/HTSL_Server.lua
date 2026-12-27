@@ -604,8 +604,11 @@ local function wrap(class, name)
     end
     LOG("%s: doses are counted", name)
 end
--- dirty water: looked at when the action is made (the bottle may be empty when
--- it is done), counted when it is done
+-- dirty water: looked at when the action begins (the bottle may be empty when
+-- it is done), counted when it is done.
+-- NEVER wrap `new` of an action: in multiplayer the game reads the NAMES of the
+-- parameters of `new` and sends only those to the server. With "..." nothing
+-- arrived: nobody but the host could drink from a sink (0.3.0 - 0.8.3).
 function S.tainted(o)
     if call(o, "isTaintedWater") == true then return true end
     local fc = call(o, "getFluidContainer") or o
@@ -613,28 +616,33 @@ function S.tainted(o)
     return tostring(call(call(fc, "getPrimaryFluid"), "getFluidTypeString") or ""):find("Tainted", 1, true) ~= nil
 end
 local function wrapDrink(class, name)
-    if not class or type(class.complete) ~= "function" or type(class.new) ~= "function" then
+    if not class or type(class.complete) ~= "function" then
         LOG("%s is not there: dirty water drunk that way is not counted", name)
         return
     end
     if class.htslWrapped then return end
     class.htslWrapped = true
-    local new, orig = class.new, class.complete
-    function class:new(...)
-        local a = new(self, ...)
-        if type(a) == "table" and H.authority() then
-            local from = a.item or a.fluidContainer
-            -- a tap or a river: an item means a bottle is being filled
-            if name == "ISTakeWaterAction" then from = a.item == nil and a.waterObject or nil end
-            local ok, dirty = pcall(S.tainted, from)
-            a.htslTainted = ok and from ~= nil and dirty
-        end
-        return a
+    local function look(a)
+        if a.htslTainted ~= nil or not H.authority() then return end
+        local from = a.item or a.fluidContainer
+        -- a tap or a river: an item means a bottle is being filled
+        if name == "ISTakeWaterAction" then from = a.item == nil and a.waterObject or nil end
+        local ok, dirty = pcall(S.tainted, from)
+        a.htslTainted = ok and from ~= nil and dirty == true
     end
+    -- whichever the game calls first on the world side
+    for _, m in ipairs({ "isValid", "start", "serverStart" }) do
+        local was = class[m]
+        if type(was) == "function" then
+            class[m] = function(self, ...) look(self); return was(self, ...) end
+        end
+    end
+    local orig = class.complete
     function class:complete(...)
+        look(self)
         local result = orig(self, ...)
         if self.htslTainted and result ~= false then
-            self.htslTainted = nil
+            self.htslTainted = false
             local ok, err = pcall(S.swallow, self.character, { ft = "water", poison = 0, tainted = true }, name)
             if not ok then LOG("drink FAILED: %s", tostring(err)) end
         end
