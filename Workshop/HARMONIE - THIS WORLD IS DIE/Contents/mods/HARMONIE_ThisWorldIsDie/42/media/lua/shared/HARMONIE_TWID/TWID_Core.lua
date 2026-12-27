@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: the rules (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: the rules (shared)
 --
 -- Owner 2026-12-25: survival extraction in a world full of toxic gas. The
 -- colony is the hub; an admin opens areas of the map for a limited time,
@@ -31,7 +31,8 @@
 
 HARMONIE_TWID = HARMONIE_TWID or {}
 local K = HARMONIE_TWID
-K.VERSION = "0.9.4"
+K.VERSION = "0.9.5"
+K.BACK_CANCEL_MS = 15000      -- the way back can be stopped when it takes longer than this
 K.NET = "HARMONIE_TWID"
 K.SV = "HARMONIE_TWID"
 K.MAX_AREAS = 12
@@ -162,7 +163,6 @@ K.FIELDS = {
     -- ways out; 0 = return from anywhere
     { id = "exits", g = "time", min = 0, max = 8, step = 1, def = 3, r = { 2, 4 } },
     { id = "people", g = "people", min = 1, max = 200, step = 1, def = 20, r = { 8, 30 } },
-    { id = "party", g = "people", min = 1, max = 20, step = 1, def = 4, r = { 2, 6 } },
     -- zombies on 100 x 100 tiles
     { id = "zdens", g = "zombies", min = 0, max = 200, step = 5, def = 20, r = { 10, 60 } },
     { id = "zmax", g = "zombies", min = 0, max = 1500, step = 25, def = 300, r = { 150, 500 } },
@@ -207,7 +207,6 @@ function K.cleanCfg(c)
     -- a bunker is always one square block of rooms, without a street for cars
     if o.mode == "bunker" then o.shape, o.w, o.h, o.cars, o.hot = "box", 40, 40, 0, 0 end
     if o.shape == "circle" then o.h = o.w end
-    o.party = math.min(o.party, o.people)
     o.warn = math.min(o.warn, math.max(1, math.floor(o.minutes / 2)))
     return o
 end

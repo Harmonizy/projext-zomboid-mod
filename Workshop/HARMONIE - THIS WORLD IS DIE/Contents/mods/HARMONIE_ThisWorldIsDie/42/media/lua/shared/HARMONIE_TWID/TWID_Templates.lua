@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: ready made settings (shared)
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: ready made settings (shared)
 --
 -- Shown to admins next to their own saved ones. Read only: load one, change
 -- what you like, open it or save it as your own. Name and story are texts of
@@ -36,7 +36,7 @@ M.LIST = {
     { id = "logging", x = 10255, y = 9314, cfg = { w = 220, minutes = 45, people = 10, zdens = 25, exits = 2, loot = 80, ltool = 350, lfood = 40, cars = 6 } },
     { id = "dixie", x = 11611, y = 8882, cfg = { w = 220, minutes = 45, people = 10, zdens = 25, exits = 2, loot = 100, lfood = 170, cars = 8 } },
     { id = "station", x = 11646, y = 9950, cfg = { w = 220, minutes = 40, people = 12, kind = C, zdens = 25, exits = 2, hot = 1, loot = 110, ltool = 200, cars = 8, cfuel = 60 } },
-    { id = "gunstore", x = 12254, y = 1298, cfg = { w = 180, minutes = 30, people = 8, party = 4, kind = C, zdens = 70, zsprint = 10, exits = 2, loot = 100, lweapon = 300, lammo = 300, cars = 6 } },
+    { id = "gunstore", x = 12254, y = 1298, cfg = { w = 180, minutes = 30, people = 8, kind = C, zdens = 70, zsprint = 10, exits = 2, loot = 100, lweapon = 300, lammo = 300, cars = 6 } },
     { id = "police", x = 12505, y = 1655, cfg = { w = 200, minutes = 30, people = 10, kind = C, zdens = 65, zhealth = 125, zsprint = 10, exits = 2, loot = 100, lweapon = 250, lammo = 250, cars = 10 } },
     -- the bad air
     { id = "crossroads", x = 13774, y = 5834, cfg = { w = 260, minutes = 45, people = 20, kind = C, zdens = 60, zmax = 400, hot = 2, loot = 140, lwear = 200, cars = 20 } },
@@ -52,15 +52,15 @@ M.LIST = {
     { id = "bigmall", x = 13351, y = 3102, cfg = { w = 300, minutes = 40, people = 20, kind = D, zdens = 100, zmax = 600, zsprint = 10, exits = 3, hot = 4, loot = 200, cars = 24 } },
     { id = "airport", x = 15404, y = 2952, cfg = { shape = "box", w = 500, h = 340, minutes = 50, people = 24, kind = D, zdens = 40, zmax = 600, zsprint = 20, exits = 3, hot = 4, loot = 160, ltool = 200, cars = 30, cfuel = 70 } },
     { id = "ruins", x = 13564, y = 4083, cfg = { w = 280, minutes = 35, people = 12, kind = D, zdens = 70, zmax = 400, zhealth = 150, zsprint = 25, exits = 2, hot = 6, loot = 220, cars = 10, ccond = 10 } },
-    { id = "tower", x = 12778, y = 1566, cfg = { w = 160, minutes = 30, people = 8, party = 4, kind = D, zdens = 180, zmax = 450, zsprint = 15, exits = 1, hot = 3, loot = 250, cars = 6 } },
+    { id = "tower", x = 12778, y = 1566, cfg = { w = 160, minutes = 30, people = 8, kind = D, zdens = 180, zmax = 450, zsprint = 15, exits = 1, hot = 3, loot = 250, cars = 6 } },
     { id = "checkpoint", x = 12499, y = 4400, cfg = { w = 240, minutes = 30, people = 12, kind = D, zdens = 80, zmax = 400, zhealth = 200, zsprint = 15, exits = 2, hot = 3, loot = 150, lweapon = 300, lammo = 350, cars = 12 } },
     -- under the ground
-    { id = "b_shelter", x = 10600, y = 10560, cfg = { mode = "bunker", floors = 1, minutes = 30, people = 6, party = 4, kind = N, zdens = 20, zmax = 75, zsprint = 0, loot = 100, lfood = 170 } },
-    { id = "b_clinic", x = 8300, y = 11300, cfg = { mode = "bunker", floors = 2, minutes = 40, people = 8, party = 4, kind = C, zdens = 30, zmax = 100, zsprint = 5, loot = 110, lmed = 200 } },
-    { id = "b_works", x = 3700, y = 8450, cfg = { mode = "bunker", floors = 2, minutes = 40, people = 8, party = 4, kind = C, zdens = 40, zmax = 125, zsprint = 5, loot = 120, ltool = 200 } },
-    { id = "b_metro", x = 12650, y = 2350, cfg = { mode = "bunker", floors = 3, minutes = 45, people = 8, party = 4, kind = C, zdens = 50, zmax = 200, zsprint = 15, loot = 130 } },
-    { id = "b_army", x = 12750, y = 4500, cfg = { mode = "bunker", floors = 4, minutes = 60, people = 8, party = 4, kind = D, zdens = 50, zmax = 250, zhealth = 150, zsprint = 15, loot = 150, lweapon = 200, lammo = 250 } },
-    { id = "b_zero", x = 9900, y = 10950, cfg = { mode = "bunker", floors = 5, minutes = 75, people = 6, party = 6, kind = D, zdens = 65, zmax = 400, zhealth = 200, zsprint = 25, loot = 200 } },
+    { id = "b_shelter", x = 10600, y = 10560, cfg = { mode = "bunker", floors = 1, minutes = 30, people = 6, kind = N, zdens = 20, zmax = 75, zsprint = 0, loot = 100, lfood = 170 } },
+    { id = "b_clinic", x = 8300, y = 11300, cfg = { mode = "bunker", floors = 2, minutes = 40, people = 8, kind = C, zdens = 30, zmax = 100, zsprint = 5, loot = 110, lmed = 200 } },
+    { id = "b_works", x = 3700, y = 8450, cfg = { mode = "bunker", floors = 2, minutes = 40, people = 8, kind = C, zdens = 40, zmax = 125, zsprint = 5, loot = 120, ltool = 200 } },
+    { id = "b_metro", x = 12650, y = 2350, cfg = { mode = "bunker", floors = 3, minutes = 45, people = 8, kind = C, zdens = 50, zmax = 200, zsprint = 15, loot = 130 } },
+    { id = "b_army", x = 12750, y = 4500, cfg = { mode = "bunker", floors = 4, minutes = 60, people = 8, kind = D, zdens = 50, zmax = 250, zhealth = 150, zsprint = 15, loot = 150, lweapon = 200, lammo = 250 } },
+    { id = "b_zero", x = 9900, y = 10950, cfg = { mode = "bunker", floors = 5, minutes = 75, people = 6, kind = D, zdens = 65, zmax = 400, zhealth = 200, zsprint = 25, loot = 200 } },
 }
 M.BY = {}
 for _, q in ipairs(M.LIST) do M.BY[q.id] = q end

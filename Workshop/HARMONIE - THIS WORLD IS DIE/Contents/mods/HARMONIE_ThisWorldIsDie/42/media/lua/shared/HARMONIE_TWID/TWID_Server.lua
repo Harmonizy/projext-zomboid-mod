@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: the deciding side (shared file; it
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: the deciding side (shared file; it
 -- acts only where the world lives: single player here, MP the server)
 --
 -- Store: global ModData "HARMONIE_TWID" = {
@@ -76,6 +76,11 @@ function S.store()
         -- areas from 0.1.0 had no ways out and no hot spots
         for _, a in pairs(d.areas) do a.cfg = K.cleanCfg(a.cfg); a.cfg.exits, a.cfg.hot, a.exits, a.hots = 0, 0, {}, {} end
         d.v = 2
+    end
+    if d.v < 3 then
+        -- 0.9.5, the owner: every mission of the book may be drawn, whatever was switched off before
+        for _, q in ipairs(K.Missions.BOOK) do d.moff[q.id] = nil end
+        d.v = 3
     end
     d.seq = d.seq or 0
     -- up to 0.8.1 there was only one colony
@@ -379,7 +384,6 @@ function S.travel(p, areaId)
         if why then return say(p, "IGUI_TWID_Why_" .. why, m, nil, true) end
         if #group > 1 and m ~= q.leader and not q.ready[m] then return say(p, "IGUI_TWID_Why_notready", m, nil, true) end
     end
-    if #group > a.cfg.party then return say(p, "IGUI_TWID_Why_partybig", a.cfg.party, nil, true) end
     if S.seats(a.id) + #group > a.cfg.people then return say(p, "IGUI_TWID_Why_full", a.cfg.people - S.seats(a.id), nil, true) end
     local x, y = S.pickPoint(a)
     local around = { { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 }, { -1, 0 }, { 0, -1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } }
@@ -710,7 +714,6 @@ function S.PARTY.invite(p, name, args)
         q = { id = "p" .. string.format("%.0f", S.partySeq), leader = name, members = { name }, ready = {} }
         S.parties[q.id] = q
     end
-    if #q.members >= K.FIELD.party.max then return say(p, "IGUI_TWID_Why_partybig", K.FIELD.party.max, nil, true) end
     S.invites[who] = S.invites[who] or {}
     S.invites[who][q.id] = { by = name, at = K.nowMs() }
     say(p, "IGUI_TWID_Msg_invited", who)
@@ -721,7 +724,6 @@ function S.PARTY.accept(p, name, args)
     local q = S.parties[args.id]
     if not inv or not q then return say(p, "IGUI_TWID_Why_invite", nil, nil, true) end
     if S.partyOf(name) then return say(p, "IGUI_TWID_Why_hasparty", name, nil, true) end
-    if #q.members >= K.FIELD.party.max then return say(p, "IGUI_TWID_Why_partybig", K.FIELD.party.max, nil, true) end
     q.members[#q.members + 1] = name
     S.invites[name] = nil
     say(S.online()[q.leader], "IGUI_TWID_Msg_joined", name)
@@ -1008,7 +1010,13 @@ function S.handle(p, command, args)
         if not K.isAdmin(p) and a and #(a.exits or {}) > 0 then t.homeArm = true; return end      -- the clock begins (S.homing)
         return S.sendBack(name, t, "home")
     elseif command == "cancel" then
-        -- only on the way there, before the last press
+        -- on the way back: only when it does not work. Ends where the person stands;
+        -- outside of a colony the Map tab has the emergency way home
+        if t and t.dir == "back" and (t.stage == "go" or t.stage == "prep") and K.nowMs() - t.at >= K.BACK_CANCEL_MS then
+            LOG("%s stops the way back (stage %s)", name, t.stage)
+            return S.finish(name, t, "IGUI_TWID_Msg_backstop", true)
+        end
+        -- on the way there, before the last press
         if not t or t.dir ~= "out" or (t.stage ~= "go" and t.stage ~= "prep" and t.stage ~= "ready") then return end
         return S.sendBack(name, t, "cancel", true)
     elseif K.Bunker.CMD[command] then

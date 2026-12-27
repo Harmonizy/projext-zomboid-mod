@@ -20,7 +20,7 @@ t("Hud_drag", "Drag: move", "ลาก: ย้ายที่"); t("Hud_fold", "
 t("OpenAreas", "Open areas: %1", "พื้นที่ที่เปิดอยู่: %1"); t("Colony", "Colony", "Colony")
 t("Jump_me", "Where I am", "ตำแหน่งของฉัน"); t("OnWayBack", "You are on the way back.", "คุณกำลังเดินทางกลับ")
 t("NoAreas", "No area is open right now. When an admin opens one, it appears here and on the map.", "ตอนนี้ยังไม่มีพื้นที่เปิด เมื่อแอดมินเปิดพื้นที่ จะขึ้นที่นี่และบนแผนที่")
-t("Seats", "%1 / %2 people", "%1 / %2 คน"); t("CardParty", "Party of up to %1", "ปาร์ตี้ได้ไม่เกิน %1 คน")
+t("Seats", "%1 / %2 people", "%1 / %2 คน"); 
 for i, (a, b) in enumerate([("No zombies", "ไม่มีซอมบี้"), ("Few zombies", "ซอมบี้น้อย"), ("Some zombies", "ซอมบี้ปานกลาง"), ("Many zombies", "ซอมบี้เยอะ"), ("Swarming", "ซอมบี้แน่นมาก")]): t(f"Zlevel_{i}", a, b)
 t("Travel", "Travel", "เดินทาง"); t("TravelParty", "Travel with the party", "เดินทางทั้งปาร์ตี้")
 t("TravelTip", "Travel|You land at a random place inside the area. A party lands together.", "เดินทาง|ไปลงจุดสุ่มในพื้นที่ ถ้ามีปาร์ตี้จะลงใกล้กันทั้งหมด")
@@ -129,7 +129,7 @@ t("Hud_homing", "Returning to the colony in %1 s. Stay in the ring", "กำล�
 t("Hud_over", "TIME IS UP! Reach a way out: %1", "หมดเวลาแล้ว! รีบไปจุดถอนตัว: %1"); t("TimeUp", "time is up", "หมดเวลา")
 for i, (a, b) in enumerate([("north", "เหนือ"), ("north-east", "ตะวันออกเฉียงเหนือ"), ("east", "ตะวันออก"), ("south-east", "ตะวันออกเฉียงใต้"), ("south", "ใต้"), ("south-west", "ตะวันตกเฉียงใต้"), ("west", "ตะวันตก"), ("north-west", "ตะวันตกเฉียงเหนือ")], 1): t(f"Dir_{i}", a, b)
 for i, (a, b) in enumerate([("Nothing to find", "ไม่มีของ"), ("Little to find", "ของน้อย"), ("Loot as usual", "ของปกติ"), ("Plenty to find", "ของเยอะ")]): t(f"Loot_{i}", a, b)
-t("CardCars", "Vehicles: %1", "รถ %1 คัน"); t("CardExits", "%1 ways out", "จุดถอนตัว %1"); t("CardAnywhere", "leave anywhere", "กลับได้ทุกที่")
+t("CardExits", "%1 ways out", "จุดถอนตัว %1"); t("CardAnywhere", "leave anywhere", "กลับได้ทุกที่")
 t("ToExit", "Way out: %1 tiles away", "ต้องไปจุดถอนตัว อีก %1 ช่อง"); t("GoExitTip", "Return to the colony|Only at a way out (green on the map). It counts down there by itself; pressing is not needed.", "กลับ colony|ใช้ได้ที่จุดถอนตัว (สีเขียวบนแผนที่) แค่ยืนอยู่ก็นับถอยหลังเอง ไม่ต้องกด")
 t("Moodle_title", "Radiation: %1", "กัมมันตรังสี: %1"); t("Moodle_text", "In the body: %1 of 100", "ในร่างกาย: %1 จาก 100"); t("Bar", "Radiation (THIS WORLD IS DIE)", "กัมมันตรังสี (THIS WORLD IS DIE)")
 t("Msg_rad_25", "Radiation 25: you tire sooner.", "กัมมันตรังสี 25: เหนื่อยเร็วขึ้น"); t("Msg_rad_50", "Radiation 50: a quarter of your endurance is gone.", "กัมมันตรังสี 50: เพดาน endurance หายไปหนึ่งในสี่")
@@ -145,7 +145,7 @@ for k, a, b in [
     ("off", "The mod is switched off in the sandbox.", "ม็อดถูกปิดไว้ใน sandbox"), ("closed", "This area is closed.", "พื้นที่นี้ปิดแล้ว"), ("late", "Closing now, too late to travel", "กำลังจะปิด เดินทางไม่ทันแล้ว"),
     ("leader", "Only the leader (%1) can start", "ให้หัวหน้า (%1) เป็นคนกดเดินทาง"), ("offline", "%1 is not online.", "%1 ไม่ได้ออนไลน์"), ("dead", "%1 is dead.", "%1 เสียชีวิตแล้ว"),
     ("away", "%1 is already travelling", "%1 กำลังเดินทางอยู่แล้ว"), ("vehicle", "%1 sits in a vehicle", "%1 อยู่ในรถ ต้องลงก่อน"), ("notcolony", "%1 is not in the colony", "%1 ไม่ได้อยู่ใน colony"),
-    ("notready", "%1 is not ready", "%1 ยังไม่กดพร้อม"), ("partybig", "At most %1 in a party here", "ที่นี่รับปาร์ตี้ไม่เกิน %1 คน"), ("full", "Not enough room (%1 free)", "ที่ว่างไม่พอ (เหลือ %1)"),
+    ("notready", "%1 is not ready", "%1 ยังไม่กดพร้อม"), ("full", "Not enough room (%1 free)", "ที่ว่างไม่พอ (เหลือ %1)"),
     ("place", "Choose a place on the map first.", "เลือกจุดบนแผนที่ก่อน"), ("name", "Give it a name first.", "ตั้งชื่อก่อน"), ("many", "At most %1 areas at the same time.", "เปิดพร้อมกันได้ไม่เกิน %1 พื้นที่"),
     ("touch", "It touches \"%1\". Move it or make it smaller.", "ซ้อนกับ \"%1\" ให้ย้ายหรือลดขนาด"), ("touchcolony", "It touches the colony. Move it or make it smaller.", "ซ้อนกับ colony ให้ย้ายหรือลดขนาด"),
     ("nocolony", "This colony is gone.", "ไม่มี colony นี้แล้ว"), ("there", "You are there already.", "คุณอยู่ที่นั่นแล้ว"), ("manycolonies", "At most %1 colonies.", "ตั้งได้ไม่เกิน %1 colony"),
@@ -182,7 +182,7 @@ for k, a, b in [("size", "Shape and size", "รูปทรงและขนา
 F = [("mode", "Place", "สถานที่", "Bunker: rooms under the ground that are built for this raid, with a gas machine on the deepest floor. Size, vehicles and hot spots are fixed.", "บังเกอร์: ห้องใต้ดินที่สร้างขึ้นเพื่อการบุก มีเครื่องปล่อยก๊าซอยู่ชั้นลึกสุด ขนาด รถ และจุดเข้มข้นจะถูกกำหนดให้เอง"), ("floors", "Bunker floors", "จำนวนชั้นบังเกอร์", "Only for a bunker. More zombies on every deeper floor.", "ใช้กับบังเกอร์เท่านั้น ยิ่งลึกซอมบี้ยิ่งเยอะ"), ("delay", "Opens after (min)", "เปิดให้เดินทางในอีก (นาที)", "The area is shown with a countdown first. 0 = open at once.", "ประกาศพื้นที่พร้อมนับถอยหลังก่อน  0 = เปิดทันที"), ("entry", "Gate stays open (min)", "รับเดินทางนาน (นาที)", "After that nobody can travel there any more; who is inside stays. 0 = the whole time.", "หลังจากนี้จะเดินทางเข้าไม่ได้ คนที่อยู่ข้างในยังอยู่ต่อ  0 = ตลอดเวลา"),
      ("shape", "Shape", "รูปทรง", "Circle or rectangle.", "วงกลมหรือสี่เหลี่ยม"), ("w", "Width", "กว้าง", "In tiles, from edge to edge. Shift: ten steps at once.", "หน่วยเป็นช่อง จากขอบถึงขอบ กด Shift เพื่อเพิ่มทีละ 10 ขั้น"), ("h", "Height", "สูง", "In tiles. A circle uses only the width.", "หน่วยเป็นช่อง วงกลมใช้แค่ความกว้าง"),
      ("minutes", "Open for (min)", "เปิดนาน (นาที)", "Real minutes.", "นาทีจริง"), ("warn", "Warn before (min)", "เตือนก่อนปิด (นาที)", "Everybody is told this long before the end.", "แจ้งทุกคนก่อนหมดเวลา"), ("exits", "Ways out", "จุดถอนตัว", "Random places; one can only return from there. 0 = from anywhere.", "สุ่มตำแหน่ง ต้องไปที่จุดนี้ถึงจะกลับได้  0 = กลับได้จากทุกที่"),
-     ("people", "Most people", "รับสูงสุด (คน)", "How many can be in the area at the same time.", "จำนวนคนที่อยู่ในพื้นที่พร้อมกันได้"), ("party", "Biggest party", "ปาร์ตี้สูงสุด (คน)", "A bigger party cannot travel here.", "ปาร์ตี้ที่ใหญ่กว่านี้เดินทางมาไม่ได้"),
+     ("people", "Most people", "รับสูงสุด (คน)", "How many can be in the area at the same time.", "จำนวนคนที่อยู่ในพื้นที่พร้อมกันได้"), 
      ("zdens", "Density", "ความหนาแน่น", "Zombies on 100 x 100 tiles.", "จำนวนซอมบี้ต่อ 100 x 100 ช่อง"), ("zmax", "At most in all", "รวมสูงสุด", "The whole area never gets more than this at the start.", "ตอนเปิดพื้นที่ จะไม่เกินจำนวนนี้"), ("zhealth", "Health", "เลือด", "100{pc} = as usual.", "100{pc} = ปกติ"),
      ("zsprint", "Sprinters", "ซอมบี้วิ่ง", "How many of them run.", "สัดส่วนตัวที่วิ่ง"), ("zback", "Come back", "เกิดเพิ่มระหว่างรอบ", "New ones appear, out of sight, where they were killed.", "จุดที่ถูกฆ่าไปแล้วจะมีตัวใหม่เกิดนอกสายตา"), ("zbackmin", "Come back after (min)", "เกิดเพิ่มทุก (นาที)", "Only when \"Come back\" is on.", "ใช้เมื่อเปิด \"เกิดเพิ่มระหว่างรอบ\""),
      ("kind", "Kind", "ประเภท", "Decides how strong the radiation is, with and without a mask.", "กำหนดความแรงของรังสีตอนใส่และไม่ใส่หน้ากาก"), ("hot", "Hot spots", "จุดเข้มข้น", "Small places inside that are one step stronger. Only admins see them on the map.", "จุดเล็กๆ ในพื้นที่ที่แรงกว่าหนึ่งระดับ เห็นบนแผนที่เฉพาะแอดมิน"),
@@ -237,7 +237,7 @@ TPL = [
 ]
 for k, a, b, c, d in TPL: t("Tpl_" + k, a, b); t("Tpl_" + k + "_t", c, d)
 # 0.6.0: cancel, the gate, stories, bunker, burns, teleport
-t("Cancel", "Cancel the trip", "ยกเลิกการเดินทาง"); t("Back_cancel", "Trip cancelled", "ยกเลิกการเดินทางแล้ว")
+t("Cancel", "Cancel the trip", "ยกเลิกการเดินทาง"); t("CancelBack", "Stop the way back", "หยุดการเดินทางกลับ"); t("Msg_backstop", "Way back stopped. Not in a colony? Use the emergency way home on the Map tab.", "หยุดการเดินทางกลับแล้ว ถ้ายังไม่ถึง colony ให้กดกลับบ้านฉุกเฉินในแท็บแผนที่"); t("Back_cancel", "Trip cancelled", "ยกเลิกการเดินทางแล้ว")
 t("Desc", "Story", "คำบอกเล่า"); t("DescTip", "Story|What people tell about this place. Players read it on the map page and on the loading screen.", "คำบอกเล่า|เรื่องเล่าเกี่ยวกับที่นี่ ผู้เล่นจะเห็นในหน้าแผนที่และหน้าโหลด")
 t("PresetsMine", "My own", "ที่เซฟไว้"); t("PresetsReady", "Ready: %1", "แม่แบบ: %1"); t("TplTip", "Click to load. Nothing opens yet.", "คลิกเพื่อโหลดค่า ยังไม่เปิดพื้นที่")
 t("Gate_soon", "Opens in %1", "เปิดให้เดินทางในอีก %1"); t("Gate_open", "Travelling is open", "เปิดให้เดินทางอยู่"); t("Gate_openleft", "Gate closes in %1", "ปิดรับเดินทางในอีก %1"); t("Gate_shut", "Travelling is closed", "ปิดรับเดินทางแล้ว")

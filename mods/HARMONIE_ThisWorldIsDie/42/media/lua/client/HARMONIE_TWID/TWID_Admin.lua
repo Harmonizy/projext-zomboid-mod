@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: the tab where areas are opened (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: the tab where areas are opened (client)
 --
 -- Three parts: saved settings and what is open now (left), the settings of a
 -- new area (middle), the map to choose its place (right). The draft lives
@@ -78,9 +78,7 @@ function A.step(f, dir, which)
             if r[1] > r[2] then r[which] = r[3 - which] end
         else d.cfg[f.id] = K.cleanValue(f, d.cfg[f.id] + n) end
     end
-    local people = d.cfg.people
     d.cfg = K.cleanCfg(d.cfg)
-    if f.id == "party" and not which and people < d.cfg.party then d.cfg.party = people end
 end
 function A.text(f, v)
     if f.opts then return T("IGUI_TWID_Opt_" .. f.id .. "_" .. v) end

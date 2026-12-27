@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.4: this player's side (client)
+-- HARMONIE - THIS WORLD IS DIE 0.9.5: this player's side (client)
 --
 -- C.st is the last state of the server. Times come as "left" in ms and are
 -- counted from the moment they arrived (the clocks of two computers differ).
@@ -203,10 +203,16 @@ function C.jumpTick()
     end
     C.move(j)
 end
+-- the way back can be stopped too, when it does not work (the server checks it)
+function C.canCancel()
+    local l = C.load
+    if not l then return false end
+    return l.dir == "out" or not l.ready and K.nowMs() - l.at >= K.BACK_CANCEL_MS + 1000
+end
 -- away from the loading screen, back to where the trip began
 function C.cancel()
     local l = C.load
-    if not l or l.dir ~= "out" or K.nowMs() - (l.cancelAt or 0) < 1500 then return end
+    if not l or not C.canCancel() or K.nowMs() - (l.cancelAt or 0) < 1500 then return end
     l.cancelAt = K.nowMs()
     LOG("trip cancelled by the player")
     C.send("cancel")
