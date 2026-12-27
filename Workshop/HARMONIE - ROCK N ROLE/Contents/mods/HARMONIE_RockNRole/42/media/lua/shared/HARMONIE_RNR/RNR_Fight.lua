@@ -224,19 +224,28 @@ function FX.wrapHands(why)
         end
         LOG("reloading is watched (%s)", why)
     end
+    -- NEVER wrap `new` of an action here: in multiplayer the game reads the NAMES
+    -- of the parameters of `new` and sends only those to the server. A wrapper with
+    -- "..." lost primary / twoHands: nobody but the host could take a thing in
+    -- hand (1.3.0 - 1.18.0). getDuration is asked on both sides, as in RNR_Work.
     local E = ISEquipWeaponAction
-    if not FX.equipWrapped and type(E) == "table" and type(E.new) == "function" then
+    if not FX.equipWrapped and type(E) == "table" and type(E.getDuration) == "function" then
         FX.equipWrapped = true
-        local orig = E.new
-        -- maxTimeInit stays: the server makes the action again from it, and this runs there too
-        E.new = function(self, character, item, ...)
-            local o = orig(self, character, item, ...)
-            local f = item and FX.speed("equip", character, item) or 1
-            if o and f ~= 1 and tonumber(o.maxTime) and o.maxTime > 1 then
-                o.maxTime = math.max(1, math.floor(o.maxTime / f + 0.5))
-                if tonumber(o.animSpeed) then o.animSpeed = o.animSpeed * f end
+        local time, begin = E.getDuration, E.start
+        E.getDuration = function(self, ...)
+            local t = time(self, ...)
+            if not tonumber(t) or t <= 1 or not self.item or not self.character then return t end
+            local f = FX.speed("equip", self.character, self.item)
+            return f ~= 1 and math.max(1, math.floor(t / f + 0.5)) or t
+        end
+        if type(begin) == "function" then
+            E.start = function(self, ...)
+                if tonumber(self.animSpeed) and not self.RNR_fast and self.item then
+                    self.RNR_fast = true
+                    self.animSpeed = self.animSpeed * FX.speed("equip", self.character, self.item)
+                end
+                return begin(self, ...)
             end
-            return o
         end
         LOG("taking a weapon in hand is watched (%s)", why)
     end

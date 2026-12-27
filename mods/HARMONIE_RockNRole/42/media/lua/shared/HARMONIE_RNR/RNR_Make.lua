@@ -379,8 +379,10 @@ function M.wrap(why)
     if not M.wrapped and type(B) == "table" and type(B.new) == "function" and type(B.create) == "function" then
         M.wrapped = true
         local new, create = B.new, B.create
-        B.new = function(self, character, ...)
-            local o = new(self, character, ...)
+        -- the names are those of the game: in multiplayer it sends the parameters of
+        -- `new` to the server by their NAMES (see FX.wrapHands)
+        B.new = function(self, character, objectInfo, nSprite, containers, logic, ...)
+            local o = new(self, character, objectInfo, nSprite, containers, logic, ...)
             if o and tonumber(o.maxTime) and o.maxTime > 1 then
                 local share = 0
                 for abId, fn in pairs(M.BUILD_TIME) do if K.has(character, abId) then share = share + fn(character, o) end end
