@@ -2952,6 +2952,10 @@ no licence) was only read for ideas. Log prefix `[HARMONIE_TWID][tag][side]`.
   TWID_Core.lua:64 report. Now only one, and C.forget covers other protected players.
   A player could not open the TWID and HTSL windows any more (RNR could), no error:
   cause unknown. FL.watch logs what lies over the icon ("did not reach the icon").
+- WINDOW KEYS (owner's choice): H = HTSL, J = TWID, N = RNR, changed in Options > Mods.
+  The game has H health, J skills, N engine: its own panel opens as well, so RNR does
+  nothing in a vehicle. None works while writing. A new default needs a new option
+  name (guideH, windowJ, windowN): a saved 0 wins over the default.
 - NO SLEDGEHAMMER IN A COLONY (0.9.1, TWID_Protect): ISDestroyStuffAction isValid +
   complete and ISDestroyCursor.isValid are wrapped; admins may. ProtectColony.
   FIRE (0.9.2, NoFireInColony): OnNewFire (next tick) + every 500 ms IsoFireManager.FireStack;

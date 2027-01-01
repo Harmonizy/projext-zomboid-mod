@@ -502,6 +502,8 @@
     "IGUI_RNR_Slot_Use": "Click or press %1 to use it. Drag: move the bar",
     "IGUI_RNR_Slot_UseClick": "Click to use it. Drag: move the bar",
     "IGUI_RNR_Opt_Slot": "Use ability slot %1",
+    "IGUI_RNR_Opt_Window": "Open the window",
+    "IGUI_RNR_Opt_WindowTip": "Opens and closes ROCK N ROLE. Does nothing in a vehicle: there N starts the engine.",
     "IGUI_RNR_Opt_SlotTip": "Uses the ability in this slot. First set to the number pad.",
     "IGUI_RNR_Act_Keys": "Use them from the bar on your screen: click, or press %1. Change a key under its slot here, or in Options > Mods.",
     "IGUI_RNR_Act_BarOff": "Hide the bar",

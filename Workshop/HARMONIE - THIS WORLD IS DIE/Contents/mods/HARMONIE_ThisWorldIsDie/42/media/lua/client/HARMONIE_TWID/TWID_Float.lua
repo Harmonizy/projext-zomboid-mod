@@ -1,5 +1,5 @@
 --============================================================================
--- HARMONIE - THIS WORLD IS DIE 0.9.8: the small icon that is always there
+-- HARMONIE - THIS WORLD IS DIE 0.9.9: the small icon that is always there
 -- Click = open / close the window, drag = move it (the place is kept).
 -- Yellow number = areas that are open now.
 --============================================================================
@@ -140,18 +140,26 @@ function FL.watch()
         end
     end
 end
--- Options > Mods: no key until the player picks one
+-- Options > Mods: J until the player picks another. Not the name "window" of
+-- 0.9.8: its saved 0 would win over the J.
 if PZAPI and PZAPI.ModOptions and not FL.options then
     local ok, err = pcall(function()
         FL.options = PZAPI.ModOptions:create("HARMONIE_ThisWorldIsDie", "HARMONIE - THIS WORLD IS DIE")
-        FL.key = FL.options:addKeyBind("window", K.T("IGUI_TWID_OpenKey"), 0, K.T("IGUI_TWID_OpenKeyTip"))
+        FL.key = FL.options:addKeyBind("windowJ", K.T("IGUI_TWID_OpenKey"), Keyboard.KEY_J, K.T("IGUI_TWID_OpenKeyTip"))
         if PZAPI.ModOptions.load then PZAPI.ModOptions:load() end
     end)
     if not ok then K.log("Icon", "the key could not be offered in the options: %s", tostring(err)) end
 end
+-- a text box has the keyboard: the chat, or one of our own
+function FL.typing()
+    if ISChat and ISChat.instance and ISChat.instance.textEntry and call(ISChat.instance.textEntry, "isFocused") == true then return true end
+    local w = K.Window and K.Window.instance
+    for _, k in ipairs(w and K.Window.BOXES or {}) do if w[k] and call(w[k], "isFocused") == true then return true end end
+    return false
+end
 function FL.onKey(key)
     local mine = tonumber(call(FL.key, "getValue")) or 0
-    if mine ~= 0 and key == mine and K.on("Enabled") and C.me() and not call(C.me(), "isDead") then K.toggleWindow() end
+    if mine ~= 0 and key == mine and K.on("Enabled") and C.me() and not call(C.me(), "isDead") and not FL.typing() then K.toggleWindow() end
 end
 function FL.menu(num, context, _, test)
     if test or (tonumber(num) or 0) ~= 0 or not K.on("Enabled") then return end

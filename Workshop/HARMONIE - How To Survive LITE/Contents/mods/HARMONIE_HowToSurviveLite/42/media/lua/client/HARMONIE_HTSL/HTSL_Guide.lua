@@ -585,11 +585,12 @@ function G.onWorld(playerNum, context, _, test)
     local p = getSpecificPlayer(playerNum)
     if p then context:addOption(T("ContextMenu_HTSL_Guide"), p, G.open) end
 end
--- Options > Mods: no key until the player picks one
+-- Options > Mods: H until the player picks another. Not the old name "guide":
+-- its saved 0 would win over the H.
 if PZAPI and PZAPI.ModOptions and not G.options then
     local ok, err = pcall(function()
         G.options = PZAPI.ModOptions:create("HARMONIE_HowToSurviveLite", "HARMONIE - How to Survive LITE")
-        G.key = G.options:addKeyBind("guide", T("IGUI_HTSL_G_Key"), 0, T("IGUI_HTSL_G_KeyTip"))
+        G.key = G.options:addKeyBind("guideH", T("IGUI_HTSL_G_Key"), Keyboard.KEY_H, T("IGUI_HTSL_G_KeyTip"))
         G.iconOn = G.options:addTickBox("icon", T("IGUI_HTSL_I_Option"), true, T("IGUI_HTSL_I_OptionTip"))
         if PZAPI.ModOptions.load then PZAPI.ModOptions:load() end
     end)
@@ -598,6 +599,8 @@ end
 function G.onKey(key)
     local mine = tonumber(H.call(G.key, "getValue")) or 0
     if mine == 0 or key ~= mine or not H.on() then return end
+    -- writing in the chat
+    if ISChat and ISChat.instance and ISChat.instance.textEntry and H.call(ISChat.instance.textEntry, "isFocused") == true then return end
     local p = getSpecificPlayer(0)
     if p and not p:isDead() then G.toggle(p) end
 end

@@ -37,6 +37,7 @@ if PZAPI and PZAPI.ModOptions and not SL.options then
     local ok, err = pcall(function()
         SL.options = PZAPI.ModOptions:create("HARMONIE_RockNRole", "HARMONIE - ROCK N ROLE")
         SL.opt = {}
+        if SL.options.addKeyBind then SL.win = SL.options:addKeyBind("windowN", T("IGUI_RNR_Opt_Window"), Keyboard.KEY_N, T("IGUI_RNR_Opt_WindowTip")) end
         for i = 1, K.SLOTS do
             if SL.options.addKeyBind then
                 SL.opt[i] = SL.options:addKeyBind("slot" .. i, T("IGUI_RNR_Opt_Slot", tostring(i)), SL.KEYS[i], T("IGUI_RNR_Opt_SlotTip"))
@@ -46,6 +47,7 @@ if PZAPI and PZAPI.ModOptions and not SL.options then
     end)
     LOG(ok and "keys are in Options > Mods" or "the key options could NOT be made (%s): number pad 1-4", tostring(err))
 end
+function SL.winKey() return tonumber(SL.win and call(SL.win, "getValue")) or 0 end
 function SL.key(i)
     local o = SL.opt and SL.opt[i]
     if o and o.getValue then
@@ -119,9 +121,11 @@ end
 function SL.onKey(key)
     if not key or key == 0 or not C.st or not C.me() then return end
     local w = K.Window.instance
-    if w then w:takeKey(key); return end
+    if w and w:takeKey(key) then return end
     if SL.typing() then return end
-    for i = 1, K.SLOTS do if SL.key(i) == key and C.st.eq[i] then return SL.press(i) end end
+    if not w then for i = 1, K.SLOTS do if SL.key(i) == key and C.st.eq[i] then return SL.press(i) end end end
+    -- the window. In a vehicle N is the engine
+    if SL.winKey() == key and not call(C.me(), "isDead") and not call(C.me(), "getVehicle") then K.toggleWindow() end
 end
 -- a text box has the keyboard (chat)
 function SL.typing() return ISChat and ISChat.instance and ISChat.instance.textEntry and call(ISChat.instance.textEntry, "isFocused") == true end
