@@ -12,7 +12,7 @@
 --============================================================================
 HARMONIE_HTSL = HARMONIE_HTSL or {}
 local H = HARMONIE_HTSL
-H.VERSION = "0.8.4"
+H.VERSION = "0.8.5"
 H.NET = "HARMONIE_HTSL"
 H.KEY = "HARMONIE_HTSL"     -- player modData
 
